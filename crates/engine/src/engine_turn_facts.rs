@@ -138,11 +138,32 @@ pub(super) struct PlayerDamageTurn<'a> {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum PirateCombatDamage {
+    #[default]
+    None,
+    One(ObjectRef),
+    Two([ObjectRef; 2]),
+    AtLeastThree,
+}
+impl PirateCombatDamage {
+    fn record(&mut self, source: ObjectRef) {
+        *self = match *self {
+            Self::None => Self::One(source),
+            Self::One(first) if first != source => Self::Two([first, source]),
+            Self::Two(prior) if !prior.contains(&source) => Self::AtLeastThree,
+            prior => prior,
+        };
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct TurnEventHistory {
     zone_changes: ZoneChangeTurnHistory,
     pub(super) damage_sources: [legality_work::Rows<ObjectRef>; 2],
     pub(super) damage_to_players: legality_work::Rows<PlayerDamageHistoryView>,
+    pirate_combat_damage: Option<Box<[PirateCombatDamage; 2]>>,
     pub(super) noncombat_damage_received: [u128; 2],
     activated_permanents: legality_work::Rows<ObjectRef>,
     /// Public names of completed casts, including spells that already left the stack.
@@ -189,6 +210,10 @@ impl TurnEventHistory {
                 .map(|rows| std::mem::size_of_val(rows.as_slice()))
                 .sum::<usize>()
             + std::mem::size_of_val(self.damage_to_players.as_slice())
+            + self
+                .pirate_combat_damage
+                .as_deref()
+                .map_or(0, std::mem::size_of_val)
             + std::mem::size_of_val(self.activated_permanents.as_slice())
             + std::mem::size_of_val(self.cast_names.as_slice())
             + std::mem::size_of_val(self.declared_blockers.as_slice())
@@ -376,6 +401,20 @@ impl Game {
             .map_or(0, |index| rows[index].amount)
     }
 
+    pub(super) fn combat_damage_from_three_pirates(&self, player: Player) -> bool {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .is_some_and(|history| {
+                history
+                    .pirate_combat_damage
+                    .as_ref()
+                    .is_some_and(|recipients| {
+                        recipients[player.index()] == PirateCombatDamage::AtLeastThree
+                    })
+            })
+    }
+
     pub(super) fn record_damage_this_turn(&mut self, event: &DamageEvent) {
         let source = event.source;
         let controller = source.controller.index();
@@ -406,6 +445,18 @@ impl Game {
                     recipient,
                     amount,
                 );
+            }
+            if event.combat
+                && source.facts.battlefield
+                && source
+                    .facts
+                    .granted_subtypes
+                    .has(source.facts.card, "Pirate")
+            {
+                history
+                    .pirate_combat_damage
+                    .get_or_insert_with(Default::default)[recipient.index()]
+                .record(source.reference);
             }
             if !event.combat {
                 let receipt = &mut history.noncombat_damage_received[recipient.index()];

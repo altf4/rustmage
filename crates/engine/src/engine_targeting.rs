@@ -4576,6 +4576,9 @@ impl Game {
                         chosen.is_some_and(|kind| has_subtype(id, kind.name()))
                     }
                     TargetPredicate::OwnedByController => object.owner == controller,
+                    TargetPredicate::ControllerCombatDamagedByThreePirates => {
+                        self.combat_damage_from_three_pirates(object.controller)
+                    }
                     TargetPredicate::SameOwnerAsSource => {
                         lookup(source.card).is_some_and(|spell| spell.owner == object.owner)
                     }

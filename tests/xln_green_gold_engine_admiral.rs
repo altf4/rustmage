@@ -23,7 +23,7 @@ const ADMIRAL: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             },
-            predicate: &TargetPredicate::Permanent,
+            predicate: &TargetPredicate::ControllerCombatDamagedByThreePirates,
         })),
         program: &[Instruction::GainControl {
             subject: Subject::Targets,
@@ -98,12 +98,25 @@ fn late_admiral_checks_three_distinct_pirate_sources_and_current_controller() {
 
     let mut two = board(game.clone(), None);
     assert_eq!(two.state.players[opponent.index()].life, 13);
+    assert_eq!(
+        two.observe(opponent)
+            .players_combat_damaged_by_three_pirates,
+        None
+    );
     advance(&mut two, Step::End);
     assert_eq!(two.state.pending, Pending::Priority);
     assert_eq!(two.object_view(treasure).controller, opponent);
 
     let mut three = board(game, Some(pirate_three));
     assert_eq!(three.state.players[opponent.index()].life, 11);
+    for viewer in [player, opponent] {
+        assert_eq!(
+            three
+                .observe(viewer)
+                .players_combat_damaged_by_three_pirates,
+            Some([false, true]),
+        );
+    }
     advance(&mut three, Step::End);
     reject(
         &mut three,

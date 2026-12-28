@@ -840,6 +840,8 @@ pub enum TargetPredicate {
     /// May also target a player. Compare against the Aura's current or last attachment.
     OtherThanAuraAttachment,
     OtherThanEventPlayer,
+    /// The target's current controller received combat damage from at least three Pirates this turn.
+    ControllerCombatDamagedByThreePirates,
     Blocking,
     /// The target creature is blocking this exact attacking ability source.
     BlockingSource,

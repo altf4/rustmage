@@ -4583,6 +4583,9 @@ pub struct Observation {
     pub permanent_damage_history: Vec<PermanentDamageHistoryView>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub player_damage_history: Vec<PlayerDamageHistoryView>,
+    /// Public per-seat receipt for combat damage from at least three distinct Pirates this turn.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub players_combat_damaged_by_three_pirates: Option<[bool; 2]>,
     pub counter_placement_history: Vec<CounterPlacementHistoryView>,
     pub cast_entry_counters: Vec<CastEntryCounterView>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -17269,6 +17272,11 @@ impl Game {
                 },
             ),
             player_damage_history: self.damage_to_players_this_turn().to_vec(),
+            players_combat_damaged_by_three_pirates: {
+                let recipients = [Player::P0, Player::P1]
+                    .map(|player| self.combat_damage_from_three_pirates(player));
+                recipients.contains(&true).then_some(recipients)
+            },
             permanent_damage_history: s
                 .permanent_damage_history
                 .as_ref()
