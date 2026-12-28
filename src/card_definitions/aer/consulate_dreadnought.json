@@ -1,0 +1,58 @@
+{
+  "name": "Consulate Dreadnought",
+  "catalogue_id": 17725,
+  "oracle_id": "bc822c9a-633f-4830-9cb3-9af6a80622e4",
+  "facts_sha256": "16d1a419612f303d2cc8f4183f36c4e1f08aae28233f911f85a6040010a70833",
+  "physical_metadata_sha256": "dee4aafe4efed2bdb3b8d54b0358faf1bb281e2c44520bdcf23612e4a82020b6",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ConsulateDreadnought.java",
+  "java_sha256": "3d78a6d39205b43f9bf6e75c8fa2dd01b0b5c6c0f6644eae97ce664578f59bc4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CrewAbility.java",
+      "sha256": "7f139d85967db1b179aba8d009ea03d7bc072d466c35ad2c1dda3edc23017304"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/aether-revolt-release-notes-2017-01-06",
+  "scryfall_reference": {
+    "scryfall_id": "11eff338-1940-4684-94c7-ef90e56dea99",
+    "set": "aer",
+    "collector_number": "146",
+    "uri": "https://scryfall.com/card/aer/146/consulate-dreadnought?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/11eff338-1940-4684-94c7-ef90e56dea99",
+    "type_line": "Artifact — Vehicle",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aaer+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
+    "oracle_text_sha256": "3d660ff343f9e51a006504bf8c0384029c9a214de9ae0606670f4f842cd5c163"
+  },
+  "complete": false,
+  "rules_tests": [
+    "tests/aer_artifacts_cards.rs::heart_uses_loyalty_and_dreadnought_and_colossus_apply_exact_vehicle_costs"
+  ]
+}
