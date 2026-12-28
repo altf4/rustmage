@@ -1,0 +1,59 @@
+{
+  "name": "Sylvok Explorer",
+  "catalogue_id": 17027,
+  "oracle_id": "cf7371c8-2fd8-4e70-abde-27495af85011",
+  "facts_sha256": "996192898ae8223e6366e946a6fd9f4ebc29f7cd9acf17176924eebf86783953",
+  "physical_metadata_sha256": "2c75dc5a703437694559e49275e4901804502d48b1be356bbc9f27d05b67f925",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SylvokExplorer.java",
+  "java_sha256": "4f1c37b7455b2816c73654fc70eedf37b86ca038a200abb0ec1dc48197217f8e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorLandsProduceManaAbility.java",
+      "sha256": "7be11908e01eeb2bfce03dee1f3fb25866b46d4b54c348be69ae9533128b88a2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3881e40f-5d10-4461-aa88-11ba33e5d510",
+    "set": "c16",
+    "collector_number": "169",
+    "uri": "https://scryfall.com/card/c16/169/sylvok-explorer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3881e40f-5d10-4461-aa88-11ba33e5d510",
+    "type_line": "Creature — Human Druid",
+    "oracle_text_sha256": "549742fb78860080282130357bb19756f462d853a1d648cbbe8b6ec256244b62",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/activated20.rs::reflect_only_colors_of_lands_controlled_by_the_specified_player"
+}

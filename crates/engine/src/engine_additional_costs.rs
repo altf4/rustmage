@@ -580,6 +580,7 @@ impl Game {
             || world.colors(object.card),
             || world.legendary(object.card),
             || world.suspected(object.card),
+            || world.snow(object.card),
         ) && (!matches!(spec.kind, EffectChoiceKind::UntapCreatures(_))
             || Self::continuous_untap_allowed(world, object.card, UntapCause::Effect))
     }
@@ -600,8 +601,12 @@ impl Game {
         colors: impl Fn() -> u8,
         legendary: impl Fn() -> bool,
         suspected: impl Fn() -> bool,
+        snow: impl Fn() -> bool,
     ) -> bool {
         let spec = spec.in_zone(o.zone);
+        if spec.kind == EffectChoiceKind::SacrificeSnowLand && (kinds & 2 == 0 || !snow()) {
+            return false;
+        }
         if let EffectChoiceKind::SacrificeManaValue { value } = spec.kind
             && value != Some(mana_value)
         {
@@ -1119,6 +1124,7 @@ impl Game {
         if matches!(
             spec.kind,
             EffectChoiceKind::SacrificeAndDiscardCard
+                | EffectChoiceKind::SacrificePermanentsAndDiscardNamed { .. }
                 | EffectChoiceKind::ReturnTappedCreature
                 | EffectChoiceKind::UntapCreatures(_)
         ) || spec.kind.additional_life_payment().is_some()
@@ -1566,6 +1572,16 @@ impl Game {
             a.additional_paid = true;
             return;
         }
+        if spec.kind == EffectChoiceKind::DiscardRandomCard {
+            let mut cards = Vec::with_capacity(1);
+            self.select_random_hand_cards(a.item.controller, 1, &mut cards);
+            cards
+                .first()
+                .or_rollback("random discard requires a card in hand");
+            a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(&cards)));
+            a.additional_paid = true;
+            return;
+        }
         if spec.kind == EffectChoiceKind::DiscardHand {
             let hand = self
                 .state
@@ -1784,7 +1800,10 @@ impl Game {
                     )
                     .or_rollback("legal sacrifice group");
                 a.item.paid_additional_cost = Some(Box::new(paid));
-            } else if matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_)) {
+            } else if matches!(
+                spec.kind.payment_kind(),
+                EffectChoiceKind::SacrificePermanents(_)
+            ) {
                 assert!(
                     self.sacrifice_cost_batch_events_caused_by(&sacrifices, from_white_spell)
                         .is_some(),
@@ -2020,6 +2039,7 @@ impl Game {
             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
             | EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(_)
             | EffectChoiceKind::SacrificeDeclaredCombatants
+            | EffectChoiceKind::SacrificeCurrentCombatant
             | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
             | EffectChoiceKind::KeepNonlandThenReturnOthers
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
@@ -2067,6 +2087,7 @@ impl Game {
             | EffectChoiceKind::ExileGraveyardAsCostMatching(_)
             | EffectChoiceKind::SacrificeManaValue { .. }
             | EffectChoiceKind::DiscardHand
+            | EffectChoiceKind::DiscardRandomCard
             | EffectChoiceKind::DiscardCards(_)
             | EffectChoiceKind::DiscardXCards(Some(_))
             | EffectChoiceKind::DiscardOneMatchingOr { .. }
@@ -2126,6 +2147,7 @@ impl Game {
             | EffectChoiceKind::TapForGenericReduction
             | EffectChoiceKind::ExileHandForGenericReduction(_)
             | EffectChoiceKind::ExileHandCardsOfColor { .. }
+            | EffectChoiceKind::SacrificeSnowLand
             | EffectChoiceKind::SacrificeCreaturesExceptSubtype(_)
             | EffectChoiceKind::SacrificeRange { .. }
             | EffectChoiceKind::RemoveCreatureCounters(_)
@@ -2158,6 +2180,7 @@ impl Game {
             | EffectChoiceKind::CloakFromHand
             | EffectChoiceKind::TurnControlledCreatureFaceUp
             | EffectChoiceKind::SacrificeAndDiscardCard
+            | EffectChoiceKind::SacrificePermanentsAndDiscardNamed { .. }
             | EffectChoiceKind::TransformPermanent(_)
             | EffectChoiceKind::AttemptTransformPermanent(_)
             | EffectChoiceKind::ReturnCombatDamageContributor

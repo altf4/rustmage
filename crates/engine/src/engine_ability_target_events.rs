@@ -86,6 +86,8 @@ impl Game {
                             }
                             | TriggerCondition::ControlledCreatureTargetedByBackup
                             | TriggerCondition::ControlledCreatureTargetedBySpell
+                            | TriggerCondition::ControlledCreatureSubtypeTargeted(_)
+                            | TriggerCondition::AttachedCreatureTargeted { .. }
                             | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
                             | TriggerCondition::OpponentTargetsControlledCreature
                             | TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(
@@ -118,10 +120,11 @@ impl Game {
             }
         }
     }
-    pub(super) fn enchanted_creature_targeted_by_aura(
+    pub(super) fn enchanted_creature_targeted(
         &mut self,
         item: &SpellView,
         target: ObjectRef,
+        aura_spell: bool,
     ) {
         let Some(sources) = &self.state.ability_target_sources else {
             return;
@@ -140,12 +143,23 @@ impl Game {
             .collect();
         for source in listeners {
             for (index, ability) in source.trigger_templates() {
-                if matches!(
-                    ability.condition.event(),
-                    TriggerCondition::SelfEntersOrTargetedByAuraSpell {
-                        enchanted_creature: true
+                if let TriggerCondition::AttachedCreatureTargeted { spells_only } =
+                    ability.condition.event()
+                {
+                    if (!spells_only || item.kind == StackKind::Spell)
+                        && !matches!(item.kind, StackKind::InherentRule { .. })
+                        && self.queue_trigger(&source, index)
+                    {
+                        self.bind_trigger_damage_actor(target);
                     }
-                ) && self.queue_trigger(&source, index)
+                } else if aura_spell
+                    && matches!(
+                        ability.condition.event(),
+                        TriggerCondition::SelfEntersOrTargetedByAuraSpell {
+                            enchanted_creature: true
+                        }
+                    )
+                    && self.queue_trigger(&source, index)
                 {
                     let packet = self.state.pending_trigger_mut();
                     packet.refer_objects(Some(target));
@@ -344,7 +358,7 @@ impl Game {
         };
         let opponent = item.controller != controller;
         let permanent = matches!(bound.target, Target::Card(_));
-        if !opponent && (!permanent || item.kind != StackKind::Spell) {
+        if !opponent && (!permanent || !creature) {
             return;
         }
         let sources: Vec<_> = self
@@ -373,6 +387,11 @@ impl Game {
             for (index, ability) in source.trigger_templates() {
                 let event = ability.condition.event();
                 let matched = match event {
+                    TriggerCondition::ControlledCreatureSubtypeTargeted(subtype) => {
+                        creature
+                            && !matches!(item.kind, StackKind::InherentRule { .. })
+                            && matches!(bound.target, Target::Card(id) if self.has_subtype(id, subtype))
+                    }
                     TriggerCondition::ControlledCreatureTargetedBySpell => {
                         creature && permanent && item.kind == StackKind::Spell
                     }
@@ -413,6 +432,12 @@ impl Game {
                 };
                 if matched && self.queue_trigger(&source, index) {
                     let packet = self.state.pending_trigger_mut();
+                    if matches!(
+                        event,
+                        TriggerCondition::ControlledCreatureSubtypeTargeted(_)
+                    ) {
+                        packet.entering_object = bound.object;
+                    }
                     if event == TriggerCondition::OpponentTargetsControllerOrPermanents {
                         packet.event_player = Some(item.controller);
                     }

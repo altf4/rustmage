@@ -2003,6 +2003,15 @@ impl Game {
         kind: crate::cards::BasicLandType,
         replace: bool,
     ) {
+        self.apply_target_basic_land_type(kind, replace, true);
+    }
+
+    pub(super) fn apply_target_basic_land_type(
+        &mut self,
+        kind: crate::cards::BasicLandType,
+        replace: bool,
+        until_cleanup: bool,
+    ) {
         let item = &self.state.active_resolution().item;
         let Some(source) = item.source else {
             return;
@@ -2013,7 +2022,14 @@ impl Game {
             .filter(|&id| self.on_battlefield(id) && self.current_kinds(id) & 2 != 0)
             .map(|id| self.object_ref(id))
             .collect();
-        self.record_basic_land_types(source.object, &recipients, &[kind], None, true, replace);
+        self.record_basic_land_types(
+            source.object,
+            &recipients,
+            &[kind],
+            None,
+            until_cleanup,
+            replace,
+        );
         self.refresh_copy_grant_availability();
     }
 

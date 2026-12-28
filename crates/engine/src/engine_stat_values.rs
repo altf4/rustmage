@@ -721,6 +721,9 @@ impl Game {
                     })
                     .count() as i128
             }
+            StatValue::SourceEnchanted => {
+                i128::from(case::is_live(world, source) && world.enchanted(source.card))
+            }
             StatValue::SourceEquipmentCount | StatValue::SourceAuraOrEquipmentCount => {
                 if source.card as usize >= world.game().state.objects.len()
                     || !case::is_live(world, source)

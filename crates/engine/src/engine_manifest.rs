@@ -443,8 +443,15 @@ impl Game {
             };
             if !event.death_triggers_suppressed() {
                 let mut packet = death.source.clone();
-                if matches!(packet.kind, StackKind::TriggeredAbility { .. }) {
+                if let StackKind::TriggeredAbility { ability } = packet.kind {
                     packet.event_player = Some(event.before.controller);
+                    if let Some(trigger) = packet
+                        .trigger_definition()
+                        .triggers()
+                        .get(usize::from(ability))
+                    {
+                        packet.capture_event_return(event, trigger.program);
+                    }
                 }
                 triggered.push(packet);
             }

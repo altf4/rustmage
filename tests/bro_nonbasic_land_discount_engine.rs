@@ -78,3 +78,42 @@ fn graveyard_discount_counts_four_nonbasics_under_actual_control_and_preserves_c
     assert_eq!(game.object_view(card).zone, Zone::Battlefield);
     assert_eq!(game.counter_count(card, CounterKind::PlusOne), 1);
 }
+
+#[test]
+fn pauper_return_with_multiple_counters_uses_exact_graveyard_object() {
+    const MULTIPLE: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        activated: &[ActivatedAbility {
+            program: &[Instruction::ReturnSourceToBattlefieldWithCounters {
+                tapped: true,
+                counter: CounterKind::PlusOne,
+                amount: 2,
+            }],
+            ..RETURN.activated[0]
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &MULTIPLE)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let card = put(&mut g, p, "Hill Giant", Zone::Graveyard);
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut g);
+    let mut changed = g.clone();
+    changed.move_object(card, Zone::Exile);
+    changed.move_object(card, Zone::Graveyard);
+    settle(&mut changed);
+    assert_eq!(changed.object_view(card).zone, Zone::Graveyard);
+    settle(&mut g);
+    assert_eq!(g.object_view(card).zone, Zone::Battlefield);
+    assert!(g.object_view(card).tapped);
+    assert_eq!(g.counter_count(card, CounterKind::PlusOne), 2);
+    assert_eq!(stats(&g, card), (5, 5));
+}

@@ -149,6 +149,7 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         Instruction::CreateNonlegendaryEquippedCopyWithKeywords(_)
         | Instruction::FightAttached
         | Instruction::PutXCountersOnAttachedPermanent(_)
+        | Instruction::DestroyAttached
         | Instruction::TapAttached
         | Instruction::UntapAttached
         | Instruction::AttachEquipmentToAttached { .. }
@@ -323,6 +324,15 @@ impl Game {
         let mut collect_packet =
             |item: &SpellView, objects: &mut Vec<ObjectRef>, stack: &mut Vec<u64>| {
                 packet_objects(item, objects, stack);
+                if let Some(color) = required_color
+                    && let Some(event) = &item.event_object
+                    && let EventObjectFacts::DamageActor(source) = &event.facts
+                    && event.object == source.reference
+                    && source.facts.has_color(color)
+                    && self.object_ref(source.object) != source.reference
+                {
+                    matching_departures.insert(linear::identity(Some(source.reference)));
+                }
                 if let Some(color) = required_color
                     && let Some(source) = item.source
                     && source.facts.has_color(color)

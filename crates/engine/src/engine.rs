@@ -4857,6 +4857,7 @@ pub struct Observation {
     pub exertions: Option<Vec<ExertionView>>,
     /// Exact permanents that will skip their current controller's next untap.
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    /// Sorted by permanent. One entry per remaining controller untap step.
     pub next_controller_untap_locks: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next_players_untap_locks: Option<[Vec<ObjectRef>; 2]>,
@@ -15946,9 +15947,33 @@ impl Game {
         event.preventable && !self.damage_prevention_prohibited(Some(event))
     }
 
+    /// Prevention supplied by an attachment remains an ability of that
+    /// attachment, independent of the bearer’s own abilities.
+    fn attached_damage_preventions(
+        &self,
+        event: &DamageEvent,
+    ) -> impl Iterator<Item = CardId> + '_ {
+        use crate::cards::StaticAbilityFragment;
+        let recipient = match event.target {
+            Target::Card(id) => Some(self.object_ref(id)),
+            _ => None,
+        };
+        self.live_attachments_with(event.source.reference, |fragment| {
+            matches!(fragment, StaticAbilityFragment::PreventDamageByAttached)
+        })
+        .chain(recipient.into_iter().flat_map(move |recipient| {
+            self.live_attachments_with(recipient, |fragment| {
+                matches!(fragment, StaticAbilityFragment::PreventDamageToAttached)
+            })
+        }))
+    }
+
     fn damage_event_prevented(&self, event: &DamageEvent) -> bool {
         if !self.damage_prevention_allowed(event) {
             return false;
+        }
+        if self.attached_damage_preventions(event).next().is_some() {
+            return true;
         }
         if event.combat
             && (event.source.keywords.contains(Keywords::PREVENT_COMBAT_BY)

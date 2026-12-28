@@ -601,3 +601,62 @@ fn equal_color_allocations_record_snow_only_when_used() {
     settle(&mut off_color);
     assert_eq!(off_color.object_view(archdruid).counters.plus_one, 0);
 }
+
+#[test]
+fn pauper_snow_land_cost_checks_control_supertype_and_land_type() {
+    const RECLAIM: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            origin: ActivationOrigin::Graveyard,
+            cost: ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::SacrificeSnowLand,
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 2,
+                        nonland: false,
+                        other: false,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                }),
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
+            ..SNOW_BOUNCER.activated[0]
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[
+        (Card::Forest, &SNOW_FOREST),
+        (Card::HillGiant, &SNOW_BOUNCER),
+        (Card::from_name("Opt").unwrap(), &RECLAIM),
+    ]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let card = put(&mut g, p, "Opt", Zone::Graveyard);
+    let plain = put(&mut g, p, "Mountain", Zone::Battlefield);
+    let snow_creature = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let enemy = put(&mut g, p.other(), "Forest", Zone::Battlefield);
+    let start = Action::AnnounceActivate {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut g, start.clone());
+    let land = put(&mut g, p.other(), "Forest", Zone::Battlefield);
+    g.record_control(g.object_ref(land), p, None);
+    act(&mut g, start);
+    for invalid in [plain, snow_creature, enemy] {
+        let object = g.object_ref(invalid);
+        reject(&mut g, Action::ChooseAdditionalCost { object });
+    }
+    let object = g.object_ref(land);
+    act(&mut g, Action::ChooseAdditionalCost { object });
+    pay(&mut g);
+    assert_eq!(g.object_view(land).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(card).zone, Zone::Graveyard);
+    settle(&mut g);
+    assert_eq!(g.object_view(card).zone, Zone::Hand);
+}

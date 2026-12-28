@@ -26,17 +26,47 @@ pub(super) fn production_with_amount<W: CharacteristicWorld + ?Sized>(
     gates_only: bool,
     amount: u32,
 ) -> ManaProduction {
-    let types = ability_evaluation::during_visit(world, || {
-        ability_evaluation::controlled_land_mana_types(world, controller, || {
-            collect_types(world, controller)
-        })
-    });
-    let mask = types[usize::from(gates_only)];
+    let mask = types(world, controller)[usize::from(gates_only)];
     if mask == 0 || amount == 0 {
         ManaProduction::Fixed([0; 6])
     } else {
         ManaProduction::Choice { mask, amount }
     }
+}
+
+pub(super) fn land_color<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+) -> ManaProduction {
+    let mask = types(world, controller)[0] & 31;
+    if mask == 0 {
+        ManaProduction::Fixed([0; 6])
+    } else {
+        ManaProduction::Choice { mask, amount: 1 }
+    }
+}
+
+fn types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player) -> [u8; 2] {
+    ability_evaluation::during_visit(world, || {
+        ability_evaluation::controlled_land_mana_types(world, controller, || {
+            let mut own = collect_types(world, controller);
+            // A land may itself gain an ability reflecting opposing lands. One
+            // pass over both sides closes the two-player cycle, since reflecting
+            // colors cannot introduce a type without a concrete source.
+            if own.reflects_opponent {
+                let other = collect_types(world, controller.other());
+                let mut colors = other.all & 31;
+                if other.reflects_opponent {
+                    colors |= own.all & 31;
+                }
+                own.all |= colors;
+                if own.gates_reflect_opponent {
+                    own.gates |= colors;
+                }
+            }
+            [own.all, own.gates | (own.all & own.gates_from_all)]
+        })
+    })
 }
 
 fn reflected_amount<W: CharacteristicWorld + ?Sized>(
@@ -347,12 +377,19 @@ impl TypeFacts {
     }
 }
 
-fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player) -> [u8; 2] {
+#[derive(Default)]
+struct LandTypes {
+    all: u8,
+    gates: u8,
+    gates_from_all: u8,
+    reflects_opponent: bool,
+    gates_reflect_opponent: bool,
+}
+
+fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player) -> LandTypes {
     let query = characteristic_query::CharacteristicQuery::in_world(world);
-    let mut all_types = 0;
+    let mut types = LandTypes::default();
     let mut facts = TypeFacts::default();
-    let mut gate_types = 0;
-    let mut gate_can_reflect_all_lands = false;
     let active_mana = resolved_mana_grants(world);
     let layers = if inherited_activations::has_provider(world) {
         ability_evaluation::evaluate_inherited(world)
@@ -375,17 +412,27 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
         let mut land_types = query.intrinsic_mana(id).map_or(0, |color| 1 << color);
         let mut include = |recipe: ManaProduction| {
             let base = recipe.base();
-            if let ManaProduction::ControlledLandManaTypes {
-                gates_only,
-                with_plus_one,
-            } = base
-            {
-                // A Gate already belongs to both sets. Borrowing from Gates
-                // never expands their types or the types among all lands.
-                gate_can_reflect_all_lands |=
-                    gate && !gates_only && reflected_amount(world, id, with_plus_one) > 0;
-            } else {
-                land_types |= facts.production_mask(world, controller, id, base);
+            match base {
+                // A Gate already belongs to both sets. Reflecting only Gates
+                // cannot add any types to either set.
+                ManaProduction::ControlledLandManaTypes {
+                    gates_only,
+                    with_plus_one,
+                } => {
+                    if gate && !gates_only && reflected_amount(world, id, with_plus_one) > 0 {
+                        types.gates_from_all = 0b11_1111;
+                    }
+                }
+                ManaProduction::LandManaColors { opponent: false } => {
+                    if gate {
+                        types.gates_from_all |= 31;
+                    }
+                }
+                ManaProduction::LandManaColors { opponent: true } => {
+                    types.reflects_opponent = true;
+                    types.gates_reflect_opponent |= gate;
+                }
+                _ => land_types |= facts.production_mask(world, controller, id, base),
             }
         };
         if query.printed_mana_abilities_available(id) {
@@ -433,21 +480,12 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
                 include(recipe);
             }
         }
-        all_types |= land_types;
+        types.all |= land_types;
         if gate {
-            gate_types |= land_types;
+            types.gates |= land_types;
         }
     }
-    // A Gate which can echo all lands receives precisely the types of the
-    // concrete land abilities. A closed cycle of reflected abilities adds no types.
-    [
-        all_types,
-        if gate_can_reflect_all_lands {
-            all_types
-        } else {
-            gate_types
-        },
-    ]
+    types
 }
 
 fn mana_mask(recipe: ManaProduction) -> u8 {

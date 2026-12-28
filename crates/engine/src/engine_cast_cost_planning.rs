@@ -532,7 +532,10 @@ impl FundingState<'_> {
                 .filter(|row| !row.paid)
                 .find_map(|row| match row.clause {
                     CastCostClause::Additional => c.additional,
-                    CastCostClause::OriginDiscard(_) if c.additional.is_none() => {
+                    CastCostClause::OriginDiscard(_)
+                    | CastCostClause::OriginDiscardNamed { .. }
+                        if c.additional.is_none() =>
+                    {
                         row.clause.origin_object_payment().map(|(cost, _)| cost)
                     }
                     _ => None,
@@ -560,6 +563,7 @@ impl FundingState<'_> {
                 | CastCostClause::OriginForage
                 | CastCostClause::OriginEvidence(_)
                 | CastCostClause::OriginDiscard(_)
+                | CastCostClause::OriginDiscardNamed { .. }
                 | CastCostClause::OriginSacrificeCreature(_)
                 | CastCostClause::OriginGraveyardExile { .. }
                 | CastCostClause::Escape(_)
@@ -1203,6 +1207,7 @@ impl FundingState<'_> {
                 || self.colors(r.card),
                 || self.legendary(r.card),
                 || self.suspected(r.card),
+                || self.snow(r.card),
             )
             && (!spec.kind.sacrifices_permanent_as_cost()
                 || !self.sacrifice_payment_prohibited_with_query(r.card, query))
@@ -2399,6 +2404,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 }
             }
             CastCostClause::OriginDiscard(_)
+            | CastCostClause::OriginDiscardNamed { .. }
             | CastCostClause::OriginSacrificeCreature(_)
             | CastCostClause::OriginGraveyardExile { .. } => {
                 let (cost, selected) = clause
@@ -2614,6 +2620,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                                 | crate::cards::StaticAbilityFragment::NoMaximumHandSize
                                 | crate::cards::StaticAbilityFragment::PlayersNoMaximumHandSize
                                 | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
+                                | crate::cards::StaticAbilityFragment::AdjustMaximumHandSize { .. }
                                 | crate::cards::StaticAbilityFragment::SpendAnyManaForCreatures
                                 | crate::cards::StaticAbilityFragment::SpendAnyColorForSpellSubtype(_)
                         )
@@ -2881,6 +2888,27 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 .take(amount)
                 .count()
                 == amount;
+        }
+        if spec.kind == EffectChoiceKind::DiscardRandomCard {
+            // This is a payment, never a material choice. Never sample the RNG
+            // to test legality or use a favorable roll to fund a later clause.
+            let mut found = false;
+            for resource in &self.resources {
+                let object = self.reference(resource.id);
+                if !self.cost_object(spec, object, c.source) {
+                    continue;
+                }
+                if remaining.is_empty() {
+                    return true;
+                }
+                found = true;
+                if !self.cost_departures(&[object], Zone::Graveyard, &mut |world| {
+                    world.complete_cost_rows(later, remaining)
+                }) {
+                    return false;
+                }
+            }
+            return found;
         }
         if spec.kind == EffectChoiceKind::DiscardHand {
             // The last clause always discards the current hand as one batch.
@@ -3541,10 +3569,7 @@ impl Game {
             source_counter_reservation: Counters::default(),
             clauses: std::iter::once(CastCostClause::Mana)
                 .chain(craft.then_some(CastCostClause::CraftSource))
-                .chain(
-                    (spec.kind == EffectChoiceKind::SacrificeAndDiscardCard)
-                        .then_some(CastCostClause::OriginDiscard(None)),
-                )
+                .chain(CastCostClause::activation_discard(spec.kind))
                 .chain(std::iter::once(CastCostClause::Additional))
                 .map(|clause| CastCostRow {
                     clause,

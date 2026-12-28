@@ -787,3 +787,31 @@ fn attachment_blocks_trigger_keeps_the_exact_blocker_after_the_aura_is_destroyed
     advance_combat(&mut game, |g| g.state.step == Step::Main2);
     assert_eq!(game.observe(player).players[player.index()].life, 20);
 }
+
+#[test]
+fn pauper_tap_creatures_follows_the_target_players_live_team() {
+    const TAP: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                opponent_only: false,
+            })),
+            &[Instruction::TapPlayerCreatures(PlayerSet::Targeted)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &TAP)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let spell = put(&mut g, p, "Opt", Zone::Hand);
+    let ours = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let land = put(&mut g, p.other(), "Forest", Zone::Battlefield);
+    let switched = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    cast(&mut g, spell, Some(Target::Player(p.other())));
+    g.record_control(g.object_ref(switched), p, None);
+    let late = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    settle(&mut g);
+    assert!(g.object_view(late).tapped);
+    for id in [ours, land, switched] {
+        assert!(!g.object_view(id).tapped);
+    }
+}

@@ -326,3 +326,84 @@ fn legendary_aura_checks_noncast_entry_and_the_live_recipient_supertype() {
     assert_eq!(game.object_view(legend).zone, Zone::Battlefield);
     assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
 }
+
+#[test]
+fn sacrificing_an_aura_preserves_its_bearer_and_uses_last_known_shared_types() {
+    const BOOST: EquipmentSpec = EquipmentSpec {
+        stats: Stats {
+            power: 1,
+            toughness: 0,
+        },
+        keywords: Keywords::FIRST_STRIKE,
+    };
+    const AURA: CardRules = CardRules {
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+        aura: Some(AuraSpec {
+            kinds: 1,
+            relation: -1,
+            bonus: EquipmentSpec {
+                stats: Stats {
+                    power: 0,
+                    toughness: 0,
+                },
+                keywords: Keywords::NONE,
+            },
+        }),
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::BoostBearerAndSharedTypes(BOOST)],
+            guard: ActivationGuard::Always,
+            origin: ActivationOrigin::Battlefield,
+            cycling: false,
+            exhaust: false,
+            sorcery: false,
+            once_per_turn: false,
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::from_name("Bestial Bloodline").unwrap(), &AURA)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let bearer = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let allied = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let opposing = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    let unrelated = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let card = cast_aura(&mut g, p, bearer);
+    act(&mut g, activate(card));
+    if matches!(g.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut g);
+    }
+    assert_eq!(g.object_view(card).zone, Zone::Graveyard);
+    assert_eq!(stats(&g, bearer), (2, 2));
+    let branch = g.snapshot();
+    g.move_object(bearer, Zone::Graveyard);
+    settle(&mut g);
+    for unit in [allied, opposing] {
+        assert_eq!(stats(&g, unit), (3, 2));
+        assert!(g.keywords(unit).contains(Keywords::FIRST_STRIKE));
+    }
+    assert!(!g.keywords(unrelated).contains(Keywords::FIRST_STRIKE));
+    let late = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    assert!(!g.keywords(late).contains(Keywords::FIRST_STRIKE));
+    g.restore(&branch).unwrap();
+    // Changing the bearer to a Giant before it leaves replaces the
+    // recorded Bear type without changing the paid Aura cost.
+    let mut original = g.clone();
+    settle(&mut original);
+    assert_eq!(stats(&original, bearer), (3, 2));
+    assert!(original.keywords(bearer).contains(Keywords::FIRST_STRIKE));
+    let change = put(&mut g, p, "Giant Growth", Zone::Hand);
+    cast(&mut g, change, Some(Target::Card(bearer)));
+    let packet = g.state.stack.last().unwrap().clone();
+    g.set_creature_types(&packet, Subject::Targets, &["Giant"]);
+    assert!(!g.has_subtype(bearer, "Bear"));
+    g.move_object(bearer, Zone::Exile);
+    settle(&mut g);
+    assert_eq!(stats(&g, allied), (2, 2));
+    assert_eq!(stats(&g, unrelated), (4, 3));
+    assert!(g.keywords(unrelated).contains(Keywords::FIRST_STRIKE));
+}

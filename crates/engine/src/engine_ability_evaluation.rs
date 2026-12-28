@@ -67,6 +67,7 @@ struct Layers {
     recipes: Option<Vec<usize>>,
     named_counters: Option<Vec<usize>>,
     attachments: Option<Rc<linear::IdMap<Vec<CardId>>>>,
+    protection_rows: Option<Rc<linear::IdMap<Vec<usize>>>>,
     animations_by_recipient: Option<Rc<linear::IdMap<Vec<usize>>>>,
     face_down: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
@@ -153,6 +154,7 @@ pub(super) fn during_visit<T>(
             recipes: None,
             named_counters: None,
             attachments: None,
+            protection_rows: None,
             animations_by_recipient: None,
             face_down: None,
             provider_times: None,
@@ -231,6 +233,50 @@ pub(super) fn attached_objects<W: CharacteristicWorld + ?Sized>(
         next += 1;
         legality_work::charge(1);
         Some(id)
+    })
+}
+
+/// A target search may inspect every permanent in the same immutable visit.
+/// Index protection grants once by exact recipient, leaving the layer and
+/// source checks to the caller. Never rescan unrelated activation grants.
+pub(super) fn protection_grants<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: ObjectRef,
+) -> impl Iterator<Item = (u64, crate::cards::ProtectionQuality)> + '_ {
+    let rows = world.game().state.self_granted_abilities.as_ref();
+    let index = rows.filter(|rows| !rows.is_empty()).map(|rows| {
+        current(world, |layers| layers.protection_rows.clone())
+            .flatten()
+            .unwrap_or_else(|| {
+                let mut index = linear::IdMap::<Vec<usize>>::default();
+                for (position, row) in rows.iter().enumerate() {
+                    if matches!(row.kind, SelfGrantedAbilityKind::ProtectionFrom(_))
+                        && row
+                            .expires_turn
+                            .is_none_or(|turn| turn == world.game().state.turn)
+                    {
+                        index
+                            .entry(linear::identity(Some(row.recipient)))
+                            .push(position);
+                    }
+                }
+                let index = Rc::new(index);
+                current(world, |layers| {
+                    layers.protection_rows = Some(Rc::clone(&index))
+                });
+                index
+            })
+    });
+    let key = linear::identity(Some(recipient));
+    let mut next = 0;
+    std::iter::from_fn(move || {
+        let pos = *index.as_ref()?.get(key)?.get(next)?;
+        next += 1;
+        let row = &rows?[pos];
+        let SelfGrantedAbilityKind::ProtectionFrom(quality) = row.kind else {
+            unreachable!()
+        };
+        Some((row.timestamp, quality))
     })
 }
 

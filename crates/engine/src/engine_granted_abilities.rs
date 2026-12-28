@@ -277,6 +277,7 @@ impl Game {
                             | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                             | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                             | TriggerCondition::LifeGained { .. }
+                            | TriggerCondition::SelfEntersOrYouGainLife
                             | TriggerCondition::LifeGainedFromWhiteInstantSorcery
                             | TriggerCondition::LifePaid { .. }
                             | TriggerCondition::LifeGainedOrLostOwnTurn

@@ -142,6 +142,8 @@ pub struct CastPaymentEvent {
     pub cast_during_casters_main_phase: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub escaped: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub madness_paid: bool,
     pub payment: Mana,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub treasure_mana_spent: bool,
@@ -223,6 +225,7 @@ impl SpellView {
                 cast_from_own_hand: cast.cast_from_own_hand,
                 cast_during_casters_main_phase: cast.cast_during_casters_main_phase,
                 escaped: cast.method.is_escape() && cast.origin == Zone::Graveyard,
+                madness_paid: cast.method == CastMethod::Madness,
                 payment: cast.payment,
                 treasure_mana_spent: cast.treasure_mana_spent,
                 treasure_mana_units: cast.treasure_mana_units,

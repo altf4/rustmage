@@ -184,7 +184,11 @@ impl Announcement {
         if !self.additional_paid
             && let Some(spec) = self.additional_cost()
         {
-            if zone == Zone::Hand && spec.kind == EffectChoiceKind::DiscardHand
+            if zone == Zone::Hand
+                && matches!(
+                    spec.kind,
+                    EffectChoiceKind::DiscardHand | EffectChoiceKind::DiscardRandomCard
+                )
                 || same_source.is_some()
                     && matches!(spec.kind, EffectChoiceKind::ExileSourceAndNamed { .. })
             {
@@ -264,6 +268,9 @@ impl Announcement {
                     .filter(|row| !row.paid)
                     .any(|row| match row.clause {
                         CastCostClause::OriginDiscard(Some(r))
+                        | CastCostClause::OriginDiscardNamed {
+                            selected: Some(r), ..
+                        }
                         | CastCostClause::SneakReturn(Some(r))
                         | CastCostClause::WebSlingingReturn(Some(r))
                         | CastCostClause::BeamMeUpReturn(Some(r), _) => r == object,

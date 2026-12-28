@@ -69,7 +69,13 @@ impl Game {
     }
 
     pub(super) fn destroy_without_regeneration(&mut self, targets: &[BoundTarget]) {
-        let ids = self.destruction_ids(Self::destruction_targets(targets));
+        self.destroy_objects_without_regeneration(Self::destruction_targets(targets));
+    }
+    pub(super) fn destroy_objects_without_regeneration(
+        &mut self,
+        objects: impl IntoIterator<Item = ObjectRef>,
+    ) {
+        let ids = self.destruction_ids(objects);
         let (events, observers) =
             self.destroy_ids_with_cause(ids, DestructionCause::EffectWithoutRegeneration);
         self.finish_zone_events(&events, &observers);

@@ -1017,6 +1017,11 @@ pub enum StaticAbilityFragment {
     NoMaximumHandSize,
     PlayersNoMaximumHandSize,
     MaximumHandSize(u16),
+    /// Increase or reduce the live maximum, following its current controller.
+    AdjustMaximumHandSize {
+        opponent: bool,
+        amount: i16,
+    },
     /// While the controller has at least this many card types in their graveyard,
     /// the opponent's maximum is the base minus the live count, floored at zero.
     OpponentMaximumHandSizeByGraveyardTypes {
@@ -1548,6 +1553,10 @@ pub enum StaticAbilityFragment {
     AttachedCannotBeBlockedByPowerAtLeast(i128),
     /// This attachment prevents all combat damage dealt by its bearer.
     PreventAttachedCombatDamage,
+    /// Prevent all preventable damage dealt by the attached permanent.
+    PreventDamageByAttached,
+    /// Prevent all preventable damage dealt to the attached permanent.
+    PreventDamageToAttached,
     CannotBeBlockedByCreaturesWithKeyword(Keywords),
     CannotBeBlockedByCreaturesOfColor(u8),
     OnlyBlockedByCreaturesOfSubtype(&'static str),

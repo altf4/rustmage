@@ -740,6 +740,8 @@ pub struct CardExtras {
     pub gift: Option<GiftSpec>,
     /// +1/+1 counters added as this permanent enters for each paid kicker cost.
     pub kicked_entry_counters: u16,
+    /// These abilities arrive with a kicked permanent and last for that incarnation.
+    pub kicked_entry_keywords: Keywords,
     /// Mill this many cards per paid kicker cost before the permanent enters.
     pub entry_mill_per_kick: u16,
     pub counter_keyword_grants: &'static [(CounterKind, Keywords)],
@@ -812,6 +814,8 @@ pub struct CardExtras {
     /// This Aura can enchant only an object that is currently legendary.
     pub enchant_legendary: bool,
     pub enchant_basic: bool,
+    /// Additional live enchant requirement, separate from spell targeting.
+    pub enchant_restriction: Option<EnchantRestriction>,
     pub enchant_player: bool,
     pub enchanted_modifiers: &'static [EnchantedModifier],
     pub flash_surcharge: Option<ManaCost>,
@@ -956,6 +960,7 @@ impl CardExtras {
         kicker_additional_cost: None,
         gift: None,
         kicked_entry_counters: 0,
+        kicked_entry_keywords: Keywords::NONE,
         entry_mill_per_kick: 0,
         counter_keyword_grants: &[],
         offspring_cost: None,
@@ -1005,6 +1010,7 @@ impl CardExtras {
         aura_kind_or_subtype: None,
         enchant_legendary: false,
         enchant_basic: false,
+        enchant_restriction: None,
         enchant_player: false,
         enchanted_modifiers: &[],
         flash_surcharge: None,

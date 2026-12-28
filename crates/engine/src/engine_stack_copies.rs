@@ -307,6 +307,30 @@ impl Game {
                         .card
                         .is_legendary())
             }
+            TargetRule::SpellTypes {
+                kinds,
+                subtypes,
+                excluded_subtypes,
+                targets_controlled_permanent,
+            } => {
+                let Some(current) = spell_kinds(kinds) else {
+                    return false;
+                };
+                let Some(source) = item.source else {
+                    return false;
+                };
+                let matches = |subtype: &&str| self.has_subtype(source.id, subtype);
+                ((kinds == 0 && subtypes.is_empty())
+                    || current & kinds != 0
+                    || subtypes.iter().any(matches))
+                    && !excluded_subtypes.iter().any(matches)
+                    && (!targets_controlled_permanent
+                        || self.stack_target_rule_matches(
+                            TargetRule::SpellTargetsControlledPermanent,
+                            item,
+                            controller,
+                        ))
+            }
             TargetRule::SpellKinds { kinds, excluded } => spell_kinds(kinds | excluded)
                 .is_some_and(|current| {
                     (kinds == 0 || current & kinds != 0) && current & excluded == 0

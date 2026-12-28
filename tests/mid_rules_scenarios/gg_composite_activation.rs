@@ -129,3 +129,100 @@ fn ordered_discard_and_sacrifice_require_both_resources_and_can_be_paid_in_eithe
         assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, before + 2);
     }
 }
+
+const GRANDEUR: CardRules = CardRules {
+    activated: &[ActivatedAbility {
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::SacrificePermanentsAndDiscardNamed {
+                    count: 2,
+                    name: "Grizzly Bears",
+                },
+                filter: SacrificeFilter {
+                    kinds: 2,
+                    subtype: Some("Mountain"),
+                    ..PIT.activated[0].cost.additional.unwrap().filter
+                },
+            }),
+            ..ActivationCost::ZERO
+        },
+        ..PIT.activated[0]
+    }],
+    ..PIT
+};
+
+#[test]
+fn named_discard_and_group_sacrifice_require_distinct_matching_objects_in_either_order() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GRANDEUR)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let land = put(&mut g, p, "Mountain", Zone::Battlefield);
+    let opposing = put(&mut g, p.other(), "Mountain", Zone::Battlefield);
+    let other = put(&mut g, p, "Swamp", Zone::Battlefield);
+    let wrong = put(&mut g, p, "Island", Zone::Hand);
+    let named = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+    reject(&mut g, activate(source));
+    let land2 = put(&mut g, p, "Mountain", Zone::Battlefield);
+    let mut missing = g.clone();
+    missing.move_object(named, Zone::Exile);
+    reject(&mut missing, activate(source));
+    let idx = g
+        .legal_actions()
+        .iter()
+        .position(|a| *a == activate(source))
+        .unwrap();
+    let mut indexed = g.clone();
+    indexed.apply_index(p, indexed.revision(), idx).unwrap();
+    act(&mut g, activate(source));
+    assert_eq!(g.snapshot(), indexed.snapshot());
+    let choose = |id| Action::ChooseAdditionalCost {
+        object: g.object_ref(id),
+    };
+    let [first, second, wrong_land, wrong_owner, wrong_name] =
+        [land, land2, other, opposing, wrong].map(choose);
+    let discard = CastCostClause::OriginDiscardNamed {
+        name: "Grizzly Bears",
+        selected: None,
+    };
+    let checkpoint = g.snapshot();
+    for discard_first in [false, true] {
+        g.restore(&checkpoint).unwrap();
+        if discard_first {
+            pay_clause(&mut g, discard, Some(named));
+        }
+        pay_clause(&mut g, CastCostClause::Additional, Some(land));
+        assert_eq!(g.object_view(land).zone, Zone::Battlefield);
+        reject(&mut g, first.clone());
+        reject(&mut g, wrong_owner.clone());
+        reject(&mut g, wrong_land.clone());
+        act(&mut g, second.clone());
+        if !discard_first {
+            let idx = g
+                .state
+                .announcing
+                .as_ref()
+                .unwrap()
+                .cast_costs
+                .as_ref()
+                .unwrap()
+                .clauses
+                .iter()
+                .position(|row| row.clause == discard)
+                .unwrap();
+            act(&mut g, Action::ChooseCastCost { clause: idx as u16 });
+            reject(&mut g, wrong_name.clone());
+            let object = g.object_ref(named);
+            act(&mut g, Action::ChooseAdditionalCost { object });
+        }
+        pay_clause(&mut g, CastCostClause::Mana, None);
+        for id in [named, land, land2] {
+            assert_eq!(g.object_view(id).zone, Zone::Graveyard);
+        }
+        assert_eq!(g.object_view(wrong).zone, Zone::Hand);
+        let before = g.state.players[p.index()].cards_drawn_this_turn;
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, before + 2);
+    }
+}

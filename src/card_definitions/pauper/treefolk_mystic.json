@@ -1,0 +1,64 @@
+{
+  "name": "Treefolk Mystic",
+  "catalogue_id": 17045,
+  "oracle_id": "68a6fd00-9cb0-4518-97aa-b7f475da58c1",
+  "facts_sha256": "8150a1d67580395c40d4a6a9775f9c0442f44c0603a218f5cab153ad974414ec",
+  "physical_metadata_sha256": "7e683be19f2b97104b5f51cda10d1766941bdac09b7c74e73db0c1250c9f98ef",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TreefolkMystic.java",
+  "java_sha256": "5b8bfd30c4e03a9614c817f27a03c26a2b9f22197fa0ab628bf86a55caf676bb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/BlocksOrBlockedByCreatureSourceTriggeredAbility.java",
+      "sha256": "9164334a682f1c4db627c8aed8a861fbb0c5d48fdc2ef698cff3584982f78414"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyAllAttachedToTargetEffect.java",
+      "sha256": "40ba5629d56c7ffd4883b468f2d4b5ea7911a7f70215cc3f99ec883b16bc5fc4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9697acf5-9bc5-411d-8574-fe6185f18672",
+    "set": "ulg",
+    "collector_number": "114",
+    "uri": "https://scryfall.com/card/ulg/114/treefolk-mystic?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9697acf5-9bc5-411d-8574-fe6185f18672",
+    "type_line": "Creature — Treefolk",
+    "oracle_text_sha256": "228b54822414c41671357885e839979580e7fba676ec35797371ae242d518e8e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered18.rs::treefolk_destroys_each_aura_on_the_opposing_creature"
+}

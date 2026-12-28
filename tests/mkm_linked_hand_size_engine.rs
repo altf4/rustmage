@@ -192,3 +192,62 @@ fn loss_and_phasing_end_the_link_without_renewal_and_cleanup_uses_the_latest_set
         assert_eq!(branch.hand_count(player), remaining);
     }
 }
+
+#[test]
+fn continuous_hand_size_changes_follow_controller_and_newer_setters() {
+    const LOWER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::AdjustMaximumHandSize {
+                opponent: true,
+                amount: -2,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    const HIGHER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::AdjustMaximumHandSize {
+                opponent: false,
+                amount: 1,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Bear Cub").unwrap(), &LOWER),
+        (Card::GrizzlyBears, &HIGHER),
+        (Card::from_name("Short Bow").unwrap(), &FINITE_SETTER),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let enemy = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    assert_eq!(g.maximum_hand_size(p), Some(5));
+    let fixed = put(&mut g, p, "Short Bow", Zone::Battlefield);
+    assert_eq!(g.maximum_hand_size(p), Some(4));
+    let bonus = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    assert_eq!(g.maximum_hand_size(p), Some(5));
+    g.move_object(fixed, Zone::Graveyard);
+    assert_eq!(g.maximum_hand_size(p), Some(6));
+    g.change_controller(g.object_ref(enemy), p);
+    assert_eq!(g.maximum_hand_size(p), Some(8));
+    assert_eq!(g.maximum_hand_size(p.other()), Some(5));
+    g.phase_out_batch(&[bonus]);
+    assert_eq!(g.maximum_hand_size(p), Some(7));
+    g.phase_in_for_untap(p);
+    g.grant_no_maximum_hand_size(p);
+    blink(&mut g, bonus);
+    assert_eq!(g.maximum_hand_size(p), None);
+    assert!(
+        g.hand_size_timeline()
+            .unwrap()
+            .sources
+            .iter()
+            .any(|row| row.adjustment == Some(1) && row.source == g.object_ref(bonus))
+    );
+}

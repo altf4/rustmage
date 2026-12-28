@@ -8,8 +8,11 @@ pub struct HandSizeSourceView {
     pub source: ObjectRef,
     pub timestamp: u64,
     /// The value of this setter before considering availability or other setters.
-    /// None denotes an unlimited maximum.
+    /// None denotes no limit for a setter or no assigned value for an adjustment.
     pub maximum: Option<u16>,
+    /// Signed modifier rather than an assignment to the maximum.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub adjustment: Option<i16>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -52,6 +55,7 @@ pub(super) enum HandSizeSetting {
     Unlimited,
     UnlimitedBoth,
     Fixed(u16),
+    Adjustment { opponent: bool, amount: i16 },
     OpponentGraveyardTypes { base: u16, minimum: u16 },
 }
 impl HandSizeSetting {
@@ -60,6 +64,9 @@ impl HandSizeSetting {
             F::NoMaximumHandSize => Some(Self::Unlimited),
             F::PlayersNoMaximumHandSize => Some(Self::UnlimitedBoth),
             F::MaximumHandSize(n) => Some(Self::Fixed(n)),
+            F::AdjustMaximumHandSize { opponent, amount } => {
+                Some(Self::Adjustment { opponent, amount })
+            }
             F::OpponentMaximumHandSizeByGraveyardTypes { base, minimum } => {
                 Some(Self::OpponentGraveyardTypes { base, minimum })
             }
@@ -74,6 +81,7 @@ impl HandSizeSetting {
             Self::OpponentGraveyardTypes { .. } => player == controller.other(),
             Self::Unlimited | Self::Fixed(_) => player == controller,
             Self::UnlimitedBoth => true,
+            Self::Adjustment { opponent, .. } => (player != controller) == opponent,
         }
     }
 }
@@ -286,11 +294,10 @@ impl Game {
             }))
             .max()
             .map_or((0, Some(7)), |t| (t, None));
-        for row in &s.sources {
+        let active = |row: &HandSizeSource| {
             let id = row.source.card;
             let controller = self.state.objects[id as usize].controller;
-            if row.timestamp < result.0
-                || !row.setting.affects(controller, player)
+            if !row.setting.affects(controller, player)
                 || !(self.on_battlefield(id)
                     || self.state.objects[id as usize].zone == Zone::Command
                         && self.state.objects[id as usize].card.is_emblem())
@@ -299,20 +306,41 @@ impl Game {
                     HandSizeSetting::from_fragment(fragment) == Some(row.setting)
                 })
             {
+                return None;
+            }
+            Some(controller)
+        };
+        for row in &s.sources {
+            if row.timestamp < result.0 || matches!(row.setting, HandSizeSetting::Adjustment { .. })
+            {
                 continue;
             }
-            let (maximum, active) = self.hand_size_assignment(row, controller);
-            if active {
+            let Some(controller) = active(row) else {
+                continue;
+            };
+            let (maximum, applies) = self.hand_size_assignment(row, controller);
+            if applies {
                 result = (row.timestamp, maximum);
             }
         }
         result.1.map(|base| {
-            let remaining = s
-                .reductions
-                .iter()
-                .filter(|row| row.player == player && row.timestamp > result.0)
-                .fold(base, |size, row| size.saturating_sub(row.amount));
-            usize::from(remaining)
+            // Only modifiers after the latest active assignment can contribute.
+            // Sum signed changes before flooring so that opposing changes commute.
+            let mut size = i128::from(base);
+            for row in &s.sources {
+                if row.timestamp > result.0
+                    && let HandSizeSetting::Adjustment { amount, .. } = row.setting
+                    && active(row).is_some()
+                {
+                    size += i128::from(amount);
+                }
+            }
+            for row in &s.reductions {
+                if row.player == player && row.timestamp > result.0 {
+                    size -= i128::from(row.amount);
+                }
+            }
+            usize::try_from(size.max(0)).capacity("maximum hand size exhausted")
         })
     }
     fn hand_size_assignment(
@@ -323,6 +351,7 @@ impl Game {
         match row.setting {
             HandSizeSetting::Unlimited | HandSizeSetting::UnlimitedBoth => (None, true),
             HandSizeSetting::Fixed(maximum) => (Some(maximum), true),
+            HandSizeSetting::Adjustment { .. } => (None, false),
             HandSizeSetting::OpponentGraveyardTypes { base, minimum } => {
                 let count = self.stat_value(
                     StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
@@ -354,6 +383,10 @@ impl Game {
                             source: row.source,
                             timestamp: row.timestamp,
                             maximum,
+                            adjustment: match row.setting {
+                                HandSizeSetting::Adjustment { amount, .. } => Some(amount),
+                                _ => None,
+                            },
                         }
                     })
                     .collect(),

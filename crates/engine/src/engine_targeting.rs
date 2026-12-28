@@ -42,6 +42,7 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             | TargetRule::SpellTargetsPlayer
             | TargetRule::SpellTargetsControlledArtifactOrCreature
             | TargetRule::SpellTargetsControlledPermanent
+            | TargetRule::SpellTypes { .. }
             | TargetRule::SpellKinds { .. }
             | TargetRule::SpellKindsControlled { .. }
             | TargetRule::SpellCharacteristics { .. } => return true,
@@ -4718,6 +4719,13 @@ impl Game {
                     TargetPredicate::EquipmentAttachedToSource => {
                         world.equipment_attached_to(id, source)
                     }
+                    TargetPredicate::AuraAttachedToCreature => {
+                        world.is_aura(id)
+                            && object.attached_to.is_some_and(|bearer| {
+                                world.attachment_link(world.reference(id), bearer)
+                                    && world.kinds(bearer.card) & 1 != 0
+                            })
+                    }
                     TargetPredicate::AuraOrEquipmentAttachedToControlledCreature => {
                         (world.is_aura(id) || world.is_equipment(id))
                             && object.attached_to.is_some_and(|bearer| {
@@ -5960,10 +5968,14 @@ impl Game {
             return;
         }
         if let Some(a) = &mut self.state.announcing
-            && a.additional_cost()
-                .is_some_and(|cost| cost.kind == EffectChoiceKind::DiscardHand)
+            && a.additional_cost().is_some_and(|cost| {
+                matches!(
+                    cost.kind,
+                    EffectChoiceKind::DiscardHand | EffectChoiceKind::DiscardRandomCard
+                )
+            })
         {
-            // The whole hand is sampled at payment, after the mana window.
+            // Automatic discards sample the hand at payment, after the mana window.
             a.additional_group_complete = true;
         }
         if self.start_crew_payment() {

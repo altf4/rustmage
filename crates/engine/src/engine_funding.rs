@@ -847,6 +847,7 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                     || world.colors(reference.card),
                     || world.legendary(reference.card),
                     || world.suspected(reference.card),
+                    || world.snow(reference.card),
                 )
         })
     })
@@ -1120,6 +1121,7 @@ impl<'g> FundingState<'g> {
             }
             ManaProduction::DistinctCreaturePowers => ManaProduction::any_color(u32::MAX),
             ManaProduction::LinkedExileCardColor
+            | ManaProduction::LandManaColors { .. }
             | ManaProduction::SourceColorsWithOtherActivation
             | ManaProduction::SourceColors
             | ManaProduction::CommanderIdentity
@@ -1750,6 +1752,7 @@ impl<'g> FundingState<'g> {
                             || ability_world::CharacteristicWorld::colors(self, r.card),
                             || ability_world::CharacteristicWorld::legendary(self, r.card),
                             || ability_world::CharacteristicWorld::suspected(self, r.card),
+                            || ability_world::CharacteristicWorld::snow(self, r.card),
                         )
                 })
             }))
@@ -4447,6 +4450,7 @@ impl<'g> FundingState<'g> {
                 let fixed = match recipe {
                     ManaProduction::ColorsAmongControlledPermanents
                     | ManaProduction::ControlledLandManaTypes { .. }
+                    | ManaProduction::LandManaColors { .. }
                     | ManaProduction::ChosenColor
                     | ManaProduction::ChosenColorAmount(_)
                     | ManaProduction::CommanderIdentity

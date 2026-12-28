@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "adb2834515516badbac3e0d623a9df2a6d5289c075bfafbb0f9a0f9a3b32d85a",
+  "catalogue_version": "cbf25171ccf8b2d5b08f8c1cc4a0fdc618581fec07f55b7d36ff22de5089b920",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 15873,
+  "implemented_total": 15963,
   "token_definitions": 438,
   "emblem_definitions": 49,
   "adventure_definitions": 116,
@@ -127165,6 +127165,726 @@
       "implemented": true,
       "implementation": "typed_rust",
       "definition": "src/card_definitions/pauper/siege_smash.rs",
+      "set": "mh3"
+    },
+    {
+      "name": "Harvester Druid",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/harvester_druid.rs",
+      "set": "jud"
+    },
+    {
+      "name": "Quirion Explorer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/quirion_explorer.rs",
+      "set": "c16"
+    },
+    {
+      "name": "Sylvok Explorer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/sylvok_explorer.rs",
+      "set": "c16"
+    },
+    {
+      "name": "Battle-Scarred Goblin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/battle_scarred_goblin.rs",
+      "set": "hoc"
+    },
+    {
+      "name": "East-Mark Cavalier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/east_mark_cavalier.rs",
+      "set": "ltr"
+    },
+    {
+      "name": "Ethereal Ambush",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/ethereal_ambush.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Goblin Swine-Rider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/goblin_swine_rider.rs",
+      "set": "vis"
+    },
+    {
+      "name": "Gorgon Recluse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/gorgon_recluse.rs",
+      "set": "tsr"
+    },
+    {
+      "name": "Lowland Basilisk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/lowland_basilisk.rs",
+      "set": "tpr"
+    },
+    {
+      "name": "MACH-1, Swooping Scoundrel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/mach_1_swooping_scoundrel.rs",
+      "set": "msc"
+    },
+    {
+      "name": "Ogre Leadfoot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/ogre_leadfoot.rs",
+      "set": "mrd"
+    },
+    {
+      "name": "Phyrexian Bloodstock",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/phyrexian_bloodstock.rs",
+      "set": "pls"
+    },
+    {
+      "name": "Phyrexian Reaper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/phyrexian_reaper.rs",
+      "set": "inv"
+    },
+    {
+      "name": "Phyrexian Slayer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/phyrexian_slayer.rs",
+      "set": "inv"
+    },
+    {
+      "name": "Port Inspector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/port_inspector.rs",
+      "set": "mmq"
+    },
+    {
+      "name": "Sawtooth Ogre",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/sawtooth_ogre.rs",
+      "set": "wth"
+    },
+    {
+      "name": "Soul Summons",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/soul_summons.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Sultai Emissary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/sultai_emissary.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Tangle Asp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/tangle_asp.rs",
+      "set": "5dn"
+    },
+    {
+      "name": "Tel-Jilad Wolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/tel_jilad_wolf.rs",
+      "set": "dst"
+    },
+    {
+      "name": "Treefolk Mystic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/treefolk_mystic.rs",
+      "set": "ulg"
+    },
+    {
+      "name": "Venomous Dragonfly",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/venomous_dragonfly.rs",
+      "set": "mmq"
+    },
+    {
+      "name": "Brink of Disaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/brink_of_disaster.rs",
+      "set": "m12"
+    },
+    {
+      "name": "Call to Serve",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/call_to_serve.rs",
+      "set": "avr"
+    },
+    {
+      "name": "Coral Net",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/coral_net.rs",
+      "set": "tor"
+    },
+    {
+      "name": "Crystallization",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/crystallization.rs",
+      "set": "arb"
+    },
+    {
+      "name": "Detainment Spell",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/detainment_spell.rs",
+      "set": "tsp"
+    },
+    {
+      "name": "Entangling Vines",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/entangling_vines.rs",
+      "set": "m10"
+    },
+    {
+      "name": "Fledgling Osprey",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/fledgling_osprey.rs",
+      "set": "uds"
+    },
+    {
+      "name": "Gate Hound",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/gate_hound.rs",
+      "set": "rav"
+    },
+    {
+      "name": "Glimmerdust Nap",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/glimmerdust_nap.rs",
+      "set": "lrw"
+    },
+    {
+      "name": "Ice Cage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/ice_cage.rs",
+      "set": "m12"
+    },
+    {
+      "name": "Kjeldoran Pride",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/kjeldoran_pride.rs",
+      "set": "all"
+    },
+    {
+      "name": "Psychic Venom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/psychic_venom.rs",
+      "set": "me1"
+    },
+    {
+      "name": "Relic Putrescence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/relic_putrescence.rs",
+      "set": "som"
+    },
+    {
+      "name": "Runner's Bane",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/runner_s_bane.rs",
+      "set": "dgm"
+    },
+    {
+      "name": "Skyrider Trainee",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/skyrider_trainee.rs",
+      "set": "gpt"
+    },
+    {
+      "name": "Sleeping Potion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/sleeping_potion.rs",
+      "set": "pls"
+    },
+    {
+      "name": "Soul-Strike Technique",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/soul_strike_technique.rs",
+      "set": "mh1"
+    },
+    {
+      "name": "Spectral Prison",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/spectral_prison.rs",
+      "set": "avr"
+    },
+    {
+      "name": "Spinal Graft",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/spinal_graft.rs",
+      "set": "tpr"
+    },
+    {
+      "name": "Stasis Cell",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/stasis_cell.rs",
+      "set": "cns"
+    },
+    {
+      "name": "Uncontrolled Infestation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/uncontrolled_infestation.rs",
+      "set": "scg"
+    },
+    {
+      "name": "Yoke of the Damned",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/yoke_of_the_damned.rs",
+      "set": "ddj"
+    },
+    {
+      "name": "Commander's Sphere",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/commander_s_sphere.rs",
+      "set": "ecc"
+    },
+    {
+      "name": "Crown of Ascension",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/crown_of_ascension.rs",
+      "set": "ons"
+    },
+    {
+      "name": "Crown of Awe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/crown_of_awe.rs",
+      "set": "ons"
+    },
+    {
+      "name": "Crown of Fury",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/crown_of_fury.rs",
+      "set": "ons"
+    },
+    {
+      "name": "Crown of Suspicion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/crown_of_suspicion.rs",
+      "set": "ons"
+    },
+    {
+      "name": "Crown of Vigor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/crown_of_vigor.rs",
+      "set": "ons"
+    },
+    {
+      "name": "Defang",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/defang.rs",
+      "set": "avr"
+    },
+    {
+      "name": "Fellwar Stone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/fellwar_stone.rs",
+      "set": "frc"
+    },
+    {
+      "name": "Inviolability",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/inviolability.rs",
+      "set": "mmq"
+    },
+    {
+      "name": "Muzzle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/muzzle.rs",
+      "set": "mmq"
+    },
+    {
+      "name": "Avoid Fate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/avoid_fate.rs",
+      "set": "tsb"
+    },
+    {
+      "name": "Faerie Trickery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/faerie_trickery.rs",
+      "set": "lrw"
+    },
+    {
+      "name": "Gruesome Discovery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/gruesome_discovery.rs",
+      "set": "dka"
+    },
+    {
+      "name": "Hisoka's Defiance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/hisoka_s_defiance.rs",
+      "set": "chk"
+    },
+    {
+      "name": "Lapse of Certainty",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/lapse_of_certainty.rs",
+      "set": "con"
+    },
+    {
+      "name": "Memory Lapse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/memory_lapse.rs",
+      "set": "ema"
+    },
+    {
+      "name": "Nullify",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/nullify.rs",
+      "set": "bng"
+    },
+    {
+      "name": "Piety Charm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/piety_charm.rs",
+      "set": "ons"
+    },
+    {
+      "name": "Psychic Spear",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/psychic_spear.rs",
+      "set": "bok"
+    },
+    {
+      "name": "Sapphire Charm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/sapphire_charm.rs",
+      "set": "mir"
+    },
+    {
+      "name": "Aura Finesse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/aura_finesse.rs",
+      "set": "roe"
+    },
+    {
+      "name": "Celestial Flare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/celestial_flare.rs",
+      "set": "ori"
+    },
+    {
+      "name": "Graceful Reprieve",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/graceful_reprieve.rs",
+      "set": "mm3"
+    },
+    {
+      "name": "Acceptable Losses",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/acceptable_losses.rs",
+      "set": "ody"
+    },
+    {
+      "name": "Mage il-Vec",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/mage_il_vec.rs",
+      "set": "tpr"
+    },
+    {
+      "name": "Pardic Lancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/pardic_lancer.rs",
+      "set": "tor"
+    },
+    {
+      "name": "Pardic Swordsmith",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/pardic_swordsmith.rs",
+      "set": "ody"
+    },
+    {
+      "name": "Sonic Burst",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/sonic_burst.rs",
+      "set": "exo"
+    },
+    {
+      "name": "Sonic Seizure",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/sonic_seizure.rs",
+      "set": "tor"
+    },
+    {
+      "name": "Dawnglare Invoker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/dawnglare_invoker.rs",
+      "set": "cm2"
+    },
+    {
+      "name": "Haunted Fengraf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/haunted_fengraf.rs",
+      "set": "c18"
+    },
+    {
+      "name": "Retrofitted Transmogrant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/retrofitted_transmogrant.rs",
+      "set": "mh3"
+    },
+    {
+      "name": "Whiteout",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/whiteout.rs",
+      "set": "me2"
+    },
+    {
+      "name": "Benalish Lancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/benalish_lancer.rs",
+      "set": "ddg"
+    },
+    {
+      "name": "Faerie Squadron",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/faerie_squadron.rs",
+      "set": "inv"
+    },
+    {
+      "name": "Gnat Miser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/gnat_miser.rs",
+      "set": "sok"
+    },
+    {
+      "name": "Minamo Scrollkeeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/minamo_scrollkeeper.rs",
+      "set": "cns"
+    },
+    {
+      "name": "Pouncing Kavu",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/pouncing_kavu.rs",
+      "set": "inv"
+    },
+    {
+      "name": "Thought Nibbler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/thought_nibbler.rs",
+      "set": "ody"
+    },
+    {
+      "name": "Anointer of Valor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/anointer_of_valor.rs",
+      "set": "2x2"
+    },
+    {
+      "name": "Cyclopean Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/cyclopean_giant.rs",
+      "set": "tsp"
+    },
+    {
+      "name": "Daru Spiritualist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/daru_spiritualist.rs",
+      "set": "scg"
+    },
+    {
+      "name": "Ethersworn Shieldmage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/ethersworn_shieldmage.rs",
+      "set": "arc"
+    },
+    {
+      "name": "Grave Scrabbler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/grave_scrabbler.rs",
+      "set": "tsr"
+    },
+    {
+      "name": "Haze Frog",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/haze_frog.rs",
+      "set": "roe"
+    },
+    {
+      "name": "Skoa, Embermage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/skoa_embermage.rs",
       "set": "mh3"
     }
   ]

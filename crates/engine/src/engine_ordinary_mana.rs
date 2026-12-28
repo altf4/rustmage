@@ -44,6 +44,7 @@ pub(super) fn recipe(recipe: ManaProduction) -> bool {
             | ManaProduction::CountSubtype { .. }
             | ManaProduction::ColorsAmongControlledPermanents
             | ManaProduction::ControlledLandManaTypes { .. }
+            | ManaProduction::LandManaColors { .. }
             | ManaProduction::TapLegendaryPermanentColor
             | ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor
             | ManaProduction::SourceColorsWithOtherActivation

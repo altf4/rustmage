@@ -436,6 +436,9 @@ impl Game {
     }
     /// Explicit counters share one check. Abilities are independent of their source spell.
     pub(super) fn counter_stack_item(&mut self, id: u64, exile: bool) -> bool {
+        self.counter_stack_item_to(id, if exile { Zone::Exile } else { Zone::Graveyard })
+    }
+    pub(super) fn counter_stack_item_to(&mut self, id: u64, destination: Zone) -> bool {
         let Some(index) = self.state.stack.iter().position(|s| s.id == id) else {
             return false;
         };
@@ -447,7 +450,7 @@ impl Game {
             let Some(source) = victim.source else {
                 return false;
             };
-            self.move_object(source.id, if exile { Zone::Exile } else { Zone::Graveyard });
+            self.move_object(source.id, destination);
         } else {
             let departed = self.state.stack.remove(index);
             self.retain_departing_stack_for_triggers(&departed);
@@ -513,9 +516,7 @@ impl Game {
             && item
                 .source
                 .is_some_and(|source| source.card.has_subtype("Aura"));
-        if aura_spell {
-            self.enchanted_creature_targeted_by_aura(item, reference);
-        }
+        self.enchanted_creature_targeted(item, reference, aura_spell);
         let bit = 1 << item.controller.index();
         let history = &mut self.state.objects[id as usize].targeted_this_turn_by;
         let first_for_controller = *history & bit == 0;

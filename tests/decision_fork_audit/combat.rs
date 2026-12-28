@@ -103,61 +103,69 @@ pub(super) fn exercise(audit: &mut Audit) {
 }
 
 fn sacrifice_exact_declared_combatants(audit: &mut Audit) {
-    const TRIUMPH: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
-            &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::SacrificeDeclaredCombatants,
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
-                optional_skip: None,
-            }],
-        ),
-        ..CardRules::EMPTY
-    };
-    let mut t = Deal::new(&["Grizzly Bears", "Bear Cub", "Hill Giant"])
-        .other(&[STARTER, "Opt"])
-        .rules("Grizzly Bears", &ORDINARY)
-        .rules("Bear Cub", &ORDINARY)
-        .rules("Hill Giant", &ORDINARY)
-        .rules("Opt", &TRIUMPH)
-        .begin(audit);
-    t.open();
-    t.until(K::Attackers);
-    for name in ["Grizzly Bears", "Bear Cub"] {
-        t.act(Action::Attack { card: t.id(name) });
+    const fn cost(kind: EffectChoiceKind) -> Instruction {
+        Instruction::ChooseObjects {
+            kind,
+            players: PlayerSet::Targeted,
+            filter: SacrificeFilter {
+                keywords: Keywords::NONE,
+                source_only: false,
+                kinds: 1,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            amount: 1,
+            optional_skip: None,
+        }
     }
-    t.act(Action::FinishAttackers);
-    t.act(Action::Pass);
-    t.pick(|action| matches!(action, Action::ActivateMana { .. }));
-    t.cast("Opt", Some(Target::Player(P0)));
-    t.pass();
-    assert_eq!(t.kind(), K::EffectChoice);
-    let sacrifice = |name| Action::Sacrifice {
-        object: t.game().object_ref(t.id(name)),
-    };
-    let good = sacrifice("Bear Cub");
-    t.reject(sacrifice("Hill Giant"));
-    t.act(good);
-    assert_eq!(t.game().object_view(t.id("Bear Cub")).zone, Zone::Graveyard);
-    assert_eq!(
-        t.game().object_view(t.id("Grizzly Bears")).zone,
-        Zone::Battlefield
-    );
+    const fn sacrifice(program: &'static [Instruction]) -> CardRules {
+        CardRules {
+            effect: Effect::Spell(
+                TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                    opponent_only: true,
+                })),
+                program,
+            ),
+            ..CardRules::EMPTY
+        }
+    }
+    const DECLARED: CardRules = sacrifice(&[cost(EffectChoiceKind::SacrificeDeclaredCombatants)]);
+    const CURRENT: CardRules = sacrifice(&[cost(EffectChoiceKind::SacrificeCurrentCombatant)]);
+    for rules in [&DECLARED, &CURRENT] {
+        let mut t = Deal::new(&["Grizzly Bears", "Bear Cub", "Hill Giant"])
+            .other(&[STARTER, "Opt"])
+            .rules("Grizzly Bears", &ORDINARY)
+            .rules("Bear Cub", &ORDINARY)
+            .rules("Hill Giant", &ORDINARY)
+            .rules("Opt", rules)
+            .begin(audit);
+        t.open();
+        t.until(K::Attackers);
+        for name in ["Grizzly Bears", "Bear Cub"] {
+            t.act(Action::Attack { card: t.id(name) });
+        }
+        t.act(Action::FinishAttackers);
+        t.act(Action::Pass);
+        t.pick(|action| matches!(action, Action::ActivateMana { .. }));
+        t.cast("Opt", Some(Target::Player(P0)));
+        t.pass();
+        assert_eq!(t.kind(), K::EffectChoice);
+        let sacrifice = |name| Action::Sacrifice {
+            object: t.game().object_ref(t.id(name)),
+        };
+        let good = sacrifice("Bear Cub");
+        t.reject(sacrifice("Hill Giant"));
+        t.act(good);
+        assert_eq!(t.game().object_view(t.id("Bear Cub")).zone, Zone::Graveyard);
+        assert_eq!(
+            t.game().object_view(t.id("Grizzly Bears")).zone,
+            Zone::Battlefield
+        );
+    }
 }
-
 fn defend_against_two_attackers(audit: &mut Audit) {
     const TWO: CardRules = CardRules {
         static_groups: &[StaticAbilityGroup {

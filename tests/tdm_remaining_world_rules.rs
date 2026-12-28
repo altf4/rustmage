@@ -4757,3 +4757,91 @@ fn semantic_final_boundary_ordinary_reanimation_etb_does_not_inherit_the_old_gra
     assert!(choices.contains(&entered));
     assert!(!choices.contains(&g.object_ref(bear)));
 }
+
+#[test]
+fn random_discard_is_paid_privately_and_only_after_a_legal_cast_or_activation() {
+    const SPELL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        ),
+        extras: &CardExtras {
+            additional_cost: Some(AdditionalCost::DISCARD_RANDOM_CARD),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const SOURCE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                additional: Some(AdditionalCost::DISCARD_RANDOM_CARD),
+                ..ActivationCost::ZERO
+            },
+            ..ability(&[Instruction::GainLife(PlayerSet::Controller, 1)])
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(card("Shock"), &SPELL), (card("Short Bow"), &SOURCE)]);
+    for (p, spell) in [(Player::P0, true), (Player::P1, false)] {
+        for n in [1, 3] {
+            let mut g = scenario(p);
+            let other = put(&mut g, p.other(), "Hill Giant", Zone::Hand);
+            let announce = if spell {
+                Action::AnnounceCast {
+                    card: put(&mut g, p, "Shock", Zone::Hand),
+                }
+            } else {
+                Action::AnnounceActivate {
+                    card: put(&mut g, p, "Short Bow", Zone::Battlefield),
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                }
+            };
+            // Neither the spell being announced nor an opponent's hand pays this.
+            reject(&mut g, announce.clone());
+            let hand = ["Forest", "Hill Giant", "Island"][..n]
+                .iter()
+                .map(|&name| put(&mut g, p, name, Zone::Hand))
+                .collect::<Vec<_>>();
+            let before = g.state.rng;
+            act(&mut g, announce);
+            assert!(matches!(g.state.pending, Pending::PayCosts { .. }));
+            let view = g.observe(p).additional_cost.unwrap();
+            assert_eq!(view.kind, EffectChoiceKind::DiscardRandomCard);
+            assert!(
+                view.candidates.is_empty()
+                    && view.selected.is_none()
+                    && view.selected_group.is_empty()
+            );
+            assert!(g.observe(p.other()).additional_cost.is_none());
+            reject(&mut g, Action::PayCosts { payment: [99; 6] });
+            assert_eq!(g.state.rng, before);
+            let mut reference = g.clone();
+            let mut expected = Vec::new();
+            reference.select_random_hand_cards(p, 1, &mut expected);
+            pay(&mut g);
+            assert_eq!(g.state.rng, reference.state.rng);
+            assert_eq!(g.state.rng == before, n == 1);
+            assert_eq!(g.object_view(other).zone, Zone::Hand);
+            assert_eq!(
+                hand.into_iter()
+                    .filter(|&id| g.object_view(id).zone == Zone::Graveyard)
+                    .collect::<Vec<_>>(),
+                expected
+            );
+            let paid = g
+                .state
+                .stack
+                .last()
+                .unwrap()
+                .paid_additional_cost
+                .as_ref()
+                .unwrap();
+            assert_eq!((paid.selected, paid.count), (1, 1));
+            assert_eq!(g.state.players[p.index()].life, 20);
+            drain(&mut g);
+            assert_eq!(g.state.players[p.index()].life, 21);
+        }
+    }
+}

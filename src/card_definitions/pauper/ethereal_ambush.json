@@ -1,0 +1,44 @@
+{
+  "name": "Ethereal Ambush",
+  "catalogue_id": 17030,
+  "oracle_id": "c0604afb-eae2-41c8-b390-dbc0f7e025ed",
+  "facts_sha256": "2f18f3b64fd4551383e0db1c16ec6bb0d0112a13003ba42f58e9fde8151ae312",
+  "physical_metadata_sha256": "91439fd82633d4ab4e6c249108bc82655539c27332899bd9d25952865353a083",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/EtherealAmbush.java",
+  "java_sha256": "2551fc2df57902cc60e811cb616b98f431a209c15ce0eb8a6ae3eeb715ee40d9",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ManifestEffect.java",
+      "sha256": "3e10e9e875387a4e22f4a16410900548e2925071fb537a86a83ec8aef6a5b80e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "825d3f4d-eba3-4c45-8846-03b246e93f6c",
+    "set": "frf",
+    "collector_number": "152",
+    "uri": "https://scryfall.com/card/frf/152/ethereal-ambush?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/825d3f4d-eba3-4c45-8846-03b246e93f6c",
+    "type_line": "Instant",
+    "oracle_text_sha256": "897e44a43b5b7461c1d7f9b434d797bd5b13e87c8cbc1f2a91f03616797457cd",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/triggered18.rs::manifest_uses_one_private_entry_per_card_without_manifest_dread"
+}

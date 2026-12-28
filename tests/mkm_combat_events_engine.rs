@@ -1749,3 +1749,217 @@ fn attack_trigger_damages_only_the_current_or_last_player_or_planeswalker_defend
     settle(&mut root);
     assert_eq!(root.state.players[defender.index()].life, 19);
 }
+
+fn declare_pair(game: &mut Game, attacker: CardId, blocker: CardId) {
+    start_attackers(game);
+    act(game, Action::Attack { card: attacker });
+    act(game, Action::FinishAttackers);
+    pass_pair(game);
+    act(game, Action::Block { attacker, blocker });
+    act(game, Action::FinishBlockers);
+}
+
+#[test]
+fn merely_becoming_blocked_uses_one_damage_batch_and_the_defenders_private_hand() {
+    const BLOCKED: CardRules = CardRules {
+        effect: Effect::Creature(2, 5),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfBecomesBlocked,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::DamageCreaturesBlockingSource(1),
+                Instruction::DamageAttackingOrBlockingCreatures(1),
+                Instruction::LookEventPlayerHand,
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BLOCKED)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let attacker = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let first = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let second = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let reserve = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let secret = put(&mut game, p.other(), "Forest", Zone::Hand);
+    start_attackers(&mut game);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    for blocker in [first, second] {
+        act(&mut game, Action::Block { attacker, blocker });
+    }
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.state.stack.len(), 1);
+    for leave in [false, true] {
+        let mut branch = game.clone();
+        if leave {
+            branch.move_object(attacker, Zone::Hand);
+        }
+        pass_pair(&mut branch);
+        assert_eq!(branch.object_view(first).damage, 2);
+        assert_eq!(branch.object_view(second).damage, 2);
+        assert_eq!(branch.object_view(reserve).damage, 0);
+        if !leave {
+            assert_eq!(branch.object_view(attacker).damage, 1);
+        }
+        assert!(branch.observe(p.other()).hand_choice.is_none());
+        let view = branch.observe(p).hand_choice.unwrap();
+        assert_eq!(view.victim, Some(p.other()));
+        assert_eq!(view.inspected_cards.unwrap()[0].id, secret);
+        act(&mut branch, Action::ChooseHandCard { object: None });
+        assert_eq!(branch.object_view(secret).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn block_pair_schedules_only_the_nonblack_counterpart_and_preserves_its_incarnation() {
+    const WATCHER: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        triggers: &[
+            TriggeredAbility {
+                condition: TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithoutColor(
+                    ChoiceColor::Black,
+                ),
+                targets: TargetPlan::NONE,
+                program: &[Instruction::ScheduleStepWithEventObject {
+                    step: TriggerStep::EndCombat,
+                    ability: 1,
+                }],
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::Reflexive,
+                targets: TargetPlan::NONE,
+                program: &[Instruction::DestroyEventPermanent],
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &WATCHER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let other = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let mut negative = game.clone();
+    let black = put(
+        &mut negative,
+        p.other(),
+        "Walking Corpse",
+        Zone::Battlefield,
+    );
+    declare_pair(&mut negative, source, black);
+    assert!(negative.state.stack.is_empty());
+    declare_pair(&mut game, source, other);
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+    game.move_object(source, Zone::Graveyard);
+    for blink in [false, true] {
+        let mut branch = game.clone();
+        if blink {
+            branch.move_object(other, Zone::Exile);
+            branch.move_object(other, Zone::Battlefield);
+        }
+        branch.begin_step(Step::EndCombat);
+        branch.give_priority();
+        branch.prepare_triggers();
+        assert_eq!(branch.state.stack.len(), 1);
+        settle(&mut branch);
+        assert_eq!(branch.on_battlefield(other), blink);
+    }
+}
+
+#[test]
+fn artifact_and_color_blocker_filters_are_separate_and_only_regeneration_is_bypassed() {
+    const WATCHER: CardRules = CardRules {
+        effect: Effect::Creature(1, 4),
+        triggers: &[
+            TriggeredAbility {
+                condition: TriggerCondition::SelfBecomesBlockedByArtifactCreature,
+                targets: TargetPlan::NONE,
+                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::SelfBecomesBlockedByCreatureWithColor(
+                    ChoiceColor::Green,
+                ),
+                targets: TargetPlan::NONE,
+                program: &[Instruction::DestroyEventPermanentWithoutRegeneration],
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    const REGEN: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[Instruction::Regenerate(Subject::Targets)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &WATCHER), (named("Opt"), &REGEN)]);
+    let p = Player::P0;
+    for (name, life, survives) in [
+        ("Bear Cub", 20, false),
+        ("Ornithopter", 21, true),
+        ("Walking Corpse", 20, true),
+    ] {
+        let mut game = scenario(p);
+        let source = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+        let blocker = put(&mut game, p.other(), name, Zone::Battlefield);
+        let spell = put(&mut game, p, "Opt", Zone::Hand);
+        cast(&mut game, spell, Some(Target::Card(blocker)));
+        settle(&mut game);
+        assert_eq!(game.observe(p).regeneration_shields.len(), 1);
+        declare_pair(&mut game, source, blocker);
+        if !survives {
+            let mut branch = game.clone();
+            branch.add_counter(blocker, CounterKind::Shield, 1);
+            settle(&mut branch);
+            assert!(branch.on_battlefield(blocker));
+            assert_eq!(branch.counter_count(blocker, CounterKind::Shield), 0);
+        }
+        settle(&mut game);
+        assert_eq!(game.state.players[p.index()].life, life);
+        assert_eq!(game.on_battlefield(blocker), survives);
+    }
+}
+
+#[test]
+fn event_aura_destruction_checks_the_exact_bearer_and_subtype_damage_uses_a_union() {
+    const WATCHER: CardRules = CardRules {
+        effect: Effect::Creature(1, 5),
+        triggers: &[
+            TriggeredAbility {
+                condition: TriggerCondition::SelfBlocksOrBecomesBlockedByCreature,
+                targets: TargetPlan::NONE,
+                program: &[Instruction::DestroyAurasOnEventPermanent],
+            },
+            TriggeredAbility {
+                condition: TriggerCondition::SourceDealtDamageToCreature {
+                    any_subtype: &["Goblin", "Orc"],
+                },
+                targets: TargetPlan::NONE,
+                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &WATCHER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let creature = put(&mut game, p.other(), "Masked Vandal", Zone::Battlefield);
+    let aura = put(&mut game, p, "Knight's Pledge", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert_eq!(
+        game.state.objects[aura as usize].attached_to,
+        Some(game.object_ref(creature))
+    );
+    declare_pair(&mut game, source, creature);
+    settle(&mut game);
+    assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
+    pass_pair(&mut game);
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 21);
+}

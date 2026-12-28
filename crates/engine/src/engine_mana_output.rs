@@ -80,6 +80,7 @@ impl ManaOutput {
             | ManaProduction::AnyColorChangingSource(_)
             | ManaProduction::ChoiceStat { .. }
             | ManaProduction::ControlledLandManaTypes { .. }
+            | ManaProduction::LandManaColors { .. }
             | ManaProduction::TapSourcePowerChoice { .. }
             | ManaProduction::TapGreatestControlledCreaturePower { .. }
             | ManaProduction::DistinctCreaturePowers
@@ -327,6 +328,7 @@ impl ManaAtStart for ManaProduction {
             Self::Choice { .. }
                 | Self::AnyColorChangingSource(_)
                 | Self::ControlledLandManaTypes { .. }
+                | Self::LandManaColors { .. }
                 | Self::ChoiceStat { .. }
                 | Self::Combination { .. }
                 | Self::DistinctColorPair { .. }
@@ -530,6 +532,7 @@ impl Game {
                 | ManaProduction::DistinctColorPair { .. }
                 | ManaProduction::AnyColorChangingSource(_)
                 | ManaProduction::ControlledLandManaTypes { .. }
+                | ManaProduction::LandManaColors { .. }
                 | ManaProduction::LinkedExileCardColor
                 | ManaProduction::CommanderIdentity
                 | ManaProduction::TapLegendaryPermanentColor

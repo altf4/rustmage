@@ -708,6 +708,12 @@ impl Game {
         {
             return false;
         }
+        if choice.kind == EffectChoiceKind::SacrificeCurrentCombatant
+            && ability_evaluation::attacker(self, object.card).is_none()
+            && !ability_evaluation::blocking(self, object.card)
+        {
+            return false;
+        }
         if choice.kind == EffectChoiceKind::SacrificeCombatDamageDealer
             && self.live_combat_damage_dealer(
                 &match self.state.resolving.as_ref() {

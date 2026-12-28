@@ -220,6 +220,8 @@ pub enum CreatureDamageShieldScope {
     CombatFromAttackers,
     CombatExceptEnchantedOrEnchantmentCreatures,
     CombatToControlledSubtype(&'static str),
+    ToArtifactCreatures,
+    CombatFromOtherCreatures,
     FromOrToPermanentUntilNextTurn(ObjectRef),
 }
 impl CreatureDamageShieldScope {
@@ -2959,6 +2961,15 @@ impl Game {
                                         .is_enchanted_or_enchantment(event.source.reference.card)),
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
                         ),
+                        CreatureDamageShieldScope::ToArtifactCreatures => (
+                            creature_controller.is_some()
+                                && matches!(event.target, Target::Card(id) if self.current_kinds(id) & 16 != 0),
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::CombatFromOtherCreatures => (
+                            event.combat && creature_source && event.source.reference != shield.source,
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::CombatToControlledSubtype(subtype) => (
                             event.combat
                                 && matches!(event.target, Target::Card(target)
@@ -3023,6 +3034,17 @@ impl Game {
                         kind: DamagePreventionKind::SourceLinkedDamage,
                     });
                 }
+            }
+        }
+        for id in self.attached_damage_preventions(event) {
+            let source = self.object_ref(id);
+            let kind = DamagePreventionKind::SourceLinkedDamage;
+            if !applied(source, kind) {
+                out.push(DamagePreventionView {
+                    source,
+                    source_card: self.state.objects[id as usize].card,
+                    kind,
+                });
             }
         }
         if event.combat {

@@ -243,3 +243,38 @@ fn a_mill_replacement_choice_resumes_the_same_entry_only_once() {
         assert_eq!(game.snapshot(), indexed.snapshot());
     }
 }
+
+#[test]
+fn kicked_entry_keywords_belong_to_the_incarnation_not_the_counters() {
+    const RULES: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        extras: &CardExtras {
+            kicker_cost: Some(FIRST),
+            kicked_entry_counters: 2,
+            kicked_entry_keywords: Keywords::FLYING,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RULES)]);
+    let player = Player::P0;
+    for kicked in [false, true] {
+        let mut g = scenario(player);
+        let card = put(&mut g, player, "Grizzly Bears", Zone::Hand);
+        act(&mut g, Action::AnnounceCast { card });
+        act(&mut g, Action::ChooseKicker { pay: kicked });
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(g.keywords(card).contains(Keywords::FLYING), kicked);
+        assert_eq!(
+            g.counter_count(card, CounterKind::PlusOne),
+            if kicked { 2 } else { 0 }
+        );
+        g.remove_all_counters(card);
+        assert_eq!(g.counter_count(card, CounterKind::PlusOne), 0);
+        assert_eq!(g.keywords(card).contains(Keywords::FLYING), kicked);
+        g.move_object(card, Zone::Exile);
+        g.move_object(card, Zone::Battlefield);
+        assert!(!g.keywords(card).contains(Keywords::FLYING));
+    }
+}

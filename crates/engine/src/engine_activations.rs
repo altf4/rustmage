@@ -1797,6 +1797,22 @@ impl Game {
                 self.discard_batch(&[source.id], None);
             }
         } else if cost.sacrifice {
+            if let Some(bearer) = item.source_attachment
+                && definition
+                    .program
+                    .iter()
+                    .any(|op| matches!(op, Instruction::BoostBearerAndSharedTypes(_)))
+            {
+                // Retain a live object link. The event-object departure path
+                // refreshes its types if it also leaves before resolution.
+                item.set_event_object(EventObjectView {
+                    object: bearer,
+                    facts: EventObjectFacts::DamageActor(self.damage_source(bearer.card)),
+                    semantic_objects: None,
+                    conniver_creature: None,
+                    subtype_lki: None,
+                });
+            }
             self.sacrifice_payment_batch(&[(item.controller, source.id)]);
         }
         self.pay_attachment_departure_cost(item, definition);

@@ -1990,18 +1990,11 @@ pub(super) trait CharacteristicWorld {
                 }
             }
         }
-        if let Some(rows) = &self.game().state.self_granted_abilities {
-            for row in rows.iter() {
-                if row.recipient == recipient
-                    && let SelfGrantedAbilityKind::ProtectionFrom(quality) = row.kind
-                    && row
-                        .expires_turn
-                        .is_none_or(|turn| turn == self.game().state.turn)
-                    && matches_source_rule(SourceProtection::Quality(quality))
-                    && query.self_grant_available(recipient, row.timestamp)
-                {
-                    found.add(SourceProtection::Quality(quality));
-                }
+        for (timestamp, quality) in ability_evaluation::protection_grants(self, recipient) {
+            if matches_source_rule(SourceProtection::Quality(quality))
+                && query.self_grant_available(recipient, timestamp)
+            {
+                found.add(SourceProtection::Quality(quality));
             }
         }
         // Avoid a layer-six query when no indexed source could grant
@@ -3129,7 +3122,22 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
     let source_subtypes = std::cell::OnceCell::new();
     // Check layer-six restrictions alongside protection at attachment and
     // state-based action time. The earlier type layer cannot query keywords.
-    let keywords = characteristic_query::CharacteristicQuery::in_world(world).keywords(recipient);
+    use crate::cards::EnchantRestriction;
+    let query = characteristic_query::CharacteristicQuery::in_world(world);
+    let allowed = match aura.enchant_restriction() {
+        None => true,
+        Some(EnchantRestriction::Nonbasic) => !world.definition(recipient).is_basic_land(),
+        Some(EnchantRestriction::Tapped) => object.tapped,
+        Some(EnchantRestriction::Colors(mask)) => world.colors(recipient) & mask != 0,
+        Some(EnchantRestriction::WithoutColors(mask)) => world.colors(recipient) & mask == 0,
+        Some(EnchantRestriction::PowerAtMost(maximum)) => {
+            query.stats(recipient).power <= i128::from(maximum)
+        }
+    };
+    if !allowed {
+        return false;
+    }
+    let keywords = query.keywords(recipient);
     aura.enchant_without_keyword()
         .is_none_or(|excluded| !keywords.contains(excluded))
         && !keywords
@@ -3236,6 +3244,14 @@ impl ManaInWorld for ManaProduction {
         source: CardId,
         controller: Player,
     ) -> Self {
+        if let Self::LandManaColors { opponent } = self.base() {
+            let lands = if opponent {
+                controller.other()
+            } else {
+                controller
+            };
+            return reflected_mana::land_color(world, lands);
+        }
         if let Self::ControlledLandManaTypes {
             gates_only,
             with_plus_one,
@@ -3358,7 +3374,7 @@ impl ManaInWorld for ManaProduction {
                     Self::Choice { mask, amount: 1 }
                 }
             }
-            Self::ControlledLandManaTypes { .. } => {
+            Self::ControlledLandManaTypes { .. } | Self::LandManaColors { .. } => {
                 unreachable!("reflected mana uses the land type inventory")
             }
             Self::ColorsAmongControlledPermanents => {

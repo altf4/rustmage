@@ -36,6 +36,7 @@ macro_rules! hand_cases {
                 };
                 single(audit, &SOURCE, stringify!($kind));
             })+
+            revealed_pair(audit);
             gift(audit);
             behold(audit);
         }
@@ -143,6 +144,32 @@ fn single(audit: &mut Audit, rules: &'static CardRules, expected: &str) {
     }
 }
 
+fn revealed_pair(audit: &mut Audit) {
+    const SOURCE: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                opponent_only: true,
+            })),
+            ..ability(&[RevealTargetHandDiscardMatching {
+                count: 2,
+                subtypes: &[],
+            }])
+        }],
+        ..opener(2, 2)
+    };
+    let mut t = Deal::new(&["Hill Giant"])
+        .other(&["Bear Cub", "Shock", "Divination"])
+        .rules("Hill Giant", &SOURCE)
+        .start(audit);
+    t.activate("Hill Giant", 0);
+    t.pass();
+    respond(&mut t, "DiscardRevealed");
+    let view = t.game().observe(P0).hand_choice.unwrap();
+    assert_eq!(view.required, 2);
+    assert_eq!(view.selected.len(), 1);
+    respond(&mut t, "DiscardRevealed");
+    assert!(t.game().observe(P0).hand_choice.is_none());
+}
 fn gift(audit: &mut Audit) {
     let mut t = Deal::new(&["Cruelclaw's Heist"])
         .other(&["Bear Cub", "Shock"])

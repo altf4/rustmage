@@ -1,0 +1,54 @@
+{
+  "name": "Acceptable Losses",
+  "catalogue_id": 17092,
+  "oracle_id": "2b6d95b5-0680-43ae-9ff3-8e287a9eb837",
+  "facts_sha256": "1579f4fcdfd34654481113374a9fc4223526589863f390059329c5eb06499c67",
+  "physical_metadata_sha256": "4422ee81162d960624bddadb281a317f4e9521296676e630e8be79cf02c4899d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AcceptableLosses.java",
+  "java_sha256": "799fe91110357f6135b372175f2da21a45836aa5f8e21fbd1a4aaec562fdb566",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/DiscardCardCost.java",
+      "sha256": "085ef2bd42c1943cba6d91100388647826c8d236f4bacfc79140b806a340d189"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9082bfb8-0ab0-4378-976d-a2c9d3c35a5e",
+    "set": "ody",
+    "collector_number": "172",
+    "uri": "https://scryfall.com/card/ody/172/acceptable-losses?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9082bfb8-0ab0-4378-976d-a2c9d3c35a5e",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "314b13b616760fcf6b1a75abcaf5ec6a0a12194edc0ec40771da4f2f146fd717",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/random_discard.rs::damage_spells_discard_as_a_cost"
+}

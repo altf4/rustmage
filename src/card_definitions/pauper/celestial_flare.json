@@ -1,0 +1,54 @@
+{
+  "name": "Celestial Flare",
+  "catalogue_id": 17090,
+  "oracle_id": "efdaa3eb-e5d1-4438-b21d-2ec0fff44721",
+  "facts_sha256": "d3a4f58f9cf6eb5b105ea046ccea0dd94204cae3118bbe4874d280190a9ac97a",
+  "physical_metadata_sha256": "cda14dd2a40e54eccaf640df64d171ea805d3424d404e0829ff2faa6604ded1d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CelestialFlare.java",
+  "java_sha256": "97c5b588465c1108719c541c232d160561efdac95a403870b209496fb1b18baf",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeEffect.java",
+      "sha256": "c6d6af5f7c0f53c978e092e82dd8123b8da86ae9d5c3ec21321b28ecea0cd967"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterAttackingOrBlockingCreature.java",
+      "sha256": "1f4a92728578cec6fc658da92ca75024d4cb1d72cdf01b23808022b055c1ba20"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "89bb3b06-b33b-4897-882e-75b75790ea02",
+    "set": "ori",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/ori/8/celestial-flare?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/89bb3b06-b33b-4897-882e-75b75790ea02",
+    "type_line": "Instant",
+    "oracle_text_sha256": "09d08c25f046bdbd752d303c69b220f9ae19757a1470aa1cc6725472b7b65bc1",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/fate.rs::combatant_sacrifices_check_current_status_not_attack_history"
+}

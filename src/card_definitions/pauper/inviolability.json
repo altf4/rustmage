@@ -1,0 +1,64 @@
+{
+  "name": "Inviolability",
+  "catalogue_id": 17077,
+  "oracle_id": "3f336198-2425-447a-88b4-9be21ef7e90a",
+  "facts_sha256": "980ce21aeb789f510518af7632f2a15792ec498cc0d90ab95b0449bdba0b0736",
+  "physical_metadata_sha256": "146e6ce3300729f84dafdd55eba40703351e244574fd36c77d3776df0cd40d05",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/Inviolability.java",
+  "java_sha256": "db711c402fbf5b37413d29b4955c4b3e707575313e402e9f956c195612a29193",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/AttachEffect.java",
+      "sha256": "4038e453cf8a640ddab45be3104771d4e365630cee385a0e054718a60a016489"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventDamageToAttachedEffect.java",
+      "sha256": "c967a30091d71ef6e84fef84d2bd8f25008b061bde52659d91fca76684e51ee4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EnchantAbility.java",
+      "sha256": "fe03844cf5cbe656f14eb9982418fd985fed4432daad6d12fe7eb969e84eb7fe"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9ece8504-389a-43e3-b178-7067722c4b75",
+    "set": "mmq",
+    "collector_number": "23",
+    "uri": "https://scryfall.com/card/mmq/23/inviolability?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9ece8504-389a-43e3-b178-7067722c4b75",
+    "type_line": "Enchantment — Aura",
+    "oracle_text_sha256": "4e467ef41dd5876d9b779f0553502ed4eca91c7063e773a5a8dc65223530632c",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/permanents11.rs::continuous_prevention_checks_the_damage_direction_and_exact_attachment"
+}

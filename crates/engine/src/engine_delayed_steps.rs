@@ -61,6 +61,19 @@ impl Game {
         self.push_delayed_step(packet, step, relation, expires_turn);
     }
 
+    pub(super) fn schedule_step_for_target_player(
+        &mut self,
+        item: &SpellView,
+        step: TriggerStep,
+        ability: u16,
+    ) {
+        if let Some(player) = self.program_players(PlayerSet::Targeted, item).next() {
+            let mut packet = self.delayed_step_packet(item, ability, None);
+            packet.event_player = Some(player);
+            self.push_delayed_step(packet, step, CastRelation::Any, None);
+        }
+    }
+
     pub(super) fn schedule_delayed_event_equipment(
         &mut self,
         item: &SpellView,

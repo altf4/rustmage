@@ -259,6 +259,7 @@ impl Game {
             matches!(
                 a.condition.event(),
                 TriggerCondition::AttachedCreatureBecomesTapped
+                    | TriggerCondition::AttachedPermanentBecomesTapped
                     | TriggerCondition::ControlledCreaturesBecomeTapped
                     | TriggerCondition::ControlledPermanentBecomesTapped { .. }
                     | TriggerCondition::ControlledPermanentOfSubtypeBecomesTapped(_)
@@ -425,6 +426,7 @@ impl Game {
                     | TriggerCondition::SourceDealtDamage
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
                     | TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
+                    | TriggerCondition::SourceDealtDamageToCreature { .. }
                     | TriggerCondition::SourceDealtDamageToPlaneswalker
                     | TriggerCondition::SourceDealtDamageToOpponent
                     | TriggerCondition::SourceDealtCombatDamage
@@ -442,6 +444,7 @@ impl Game {
             matches!(
                 ability.condition.event(),
                 TriggerCondition::LifeGained { .. }
+                    | TriggerCondition::SelfEntersOrYouGainLife
                     | TriggerCondition::LifeLost { .. }
                     | TriggerCondition::LifeLostExactly { .. }
                     | TriggerCondition::FirstLifeLostThisTurn
@@ -829,6 +832,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NoMaximumHandSize
                             | crate::cards::StaticAbilityFragment::PlayersNoMaximumHandSize
                             | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
+                            | crate::cards::StaticAbilityFragment::AdjustMaximumHandSize { .. }
                             | crate::cards::StaticAbilityFragment::AdditionalLandPlays(_)
                             | crate::cards::StaticAbilityFragment::ConditionalAdditionalLandPlays { .. }
                             | crate::cards::StaticAbilityFragment::DamageCantBePrevented
