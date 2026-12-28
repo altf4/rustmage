@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::May { skip: 1 },
             Instruction::GrowScaled {
                 subject: Subject::Targets,
-                amount: AmountValue::SourceLastKnownPower,
+                amount: AmountValue::SourcePower,
                 power: 1,
                 toughness: 1,
             },

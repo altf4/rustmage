@@ -1112,12 +1112,23 @@ fn resilient_khenra_uses_departure_power_and_its_eternalized_copys_power() {
     let mut game = scenario(player);
     let khenra = put(&mut game, player, "Resilient Khenra", Zone::Hand);
     let other = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
-    let shock = put(&mut game, player.other(), "Shock", Zone::Hand);
+    let growth = put(&mut game, player.other(), "Giant Growth", Zone::Hand);
+    let murder = put(&mut game, player.other(), "Murder", Zone::Hand);
     cast(&mut game, khenra, None);
     pass_pair(&mut game);
     target(&mut game, Target::Card(other));
     act(&mut game, Action::Pass);
-    cast(&mut game, shock, Some(Target::Card(khenra)));
+    cast(&mut game, growth, Some(Target::Card(khenra)));
+    pass_pair(&mut game);
+    assert_eq!(stats(&game, khenra), (5, 5));
+
+    let mut live = game.clone();
+    pass_pair(&mut live);
+    act(&mut live, Action::ChooseOptional { accept: true });
+    assert_eq!(stats(&live, other), (8, 8));
+
+    act(&mut game, Action::Pass);
+    cast(&mut game, murder, Some(Target::Card(khenra)));
     pass_pair(&mut game);
     assert_eq!(game.object_view(khenra).zone, Zone::Graveyard);
     pass_pair(&mut game);
@@ -1125,7 +1136,7 @@ fn resilient_khenra_uses_departure_power_and_its_eternalized_copys_power() {
     act(&mut declined, Action::ChooseOptional { accept: false });
     assert_eq!(stats(&declined, other), (3, 3));
     act(&mut game, Action::ChooseOptional { accept: true });
-    assert_eq!(stats(&game, other), (5, 5));
+    assert_eq!(stats(&game, other), (8, 8));
 
     activate(&mut game, khenra, 0, &[]);
     assert_eq!(game.object_view(khenra).zone, Zone::Exile);
@@ -1137,7 +1148,7 @@ fn resilient_khenra_uses_departure_power_and_its_eternalized_copys_power() {
     target(&mut game, Target::Card(other));
     pass_pair(&mut game);
     act(&mut game, Action::ChooseOptional { accept: true });
-    assert_eq!(stats(&game, other), (9, 9));
+    assert_eq!(stats(&game, other), (12, 12));
 }
 
 #[test]
@@ -1428,4 +1439,80 @@ fn nissa_genesis_mage_untaps_a_target_union_once_and_recruits_from_ten() {
     assert_ne!(game.state.rng.0, random);
     assert_eq!(stats(&game, recruit), (3, 3));
     assert_eq!(game.keywords(recruit), Keywords::NONE);
+}
+
+#[test]
+fn canonical_ambuscade_grows_its_own_creature_before_one_sided_damage() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Ambuscade", Zone::Hand);
+    let ours = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let theirs = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(theirs),
+        },
+    );
+    target(&mut game, Target::Card(ours));
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ours),
+        },
+    );
+    target(&mut game, Target::Card(theirs));
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, ours), (3, 2));
+    assert_eq!(game.object_view(ours).damage, 0);
+    assert_eq!(game.object_view(theirs).zone, Zone::Graveyard);
+}
+
+#[test]
+fn canonical_feral_prowler_draws_only_when_it_dies() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let cat = put(&mut game, player, "Feral Prowler", Zone::Hand);
+    let murder = put(&mut game, player, "Murder", Zone::Hand);
+    let exiling = put(&mut game, player, "Final Death", Zone::Hand);
+    let top = put(&mut game, player, "Forest", Zone::Library);
+    cast(&mut game, cat, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, cat), (1, 3));
+    let mut exile = game.clone();
+    cast(&mut exile, exiling, Some(Target::Card(cat)));
+    settle(&mut exile);
+    assert_eq!(exile.object_view(cat).zone, Zone::Exile);
+    assert_eq!(exile.state.players[player.index()].cards_drawn_this_turn, 0);
+
+    cast(&mut game, murder, Some(Target::Card(cat)));
+    settle(&mut game);
+    assert_eq!(game.object_view(cat).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn canonical_hour_green_creatures_enter_with_exact_printed_stats_and_keywords() {
+    let player = Player::P0;
+    for (name, pt, keywords) in [
+        (
+            "Bitterbow Sharpshooters",
+            (4, 4),
+            Keywords::REACH.union(Keywords::VIGILANCE),
+        ),
+        ("Brambleweft Behemoth", (6, 6), Keywords::TRAMPLE),
+        ("Harrier Naga", (3, 3), Keywords::NONE),
+        ("Rampaging Hippo", (5, 6), Keywords::TRAMPLE),
+    ] {
+        let mut game = scenario(player);
+        let creature = put(&mut game, player, name, Zone::Hand);
+        cast(&mut game, creature, None);
+        settle(&mut game);
+        assert_eq!(game.object_view(creature).zone, Zone::Battlefield, "{name}");
+        assert_eq!(stats(&game, creature), pt, "{name}");
+        assert_eq!(game.keywords(creature), keywords, "{name}");
+    }
 }
