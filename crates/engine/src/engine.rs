@@ -15861,6 +15861,7 @@ impl Game {
             Step::EndCombat => {
                 self.expire_combat_source_prevention();
                 self.finish_declared_attack_combat();
+                self.finish_declared_block_combat();
                 self.end_player_control_combat();
                 if let Some(rules) = &mut self.state.combat_rules {
                     rules.must_attack_this_combat.clear();

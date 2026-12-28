@@ -13786,6 +13786,8 @@ pub enum StepGuard {
     SourceAttackedThisTurn,
     /// The exact source incarnation was declared as an attacker or blocker this turn.
     SourceAttackedOrBlockedThisTurn,
+    /// The exact source was declared as an attacker or blocker in this combat.
+    SourceDeclaredAttackOrBlockThisCombat,
     CreatureDied,
     OpponentControlledCreatureDied,
     /// Either player actually discarded a card this turn.

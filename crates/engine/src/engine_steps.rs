@@ -908,6 +908,10 @@ impl Game {
             StepGuard::SourceAttackedOrBlockedThisTurn => {
                 return self.permanent_attacked_or_blocked_this_turn(source);
             }
+            StepGuard::SourceDeclaredAttackOrBlockThisCombat => {
+                return self.declared_attack_this_combat(source)
+                    || self.declared_block_this_combat(source);
+            }
             StepGuard::DeclaredAttackSubtypesAll(subtypes) => {
                 return self.declared_attack_subtypes_all(player, subtypes);
             }

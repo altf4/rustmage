@@ -12,7 +12,7 @@ const DRAGSTER: CardRules = CardRules {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::EndCombat,
             relation: CastRelation::Any,
-            guard: StepGuard::SourceAttackedOrBlockedThisTurn,
+            guard: StepGuard::SourceDeclaredAttackOrBlockThisCombat,
         },
         targets: TargetPlan::NONE,
         program: &[
