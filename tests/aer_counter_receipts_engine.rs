@@ -158,3 +158,54 @@ fn simultaneous_counter_kinds_share_one_affected_recipient_replacement_order() {
         }
     }
 }
+
+#[test]
+fn extra_player_counters_follow_the_recipient_instead_of_the_placer() {
+    const COUNTERS: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::PutPlayerCountersScaled {
+                    players: PlayerSet::Opponent,
+                    kind: PlayerCounterKind::Energy,
+                    amount: AmountValue::Fixed(1),
+                },
+                Instruction::PutPlayerCountersScaled {
+                    players: PlayerSet::Controller,
+                    kind: PlayerCounterKind::Experience,
+                    amount: AmountValue::Fixed(1),
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let snake = Card::from_name("Grizzly Bears").unwrap();
+    let producer = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(snake, &CONSTRICTOR), (producer, &COUNTERS)]);
+    for caster in [Player::P0, Player::P1] {
+        let mut game = scenario(caster);
+        for _ in 0..2 {
+            spawn(&mut game, caster.other(), snake, Zone::Battlefield);
+        }
+        let spell = spawn(&mut game, caster, producer, Zone::Hand);
+        cast(&mut game, spell, None);
+        pass_pair(&mut game);
+        assert_eq!(game.actor(), Some(caster.other()));
+        choose(&mut game, |action| {
+            matches!(action, Action::ChooseReplacement { .. })
+        });
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[caster.other().index()].player_counter(PlayerCounterKind::Energy),
+            3
+        );
+        assert_eq!(
+            game.state.players[caster.index()].player_counter(PlayerCounterKind::Experience),
+            1
+        );
+        assert_eq!(
+            game.state.players[caster.other().index()].player_counter(PlayerCounterKind::Poison),
+            0
+        );
+    }
+}
