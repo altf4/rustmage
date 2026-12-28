@@ -24,6 +24,23 @@ fn optional(game: &mut Game, accept: bool) {
     act(game, Action::ChooseOptional { accept });
 }
 
+fn cast_free_from_hand(game: &mut Game, card: CardId) {
+    let player = game.actor().unwrap();
+    let mana = game.state.players[player.index()].mana;
+    let object = game.object_ref(card);
+    act(
+        game,
+        Action::CastFreeDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        act(game, Action::PayCosts { payment: [0; 6] });
+    }
+    assert_eq!(game.state.players[player.index()].mana, mana);
+}
+
 fn stats(game: &Game, card: CardId) -> (i128, i128) {
     let view = game.object_view(card);
     (view.power, view.toughness)
@@ -132,7 +149,8 @@ fn inspector_and_swooper_pay_energy_for_a_servo_during_attack() {
         assert_eq!(energy(&game, P), 0);
         let tokens = new_tokens(&game, P);
         assert_eq!(tokens.len(), 1);
-        assert_eq!(tokens[0].name(), "Servo");
+        assert_eq!(tokens[0].card, Card::from_catalogue_id(5487));
+        assert!(tokens[0].has_subtype("Servo"));
         assert_eq!(tokens[0].kinds & 17, 17);
         assert_eq!(
             (tokens[0].power, tokens[0].toughness, tokens[0].colors),
@@ -274,14 +292,7 @@ fn barals_expertise_bounces_a_group_and_then_checks_whole_hand_cards() {
             face: CastFace::SplitLeft,
         },
     );
-    let recast = game.object_ref(own);
-    act(
-        &mut game,
-        Action::CastFreeDuringResolution {
-            object: recast,
-            face: CastFace::Normal,
-        },
-    );
+    cast_free_from_hand(&mut game, own);
     settle(&mut game);
     assert_eq!(game.object_view(own).zone, Zone::Battlefield);
 }
@@ -585,11 +596,13 @@ fn efficient_construction_counts_artifact_spells_and_sram_counts_printed_subtype
         );
         let tokens = new_tokens(&game, P);
         assert_eq!(tokens.len(), thopter_count);
-        assert!(tokens.iter().all(|row| row.name() == "Thopter"
-            && row.kinds & 17 == 17
-            && row.keywords.contains(Keywords::FLYING)
-            && row.power == 1
-            && row.toughness == 1));
+        for token in tokens {
+            assert_eq!(token.card, Card::from_catalogue_id(5266));
+            assert!(token.has_subtype("Thopter"));
+            assert!(token.keywords.contains(Keywords::FLYING));
+            assert_eq!(token.kinds & 17, 17);
+            assert_eq!((token.power, token.toughness, token.colors), (1, 1, 0));
+        }
     }
 }
 
@@ -802,8 +815,14 @@ fn srams_expertise_creates_three_servos_before_the_hand_offer() {
     let four = put(&mut game, P, "Hill Giant", Zone::Hand);
     cast(&mut game, expertise, None);
     pass_pair(&mut game);
-    assert_eq!(new_tokens(&game, P).len(), 3);
-    assert!(new_tokens(&game, P).iter().all(|row| row.name() == "Servo"));
+    let servos = new_tokens(&game, P);
+    assert_eq!(servos.len(), 3);
+    for servo in servos {
+        assert_eq!(servo.card, Card::from_catalogue_id(5487));
+        assert!(servo.has_subtype("Servo"));
+        assert_eq!((servo.power, servo.toughness, servo.colors), (1, 1, 0));
+        assert_eq!(servo.kinds & 17, 17);
+    }
     let denied = game.object_ref(four);
     reject(
         &mut game,
@@ -812,14 +831,7 @@ fn srams_expertise_creates_three_servos_before_the_hand_offer() {
             face: CastFace::Normal,
         },
     );
-    let available = game.object_ref(two);
-    act(
-        &mut game,
-        Action::CastFreeDuringResolution {
-            object: available,
-            face: CastFace::Normal,
-        },
-    );
+    cast_free_from_hand(&mut game, two);
     settle(&mut game);
     assert_eq!(game.object_view(two).zone, Zone::Battlefield);
 }
