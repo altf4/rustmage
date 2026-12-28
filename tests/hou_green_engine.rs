@@ -807,3 +807,99 @@ fn a_resolving_spell_grants_keyword_and_combat_trigger_to_the_same_current_creat
         );
     }
 }
+
+const UNTAP_CREATURES_AND_LANDS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[
+            TargetSpec {
+                rule: TargetRule::Creature,
+                min: 0,
+                max: 2,
+            },
+            TargetSpec {
+                rule: TargetRule::Object {
+                    zone: TargetZone::Battlefield,
+                    kinds: 2,
+                    relation: -1,
+                    other: false,
+                    nonland: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                min: 0,
+                max: 2,
+            },
+        ]),
+        &[Instruction::Untap],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn two_untap_target_groups_only_attempt_one_untap_of_an_animated_land() {
+    let fixture = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(fixture, &UNTAP_CREATURES_AND_LANDS)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let nissa = put(
+        &mut game,
+        player,
+        "Nissa, Who Shakes the World",
+        Zone::Battlefield,
+    );
+    let animated = put(&mut game, player, "Forest", Zone::Battlefield);
+    let ordinary = put(&mut game, player, "Plains", Zone::Battlefield);
+    let untap = spawn(&mut game, player, fixture, Zone::Hand);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: nissa,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(animated),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert!(game.is_creature(animated));
+    for card in [animated, ordinary] {
+        act(&mut game, Action::TapMana { card });
+    }
+    for stuns in [1, 2] {
+        let mut branch = game.clone();
+        branch.add_counter(animated, CounterKind::Stun, stuns);
+        act(&mut branch, Action::AnnounceCast { card: untap });
+        act(
+            &mut branch,
+            Action::ChooseTarget {
+                target: Target::Card(animated),
+            },
+        );
+        act(&mut branch, Action::FinishTargets);
+        act(
+            &mut branch,
+            Action::ChooseTarget {
+                target: Target::Card(animated),
+            },
+        );
+        act(
+            &mut branch,
+            Action::ChooseTarget {
+                target: Target::Card(ordinary),
+            },
+        );
+        pay(&mut branch);
+        settle(&mut branch);
+        assert_eq!(branch.counter_count(animated, CounterKind::Stun), stuns - 1);
+        assert!(branch.object_view(animated).tapped);
+        assert!(!branch.object_view(ordinary).tapped);
+    }
+}
