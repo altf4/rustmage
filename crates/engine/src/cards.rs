@@ -16465,6 +16465,11 @@ impl Card {
         authored::rules(self).is_some_and(|r| r.extras.spell_cannot_be_copied)
     }
     #[doc(hidden)]
+    pub fn records_approach_cast(self) -> bool {
+        authored::extras(self).record_approach_cast
+    }
+
+    #[doc(hidden)]
     pub fn records_modified_creatures_at_cast(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.record_modified_creatures_at_cast)
     }

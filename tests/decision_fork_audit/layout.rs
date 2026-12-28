@@ -311,7 +311,7 @@ check_record!(
         extra_land_plays_remaining, extra_land_plays_granted,
         nonland_permanents_entered_this_turn, lands_entered_this_turn,
         mount_or_vehicle_entries_this_turn, spells_cast_this_turn, dilemmas_faced_this_turn,
-        has_cast_spell_this_game, spell_mana_spent_this_turn, instant_sorcery_cast_this_turn,
+        has_cast_spell_this_game, approach_casts, spell_mana_spent_this_turn, instant_sorcery_cast_this_turn,
         multicolored_cast_count, creature_spells_cast_this_turn, equip_activated_this_turn,
         cards_drawn_this_turn, scried_or_surveilled_this_turn, surveilled_this_turn, committed_crime_this_turn,
         loyalty_ability_activated_this_turn, legend_rule_ignored_this_turn,

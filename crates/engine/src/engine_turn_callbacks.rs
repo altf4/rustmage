@@ -366,6 +366,12 @@ impl Game {
                     .unwrap_or_else(|| event.card.name())
             });
         if let Some(name) = spell_name.filter(|name| !name.is_empty()) {
+            if cast.is_some_and(|event| {
+                event.card.records_approach_cast() && event.card.name() == name
+            }) {
+                let count = &mut self.state.players[caster.index()].approach_casts;
+                *count = (*count + 1).min(2);
+            }
             let names = &mut self.turn_event_history_mut().cast_names;
             if !names.contains(&(caster, name)) {
                 names.push((caster, name));

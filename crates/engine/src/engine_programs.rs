@@ -10387,7 +10387,15 @@ impl Game {
                     }
                 }
                 Instruction::IfRepeatedApproachFromOwnHand { skip } => {
-                    self.state.active_resolution_mut().pc += skip;
+                    let from_own_hand = !item.is_copy
+                        && item.cast.is_some_and(|cast| {
+                            cast.caster == item.controller && cast.cast_from_own_hand
+                        });
+                    if !from_own_hand
+                        || self.state.players[item.controller.index()].approach_casts < 2
+                    {
+                        self.state.active_resolution_mut().pc += skip;
+                    }
                 }
                 Instruction::IfCastDuringYourMainPhase { skip } => {
                     if item.is_copy

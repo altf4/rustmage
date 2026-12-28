@@ -1227,6 +1227,8 @@ struct PlayerState {
     dilemmas_faced_this_turn: u64,
     /// Persistent across turns; failed announcements and spell copies do not set it.
     has_cast_spell_this_game: bool,
+    /// Turn-independent count, capped once a second Approach has been cast.
+    approach_casts: u8,
     spell_mana_spent_this_turn: u64,
     instant_sorcery_cast_this_turn: u64,
     multicolored_cast_count: u8,
@@ -5428,6 +5430,7 @@ impl Game {
             spells_cast_this_turn: 0,
             dilemmas_faced_this_turn: 0,
             has_cast_spell_this_game: false,
+            approach_casts: 0,
             spell_mana_spent_this_turn: 0,
             instant_sorcery_cast_this_turn: 0,
             multicolored_cast_count: 0,

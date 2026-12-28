@@ -1813,7 +1813,9 @@ impl Game {
                 self.cycling_cards_in_graveyard(owner)
             }
             AmountValue::ControllerLibrarySize => self.library_card_count(owner) as u128,
-            AmountValue::ControllerTappedCreatures => 0,
+            AmountValue::ControllerTappedCreatures => self
+                .characteristic_query()
+                .controlled_tapped_creatures(owner),
             AmountValue::ControllerHandDeficit(n) => {
                 u128::from(n).saturating_sub(self.hand_count(owner) as u128)
             }

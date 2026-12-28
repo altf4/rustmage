@@ -287,6 +287,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     fn on_battlefield(&self, id: CardId) -> bool {
         self.object(id).zone == Zone::Battlefield
     }
+    pub(super) fn controlled_tapped_creatures(&self, controller: Player) -> u128 {
+        (0..self.state.objects.len())
+            .map(|id| id as CardId)
+            .filter(|&id| {
+                let object = self.object(id);
+                object.zone == Zone::Battlefield
+                    && object.controller == controller
+                    && object.tapped
+                    && self.is_creature(id)
+            })
+            .count() as u128
+    }
+
     fn current_kinds(&self, id: CardId) -> u16 {
         self.kinds(id)
     }

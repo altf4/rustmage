@@ -601,6 +601,8 @@ pub struct CardExtras {
     pub spell_cannot_be_copied: bool,
     /// Capture the caster's modified-creature count at the completed cast event.
     pub record_modified_creatures_at_cast: bool,
+    /// Record this spell's committed casts for Approach of the Second Sun.
+    pub record_approach_cast: bool,
     /// Subtype whose presence among the caster's permanents is recorded after costs.
     pub cast_controlled_subtype: Option<&'static str>,
     /// Minimum cards in the caster's graveyard after this spell leaves its origin.
@@ -854,6 +856,7 @@ impl CardExtras {
         life_x_cost: false,
         spell_cannot_be_copied: false,
         record_modified_creatures_at_cast: false,
+        record_approach_cast: false,
         cast_controlled_subtype: None,
         cast_graveyard_minimum: 0,
         cast_after_first_three_turns: false,

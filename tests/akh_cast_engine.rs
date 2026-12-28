@@ -119,6 +119,10 @@ const APPROACH: CardRules = CardRules {
             Instruction::GainLife(PlayerSet::Controller, 7),
         ],
     ),
+    extras: &rustmage_core::cards::authored::CardExtras {
+        record_approach_cast: true,
+        ..rustmage_core::cards::authored::CardExtras::EMPTY
+    },
     ..CardRules::EMPTY
 };
 
