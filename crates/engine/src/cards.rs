@@ -9640,6 +9640,8 @@ pub enum Instruction {
     ExileBattlefieldSource,
     /// Exile the exact battlefield source or skip this many instructions if it did not move to exile.
     ExileBattlefieldSourceOrSkip(usize),
+    /// Exile the exact source from this zone as an effect.
+    ExileSourceFromZone(TargetZone),
     /// Exile the exact source from this zone; skip if no actual exile results.
     ExileSourceFromZoneOrSkip {
         zone: TargetZone,
@@ -13349,6 +13351,7 @@ pub enum CastFilter {
     Artifact,
     Nonartifact,
     Planeswalker,
+    PlaneswalkerSubtype(&'static str),
     // Compiler vocabulary; no complete admitted card currently uses this filter.
     #[allow(dead_code)]
     Enchantment,
@@ -13533,7 +13536,10 @@ impl CastFilter {
                 Self::Sorcery => kinds & 4 != 0,
                 Self::Artifact => kinds & 16 != 0,
                 Self::Nonartifact => kinds & 16 == 0,
-                Self::Planeswalker => kinds & 64 != 0,
+                Self::Planeswalker => kinds & PLANESWALKER_KIND != 0,
+                Self::PlaneswalkerSubtype(subtype) => {
+                    kinds & PLANESWALKER_KIND != 0 && has_subtype(subtype)
+                }
                 Self::Enchantment => kinds & 32 != 0,
                 Self::Subtype(subtype) => has_subtype(subtype),
                 Self::CreatureSubtype(subtype) => kinds & 1 != 0 && has_subtype(subtype),

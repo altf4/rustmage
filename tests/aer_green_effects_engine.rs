@@ -509,16 +509,13 @@ const INTIMATIONS: CardRules = CardRules {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::SpellCast {
                 relation: CastRelation::You,
-                filter: CastFilter::Planeswalker,
+                filter: CastFilter::PlaneswalkerSubtype("Bolas"),
                 ordinal: None,
             },
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileSourceFromZoneOrSkip {
-                zone: TargetZone::Graveyard,
-                skip: 0,
-            },
+            Instruction::ExileSourceFromZone(TargetZone::Graveyard),
             Instruction::AddCastEntryCounters {
                 kind: CounterKind::Loyalty,
                 amount: AmountValue::Fixed(1),

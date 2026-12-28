@@ -22229,6 +22229,11 @@ impl Game {
                         self.sacrifice_batch(&[(item.controller, source.card)]);
                     }
                 }
+                Instruction::ExileSourceFromZone(zone) => {
+                    if let Some(source) = self.exact_source_in_zone(&item, zone) {
+                        self.move_object(source, Zone::Exile);
+                    }
+                }
                 Instruction::ExileSourceFromZoneOrSkip { zone, skip } => {
                     if let Some(source) = self.exact_source_eligible_for_exile_cost(&item, zone) {
                         // A replacement can change the event after this resolution cost is paid.
