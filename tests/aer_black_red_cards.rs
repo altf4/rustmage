@@ -807,6 +807,7 @@ fn sly_requisitioner_counts_controlled_artifact_cards_actually_entering_graveyar
         Card::from_catalogue_id(5487),
         Zone::Battlefield,
     );
+    let original_servo = game.object_ref(token);
     let swap = put(&mut game, P, "Switcheroo", Zone::Hand);
     let sweep = put(&mut game, P, "Cleansing Nova", Zone::Hand);
     game.state.players[P.index()].mana = [8; 6];
@@ -830,15 +831,13 @@ fn sly_requisitioner_counts_controlled_artifact_cards_actually_entering_graveyar
     });
     assert_eq!(game.object_view(borrowed).zone, Zone::Graveyard);
     assert_eq!(game.object_view(own).zone, Zone::Graveyard);
-    assert!(!game.on_battlefield(token));
     assert!(game.on_battlefield(source));
     let tokens: Vec<_> = game.controlled_token_ids(P).collect();
     assert_eq!(tokens.len(), 2);
-    assert!(
-        tokens
-            .into_iter()
-            .all(|id| game.object_view(id).card == Card::from_catalogue_id(5487))
-    );
+    for id in tokens {
+        assert_ne!(game.object_ref(id), original_servo);
+        assert_eq!(game.object_view(id).card, Card::from_catalogue_id(5487));
+    }
 }
 
 #[test]
