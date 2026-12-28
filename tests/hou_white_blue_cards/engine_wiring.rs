@@ -74,7 +74,9 @@ fn farm_targets_combat_and_market_draws_discards_and_exiles() {
     };
     assert_eq!(game.object_mana_value(spell), 6);
     reject(&mut game, split(SplitHalf::Right));
-    game.begin_step(Step::Attackers);
+    game.begin_step(Step::BeginCombat);
+    game.give_priority();
+    pass_pair(&mut game);
     act(&mut game, Action::Attack { card: attacker });
     act(&mut game, Action::FinishAttackers);
     act(&mut game, split(SplitHalf::Left));

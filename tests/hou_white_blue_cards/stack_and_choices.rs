@@ -276,13 +276,14 @@ fn swarm_offers_an_independent_spell_copy_and_accepts_new_targets() {
     assert_eq!(decline.state.players[P.other().index()].life, 18);
     assert_eq!(decline.object_view(extra).zone, Zone::Battlefield);
     act(&mut game, Action::ChooseOptional { accept: true });
-    target(&mut game, Target::Card(extra));
-    if game.legal_actions().contains(&Action::FinishTargets) {
-        act(&mut game, Action::FinishTargets);
-    }
-    if game.legal_actions().contains(&Action::FinishStackTargets) {
-        act(&mut game, Action::FinishStackTargets);
-    }
+    act(
+        &mut game,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Card(extra),
+        },
+    );
+    act(&mut game, Action::FinishStackTargets);
     settle(&mut game);
     assert_eq!(game.state.players[P.other().index()].life, 18);
     assert_eq!(game.object_view(extra).zone, Zone::Graveyard);
@@ -300,15 +301,16 @@ fn tragic_lesson_draws_first_then_returns_a_land_or_discards() {
     assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 2);
     assert_eq!(game.object_view(draw).zone, Zone::Hand);
     let mut decline = game.clone();
-    act(&mut decline, Action::DeclineEffectPayment);
+    act(&mut decline, Action::DeclineResolutionMana);
     act(&mut decline, Action::Discard { card: draw });
     assert_eq!(decline.object_view(draw).zone, Zone::Graveyard);
     assert_eq!(decline.object_view(land).zone, Zone::Battlefield);
 
     let object = game.object_ref(foreign);
-    reject(&mut game, Action::ChooseEffectObject { object });
+    reject(&mut game, Action::ChooseAdditionalCost { object });
     let object = game.object_ref(land);
-    act(&mut game, Action::ChooseEffectObject { object });
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    act(&mut game, Action::PayResolutionMana { payment: [0; 6] });
     settle(&mut game);
     assert_eq!(game.object_view(land).zone, Zone::Hand);
     assert_eq!(game.object_view(draw).zone, Zone::Hand);

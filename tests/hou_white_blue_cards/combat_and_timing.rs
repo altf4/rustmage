@@ -173,8 +173,9 @@ fn desert_cards_qualify_by_its_controller_or_graveyard() {
     assert!(!dried.keywords(camel).contains(Keywords::LIFELINK));
     settle(&mut game);
     assert!(game.object_view(ordinary).tapped);
-    game.state.active = P.other();
-    game.begin_step(Step::Untap);
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    assert_eq!(game.state.active, P.other());
     assert!(game.object_view(ordinary).tapped);
 }
 
@@ -241,7 +242,11 @@ fn threats_and_last_words_affect_the_correct_next_untap_step() {
     reject(&mut creature_branch, Action::FinishAttackers);
     act(&mut creature_branch, Action::Attack { card: target_card });
     act(&mut creature_branch, Action::FinishAttackers);
-    creature_branch.begin_step(Step::Untap);
+    creature_branch.begin_step(Step::Cleanup);
+    creature_branch.finish_cleanup();
+    creature_branch.begin_step(Step::Cleanup);
+    creature_branch.finish_cleanup();
+    assert_eq!(creature_branch.state.active, P.other());
     assert!(creature_branch.object_view(target_card).tapped);
 
     act(&mut game, Action::AnnounceCast { card: kefnet });
@@ -263,11 +268,13 @@ fn threats_and_last_words_affect_the_correct_next_untap_step() {
     for id in [ally, foreign_land, late] {
         game.state.objects[id as usize].tapped = true;
     }
-    game.state.active = P.other();
-    game.begin_step(Step::Untap);
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    assert_eq!(game.state.active, P.other());
     assert!(!game.object_view(foreign_land).tapped);
-    game.state.active = P;
-    game.begin_step(Step::Untap);
+    game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
+    assert_eq!(game.state.active, P);
     for id in [ally, late] {
         assert!(game.object_view(id).tapped);
     }
