@@ -43,7 +43,7 @@ fn free(game: &Game, card: CardId, face: CastFace) -> Action {
 }
 
 #[test]
-fn expertise_checks_both_split_halves_before_offering_a_cast_from_hand() {
+fn expertise_qualifies_the_proposed_spell_face_from_hand() {
     let spell = Card::from_name("Divination").unwrap();
     let _rules = fixture_rules::activate(&[(spell, &EXPERTISE)]);
     let player = Player::P0;
@@ -56,7 +56,7 @@ fn expertise_checks_both_split_halves_before_offering_a_cast_from_hand() {
         "Grizzly Bears",
         Zone::Battlefield,
     );
-    let expensive = put(&mut game, player, "Consign // Oblivion", Zone::Hand);
+    let expensive = put(&mut game, player, "Discovery // Dispersal", Zone::Hand);
     let cheap = put(&mut game, player, "Fire // Ice", Zone::Hand);
     let room = put(
         &mut game,
@@ -75,12 +75,14 @@ fn expertise_checks_both_split_halves_before_offering_a_cast_from_hand() {
     assert_eq!(game.object_view(returned).zone, Zone::Hand);
 
     for action in [
-        free(&game, expensive, CastFace::SplitLeft),
-        free(&game, room, CastFace::RoomLeft),
+        free(&game, expensive, CastFace::SplitRight),
+        free(&game, room, CastFace::RoomRight),
     ] {
         reject(&mut game, action);
     }
     for action in [
+        free(&game, expensive, CastFace::SplitLeft),
+        free(&game, room, CastFace::RoomLeft),
         free(&game, cheap, CastFace::SplitLeft),
         free(&game, cheap, CastFace::SplitRight),
         free(&game, returned, CastFace::Normal),
