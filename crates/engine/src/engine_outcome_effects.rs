@@ -113,7 +113,7 @@ impl Game {
         let mut replacements = DestructionReplacements::default();
         ids.retain(|&id| !self.replace_destruction(id, cause, &mut replacements));
         let observers = self.death_trigger_sources();
-        let events = self.move_destruction_batch(ids, &replacements);
+        let events = self.move_destruction_batch(ids, &replacements, [None; 2]);
         if !replacements.attachments.is_empty() {
             self.food_sacrifice_triggers(&events, &observers);
         }

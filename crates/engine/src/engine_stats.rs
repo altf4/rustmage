@@ -819,6 +819,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::PlayerProtectionFromChosenName
                             | crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste
                             | crate::cards::StaticAbilityFragment::CantLoseGame
+                            | crate::cards::StaticAbilityFragment::ReplaceGameLossWithExileAndStartingLife
                             | crate::cards::StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
                             | crate::cards::StaticAbilityFragment::EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(_)
                             | crate::cards::StaticAbilityFragment::CantLoseFromNonpositiveLife

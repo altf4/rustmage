@@ -20889,9 +20889,7 @@ impl Game {
                             _ => true,
                         };
                     }
-                    let lost = self.allowed_game_losses(lost);
-                    self.chosen_player_loss_triggers(lost);
-                    self.commit_game_losses(lost);
+                    self.resolve_explicit_game_losses(lost);
                     if self.state.outcome.is_some() {
                         self.state.resolving = None;
                         self.state.pending = Pending::Terminal;

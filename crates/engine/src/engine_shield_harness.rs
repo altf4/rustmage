@@ -35,6 +35,14 @@ pub(super) struct DestructionProtection {
     sacrifice: Option<(Player, u64)>,
 }
 
+impl DestructionReplacements {
+    pub(super) fn sacrifices(&self, object: ObjectRef) -> bool {
+        self.attachments
+            .iter()
+            .any(|row| row.aura == object && row.sacrifice.is_some())
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn remove_shield(&mut self, id: CardId) {
@@ -163,6 +171,7 @@ impl Game {
         &mut self,
         mut deaths: Vec<CardId>,
         replacements: &DestructionReplacements,
+        exiles: [Option<CardId>; 2],
     ) -> Vec<ZoneChange> {
         let protections = &replacements.attachments;
         for protection in protections {
@@ -170,9 +179,19 @@ impl Game {
                 deaths.push(protection.aura.card);
             }
         }
-        let mut events = self.move_objects_raw(&deaths, Zone::Graveyard);
+        let mut events = if exiles != [None; 2] {
+            for id in exiles.into_iter().flatten() {
+                if !deaths.contains(&id) {
+                    deaths.push(id);
+                }
+            }
+            self.move_sba_deaths_and_exiles(&deaths, exiles)
+        } else {
+            self.move_objects_raw(&deaths, Zone::Graveyard)
+        };
         for protection in protections {
             if let Some((actor, mana_value)) = protection.sacrifice
+                && !exiles.contains(&Some(protection.aura.card))
                 && let Some(event) = events
                     .iter_mut()
                     .find(|e| e.before.reference == protection.aura && e.moved)

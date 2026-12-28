@@ -552,6 +552,8 @@ define_actions! {
     ChooseBattlefieldPile { pile: BattlefieldPile },
     KeepPermanentType { object: ObjectRef },
     ChooseZoneReplacement { effect: ZoneReplacementKind },
+    ChooseGameLossReplacement { source: ObjectRef },
+    ChooseGameLossDestination { exile: bool },
     ChooseManaExpiryReplacement { color: ChoiceColor },
     ChooseMeldOrder { first: ObjectRef },
     ChooseMergeOrder { first: ObjectRef },

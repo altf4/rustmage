@@ -403,9 +403,7 @@ impl Game {
             failed[player.index()] = plan.transforms.iter().any(|(_, face)| face.is_none());
         }
         if failed != [false; 2] {
-            let lost = self.allowed_game_losses(failed);
-            self.chosen_player_loss_triggers(lost);
-            self.commit_game_losses(lost);
+            self.resolve_explicit_game_losses(failed);
         }
     }
 

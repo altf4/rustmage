@@ -437,6 +437,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             }
             Action::Concede => -1000,
             Action::ChooseZoneReplacement { .. }
+            | Action::ChooseGameLossReplacement { .. }
+            | Action::ChooseGameLossDestination { .. }
             | Action::ChooseManaExpiryReplacement { .. }
             | Action::ChooseMeldOrder { .. }
             | Action::ChooseMergeOrder { .. }

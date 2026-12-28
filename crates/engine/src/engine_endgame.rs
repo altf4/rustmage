@@ -1,6 +1,11 @@
 //! Live terminal restrictions and the existing turn's explicit cleanup boundary.
 use super::*;
 use crate::cards::StaticAbilityFragment;
+
+pub(super) struct StartingLifePlans {
+    gains: [i128; 2],
+    losses: [life_loss::LossPlan; 2],
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn cant_lose_game(&self, player: Player) -> bool {
@@ -85,6 +90,108 @@ impl Game {
         });
         self.allowed_game_losses(lost)
     }
+    /// Freeze the replacement providers before performing any of the simultaneous losses.
+    pub(super) fn choose_game_loss_replacements(
+        &mut self,
+        lost: &mut [bool; 2],
+    ) -> [Option<ObjectRef>; 2] {
+        let mut replacements = [None; 2];
+        for player in [self.state.active, self.state.active.other()] {
+            if !lost[player.index()] {
+                continue;
+            }
+            let sources: Vec<_> = self
+                .state
+                .static_sources
+                .iter()
+                .copied()
+                .filter(|&id| {
+                    self.on_battlefield(id)
+                    && self.state.objects[id as usize].controller == player
+                    && self.active_rule_fragment(id, |fragment| {
+                        *fragment == StaticAbilityFragment::ReplaceGameLossWithExileAndStartingLife
+                    })
+                })
+                .map(|id| self.object_ref(id))
+                .collect();
+            let source = match sources.as_slice() {
+                [] => continue,
+                [source] => *source,
+                _ => self.order_game_loss_replacement(player, sources, false).0,
+            };
+            replacements[player.index()] = Some(source);
+            lost[player.index()] = false;
+        }
+        replacements
+    }
+
+    /// Resolve replacement choices for the life setting against the same
+    /// battlefield as the other consequences of the original loss event.
+    pub(super) fn plan_replaced_loss_life(
+        &mut self,
+        replacements: [Option<ObjectRef>; 2],
+    ) -> Option<StartingLifePlans> {
+        if replacements == [None; 2] {
+            return None;
+        }
+        let mut plans = StartingLifePlans {
+            gains: [0; 2],
+            losses: std::array::from_fn(|_| life_loss::LossPlan::default()),
+        };
+        for player in [self.state.active, self.state.active.other()] {
+            let seat = player.index();
+            if replacements[seat].is_none() {
+                continue;
+            }
+            let life = self.state.players[seat].life;
+            match life.cmp(&STARTING_LIFE) {
+                std::cmp::Ordering::Less => {
+                    let gain = STARTING_LIFE
+                        .checked_sub(life)
+                        .capacity("life gain amount exhausted");
+                    plans.gains[seat] = self.plan_life_gain(player, gain);
+                }
+                std::cmp::Ordering::Greater => {
+                    let loss = life
+                        .checked_sub(STARTING_LIFE)
+                        .capacity("life loss amount exhausted");
+                    plans.losses[seat] = self.plan_life_loss(player, loss, 0);
+                }
+                std::cmp::Ordering::Equal => {}
+            }
+        }
+        Some(plans)
+    }
+
+    pub(super) fn commit_replaced_loss_life(&mut self, plans: Option<StartingLifePlans>) {
+        let Some(plans) = plans else { return };
+        let order = [self.state.active, self.state.active.other()];
+        self.commit_and_observe_loss_plans_caused_by(&plans.losses, order, false);
+        for player in order {
+            self.commit_life_gain_caused_by(player, plans.gains[player.index()], false);
+        }
+    }
+
+    pub(super) fn resolve_explicit_game_losses(&mut self, lost: [bool; 2]) {
+        let mut lost = self.allowed_game_losses(lost);
+        let replacements = self.choose_game_loss_replacements(&mut lost);
+        self.chosen_player_loss_triggers(lost);
+        let life = self.plan_replaced_loss_life(replacements);
+        if replacements != [None; 2] {
+            let exiles: Vec<_> = replacements
+                .into_iter()
+                .flatten()
+                .map(|source| source.card)
+                .collect();
+            let events = self.move_objects_raw(&exiles, Zone::Exile);
+            self.finish_zone_events(&events, &[]);
+        }
+        self.commit_replaced_loss_life(life);
+        if self.state.outcome.is_none() {
+            self.commit_game_losses(lost);
+        }
+    }
+
     /// Call with already frozen, permitted losses for one simultaneous event.
     pub(super) fn commit_game_losses(&mut self, lost: [bool; 2]) {
         self.state.outcome = match lost {

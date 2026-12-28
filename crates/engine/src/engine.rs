@@ -184,6 +184,7 @@ pub use linked_choices::{
     AbilityExileLinkView, BattlefieldPile, BattlefieldPilesView, KeepTypesView, LibraryPile,
     LibraryPilesView, LinkedCardName, LinkedExileView,
 };
+pub use zone_replacements::GameLossReplacementChoice;
 pub use zone_replacements::{
     ZoneReplacementChoiceView, ZoneReplacementKind, ZoneReplacementPickView, ZoneRevealView,
 };
@@ -2987,6 +2988,9 @@ enum Pending {
     ZoneReplacement {
         player: Player,
     },
+    GameLossReplacement {
+        player: Player,
+    },
     LifeLossReplacement {
         player: Player,
     },
@@ -3893,6 +3897,7 @@ enum BatchMoveCause {
     ExileLibraryPrefix,
     BottomExiledCards,
     PrivateLibraryHandPick,
+    SbaDeathsAndExiles([Option<CardId>; 2]),
     Discard {
         cause: Option<Player>,
         cycled: Option<ObjectRef>,
@@ -4772,6 +4777,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mana_production_replacement: Option<ManaProductionReplacementView>,
     pub zone_replacement_choice: Option<ZoneReplacementChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub game_loss_replacement: Option<GameLossReplacementChoice>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub life_gain_replacement_choice: Option<LifeGainReplacementChoice>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -5808,6 +5815,7 @@ impl Game {
             Pending::MiracleReveal { player }
             | Pending::ResolutionCasts { player }
             | Pending::ZoneReplacement { player }
+            | Pending::GameLossReplacement { player }
             | Pending::LifeLossReplacement { player }
             | Pending::LifeGainReplacement { player }
             | Pending::ManaExpiryReplacement { player }
@@ -6773,6 +6781,7 @@ impl Game {
                     || emit(Action::ChooseMutationPlacement { on_top: false });
             }
             Pending::ZoneReplacement { .. }
+            | Pending::GameLossReplacement { .. }
             | Pending::LifeLossReplacement { .. }
             | Pending::LifeGainReplacement { .. }
             | Pending::ManaExpiryReplacement { .. }
@@ -9988,6 +9997,10 @@ impl Game {
             }
             Action::ChooseWinEmptyDrawReplacement { source } => {
                 self.choose_win_empty_draw_replacement(source);
+            }
+            Action::ChooseGameLossReplacement { source } => self.choose_game_loss_source(source)?,
+            Action::ChooseGameLossDestination { exile } => {
+                self.choose_game_loss_destination(exile)?
             }
             Action::ChooseReplacement { source, ability } => {
                 if matches!(
@@ -13623,6 +13636,19 @@ impl Game {
         self.move_objects_raw_configured(ids, destination, positions, BatchMoveCause::Ordinary)
     }
 
+    fn move_sba_deaths_and_exiles(
+        &mut self,
+        ids: &[CardId],
+        exiles: [Option<CardId>; 2],
+    ) -> Vec<ZoneChange> {
+        self.move_objects_raw_configured(
+            ids,
+            Zone::Graveyard,
+            None,
+            BatchMoveCause::SbaDeathsAndExiles(exiles),
+        )
+    }
+
     fn move_private_library_picks_to_hand(&mut self, ids: &[CardId]) -> Vec<ZoneChange> {
         self.move_objects_raw_configured(
             ids,
@@ -13734,6 +13760,12 @@ impl Game {
         let before: Vec<_> = ids
             .iter()
             .map(|&id| {
+                let destination = match cause {
+                    BatchMoveCause::SbaDeathsAndExiles(exiles) if exiles.contains(&Some(id)) => {
+                        Zone::Exile
+                    }
+                    _ => destination,
+                };
                 assert!(
                     destination != Zone::Battlefield
                         || !matches!(
@@ -13752,6 +13784,7 @@ impl Game {
                     | BatchMoveCause::ExileLibraryPrefix
                     | BatchMoveCause::BottomExiledCards
                     | BatchMoveCause::PrivateLibraryHandPick
+                    | BatchMoveCause::SbaDeathsAndExiles(_)
                     | BatchMoveCause::PutOnLibrary { .. } => {
                         self.freeze_zone_rules(&view, destination, None)
                     }
@@ -17255,6 +17288,7 @@ impl Game {
             replacement_choice: self.replacement_choice(viewer),
             mana_production_replacement: self.mana_production_replacement_view(),
             zone_replacement_choice: self.zone_choice_view(viewer),
+            game_loss_replacement: self.game_loss_choice_view(viewer),
             life_loss_replacement_choice: self.life_loss_choice_view(viewer),
             life_gain_replacement_choice: self.life_gain_choice_view(viewer),
             meld_ordering_choice: self.meld_ordering_view(viewer),
@@ -17808,6 +17842,7 @@ impl Game {
                 Pending::ResolutionCasts { .. } => "resolution_casts",
                 Pending::ManaLotSpend { .. } => "mana_lot_spend",
                 Pending::ZoneReplacement { .. } => "zone_replacement",
+                Pending::GameLossReplacement { .. } => "game_loss_replacement",
                 Pending::LifeLossReplacement { .. } => "life_loss_replacement",
                 Pending::LifeGainReplacement { .. } => "life_gain_replacement",
                 Pending::ManaExpiryReplacement { .. } => "mana_expiry_replacement",

@@ -57,6 +57,7 @@ decision_kinds! {
     ResolutionX(player),
     TargetAmount(player),
     ZoneReplacement(player),
+    GameLossReplacement(player),
     LifeLossReplacement(player),
     LifeGainReplacement(player),
     ManaExpiryReplacement(player),

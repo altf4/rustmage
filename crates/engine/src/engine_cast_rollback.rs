@@ -336,6 +336,8 @@ impl Game {
                             | Action::DeclineDrawnCardReveal
                             | Action::ChooseSelfCounterReplacement { .. }
                             | Action::ChooseZoneReplacement { .. }
+                            | Action::ChooseGameLossReplacement { .. }
+                            | Action::ChooseGameLossDestination { .. }
                             | Action::ChooseMeldOrder { .. }
                             | Action::ChooseMergeOrder { .. }
                     ))
