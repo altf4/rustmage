@@ -128,7 +128,9 @@ impl Game {
             && o.owner == s.player
             && match o.zone {
                 Zone::Hand => s.zones & HAND != 0,
-                Zone::Library => s.zones & LIBRARY != 0,
+                Zone::Library => {
+                    s.zones & LIBRARY != 0 && self.library_search_contains(s.player, id)
+                }
                 Zone::Graveyard => s.zones & GRAVEYARD != 0,
                 _ => false,
             }
@@ -242,6 +244,12 @@ impl Game {
         })
     }
     pub(super) fn choose_hand_library_zones(&mut self, hand: bool, library: bool, graveyard: bool) {
+        let search = self
+            .hand_library_search()
+            .or_rollback("hand library search");
+        if library && search.zones & LIBRARY == 0 {
+            self.begin_library_search_window(search.player, search.player);
+        }
         self.state
             .linked_choices
             .as_mut()
@@ -289,6 +297,7 @@ impl Game {
             .or_rollback("hand library search");
         let searched_library = s.zones & LIBRARY != 0;
         if searched_library {
+            self.clear_library_search_window();
             self.library_searched(s.player);
         }
         let attach_to = match s.selection {

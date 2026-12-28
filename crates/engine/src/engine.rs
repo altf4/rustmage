@@ -19335,6 +19335,10 @@ impl Game {
                             })
                             .unwrap_or(0)
                         + resolution
+                            .library_search_window
+                            .as_deref()
+                            .map_or(0, std::mem::size_of_val)
+                        + resolution
                             .search_result
                             .as_ref()
                             .map_or(0, |result| result.owned_bytes())

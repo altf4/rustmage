@@ -985,7 +985,8 @@ impl Game {
                 && o.is_card()
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
                 && (o.zone != Zone::Library
-                    || !self.resolution_library_search_prohibited(player, owner))
+                    || (self.library_search_contains(owner, object.card)
+                        && !self.resolution_library_search_prohibited(player, owner)))
                 && self.object_ref(object.card) == object
                 && outside_names::matches(o.card, name)
                 && !picks.contains(object);
@@ -995,7 +996,8 @@ impl Game {
                 && o.is_card()
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
                 && (o.zone != Zone::Library
-                    || !self.resolution_library_search_prohibited(player, owner))
+                    || (self.library_search_contains(owner, object.card)
+                        && !self.resolution_library_search_prohibited(player, owner)))
                 && self.object_ref(object.card) == object
                 && crate::card_names::same_name(o.card.name(), name)
                 && !picks.contains(object);
@@ -6061,6 +6063,7 @@ impl Game {
         };
         let (owner, name, remember_exiles) = *search;
         let item = resolution.item.clone();
+        self.begin_library_search_window(item.controller, owner);
         self.start_effect_choice(
             &item,
             EffectChoiceKind::CoverUpSearch {
@@ -6092,6 +6095,7 @@ impl Game {
             .or_rollback("active resolution")
             .chosen_card_name
             .or_rollback("preceding card-name choice");
+        self.begin_library_search_window(item.controller, owner);
         self.start_effect_choice(
             item,
             EffectChoiceKind::NamedSearch {
@@ -6135,6 +6139,7 @@ impl Game {
             _ => unreachable!(),
         };
         let player = self.state.active_resolution().item.controller;
+        self.clear_library_search_window();
         if owner == player && !self.resolution_library_search_prohibited(player, owner) {
             self.library_searched(player);
         }
@@ -6221,11 +6226,13 @@ impl Game {
                         .objects
                         .iter()
                         .enumerate()
-                        .filter(|(_, object)| {
+                        .filter(|(id, object)| {
                             object.owner == owner
                                 && object.is_card()
                                 && (object.zone == Zone::Hand
-                                    || (!library_prohibited && object.zone == Zone::Library))
+                                    || (!library_prohibited
+                                        && object.zone == Zone::Library
+                                        && self.library_search_contains(owner, *id as CardId)))
                         })
                         .map(|(id, _)| self.object_view(id as CardId))
                         .collect(),

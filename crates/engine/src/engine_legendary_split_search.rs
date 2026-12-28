@@ -140,7 +140,7 @@ impl Game {
         let room = search.found.len() < usize::from(search.maximum);
         let library = room && matches!(search.phase, Phase::Searching { library: true, .. });
         let outside = room && matches!(search.phase, Phase::Searching { outside: true, .. });
-        let library = library.then(|| &self.state.players[player.index()].library);
+        let library = library.then(|| self.library_search_cards(player));
         let outside = outside
             .then_some(self.state.outside_game.as_deref())
             .flatten();
@@ -151,7 +151,7 @@ impl Game {
         library
             .into_iter()
             .flatten()
-            .filter_map(move |&id| {
+            .filter_map(move |id| {
                 let object = &self.state.objects[id as usize];
                 (object.is_card() && object.owner == player).then(|| Found {
                     origin: Origin::Library(self.object_ref(id)),
@@ -224,6 +224,10 @@ impl Game {
     }
 
     pub(super) fn choose_legendary_search_zones(&mut self, library: bool, outside: bool) {
+        if library {
+            let player = self.legendary_search().controller;
+            self.begin_library_search_window(player, player);
+        }
         self.legendary_search_mut().phase = Phase::Searching { library, outside };
     }
 
@@ -266,6 +270,7 @@ impl Game {
         let controller = search.controller;
         if let Phase::Searching { library, .. } = search.phase {
             if library {
+                self.clear_library_search_window();
                 self.library_searched(controller);
             }
             for entry in &search.found {
@@ -383,10 +388,7 @@ impl Game {
             return None;
         }
         let library = if matches!(search.phase, Phase::Searching { library: true, .. }) {
-            self.state.players[search.controller.index()]
-                .library
-                .iter()
-                .copied()
+            self.library_search_cards(search.controller)
                 .map(|id| self.object_view(id))
                 .collect()
         } else {

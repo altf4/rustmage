@@ -155,6 +155,7 @@ pub(super) struct Resolution {
     pub selection: Option<Box<super::library_selection::LibrarySelection>>,
     pub return_attachment: Option<Box<super::return_attachment::ReturnAttachment>>,
     pub search: Option<Box<super::search::SearchChoice>>,
+    pub library_search_window: Option<Box<super::search::LibrarySearchWindow>>,
     pub deferred_search_shuffle: bool,
     pub search_result: Option<Box<super::search::SearchResult>>,
     /// The target's controller and name before exile, awaiting any linked entries.
@@ -6592,6 +6593,7 @@ impl Game {
             return_attachment: None,
             target_library: None,
             search: None,
+            library_search_window: None,
             deferred_search_shuffle: false,
             search_result: None,
             exile_name_search: None,
@@ -17523,10 +17525,7 @@ impl Game {
                             crate::SearchFilter::Any,
                             "required searches must not require finding a hidden quality"
                         );
-                        spec.maximum.min(
-                            u64::try_from(self.library_card_count(player))
-                                .capacity("library length"),
-                        )
+                        spec.maximum
                     } else {
                         0
                     };

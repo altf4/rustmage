@@ -3,6 +3,28 @@ use super::*;
 use crate::SearchDestination;
 use crate::cards::StaticAbilityFragment;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static SEARCH_WINDOW_WORK: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    /// Counts restricted windows captured and frozen candidates visited.
+    pub fn take_library_search_window_work() -> (usize, usize) {
+        SEARCH_WINDOW_WORK.replace((0, 0))
+    }
+}
+
+/// Exact eligible library objects at the start of one search. Other views
+/// and selections in the same resolution do not change this receipt.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct LibrarySearchWindow {
+    owner: Player,
+    cards: [Option<ObjectRef>; 4],
+}
+
 pub(super) fn is_library_only_search(instruction: Instruction) -> bool {
     matches!(
         instruction,
@@ -150,14 +172,10 @@ impl SearchChoice {
         let graveyard = self
             .include_graveyard
             .then(|| Self::graveyard_cards(game, player));
-        let library: &[CardId] = if self.library_prohibited {
-            &[]
-        } else {
-            &game.state.players[player.index()].library
-        };
-        library
-            .iter()
-            .copied()
+        (!self.library_prohibited)
+            .then(|| game.library_search_cards(player))
+            .into_iter()
+            .flatten()
             .chain(graveyard.into_iter().flatten())
     }
 
@@ -800,6 +818,78 @@ impl Game {
         choice.spec.destination = destination;
         self.commit_search(player);
     }
+    pub(super) fn begin_library_search_window(&mut self, searcher: Player, owner: Player) {
+        let window = cast_origins::has_fragment(self, searcher.other(), |fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::OpponentLibrarySearchTopFour
+            )
+        })
+        .then(|| {
+            #[cfg(feature = "test-support")]
+            {
+                let (captures, candidates) = SEARCH_WINDOW_WORK.get();
+                SEARCH_WINDOW_WORK.set((captures + 1, candidates));
+            }
+            let mut cards = [None; 4];
+            let library = &self.state.players[owner.index()].library;
+            let top = library
+                .iter()
+                .rev()
+                .copied()
+                .filter(|&id| self.state.objects[id as usize].is_card());
+            // Keep the ordinary library traversal order among the four cards.
+            for (slot, id) in cards.iter_mut().rev().zip(top) {
+                *slot = Some(self.object_ref(id));
+            }
+            Box::new(LibrarySearchWindow { owner, cards })
+        });
+        self.state.active_resolution_mut().library_search_window = window;
+    }
+
+    pub(super) fn clear_library_search_window(&mut self) {
+        self.state.active_resolution_mut().library_search_window = None;
+    }
+
+    fn library_search_window(&self, owner: Player) -> Option<&LibrarySearchWindow> {
+        self.state
+            .resolving
+            .as_ref()?
+            .library_search_window
+            .as_deref()
+            .filter(|window| window.owner == owner)
+    }
+
+    pub(super) fn library_search_contains(&self, owner: Player, id: CardId) -> bool {
+        self.library_search_window(owner).is_none_or(|window| {
+            window
+                .cards
+                .iter()
+                .flatten()
+                .any(|&object| object.card == id && self.exact_search_shuffle_card(owner, object))
+        })
+    }
+
+    pub(super) fn library_search_cards(&self, owner: Player) -> impl Iterator<Item = CardId> + '_ {
+        let window = self.library_search_window(owner);
+        let unrestricted = window
+            .is_none()
+            .then_some(self.state.players[owner.index()].library.as_slice());
+        window
+            .into_iter()
+            .flat_map(|window| window.cards.iter().flatten())
+            .filter_map(move |&object| {
+                #[cfg(feature = "test-support")]
+                {
+                    let (captures, candidates) = SEARCH_WINDOW_WORK.get();
+                    SEARCH_WINDOW_WORK.set((captures, candidates + 1));
+                }
+                self.exact_search_shuffle_card(owner, object)
+                    .then_some(object.card)
+            })
+            .chain(unrestricted.into_iter().flatten().copied())
+    }
+
     pub(super) fn library_search_prohibited(
         &self,
         effect_controller: Player,
@@ -845,6 +935,16 @@ impl Game {
                 self.shuffle_library_cards(player);
             }
             return false;
+        }
+        if !choice.library_prohibited {
+            self.begin_library_search_window(player, player);
+        }
+        if choice.minimum != 0 {
+            let count = self.library_search_window(player).map_or_else(
+                || self.library_card_count(player),
+                |window| window.cards.iter().flatten().count(),
+            );
+            choice.minimum = choice.minimum.min(count as u64);
         }
         self.state.active_resolution_mut().search = Some(Box::new(choice));
         self.state.pending = Pending::EffectSearch { player };
@@ -921,6 +1021,7 @@ impl Game {
             .search
             .take()
             .or_rollback("search");
+        self.clear_library_search_window();
         // Both targeted players search as one event. Receipt collection does
         // not shuffle, move cards or queue observers between their choices.
         if !choice.library_prohibited
@@ -1479,7 +1580,6 @@ impl Game {
         let (tapped, maximum, required_top) =
             (sequence.tapped, sequence.maximum, sequence.required_top);
         if accept {
-            let minimum = u64::from(required_top && self.library_card_count(player) != 0);
             let (filter, destination) = if required_top {
                 (crate::SearchFilter::Any, SearchDestination::Top)
             } else {
@@ -1488,30 +1588,32 @@ impl Game {
                     SearchDestination::Battlefield,
                 )
             };
-            self.state.active_resolution_mut().search = Some(Box::new(SearchChoice {
-                defer_shuffle: false,
-                spec: SearchSpec {
-                    filter,
-                    maximum,
-                    destination,
-                    tapped,
-                    reveal: false,
+            self.start_library_search(
+                player,
+                SearchChoice {
+                    defer_shuffle: false,
+                    spec: SearchSpec {
+                        filter,
+                        maximum,
+                        destination,
+                        tapped,
+                        reveal: false,
+                    },
+                    entry_counters: &[],
+                    minimum: u64::from(required_top),
+                    different_names: false,
+                    include_graveyard: false,
+                    require_graveyard_matches: false,
+                    library_prohibited: false,
+                    distinct_colors: 0,
+                    distinct_powers: false,
+                    paired_qualities: None,
+                    selected: Default::default(),
+                    distributed: None,
+                    partition_cohort: None,
+                    destination_pending: false,
                 },
-                entry_counters: &[],
-                minimum,
-                different_names: false,
-                include_graveyard: false,
-                require_graveyard_matches: false,
-                library_prohibited: false,
-                distinct_colors: 0,
-                distinct_powers: false,
-                paired_qualities: None,
-                selected: Default::default(),
-                distributed: None,
-                partition_cohort: None,
-                destination_pending: false,
-            }));
-            self.state.pending = Pending::EffectSearch { player };
+            );
         } else {
             self.run_program();
         }

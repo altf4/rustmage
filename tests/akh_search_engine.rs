@@ -361,3 +361,109 @@ fn library_look_still_inspects_beyond_four_cards() {
     );
     assert!(game.observe(player.other()).library_choice.is_none());
 }
+
+const SEQUENTIAL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::SearchWithoutShuffle(ONE_CARD),
+            Instruction::SearchWithoutShuffle(ONE_CARD),
+            Instruction::ShuffleAfterSearches,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+const ONE_CARD: SearchSpec = SearchSpec {
+    filter: SearchFilter::Any,
+    maximum: 1,
+    destination: SearchDestination::Hand,
+    tapped: false,
+    reveal: false,
+};
+
+const OTHER_PLAYER_SEARCHES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: true,
+        })),
+        &[Instruction::SearchTargetPlayer(ONE_CARD)],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_new_search_takes_a_fresh_window_before_a_deferred_shuffle() {
+    let provider = search_provider();
+    let spell = search_spell();
+    let _rules = fixture_rules::activate(&[(provider, &LIMIT_SEARCH), (spell, &SEQUENTIAL)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    spawn(&mut game, player.other(), provider, Zone::Battlefield);
+    let [fifth, _, _, _, top] = mixed_library(&mut game, player);
+    let rng = game.state.rng;
+    begin(&mut game, player, spell);
+    reject(&mut game, Action::ChooseSearch { card: fifth });
+    act(&mut game, Action::ChooseSearch { card: top });
+    act(&mut game, Action::FinishSearch);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+    assert_eq!(game.state.rng, rng);
+
+    act(&mut game, Action::ChooseSearch { card: fifth });
+    act(&mut game, Action::FinishSearch);
+    assert_eq!(game.object_view(fifth).zone, Zone::Hand);
+    assert_ne!(game.state.rng, rng);
+}
+
+#[test]
+fn the_actual_searcher_can_be_the_opponent_of_the_effect_controller() {
+    let provider = search_provider();
+    let spell = search_spell();
+    let _rules =
+        fixture_rules::activate(&[(provider, &LIMIT_SEARCH), (spell, &OTHER_PLAYER_SEARCHES)]);
+    let controller = Player::P0;
+    let searcher = controller.other();
+    let mut game = scenario(controller);
+    spawn(&mut game, controller, provider, Zone::Battlefield);
+    let [fifth, _, _, _, top] = mixed_library(&mut game, searcher);
+    let source = spawn(&mut game, controller, spell, Zone::Hand);
+    cast(&mut game, source, Some(Target::Player(searcher)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(searcher));
+    assert!(game.observe(controller).search_choice.is_none());
+    reject(&mut game, Action::ChooseSearch { card: fifth });
+    act(&mut game, Action::ChooseSearch { card: top });
+    act(&mut game, Action::FinishSearch);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+}
+
+#[test]
+fn restricted_listing_only_visits_the_frozen_candidates_at_both_widths() {
+    let provider = search_provider();
+    let spell = search_spell();
+    let _rules = fixture_rules::activate(&[(provider, &LIMIT_SEARCH), (spell, &REQUIRED)]);
+    let player = Player::P0;
+    for width in [24, 96] {
+        let mut game = scenario(player);
+        for _ in 0..width {
+            spawn(&mut game, player.other(), provider, Zone::Battlefield);
+            put(&mut game, player, "Island", Zone::Library);
+        }
+        let [fifth, _, _, _, _] = mixed_library(&mut game, player);
+        Game::take_library_search_window_work();
+        begin(&mut game, player, spell);
+        assert_eq!(Game::take_library_search_window_work().0, 1);
+        let visible = game.legal_actions();
+        assert_eq!(
+            visible
+                .iter()
+                .filter(|action| matches!(action, Action::ChooseSearch { .. }))
+                .count(),
+            4,
+        );
+        assert_eq!(Game::take_library_search_window_work(), (0, 4));
+        reject(&mut game, Action::ChooseSearch { card: fifth });
+        assert_eq!(Game::take_library_search_window_work(), (0, 4));
+    }
+}

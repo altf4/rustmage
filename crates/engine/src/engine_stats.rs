@@ -660,6 +660,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GraveyardCardsCannotBeTargeted
                             | crate::cards::StaticAbilityFragment::OpponentLandTargetingProhibited
                             | crate::cards::StaticAbilityFragment::OpponentOwnLibrarySearchProhibited
+                            | crate::cards::StaticAbilityFragment::OpponentLibrarySearchTopFour
                             | crate::cards::StaticAbilityFragment::OpponentCausedDiscardAndSacrificeProhibited
                             | crate::cards::StaticAbilityFragment::OpponentGraveyardLandPlaysProhibited
                             | crate::cards::StaticAbilityFragment::GraveyardPermanentEntryProhibited

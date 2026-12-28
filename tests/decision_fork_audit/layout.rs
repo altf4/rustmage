@@ -491,10 +491,12 @@ check_record!(
         remembered_copy_recipes,
         sacrificed_power, sacrificed_mana_value, discard_after, optional_wheel, color_sequence,
         discards, selected_discards, milled, discarded_card, discarded_kinds, milled_selection,
-        library, selection, return_attachment, search, deferred_search_shuffle, search_result,
-        exile_name_search, optional_searches, choice
+        library, selection, return_attachment, search, library_search_window,
+        deferred_search_shuffle, search_result, exile_name_search, optional_searches, choice
     ]
 );
+
+check_record!(search::LibrarySearchWindow, switch [], replay [owner, cards]);
 
 check_record!(
     search::SearchChoice,
