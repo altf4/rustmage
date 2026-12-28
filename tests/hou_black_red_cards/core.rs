@@ -249,7 +249,7 @@ fn doomfall_assigns_each_mode_to_the_correct_chooser() {
         if mode == 0 {
             assert_eq!(game.actor(), Some(Q));
             let object = game.object_ref(creature);
-            act(&mut game, Action::ChooseEffectObject { object });
+            act(&mut game, Action::SelectResolutionExile { object });
             assert_eq!(game.object_view(creature).zone, Zone::Exile);
             assert!(game.on_battlefield(other));
             assert_eq!(game.object_view(nonland).zone, Zone::Hand);
@@ -295,7 +295,7 @@ fn hazoret_casts_an_eligible_exact_exile_and_forbids_next_land_untap() {
     for card in [spell_card, oversized, library_land] {
         assert_eq!(game.object_view(card).zone, Zone::Exile);
     }
-    let free = |card| Action::CastFreeDuringResolution {
+    let free = |card| Action::CastExiledDuringResolution {
         object: game.object_ref(card),
         face: CastFace::Normal,
     };

@@ -6,12 +6,12 @@ fn phase(game: &mut Game, step: Step) {
     game.prepare_triggers();
 }
 
-fn cycling(game: &mut Game, card: CardId) {
+fn cycling(game: &mut Game, card: CardId, ability: u16) {
     act(
         game,
         Action::AnnounceActivate {
             card,
-            ability: 0,
+            ability,
             counter_payment: Counters::default(),
         },
     );
@@ -175,12 +175,12 @@ fn survivor_observes_cycling_once_and_ignores_opponent_discards() {
     let source = put(&mut game, P, "Grisly Survivor", Zone::Battlefield);
     let cycle = put(&mut game, P, "Desert of the Fervent", Zone::Hand);
     let foreign = put(&mut game, Q, "Desert of the Fervent", Zone::Hand);
-    cycling(&mut game, cycle);
+    cycling(&mut game, cycle, 1);
     assert_eq!(game.state.stack.len(), 2);
     settle(&mut game);
     assert_eq!(stats(&game, source), (4, 3));
     act(&mut game, Action::Pass);
-    cycling(&mut game, foreign);
+    cycling(&mut game, foreign, 1);
     assert_eq!(game.state.stack.len(), 1);
     settle(&mut game);
     assert_eq!(stats(&game, source), (4, 3));
@@ -215,6 +215,16 @@ fn scorpion_god_draws_per_counter_bearing_death_and_returns_at_next_end() {
     assert_eq!(game.counter_count(creature, CounterKind::MinusOne), 1);
     game.add_counter(god, CounterKind::MinusOne, 1);
     cast(&mut game, history, None);
+    pass_pair(&mut game);
+    for _ in 0..3 {
+        if !matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
+    assert_eq!(game.state.stack.len(), 3);
     settle(&mut game);
     assert_eq!(game.object_view(god).zone, Zone::Graveyard);
     assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
@@ -240,7 +250,7 @@ fn vile_manifestation_counts_owned_cycling_including_landcycling() {
     put(&mut game, Q, "Ash Barrens", Zone::Graveyard);
     put(&mut game, P, "Forest", Zone::Graveyard);
     assert_eq!(stats(&game, source), (1, 4));
-    cycling(&mut game, cycle);
+    cycling(&mut game, cycle, 0);
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
     assert_eq!(stats(&game, source), (2, 4));

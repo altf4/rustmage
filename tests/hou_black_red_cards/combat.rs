@@ -84,12 +84,18 @@ fn horde_grants_indestructible_only_to_an_attacking_zombie() {
     let idle = put(&mut game, Q, "Diregraf Ghoul", Zone::Battlefield);
     let non_zombie = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
     let shock = put(&mut game, Q, "Shock", Zone::Hand);
+    let lands = ["Swamp", "Island"].map(|name| put(&mut game, P, name, Zone::Battlefield));
+    let mountain = put(&mut game, Q, "Mountain", Zone::Battlefield);
     combat(&mut game);
     for card in [zombie, non_zombie] {
         act(&mut game, Action::Attack { card });
     }
     act(&mut game, Action::FinishAttackers);
     act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(P));
+    for card in lands {
+        act(&mut game, Action::TapMana { card });
+    }
     activate(&mut game, horde, 0);
     for card in [idle, non_zombie] {
         reject(
@@ -110,6 +116,7 @@ fn horde_grants_indestructible_only_to_an_attacking_zombie() {
     if game.actor() == Some(P) {
         act(&mut game, Action::Pass);
     }
+    act(&mut game, Action::TapMana { card: mountain });
     cast(&mut game, shock, Some(Target::Card(zombie)));
     settle(&mut game);
     assert!(game.on_battlefield(zombie));
@@ -191,8 +198,6 @@ fn paid_red_and_black_discard_pumps_expire_after_combat() {
 fn dreamstealer_discards_actual_player_damage_and_eternalizes_as_a_black_zombie() {
     let mut game = scenario(P);
     let original = put(&mut game, P, "Dreamstealer", Zone::Graveyard);
-    let first = put(&mut game, Q, "Shock", Zone::Hand);
-    let second = put(&mut game, Q, "Island", Zone::Hand);
     activate(&mut game, original, 0);
     pay(&mut game);
     assert_eq!(game.object_view(original).zone, Zone::Exile);
@@ -206,16 +211,21 @@ fn dreamstealer_discards_actual_player_damage_and_eternalizes_as_a_black_zombie(
     // Make the created creature eligible to attack in a later turn.
     next_turn(&mut game);
     next_turn(&mut game);
+    let cards = ["Shock", "Island", "Mountain", "Forest", "Grizzly Bears"]
+        .map(|name| put(&mut game, Q, name, Zone::Hand));
     attacking(&mut game, copy.id);
     pass_pair(&mut game);
     act(&mut game, Action::FinishBlockers);
     pass_pair(&mut game);
     pass_pair(&mut game);
     assert_eq!(game.state.players[Q.index()].life, 16);
-    for card in [first, second] {
+    for &card in &cards[..4] {
         act(&mut game, Action::Discard { card });
+    }
+    for &card in &cards[..4] {
         assert_eq!(game.object_view(card).zone, Zone::Graveyard);
     }
+    assert_eq!(game.object_view(cards[4]).zone, Zone::Hand);
 }
 
 #[test]

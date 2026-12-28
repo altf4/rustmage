@@ -88,10 +88,29 @@ fn lethal_sting_requires_a_payable_blight_before_destroying_the_target() {
             target: Target::Card(target),
         },
     );
+    act(&mut game, Action::BeginOrderedCosts);
+    let additional = game
+        .state
+        .announcing
+        .as_ref()
+        .unwrap()
+        .cast_costs
+        .as_ref()
+        .unwrap()
+        .clauses
+        .iter()
+        .position(|row| row.clause == CastCostClause::Additional)
+        .unwrap() as u16;
+    act(&mut game, Action::ChooseCastCost { clause: additional });
     let invalid = game.object_ref(target);
     reject(&mut game, Action::ChooseAdditionalCost { object: invalid });
     let object = game.object_ref(payer);
     act(&mut game, Action::ChooseAdditionalCost { object });
+    if matches!(game.state.pending, Pending::CastCosts { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::ChooseCastCost { .. })
+        });
+    }
     pay(&mut game);
     assert_eq!(game.counter_count(payer, CounterKind::MinusOne), 1);
     assert!(game.on_battlefield(target));
@@ -157,6 +176,8 @@ fn razaketh_tutors_privately_and_the_rite_can_cycle() {
         }
         pass_pair(&mut game);
         act(&mut game, Action::ChooseSearch { card: searchable });
+        assert_eq!(game.object_view(searchable).zone, Zone::Library);
+        act(&mut game, Action::FinishSearch);
         assert_eq!(game.object_view(searchable).zone, Zone::Hand);
         assert!(
             !game
