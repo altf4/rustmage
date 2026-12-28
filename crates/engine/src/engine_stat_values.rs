@@ -5,6 +5,7 @@ use ability_world::CharacteristicWorld;
 
 #[cfg(feature = "test-support")]
 thread_local! {
+    static HAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static BASIC_LAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_ARTIFACT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_RAT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -12,6 +13,10 @@ thread_local! {
 
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_hand_count_rows() -> usize {
+        HAND_COUNT_ROWS.replace(0)
+    }
+
     pub fn take_basic_land_count_rows() -> usize {
         BASIC_LAND_COUNT_ROWS.replace(0)
     }
@@ -866,6 +871,8 @@ impl Game {
             }
             StatValue::ControllerForetoldCards => self.foretold_count_in(world, owner),
             StatValue::ControllerHandSize | StatValue::OpponentHandSize => {
+                #[cfg(feature = "test-support")]
+                HAND_COUNT_ROWS.set(HAND_COUNT_ROWS.get() + self.state.objects.len());
                 let player = if value == StatValue::ControllerHandSize {
                     owner
                 } else {
