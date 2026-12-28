@@ -1224,3 +1224,133 @@ fn unraveling_mummy_grants_either_keyword_only_to_attacking_zombies() {
             .intersects(Keywords::LIFELINK.union(Keywords::DEATHTOUCH))
     );
 }
+
+#[test]
+fn samut_grants_double_strike_divides_damage_and_searches_both_permanent_kinds() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let samut = put(&mut game, player, "Samut, the Tested", Zone::Hand);
+    let ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let beast = put(&mut game, player, "Brambleweft Behemoth", Zone::Library);
+    let walker = put(&mut game, player, "Vivien Reid", Zone::Library);
+    let forest = put(&mut game, player, "Forest", Zone::Library);
+    cast(&mut game, samut, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(samut, CounterKind::Loyalty), 4);
+
+    let mut grant = game.clone();
+    activate(&mut grant, samut, 0, &[Target::Card(ally)]);
+    settle(&mut grant);
+    assert!(grant.keywords(ally).contains(Keywords::DOUBLE_STRIKE));
+    assert_eq!(grant.counter_count(samut, CounterKind::Loyalty), 5);
+
+    let mut divide = game.clone();
+    act(
+        &mut divide,
+        Action::AnnounceActivate {
+            card: samut,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    target(&mut divide, Target::Card(enemy));
+    target(&mut divide, Target::Player(player.other()));
+    let assign = Action::AllocateTargetAmount { amount: 1 };
+    while divide.legal_actions().contains(&assign) {
+        act(&mut divide, assign.clone());
+    }
+    if matches!(divide.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut divide);
+    }
+    settle(&mut divide);
+    assert_eq!(divide.object_view(enemy).damage, 1);
+    assert_eq!(divide.state.players[player.other().index()].life, 19);
+    assert_eq!(divide.counter_count(samut, CounterKind::Loyalty), 2);
+
+    game.add_counter(samut, CounterKind::Loyalty, 4);
+    activate(&mut game, samut, 2, &[]);
+    pass_pair(&mut game);
+    reject(&mut game, Action::ChooseSearch { card: forest });
+    act(&mut game, Action::ChooseSearch { card: beast });
+    act(&mut game, Action::ChooseSearch { card: walker });
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
+    assert_eq!(game.object_view(beast).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(walker).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(forest).zone, Zone::Library);
+    assert!(!game.object_view(beast).tapped);
+}
+
+#[test]
+fn driven_and_despair_grant_exact_creature_cohorts_two_combat_triggers() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Driven // Despair", Zone::Hand);
+    let first = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let second = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let foe = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let hand = ["Forest", "Mountain"].map(|name| put(&mut game, player.other(), name, Zone::Hand));
+    cast_half(&mut game, spell, SplitHalf::Left, &[]);
+    settle(&mut game);
+    let late_between = put(&mut game, player, "Llanowar Elves", Zone::Hand);
+    cast(&mut game, late_between, None);
+    settle(&mut game);
+    cast_half(&mut game, spell, SplitHalf::Right, &[]);
+    settle(&mut game);
+    let late_after = put(&mut game, player, "Walking Corpse", Zone::Hand);
+    cast(&mut game, late_after, None);
+    settle(&mut game);
+
+    for card in [first, second] {
+        assert!(
+            game.keywords(card)
+                .contains(Keywords::TRAMPLE.union(Keywords::MENACE))
+        );
+    }
+    assert!(!game.keywords(late_between).contains(Keywords::TRAMPLE));
+    assert!(game.keywords(late_between).contains(Keywords::MENACE));
+    for card in [foe, late_after] {
+        assert!(
+            !game
+                .keywords(card)
+                .intersects(Keywords::TRAMPLE.union(Keywords::MENACE))
+        );
+    }
+    assert_eq!(game.object_view(spell).zone, Zone::Exile);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+    begin_combat(&mut game);
+    for card in [first, second] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+    for _ in 0..24 {
+        if game.state.stack.is_empty()
+            && game.state.resolving.is_none()
+            && game.state.pending == Pending::Priority
+        {
+            break;
+        }
+        match &game.state.pending {
+            Pending::OrderTriggers { .. } => {
+                choose(&mut game, |a| matches!(a, Action::PutTrigger { .. }))
+            }
+            Pending::EffectDiscard { .. } => choose(
+                &mut game,
+                |a| matches!(a,Action::Discard {card} if hand.contains(card)),
+            ),
+            Pending::Priority => act(&mut game, Action::Pass),
+            other => panic!("unexpected combat continuation {other:?}"),
+        }
+    }
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+    assert_eq!(game.state.players[player.other().index()].life, 16);
+    assert!(
+        hand.into_iter()
+            .all(|card| game.object_view(card).zone == Zone::Graveyard)
+    );
+}
