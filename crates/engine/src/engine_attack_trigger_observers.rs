@@ -121,6 +121,10 @@ impl Game {
             TriggerCondition::OpponentAttacked => {
                 attack.defender == Some(CombatDefender::Player(item.controller.other()))
             }
+            TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(kind) => {
+                !self.state.objects[source.card as usize].is_token()
+                    && self.has_subtype(source.card, kind.name())
+            }
             TriggerCondition::ControlledCreatureAttacks
             | TriggerCondition::CreatureAttacksYou { .. }
             | TriggerCondition::CreatureAttacksYouOrPlaneswalker

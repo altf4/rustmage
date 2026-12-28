@@ -14675,6 +14675,8 @@ pub enum TriggerCondition {
     ControlledSubtypeAttacksAny(&'static [&'static str]),
     /// Once per declaration, retaining the exact declared attackers of this subtype.
     ControlledSubtypeAttackDeclaration(&'static str),
+    /// Once when at least one nontoken attacker of this effective creature type is declared.
+    ControlledNontokenCreatureTypeAttackDeclaration(CreatureType),
     ControlledSubtypeAttackAtLeast {
         subtype: &'static str,
         minimum: u16,

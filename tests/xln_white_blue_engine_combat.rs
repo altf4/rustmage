@@ -69,3 +69,49 @@ fn repeated_delayed_combat_cohorts_share_one_damage_batch_walk() {
         assert_eq!(Game::take_combat_cohort_damage_rows(), width);
     }
 }
+
+const VAMPIRE_TOKEN: Card = Card::from_catalogue_id(5575);
+const NONTOKEN_ATTACK: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(
+            CreatureType::printed("Vampire"),
+        ),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CreateTokensScaled {
+            token: VAMPIRE_TOKEN,
+            amount: AmountValue::Fixed(1),
+            tapped: false,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn nontoken_live_subtypes_qualify_once_per_committed_attack_declaration() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &NONTOKEN_ATTACK)]);
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    let source = spawn(&mut game, actor, Card::HillGiant, Zone::Battlefield);
+    let token = spawn(&mut game, actor, VAMPIRE_TOKEN, Zone::Battlefield);
+    let vampire = put(&mut game, actor, "Legion Conquistador", Zone::Battlefield);
+    let changeling = put(&mut game, actor, "Universal Automaton", Zone::Battlefield);
+    let unrelated = put(&mut game, actor, "Grizzly Bears", Zone::Battlefield);
+
+    let mut token_only = game.clone();
+    declare(&mut token_only, &[token, unrelated]);
+    assert!(token_only.state.stack.is_empty());
+
+    declare(&mut game, &[token, unrelated, vampire, changeling]);
+    assert_eq!(game.state.stack.len(), 1);
+    game.move_object(source, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(
+        game.observe(actor)
+            .objects
+            .iter()
+            .filter(|row| row.zone == Zone::Battlefield && row.card == VAMPIRE_TOKEN)
+            .count(),
+        2
+    );
+}

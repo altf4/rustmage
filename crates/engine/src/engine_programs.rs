@@ -2041,6 +2041,7 @@ impl Game {
                     | TriggerCondition::ControlledSuspectedCreaturesAttack
                     | TriggerCondition::CrewedVehicleAttacks
                     | TriggerCondition::ControlledSubtypeAttackDeclaration(_)
+                    | TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(_)
                     | TriggerCondition::ControlledSubtypeAttacks { .. }
                     | TriggerCondition::ControlledSubtypeAttacksAny(_)
                     | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
@@ -4421,6 +4422,7 @@ impl Game {
                 .map(|id| self.object_view(id))
                 .collect();
         let mut keyword_facts = None::<Vec<Option<(bool, Keywords)>>>;
+        let mut nontoken_attacker_types = None;
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 if source.zone == Zone::Graveyard
@@ -4844,6 +4846,26 @@ impl Game {
                         && self.queue_attack_trigger(&source, index)
                     {
                         self.state.pending_trigger_mut().refer_objects(matching);
+                    }
+                }
+                if let TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(kind) =
+                    condition
+                {
+                    let types = nontoken_attacker_types.get_or_insert_with(|| {
+                        let mut types = subtypes::CreatureTypeSet::default();
+                        for attack in declared {
+                            let object = &self.state.objects[attack.card as usize];
+                            if object.controller == actor && !object.is_token() {
+                                types.union(
+                                    self.granted_subtypes(attack.card)
+                                        .creature_type_set(object.card),
+                                );
+                            }
+                        }
+                        types
+                    });
+                    if types.contains_type(kind) {
+                        self.queue_attack_trigger(&source, index);
                     }
                 }
                 let subtype_attack = match ability.condition.event() {

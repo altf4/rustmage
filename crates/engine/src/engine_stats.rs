@@ -123,6 +123,7 @@ impl Game {
                     TriggerCondition::ControlledSubtypeAttackDeclaration(_)
                         | TriggerCondition::CreaturesAttackDeclared { .. }
                         | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
+                        | TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(_)
                         | TriggerCondition::ControlledSubtypeAttacks { .. }
                         | TriggerCondition::ControlledSubtypeAttacksAny(_)
                 )
@@ -319,6 +320,7 @@ impl Game {
                     | TriggerCondition::OtherControlledCreatureAttacks
                     | TriggerCondition::ControlledSuspectedCreaturesAttack
                     | TriggerCondition::ControlledSubtypeAttackDeclaration(_)
+                    | TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(_)
                     | TriggerCondition::ControlledSubtypeAttacks { .. }
                     | TriggerCondition::ControlledSubtypeAttacksAny(_)
                     | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
