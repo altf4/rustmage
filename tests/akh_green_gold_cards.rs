@@ -361,3 +361,291 @@ fn rags_and_riches_reduce_the_board_then_require_the_opponents_choice() {
     assert_eq!(game.object_view(ordinary).controller, PLAYER.other());
     assert_eq!(game.object_view(spell).zone, Zone::Exile);
 }
+
+fn cast_half(game: &mut Game, card: CardId, half: SplitHalf, targets: &[Target]) {
+    act(game, split(card, half));
+    for &target in targets {
+        act(game, Action::ChooseTarget { target });
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    pay(game);
+}
+
+fn until_blockers(game: &mut Game) {
+    for _ in 0..16 {
+        if game.state.pending == Pending::Blockers {
+            return;
+        }
+        put_trigger_or_pass(game);
+    }
+    assert_eq!(game.state.pending, Pending::Blockers);
+}
+
+fn advance_step(game: &mut Game, active: Player, step: Step) {
+    for _ in 0..72 {
+        if game.state.step == step
+            && game.state.active == active
+            && game.state.pending == Pending::Priority
+        {
+            return;
+        }
+        let menu = game.legal_actions();
+        if menu.contains(&Action::FinishAttackers) {
+            act(game, Action::FinishAttackers);
+        } else if menu.contains(&Action::FinishBlockers) {
+            act(game, Action::FinishBlockers);
+        } else {
+            put_trigger_or_pass(game);
+        }
+    }
+    panic!("did not reach {active:?} {step:?}");
+}
+
+#[test]
+fn destined_protects_a_creature_and_lead_requires_each_able_blocker() {
+    let mut game = scenario(PLAYER);
+    let split_card = put(&mut game, PLAYER, "Destined // Lead", Zone::Hand);
+    let attacker = put(&mut game, PLAYER, "Grizzly Bears", Zone::Battlefield);
+    let blockers = [
+        put(&mut game, PLAYER.other(), "Hill Giant", Zone::Battlefield),
+        put(
+            &mut game,
+            PLAYER.other(),
+            "Grizzly Bears",
+            Zone::Battlefield,
+        ),
+    ];
+    cast_half(
+        &mut game,
+        split_card,
+        SplitHalf::Left,
+        &[Target::Card(attacker)],
+    );
+    settle(&mut game);
+    let protected = game.object_view(attacker);
+    assert_eq!((protected.power, protected.toughness), (3, 2));
+    assert!(protected.keywords.contains(Keywords::INDESTRUCTIBLE));
+    cast_half(
+        &mut game,
+        split_card,
+        SplitHalf::Right,
+        &[Target::Card(attacker)],
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(split_card).zone, Zone::Exile);
+    pass_to_attackers(&mut game);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    until_blockers(&mut game);
+    for blocker in blockers {
+        reject(&mut game, Action::FinishBlockers);
+        act(&mut game, Action::Block { blocker, attacker });
+    }
+    act(&mut game, Action::FinishBlockers);
+}
+
+#[test]
+fn mouth_supplies_feed_with_a_hippo_and_feed_counts_only_current_own_large_creatures() {
+    let mut game = scenario(PLAYER);
+    let split_card = put(&mut game, PLAYER, "Mouth // Feed", Zone::Hand);
+    put(&mut game, PLAYER, "Hill Giant", Zone::Battlefield);
+    put(&mut game, PLAYER, "Grizzly Bears", Zone::Battlefield);
+    put(&mut game, PLAYER.other(), "Hill Giant", Zone::Battlefield);
+    cast_half(&mut game, split_card, SplitHalf::Left, &[]);
+    settle(&mut game);
+    let hippos = token_ids(&game, Card::from_catalogue_id(17524), PLAYER);
+    assert_eq!(hippos.len(), 1);
+    let hippo = game.object_view(hippos[0]);
+    assert_eq!((hippo.power, hippo.toughness, hippo.colors), (3, 3, 16));
+
+    let before = game.state.players[PLAYER.index()].cards_drawn_this_turn;
+    cast_half(&mut game, split_card, SplitHalf::Right, &[]);
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[PLAYER.index()].cards_drawn_this_turn - before,
+        2
+    );
+    assert_eq!(game.object_view(split_card).zone, Zone::Exile);
+}
+
+#[test]
+fn onward_doubles_live_power_and_victory_adds_both_damage_steps() {
+    let mut game = scenario(PLAYER);
+    let split_card = put(&mut game, PLAYER, "Onward // Victory", Zone::Hand);
+    let creature = put(&mut game, PLAYER, "Grizzly Bears", Zone::Battlefield);
+    cast_half(
+        &mut game,
+        split_card,
+        SplitHalf::Left,
+        &[Target::Card(creature)],
+    );
+    settle(&mut game);
+    assert_eq!(
+        (
+            game.object_view(creature).power,
+            game.object_view(creature).toughness
+        ),
+        (4, 2)
+    );
+    cast_half(
+        &mut game,
+        split_card,
+        SplitHalf::Right,
+        &[Target::Card(creature)],
+    );
+    settle(&mut game);
+    assert!(
+        game.object_view(creature)
+            .keywords
+            .contains(Keywords::DOUBLE_STRIKE)
+    );
+    pass_to_attackers(&mut game);
+    act(&mut game, Action::Attack { card: creature });
+    act(&mut game, Action::FinishAttackers);
+    advance_step(&mut game, PLAYER, Step::Main2);
+    assert_eq!(game.state.players[PLAYER.other().index()].life, 12);
+    assert_eq!(game.object_view(split_card).zone, Zone::Exile);
+}
+
+#[test]
+fn prepare_untaps_and_grants_lifelink_then_fight_pairs_both_controls() {
+    let mut game = scenario(PLAYER);
+    let split_card = put(&mut game, PLAYER, "Prepare // Fight", Zone::Hand);
+    let ally = put(&mut game, PLAYER, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(&mut game, PLAYER.other(), "Hill Giant", Zone::Battlefield);
+    game.state.objects[ally as usize].tapped = true;
+    cast_half(
+        &mut game,
+        split_card,
+        SplitHalf::Left,
+        &[Target::Card(ally)],
+    );
+    settle(&mut game);
+    let prepared = game.object_view(ally);
+    assert_eq!((prepared.power, prepared.toughness), (4, 4));
+    assert!(!prepared.tapped);
+    assert!(prepared.keywords.contains(Keywords::LIFELINK));
+
+    cast_half(
+        &mut game,
+        split_card,
+        SplitHalf::Right,
+        &[Target::Card(ally), Target::Card(enemy)],
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(ally).damage, 3);
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[PLAYER.index()].life, 24);
+    assert_eq!(game.object_view(split_card).zone, Zone::Exile);
+}
+
+#[test]
+fn reduce_asks_the_spells_controller_to_pay_and_rubble_locks_only_selected_lands() {
+    let mut game = scenario(PLAYER);
+    let split_card = put(&mut game, PLAYER, "Reduce // Rubble", Zone::Hand);
+    let burn = put(&mut game, PLAYER.other(), "Shock", Zone::Hand);
+    let land = put(&mut game, PLAYER.other(), "Forest", Zone::Battlefield);
+    let untouched = put(&mut game, PLAYER.other(), "Island", Zone::Battlefield);
+    for card in [land, untouched] {
+        game.state.objects[card as usize].tapped = true;
+    }
+    act(&mut game, Action::Pass);
+    cast(&mut game, burn, Some(Target::Player(PLAYER)));
+    act(&mut game, Action::Pass);
+    cast_half(
+        &mut game,
+        split_card,
+        SplitHalf::Left,
+        &[Target::Spell(burn)],
+    );
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(PLAYER.other()));
+    act(&mut game, Action::DeclineEffectPayment);
+    settle(&mut game);
+    assert_eq!(game.state.players[PLAYER.index()].life, 20);
+    assert_eq!(game.object_view(burn).zone, Zone::Graveyard);
+
+    cast_half(
+        &mut game,
+        split_card,
+        SplitHalf::Right,
+        &[Target::Card(land)],
+    );
+    settle(&mut game);
+    advance_step(&mut game, PLAYER.other(), Step::Upkeep);
+    assert!(game.object_view(land).tapped);
+    assert!(!game.object_view(untouched).tapped);
+    assert_eq!(game.object_view(split_card).zone, Zone::Exile);
+}
+
+#[test]
+fn spring_finds_a_tapped_basic_and_mind_is_instant_aftermath_draw() {
+    let mut game = scenario(PLAYER);
+    let split_card = put(&mut game, PLAYER, "Spring // Mind", Zone::Hand);
+    let basic = put(&mut game, PLAYER, "Island", Zone::Library);
+    let nonbasic = put(&mut game, PLAYER, "Stomping Ground", Zone::Library);
+    reject(&mut game, split(split_card, SplitHalf::Right));
+    cast_half(&mut game, split_card, SplitHalf::Left, &[]);
+    pass_pair(&mut game);
+    reject(&mut game, Action::ChooseSearch { card: nonbasic });
+    act(&mut game, Action::ChooseSearch { card: basic });
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
+    assert_eq!(game.object_view(basic).zone, Zone::Battlefield);
+    assert!(game.object_view(basic).tapped);
+    assert_eq!(game.object_view(nonbasic).zone, Zone::Library);
+
+    advance_step(&mut game, PLAYER.other(), Step::Upkeep);
+    act(&mut game, Action::Pass);
+    game.state.players[PLAYER.index()].mana = [8; 6];
+    let before = game.state.players[PLAYER.index()].cards_drawn_this_turn;
+    cast_half(&mut game, split_card, SplitHalf::Right, &[]);
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[PLAYER.index()].cards_drawn_this_turn - before,
+        2
+    );
+    assert_eq!(game.object_view(split_card).zone, Zone::Exile);
+}
+
+#[test]
+fn start_makes_vigilant_warriors_and_finish_sacrifices_as_a_cost() {
+    let mut game = scenario(PLAYER);
+    let split_card = put(&mut game, PLAYER, "Start // Finish", Zone::Hand);
+    let enemy = put(&mut game, PLAYER.other(), "Hill Giant", Zone::Battlefield);
+    cast_half(&mut game, split_card, SplitHalf::Left, &[]);
+    settle(&mut game);
+    let warriors = token_ids(&game, Card::from_catalogue_id(16002), PLAYER);
+    assert_eq!(warriors.len(), 2);
+    for &warrior in &warriors {
+        let warrior = game.object_view(warrior);
+        assert_eq!(
+            (warrior.power, warrior.toughness, warrior.colors),
+            (1, 1, 1)
+        );
+        assert!(warrior.keywords.contains(Keywords::VIGILANCE));
+    }
+
+    act(&mut game, split(split_card, SplitHalf::Right));
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    let victim = game.object_ref(warriors[0]);
+    act(&mut game, Action::ChooseAdditionalCost { object: victim });
+    pay(&mut game);
+    assert!(!game.on_battlefield(warriors[0]));
+    assert!(game.on_battlefield(enemy));
+    settle(&mut game);
+    assert!(game.on_battlefield(warriors[1]));
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(split_card).zone, Zone::Exile);
+}
