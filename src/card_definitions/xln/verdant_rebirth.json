@@ -82,5 +82,5 @@
     "response_sha256": "a307866b1b70138c96da994a802b73f8dd824515d418ddb2f3794914a7589eb8"
   },
   "complete": true,
-  "rules_tests": "tests/xln_green_gold_cards_choices.rs::rebirth_draws_for_the_caster_and_returns_the_dead_card_to_its_owner"
+  "rules_tests": "tests/xln_green_gold_cards/choices.rs::rebirth_draws_for_the_caster_and_returns_the_dead_card_to_its_owner"
 }

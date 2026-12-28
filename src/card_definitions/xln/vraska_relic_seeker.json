@@ -112,5 +112,5 @@
     "response_sha256": "a307866b1b70138c96da994a802b73f8dd824515d418ddb2f3794914a7589eb8"
   },
   "complete": true,
-  "rules_tests": "tests/xln_green_gold_cards_gold.rs::vraska_creates_her_pirate_and_treasure_and_sets_the_actual_targets_life"
+  "rules_tests": "tests/xln_green_gold_cards/gold.rs::vraska_creates_her_pirate_and_treasure_and_sets_the_actual_targets_life"
 }

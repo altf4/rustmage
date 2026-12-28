@@ -57,5 +57,5 @@
     "response_sha256": "a307866b1b70138c96da994a802b73f8dd824515d418ddb2f3794914a7589eb8"
   },
   "complete": true,
-  "rules_tests": "tests/xln_green_gold_cards_battlefield.rs::slice_in_twain_draws_after_a_legal_target_even_when_destruction_is_prevented"
+  "rules_tests": "tests/xln_green_gold_cards/battlefield.rs::slice_in_twain_draws_after_a_legal_target_even_when_destruction_is_prevented"
 }

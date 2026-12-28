@@ -3,13 +3,13 @@ use crate::support::*;
 use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
 
-#[path = "xln_green_gold_cards_battlefield.rs"]
+#[path = "xln_green_gold_cards/battlefield.rs"]
 mod battlefield;
-#[path = "xln_green_gold_cards_choices.rs"]
+#[path = "xln_green_gold_cards/choices.rs"]
 mod choices;
-#[path = "xln_green_gold_cards_gold.rs"]
+#[path = "xln_green_gold_cards/gold.rs"]
 mod gold;
-#[path = "xln_green_gold_cards_reprints.rs"]
+#[path = "xln_green_gold_cards/reprints.rs"]
 mod reprints;
 
 fn pass_pair(game: &mut Game) {

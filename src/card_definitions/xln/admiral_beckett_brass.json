@@ -107,5 +107,5 @@
     "response_sha256": "a307866b1b70138c96da994a802b73f8dd824515d418ddb2f3794914a7589eb8"
   },
   "complete": true,
-  "rules_tests": "tests/xln_green_gold_cards_gold.rs::brass_boosts_other_pirates_and_steals_after_three_distinct_combat_hits"
+  "rules_tests": "tests/xln_green_gold_cards/gold.rs::brass_boosts_other_pirates_and_steals_after_three_distinct_combat_hits"
 }

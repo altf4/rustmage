@@ -117,5 +117,5 @@
     "response_sha256": "a307866b1b70138c96da994a802b73f8dd824515d418ddb2f3794914a7589eb8"
   },
   "complete": true,
-  "rules_tests": "tests/xln_green_gold_cards_choices.rs::savage_stomp_discounts_the_selected_dinosaur_and_can_keep_only_its_counter"
+  "rules_tests": "tests/xln_green_gold_cards/choices.rs::savage_stomp_discounts_the_selected_dinosaur_and_can_keep_only_its_counter"
 }

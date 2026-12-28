@@ -62,5 +62,5 @@
     "response_sha256": "a307866b1b70138c96da994a802b73f8dd824515d418ddb2f3794914a7589eb8"
   },
   "complete": true,
-  "rules_tests": "tests/xln_green_gold_cards_battlefield.rs::emergent_growth_pumps_and_requires_an_able_blocker_for_its_recipient"
+  "rules_tests": "tests/xln_green_gold_cards/battlefield.rs::emergent_growth_pumps_and_requires_an_able_blocker_for_its_recipient"
 }

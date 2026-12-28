@@ -67,5 +67,5 @@
     "response_sha256": "a307866b1b70138c96da994a802b73f8dd824515d418ddb2f3794914a7589eb8"
   },
   "complete": true,
-  "rules_tests": "tests/xln_green_gold_cards_choices.rs::mount_finds_only_dinosaur_knight_and_a_graveyard_search_does_not_shuffle"
+  "rules_tests": "tests/xln_green_gold_cards/choices.rs::mount_finds_only_dinosaur_knight_and_a_graveyard_search_does_not_shuffle"
 }
