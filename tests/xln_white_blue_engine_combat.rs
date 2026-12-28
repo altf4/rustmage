@@ -255,10 +255,7 @@ fn combat_opponent_uses_live_or_last_battlefield_toughness_with_the_exact_relati
             act(&mut game, Action::Pass);
         }
         for land in lands {
-            choose(
-                &mut game,
-                |action| matches!(action, Action::ActivateMana { card, .. } if *card == land),
-            );
+            act(&mut game, Action::TapMana { card: land });
         }
         act(
             &mut game,
