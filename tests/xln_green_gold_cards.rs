@@ -5,6 +5,8 @@ use rustmage_core::{cards::*, engine::*};
 
 #[path = "xln_green_gold_cards_battlefield.rs"]
 mod battlefield;
+#[path = "xln_green_gold_cards_gold.rs"]
+mod gold;
 
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
