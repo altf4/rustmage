@@ -10322,7 +10322,20 @@ impl Game {
                 flash_surcharge,
                 origin,
             ),
-            Action::AnnounceCounterLimitedZeroCast { .. } => return Err(Error::IllegalAction),
+            Action::AnnounceCounterLimitedZeroCast {
+                object,
+                provider,
+                face,
+                flash_surcharge,
+                origin,
+            } => self.start_paid_cast_alternative(
+                actor,
+                object.card,
+                face,
+                PaidCastAlternative::CounterLimitedZero { provider, maximum: 0 },
+                flash_surcharge,
+                origin,
+            ),
             Action::AnnounceCastWithManaAlternative {
                 object,
                 provider,

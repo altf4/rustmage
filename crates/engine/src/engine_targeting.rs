@@ -345,6 +345,8 @@ pub(super) struct Announcement {
     pub foretold_face: Option<std::sync::Arc<plot::GrantedForetellCost>>,
     /// The selected independent use becomes spent only when this cast commits.
     pub limited_cast_permission: Option<Box<LimitedCastPermission>>,
+    /// Independent alternate price, committed in addition to any origin use.
+    pub zero_cast_provider: Option<ObjectRef>,
     /// Mandatory nonmana cost belonging to the selected origin permission.
     pub origin_counter_cost: Option<u16>,
     /// Immutable definition supplying mandatory costs for the chosen origin route.
@@ -5810,6 +5812,7 @@ impl Game {
             spell_order_costs: None,
             foretold_face: None,
             limited_cast_permission: None,
+            zero_cast_provider: None,
             origin_counter_cost: None,
             origin_additional_cost: None,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
@@ -6059,6 +6062,7 @@ impl Game {
             spell_order_costs: None,
             foretold_face: None,
             limited_cast_permission: None,
+            zero_cast_provider: None,
             origin_counter_cost,
             origin_additional_cost: None,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
@@ -6491,6 +6495,9 @@ impl Game {
                 return;
             }
         } else {
+            if let Some(provider) = announcement.zero_cast_provider {
+                self.use_free_hand_permission(provider);
+            }
             if let Some(permission) = announcement.limited_cast_permission.take() {
                 match *permission {
                     LimitedCastPermission::FreeHand(source) => {

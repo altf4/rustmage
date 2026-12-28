@@ -651,6 +651,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OptionalLifeForColoredPermanent(_)
                             | crate::cards::StaticAbilityFragment::OpponentGraveyardOrExileSpellTax(_)
                             | crate::cards::StaticAbilityFragment::ExileCastForZeroOncePerTurn
+                            | crate::cards::StaticAbilityFragment::CounterLimitedZeroCast(_)
                             | crate::cards::StaticAbilityFragment::SpellAlternativeManaCost(_)
                             | crate::cards::StaticAbilityFragment::SubtypeSpellAlternativeManaCost { .. }
                             | crate::cards::StaticAbilityFragment::SpellAlternativeEvidenceCost(_)
