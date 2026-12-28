@@ -13,6 +13,8 @@ use rustmage_core::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+mod akh_damage;
+mod akh_search;
 mod announcements;
 mod batches;
 mod combat;
@@ -340,6 +342,13 @@ fn rix_citys_blessing_legend_fork() {
     let mut audit = Audit::default();
     rix_ascend::exercise(&mut audit);
     audit.check(&[K::Legend]);
+}
+
+#[test]
+fn akh_search_window_forks() {
+    let mut audit = Audit::default();
+    akh_search::exercise(&mut audit);
+    audit.check(&[K::EffectSearch]);
 }
 
 #[test]

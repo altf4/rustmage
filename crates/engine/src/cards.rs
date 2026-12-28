@@ -10948,6 +10948,7 @@ pub enum AmountValue {
     Opponents,
     ControllerHandDeficit(u16),
     ControllerLibrarySize,
+    ControllerTappedCreatures,
     ControllerCyclingCardsInGraveyard,
     /// How many more cards the opponent has in hand than this player.
     OpponentHandSizeExcess,

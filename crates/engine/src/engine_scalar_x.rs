@@ -1179,6 +1179,7 @@ impl Game {
                 self.cycling_cards_in_graveyard(item.controller)
             }
             AmountValue::ControllerLibrarySize => self.library_card_count(item.controller) as u128,
+            AmountValue::ControllerTappedCreatures => 0,
             AmountValue::CastOrCopySpellManaValue => match item.event_object.as_deref() {
                 Some(EventObjectView {
                     facts: EventObjectFacts::InstantSorcerySpell { mana_value, .. },
