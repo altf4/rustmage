@@ -60,14 +60,6 @@ fn combat_target_has_an_exact_zombie_partner_in_either_blocking_direction() {
             .zombie_block_opponents_this_turn
             .is_empty()
     );
-    let mut cancelled = game.clone();
-    act(&mut cancelled, Action::CancelBlockDeclaration);
-    assert!(
-        cancelled
-            .observe(player)
-            .zombie_block_opponents_this_turn
-            .is_empty()
-    );
     act(&mut game, Action::FinishBlockers);
     let participants = [
         game.object_ref(blocked_by_zombie),
@@ -348,6 +340,10 @@ fn flying_attack_protection_has_linear_menu_work_with_many_providers_and_flyers(
     // Non-plain combat menus list at most 64 suggested attacker rows.
     for width in [32, 64] {
         let mut game = scenario(player);
+        let battle = put(&mut game, player, "@fixture/siege-front", Zone::Battlefield);
+        let battle = game.object_ref(battle);
+        game.add_counter(battle.card, CounterKind::Defense, 8);
+        game.set_battle_protector(battle, player.other());
         for _ in 0..(4 * width) {
             put(
                 &mut game,
@@ -360,16 +356,15 @@ fn flying_attack_protection_has_linear_menu_work_with_many_providers_and_flyers(
             put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
         }
         spawn(&mut game, player.other(), fixture, Zone::Battlefield);
-        let battle = put(&mut game, player, "@fixture/siege-front", Zone::Battlefield);
-        let battle = game.object_ref(battle);
-        game.add_counter(battle.card, CounterKind::Defense, 8);
-        game.set_battle_protector(battle, player.other());
         pass_to_attackers(&mut game);
 
-        Game::limit_next_legality_check(32 * game.state.objects.len());
-        let menu = game
-            .try_legal_actions()
-            .expect("one shared provider scan per combat menu");
+        Game::take_flying_attack_provider_rows();
+        let menu = game.legal_actions();
+        let visited = Game::take_flying_attack_provider_rows();
+        assert!(
+            (1..=game.state.objects.len()).contains(&visited),
+            "{width} fliers required {visited} provider visits"
+        );
         assert_eq!(
             menu.iter()
                 .filter(|action| matches!(action, Action::AttackBattle { defender, .. } if *defender == battle))

@@ -258,6 +258,8 @@ pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestriction
     let query = std::cell::LazyCell::new(|| game.characteristic_query());
     let mut rules = FlyingAttackRestrictions::default();
     for &id in game.static_sources() {
+        #[cfg(feature = "test-support")]
+        legality_work::flying_attack_provider_row();
         let object = game.object(id);
         if object.zone != Zone::Battlefield {
             continue;

@@ -72,6 +72,8 @@ impl Game {
     }
 
     fn flying_combat_rule(&self, source: CardId) -> bool {
+        #[cfg(feature = "test-support")]
+        legality_work::flying_attack_provider_row();
         self.on_battlefield(source)
             && self.state.objects[source as usize]
                 .card
