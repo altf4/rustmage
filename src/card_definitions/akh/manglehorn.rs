@@ -15,12 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: object(16),
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::Destroy],
+        targets: one(object(16)),
+        program: &[Instruction::May { skip: 1 }, Instruction::Destroy],
     }],
     ..CardRules::EMPTY
 };

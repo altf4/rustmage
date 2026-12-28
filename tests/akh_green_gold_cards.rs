@@ -1163,6 +1163,11 @@ fn manglehorn_destroys_an_artifact_and_taps_only_opposing_artifact_entries() {
     cast(&mut game, manglehorn, None);
     trigger_target(&mut game, artifact);
     finish_trigger_targets(&mut game);
+    pass_pair(&mut game);
+    let mut decline = game.clone();
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    assert!(decline.on_battlefield(artifact));
+    act(&mut game, Action::ChooseOptional { accept: true });
     settle(&mut game);
     assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
     cast(&mut game, own, None);
