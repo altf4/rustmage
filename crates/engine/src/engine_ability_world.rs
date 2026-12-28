@@ -2,6 +2,18 @@
 //! The overlay decides presence, control, counters and life; no cached ability
 //! status from the real game is carried across a virtual sacrifice or payment.
 use super::*;
+
+#[cfg(feature = "test-support")]
+thread_local! {
+    static ACTIVATION_TAX_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_activation_tax_provider_rows() -> usize {
+        ACTIVATION_TAX_PROVIDER_ROWS.replace(0)
+    }
+}
+
 use crate::cards::{
     ActivationGenericReduction, ActivationReductionAmount, LiveStatRecipients, LiveStaticEffect,
     StaticAbilityFragment,
@@ -775,6 +787,10 @@ pub(super) trait CharacteristicWorld {
             .iter()
             .copied()
             .fold(0u32, |total, source| {
+                #[cfg(feature = "test-support")]
+                ACTIVATION_TAX_PROVIDER_ROWS.set(
+                    ACTIVATION_TAX_PROVIDER_ROWS.get().saturating_add(1),
+                );
                 let provider = self.object(source);
                 if provider.zone != Zone::Battlefield {
                     return total;

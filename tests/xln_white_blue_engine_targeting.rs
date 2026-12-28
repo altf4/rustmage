@@ -547,3 +547,126 @@ fn exact_planeswalker_stack_incidence_reads_loyalty_type_providers_once() {
         assert!(counter_targets(&game).is_empty());
     }
 }
+
+const TARGET_BUNDLE_WIDTH_PROVIDER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OpponentTargetSubtypeBundleTax {
+            subtype: CreatureType::printed("Merfolk"),
+            generic: 2,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+const WIDTH_CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const WIDTH_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        WIDTH_CREATURE_TARGET,
+        &[Instruction::DamageScaled(AmountValue::Fixed(1))],
+    ),
+    ..CardRules::EMPTY
+};
+const WIDTH_ACTIVATION: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: WIDTH_CREATURE_TARGET,
+        program: &[Instruction::DamageScaled(AmountValue::Fixed(1))],
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        sorcery: false,
+        exhaust: false,
+        cycling: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn subtype_tax_prices_a_wide_plain_spell_and_direct_activation_by_shared_funding_facts() {
+    let provider = Card::from_name("Merfolk Trickster").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (provider, &TARGET_BUNDLE_WIDTH_PROVIDER),
+        (Card::Shock, &WIDTH_SPELL),
+        (Card::HillGiant, &WIDTH_ACTIVATION),
+    ]);
+    let actor = Player::P0;
+    let opponent = actor.other();
+    for width in [8, 24] {
+        for unrelated_sources in [5, 24] {
+            let mut game = scenario(actor);
+            let source = spawn(&mut game, actor, Card::HillGiant, Zone::Battlefield);
+            let spell = spawn(&mut game, actor, Card::Shock, Zone::Hand);
+            let provider = spawn(&mut game, opponent, provider, Zone::Battlefield);
+            let taxed: Vec<_> = (0..width)
+                .map(|_| {
+                    put(
+                        &mut game,
+                        opponent,
+                        "Merfolk Secretkeeper",
+                        Zone::Battlefield,
+                    )
+                })
+                .collect();
+            let ordinary: Vec<_> = (0..width)
+                .map(|_| put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield))
+                .collect();
+            for _ in 0..unrelated_sources {
+                put(
+                    &mut game,
+                    opponent,
+                    "Knight of Dusk's Shadow",
+                    Zone::Battlefield,
+                );
+            }
+            game.state.players[actor.index()].mana = [0, 0, 0, 1, 0, 0];
+            let direct = |id| Action::Activate {
+                card: source,
+                ability: 0,
+                target: Some(Target::Card(id)),
+                payment: [0; 6],
+                counter_payment: Counters::default(),
+            };
+
+            Game::take_activation_tax_provider_rows();
+            let offered = game.legal_actions();
+            let rows = Game::take_activation_tax_provider_rows();
+            assert!(
+                rows <= 8 * (unrelated_sources + 1),
+                "{width} choices and {rows} static rows"
+            );
+            assert!(ordinary.iter().all(|&id| offered.contains(&direct(id))));
+            assert!(taxed.iter().all(|&id| !offered.contains(&direct(id))));
+            reject(&mut game, direct(provider));
+            assert!(Game::take_activation_tax_provider_rows() <= 8 * (unrelated_sources + 1));
+
+            let mut spell_branch = game.clone();
+            act(&mut spell_branch, Action::AnnounceCast { card: spell });
+            let bind = |id| Action::ChooseTarget {
+                target: Target::Card(id),
+            };
+            Game::take_target_payment_proofs();
+            let offered = spell_branch.legal_actions();
+            let proofs = Game::take_target_payment_proofs();
+            assert_eq!(
+                proofs, 2,
+                "{width} candidates must share two exact price classes"
+            );
+            assert!(ordinary.iter().all(|&id| offered.contains(&bind(id))));
+            assert!(taxed.iter().all(|&id| !offered.contains(&bind(id))));
+            reject(&mut spell_branch, bind(taxed[0]));
+            assert_eq!(Game::take_target_payment_proofs(), 1);
+
+            act(&mut game, direct(ordinary[0]));
+            settle(&mut game);
+            assert!(game.object_view(source).tapped);
+            assert_eq!(game.object_view(ordinary[0]).damage, 1);
+        }
+    }
+}

@@ -1,6 +1,18 @@
 //! Target-aware cost proposals. Queries observe current facts; virtual funding
 //! never changes which targets qualify. Only the final total enters mutable state.
 use super::*;
+
+#[cfg(feature = "test-support")]
+thread_local! {
+    static TARGET_PAYMENT_PROOFS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_target_payment_proofs() -> usize {
+        TARGET_PAYMENT_PROOFS.replace(0)
+    }
+}
+
 use crate::cards::{CREATURE_TYPES, CreatureType};
 
 #[derive(Clone, Copy)]
@@ -1300,6 +1312,8 @@ impl Game {
         extra: Option<Target>,
         finished: bool,
     ) -> bool {
+        #[cfg(feature = "test-support")]
+        TARGET_PAYMENT_PROOFS.set(TARGET_PAYMENT_PROOFS.get().saturating_add(1));
         let mut providers = Vec::new();
         self.visit_opposing_target_life_costs(a.item.controller, |source, amount| {
             providers.push((source, amount));
