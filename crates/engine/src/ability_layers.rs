@@ -509,6 +509,12 @@ pub enum StaticAbilityFragment {
         kinds: u16,
         generic: u32,
     },
+    /// Tax an opponent's spell or nonmana activation once when any target
+    /// is a permanent of this effective creature type the source controls.
+    OpponentTargetSubtypeBundleTax {
+        subtype: CreatureType,
+        generic: u16,
+    },
     /// Reduce a controlled spell's generic cost once if any target is a creature permanent.
     ControlledSpellsTargetingCreatureReduction(u32),
     /// Signed change in the spell's generic cost for every distinct target chosen.

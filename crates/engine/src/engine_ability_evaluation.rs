@@ -89,6 +89,7 @@ struct Layers {
     ignores_defender: Option<linear::IdSet>,
     cannot_block: Option<linear::IdSet>,
     static_block_rules: Option<Rc<blocking::StaticBlockRules>>,
+    subtype_target_taxes: [Option<Rc<target_costs::SubtypeTargetTaxes>>; 2],
     attacked: Option<linear::IdSet>,
     activated: Option<linear::IdSet>,
     blocked: Option<linear::IdSet>,
@@ -181,6 +182,7 @@ pub(super) fn during_visit<T>(
             ignores_defender: None,
             cannot_block: None,
             static_block_rules: None,
+            subtype_target_taxes: [None, None],
             attacked: None,
             activated: None,
             blocked: None,
@@ -208,6 +210,18 @@ fn current_owner<T>(owner: LayerOwner, use_layers: impl FnOnce(&mut Layers) -> T
             .filter(|view| view.owner == owner)
             .map(use_layers)
     })
+}
+
+pub(super) fn subtype_target_taxes(game: &Game, actor: Player) -> Rc<target_costs::SubtypeTargetTaxes> {
+    let seat = actor.index();
+    if let Some(taxes) = current(game, |layers| layers.subtype_target_taxes[seat].clone()).flatten() {
+        return taxes;
+    }
+    let taxes = Rc::new(target_costs::SubtypeTargetTaxes::new(game, actor));
+    current(game, |layers| {
+        layers.subtype_target_taxes[seat] = Some(Rc::clone(&taxes));
+    });
+    taxes
 }
 
 pub(super) fn static_block_rules(game: &Game) -> Rc<blocking::StaticBlockRules> {

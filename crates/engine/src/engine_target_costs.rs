@@ -1,6 +1,112 @@
 //! Target-aware cost proposals. Queries observe current facts; virtual funding
 //! never changes which targets qualify. Only the final total enters mutable state.
 use super::*;
+use crate::cards::{CREATURE_TYPES, CreatureType};
+
+#[derive(Clone, Copy)]
+enum BundleFilter {
+    Kinds(u16),
+    CreatureType(CreatureType),
+}
+
+#[derive(Clone, Copy)]
+struct TargetBundle {
+    filter: BundleFilter,
+    generic: u64,
+}
+
+impl Default for TargetBundle {
+    fn default() -> Self {
+        Self {
+            filter: BundleFilter::Kinds(0),
+            generic: 0,
+        }
+    }
+}
+
+impl TargetBundle {
+    fn matches(self, game: &Game, types: &SubtypeTargetTaxes, actor: Player, id: CardId) -> bool {
+        match self.filter {
+            BundleFilter::Kinds(kinds) => {
+                kinds != 0
+                    && game.state.objects[id as usize].controller != actor
+                    && game.current_kinds(id) & kinds != 0
+            }
+            BundleFilter::CreatureType(kind) => types.of(id).contains_type(kind),
+        }
+    }
+}
+
+/// One index per actor and immutable world. Equal provider types are collapsed,
+/// and each opposing permanent is classified once for all casts/activations.
+pub(super) struct SubtypeTargetTaxes {
+    rates: Vec<(CreatureType, u64)>,
+    memberships: Vec<subtypes::CreatureTypeSet>,
+}
+
+impl SubtypeTargetTaxes {
+    pub(super) fn new(game: &Game, actor: Player) -> Self {
+        use crate::cards::StaticAbilityFragment::OpponentTargetSubtypeBundleTax;
+        let mut rates = [None::<(CreatureType, u64)>; CREATURE_TYPES.len()];
+        let query = std::cell::LazyCell::new(|| game.characteristic_query());
+        for &id in &game.state.static_sources {
+            let source = &game.state.objects[id as usize];
+            if source.zone != Zone::Battlefield || source.controller == actor {
+                continue;
+            }
+            for (index, group) in source.card.static_ability_groups().iter().enumerate() {
+                for fragment in group.fragments {
+                    if let OpponentTargetSubtypeBundleTax { subtype, generic } = *fragment
+                        && generic != 0
+                        && query.continuous_group_available(game.object_ref(id), index, group)
+                    {
+                        let rate = rates[subtype.index()].get_or_insert((subtype, 0));
+                        rate.1 = rate.1.saturating_add(u64::from(generic));
+                    }
+                }
+            }
+        }
+        let rates: Vec<_> = rates.into_iter().flatten().collect();
+        let memberships = if rates.is_empty() {
+            Vec::new()
+        } else {
+            let mut rows = legality_work::table(subtypes::CreatureTypeSet::default(), game.state.objects.len());
+            for (index, object) in game.state.objects.iter().enumerate() {
+                if object.zone == Zone::Battlefield && object.controller != actor {
+                    rows[index] = game.granted_subtypes(index as CardId)
+                        .creature_type_set(object.card);
+                }
+            }
+            rows
+        };
+        Self { rates, memberships }
+    }
+
+    pub(super) fn is_empty(&self) -> bool {
+        self.rates.is_empty()
+    }
+
+    fn of(&self, id: CardId) -> subtypes::CreatureTypeSet {
+        self.memberships.get(id as usize).copied().unwrap_or_default()
+    }
+
+    fn fee(&self, types: subtypes::CreatureTypeSet) -> u64 {
+        if types.is_empty() {
+            return 0;
+        }
+        self.rates.iter()
+            .filter(|&&(kind, _)| types.contains_type(kind))
+            .fold(0, |total, &(_, fee)| total.saturating_add(fee))
+    }
+
+    pub(super) fn candidate_fee(&self, target: Target) -> u64 {
+        if let Target::Card(id) = target {
+            self.fee(self.of(id))
+        } else {
+            0
+        }
+    }
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 struct Completion<'a> {
     actor: Player,
@@ -84,7 +190,7 @@ impl Game {
         actor: Player,
         targets_source: impl Fn(ObjectRef) -> bool,
         mut charge: impl FnMut(CardId, u64),
-        bundle_quotes: Option<&mut Vec<(u16, u64)>>,
+        bundle_quotes: Option<&mut Vec<TargetBundle>>,
     ) -> (i64, u64, u64) {
         use crate::cards::StaticAbilityFragment::{
             ControlledPermanentTargetTax, ControlledSpellsTargetingCreatureReduction,
@@ -196,7 +302,9 @@ impl Game {
         }
         let bundle_taxes = bundle_taxes.values();
         if let Some(quotes) = bundle_quotes {
-            quotes.extend_from_slice(legality_work::rows(bundle_taxes));
+            quotes.extend(legality_work::rows(bundle_taxes).iter().map(|&(kinds, generic)| {
+                TargetBundle { filter: BundleFilter::Kinds(kinds), generic }
+            }));
         }
         if !bundle_taxes.is_empty() {
             let mut target_fees = linear::IdMap::<Option<u64>>::default();
@@ -273,6 +381,31 @@ impl Game {
                 .any(|bound| self.same_target_object(*bound) && qualifies(bound.target))
     }
 
+    pub(super) fn opposing_subtype_target_tax(
+        &self,
+        actor: Player,
+        targets: &[BoundTarget],
+        extra: Option<Target>,
+    ) -> u64 {
+        if targets.is_empty() && extra.is_none() {
+            return 0;
+        }
+        let taxes = ability_evaluation::subtype_target_taxes(self, actor);
+        if taxes.is_empty() {
+            return 0;
+        }
+        let mut types = subtypes::CreatureTypeSet::default();
+        if let Some(Target::Card(id)) = extra {
+            types.union(taxes.of(id));
+        }
+        for bound in legality_work::rows(targets) {
+            if let Target::Card(id) = bound.target && self.same_target_object(*bound) {
+                types.union(taxes.of(id));
+            }
+        }
+        taxes.fee(types)
+    }
+
     /// CR 115.9 counts one object or player once across target clauses. The
     /// normal target visitor gives each stack object a single canonical target.
     pub(super) fn per_target_adjustments(
@@ -289,6 +422,8 @@ impl Game {
             extra == Some(Target::Card(source.card))
                 || targeted.contains(linear::identity(Some(source)))
         });
+        let source_increase =
+            source_increase.saturating_add(self.opposing_subtype_target_tax(actor, targets, extra));
         let discount = if creature_discount > 0 && self.targets_creature(targets, extra, None) {
             creature_discount
         } else {
@@ -366,7 +501,8 @@ impl Game {
     }
 
     fn target_cost_rules_apply(&self, actor: Player) -> bool {
-        self.target_mana_rates(actor, |_| true) != (0, 0, 0)
+        !ability_evaluation::subtype_target_taxes(self, actor).is_empty()
+            || self.target_mana_rates(actor, |_| true) != (0, 0, 0)
             || self.visit_opposing_target_life_costs(actor, |_, _| true)
     }
 
@@ -547,16 +683,14 @@ impl Game {
         groups: &[TargetSpec],
         targets: &mut Vec<BoundTarget>,
         mana: &[u64],
-        bundle: (u16, u64),
+        types: &SubtypeTargetTaxes,
+        bundle: TargetBundle,
     ) -> bool {
         let full = (1 << groups.len()) - 1;
         let tax = full + 1;
         let mut covered = 0usize;
         let mut already_bound = linear::IdSet::default();
-        let bundle_applies = |id: CardId| {
-            self.state.objects[id as usize].controller != item.controller
-                && self.current_kinds(id) & bundle.0 != 0
-        };
+        let bundle_applies = |id| bundle.matches(self, types, item.controller, id);
         for bound in legality_work::rows(targets) {
             let Target::Card(id) = bound.target else {
                 return false;
@@ -597,7 +731,7 @@ impl Game {
             let fee = if already_bound.contains(id) {
                 0
             } else {
-                mana[index] - if taxed { bundle.1 } else { 0 }
+                mana[index] - if taxed { bundle.generic } else { 0 }
             };
             let incumbent = &mut representatives[signature];
             if incumbent.is_none_or(|(price, _)| fee < price) {
@@ -632,7 +766,7 @@ impl Game {
                     continue;
                 }
                 let extra_tax = if state & tax == 0 && signature & tax != 0 {
-                    bundle.1
+                    bundle.generic
                 } else {
                     0
                 };
@@ -673,7 +807,8 @@ impl Game {
         targets: &[BoundTarget],
         mana: &[u64],
         life: &[u64],
-        bundle: (u16, u64),
+        types: &SubtypeTargetTaxes,
+        bundle: TargetBundle,
     ) -> Option<[Option<[CardId; 2]>; 3]> {
         let mask = rule.group_constraint()?.shared_type_mask()?;
         let unit_life = legality_work::rows(life)
@@ -697,8 +832,7 @@ impl Game {
                     return Some([None; 3]);
                 }
                 let kinds = self.current_kinds(card);
-                let taxed = self.state.objects[card as usize].controller != item.controller
-                    && kinds & bundle.0 != 0;
+                let taxed = bundle.matches(self, types, item.controller, card);
                 Some((card, kinds & mask, taxed))
             }
             _ => return Some([None; 3]),
@@ -729,16 +863,15 @@ impl Game {
                 return false;
             }
             let kinds = self.current_kinds(card);
-            let taxed = self.state.objects[card as usize].controller != item.controller
-                && kinds & bundle.0 != 0;
-            let fee = mana[card as usize] - if taxed { bundle.1 } else { 0 };
+            let taxed = bundle.matches(self, types, item.controller, card);
+            let fee = mana[card as usize] - if taxed { bundle.generic } else { 0 };
             let quoted = (fee, card);
             if let Some((first, first_kinds, first_taxed)) = existing {
                 if kinds & first_kinds != 0 {
                     offer(
                         (0, first),
                         quoted,
-                        if taxed && !first_taxed { bundle.1 } else { 0 },
+                        if taxed && !first_taxed { bundle.generic } else { 0 },
                     );
                 }
             } else {
@@ -768,7 +901,7 @@ impl Game {
                             offer(
                                 first,
                                 second,
-                                if (left | right) & 1 != 0 { bundle.1 } else { 0 },
+                                if (left | right) & 1 != 0 { bundle.generic } else { 0 },
                             );
                         }
                     }
@@ -812,6 +945,18 @@ impl Game {
         } else {
             0
         };
+        let subtype_taxes = ability_evaluation::subtype_target_taxes(self, completion.item.controller);
+        if !subtype_taxes.is_empty() {
+            bundles.extend(subtype_taxes.rates.iter().map(|&(kind, generic)| TargetBundle {
+                filter: BundleFilter::CreatureType(kind),
+                generic,
+            }));
+            legality_work::charge(mana.len());
+            for (index, total) in mana.iter_mut().enumerate() {
+                *total = total.saturating_add(subtype_taxes.candidate_fee(Target::Card(index as CardId)));
+                saturated_mana_fee |= *total == u64::MAX;
+            }
+        }
         if bundles.len() <= 1
             && completion.item.kind == StackKind::Spell
             && !completion.discount_for_creature
@@ -855,6 +1000,7 @@ impl Game {
                         groups,
                         targets,
                         &mana,
+                        &subtype_taxes,
                         bundle,
                     ) && test(targets);
                 }
@@ -884,6 +1030,7 @@ impl Game {
                         targets,
                         &mana,
                         &life,
+                        &subtype_taxes,
                         bundle,
                     ) {
                         return witnesses.into_iter().flatten().any(|pair| {

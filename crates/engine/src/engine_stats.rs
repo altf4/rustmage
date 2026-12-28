@@ -678,6 +678,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpposingSpellTaxPerControlledKeywordCreature { .. }
                             | crate::cards::StaticAbilityFragment::ControlledPermanentTargetTax { .. }
                             | crate::cards::StaticAbilityFragment::OpponentSpellTargetBundleTax { .. }
+                            | crate::cards::StaticAbilityFragment::OpponentTargetSubtypeBundleTax { .. }
                             | crate::cards::StaticAbilityFragment::SpellCostPerTarget { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSpellsTargetingCreatureReduction(_)
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
