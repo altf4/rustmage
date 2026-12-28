@@ -21561,7 +21561,7 @@
     "src/card_definitions/pauper/mockingbird_bobbi_morse.json": "a86336fa6427cc395efa26e58e731f7d9d650a1bf448fa56bb940820b52f8541",
     "src/card_definitions/pauper/mockingbird_bobbi_morse.rs": "948058c571fcd1576dcd0c82d172e6103ac9c1f8b439cd543cfc87edae8748dc",
     "src/card_definitions/pauper/mogg_bombers.json": "ac976e78aa1f5ce08a960852c68f1993194662620283b6c196cfd93fe3a5aeaf",
-    "src/card_definitions/pauper/mogg_bombers.rs": "a851e977565a1208f1d6063276d21ebf0e9a06fac53d8c12d9bdff7bf32d332d",
+    "src/card_definitions/pauper/mogg_bombers.rs": "54db744e56ddebba24455b792af2b3b38bdd489a2ac095f90151198a64fa58bd",
     "src/card_definitions/pauper/mogg_fanatic.json": "900d3aac3c618d821401b11595a954ee9e5a337e697ed7d16b72403fb3ef0a29",
     "src/card_definitions/pauper/mogg_fanatic.rs": "14ab195ab14e268c5006bbc09f3579a2b27c08b52d5c8cccc40e866be736c7b4",
     "src/card_definitions/pauper/mogg_flunkies.json": "ed5542c0e2a923622c5f01fbe8aca76a49b1c89a7479fd22d0d4374aab345620",
@@ -34864,7 +34864,7 @@
     "src/card_definitions/znr/zulaport_duelist.rs": "e525d3d2263f311016d0cd29c60d60dada023d1f971206d29050835fc8ac303b",
     "src/catalogue.rs": "c4b3e7fcfaa6f5a43519943d2354cb20185d2f71e0f0545dd5fb7c53575a3c9a",
     "src/ffi.rs": "38832d555ba14fa50bab8179490a108c81fa01a74846ef1049fa90dc80c829b8",
-    "src/generated/catalogue.rs": "688d0dcfd7377120d355ecca5e58ea3ef377809e298569232067e35eb6e36d85",
+    "src/generated/catalogue.rs": "3b8d7b6f7d5378a0b3689ccc030f5b78e537398d8544582fee034144172912c5",
     "src/lib.rs": "5d8045fefd521e2a86bd8e285eb1e9fc167f375edafbb444be8df10b87c9dd1f",
     "tests/tdm_complete_games.rs": "c32cb72ee1eaa343fa6b4dc350fb03a2fa5401c9fc10bb3f5ff14d705cb82173"
   },

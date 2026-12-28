@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             object(64),
         ])),
-        program: &[
-            Instruction::SacrificeSource,
-            Instruction::Damage(3),
-        ],
+        program: &[Instruction::SacrificeSource, Instruction::Damage(3)],
     }],
     ..CardRules::EMPTY
 };
