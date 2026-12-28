@@ -1,0 +1,71 @@
+{
+  "name": "@emblem/akh-gideon-of-the-trials",
+  "catalogue_id": 17527,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "8af24c52dbf7fea7c771dbcecd845cff7179ae4ee8d6032072d4cbb9518c73f8",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/GideonOfTheTrialsEmblem.java",
+  "java_sha256": "2f92e7296df776ea54273ca6b7efe8f6766447d911ed1e3c9d7e1e4222287172",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/Condition.java",
+      "sha256": "2bb4954fece34ca0921d09937e43ee498d0eb55cbd1d0902df94a3cd80fd3df0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/PermanentsOnTheBattlefieldCondition.java",
+      "sha256": "d4bb4e37ded82f75909b5acd27a92ddfad615ff3f1aa70c443e375fd5dd569e4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalContinuousRuleModifyingEffect.java",
+      "sha256": "d822b160d01aacacb0c183ec62157b801898d28999ac9f4f0d946ada21d6c8ae"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/CantLoseGameSourceControllerEffect.java",
+      "sha256": "313cf78f53b0fcb6bb9a6424caeeaf0afc8e5f324a2c9949285bc019aa4810ad"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterPlaneswalkerPermanent.java",
+      "sha256": "a72e90b731d20fc3d145bd5cab4b2d05dd2ad9a6f12afc722f748e3b12a439ca"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "cbebd89c-0b29-44c7-bc99-53dd4b836520",
+    "set": "takh",
+    "collector_number": "25",
+    "uri": "https://scryfall.com/card/takh/25/gideon-of-the-trials-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cbebd89c-0b29-44c7-bc99-53dd4b836520",
+    "type_line": "Emblem — Gideon",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atakh+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "f863e6eea6ba28cab1bc2d1d8db134907819d08695e011732f4db368e25d59b3",
+    "oracle_text_sha256": "687526cd4681001c17bec19bae814a52c88cd3570ee93f30f209bbc156002aa0"
+  },
+  "complete": false,
+  "rules_tests": "tests/akh_colorless_cards.rs::the_actual_gideon_emblem_uses_its_controllers_live_gideon"
+}
