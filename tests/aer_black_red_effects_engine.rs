@@ -368,6 +368,7 @@ const TRAWLER: CardRules = CardRules {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 16,
             relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
             destinations: &[Zone::Graveyard],
             ..DepartureRule::ANY
         }),
