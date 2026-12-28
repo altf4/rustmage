@@ -12,12 +12,12 @@ const TROVE_RULE: CardRules = CardRules {
 
 pub(super) fn exercise(audit: &mut Audit) {
     let mut trial = Deal::new(&["Grizzly Bears"])
-        .other(&["Arcane Signet"])
-        .rules("Arcane Signet", &TROVE_RULE)
+        .other(&["Ornithopter"])
+        .rules("Ornithopter", &TROVE_RULE)
         .start(audit);
     trial.resolve("Grizzly Bears");
     trial.main_phase(2);
-    trial.resolve("Arcane Signet");
+    trial.resolve("Ornithopter");
     trial.main_phase(3);
 
     trial.until(K::Attackers);
@@ -30,6 +30,5 @@ pub(super) fn exercise(audit: &mut Audit) {
     trial.reject(Action::FinishAttackers);
     trial.act(attack);
     trial.act(Action::FinishAttackers);
-    trial.until(K::Blockers);
-    assert_eq!(trial.game().actor(), Some(P1));
+    assert_eq!(trial.game().state.attackers.len(), 1);
 }

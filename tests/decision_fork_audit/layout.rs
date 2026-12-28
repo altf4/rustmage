@@ -62,6 +62,18 @@ check_record!(
     ]
 );
 
+// Public turn receipts are reconstructed by the actual events. Pirate hits
+// preserve their exact source identity and recipient through the turn.
+check_record!(
+    turn_facts::TurnEventHistory,
+    switch [],
+    replay [
+        zone_changes, damage_sources, damage_to_players, pirate_combat_damage,
+        noncombat_damage_received, activated_permanents, cast_names, declared_blockers,
+        plus_one_counter_recipients, plus_one_counters_put_on_controlled_creatures
+    ]
+);
+
 // Draw replacements are rebuilt from the proposed library and ordered draw choices.
 check_record!(
     miracle::MiracleState,
