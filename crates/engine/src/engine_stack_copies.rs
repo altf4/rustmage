@@ -376,10 +376,14 @@ impl Game {
                 item.kind == StackKind::Spell
                     && (colors == 0
                         || item.source.is_some_and(|source| {
-                            let actual_colors = if self.state.objects.get(source.id as usize)
-                                .is_some_and(|object| object.zone == Zone::Stack
-                                    && object.generation == source.object.generation)
-                            {
+                            let actual_colors = if self
+                                .state
+                                .objects
+                                .get(source.id as usize)
+                                .is_some_and(|object| {
+                                    object.zone == Zone::Stack
+                                        && object.generation == source.object.generation
+                                }) {
                                 characteristic_layers::stack_colors(self, source.id, source.card)
                             } else {
                                 source.card.colors()

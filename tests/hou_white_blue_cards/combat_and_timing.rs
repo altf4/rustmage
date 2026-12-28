@@ -386,7 +386,12 @@ fn conditional_camel_lifelink_checks_only_each_exact_source_on_wide_boards() {
             .map(|_| put(&mut game, P, "Solitary Camel", Zone::Battlefield))
             .collect::<Vec<_>>();
         let forbidden = put(&mut game, P.other(), "Solitary Camel", Zone::Battlefield);
-        put(&mut game, P.other(), "Desert of the Mindful", Zone::Graveyard);
+        put(
+            &mut game,
+            P.other(),
+            "Desert of the Mindful",
+            Zone::Graveyard,
+        );
         for _ in 0..unrelated {
             put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
         }

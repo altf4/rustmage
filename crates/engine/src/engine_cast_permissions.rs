@@ -668,7 +668,10 @@ impl Game {
                     && !spell.is_land()
                     && spell.has_cycling()
                     && cast_origins::has_fragment(self, player, |fragment| {
-                        matches!(fragment, StaticAbilityFragment::CastCyclingSpellsFromGraveyard)
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::CastCyclingSpellsFromGraveyard
+                        )
                     }))
                 || (kind == GraveyardCastKind::Cast
                     && !spell.is_land()

@@ -145,11 +145,20 @@ impl Game {
             .capacity("opposing attack requirements exhausted");
     }
 
-    pub(super) fn require_players_attacks_this_turn(&mut self, item: &SpellView, players: PlayerSet) {
+    pub(super) fn require_players_attacks_this_turn(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+    ) {
         for player in self.program_players(players, item) {
-            let count = &mut self.state.combat_rules.get_or_insert_with(Default::default)
+            let count = &mut self
+                .state
+                .combat_rules
+                .get_or_insert_with(Default::default)
                 .require_attack_until_cleanup[player.index()];
-            *count = count.checked_add(1).capacity("attack requirements exhausted");
+            *count = count
+                .checked_add(1)
+                .capacity("attack requirements exhausted");
         }
     }
 

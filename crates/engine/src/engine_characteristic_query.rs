@@ -318,7 +318,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         if let StatValue::Count(filter) = value
             && let Some(counts) = match filter.zone {
-                CountZone::Battlefield => self.stat_providers.as_ref()
+                CountZone::Battlefield => self
+                    .stat_providers
+                    .as_ref()
                     .map(|providers| &providers.battlefield_counts[owner.index()]),
                 CountZone::Graveyard => Some(&self.graveyard_counts[owner.index()]),
                 CountZone::Exile => None,

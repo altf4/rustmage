@@ -582,7 +582,9 @@ pub enum TargetRule {
     SingleTargetStackObject,
     /// Any activated or triggered ability on the stack.
     Ability,
-    ActivatedOrTriggeredAbility { relation: i8 },
+    ActivatedOrTriggeredAbility {
+        relation: i8,
+    },
     /// Any stack ability controlled by the choosing player.
     YourAbility,
     /// Only a triggered ability, including a copy of a triggered ability.
@@ -762,7 +764,10 @@ pub enum LiveTargetPredicate {
     /// The permanent is legendary or has at least one of these card types.
     KindsOrLegendary(u16),
     /// This live permanent has a listed card type and the specified subtype.
-    KindsWithSubtype { kinds: u16, subtype: &'static str },
+    KindsWithSubtype {
+        kinds: u16,
+        subtype: &'static str,
+    },
     /// At least one color in the given mask is present.
     Colors(u8),
     /// At least one counter of any kind remains on the permanent.

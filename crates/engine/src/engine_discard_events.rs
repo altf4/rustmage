@@ -379,9 +379,8 @@ impl Game {
                 .iter()
                 .map(|&id| {
                     let before = self.object_view(id);
-                    let rules = self.freeze_discard_rules(
-                        &before, cause, cycled == Some(before.reference),
-                    );
+                    let rules =
+                        self.freeze_discard_rules(&before, cause, cycled == Some(before.reference));
                     (before, Zone::Graveyard, rules, ())
                 })
                 .collect();

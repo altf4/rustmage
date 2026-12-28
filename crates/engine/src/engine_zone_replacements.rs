@@ -20,7 +20,10 @@ pub(super) fn discard_with_madness(card: Card) -> bool {
         .any(|trigger| trigger.condition.event() == TriggerCondition::Madness)
 }
 
-pub(super) fn has_available_cycling<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
+pub(super) fn has_available_cycling<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> bool {
     world.definition(id).has_cycling() && world.printed_abilities_available(id)
 }
 

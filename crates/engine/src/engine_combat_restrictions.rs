@@ -475,7 +475,9 @@ impl Game {
             let [p0, p1] = rules.require_all_attack_until_next_turn;
             let controller = self.state.objects[id as usize].controller;
             p0.saturating_add(p1)
-                .saturating_add(rules.require_opposing_attack_until_next_turn[controller.other().index()])
+                .saturating_add(
+                    rules.require_opposing_attack_until_next_turn[controller.other().index()],
+                )
                 .saturating_add(rules.require_attack_until_cleanup[controller.index()])
                 .saturating_add(
                     rules

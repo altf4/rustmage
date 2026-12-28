@@ -1494,7 +1494,11 @@ impl Game {
         }
         if matches!(choice.kind, EffectChoiceKind::SacrificeOrDiscard { .. })
             && o.zone == Zone::Battlefield
-            && self.state.active_resolution().repeated_life_choice.as_ref()
+            && self
+                .state
+                .active_resolution()
+                .repeated_life_choice
+                .as_ref()
                 .is_some_and(|sequence| sequence.excluded_sacrifice == Some(object))
         {
             return false;

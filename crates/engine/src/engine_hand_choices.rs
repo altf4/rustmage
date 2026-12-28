@@ -280,16 +280,22 @@ impl Game {
             return;
         };
         let god = self.has_subtype(target.card, subtype).then(|| {
-            (self.state.objects[target.card as usize].controller, self.object_name(target.card))
+            (
+                self.state.objects[target.card as usize].controller,
+                self.object_name(target.card),
+            )
         });
         self.move_object(target.card, Zone::Exile);
         if let Some((player, name)) = god {
             let hand = self.exact_hand(player);
             self.reveal_hand_refs(&hand);
-            let matching = hand.into_iter().filter_map(|object| {
-                crate::card_names::same_name(name, self.object_name(object.card))
-                    .then_some(object.card)
-            }).collect::<Vec<_>>();
+            let matching = hand
+                .into_iter()
+                .filter_map(|object| {
+                    crate::card_names::same_name(name, self.object_name(object.card))
+                        .then_some(object.card)
+                })
+                .collect::<Vec<_>>();
             let events = self.move_objects_raw(&matching, Zone::Exile);
             self.finish_zone_events(&events, &[]);
         }
