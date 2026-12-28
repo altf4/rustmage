@@ -176,68 +176,105 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
     for e in &effects {
         written[e.object.card as usize] = true;
     }
-    let independent = effects.iter().all(|e| {
-        let input = e
+    let input_of = |effect: AppliedControl| {
+        effect
             .source
-            .or_else(|| e.source_condition.map(|(source, _)| source));
-        input.is_none_or(|r| !written[r.card as usize])
-    });
-    let mut pending = legality_work::table(true, effects.len());
-    let times: Vec<_> = effects.iter().map(|effect| effect.timestamp).collect();
-    for i in 0..effects.len() {
-        let controller_of = |reference: ObjectRef| {
-            result
-                .get(base[reference.card as usize])
-                .map_or_else(|| object(reference.card).controller, |row| row.controller)
-        };
-        let produces = |e: AppliedControl| e.source.map_or(e.controller, controller_of);
-        let chosen = if independent {
-            i
-        } else {
-            // CR 613.8 requires a change to what an effect does. Use one
-            // component pass per change, never one reachability search per pair.
-            legality_work::product(effects.len(), effects.len());
-            #[cfg(feature = "test-support")]
-            legality_work::control_batch_rows(effects.len().saturating_mul(2));
-            let mut dependencies = legality_work::table(Vec::new(), effects.len());
-            for (index, effect) in effects.iter().enumerate().filter(|(j, _)| pending[*j]) {
-                let Some(source) = effect
-                    .source
-                    .or_else(|| effect.source_condition.map(|row| row.0))
-                else {
-                    continue;
-                };
-                let before = controller_of(source);
+            .or_else(|| effect.source_condition.map(|(source, _)| source))
+    };
+    // All collected inputs and recipients were checked against the live incarnation.
+    // Each effect that reads a written controller joins both of its objects to
+    // the graph. Keep every write to those objects, including direct writes
+    // that compete with a dependent effect at a different timestamp.
+    let mut participants = None;
+    legality_work::charge(effects.len());
+    #[cfg(feature = "test-support")]
+    legality_work::control_batch_rows(effects.len());
+    for &effect in &effects {
+        if let Some(input) = input_of(effect).filter(|input| written[input.card as usize]) {
+            let participants = participants.get_or_insert_with(|| {
                 #[cfg(feature = "test-support")]
-                legality_work::control_batch_rows(effects.len());
-                for (other, &candidate) in effects.iter().enumerate() {
-                    if index == other || !pending[other] || candidate.object != source {
-                        continue;
-                    }
-                    let after = produces(candidate);
-                    let changes = effect
-                        .source_condition
-                        .map_or(after != before, |(_, expected)| {
-                            (after == expected) != (before == expected)
-                        });
-                    if changes {
-                        dependencies[index].push(other);
-                    }
-                }
-            }
-            ability_order::next_effect(&pending, &dependencies, &times)
-        };
-        pending[chosen] = false;
-        let effect = effects[chosen];
+                legality_work::control_batch_rows(n);
+                legality_work::table(false, n)
+            });
+            participants[input.card as usize] = true;
+            participants[effect.object.card as usize] = true;
+        }
+    }
+    let controller_of = |result: &[ControlBase], reference: ObjectRef| {
+        result
+            .get(base[reference.card as usize])
+            .map_or_else(|| object(reference.card).controller, |row| row.controller)
+    };
+    let produces = |result: &[ControlBase], effect: AppliedControl| {
+        effect
+            .source
+            .map_or(effect.controller, |source| controller_of(result, source))
+    };
+    let apply = |result: &mut [ControlBase], effect: AppliedControl| {
         if effect
             .source_condition
-            .is_none_or(|(source, expected)| controller_of(source) == expected)
+            .is_none_or(|(source, expected)| controller_of(result, source) == expected)
         {
-            let controller = produces(effect);
+            let controller = produces(result, effect);
             if let Some(row) = result.get_mut(base[effect.object.card as usize]) {
                 row.controller = controller;
             }
         }
+    };
+    // Outside rows have disjoint recipients and read only unwritten sources.
+    // They commute with the entire graph but retain their own timestamp order.
+    let mut graph = Vec::new();
+    #[cfg(feature = "test-support")]
+    legality_work::control_batch_rows(effects.len());
+    for effect in effects {
+        if participants
+            .as_ref()
+            .is_some_and(|rows| rows[effect.object.card as usize])
+        {
+            graph.push(effect);
+        } else {
+            apply(&mut result, effect);
+        }
+    }
+
+    let mut pending = legality_work::table(true, graph.len());
+    let times: Vec<_> = graph.iter().map(|effect| effect.timestamp).collect();
+    for _ in 0..graph.len() {
+        // CR 613.8 requires a change to what an effect does. Use one
+        // component pass per change, never one reachability search per pair.
+        legality_work::product(graph.len(), graph.len());
+        #[cfg(feature = "test-support")]
+        legality_work::control_batch_rows(graph.len().saturating_mul(2));
+        let mut dependencies = legality_work::table(Vec::new(), graph.len());
+        for (index, &effect) in graph
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| pending[*index])
+        {
+            let Some(source) = input_of(effect) else {
+                continue;
+            };
+            let before = controller_of(&result, source);
+            #[cfg(feature = "test-support")]
+            legality_work::control_batch_rows(graph.len());
+            for (other, &candidate) in graph.iter().enumerate() {
+                if index == other || !pending[other] || candidate.object != source {
+                    continue;
+                }
+                let after = produces(&result, candidate);
+                let changes = effect
+                    .source_condition
+                    .map_or(after != before, |(_, expected)| {
+                        (after == expected) != (before == expected)
+                    });
+                if changes {
+                    dependencies[index].push(other);
+                }
+            }
+        }
+        let chosen = ability_order::next_effect(&pending, &dependencies, &times);
+        pending[chosen] = false;
+        apply(&mut result, graph[chosen]);
     }
     result
 }
