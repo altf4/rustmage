@@ -10134,6 +10134,8 @@ pub enum Instruction {
     PreventTargetControllerUntapWhileSourceTapped,
     TapOrUntap,
     Untap,
+    /// Untap the exact surviving union of every target group as one event.
+    UntapAllTargets,
     /// Untap all legal chosen permanents you control together, then tap the rest together.
     UntapOwnAndTapOtherTargets,
     /// One simultaneous placement on battlefield permanents matching the count predicate.

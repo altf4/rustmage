@@ -7282,6 +7282,7 @@ impl Game {
                     | Instruction::ReturnAllTargetsToHand
                     | Instruction::ReturnAllTargetsToBattlefield
                     | Instruction::ExtraTurnForTargetPlayer { .. }
+                    | Instruction::UntapAllTargets
                     | Instruction::UntapOwnAndTapOtherTargets
                     | Instruction::DestroyAllTargets
                     | Instruction::DestroyWithoutRegeneration
@@ -23703,19 +23704,26 @@ impl Game {
                         }
                     }
                 }
-                Instruction::Tap | Instruction::Untap => {
-                    if instruction == Instruction::Untap {
-                        let ids: Vec<_> = item
-                            .targets
-                            .iter()
-                            .filter(|bound| self.same_target_object(**bound))
-                            .filter_map(|bound| match bound.target {
-                                Target::Card(id) => Some(id),
-                                _ => None,
-                            })
-                            .collect();
-                        self.untap_objects(&ids, untap_rules::UntapCause::Effect);
-                    } else if let [bound] = item.targets.as_slice() {
+                Instruction::Untap | Instruction::UntapAllTargets => {
+                    let mut ids: Vec<_> = item
+                        .targets
+                        .iter()
+                        .filter(|bound| self.same_target_object(**bound))
+                        .filter_map(|bound| match bound.target {
+                            Target::Card(id) => Some(id),
+                            _ => None,
+                        })
+                        .collect();
+                    // One simultaneous event only attempts to untap each recipient once,
+                    // even when it was chosen in more than one target group.
+                    if instruction == Instruction::UntapAllTargets && ids.len() > 1 {
+                        let mut seen = linear::IdSet::default();
+                        ids.retain(|&id| seen.insert(id));
+                    }
+                    self.untap_objects(&ids, untap_rules::UntapCause::Effect);
+                }
+                Instruction::Tap => {
+                    if let [bound] = item.targets.as_slice() {
                         if self.same_target_object(*bound)
                             && let Target::Card(id) = bound.target
                         {

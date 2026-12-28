@@ -94,6 +94,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     power, toughness, ..
                 } => Some(*power >= 0 && *toughness >= 0),
                 Instruction::Untap
+                | Instruction::UntapAllTargets
                 | Instruction::Regenerate(crate::cards::Subject::Targets)
                 | Instruction::BlinkUntilEndStep { .. }
                 | Instruction::BlinkExiledTargetsUntilEndStep

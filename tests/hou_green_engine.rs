@@ -831,7 +831,7 @@ const UNTAP_CREATURES_AND_LANDS: CardRules = CardRules {
                 max: 2,
             },
         ]),
-        &[Instruction::Untap],
+        &[Instruction::UntapAllTargets],
     ),
     ..CardRules::EMPTY
 };
