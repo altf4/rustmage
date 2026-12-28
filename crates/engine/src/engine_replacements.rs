@@ -591,6 +591,8 @@ pub(super) struct RoleReflexiveCompletion {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum TokenCompletion {
     None,
+    /// The first copy group was created by embalm. Added groups are independent.
+    Embalm,
     /// Internal result of one owner's part of a simultaneous creation event.
     CollectSimultaneous,
     AttackThisCombat(Option<(ObjectRef, Keywords)>),
@@ -777,7 +779,14 @@ impl TokenBatch {
         }
     }
 
+    fn replace_embalmed_group(&mut self) {
+        if matches!(self.completion, TokenCompletion::Embalm) {
+            self.completion = TokenCompletion::None;
+        }
+    }
+
     fn replace_token_recipes(&mut self, token: Card) {
+        self.replace_embalmed_group();
         for group in &mut self.groups {
             group.token = token;
         }
@@ -787,6 +796,9 @@ impl TokenBatch {
     fn replace_matching_token_recipes(&mut self, kinds: u16, token: Card) {
         for index in 0..self.groups.len() {
             if self.group_matches_kinds(index, kinds) {
+                if index == 0 {
+                    self.replace_embalmed_group();
+                }
                 self.groups[index].token = token;
                 if let Some(recipe) = self.recipes.get_mut(index) {
                     *recipe = None;
@@ -5085,6 +5097,7 @@ impl Game {
                 let recipe = self
                     .attached_copy_recipe(choice.source)
                     .or_rollback("applicable attached permanent");
+                b.replace_embalmed_group();
                 b.recipes = b
                     .groups
                     .iter_mut()
@@ -5414,11 +5427,15 @@ impl Game {
         }
         if matches!(
             batch.completion,
-            TokenCompletion::None | TokenCompletion::TemporaryCopy(_)
+            TokenCompletion::None | TokenCompletion::TemporaryCopy(_) | TokenCompletion::Embalm
         ) && self.state.replacements.is_none()
             && self.token_replacements(&batch).is_empty()
         {
             self.begin_token_batch(&mut batch);
+            if matches!(batch.completion, TokenCompletion::Embalm) {
+                self.create_replacement_token_entries(&batch);
+                return;
+            }
             let temporary = match &batch.completion {
                 TokenCompletion::TemporaryCopy(item) => Some(item.as_ref()),
                 _ => None,
@@ -7801,9 +7818,11 @@ impl Game {
                 TokenCompletion::RoleAttachMany(recipients) => recipients.get(group_index).copied(),
                 _ => None,
             };
+            let embalmed = group_index == 0 && matches!(batch.completion, TokenCompletion::Embalm);
             for _ in 0..group.amount {
                 let movement = &mut moves[index];
                 index += 1;
+                movement.embalmed = embalmed;
                 if movement.before.card.role().is_some() {
                     movement.attachment = recipient;
                 }

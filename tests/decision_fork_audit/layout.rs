@@ -192,7 +192,7 @@ check_record!(
     entries::EntryMove,
     switch [],
     replay [
-        token_creation, establishes_day, entry_emblem, exile_preparation, devour_preparation,
+        token_creation, embalmed, establishes_day, entry_emblem, exile_preparation, devour_preparation,
         riot, copy_preparation, delayed_return_exile, exile_on_exit,
         attach_to_controlled_creature, uses_next_enchantment_creature_counters, choice,
         attachment_copy, gift, before, zone_plan, source_before, meld, craft_materials,

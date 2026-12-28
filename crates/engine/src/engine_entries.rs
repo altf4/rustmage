@@ -29,6 +29,8 @@ impl EquipmentAttachment {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct EntryMove {
     pub token_creation: bool,
+    /// The specific creating effect was embalm. This provenance is not copiable.
+    pub embalmed: bool,
     pub establishes_day: bool,
     pub entry_emblem: Option<Card>,
     pub exile_preparation: Option<Box<entry_exiles::Preparation>>,
@@ -772,6 +774,7 @@ impl EntryMove {
     pub(super) fn from_view(before: ObjectView, destination: Zone, tapped: bool) -> Self {
         EntryMove {
             token_creation: false,
+            embalmed: false,
             establishes_day: false,
             entry_emblem: None,
             exile_preparation: None,

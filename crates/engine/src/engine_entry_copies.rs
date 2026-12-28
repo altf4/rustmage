@@ -46,6 +46,9 @@ impl Preparation {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct EntryCopyChoiceView {
     pub entrant: ObjectRef,
+    /// On this entry, the token was created by embalm rather than another copy effect.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub embalmed: bool,
     /// Original entrant, even after applying a copy replacement.
     pub card: Card,
     /// Definition offering the native copy choice. Absent for external effects alone.
@@ -100,6 +103,12 @@ pub(super) fn apply_blueprint(movement: &mut entries::EntryMove, mut recipe: Cop
     }
     if options.exceptions != CopyExceptions::NONE {
         recipe = recipe.with_exceptions(options.exceptions);
+    }
+    if movement.embalmed && options.source == EntryCopySource::BattlefieldWithEmbalmExceptions {
+        recipe = recipe.with_exceptions(CopyExceptions {
+            embalm: true,
+            ..CopyExceptions::NONE
+        });
     }
     replace_blueprint(movement, recipe);
 }
@@ -516,6 +525,7 @@ impl Game {
         let preparation = movement.copy_preparation.as_deref();
         Some(EntryCopyChoiceView {
             entrant: movement.before.reference,
+            embalmed: movement.embalmed,
             card: movement
                 .source_before
                 .as_ref()
