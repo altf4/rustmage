@@ -620,3 +620,93 @@ fn graveyard_cast_watch_marks_only_the_owners_exact_bolas_planeswalker_spell() {
     assert_eq!(game.counter_count(bolas, CounterKind::Loyalty), 9);
     assert!(game.state.cast_entry_counters.is_none());
 }
+
+#[test]
+fn mass_control_keeps_unrelated_writes_out_of_an_active_control_dependency_graph() {
+    let walker = Card::from_name("Karn, Scion of Urza").unwrap();
+    let _rules = fixture_rules::activate(&[(walker, &MASTER_OF_METAL)]);
+    let caster = Player::P0;
+    let enemy = caster.other();
+    let mut work = Vec::new();
+    for width in [16, 48] {
+        let mut game = scenario(enemy);
+        let ultimate = spawn(&mut game, caster, walker, Zone::Battlefield);
+        game.add_counter(ultimate, CounterKind::Loyalty, 8);
+        let linked = put(&mut game, caster, "Hill Giant", Zone::Battlefield);
+        let flayer = put(&mut game, enemy, "Mind Flayer", Zone::Hand);
+        let moon = put(&mut game, enemy, "Imprisoned in the Moon", Zone::Hand);
+        let cohort: Vec<_> = (0..width)
+            .map(|_| put(&mut game, enemy, "Mind Stone", Zone::Battlefield))
+            .collect();
+
+        cast(&mut game, flayer, None);
+        pass_pair(&mut game);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(linked),
+            },
+        );
+        settle(&mut game);
+        assert_eq!(game.object_view(linked).controller, enemy);
+
+        cast(&mut game, moon, Some(Target::Card(linked)));
+        settle(&mut game);
+        let land = game.object_view(linked);
+        assert_eq!(land.kinds, 2);
+        assert_eq!(land.controller, enemy);
+
+        let turn = game.state.turn;
+        for _ in 0..40 {
+            if game.state.active == caster && game.state.step == Step::Main1 {
+                break;
+            }
+            let action = match game.state.pending {
+                Pending::Attackers => Action::FinishAttackers,
+                Pending::Blockers => Action::FinishBlockers,
+                Pending::Priority => Action::Pass,
+                other => panic!("unexpected turn continuation {other:?}"),
+            };
+            act(&mut game, action);
+        }
+        assert_eq!(game.state.turn, turn + 1);
+        assert_eq!(game.state.active, caster);
+        assert_eq!(game.state.step, Step::Main1);
+
+        activate(&mut game, ultimate);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(enemy),
+            },
+        );
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        }
+        Game::take_control_batch_rows();
+        pass_pair(&mut game);
+        work.push((width, Game::take_control_batch_rows()));
+
+        assert_eq!(game.object_view(flayer).controller, caster);
+        assert!(
+            cohort
+                .into_iter()
+                .all(|id| game.object_view(id).controller == caster)
+        );
+        let returned = game.object_view(linked);
+        assert_eq!(returned.reference, land.reference);
+        assert_eq!(returned.controller, caster);
+        assert_eq!(returned.kinds, 2);
+        assert_eq!(
+            game.state.controls.as_ref().unwrap().effects.len(),
+            width + 1
+        );
+    }
+
+    for (width, rows) in work {
+        assert!(
+            rows <= 30 * (width + 1) + 256,
+            "{width} ordinary recipients: {rows} control rows"
+        );
+    }
+}

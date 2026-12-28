@@ -197,6 +197,8 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
             // CR 613.8 requires a change to what an effect does. Use one
             // component pass per change, never one reachability search per pair.
             legality_work::product(effects.len(), effects.len());
+            #[cfg(feature = "test-support")]
+            legality_work::control_batch_rows(effects.len().saturating_mul(2));
             let mut dependencies = legality_work::table(Vec::new(), effects.len());
             for (index, effect) in effects.iter().enumerate().filter(|(j, _)| pending[*j]) {
                 let Some(source) = effect
@@ -206,6 +208,8 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
                     continue;
                 };
                 let before = controller_of(source);
+                #[cfg(feature = "test-support")]
+                legality_work::control_batch_rows(effects.len());
                 for (other, &candidate) in effects.iter().enumerate() {
                     if index == other || !pending[other] || candidate.object != source {
                         continue;
