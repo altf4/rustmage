@@ -121,6 +121,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "48793118e8615fbbfa4cd56b936a1d723c406196560b6d6ccc836613be3cda4c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_colorless_cards.rs::oracle_vault_keeps_exact_exiled_results_for_each_printed_price"
 }

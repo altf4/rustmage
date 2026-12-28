@@ -106,6 +106,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "fac16b6568cdfa3c2fa1e6afa0de334328be2087e5766584f50829307268bca5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_colorless_cards.rs::monuments_reduce_only_their_color_and_trigger_on_any_creature_spell"
 }

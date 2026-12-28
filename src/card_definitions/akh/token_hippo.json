@@ -36,6 +36,6 @@
     "response_sha256": "f863e6eea6ba28cab1bc2d1d8db134907819d08695e011732f4db368e25d59b3",
     "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_colorless_cards.rs::fixed_factories_keep_their_exact_copiable_values"
 }

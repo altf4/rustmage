@@ -66,6 +66,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "cdae3ab7a15f051645210645644ab4ce6c66ce4ac7884e002f9adb199090771d"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_colorless_cards.rs::cycling_duals_enter_tapped_make_both_colors_and_cycle_for_two"
 }

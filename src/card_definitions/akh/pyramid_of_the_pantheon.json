@@ -86,6 +86,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "869bc35b63afb27a1c67d859411579b460c8867ef05c46785a1d85677c23e4af"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_colorless_cards.rs::pyramid_places_bricks_as_a_mana_ability_and_adds_three_at_threshold"
 }

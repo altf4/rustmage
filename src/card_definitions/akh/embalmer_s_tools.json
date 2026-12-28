@@ -106,6 +106,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "8e3edd8135c0f5935a778649d259b1d264f7bace260711ecffa680ac9f1e6a32"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_colorless_cards.rs::tools_discount_own_graveyard_abilities_and_tap_any_own_zombie_for_mill"
 }

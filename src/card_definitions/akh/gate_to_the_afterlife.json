@@ -146,6 +146,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "5c42b2c072a8b47d85a8e3ecfb00d1ec1112d1ef98e2e6425bb63f79ebd6cadf"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_colorless_cards.rs::gate_draw_discard_and_exact_gift_search_share_the_real_threshold"
 }

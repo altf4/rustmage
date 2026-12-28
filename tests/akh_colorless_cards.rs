@@ -113,21 +113,33 @@ fn cycling_duals_enter_tapped_make_both_colors_and_cycle_for_two() {
         act(&mut game, Action::PlayLand { card: land });
         assert!(game.object_view(land).tapped);
         game.untap_objects(&[land], untap_rules::UntapCause::Effect);
-        for color in 0..6 {
-            let mut expected = [0; 6];
-            expected[color] = 1;
-            let route = game.legal_actions().into_iter().find(|action| {
-                matches!(action, Action::ActivateMana { card, production, .. }
-                    if *card == land && *production == expected)
-            });
-            assert_eq!(route.is_some(), colors.contains(&color), "{name}");
-            if let Some(route) = route {
+        let productions = game
+            .legal_actions()
+            .into_iter()
+            .filter(|action| {
+                matches!(action, Action::TapMana { card }
+                    | Action::ActivateMana { card, .. }
+                        | Action::TapGrantedMana { card, .. }
+                    | Action::AnnounceMana { card, .. } if *card == land)
+            })
+            .map(|route| {
                 let mut branch = game.clone();
                 act(&mut branch, route);
-                assert_eq!(branch.state.players[P.index()].mana, expected);
+                finish_price(&mut branch);
                 assert!(branch.object_view(land).tapped);
-            }
-        }
+                branch.state.players[P.index()].mana
+            })
+            .collect::<Vec<_>>();
+        let expected = colors.map(|color| {
+            let mut colored = [0; 6];
+            colored[color] = 1;
+            colored
+        });
+        assert_eq!(productions.len(), expected.len(), "{name}");
+        assert!(
+            expected.iter().all(|color| productions.contains(color)),
+            "{name}"
+        );
     }
 }
 
@@ -264,20 +276,27 @@ fn pyramid_places_bricks_as_a_mana_ability_and_adds_three_at_threshold() {
     let mut game = scenario(P);
     let pyramid = put(&mut game, P, "Pyramid of the Pantheon", Zone::Battlefield);
     let three = [0, 0, 0, 3, 0, 0];
-    for count in 1..=3 {
+    game.state.players[P.index()].mana = [0, 0, 0, 0, 0, 6];
+    for count in 1..=3u32 {
         reject(&mut game, mana(pyramid, 1, three));
-        game.state.players[P.index()].mana = [0, 0, 0, 0, 0, 2];
         act(&mut game, mana(pyramid, 0, [0, 1, 0, 0, 0, 0]));
-        finish_price(&mut game);
-        assert_eq!(game.state.players[P.index()].mana, [0, 1, 0, 0, 0, 0]);
-        assert_eq!(game.counter_count(pyramid, CounterKind::Brick), count);
+        let payment = [0, 0, 0, 0, 0, 2];
+        act(&mut game, Action::PayCosts { payment });
+        assert_eq!(
+            game.state.players[P.index()].mana,
+            [0, count, 0, 0, 0, 6 - 2 * count]
+        );
+        assert_eq!(
+            game.counter_count(pyramid, CounterKind::Brick),
+            u64::from(count)
+        );
         assert!(game.state.stack.is_empty());
         game.untap_objects(&[pyramid], untap_rules::UntapCause::Effect);
     }
     reject(&mut game, mana(pyramid, 1, [0, 1, 0, 2, 0, 0]));
     act(&mut game, mana(pyramid, 1, three));
     finish_price(&mut game);
-    assert_eq!(game.state.players[P.index()].mana, [0, 1, 0, 3, 0, 0]);
+    assert_eq!(game.state.players[P.index()].mana, [0, 3, 0, 3, 0, 0]);
 }
 
 #[test]
@@ -453,7 +472,7 @@ fn edifice_uses_bricks_and_freezes_exact_combat_and_activation_routes() {
     let elf = put(&mut game, P, "Llanowar Elves", Zone::Battlefield);
     let enemy = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
     let target = Some(Target::Card(elf));
-    let elf_mana = mana(elf, 0, [0, 0, 0, 0, 1, 0]);
+    let elf_mana = Action::TapMana { card: elf };
     reject(&mut game, ability(edifice, 1));
     game.add_counter(edifice, CounterKind::Brick, 2);
     activate(&mut game, edifice, 0, target);

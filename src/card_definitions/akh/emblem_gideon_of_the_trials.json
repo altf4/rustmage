@@ -66,6 +66,6 @@
     "response_sha256": "f863e6eea6ba28cab1bc2d1d8db134907819d08695e011732f4db368e25d59b3",
     "oracle_text_sha256": "687526cd4681001c17bec19bae814a52c88cd3570ee93f30f209bbc156002aa0"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_colorless_cards.rs::the_actual_gideon_emblem_uses_its_controllers_live_gideon"
 }

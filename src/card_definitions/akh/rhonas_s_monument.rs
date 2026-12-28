@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Object {
             zone: TargetZone::Battlefield,
             kinds: 1,
-            relation: 1,
+            relation: 0,
             other: false,
             nonland: false,
             tapped: false,

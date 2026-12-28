@@ -91,6 +91,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "9808fff5c16ce225c7d7ada87689615de61efebbd15295243fdeaa9ad12cd5bf"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_colorless_cards.rs::dunes_pays_elsewhere_and_sacrifices_only_at_sorcery_speed"
 }

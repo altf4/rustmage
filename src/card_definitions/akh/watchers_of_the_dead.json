@@ -101,6 +101,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "220d4a6825f974185621cf4c25cd49f389114e67d8747405e5ce7c69b765eda8"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_colorless_cards.rs::watchers_require_two_public_choices_and_exile_the_others_together"
 }

@@ -76,6 +76,6 @@
     "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
     "oracle_text_sha256": "62fc14d66cc86937760bae8d26b8d027d55dbed23d86fd7b0ef0881a07814c40"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/akh_colorless_cards.rs::cataracts_pays_five_for_mixed_colors_and_is_indestructible"
 }
