@@ -76,12 +76,12 @@ fn first_targeting_from_either_seat_counters_only_that_stack_item() {
         }
         cast(&mut game, first, Some(Target::Card(glyph)));
         settle(&mut game);
-        assert_eq!(game.object_view(glyph).stats.power, 2);
+        assert_eq!(game.stats(glyph).power, 2);
         if game.actor() != Some(first_actor.other()) {
             act(&mut game, Action::Pass);
         }
         cast(&mut game, second, Some(Target::Card(glyph)));
         settle(&mut game);
-        assert_eq!(game.object_view(glyph).stats.power, 5);
+        assert_eq!(game.stats(glyph).power, 5);
     }
 }
