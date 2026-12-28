@@ -312,9 +312,13 @@ fn salvage_reuses_search_restrictions_and_fizzles_if_its_target_incarnation_leav
 }
 
 fn resolve_tap_loot(game: &mut Game, racer: CardId) {
-    while game.state.pending != Pending::Attackers {
+    for _ in 0..8 {
+        if game.state.pending == Pending::Attackers {
+            break;
+        }
         act(game, Action::Pass);
     }
+    assert_eq!(game.state.pending, Pending::Attackers);
     act(game, Action::Attack { card: racer });
     act(game, Action::FinishAttackers);
     assert!(game.object_view(racer).tapped);

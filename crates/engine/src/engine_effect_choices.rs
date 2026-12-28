@@ -4005,6 +4005,9 @@ impl Game {
                     && selection
                         .limit
                         .is_none_or(|limit| choice.selected[player.index()].len() < limit)
+                    // A single optional discard needs an affirmative action.
+                    && (selection.limit != Some(1)
+                        || self.effect_candidates(choice, player).next().is_some())
                 {
                     self.state.pending = Pending::EffectChoice { player };
                     return true;
