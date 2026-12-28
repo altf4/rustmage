@@ -52,7 +52,7 @@ fn committed_attack_exert_is_ineligible_during_the_additional_combat() {
     let celebrant = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
     let other = put(&mut game, player, "Bear Cub", Zone::Battlefield);
     let untap = put(&mut game, player, "Stony Strength", Zone::Hand);
-    put(&mut game, player, "Forest", Zone::Battlefield);
+    let forest = put(&mut game, player, "Forest", Zone::Battlefield);
     put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
 
     pass_to_attackers(&mut game);
@@ -76,6 +76,10 @@ fn committed_attack_exert_is_ineligible_during_the_additional_combat() {
     assert!(!game.object_view(other).tapped);
     assert_eq!(game.observe(player).exertions.unwrap().len(), 1);
 
+    choose(
+        &mut game,
+        |action| matches!(action, Action::ActivateMana { card, .. } if *card == forest),
+    );
     cast(&mut game, untap, Some(Target::Card(celebrant)));
     settle(&mut game);
     assert!(!game.object_view(celebrant).tapped);
