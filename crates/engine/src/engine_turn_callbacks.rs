@@ -2,6 +2,19 @@
 use super::*;
 use crate::cards::TurnCallbackEvent;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static COMBAT_COHORT_DAMAGE_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_combat_cohort_damage_rows() -> usize {
+        COMBAT_COHORT_DAMAGE_ROWS.replace(0)
+    }
+}
+
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct TurnCallbackView {
@@ -129,6 +142,10 @@ impl Game {
                         return false;
                     };
                     events.iter().any(|event| {
+                        #[cfg(feature = "test-support")]
+                        COMBAT_COHORT_DAMAGE_ROWS.set(
+                            COMBAT_COHORT_DAMAGE_ROWS.get().saturating_add(1),
+                        );
                         event.combat
                             && event.amount > 0
                             && event.target == Target::Player(player)
