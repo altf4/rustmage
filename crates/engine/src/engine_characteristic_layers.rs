@@ -11,6 +11,7 @@ use crate::cards::{
 #[cfg(feature = "test-support")]
 thread_local! {
     static TYPE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static LOYALTY_KIND_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CHARACTERISTIC_RELATION_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CHARACTERISTIC_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static ANIMATION_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -35,6 +36,10 @@ pub(super) fn animation_reads(_n: usize) {
 impl Game {
     pub fn take_animation_reads() -> usize {
         ANIMATION_READS.replace(0)
+    }
+
+    pub fn take_loyalty_kind_provider_rows() -> usize {
+        LOYALTY_KIND_PROVIDER_ROWS.replace(0)
     }
 
     pub fn take_characteristic_relation_rows() -> usize {
@@ -840,6 +845,8 @@ fn loyalty_creature_effects<W: CharacteristicWorld + ?Sized>(
             .characteristic_sources
             .iter()
             .filter(move |&&source| {
+                #[cfg(feature = "test-support")]
+                LOYALTY_KIND_PROVIDER_ROWS.set(LOYALTY_KIND_PROVIDER_ROWS.get().saturating_add(1));
                 world.object(source.card).zone == Zone::Battlefield
                     && world.reference(source.card) == source
                     && world

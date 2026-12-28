@@ -466,3 +466,84 @@ fn exact_creature_stack_incidence_does_not_scan_unrelated_artifact_type_provider
         }
     }
 }
+
+#[test]
+fn exact_planeswalker_stack_incidence_reads_loyalty_type_providers_once() {
+    let definition = Card::from_name("Cerulean Drake").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (definition, &STORMTAMER_RULES),
+        (Card::Shock, &WIDE_PERMANENT_TARGETS),
+    ]);
+    let caster = Player::P0;
+    let defender = caster.other();
+    for (providers, walkers) in [(8, 8), (8, 24), (24, 24)] {
+        let mut game = scenario(caster);
+        let guard = spawn(&mut game, defender, definition, Zone::Battlefield);
+        put(&mut game, defender, "Mirror Box", Zone::Battlefield);
+        put(
+            &mut game,
+            caster,
+            "Leyline of Anticipation",
+            Zone::Battlefield,
+        );
+        for _ in 0..providers {
+            put(
+                &mut game,
+                defender,
+                "Encroaching Mycosynth",
+                Zone::Battlefield,
+            );
+        }
+        let targets: Vec<_> = (0..walkers)
+            .map(|_| {
+                let walker = put(
+                    &mut game,
+                    defender,
+                    "Chandra, Novice Pyromancer",
+                    Zone::Battlefield,
+                );
+                game.add_counter(walker, CounterKind::Loyalty, 4);
+                Target::Card(walker)
+            })
+            .collect();
+        let spell = spawn(&mut game, caster, Card::Shock, Zone::Hand);
+        announce(&mut game, spell, &targets);
+
+        let counter_targets = |game: &Game| {
+            let source = game.activation_packet(defender, guard, 0);
+            let mut choices = Vec::new();
+            ability_evaluation::during_visit(game, || {
+                game.visit_item_targets(
+                    &source,
+                    TargetRule::SpellOrAbilityTargetsYouOrControlledCreature,
+                    |target| {
+                        choices.push(target);
+                        false
+                    },
+                );
+            });
+            choices
+        };
+        Game::take_loyalty_kind_provider_rows();
+        assert!(counter_targets(&game).is_empty());
+        let reads = Game::take_loyalty_kind_provider_rows();
+        assert!(
+            (providers..=providers + 2).contains(&reads),
+            "{providers} providers, {walkers} bound walkers and {reads} provider rows",
+        );
+
+        let spark = put(&mut game, caster, "Spark Rupture", Zone::Hand);
+        cast(&mut game, spark, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.object_view(spark).zone, Zone::Battlefield);
+        let Target::Card(walker) = targets[0] else {
+            unreachable!()
+        };
+        assert!(game.is_creature(walker));
+        assert!(!game.object_view(walker).printed_abilities_available());
+        assert!(counter_targets(&game).contains(&Target::Spell(spell)));
+        game.move_object(spark, Zone::Exile);
+        assert!(counter_targets(&game).is_empty());
+    }
+}
