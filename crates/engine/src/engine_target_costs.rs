@@ -967,12 +967,14 @@ impl Game {
     ) -> bool {
         let mut life = legality_work::table(0u64, self.state.objects.len());
         let mut compound_life_fee = false;
-        self.visit_opposing_target_life_costs(completion.item.controller, |r, n| {
-            let fee = &mut life[r.card as usize];
-            compound_life_fee |= *fee != 0;
-            *fee = fee.saturating_add(u64::from(n));
-            false
-        });
+        if completion.item.kind == StackKind::Spell {
+            self.visit_opposing_target_life_costs(completion.item.controller, |r, n| {
+                let fee = &mut life[r.card as usize];
+                compound_life_fee |= *fee != 0;
+                *fee = fee.saturating_add(u64::from(n));
+                false
+            });
+        }
         let mut mana = legality_work::table(0u64, life.len());
         let mut saturated_mana_fee = false;
         let mut bundles = Vec::new();
