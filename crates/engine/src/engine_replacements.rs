@@ -118,6 +118,16 @@ pub struct DamageDoublerView {
     pub controller: Player,
     pub recipient: Player,
 }
+/// A resolved replacement that doubles damage from the player's sources through cleanup.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct ControlledDamageDoublerView {
+    pub id: u64,
+    pub source: ObjectRef,
+    pub source_card: Card,
+    pub controller: Player,
+}
+
 /// A resolution-created replacement whose recipient can change controller.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -283,6 +293,8 @@ pub struct ReplacementChoiceView {
     pub damage: Option<DamageEvent>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub resolved_damage_effects: Vec<DamageDoublerView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub controlled_damage_doublers: Vec<ControlledDamageDoublerView>,
     /// Exact minus-one counters that already replaced hits in this damage batch.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_replaced_with_minus_counters: Vec<CounterPlacementView>,
@@ -834,6 +846,7 @@ enum DamageReplacementId {
 enum DamageReplacement {
     Printed(ReplacementEffectView),
     Resolved(DamageDoublerView),
+    DoubleControlled(ControlledDamageDoublerView),
     Redirect(CreatureDamageRedirectionView),
     Increase(NoncombatDamageIncreaseView),
     IncreaseByColor(ColorDamageIncreaseView),
@@ -845,6 +858,7 @@ impl DamageReplacement {
         match self {
             Self::Printed(effect) => DamageReplacementId::Printed(effect.source, effect.ability),
             Self::Resolved(effect) => DamageReplacementId::Resolved(effect.id),
+            Self::DoubleControlled(effect) => DamageReplacementId::Resolved(effect.id),
             Self::Redirect(effect) => DamageReplacementId::Resolved(effect.id),
             Self::Increase(effect) => DamageReplacementId::Resolved(effect.id),
             Self::IncreaseByColor(effect) => DamageReplacementId::Resolved(effect.id),
@@ -2387,6 +2401,22 @@ impl Game {
             recipient: event.player,
         });
     }
+    pub(super) fn double_controlled_damage_this_turn(&mut self, item: &SpellView) {
+        let source = item
+            .source
+            .or_rollback("resolved damage replacement source");
+        let roles = self.state.roles.get_or_insert_default();
+        let id = roles.next_acquisition();
+        roles
+            .controlled_damage_doublers
+            .push(ControlledDamageDoublerView {
+                id,
+                source: source.object,
+                source_card: source.card,
+                controller: item.controller,
+            });
+    }
+
     pub(super) fn increase_damage_to_players_or_battles_this_turn(
         &mut self,
         item: &SpellView,
@@ -2881,6 +2911,17 @@ impl Game {
                     .then_some(DamageReplacement::Resolved(effect))
                 }));
             }
+            out.extend(
+                roles
+                    .controlled_damage_doublers
+                    .iter()
+                    .copied()
+                    .filter_map(|effect| {
+                        (effect.controller == event.source.controller
+                            && !applied(DamageReplacementId::Resolved(effect.id)))
+                        .then_some(DamageReplacement::DoubleControlled(effect))
+                    }),
+            );
             if !roles.player_or_battle_damage_increases.is_empty()
                 && match event.target {
                     Target::Player(_) => true,
@@ -3658,7 +3699,9 @@ impl Game {
         let before = batch.events[batch.next];
         match choice {
             DamageReplacement::Printed(effect) => self.modify_damage(effect, batch),
-            DamageReplacement::Resolved(_) => Self::double_damage(&mut batch.events[batch.next]),
+            DamageReplacement::Resolved(_) | DamageReplacement::DoubleControlled(_) => {
+                Self::double_damage(&mut batch.events[batch.next]);
+            }
             DamageReplacement::Redirect(effect) => {
                 if effect.player_and_permanents_this_turn {
                     batch.chosen_player_redirection[effect.controller.index()] = Some(effect.id);
@@ -7113,6 +7156,7 @@ impl Game {
                 resolved_permanent_counter_effects: Vec::new(),
                 self_counter_effects: Vec::new(),
                 resolved_damage_effects: Vec::new(),
+                controlled_damage_doublers: Vec::new(),
                 damage_replaced_with_minus_counters: Vec::new(),
                 creature_damage_redirections: Vec::new(),
                 noncombat_damage_increases: Vec::new(),
@@ -7144,6 +7188,7 @@ impl Game {
                 let choosing_replacement = damage_event_order.is_empty();
                 let mut effects = Vec::new();
                 let mut resolved_damage_effects = Vec::new();
+                let mut controlled_damage_doublers = Vec::new();
                 let mut creature_damage_redirections = Vec::new();
                 let mut noncombat_damage_increases = Vec::new();
                 let mut color_damage_increases = Vec::new();
@@ -7161,6 +7206,9 @@ impl Game {
                             }
                             DamageReplacement::Resolved(effect) => {
                                 resolved_damage_effects.push(effect)
+                            }
+                            DamageReplacement::DoubleControlled(effect) => {
+                                controlled_damage_doublers.push(effect)
                             }
                             DamageReplacement::Increase(effect) => {
                                 noncombat_damage_increases.push(effect)
@@ -7194,6 +7242,7 @@ impl Game {
                     role_attachments: Vec::new(),
                     effects,
                     resolved_damage_effects,
+                    controlled_damage_doublers,
                     damage_replaced_with_minus_counters: batch
                         .replacement_counter_placements
                         .iter()
@@ -7252,6 +7301,7 @@ impl Game {
                 let has_self_replacement = !self_counter_effects.is_empty();
                 Some(ReplacementChoiceView {
                     resolved_damage_effects: Vec::new(),
+                    controlled_damage_doublers: Vec::new(),
                     damage_replaced_with_minus_counters: Vec::new(),
                     creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
@@ -7324,6 +7374,7 @@ impl Game {
                     token_redirections: Vec::new(),
                     resolved_permanent_counter_effects,
                     resolved_damage_effects: Vec::new(),
+                    controlled_damage_doublers: Vec::new(),
                     damage_replaced_with_minus_counters: Vec::new(),
                     creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
@@ -7368,6 +7419,7 @@ impl Game {
                     resolved_permanent_counter_effects: Vec::new(),
                     self_counter_effects: Vec::new(),
                     resolved_damage_effects: Vec::new(),
+                    controlled_damage_doublers: Vec::new(),
                     damage_replaced_with_minus_counters: Vec::new(),
                     creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),

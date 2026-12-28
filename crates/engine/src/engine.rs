@@ -426,13 +426,14 @@ pub mod sagas;
 #[path = "engine_shield_harness.rs"]
 pub mod shield_harness;
 pub use replacements::{
-    ColorDamageIncreaseView, CopiedSagaLoreView, CreatedTokenChoiceView,
-    CreatureCounterIncreaseView, CreatureDamageRedirectionView, CreatureDamageShieldScope,
-    CreatureDamageShieldView, DamageDoublerView, DamageEventOrderView, DamagePreventionKind,
-    DamagePreventionView, DamageSourceCounterView, NoncombatDamageIncreaseView,
-    PermanentCounterIncreaseView, PlayerCounterPlacementView, PlayerOrBattleDamageIncreaseView,
-    ProliferateReplacementView, ReplacementChoiceView, ReplacementEffectView,
-    SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView, TokenRedirectionView,
+    ColorDamageIncreaseView, ControlledDamageDoublerView, CopiedSagaLoreView,
+    CreatedTokenChoiceView, CreatureCounterIncreaseView, CreatureDamageRedirectionView,
+    CreatureDamageShieldScope, CreatureDamageShieldView, DamageDoublerView, DamageEventOrderView,
+    DamagePreventionKind, DamagePreventionView, DamageSourceCounterView,
+    NoncombatDamageIncreaseView, PermanentCounterIncreaseView, PlayerCounterPlacementView,
+    PlayerOrBattleDamageIncreaseView, ProliferateReplacementView, ReplacementChoiceView,
+    ReplacementEffectView, SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView,
+    TokenRedirectionView,
 };
 
 use crate::shared_vec::SharedVec;
@@ -4962,6 +4963,8 @@ pub struct Observation {
     pub creature_damage_shields: Vec<CreatureDamageShieldView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_doublers: Vec<DamageDoublerView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub controlled_damage_doublers: Vec<ControlledDamageDoublerView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub creature_damage_redirections: Vec<CreatureDamageRedirectionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -15874,6 +15877,7 @@ impl Game {
             roles.damage_life_floors.clear();
             roles.token_doublers.clear();
             roles.token_redirections.clear();
+            roles.controlled_damage_doublers.clear();
             roles.noncombat_damage_increases.clear();
             roles.color_damage_increases = None;
             roles.player_or_battle_damage_increases.clear();
@@ -18332,6 +18336,10 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.damage_doublers.to_vec()),
+            controlled_damage_doublers: s
+                .roles
+                .as_ref()
+                .map_or_else(Vec::new, |roles| roles.controlled_damage_doublers.to_vec()),
             noncombat_damage_increases: s
                 .roles
                 .as_ref()

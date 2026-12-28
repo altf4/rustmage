@@ -231,8 +231,10 @@ fn damage_batch_commits_all_actual_counter_placements_together() {
         }],
         ..CardRules::EMPTY
     };
-    let _rules =
-        fixture_rules::activate(&[(Card::GrizzlyBears, &MAGE), (card("Short Bow"), &WATCHER)]);
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &MAGE),
+        (Card::from_name("Short Bow").unwrap(), &WATCHER),
+    ]);
     let player = Player::P0;
     let opponent = player.other();
     let mut game = scenario(player);
@@ -259,4 +261,120 @@ fn damage_batch_commits_all_actual_counter_placements_together() {
         game.observe(player).players[player.index()].cards_drawn_this_turn,
         1
     );
+}
+
+#[test]
+fn damage_doubler_uses_dealer_control_and_expires_with_unpreventability() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Divination").unwrap(), &INSULT)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Divination", Zone::Hand);
+    let ally = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let enemy = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let recipient = put(&mut game, opponent, "Gigantosaurus", Zone::Battlefield);
+    cast(&mut game, spell, None);
+    let spell_source = game.state.stack.last().unwrap().source.unwrap().object;
+    settle(&mut game);
+    let view = game.observe(opponent);
+    assert!(view.damage_prevention_prohibited);
+    assert_eq!(view.controlled_damage_doublers.len(), 1);
+    assert_eq!(view.controlled_damage_doublers[0].source, spell_source);
+    assert_eq!(view.controlled_damage_doublers[0].controller, player);
+
+    game.add_counter(recipient, CounterKind::Shield, 1);
+    let hit = |game: &Game, dealer, target, combat| DamageEvent {
+        preventable: true,
+        source: game.damage_source(dealer),
+        target,
+        amount: 2,
+        combat,
+    };
+    game.apply_damage_batch(&[
+        hit(&game, ally, Target::Player(opponent), true),
+        hit(&game, enemy, Target::Player(player), false),
+        hit(&game, enemy, Target::Card(recipient), false),
+    ]);
+    game.advance_replacements(true);
+    assert_eq!(game.observe(player).players[player.index()].life, 18);
+    assert_eq!(game.observe(opponent).players[opponent.index()].life, 16);
+    assert_eq!(game.object_view(recipient).damage, 2);
+    assert_eq!(game.counter_count(recipient, CounterKind::Shield), 0);
+
+    let turn = game.state.turn;
+    for _ in 0..32 {
+        if game.state.turn != turn {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(
+                action,
+                Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+            )
+        });
+    }
+    assert_ne!(game.state.turn, turn);
+    let view = game.observe(player);
+    assert!(!view.damage_prevention_prohibited);
+    assert!(view.controlled_damage_doublers.is_empty());
+
+    game.add_counter(recipient, CounterKind::Shield, 1);
+    game.apply_damage_batch(&[
+        hit(&game, ally, Target::Player(opponent), false),
+        hit(&game, enemy, Target::Card(recipient), false),
+    ]);
+    game.advance_replacements(true);
+    assert_eq!(game.observe(opponent).players[opponent.index()].life, 14);
+    assert_eq!(game.object_view(recipient).damage, 0);
+    assert_eq!(game.counter_count(recipient, CounterKind::Shield), 0);
+}
+
+#[test]
+fn damage_doubler_and_conversion_can_be_ordered_by_the_affected_player() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &MAGE),
+        (Card::from_name("Divination").unwrap(), &INSULT),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let mage = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let recipient = put(&mut game, opponent, "Gigantosaurus", Zone::Battlefield);
+    let spell = put(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    let shock = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Card(recipient)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+
+    assert_eq!(game.actor(), Some(opponent));
+    let menu = game.observe(opponent).replacement_choice.unwrap();
+    assert_eq!(menu.damage.unwrap().amount, 2);
+    let double = Action::ChooseResolvedDamageReplacement {
+        effect: menu.controlled_damage_doublers[0].id,
+    };
+    let position = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == double)
+        .unwrap();
+    let saved = game.snapshot();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(opponent, game.revision(), position)
+        .unwrap();
+    act(&mut game, double);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.counter_count(recipient, CounterKind::MinusOne), 4);
+    assert_eq!(game.object_view(recipient).damage, 0);
+
+    indexed.restore(&saved).unwrap();
+    let source = indexed.object_ref(mage);
+    act(
+        &mut indexed,
+        Action::ChooseReplacement { source, ability: 0 },
+    );
+    assert_eq!(indexed.counter_count(recipient, CounterKind::MinusOne), 2);
+    assert_eq!(indexed.object_view(recipient).damage, 0);
 }

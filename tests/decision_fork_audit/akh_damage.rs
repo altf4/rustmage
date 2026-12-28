@@ -4,7 +4,6 @@ use super::*;
 
 const DAMAGE_TO_COUNTERS: ReplacementSpec =
     ReplacementSpec::ReplaceControlledNoncombatDamageToOpposingCreaturesWithCounters;
-const DAMAGE_DOUBLE: ReplacementSpec = ReplacementSpec::MultiplyControlledDamage(2);
 const COUNTER_DOUBLE: ReplacementSpec = ReplacementSpec::Counters {
     filter: ReplacementFilter::Permanent,
     kind: None,
@@ -35,37 +34,40 @@ macro_rules! opener_with_replacement {
 #[test]
 fn akh_damage_replacement_continues_through_counter_replacement() {
     const MAGE: CardRules = opener_with_replacement!(DAMAGE_TO_COUNTERS);
-    const DAMAGE: CardRules = opener_with_replacement!(DAMAGE_DOUBLE);
+    const DAMAGE: CardRules = spell(&[
+        Instruction::DamageCannotBePreventedThisTurn,
+        Instruction::DoubleControlledDamageThisTurn,
+    ]);
     const DOUBLE: CardRules = opener_with_replacement!(COUNTER_DOUBLE);
     const HALF: CardRules = opener_with_replacement!(COUNTER_HALF);
     const RECIPIENT: CardRules = opener(2, 10);
 
     let mut audit = Audit::default();
-    let mut t = Deal::new(&["Grizzly Bears", "Bear Cub", "Shock"])
+    let mut t = Deal::new(&["Grizzly Bears", "Opt", "Shock"])
         .other(&[
             "Gigantosaurus",
             "Doubling Season",
             "Vorinclex, Monstrous Raider",
         ])
         .rules("Grizzly Bears", &MAGE)
-        .rules("Bear Cub", &DAMAGE)
+        .rules("Opt", &DAMAGE)
         .rules("Gigantosaurus", &RECIPIENT)
         .rules("Doubling Season", &DOUBLE)
         .rules("Vorinclex, Monstrous Raider", &HALF)
         .start(&mut audit);
 
     let recipient = t.id("Gigantosaurus");
+    t.resolve("Opt");
     t.cast("Shock", Some(Target::Card(recipient)));
     t.pass();
     assert_eq!(t.kind(), K::Replacement);
     assert_eq!(t.game().actor(), Some(P1));
     let initial = t.game().observe(P1).replacement_choice.unwrap();
     assert_eq!(initial.kind, "Damage");
-    assert_eq!(initial.effects.len(), 2);
-    let doubler = t.game().object_ref(t.id("Bear Cub"));
-    t.act(Action::ChooseReplacement {
-        source: doubler,
-        ability: 0,
+    assert_eq!(initial.effects.len(), 1);
+    assert_eq!(initial.controlled_damage_doublers.len(), 1);
+    t.act(Action::ChooseResolvedDamageReplacement {
+        effect: initial.controlled_damage_doublers[0].id,
     });
 
     assert_eq!(t.kind(), K::Replacement);

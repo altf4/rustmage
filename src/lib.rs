@@ -113,9 +113,10 @@ pub use rustmage_core::engine::{
 };
 pub use rustmage_core::engine::{AutoTapFollowUp, AutoTapOptions, AutoTapResult, AutoTapStatus};
 pub use rustmage_core::engine::{
-    CopiedSagaLoreView, DamageDoublerView, LifeGainReplacement, LifeGainReplacementChoice,
-    LifeGainReplacementEffect, ManaSplitChoiceView, MeldDepartureOrder, MeldOrderingChoice,
-    MeldedPermanentView, NoncombatDamageIncreaseView, PlayerOrBattleDamageIncreaseView,
+    ControlledDamageDoublerView, CopiedSagaLoreView, DamageDoublerView, LifeGainReplacement,
+    LifeGainReplacementChoice, LifeGainReplacementEffect, ManaSplitChoiceView, MeldDepartureOrder,
+    MeldOrderingChoice, MeldedPermanentView, NoncombatDamageIncreaseView,
+    PlayerOrBattleDamageIncreaseView,
 };
 pub use rustmage_core::engine::{
     DecisionEvidence, DecisionKind, ForkError, Hypothesis, SEARCH_POSITION_VERSION, SearchGame,
