@@ -88,8 +88,7 @@ impl Game {
         });
         minimum
     }
-    /// A compact u64 domain, independent of the mana-X grammar. Source tap and
-    /// counter reservations remain owned by the enclosing announcement.
+    /// A compact u64 domain for either an announcement or a resolving transfer.
     pub fn source_counter_choice(&self) -> Option<SourceCounterChoiceView> {
         self.choice_hint(|| self.read_source_counter_choice())
     }
@@ -97,7 +96,9 @@ impl Game {
         if !matches!(self.state.pending, Pending::SourceCounterAmount { .. }) {
             return None;
         }
-        let a = self.state.announcing.as_ref()?;
+        let Some(a) = &self.state.announcing else {
+            return self.counter_transfer_choice().map(|(domain, _, _)| domain);
+        };
         let kind = a.item.source_counter_cost()?;
         let source = a.item.source?;
         let object = self.state.objects.get(source.object.card as usize)?;
@@ -145,7 +146,70 @@ impl Game {
             values,
         })
     }
+    fn counter_transfer_choice(&self) -> Option<(SourceCounterChoiceView, ObjectRef, Player)> {
+        let resolution = self.state.resolving.as_ref()?;
+        // The resolving prompt belongs to the instruction just consumed. The
+        // packet retains the exact source, target group and choice controller.
+        let Instruction::ChooseAmountToMoveCountersFromSource(kind) =
+            *resolution.program.get(resolution.pc.checked_sub(1)?)?
+        else {
+            return None;
+        };
+        let source = resolution.item.source?.object;
+        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+            return None;
+        }
+        let recipient = resolution
+            .item
+            .targets
+            .iter()
+            .find(|target| target.group == resolution.target_group)?
+            .object?;
+        let maximum = self.counter_count(source.card, kind);
+        if maximum == 0
+            || source == recipient
+            || !self.on_battlefield(recipient.card)
+            || self.object_ref(recipient.card) != recipient
+            || !self.is_creature(recipient.card)
+            || replacements::counter_kind_prohibited(self, recipient, kind)
+        {
+            return None;
+        }
+        Some((
+            SourceCounterChoiceView {
+                source,
+                kind,
+                minimum: 0,
+                maximum,
+                values: None,
+            },
+            recipient,
+            resolution.item.controller,
+        ))
+    }
+    pub(super) fn offer_counter_transfer(&mut self) -> bool {
+        let Some((_, _, player)) = self.counter_transfer_choice() else {
+            return false;
+        };
+        self.state.pending = Pending::SourceCounterAmount { player };
+        true
+    }
     pub(super) fn choose_source_counter_amount(&mut self, amount: u64) {
+        if self.state.announcing.is_none() {
+            let (domain, recipient, player) = self
+                .counter_transfer_choice()
+                .or_rollback("source counter transfer");
+            if amount != 0 {
+                self.move_permanent_counters(
+                    domain.source,
+                    recipient,
+                    player,
+                    Counters::of(domain.kind, amount),
+                );
+            }
+            self.run_program();
+            return;
+        }
         let kind = self
             .source_counter_choice()
             .or_rollback("source counter choice")
