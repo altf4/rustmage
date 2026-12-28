@@ -104,9 +104,10 @@ fn public_three_pirate_history_feeds_a_later_target(audit: &mut Audit) {
         .other(&["Ornithopter"])
         .rules("Brazen Freebooter", &ADMIRAL)
         .start(audit);
-    for pirate in pirates {
-        trial.resolve(pirate);
-    }
+    trial.resolve(pirates[0]);
+    trial.resolve(pirates[1]);
+    trial.pass(); // Fathom Fleet Boarder's intervening entry trigger uses the stack.
+    trial.resolve(pirates[2]);
     trial.main_phase(2);
     trial.resolve("Ornithopter");
     trial.main_phase(3);
