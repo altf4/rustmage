@@ -5098,6 +5098,8 @@ pub enum Instruction {
     /// Freeze chosen spell X as a creature-card mana-value bound, independent
     /// of the SearchSpec's cardinality bound.
     SearchCreaturesUpToChosenX(SearchSpec),
+    /// Search for a card matching a `Kinds` filter and the announced X ceiling.
+    SearchKindsUpToChosenX(SearchSpec),
     RandomLinkedExileToBattlefield,
     PartitionLibraryPiles(u16),
     /// Exile two successive face-down piles of this size. Their controller reveals

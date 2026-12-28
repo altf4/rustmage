@@ -17551,6 +17551,7 @@ impl Game {
                 | Instruction::SearchDistinctColors { spec, .. }
                 | Instruction::SearchDistinctPowers(spec)
                 | Instruction::SearchCreaturesUpToChosenX(spec)
+                | Instruction::SearchKindsUpToChosenX(spec)
                 | Instruction::SearchScaled { spec, .. }
                 | Instruction::SearchDamageReceived(spec)
                 | Instruction::SearchCreatureWithMoreColorsThanSacrificed(spec)
@@ -17590,18 +17591,29 @@ impl Game {
                         instruction,
                         Instruction::SearchDifferentNamesCreaturesAtChosenX(_)
                     );
-                    if mixed_creatures_at_most
-                        || exact_creature_value
-                        || matches!(instruction, Instruction::SearchCreaturesUpToChosenX(_))
-                    {
-                        assert_eq!(
-                            spec.filter,
-                            crate::SearchFilter::Creature,
-                            "chosen-X creature search requires a creature filter"
-                        );
+                    let chosen_x_kinds = match instruction {
+                        Instruction::SearchKindsUpToChosenX(_) => {
+                            let SearchFilter::Kinds(kinds) = spec.filter else {
+                                panic!("chosen-X kind search requires a kinds filter");
+                            };
+                            Some(kinds)
+                        }
+                        Instruction::SearchCreaturesUpToChosenX(_)
+                        | Instruction::SearchDifferentNamesCreaturesAtChosenX(_)
+                        | Instruction::SearchLibraryGraveyardCreaturesDifferentNamesUpToX(_) => {
+                            assert_eq!(
+                                spec.filter,
+                                SearchFilter::Creature,
+                                "chosen-X creature search requires a creature filter"
+                            );
+                            Some(1)
+                        }
+                        _ => None,
+                    };
+                    if let Some(kinds) = chosen_x_kinds {
                         let x = u64::from(item.x.unwrap_or(0));
-                        spec.filter = crate::SearchFilter::KindsManaValue {
-                            kinds: 1,
+                        spec.filter = SearchFilter::KindsManaValue {
+                            kinds,
                             minimum: if exact_creature_value { x } else { 0 },
                             maximum: x,
                         };

@@ -45,6 +45,7 @@ pub(super) fn is_library_only_search(instruction: Instruction) -> bool {
             | Instruction::SearchDistinctColors { .. }
             | Instruction::SearchDistinctPowers(_)
             | Instruction::SearchCreaturesUpToChosenX(_)
+            | Instruction::SearchKindsUpToChosenX(_)
             | Instruction::SearchCreatureBelowDepartureManaValueTapped
             | Instruction::SearchCreatureBelowCastManaValue
             | Instruction::SearchSharingSourceColor { .. }
