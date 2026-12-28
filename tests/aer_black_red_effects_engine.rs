@@ -289,3 +289,50 @@ fn salvage_reuses_search_restrictions_and_fizzles_if_its_target_incarnation_leav
     assert_eq!(game.object_view(fifth).zone, Zone::Library);
     assert_ne!(game.state.rng, rng);
 }
+
+fn resolve_tap_loot(game: &mut Game, racer: CardId) {
+    while game.state.pending != Pending::Attackers {
+        act(game, Action::Pass);
+    }
+    act(game, Action::Attack { card: racer });
+    act(game, Action::FinishAttackers);
+    assert!(game.object_view(racer).tapped);
+    assert_eq!(game.state.stack.len(), 1);
+    pass_pair(game);
+}
+
+#[test]
+fn optional_single_discard_finishes_without_a_choice_when_hand_is_empty() {
+    let mut game = scenario(P);
+    let racer = put(&mut game, P, "Hangar Scrounger", Zone::Battlefield);
+    let foreign = put(&mut game, Q, "Island", Zone::Hand);
+
+    resolve_tap_loot(&mut game, racer);
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert!(game.state.stack.is_empty());
+    assert!(game.observe(P).effect_choice.is_none());
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
+    assert_eq!(game.object_view(foreign).zone, Zone::Hand);
+}
+
+#[test]
+fn optional_single_discard_still_offers_a_private_choice_and_draws_after_payment() {
+    let mut game = scenario(P);
+    let racer = put(&mut game, P, "Hangar Scrounger", Zone::Battlefield);
+    let discard = put(&mut game, P, "Island", Zone::Hand);
+    let top = put(&mut game, P, "Opt", Zone::Library);
+    resolve_tap_loot(&mut game, racer);
+
+    let view = game.observe(P).effect_choice.unwrap();
+    assert!(view.optional);
+    assert_eq!(view.candidates, [game.object_ref(discard)]);
+    assert!(game.observe(Q).effect_choice.is_none());
+    let mut decline = game.clone();
+    act(&mut decline, Action::DeclineEffectPayment);
+    assert_eq!(decline.object_view(discard).zone, Zone::Hand);
+    assert_eq!(decline.object_view(top).zone, Zone::Library);
+    act(&mut game, Action::Discard { card: discard });
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+}
