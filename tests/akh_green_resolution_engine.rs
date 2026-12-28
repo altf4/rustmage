@@ -190,7 +190,7 @@ fn vizier_checks_declared_combat_on_resolution_and_returns_the_exact_card_to_its
     let mut game = scenario(player);
     let attacker = put(&mut game, opponent, "Fervent Champion", Zone::Battlefield);
     game.change_controller(game.object_ref(attacker), player);
-    let blocker = put(&mut game, opponent, "Wall of Omens", Zone::Battlefield);
+    let blocker = put(&mut game, opponent, "Wall of Mist", Zone::Battlefield);
     let idle = put(&mut game, player, "Hill Giant", Zone::Battlefield);
     let blink = put(&mut game, player, "Cloudshift", Zone::Hand);
     let source = spawn(&mut game, player, fixture, Zone::Hand);
