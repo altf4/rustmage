@@ -76,10 +76,7 @@ fn committed_attack_exert_is_ineligible_during_the_additional_combat() {
     assert!(!game.object_view(other).tapped);
     assert_eq!(game.observe(player).exertions.unwrap().len(), 1);
 
-    choose(
-        &mut game,
-        |action| matches!(action, Action::ActivateMana { card, .. } if *card == forest),
-    );
+    act(&mut game, Action::TapMana { card: forest });
     cast(&mut game, untap, Some(Target::Card(celebrant)));
     settle(&mut game);
     assert!(!game.object_view(celebrant).tapped);
