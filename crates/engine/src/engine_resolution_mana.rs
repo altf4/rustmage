@@ -393,6 +393,64 @@ impl Game {
         }
     }
 
+    pub(super) fn forget_spell_counter_source(&mut self, id: CardId) {
+        if let Some(roles) = &mut self.state.roles
+            && let Some(sources) = &mut roles.spell_counter_sources
+            && sources.contains(&id)
+        {
+            sources.retain(|&source| source != id);
+            if sources.is_empty() {
+                roles.spell_counter_sources = None;
+            }
+        }
+    }
+
+    /// The acting stack item's controller is independent of the payer or target.
+    fn spells_countered(&mut self, count: usize) {
+        if count == 0 {
+            return;
+        }
+        let Some(sources) = self
+            .state
+            .roles
+            .as_ref()
+            .and_then(|roles| roles.spell_counter_sources.as_ref())
+        else {
+            return;
+        };
+        let Some(cause) = self
+            .state
+            .resolving
+            .as_ref()
+            .map(|resolution| &resolution.item)
+        else {
+            return;
+        };
+        if !matches!(
+            cause.kind,
+            StackKind::Spell
+                | StackKind::ActivatedAbility { .. }
+                | StackKind::TriggeredAbility { .. }
+        ) {
+            return;
+        }
+
+        let controller = cause.controller;
+        for (source, grant) in self.indexed_trigger_sources(sources) {
+            if source.controller != controller {
+                continue;
+            }
+            for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                if ability.condition.event() == TriggerCondition::ControlledStackItemCounteredSpell
+                {
+                    for _ in 0..count {
+                        self.queue_trigger_from(&source, index, grant.map(Box::new));
+                    }
+                }
+            }
+        }
+    }
+
     /// One simultaneous counter event; copies and abilities each count once.
     pub(super) fn counter_opponents_counted(&mut self, controller: Player, protected: &[u64]) {
         let victims: Vec<_> = self
@@ -423,13 +481,14 @@ impl Game {
                 .any(|victim| victim.id == item.id && victim.kind != StackKind::Spell)
         });
         let events = self.move_objects_raw(&spells, Zone::Graveyard);
+        let spells_countered = events.iter().filter(|event| event.moved).count();
         self.state.active_resolution_mut().moved_count = Some(
-            victims
-                .len()
+            (victims.len() - spells.len() + spells_countered)
                 .try_into()
                 .capacity("countered item count exhausted"),
         );
         self.finish_zone_events(&events, &[]);
+        self.spells_countered(spells_countered);
         if victims.iter().any(SpellView::is_original_state_trigger) {
             self.queue_state_triggers();
         }
@@ -450,7 +509,11 @@ impl Game {
             let Some(source) = victim.source else {
                 return false;
             };
-            self.move_object(source.id, destination);
+            let moved = self.move_object(source.id, destination).moved;
+            if moved {
+                self.spells_countered(1);
+            }
+            return moved;
         } else {
             let departed = self.state.stack.remove(index);
             self.retain_departing_stack_for_triggers(&departed);

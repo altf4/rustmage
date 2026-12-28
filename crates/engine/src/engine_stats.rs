@@ -347,6 +347,18 @@ impl Game {
         }) {
             register(&mut self.state.attack_sources);
         }
+        if triggers().any(|ability| {
+            ability.condition.origin() != Some(TargetZone::Graveyard)
+                && ability.condition.event() == TriggerCondition::ControlledStackItemCounteredSpell
+        }) {
+            register(
+                self.state
+                    .roles
+                    .get_or_insert_default()
+                    .spell_counter_sources
+                    .get_or_insert_default(),
+            );
+        }
         if triggers()
             .any(|ability| ability.condition.event() == TriggerCondition::OpponentTakesPermanent)
         {

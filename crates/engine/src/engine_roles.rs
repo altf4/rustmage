@@ -101,6 +101,7 @@ pub(super) struct RoleState {
     pub ability_removal_sources: legality_work::Rows<ObjectRef>,
     pub characteristic_sources: legality_work::Rows<ObjectRef>,
     pub control_change_sources: Option<SharedVec<CardId>>,
+    pub spell_counter_sources: Option<SharedVec<CardId>>,
     pub melded_permanents: legality_work::Rows<meld::MeldedPermanent>,
     pub merge_departure_orders: legality_work::Rows<MergeDepartureOrder>,
     pub merged: Option<SharedVec<mutate::MergedPermanent>>,
@@ -243,6 +244,9 @@ impl RoleState {
                 * std::mem::size_of::<ResolvedAbilityModificationView>()
             + self.ability_removal_sources.len() * std::mem::size_of::<ObjectRef>()
             + self.characteristic_sources.len() * std::mem::size_of::<ObjectRef>()
+            + self.spell_counter_sources.as_ref().map_or(0, |rows| {
+                std::mem::size_of::<Vec<CardId>>() + rows.len() * std::mem::size_of::<CardId>()
+            })
             + self.control_change_sources.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<CardId>>() + rows.len() * std::mem::size_of::<CardId>()
             })

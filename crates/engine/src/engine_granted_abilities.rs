@@ -237,6 +237,7 @@ impl Game {
                             | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                             | TriggerCondition::CardsPutIntoExile
                             | TriggerCondition::SpellCast { .. }
+                            | TriggerCondition::ControlledStackItemCounteredSpell
                             | TriggerCondition::InstantSorceryCastOrCopied(_)
                             | TriggerCondition::SpellCastUsingSourceMana(_)
                             | TriggerCondition::SpellCastOrLandPlayed

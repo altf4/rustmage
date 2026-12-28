@@ -2100,6 +2100,7 @@ impl Game {
                     | TriggerCondition::SelfCastKicked
                     | TriggerCondition::SelfCastAfterRangedSacrifice
                     | TriggerCondition::SelfCastOrAttacks
+                    | TriggerCondition::ControlledStackItemCounteredSpell
                     | TriggerCondition::SpellCast { .. }
                     | TriggerCondition::SpellCastOrLandPlayed
                     | TriggerCondition::SpellCastOrLandPlayedBy(_)
