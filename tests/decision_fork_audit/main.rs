@@ -54,6 +54,7 @@ mod tokens;
 mod xln_artifact_combat;
 mod xln_black_red;
 mod xln_green_gold;
+mod xln_white_blue;
 use fixture::*;
 
 #[derive(Default)]
@@ -347,4 +348,11 @@ fn xln_artifact_combat_forks() {
     let mut audit = Audit::default();
     xln_artifact_combat::exercise(&mut audit);
     audit.check(&[K::Attackers]);
+}
+
+#[test]
+fn xln_white_blue_forks() {
+    let mut audit = Audit::default();
+    xln_white_blue::exercise(&mut audit);
+    audit.check(&[K::Targets, K::EffectOptional]);
 }

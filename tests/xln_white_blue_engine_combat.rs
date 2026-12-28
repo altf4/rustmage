@@ -226,6 +226,10 @@ fn combat_opponent_uses_live_or_last_battlefield_toughness_with_the_exact_relati
         };
         let mut game = scenario(active);
         let source = spawn(&mut game, actor, Card::HillGiant, Zone::Battlefield);
+        let lands = [
+            put(&mut game, actor, "Plains", Zone::Battlefield),
+            put(&mut game, actor, "Plains", Zone::Battlefield),
+        ];
         if source_attacks {
             // A real attacking source with vigilance can still pay its tap cost.
             game.state.objects[source as usize].gained_keywords = Keywords::VIGILANCE;
@@ -249,6 +253,12 @@ fn combat_opponent_uses_live_or_last_battlefield_toughness_with_the_exact_relati
         act(&mut game, Action::FinishBlockers);
         if game.actor() != Some(actor) {
             act(&mut game, Action::Pass);
+        }
+        for land in lands {
+            choose(
+                &mut game,
+                |action| matches!(action, Action::ActivateMana { card, .. } if *card == land),
+            );
         }
         act(
             &mut game,

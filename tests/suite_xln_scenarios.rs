@@ -19,3 +19,4 @@ mod xln_green_gold_engine_pirate;
 mod xln_white_blue_engine;
 mod xln_white_blue_engine_combat;
 mod xln_white_blue_engine_targeting;
+mod xln_white_blue_kopala_engine;
