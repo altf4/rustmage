@@ -184,3 +184,94 @@ fn aggregate_attack_requirement_respects_company_and_capacity_one_walkers() {
     );
     act(&mut game, Action::FinishAttackers);
 }
+const PLAYER_TAX: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AttackControllerTax {
+            amount: 1,
+            condition: StatValue::SourceUntapped,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_battle_attacker_can_choose_company_that_uses_the_equally_cheap_walker_route() {
+    let _scope = fixture_rules::activate(&[
+        (card("Arcane Signet"), &DRAW_ATTACK),
+        (card("Mind Stone"), &PLAYER_TAX),
+        (card("Bear Cub"), &COMPANY),
+    ]);
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    put(&mut game, defender, "Arcane Signet", Zone::Battlefield);
+    put(&mut game, defender, "Mind Stone", Zone::Battlefield);
+    let battle = spawn(
+        &mut game,
+        player,
+        card("@fixture/siege-front"),
+        Zone::Battlefield,
+    );
+    game.add_counter(battle, CounterKind::Defense, 6);
+    game.set_battle_protector(game.object_ref(battle), defender);
+    let walker = put(
+        &mut game,
+        defender,
+        "Liliana, Dreadhorde General",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 6);
+    let first = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    reach_attackers(&mut game);
+    let attack_battle = Action::AttackBattle {
+        card: first,
+        defender: game.object_ref(battle),
+    };
+    let attack_walker = Action::AttackPlaneswalker {
+        card: second,
+        defender: game.object_ref(walker),
+    };
+    assert!(game.legal_actions().contains(&attack_battle));
+    act(&mut game, attack_battle);
+    act(&mut game, attack_walker);
+    act(&mut game, Action::FinishAttackers);
+}
+
+#[test]
+fn an_oversized_company_declaration_does_not_count_one_walker_route_twice() {
+    let _scope = fixture_rules::activate(&[
+        (card("Arcane Signet"), &DRAW_ATTACK),
+        (card("Mind Stone"), &PLAYER_TAX),
+        (card("Bear Cub"), &COMPANY),
+    ]);
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    put(&mut game, defender, "Arcane Signet", Zone::Battlefield);
+    put(&mut game, defender, "Mind Stone", Zone::Battlefield);
+    put(
+        &mut game,
+        defender,
+        "Tomik, Orzhov Lawmage",
+        Zone::Battlefield,
+    );
+    let walker = put(
+        &mut game,
+        defender,
+        "Liliana, Dreadhorde General",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 6);
+    put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    for _ in 0..68 {
+        put(&mut game, player, "Forest", Zone::Battlefield);
+    }
+    reach_attackers(&mut game);
+    assert!(game.legal_actions().contains(&Action::FinishAttackers));
+    act(&mut game, Action::FinishAttackers);
+}
