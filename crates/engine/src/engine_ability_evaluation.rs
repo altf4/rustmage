@@ -531,7 +531,7 @@ pub(super) fn stack_target_creature<W: CharacteristicWorld + ?Sized>(
     }
     let creature = characteristic_layers::creature_kind(world, id);
     current(world, |layers| {
-        layers.stack_target_creatures.insert(key, creature);
+        *layers.stack_target_creatures.entry(key) = creature;
     });
     creature
 }
