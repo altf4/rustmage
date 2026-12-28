@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
             },
-            Instruction::CastHandFreeUpToCardManaValue(AmountValue::Fixed(2)),
+            Instruction::CastHandFreeUpTo(AmountValue::Fixed(2)),
         ],
     ),
     ..CardRules::EMPTY

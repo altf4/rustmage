@@ -8006,8 +8006,6 @@ pub enum Instruction {
     RevealLibraryTopPlayFreeElseExile,
     /// Privately offer one immediate free spell from hand with at most this mana value.
     CastHandFreeUpTo(AmountValue),
-    /// Offer one free spell from hand after qualifying a split card by both halves.
-    CastHandFreeUpToCardManaValue(AmountValue),
     /// Offer one eligible hand spell without paying its mana cost during resolution.
     CastFilteredHandFree(CastFilter),
     /// Cast any number of spells from the controller's current hand without paying their mana costs.

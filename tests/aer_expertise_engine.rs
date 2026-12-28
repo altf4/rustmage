@@ -24,7 +24,7 @@ const EXPERTISE: CardRules = CardRules {
         }),
         &[
             Instruction::ReturnToHand,
-            Instruction::CastHandFreeUpToCardManaValue(AmountValue::Fixed(4)),
+            Instruction::CastHandFreeUpTo(AmountValue::Fixed(4)),
         ],
     ),
     ..CardRules::EMPTY
@@ -125,7 +125,7 @@ fn newly_created_tokens_are_present_at_the_smaller_expertise_offer() {
                     amount: 3,
                     tapped: false,
                 },
-                Instruction::CastHandFreeUpToCardManaValue(AmountValue::Fixed(3)),
+                Instruction::CastHandFreeUpTo(AmountValue::Fixed(3)),
             ],
         ),
         ..CardRules::EMPTY

@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     artifact: false,
                 }),
             ),
-            Instruction::CastHandFreeUpToCardManaValue(AmountValue::Fixed(5)),
+            Instruction::CastHandFreeUpTo(AmountValue::Fixed(5)),
         ],
     ),
     ..CardRules::EMPTY

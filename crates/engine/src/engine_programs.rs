@@ -13178,13 +13178,10 @@ impl Game {
                     }
                 }
                 Instruction::CastHandFreeUpTo(maximum)
-                | Instruction::CastHandFreeUpToCardManaValue(maximum)
                 | Instruction::CastHandPermanentFreeUpTo(maximum)
                 | Instruction::CastHandPermanentFreeAtManaValue(maximum) => {
-                    let permanent_spell_only = !matches!(
-                        instruction,
-                        Instruction::CastHandFreeUpTo(_) | Instruction::CastHandFreeUpToCardManaValue(_)
-                    );
+                    let permanent_spell_only =
+                        !matches!(instruction, Instruction::CastHandFreeUpTo(_));
                     if permanent_spell_only {
                         self.state
                             .resolving

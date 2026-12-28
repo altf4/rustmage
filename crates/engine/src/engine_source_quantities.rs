@@ -215,7 +215,6 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::Mobilize { amount: value, .. }
             | Instruction::CounterUnlessPayScaled { amount: value, .. }
             | Instruction::CastHandFreeUpTo(value)
-            | Instruction::CastHandFreeUpToCardManaValue(value)
             | Instruction::CastHandPermanentFreeUpTo(value)
             | Instruction::CastHandPermanentFreeAtManaValue(value)
             | Instruction::CastHandFreeUpToOfType { maximum: value, .. }
