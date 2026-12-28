@@ -320,15 +320,18 @@ fn flying_attack_protection_has_linear_menu_work_with_many_providers_and_flyers(
     let fixture = Card::from_name("Arcane Signet").unwrap();
     let _rules = fixture_rules::activate(&[(fixture, &CONVERGENCE)]);
     let player = Player::P0;
-    for width in [128, 256] {
+    // Non-plain combat menus list at most 64 suggested attacker rows.
+    for width in [32, 64] {
         let mut game = scenario(player);
-        for _ in 0..width {
+        for _ in 0..(4 * width) {
             put(
                 &mut game,
                 player.other(),
                 "Damping Sphere",
                 Zone::Battlefield,
             );
+        }
+        for _ in 0..width {
             put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
         }
         spawn(&mut game, player.other(), fixture, Zone::Battlefield);
@@ -338,7 +341,7 @@ fn flying_attack_protection_has_linear_menu_work_with_many_providers_and_flyers(
         game.set_battle_protector(battle, player.other());
         pass_to_attackers(&mut game);
 
-        Game::limit_next_legality_check(75 * game.state.objects.len());
+        Game::limit_next_legality_check(32 * game.state.objects.len());
         let menu = game
             .try_legal_actions()
             .expect("one shared provider scan per combat menu");
