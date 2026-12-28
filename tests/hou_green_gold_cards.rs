@@ -184,22 +184,24 @@ fn leave_uses_ownership_and_chance_draws_the_actual_private_discard_count() {
     assert_eq!(game.object_view(owned).zone, Zone::Hand);
     assert_eq!(game.object_view(island).zone, Zone::Hand);
 
+    let drawn = put(&mut game, p, "Mountain", Zone::Library);
     cast_half(&mut game, card, SplitHalf::Right, &[]);
     pass_pair(&mut game);
     let mut skip = game.clone();
-    act(&mut skip, Action::FinishEffectChoice);
+    act(&mut skip, Action::DeclineEffectPayment);
     assert_eq!(skip.state.players[p.index()].cards_drawn_this_turn, 0);
     assert_eq!(skip.object_view(owned).zone, Zone::Hand);
+    assert_eq!(skip.object_view(drawn).zone, Zone::Library);
 
-    let object = game.object_ref(owned);
-    act(&mut game, Action::ChooseEffectObject { object });
+    act(&mut game, Action::Discard { card: owned });
     assert_eq!(game.object_view(owned).zone, Zone::Hand);
     assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 0);
     assert!(game.observe(p.other()).effect_choice.is_none());
-    act(&mut game, Action::FinishEffectChoice);
+    act(&mut game, Action::DeclineEffectPayment);
     assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
     assert_eq!(game.object_view(owned).zone, Zone::Graveyard);
     assert_eq!(game.object_view(island).zone, Zone::Hand);
+    assert_eq!(game.object_view(drawn).zone, Zone::Hand);
     assert_eq!(game.object_view(card).zone, Zone::Exile);
 }
 
