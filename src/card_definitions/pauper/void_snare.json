@@ -1,0 +1,49 @@
+{
+  "name": "Void Snare",
+  "catalogue_id": 13073,
+  "oracle_id": "06e2ce8e-7341-4448-8625-cb1574eb179d",
+  "facts_sha256": "9c24611292498b9f5572f5506572eccab1492e2c9ab547971a598766273319db",
+  "physical_metadata_sha256": "ddec69684040e0ce3523c35045915bf32ab8e6367c7c963416a7d2eaf4160416",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/VoidSnare.java",
+  "java_sha256": "5cda61749904871d45911251d90a20efd8946bf4205ee002b7b9013a964f8c62",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetNonlandPermanent.java",
+      "sha256": "6e4720e1386bdaa8f84eaf97cc8d6646845307f0be8697190c25cd1285ba598a"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "94efe426-0fb2-4a24-9b50-914e48105b57",
+    "set": "m15",
+    "collector_number": "82",
+    "uri": "https://scryfall.com/card/m15/82/void-snare?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/94efe426-0fb2-4a24-9b50-914e48105b57",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "b04c6dc57919c570543209fe41e656414ec21294f396fe442bb85ecdabbd5929",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "Tobias Andrion",
+  "catalogue_id": 13250,
+  "oracle_id": "55dfe722-7487-4d25-b90c-e6ad2c82a671",
+  "facts_sha256": "2c7e10384bf5a2feb5435edcf90ddba5b5d2100c29536b0b127bcb21722108fd",
+  "physical_metadata_sha256": "10d084aabab227ebffaef8608e43f8dd726b951dc5db7094767a85f67e8dd2aa",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TobiasAndrion.java",
+  "java_sha256": "37804400377b32207543b23a47f3124f17e191ed6a51ad9c9247265440d5695e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9469a9b3-430c-43b1-bede-80e6949fd895",
+    "set": "me3",
+    "collector_number": "181",
+    "uri": "https://scryfall.com/card/me3/181/tobias-andrion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9469a9b3-430c-43b1-bede-80e6949fd895",
+    "type_line": "Legendary Creature — Human Advisor",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

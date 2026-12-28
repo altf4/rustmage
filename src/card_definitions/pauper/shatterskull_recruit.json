@@ -1,0 +1,54 @@
+{
+  "name": "Shatterskull Recruit",
+  "catalogue_id": 12664,
+  "oracle_id": "e2bc1600-eeec-443b-99e4-dd61497edd5b",
+  "facts_sha256": "b8e8fe7850ee5464e5f52ad50b4f11663d4a282e684e548150fd7c1ae6251d45",
+  "physical_metadata_sha256": "f227176b95e4c397ff99847457a2d0f63d31743490204c0bb5338594e5d09baf",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShatterskullRecruit.java",
+  "java_sha256": "47e8ec47cc1e27ed5f3375136d125c37d3e088e6ee82a35a60bd1c00544db335",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MenaceAbility.java",
+      "sha256": "e9d08dba8430a640c7cf3f2d13bdad8af1f1c877f4b866e9535b797783aaaae2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c8add5f2-4ccf-4505-86f6-cc36aff1c3fe",
+    "set": "bfz",
+    "collector_number": "155",
+    "uri": "https://scryfall.com/card/bfz/155/shatterskull-recruit?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c8add5f2-4ccf-4505-86f6-cc36aff1c3fe",
+    "type_line": "Creature — Giant Warrior Ally",
+    "oracle_text_sha256": "1a3c963b3c089d7d6a6ec3848e8caff20dfc0c3706e3406f422d1ab4c9d5cfae",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Forsaken Drifters",
+  "catalogue_id": 12849,
+  "oracle_id": "4e94f685-f392-40a8-8ad4-683351877fd9",
+  "facts_sha256": "a0e4dbcb382c11482916f0760b5d7248fca4c4aa3db95fa31bdc0e521e270500",
+  "physical_metadata_sha256": "465e78ed3d2dd0a19bde1b149358cb7f4361563fd7b49b841fc46b0359bca141",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/ForsakenDrifters.java",
+  "java_sha256": "6a55f94fb6780f99d62734ccadd2c4c5c385bc6f6520a7aa79e453ed629679d1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsControllerEffect.java",
+      "sha256": "bdd3021a353e7fd6e0f5c2b829c2d9483ee6b2fa684d7e74f5b18d457c9abc9c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "05445d18-3590-4216-9392-9438d9f9395d",
+    "set": "bng",
+    "collector_number": "72",
+    "uri": "https://scryfall.com/card/bng/72/forsaken-drifters?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/05445d18-3590-4216-9392-9438d9f9395d",
+    "type_line": "Creature — Zombie",
+    "oracle_text_sha256": "e58269a775d74f0742bd35221b33888ac17ccc2220595636834d64095e6a7a37",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

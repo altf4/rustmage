@@ -1,0 +1,59 @@
+{
+  "name": "Hussar Patrol",
+  "catalogue_id": 12587,
+  "oracle_id": "bd73581c-c4bd-46cb-8004-75aeafa24288",
+  "facts_sha256": "bcd8680682430a1729fa8875c1c2f79d3c6677485cbf116cfe10611e76bf73df",
+  "physical_metadata_sha256": "eccb1f692304a2684607de94c89c646ca69c173f728b2aad901981070c631f90",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HussarPatrol.java",
+  "java_sha256": "22762d6305052c80c85390f3e6ebca4925e540993c46dc46010dd6971e7298ae",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashAbility.java",
+      "sha256": "f5bbe5b3d23af9bc03709718cf2fc47ca00dd9413b5d19a68adbd0fe48a53549"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "faaf07b2-57b0-4437-a8d7-51ff8894a7db",
+    "set": "ddn",
+    "collector_number": "55",
+    "uri": "https://scryfall.com/card/ddn/55/hussar-patrol?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/faaf07b2-57b0-4437-a8d7-51ff8894a7db",
+    "type_line": "Creature — Human Knight",
+    "oracle_text_sha256": "d128a3656d97bdf30c0887af3b5c17cdd75868bb29fc1a92dd9cfb364878df7e",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

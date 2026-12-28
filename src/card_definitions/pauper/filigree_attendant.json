@@ -1,0 +1,59 @@
+{
+  "name": "Filigree Attendant",
+  "catalogue_id": 12841,
+  "oracle_id": "ab7c9e72-8f30-47f7-918c-cd3c0593d704",
+  "facts_sha256": "c8872b6b42fc81dd040c0137c7a9d36c906e97d3e14cf2aa38200bb693d1cfae",
+  "physical_metadata_sha256": "793864a3040ce3bac89633b55c7740149f0bb1df6506a3c3fc0f9c5bff630637",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FiligreeAttendant.java",
+  "java_sha256": "ffc29c53368f6eedf072839d4db0b040e1eda4ced63053a4a403e3f0b76cdd49",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/ArtifactYouControlCount.java",
+      "sha256": "92087ef848245fb2f446712fb82cfc54bd7d12bf00b8babd522e4ba655a52a6a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/SetBasePowerSourceEffect.java",
+      "sha256": "07d7b0ba8fdb6f3e6eeb405c2768a37677e7fded311795af1425dc2bfdb9bbd1"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "599baa0b-57bd-4d26-8404-355b1ec187e7",
+    "set": "j25",
+    "collector_number": "312",
+    "uri": "https://scryfall.com/card/j25/312/filigree-attendant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/599baa0b-57bd-4d26-8404-355b1ec187e7",
+    "type_line": "Artifact Creature — Homunculus",
+    "oracle_text_sha256": "7cf6fe9eada8e1451fe8a2e64efb139a4b1e10efdff12eea2c82ab807204a6a8",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

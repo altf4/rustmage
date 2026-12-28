@@ -1,0 +1,59 @@
+{
+  "name": "Cloud Elemental",
+  "catalogue_id": 12393,
+  "oracle_id": "0b751cc7-3a19-4207-9e64-83e18d279588",
+  "facts_sha256": "2c83e346341759fc5c5bc17079b2bc3a4c7d593774cd0d625150f70262a06f3f",
+  "physical_metadata_sha256": "fa15e07b687a50ef617b045f705b2c315777032d0296455e62cf215b713ffe33",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/c/CloudElemental.java",
+  "java_sha256": "4fa8625cbbc3fd8974ed27c355636e4111042a2103d1b0d4ea99fb24382829b8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/CanBlockOnlyFlyingAbility.java",
+      "sha256": "87823f56d6bf407f68e320a5a06c155e80f2a6fbd86725fdf83f1fb6367e00cd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "3639ad50-6e39-48bd-9055-c32369d2f676",
+    "set": "mm2",
+    "collector_number": "42",
+    "uri": "https://scryfall.com/card/mm2/42/cloud-elemental?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3639ad50-6e39-48bd-9055-c32369d2f676",
+    "type_line": "Creature — Elemental",
+    "oracle_text_sha256": "a8db459c2ebf382e5da14c29f7254b75b783e8dbcc5395c1894738beec09af59",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "Jerrard of the Closed Fist",
+  "catalogue_id": 13165,
+  "oracle_id": "fd20576d-4abe-4af8-ac53-ab9356593fe7",
+  "facts_sha256": "78106c237db67fcefc68d98570d4406f6aa14cd0b4e5410149a3eef6679ecdd7",
+  "physical_metadata_sha256": "b88106089c300afffbae70aeb95941c877d94082237e6cb0a59c6c30ca553ffc",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/j/JerrardOfTheClosedFist.java",
+  "java_sha256": "132da00d6f131f254808ca1bb66597db05017de41bd05e48c4a623634b73d992",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "621d4d0b-bcff-4855-bbaf-7aeeabeafe99",
+    "set": "me3",
+    "collector_number": "154",
+    "uri": "https://scryfall.com/card/me3/154/jerrard-of-the-closed-fist?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/621d4d0b-bcff-4855-bbaf-7aeeabeafe99",
+    "type_line": "Legendary Creature — Human Knight",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

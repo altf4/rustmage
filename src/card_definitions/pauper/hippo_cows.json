@@ -1,0 +1,54 @@
+{
+  "name": "Hippo-Cows",
+  "catalogue_id": 12583,
+  "oracle_id": "f66fca2b-6c44-4079-b29e-4d18ef030a0c",
+  "facts_sha256": "1446453ac03f502f318d4d9a32d86b1ad98896e9a1dcfc10b5b55b4c5dfd68f8",
+  "physical_metadata_sha256": "881086e78a7617c9d8f2c6e793f6a388f9d8e9b0746a2ec126a7e042d9b8a25d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HippoCows.java",
+  "java_sha256": "8fa0b93d8eeb6677741a8ebc4f52a9f2ea1b20eabb03e9da394c3dcf102a6cc3",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "24ca6ca8-e239-4fe5-8711-24098b74e2fe",
+    "set": "tle",
+    "collector_number": "252",
+    "uri": "https://scryfall.com/card/tle/252/hippo-cows?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/24ca6ca8-e239-4fe5-8711-24098b74e2fe",
+    "type_line": "Creature — Hippo Ox",
+    "oracle_text_sha256": "f15c1d646b1ca7f6f939056a9bcb36a9a6f6bf2165bb4b9fe3c0b6b74da573cf",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

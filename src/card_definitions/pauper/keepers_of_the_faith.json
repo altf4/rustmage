@@ -1,0 +1,50 @@
+{
+  "name": "Keepers of the Faith",
+  "catalogue_id": 13166,
+  "oracle_id": "6ddc1256-a166-464f-8136-bd111cba6327",
+  "facts_sha256": "ca135c08120cad2b0d580ca246c16ce326838b5fe41d1f5c219c1acd916bdc4d",
+  "physical_metadata_sha256": "6d02061fe3f802247813e0a487192d7a65d0bec3fb43244f8225c2150aecccd0",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/k/KeepersOfTheFaith.java",
+  "java_sha256": "de8461a53554d76d64cfd7d595b929603d290b417cd288f867daad02adcdaab4",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a3d1ad50-c60c-46a9-b2dc-5cd2680d7263",
+    "set": "chr",
+    "collector_number": "9",
+    "uri": "https://scryfall.com/card/chr/9/keepers-of-the-faith?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a3d1ad50-c60c-46a9-b2dc-5cd2680d7263",
+    "type_line": "Creature — Human Cleric",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

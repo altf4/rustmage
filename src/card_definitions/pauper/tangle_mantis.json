@@ -1,0 +1,54 @@
+{
+  "name": "Tangle Mantis",
+  "catalogue_id": 12696,
+  "oracle_id": "d52397bf-e3fb-4894-996d-7c1cc8d92603",
+  "facts_sha256": "1989c4d25bda953511629a36a35a989e75d4722c290c7d5c1e4875d9ed4584c2",
+  "physical_metadata_sha256": "81966280da14a2ba47ab5ef78b5d2cb8dbe354e465f72a4c1e7ed6fa32ba8f05",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TangleMantis.java",
+  "java_sha256": "cd15b17144dced12d4b64db4b537a3109cbccb6b722b255a7297ae4e459b428a",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c0e4d333-78f7-4710-9b26-36e285c0d9f8",
+    "set": "mbs",
+    "collector_number": "91",
+    "uri": "https://scryfall.com/card/mbs/91/tangle-mantis?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c0e4d333-78f7-4710-9b26-36e285c0d9f8",
+    "type_line": "Creature — Insect",
+    "oracle_text_sha256": "06d375c77047aa371fc0cbdea553e466d534b93acefbe31155df800f7d54381f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

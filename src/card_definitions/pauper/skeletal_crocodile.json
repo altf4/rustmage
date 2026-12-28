@@ -1,0 +1,50 @@
+{
+  "name": "Skeletal Crocodile",
+  "catalogue_id": 13237,
+  "oracle_id": "90f9440a-0bf8-46eb-9cfa-16fb88a217d8",
+  "facts_sha256": "b8a59545adec8ff3b5f3d04b485c977bbbb3f01d536cf0c60f4b864a4014ed78",
+  "physical_metadata_sha256": "26110331efe4ee0fc1246795fb8739b825a0e2be42fd5c5a1d0804e01c20f9e7",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SkeletalCrocodile.java",
+  "java_sha256": "bec2aa490a892fa33d0fc5ecd02b08a0b467aa5709be8e3cbbca236309718a79",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ebcbbd6f-2915-4b4c-85d3-1d9b55d36c11",
+    "set": "por",
+    "collector_number": "110",
+    "uri": "https://scryfall.com/card/por/110/skeletal-crocodile?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ebcbbd6f-2915-4b4c-85d3-1d9b55d36c11",
+    "type_line": "Creature — Crocodile Skeleton",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

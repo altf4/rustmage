@@ -1,0 +1,50 @@
+{
+  "name": "Moriok Reaver",
+  "catalogue_id": 12457,
+  "oracle_id": "9bd62fa0-b99c-4b64-a6f6-608cf01f8ef3",
+  "facts_sha256": "6a82709bdd6f4a7bffdcfdbcc55b922d26f12e2b2c8bbe243e3c4bb8f773ab05",
+  "physical_metadata_sha256": "59bbdf48a410a400e0b35428be7ed8b1a5ad875b942b5be0f4afecd3106cbffd",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/m/MoriokReaver.java",
+  "java_sha256": "c9b480b04eb15d6657a969ccab306328d296e314fa88c03ec0fac36b1c6914ee",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e2a0410f-95c5-49bf-856d-dea796c96e3b",
+    "set": "som",
+    "collector_number": "70",
+    "uri": "https://scryfall.com/card/som/70/moriok-reaver?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e2a0410f-95c5-49bf-856d-dea796c96e3b",
+    "type_line": "Creature — Human Warrior",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

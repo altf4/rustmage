@@ -1,0 +1,54 @@
+{
+  "name": "Berserkers of Blood Ridge",
+  "catalogue_id": 12762,
+  "oracle_id": "9e8a2d53-3145-421a-aad1-8f2b2f6eaec8",
+  "facts_sha256": "f15f4f47750b258843871ad47f298e23191086915971685b1ba21401138c8554",
+  "physical_metadata_sha256": "9e57239ece49e49863be6301c4b19e0633ce367a254119c87d3d1b5b8650b433",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BerserkersOfBloodRidge.java",
+  "java_sha256": "003012d9ddc2f7e83957fc1047fd0db3067771b45a54caf923ef682272d844dc",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksEachCombatStaticAbility.java",
+      "sha256": "85243fdf02d35648e569259e01a901a2b356807971b1db74bb8d27153c6ae40d"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "033fce45-20d8-48cc-96d3-7f16c99da83d",
+    "set": "m11",
+    "collector_number": "124",
+    "uri": "https://scryfall.com/card/m11/124/berserkers-of-blood-ridge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/033fce45-20d8-48cc-96d3-7f16c99da83d",
+    "type_line": "Creature — Human Berserker",
+    "oracle_text_sha256": "74282207889eacf8b8ec8ad04f44b39ded6a5aab0f676352e0c7443f952d58c0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

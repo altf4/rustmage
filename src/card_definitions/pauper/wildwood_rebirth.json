@@ -1,0 +1,54 @@
+{
+  "name": "Wildwood Rebirth",
+  "catalogue_id": 13084,
+  "oracle_id": "7a4ddb8f-08ad-4bf9-82f6-72b073dd859a",
+  "facts_sha256": "40933b1ee0f694f8c372573caf8f4603e7415610474d1143e2e69fe9cdd7701e",
+  "physical_metadata_sha256": "e27ae3bc129dc39919682033b5a2e6ed6a8a5c0ba4cabaf25146bb90c940d74f",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WildwoodRebirth.java",
+  "java_sha256": "0424e9ddade3edec5cf0da16f83b0bffc6c937d60948fa6347dfbafbb7021ec6",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "713a93a1-4442-4d5b-ad7a-136b87b5f7ab",
+    "set": "gtc",
+    "collector_number": "140",
+    "uri": "https://scryfall.com/card/gtc/140/wildwood-rebirth?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/713a93a1-4442-4d5b-ad7a-136b87b5f7ab",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b852587da41bbcd0e1ac6d868a2110319303b1b1af2333b70f603cd6f0ac3812",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

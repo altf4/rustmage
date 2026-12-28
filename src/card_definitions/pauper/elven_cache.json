@@ -1,0 +1,49 @@
+{
+  "name": "Elven Cache",
+  "catalogue_id": 12822,
+  "oracle_id": "8a922366-ee2a-4ddb-a904-683dcf4f191a",
+  "facts_sha256": "0a4c3d8f4e112098feb0e5119d6bd2097124d37dac2e20b793caeb5a49738de1",
+  "physical_metadata_sha256": "6067f88228126871f1ad20d4b183abb2de0ccc6a7db4d5577c983915aa2c7259",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/ElvenCache.java",
+  "java_sha256": "3eb16f506db64ecfc56de7b55b7a86594302f90a9b7987e120d4d134ebbb4958",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "10d3d239-1e16-4a23-9098-ee67d32e0208",
+    "set": "6ed",
+    "collector_number": "224",
+    "uri": "https://scryfall.com/card/6ed/224/elven-cache?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/10d3d239-1e16-4a23-9098-ee67d32e0208",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "4c76bdf975e7b7cd45832b825bae31af4ef7750d6af1a8d3b6d73634b72c7580",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

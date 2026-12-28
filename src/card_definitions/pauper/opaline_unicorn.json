@@ -1,0 +1,59 @@
+{
+  "name": "Opaline Unicorn",
+  "catalogue_id": 12952,
+  "oracle_id": "ca5ca2c9-2ddd-4e70-b738-8de61aa82570",
+  "facts_sha256": "9d56e55b2e2ae6ca50e9667a7dc3e08063299e6f4bb98c5db27b0c332836c52c",
+  "physical_metadata_sha256": "65839b58a5b48dd5e5c1b658b3db20b27bfdc6c320c8d6958273905c4aca43eb",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/o/OpalineUnicorn.java",
+  "java_sha256": "a9029536469bc19de9c0a35e76ef5b7d7efeec38e0e0c3a18e77f6c1207fcc01",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/TapSourceCost.java",
+      "sha256": "41b33f6e584b5116680537101b6fb839541ff884bab7d029e570f076ba77d93b"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorManaAbility.java",
+      "sha256": "00c9d147d7ae5aea30cf0213451ea9b3e4e78819226fe14ed5569c25549a8a11"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "160d39b0-76c5-4218-97e5-5903f781dafc",
+    "set": "cn2",
+    "collector_number": "213",
+    "uri": "https://scryfall.com/card/cn2/213/opaline-unicorn?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/160d39b0-76c5-4218-97e5-5903f781dafc",
+    "type_line": "Artifact Creature — Unicorn",
+    "oracle_text_sha256": "8f936f93056579215d4375dd86511c58e9c0a1a079579b6cea430d5f87bfcec0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

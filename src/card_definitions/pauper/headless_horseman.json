@@ -1,0 +1,50 @@
+{
+  "name": "Headless Horseman",
+  "catalogue_id": 13156,
+  "oracle_id": "5bb4961f-0a24-40f8-bfba-8618a9375c93",
+  "facts_sha256": "d8bb2f50af6b4dfeed02d1e0392f79f494a95c71d07e7e69da60e049b60e2394",
+  "physical_metadata_sha256": "9274d7eca300ddd2b0aef1a4e2ff63f58fbf6c1d500f15f5f7e28b343e690fe4",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HeadlessHorseman.java",
+  "java_sha256": "028f1de46bcd02298c732ddf66b5ac11cbaaccaafca010435f0ea2007bee0bc8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d1aa37c8-98fa-4984-b09b-cf65ad84e97b",
+    "set": "leg",
+    "collector_number": "102",
+    "uri": "https://scryfall.com/card/leg/102/headless-horseman?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d1aa37c8-98fa-4984-b09b-cf65ad84e97b",
+    "type_line": "Creature — Zombie Knight",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

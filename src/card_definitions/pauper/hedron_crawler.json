@@ -1,0 +1,54 @@
+{
+  "name": "Hedron Crawler",
+  "catalogue_id": 12877,
+  "oracle_id": "0b9a4e06-b21d-4cbe-906f-9dbd08dbe5d3",
+  "facts_sha256": "18f61857cf973f5912beece4904be3b8a0234af978a509585c17d9ac71696836",
+  "physical_metadata_sha256": "33ecda1a514faf923899ede88ed5f7aee920be5733e6edece040a82247b1120d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HedronCrawler.java",
+  "java_sha256": "731a9de9ac1977ceca7525ead0c26857e7e3d293258481e1ce0bf811db9f31f5",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/ColorlessManaAbility.java",
+      "sha256": "4987cb71ee89f496075de0f3a30824281e53300d701d9c7442230e7a7ec2e03a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9f827f92-1df6-4fd0-aa61-ec2e53476f9c",
+    "set": "ogw",
+    "collector_number": "164",
+    "uri": "https://scryfall.com/card/ogw/164/hedron-crawler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9f827f92-1df6-4fd0-aa61-ec2e53476f9c",
+    "type_line": "Artifact Creature — Construct",
+    "oracle_text_sha256": "1e747414fd7e8f0be2d1b19478f295f28f9778bdc06672dfa3254b9e7bec3b89",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

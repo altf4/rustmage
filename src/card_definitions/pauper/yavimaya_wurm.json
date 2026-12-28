@@ -1,0 +1,54 @@
+{
+  "name": "Yavimaya Wurm",
+  "catalogue_id": 12735,
+  "oracle_id": "93514874-41e8-49e7-8935-d06e852dd1e3",
+  "facts_sha256": "d3fb04543c520bfd6b7db329cec5c2cd920df5829e189b78ce121aa6b0d6accf",
+  "physical_metadata_sha256": "3b589e2f43b0361c24f6b7edbe5835ccca3742f614309dddb6eed9ba1f07f665",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/y/YavimayaWurm.java",
+  "java_sha256": "2d8cbb009e5c7d9b525c8576f44efb99cae1db7f954875b65dcdf2570df7af92",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4516b135-3691-4be5-ab73-91fbdc6b24b6",
+    "set": "m11",
+    "collector_number": "200",
+    "uri": "https://scryfall.com/card/m11/200/yavimaya-wurm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4516b135-3691-4be5-ab73-91fbdc6b24b6",
+    "type_line": "Creature — Wurm",
+    "oracle_text_sha256": "25612a13b0af23dc726fb197810b666ef5c64cf679cc04ef481891c37c25171f",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

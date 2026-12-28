@@ -1,0 +1,54 @@
+{
+  "name": "Wall of Wood",
+  "catalogue_id": 12724,
+  "oracle_id": "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7",
+  "facts_sha256": "b7aa7d8a561a3073ec43450642d7179499ce7ce78116cda5667260ca6f5fb3f4",
+  "physical_metadata_sha256": "573d452bd6ef1c4709ca2ba71af872cc05cf83953ae3743912049347052766b8",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WallOfWood.java",
+  "java_sha256": "df2d40cdb613733d9607e4b0f0ba34deb0666b6c03d353b391a6c92e9e523b62",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DefenderAbility.java",
+      "sha256": "ad5269c8613d7ef2e18e64fb3ea53099a4649870fae2cc0a54ad80a50ca0755e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1864e25e-f940-47e5-9439-ab721049c690",
+    "set": "10e",
+    "collector_number": "309",
+    "uri": "https://scryfall.com/card/10e/309/wall-of-wood?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1864e25e-f940-47e5-9439-ab721049c690",
+    "type_line": "Creature — Wall",
+    "oracle_text_sha256": "82fdab220543c360845cafccf126965515be4b0c831d0392f9aca2221b4c921d",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

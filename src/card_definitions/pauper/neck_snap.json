@@ -1,0 +1,49 @@
+{
+  "name": "Neck Snap",
+  "catalogue_id": 12335,
+  "oracle_id": "b8ad4276-759d-4d22-a47e-bd27edb34bff",
+  "facts_sha256": "bbb938de432ca4e2e253ea3631ebbb9e9d6e7b79df2b268bdb815fc0c0db0eb1",
+  "physical_metadata_sha256": "d5bc2e9987fc255e344d0e3293b6daaeb1842ed0b67bcf92453efdcd3567935e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/n/NeckSnap.java",
+  "java_sha256": "692848956a3597b483423a993c584e1c328cbf33d560f3073bfdf28b99b23fee",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingOrBlockingCreature.java",
+      "sha256": "9189ffcb3f50a8a262aa70b884d39333a1b1681897b0957724c77eb0bb163f09"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "fc326b79-363e-4c14-86e4-23041f2d6b4f",
+    "set": "lrw",
+    "collector_number": "32",
+    "uri": "https://scryfall.com/card/lrw/32/neck-snap?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fc326b79-363e-4c14-86e4-23041f2d6b4f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "f28fa2045b62c2aeb07745bbb7ccd28da9234fb311a19482cf651cb057379434",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Hamato Ninpō",
+  "catalogue_id": 12324,
+  "oracle_id": "0587fe46-1bed-4ef3-b087-04d4cc6a334d",
+  "facts_sha256": "6cbeddde5c2a659f0e4a0598e740621ee4ebdd6425d60ce6ad6e677b6ea968f0",
+  "physical_metadata_sha256": "f239e5fb31ba18f1584bff58156eaeb67407ae7a493fdee105c2b196a2a0285c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HamatoNinpo.java",
+  "java_sha256": "13b4dfcc1ef7c9aebc4cbf5c3dab434e91e2e394668ccca48da166367c12012c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingOrBlockingCreature.java",
+      "sha256": "9189ffcb3f50a8a262aa70b884d39333a1b1681897b0957724c77eb0bb163f09"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "30f96e3b-fa3b-4737-ad66-1876a2482f14",
+    "set": "tmc",
+    "collector_number": "100",
+    "uri": "https://scryfall.com/card/tmc/100/hamato-ninp%C5%8D?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/30f96e3b-fa3b-4737-ad66-1876a2482f14",
+    "type_line": "Instant",
+    "oracle_text_sha256": "ce4ff8cd8401c7546b9ce04d23c2d0a3d45635aa42af6684b47eb3c8f2202a07",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

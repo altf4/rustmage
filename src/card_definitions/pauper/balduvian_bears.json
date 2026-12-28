@@ -1,0 +1,50 @@
+{
+  "name": "Balduvian Bears",
+  "catalogue_id": 12354,
+  "oracle_id": "32c10a3e-85b0-49af-9b23-81d0b7e407df",
+  "facts_sha256": "5f34442cc8d837d6ccca455645cd9d8d7a09b17b32b561a128c01a8cde8cba39",
+  "physical_metadata_sha256": "e8eabea06692db373f2d02eae9bbb4ac32242d574775b2fc9b3cc497297f6b8b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BalduvianBears.java",
+  "java_sha256": "79c3b13ab933b0a345fd0368d09ff2ebc5da00958b1c5b209f449c9a0122cc82",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ef5297cb-e763-4871-9cd3-0e2dbcc52095",
+    "set": "ice",
+    "collector_number": "226",
+    "uri": "https://scryfall.com/card/ice/226/balduvian-bears?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ef5297cb-e763-4871-9cd3-0e2dbcc52095",
+    "type_line": "Creature — Bear",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

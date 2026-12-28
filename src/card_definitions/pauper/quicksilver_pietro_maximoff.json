@@ -1,0 +1,59 @@
+{
+  "name": "Quicksilver, Pietro Maximoff",
+  "catalogue_id": 12637,
+  "oracle_id": "c5c1fb0f-b9cf-48a0-a4ea-e995e222e4b4",
+  "facts_sha256": "e45a42026c13aff663661fc7be95b9fa6ecf807d3d6bbe345113c2d55e13a879",
+  "physical_metadata_sha256": "d4c29fc086cc43429084150390c918a1752c6dfc5ec720b9570c199a33a46e43",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/q/QuicksilverPietroMaximoff.java",
+  "java_sha256": "934c94e04e6d710fc3359018e27d0c51fb2c72e7d43f8d784fd90ac3546a9774",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "95ced506-c1a4-4742-9f13-3a261f5a08da",
+    "set": "msc",
+    "collector_number": "551",
+    "uri": "https://scryfall.com/card/msc/551/quicksilver-pietro-maximoff?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/95ced506-c1a4-4742-9f13-3a261f5a08da",
+    "type_line": "Legendary Creature — Mutant Hero",
+    "oracle_text_sha256": "76efb77f9f019dae93601224dca11cb26186ba34273ba6a10d6da07f19071983",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

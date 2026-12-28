@@ -1,0 +1,64 @@
+{
+  "name": "Transguild Promenade",
+  "catalogue_id": 12352,
+  "oracle_id": "98334bfa-c516-4c20-bdc5-9e32e7127adc",
+  "facts_sha256": "57c0adf26d8f4bad9157f4a03449fc8dacd8f077129ad71521a1530f8329791a",
+  "physical_metadata_sha256": "91b31b19a19c96f3712d04b33f43994f9df204f9ae289436146f48ea4f560f7d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TransguildPromenade.java",
+  "java_sha256": "4f08ffdc8bd9ee32c9c73bd8ac2ce16a938706ec5f7295ea415fc576509263b9",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/GenericManaCost.java",
+      "sha256": "aa33b85567960c3a5eba6e72ee50b1ca29b7d26281235e3e1d4d5403f94029b5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeSourceUnlessPaysEffect.java",
+      "sha256": "4b34b236fb3db078cb3c81925b1128df9e3c5a5e55d5f3e391b0efcddd332517"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorManaAbility.java",
+      "sha256": "00c9d147d7ae5aea30cf0213451ea9b3e4e78819226fe14ed5569c25549a8a11"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a0baaa39-7fce-4feb-9118-b1d6bc24f548",
+    "set": "cmr",
+    "collector_number": "499",
+    "uri": "https://scryfall.com/card/cmr/499/transguild-promenade?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a0baaa39-7fce-4feb-9118-b1d6bc24f548",
+    "type_line": "Land",
+    "oracle_text_sha256": "ea9aa1b5e1bc530e54246e8bcfbcad9883ca80a5498cfd5470876bdcf19e3bf5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

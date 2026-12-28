@@ -1,0 +1,50 @@
+{
+  "name": "Wei Infantry",
+  "catalogue_id": 13268,
+  "oracle_id": "41283a82-ce3f-41a6-995e-bc30d8ab5cf9",
+  "facts_sha256": "374ce75181569a98c9cd960d4a674c866b2528296346ddada2efcaf6ff05d66e",
+  "physical_metadata_sha256": "65149148a0cf6b70a0c349690e16370425a1c1f89b9c4179a216e6a48977836b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WeiInfantry.java",
+  "java_sha256": "fa1c3614e1d0f3cec2bfcf1e26d2f09d749e71e89f9bf8b5b76ad302fbaac720",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "30a227a1-625d-443a-bc6b-d0e51ddece60",
+    "set": "me3",
+    "collector_number": "80",
+    "uri": "https://scryfall.com/card/me3/80/wei-infantry?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/30a227a1-625d-443a-bc6b-d0e51ddece60",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

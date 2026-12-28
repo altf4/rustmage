@@ -1,0 +1,49 @@
+{
+  "name": "Fire Ambush",
+  "catalogue_id": 12842,
+  "oracle_id": "50463946-1ce3-4ff0-ad68-2fb87adbe2fd",
+  "facts_sha256": "d2e4a314323a26a5e17faeae19e23dd5e824009641c555f4283274f9424b1fab",
+  "physical_metadata_sha256": "476a52904982b592c24c8d59ce4b968737372595b8fbe18795f06a27113a7c5e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FireAmbush.java",
+  "java_sha256": "edde31dabaaa5f3ae70df658440c38266569b128094beadf8948a37f06baeae8",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e6a4a1ae-7620-4656-a2a8-5e2c16db8f85",
+    "set": "me3",
+    "collector_number": "97",
+    "uri": "https://scryfall.com/card/me3/97/fire-ambush?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e6a4a1ae-7620-4656-a2a8-5e2c16db8f85",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "f924c6f1fd7a2c852bf5c8a6a64218e42341a902f885292ab29c3c76df9efebe",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

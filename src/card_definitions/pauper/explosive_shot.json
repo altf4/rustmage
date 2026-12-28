@@ -1,0 +1,49 @@
+{
+  "name": "Explosive Shot",
+  "catalogue_id": 12831,
+  "oracle_id": "a6081d17-599b-4fd2-bd68-55eca939213a",
+  "facts_sha256": "1a1329fa208aa87f8c4e0b8b0ed350b4a5a771bdf0ea2f41db2dc32e0096f19f",
+  "physical_metadata_sha256": "c38ff6886b837d9daca2fd08885d1ccea9b136cfe45a054b85fc7a85cb644580",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/ExplosiveShot.java",
+  "java_sha256": "a46707ec1712b385dbd646704ac8aea33e5a0dfd45301fcce01d797008e1efab",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4ba682a6-1045-4ed6-ae95-bd5af8bd7224",
+    "set": "tle",
+    "collector_number": "236",
+    "uri": "https://scryfall.com/card/tle/236/explosive-shot?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4ba682a6-1045-4ed6-ae95-bd5af8bd7224",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "1ac3370fe16c1619c48e8cff05d903060def2e62c79aeba6a014e15da3dcc612",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Pharika's Cure",
+  "catalogue_id": 12337,
+  "oracle_id": "06d77149-52b6-4d2c-bfb9-1c25f6b1b0bb",
+  "facts_sha256": "8e1693db6ceefdd4ca6126ce4bd2b24dcd3dc67c7a7f0c2b1440f3e569c3a481",
+  "physical_metadata_sha256": "f08cb46827b5eebb8605a43516ef3189ad37b9659b188992488bbe1cdf57e94d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PharikasCure.java",
+  "java_sha256": "167f99f72064e4dfa30d86a9b66b99e01c1948d89872fdee277a722bedee5efa",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c0efc963-5848-44eb-a654-c08b5bd4501d",
+    "set": "ths",
+    "collector_number": "100",
+    "uri": "https://scryfall.com/card/ths/100/pharikas-cure?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c0efc963-5848-44eb-a654-c08b5bd4501d",
+    "type_line": "Instant",
+    "oracle_text_sha256": "e3a8a5307f36bb67981caebe7d1f969738259fe8c8cebebdb7ed613ecb1cb942",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

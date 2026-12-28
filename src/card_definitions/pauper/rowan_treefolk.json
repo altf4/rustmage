@@ -1,0 +1,50 @@
+{
+  "name": "Rowan Treefolk",
+  "catalogue_id": 12463,
+  "oracle_id": "ae37dd07-2926-4801-b89d-3ffad9f0f575",
+  "facts_sha256": "d6a5e353bf853e795de7bd30c40fa8fe9fda429783d790fca81887647799f1f5",
+  "physical_metadata_sha256": "3f303a8ca1eeaeedb8d7fec9748d834e3457dec601fa8542980c6012e111851b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RowanTreefolk.java",
+  "java_sha256": "1775f37b3e3cd1870e0067acbf7a400fdba5ab21c5ff596d9b6836ef48097b50",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "852a0956-8558-4754-ab57-6f1cc4de740e",
+    "set": "por",
+    "collector_number": "184",
+    "uri": "https://scryfall.com/card/por/184/rowan-treefolk?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/852a0956-8558-4754-ab57-6f1cc4de740e",
+    "type_line": "Creature — Treefolk",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

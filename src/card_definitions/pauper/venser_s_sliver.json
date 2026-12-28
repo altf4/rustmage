@@ -1,0 +1,50 @@
+{
+  "name": "Venser's Sliver",
+  "catalogue_id": 13261,
+  "oracle_id": "54d65915-3833-4e4d-a066-37ae9507846f",
+  "facts_sha256": "5fb0e7ce30015fa579e9acd1b411e6b3cab06648fdeabb3c8b6eb26c4d1e54df",
+  "physical_metadata_sha256": "48cc201001917579334c8985f58b26d97a228772cbe67bc5798380d9bb272a3e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/VensersSliver.java",
+  "java_sha256": "0b502b43c7a69d1f127882bcfde6c0004662291e7a507b9daee5f191482e1a32",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1e3c5a64-453b-4477-853a-9514ba326f16",
+    "set": "tsp",
+    "collector_number": "267",
+    "uri": "https://scryfall.com/card/tsp/267/vensers-sliver?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1e3c5a64-453b-4477-853a-9514ba326f16",
+    "type_line": "Artifact Creature — Sliver",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

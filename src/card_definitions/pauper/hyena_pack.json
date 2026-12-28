@@ -1,0 +1,50 @@
+{
+  "name": "Hyena Pack",
+  "catalogue_id": 12449,
+  "oracle_id": "d38b027d-eb24-46ba-9d46-3be08eedbe2a",
+  "facts_sha256": "91d93786a31cfc56ebfa03041653acc34ab2fe31bcdd8dcebaa17ef31f0d31c1",
+  "physical_metadata_sha256": "f13e2583f8b7e18241ac2a862a7e6c56a24f7d4a455a340bed53b3472ebbcc4d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HyenaPack.java",
+  "java_sha256": "04d7206c23e37b51a872012f3f91310f27dac21fa1508b7e229ccde8e52f40a7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f9fa8351-567e-4ef4-8346-c58e50c778a6",
+    "set": "akh",
+    "collector_number": "139",
+    "uri": "https://scryfall.com/card/akh/139/hyena-pack?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f9fa8351-567e-4ef4-8346-c58e50c778a6",
+    "type_line": "Creature — Hyena",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

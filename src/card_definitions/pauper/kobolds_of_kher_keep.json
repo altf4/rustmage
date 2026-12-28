@@ -1,0 +1,50 @@
+{
+  "name": "Kobolds of Kher Keep",
+  "catalogue_id": 13169,
+  "oracle_id": "badf0669-9f65-44e3-bf91-6c57ac2fecff",
+  "facts_sha256": "9934c66fbc467c3186810b60bd9fc661c9787f72be425196a126e6ba1cc2755e",
+  "physical_metadata_sha256": "def48621950dc10b1849f2a75af17ed0248706cc3e8dd1796d3aa006e005c02a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/k/KoboldsOfKherKeep.java",
+  "java_sha256": "a3fe863b621affc3fa51dea47f16946bb63f7adbdc822df5f400a76aaaa1af98",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a6797542-0781-43d6-aa8e-b55e5c1e08c0",
+    "set": "me3",
+    "collector_number": "107",
+    "uri": "https://scryfall.com/card/me3/107/kobolds-of-kher-keep?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a6797542-0781-43d6-aa8e-b55e5c1e08c0",
+    "type_line": "Creature — Kobold",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

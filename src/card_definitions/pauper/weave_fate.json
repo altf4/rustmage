@@ -1,0 +1,44 @@
+{
+  "name": "Weave Fate",
+  "catalogue_id": 13080,
+  "oracle_id": "ff568a29-e31a-4bc3-b8a3-8fa56f91d52d",
+  "facts_sha256": "bbc7ac4ec95f16fb5af76949e5af4ac9cbac81cd9199e86622dbeef0f53a81de",
+  "physical_metadata_sha256": "b617ba8df1541f019cb8ed863f2934d6e5838bdc188187265e0878baf4008063",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WeaveFate.java",
+  "java_sha256": "0fab304c786241d9cff27526583de28c0c32f5c82e51893c5924e64c938d08d0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "04e57fc1-1633-447f-ae32-ad7da25a4177",
+    "set": "ori",
+    "collector_number": "279",
+    "uri": "https://scryfall.com/card/ori/279/weave-fate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/04e57fc1-1633-447f-ae32-ad7da25a4177",
+    "type_line": "Instant",
+    "oracle_text_sha256": "6fad500ac8bcb7545b9c91657704f68beb07f6b12e264edff0d07f3de3be9f36",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

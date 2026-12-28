@@ -1,0 +1,54 @@
+{
+  "name": "Vicious Hunger",
+  "catalogue_id": 13069,
+  "oracle_id": "38ea22cd-2c5d-4f66-a111-207aca4c67c3",
+  "facts_sha256": "5ad0599fd1efc625e44781a957642498903a343a8cd37a8d7ab6d976fcff4b6c",
+  "physical_metadata_sha256": "663a863da2106c54452482c55488ec2289e670b3b2f755b954cdb692093c0cbc",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/ViciousHunger.java",
+  "java_sha256": "77fa97a0708f59e66102268338e06abc99a88babc4fcf469174d8d5e40208ad7",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "a232093a-f136-428d-9a6d-c03b1a20126a",
+    "set": "gvl",
+    "collector_number": "50",
+    "uri": "https://scryfall.com/card/gvl/50/vicious-hunger?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a232093a-f136-428d-9a6d-c03b1a20126a",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "6379c750ccf32b5966582b5ccc76a742687fdaa2c8ecd5a6a3141c8d25c3b7b3",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

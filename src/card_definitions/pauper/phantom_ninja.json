@@ -1,0 +1,54 @@
+{
+  "name": "Phantom Ninja",
+  "catalogue_id": 12406,
+  "oracle_id": "e7a13f43-1171-4808-9964-c5ad424027cb",
+  "facts_sha256": "8e3be2c9d5bca3d31d0932e568bc289d331fb31b03908114d4c41ba2974554b4",
+  "physical_metadata_sha256": "5e5fb504de5c7fbce658ad36573e080241fd7b1519bd6a6c97f3b1dc77a782e2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/p/PhantomNinja.java",
+  "java_sha256": "2aa3093a2640cb14bce65bca4ecb9d8a7959ba473f0c6b53e6a3f34b376c6c51",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CantBeBlockedSourceAbility.java",
+      "sha256": "db5a7fc24b93fadd2bb8e9fd2e03c5ac39dc413d3e35d1a532fcc53aa08fadcb"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ef0df8f4-b853-42fc-8113-014f73fd217f",
+    "set": "j25",
+    "collector_number": "345",
+    "uri": "https://scryfall.com/card/j25/345/phantom-ninja?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ef0df8f4-b853-42fc-8113-014f73fd217f",
+    "type_line": "Creature — Illusion Ninja",
+    "oracle_text_sha256": "7540809bd7730a0a5bad46af0633452e5397286f07a579880cc8b31591e88883",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

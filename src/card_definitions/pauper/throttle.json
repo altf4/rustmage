@@ -1,0 +1,54 @@
+{
+  "name": "Throttle",
+  "catalogue_id": 13047,
+  "oracle_id": "01823ab7-b9f6-48bc-b45c-9b0fabc6f657",
+  "facts_sha256": "033e508dbcf90f6f30a558951b44bf0e3f0bf025bf30c41ce8bd2a7788eb43c9",
+  "physical_metadata_sha256": "2d85a23a017c6572ba9da73b4609777da7928ba73e78752e46aba631a00162a1",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/Throttle.java",
+  "java_sha256": "be8f0f5b7c48624458353181302d0ca7001b5ada8d9763a87070a890b5589887",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "953f9001-17b2-4087-8d87-5dbaa6c48b16",
+    "set": "soi",
+    "collector_number": "138",
+    "uri": "https://scryfall.com/card/soi/138/throttle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/953f9001-17b2-4087-8d87-5dbaa6c48b16",
+    "type_line": "Instant",
+    "oracle_text_sha256": "be69225ab88ad8cfba49baae01c9b5d81b3d8a14549329dff337313624ee9855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

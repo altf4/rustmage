@@ -1,0 +1,50 @@
+{
+  "name": "River Kaijin",
+  "catalogue_id": 13217,
+  "oracle_id": "ef5ad351-6167-4e3a-a9cd-3ae22ec8d638",
+  "facts_sha256": "ab15562efc65b43fbab2c889fe517cbf1f51cb9594f3b7c98202e524bf6acf39",
+  "physical_metadata_sha256": "fd06bd6262bc406842b66804492909d78a423bf0de1efca9086da0674bb5e7f0",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RiverKaijin.java",
+  "java_sha256": "f6529af86b55cb84c263ce52fd0aab8970e6c93ed3ea79ee920287acb033d8a5",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "e403cad6-84b0-4a6b-a2d8-cb572ec09932",
+    "set": "chk",
+    "collector_number": "83",
+    "uri": "https://scryfall.com/card/chk/83/river-kaijin?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e403cad6-84b0-4a6b-a2d8-cb572ec09932",
+    "type_line": "Creature — Spirit",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

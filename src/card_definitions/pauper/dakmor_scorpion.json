@@ -1,0 +1,50 @@
+{
+  "name": "Dakmor Scorpion",
+  "catalogue_id": 13121,
+  "oracle_id": "008290c2-499d-425b-9a6c-c4aeb47c33ff",
+  "facts_sha256": "6cea1f2681497f2f8a4f90df87b65a77141561cd12c46f15167bae33b6082d49",
+  "physical_metadata_sha256": "25a3ead3b98c1d32e51b8b391f2d9ec80de86b8e9c1df308b588e0516fb7b99a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DakmorScorpion.java",
+  "java_sha256": "f0fd6f6b622ce0678bb13b010aee0077274152bcfd6b1c2ae8a188bdc3280197",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "6ed84268-92f7-4790-99b2-f2982b6e0893",
+    "set": "s99",
+    "collector_number": "73",
+    "uri": "https://scryfall.com/card/s99/73/dakmor-scorpion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6ed84268-92f7-4790-99b2-f2982b6e0893",
+    "type_line": "Creature — Scorpion",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

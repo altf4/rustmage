@@ -1,0 +1,50 @@
+{
+  "name": "Goblin Hero",
+  "catalogue_id": 13148,
+  "oracle_id": "ee969637-a20e-4163-97c0-9fd5cb17b741",
+  "facts_sha256": "dd13ad97472ad24db285880223820ce9551fbe8417e25a3ebe477b1ce9e309c4",
+  "physical_metadata_sha256": "8b188a24496a9efe51b7505a504bff2e9612efab2d14be1053eed20606f55430",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GoblinHero.java",
+  "java_sha256": "3bdd09bb3e6efb0cfaf1afe20157005e8d20f6c621475eabee6ac7f35ed9a2bb",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c3ed9cd3-5e6a-4e86-b120-ff27b744311d",
+    "set": "s99",
+    "collector_number": "103",
+    "uri": "https://scryfall.com/card/s99/103/goblin-hero?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c3ed9cd3-5e6a-4e86-b120-ff27b744311d",
+    "type_line": "Creature — Goblin",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

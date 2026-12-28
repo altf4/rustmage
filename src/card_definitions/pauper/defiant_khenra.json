@@ -1,0 +1,50 @@
+{
+  "name": "Defiant Khenra",
+  "catalogue_id": 12434,
+  "oracle_id": "0e6fe04f-b20d-4df9-a7ac-edebc3bcc9be",
+  "facts_sha256": "6913f39b82e5ad6a1390cc03176fc886c17086cac9325df5f7df0c8daabb6cdb",
+  "physical_metadata_sha256": "529b461687d22a427bf5431d61777ba2b9092d5ad3d8866af16251cc8a9d448b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DefiantKhenra.java",
+  "java_sha256": "015c81d2d0a430a6ae8e5873a9f366987f363d35369f95773cf5d85d32f8f012",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "67e3983d-b1ed-46a9-9ab0-96c4d0d77050",
+    "set": "hou",
+    "collector_number": "89",
+    "uri": "https://scryfall.com/card/hou/89/defiant-khenra?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/67e3983d-b1ed-46a9-9ab0-96c4d0d77050",
+    "type_line": "Creature — Jackal Warrior",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

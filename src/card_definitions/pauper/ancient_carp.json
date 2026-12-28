@@ -1,0 +1,50 @@
+{
+  "name": "Ancient Carp",
+  "catalogue_id": 13097,
+  "oracle_id": "84122d1e-7657-42fa-8724-c4a3a19729a6",
+  "facts_sha256": "979fbcef7cdcb7033926c4313f30e49295e4f7fc6d843c6c60e964af2854609a",
+  "physical_metadata_sha256": "100f1ea346c790d8feb90c5d6a464ec51cd0d9c8138af2894a87ee1b0e25ee68",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AncientCarp.java",
+  "java_sha256": "3058559440ee172bc68ef201885772198adfe4b7ea34e9870a41fe99a729de5d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1fef6e95-e7f1-4646-be5e-130c8b5a3ca6",
+    "set": "dtk",
+    "collector_number": "44",
+    "uri": "https://scryfall.com/card/dtk/44/ancient-carp?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1fef6e95-e7f1-4646-be5e-130c8b5a3ca6",
+    "type_line": "Creature — Fish",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

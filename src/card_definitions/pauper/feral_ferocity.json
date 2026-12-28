@@ -1,0 +1,49 @@
+{
+  "name": "Feral Ferocity",
+  "catalogue_id": 12319,
+  "oracle_id": "5e968bf3-8d83-480b-81a4-98883cafd04f",
+  "facts_sha256": "126d84ef3a91c87bf91474c10cb5dea53bd921bb354479b30ad5b0472f3ecfa8",
+  "physical_metadata_sha256": "6c05eedbbb1e846931d06056e1dcd6f67223a0669ffaa8cf32799a06ef5cc1a5",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FeralFerocity.java",
+  "java_sha256": "3aa37dc2c6d8e92adf4135ed073f8edb57b8d02f86990e37584eca663a1da707",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c957bbb7-0322-46d1-89e1-1a59515b3b1b",
+    "set": "msc",
+    "collector_number": "560",
+    "uri": "https://scryfall.com/card/msc/560/feral-ferocity?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c957bbb7-0322-46d1-89e1-1a59515b3b1b",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3e09d2a0222f5a09aa34f4a1ef3fd47eac7a226fa68d9c329fc5ea978383a908",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

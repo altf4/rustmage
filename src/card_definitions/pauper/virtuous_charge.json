@@ -1,0 +1,49 @@
+{
+  "name": "Virtuous Charge",
+  "catalogue_id": 13070,
+  "oracle_id": "5315ed83-cb93-4522-b439-3784e7f31e37",
+  "facts_sha256": "92a6ad15211eb3dec6cf6d32cfad0917e9259b8f3bad227a6632ae0fdb336705",
+  "physical_metadata_sha256": "0bf1222449c80283a7c0176cbbadb8b395c887abe4f0854cfe54c749123cce32",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/v/VirtuousCharge.java",
+  "java_sha256": "ab879707c7a3ddf0f14183894988980ed572809d7db69d0aec05dbb739ee811c",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "72ad4c79-a85d-4fc6-95ab-5a6d6d667579",
+    "set": "ptk",
+    "collector_number": "29",
+    "uri": "https://scryfall.com/card/ptk/29/virtuous-charge?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/72ad4c79-a85d-4fc6-95ab-5a6d6d667579",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "98c14d97f0fd80e76bb1d0691b92bd4c7e5ace3cb04694f6d46dd39fd70817f0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

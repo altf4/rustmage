@@ -1,0 +1,50 @@
+{
+  "name": "Blade of the Sixth Pride",
+  "catalogue_id": 12422,
+  "oracle_id": "b7894010-fdba-498e-97de-22bd70332439",
+  "facts_sha256": "460f7645b0e93d63bed523ad35ab067f4635f4ebbd7b234d84ffa12856a92fc9",
+  "physical_metadata_sha256": "33a4df6042ec5baab4cb7b8b0897082870a04669e2d1de63b390ceaa32c9b66e",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BladeOfTheSixthPride.java",
+  "java_sha256": "37884ec5c0eceb1c2fa7e38ae2da58392ec21d0c9f59b2221681543cb0dbe207",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d8b1b493-2dec-4816-a427-4813a00ca3e9",
+    "set": "tsr",
+    "collector_number": "9",
+    "uri": "https://scryfall.com/card/tsr/9/blade-of-the-sixth-pride?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d8b1b493-2dec-4816-a427-4813a00ca3e9",
+    "type_line": "Creature — Cat Rebel",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

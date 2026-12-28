@@ -1,0 +1,54 @@
+{
+  "name": "False Summoning",
+  "catalogue_id": 12318,
+  "oracle_id": "4f891c68-c959-4210-94e5-94a8e487d5ef",
+  "facts_sha256": "87e675d67e0c7b92500d3e241fea20722d9633b588ab7ed0927dddd49ef74a4b",
+  "physical_metadata_sha256": "936e09360547653c80c11eb17bb0b877b18184e6e7d3611d6cd5890efa8cc09c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FalseSummoning.java",
+  "java_sha256": "e078ff72a8dec2e2f3785bd81ee4d3855f053321f1cb2ca350a602f08dddd7ce",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreatureSpell.java",
+      "sha256": "69d4089d83ed550f12a33a594de04758902f4f7a4b1f2b1e0fe52bf7be0ef90a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b4b4aff4-c04b-4801-920a-b3ad1998b2cd",
+    "set": "me4",
+    "collector_number": "49",
+    "uri": "https://scryfall.com/card/me4/49/false-summoning?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b4b4aff4-c04b-4801-920a-b3ad1998b2cd",
+    "type_line": "Instant",
+    "oracle_text_sha256": "610b3ff41023168008e4b70606e2006b047d2609505b546d3617a13af020cbf9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

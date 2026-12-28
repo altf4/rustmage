@@ -1,0 +1,54 @@
+{
+  "name": "Lone Wolf",
+  "catalogue_id": 12915,
+  "oracle_id": "f77dfcb6-72b0-4d50-8177-6f6c57a034b9",
+  "facts_sha256": "5d1b0d45bd33a3897b34ff2e544259cc370fca91aea708e18b4b6e1b925059c1",
+  "physical_metadata_sha256": "389e0a3e17e830739a631005ffa0b12c4c43258376e27e24ec3e335900d34679",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/l/LoneWolf.java",
+  "java_sha256": "5a12b7e30b963ed37da638008c19449e896fea34f4241c706519ba2d9434026f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/DamageAsThoughNotBlockedAbility.java",
+      "sha256": "12811e9cda3510d8d2df74fcecce8adc6a68a6a3d6c6da64be9f3de629b4e8e0"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "309d32e9-c9b0-46bb-8d99-1ddd2e34a60b",
+    "set": "8ed",
+    "collector_number": "262",
+    "uri": "https://scryfall.com/card/8ed/262/lone-wolf?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/309d32e9-c9b0-46bb-8d99-1ddd2e34a60b",
+    "type_line": "Creature — Wolf",
+    "oracle_text_sha256": "a8b85d1eabd97b1215d65f7feb7aabc1f9ae59214b2befb5879f6e1a267a9bd9",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

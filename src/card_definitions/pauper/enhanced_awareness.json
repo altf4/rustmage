@@ -1,0 +1,44 @@
+{
+  "name": "Enhanced Awareness",
+  "catalogue_id": 12825,
+  "oracle_id": "397964db-465a-407d-9dc7-d0a4944473ac",
+  "facts_sha256": "25956837c2ef8c1f3da05e9c007c63a31421275874620f939510aa3d71290623",
+  "physical_metadata_sha256": "8827ba3a128f1b125efd5037831d9f639b8afe1fbb614bc0fdd074370644fd09",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/e/EnhancedAwareness.java",
+  "java_sha256": "cb75c7f51b437c3c144debf5c71fda083076ea462e03accd94a33225f97740e3",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawDiscardControllerEffect.java",
+      "sha256": "c848e9073c0f087183812189947b72de49f9ec0431ca7246b5251e54a5e64782"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "21df7db7-c23b-4dca-b9c8-c785d7007285",
+    "set": "frf",
+    "collector_number": "33",
+    "uri": "https://scryfall.com/card/frf/33/enhanced-awareness?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/21df7db7-c23b-4dca-b9c8-c785d7007285",
+    "type_line": "Instant",
+    "oracle_text_sha256": "3e8601598ee8dd12b4d5aea9e195eb324fb6aa3a71ed36e86235a17557084f32",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

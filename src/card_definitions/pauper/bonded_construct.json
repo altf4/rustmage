@@ -1,0 +1,59 @@
+{
+  "name": "Bonded Construct",
+  "catalogue_id": 12772,
+  "oracle_id": "c7556be3-649a-4994-8aaa-a0f258856682",
+  "facts_sha256": "81908f0ad3df4c189f738e1d8ea1ad1a74ebe6c7ac849737fcf43035313d1564",
+  "physical_metadata_sha256": "0539c682073fb18156cdd1bb7732b6988efb9604126e089e88088be05075f32a",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BondedConstruct.java",
+  "java_sha256": "7d6c271b6d5fdf0ba1987d99858583dd31bca449cd2c34c6f043293f93034536",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantAttackAloneSourceEffect.java",
+      "sha256": "a4343005ed1a6dcb72e76e6fbb069e4f83513391683f0f4d2f4e8fb1fc855b58"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "43361897-f853-4cab-a132-5af48dad3b54",
+    "set": "ori",
+    "collector_number": "223",
+    "uri": "https://scryfall.com/card/ori/223/bonded-construct?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/43361897-f853-4cab-a132-5af48dad3b54",
+    "type_line": "Artifact Creature — Construct",
+    "oracle_text_sha256": "b9522c1e5f22c555f81306b8cf241ddaaa4a195f7a82f3692588db5f119ee146",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

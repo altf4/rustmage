@@ -1,0 +1,59 @@
+{
+  "name": "Bitterbow Sharpshooters",
+  "catalogue_id": 12506,
+  "oracle_id": "76f22670-6806-4124-8bbb-822ed33d2bda",
+  "facts_sha256": "e7020fa68e58ff487a7729ab143f5301b732ef8fa6f9b91279cb7eca605a2587",
+  "physical_metadata_sha256": "b19dcd892b9825a922f1df36f02196845a1c4ff830380a28b0bcb245649c69d9",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BitterbowSharpshooters.java",
+  "java_sha256": "2ccd2534f30249b597fe347c6fcfb21d840ebb88a34652d70ae25e0bd1f1e972",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "8ecfcf99-be2b-4e5f-adef-1977ee5c6a0f",
+    "set": "hou",
+    "collector_number": "112",
+    "uri": "https://scryfall.com/card/hou/112/bitterbow-sharpshooters?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8ecfcf99-be2b-4e5f-adef-1977ee5c6a0f",
+    "type_line": "Creature — Jackal Archer",
+    "oracle_text_sha256": "6ed79c65d87546a16473d3f861e077798f8794524df117554d7c9bb4ef33f2f7",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

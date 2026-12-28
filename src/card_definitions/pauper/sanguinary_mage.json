@@ -1,0 +1,54 @@
+{
+  "name": "Sanguinary Mage",
+  "catalogue_id": 12989,
+  "oracle_id": "d3fb0388-bfa8-4d22-831c-40a81a11d8c6",
+  "facts_sha256": "2a58749009308544d92bddb501daabf5b98d9f3ccc4578a3464422e1fc9a6099",
+  "physical_metadata_sha256": "939667010a4cd70ce6cd9e0b1d5719ab636a621ea71e7e0a7c70ed8375673bce",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/s/SanguinaryMage.java",
+  "java_sha256": "a00b3491928bc2582b68d4d3c00bc1b924b1d41637447323ff61b5aa24b0e80e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProwessAbility.java",
+      "sha256": "4841a6c5a32b09d6a63e326d29c8ce04f2fdad3575e1897f202cae110718c8a4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "ace86fac-769c-4440-9a40-318d7172555b",
+    "set": "soi",
+    "collector_number": "178",
+    "uri": "https://scryfall.com/card/soi/178/sanguinary-mage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ace86fac-769c-4440-9a40-318d7172555b",
+    "type_line": "Creature — Vampire Wizard",
+    "oracle_text_sha256": "bdfaacc6e6c4e6b44bbe0981484511438fafa14c57405d80011c6aa9914b6402",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

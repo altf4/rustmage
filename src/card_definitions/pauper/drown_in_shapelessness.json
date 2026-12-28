@@ -1,0 +1,49 @@
+{
+  "name": "Drown in Shapelessness",
+  "catalogue_id": 12818,
+  "oracle_id": "a3874282-9887-4b53-b80e-564ac99cca23",
+  "facts_sha256": "686c0c9c933ee9f1bcb45bae53b0aaad12ec6db76a6b5d9d9315b6be427fbe46",
+  "physical_metadata_sha256": "be2b6eead5d9832097f6fb6caa18055e1d2d2475d5231c14c7974faaecd31333",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/d/DrownInShapelessness.java",
+  "java_sha256": "9cb6aaa86792f89cff04d83268ed8520775638273d7f09074ad50eab7947be73",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "31420a65-5f13-4ae9-8d45-2531ee2771e8",
+    "set": "gs1",
+    "collector_number": "15",
+    "uri": "https://scryfall.com/card/gs1/15/drown-in-shapelessness?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/31420a65-5f13-4ae9-8d45-2531ee2771e8",
+    "type_line": "Instant",
+    "oracle_text_sha256": "949ea0ec2b12afb4e8dd8a5b647f2ae7adfb1af38909f725f589c3cc8814dfa2",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

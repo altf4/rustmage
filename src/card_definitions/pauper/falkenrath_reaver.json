@@ -1,0 +1,50 @@
+{
+  "name": "Falkenrath Reaver",
+  "catalogue_id": 12439,
+  "oracle_id": "6cfd9d88-f450-4408-bbe2-94a2d295b24a",
+  "facts_sha256": "c0c15898b2f9921264b0e8814167d197d6836a2027aeaf99365fc9ec884fd9df",
+  "physical_metadata_sha256": "9da2b094d4f1b1163dbf4c7804f62179bb671379c12814fb3bd078a4bc312507",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/f/FalkenrathReaver.java",
+  "java_sha256": "2e473963a9f9c8b04f2fd88e17c988a4f21e13ae5b963d7e79fc11c3931541fd",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d7b5913e-a103-4e4a-9281-8b88c1fb746e",
+    "set": "w17",
+    "collector_number": "21",
+    "uri": "https://scryfall.com/card/w17/21/falkenrath-reaver?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d7b5913e-a103-4e4a-9281-8b88c1fb746e",
+    "type_line": "Creature — Vampire",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

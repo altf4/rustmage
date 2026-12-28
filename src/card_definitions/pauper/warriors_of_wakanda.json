@@ -1,0 +1,54 @@
+{
+  "name": "Warriors of Wakanda",
+  "catalogue_id": 12727,
+  "oracle_id": "7abbbe18-a2e5-47ce-9c65-8008e5153a4d",
+  "facts_sha256": "07d836e90ea8f2044acb57dce4567fb1edc2c4d2f69306a6da364e38a3fab808",
+  "physical_metadata_sha256": "394ad5ab69466be896de99a1ef99dcdf2c580338fcfe840416a3b44a7f20f401",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WarriorsOfWakanda.java",
+  "java_sha256": "ced77aa7b409422e0b4e4af19dfc2f54e785ce041dd23ad36bad65bdb34c6103",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "c8a5b28b-ff0d-4680-81cd-0d61e0e55e8e",
+    "set": "msc",
+    "collector_number": "565",
+    "uri": "https://scryfall.com/card/msc/565/warriors-of-wakanda?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c8a5b28b-ff0d-4680-81cd-0d61e0e55e8e",
+    "type_line": "Creature — Human Warrior",
+    "oracle_text_sha256": "f15c1d646b1ca7f6f939056a9bcb36a9a6f6bf2165bb4b9fe3c0b6b74da573cf",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

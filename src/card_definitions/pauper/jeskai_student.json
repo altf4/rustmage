@@ -1,0 +1,54 @@
+{
+  "name": "Jeskai Student",
+  "catalogue_id": 12891,
+  "oracle_id": "c8ebfc8b-3cee-491b-a568-8a8dcb22541d",
+  "facts_sha256": "32eaba272dd799471527ed5c9a67c9423517277285e8ed2b21c29090c3966b2e",
+  "physical_metadata_sha256": "dc72634e15915b37802f0abd7d8f94beb1e213172c3b51f2de80e4755fc943d2",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/j/JeskaiStudent.java",
+  "java_sha256": "40ef68726d60bf3a7b37fc0918e8002b84da36b34cf6c3905d5977933957829d",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProwessAbility.java",
+      "sha256": "4841a6c5a32b09d6a63e326d29c8ce04f2fdad3575e1897f202cae110718c8a4"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9007c528-0107-40fd-a97e-e5576f297eb2",
+    "set": "ktk",
+    "collector_number": "14",
+    "uri": "https://scryfall.com/card/ktk/14/jeskai-student?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9007c528-0107-40fd-a97e-e5576f297eb2",
+    "type_line": "Creature — Human Monk",
+    "oracle_text_sha256": "bdfaacc6e6c4e6b44bbe0981484511438fafa14c57405d80011c6aa9914b6402",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

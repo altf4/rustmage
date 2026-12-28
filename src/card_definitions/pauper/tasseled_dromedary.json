@@ -1,0 +1,50 @@
+{
+  "name": "Tasseled Dromedary",
+  "catalogue_id": 12469,
+  "oracle_id": "3121eecd-5f8a-408f-8b2d-75e13aa8a1ea",
+  "facts_sha256": "415b792bbf9d602b92675d818bbe038f276f7d2f1458ad3e6f58614373964733",
+  "physical_metadata_sha256": "94effdc60d064a563420bae9438edbf7158d62fd5a7dbd1a408a96f244c2887d",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/t/TasseledDromedary.java",
+  "java_sha256": "29f2fda1441607218ac85fa0aa9db0e2da7c5275077c977b83b52a8b6aeda8c0",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "9cef3bf2-55cf-4f42-9ec0-fa921ef22311",
+    "set": "kld",
+    "collector_number": "30",
+    "uri": "https://scryfall.com/card/kld/30/tasseled-dromedary?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9cef3bf2-55cf-4f42-9ec0-fa921ef22311",
+    "type_line": "Creature — Camel",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

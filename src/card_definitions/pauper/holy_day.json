@@ -1,0 +1,49 @@
+{
+  "name": "Holy Day",
+  "catalogue_id": 12882,
+  "oracle_id": "98423a34-f044-4811-b288-56981d604b6e",
+  "facts_sha256": "7db2b17dcdded669264e9e16d5ea3979360eb6a0131583ea4a78b6fb2c6e7532",
+  "physical_metadata_sha256": "dd4e7a802c7ef25bd487a834e3ef23431500fafd07786f400afa3d7c5d79a2b4",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/h/HolyDay.java",
+  "java_sha256": "655e8fcc1ac327bf48a0b14a76195c7dfb7ac58f93efd012f8cc23bbf7de8d3f",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventAllDamageByAllPermanentsEffect.java",
+      "sha256": "4210d61ead7f3f8c90eeb6c5a80d6f10bb50cd1744f5a6a502c9a21c2d9bf040"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f3895c0c-0db8-4962-b386-57887fb60701",
+    "set": "10e",
+    "collector_number": "21",
+    "uri": "https://scryfall.com/card/10e/21/holy-day?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f3895c0c-0db8-4962-b386-57887fb60701",
+    "type_line": "Instant",
+    "oracle_text_sha256": "0dcdee85ce7dc3d36f90c6a73819712bb38c10bcbe03dd5e56d0fcb459ef0ad5",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

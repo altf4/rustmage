@@ -1,0 +1,50 @@
+{
+  "name": "Undead Minotaur",
+  "catalogue_id": 13258,
+  "oracle_id": "19b25d09-563f-4159-9ce0-c0343564bd3b",
+  "facts_sha256": "c3325014b791df627d601049f035f14ea1c0689cf6309a5b90dece881e42acc8",
+  "physical_metadata_sha256": "eba5bbcbe2e74fe24d7042df294ac01f159dd84754b06e0b882bfa4420e92d20",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/u/UndeadMinotaur.java",
+  "java_sha256": "a60cb80045248385923a35ee3e86bce6074fc38c8f00fcf4513684c4744f3e20",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "5e5ae910-ee1d-4958-92d9-0b06872913c6",
+    "set": "m14",
+    "collector_number": "119",
+    "uri": "https://scryfall.com/card/m14/119/undead-minotaur?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5e5ae910-ee1d-4958-92d9-0b06872913c6",
+    "type_line": "Creature — Zombie Minotaur",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Ajani's Sunstriker",
+  "catalogue_id": 12482,
+  "oracle_id": "31009c45-afba-45f4-a6ca-9dfdb9990e72",
+  "facts_sha256": "1585c5584160651a35ae242b97eb293c6185a2f69e5b299a15e7ab4782a4712c",
+  "physical_metadata_sha256": "361a0295b91c7fd6b3c2f991c6b686122e27bbc79298d1ea6bd7a28f08031557",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AjanisSunstriker.java",
+  "java_sha256": "d475b51de879c4880329b2d559e448dea8fc37a2eba63ba42f9c9237860e3a50",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "373d6799-e031-4043-8437-ed4880be0de9",
+    "set": "cns",
+    "collector_number": "66",
+    "uri": "https://scryfall.com/card/cns/66/ajanis-sunstriker?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/373d6799-e031-4043-8437-ed4880be0de9",
+    "type_line": "Creature — Cat Cleric",
+    "oracle_text_sha256": "d671d3cbff8e25915c020bc067e36e088a74e1c459ac0a62be8d6c9b8222c240",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

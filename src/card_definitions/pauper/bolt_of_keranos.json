@@ -1,0 +1,54 @@
+{
+  "name": "Bolt of Keranos",
+  "catalogue_id": 12770,
+  "oracle_id": "e07f50fb-98b2-40b7-9610-b8e9438be394",
+  "facts_sha256": "41c8d303c04a777520e8395a116ed6893542fcc94845d98295c779fe61228847",
+  "physical_metadata_sha256": "9905ab47b2f42ca1024d789bbbe56b2a630325c7aea754b875615bf890d0c927",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/b/BoltOfKeranos.java",
+  "java_sha256": "0f1a5007a1d0f3c11b744823ad282d77d2604e2e015f1ce029918a09b7c444d9",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "4df70b14-5d67-4a92-aaba-72480c621d10",
+    "set": "bng",
+    "collector_number": "89",
+    "uri": "https://scryfall.com/card/bng/89/bolt-of-keranos?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4df70b14-5d67-4a92-aaba-72480c621d10",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "b7e2e97169f00f87d57cedf3e5def558196dc8887b94cbf8756560e00c027217",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

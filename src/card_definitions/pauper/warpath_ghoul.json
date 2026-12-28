@@ -1,0 +1,50 @@
+{
+  "name": "Warpath Ghoul",
+  "catalogue_id": 12473,
+  "oracle_id": "17ae652c-b1c7-4dde-ae9e-50b9e286776c",
+  "facts_sha256": "3bc04af5b7771622ca2f9391502bc6e6594c8d39235254cda335735a9882a53d",
+  "physical_metadata_sha256": "73dd18b0562b7b009f4964ac74a31bcde20266a2146635851524e0a9482c0e0c",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/w/WarpathGhoul.java",
+  "java_sha256": "f25dbbbd74aff23b3e42d06aa6d8d51d2c02ebeed0b59ff0f9a2b339fbccb91e",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "94785274-fa79-47cc-9896-0f5f695abb21",
+    "set": "m12",
+    "collector_number": "117",
+    "uri": "https://scryfall.com/card/m12/117/warpath-ghoul?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/94785274-fa79-47cc-9896-0f5f695abb21",
+    "type_line": "Creature — Zombie",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Ransack the Lab",
+  "catalogue_id": 12971,
+  "oracle_id": "9b97a7fe-c5d9-4698-a49c-183b3f1ce4db",
+  "facts_sha256": "2b06af81a50c4b4fa5c6d98921846cf04a95e32aa87bf5318f8ddf7dbb1fa82e",
+  "physical_metadata_sha256": "b2dcfcc77f6ed0191e299c40d2083997ecfd08cc4ef6eeb4abe60b0ed1efdb38",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/r/RansackTheLab.java",
+  "java_sha256": "4301ad643d8fa09d11230317cbe48a55443400484f7946af10ccb254d5984bd1",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "b547513d-8b69-41cd-84c9-4b08b6426f1d",
+    "set": "mh1",
+    "collector_number": "103",
+    "uri": "https://scryfall.com/card/mh1/103/ransack-the-lab?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b547513d-8b69-41cd-84c9-4b08b6426f1d",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "79e0b49db50ea6ae4b63269aad0c7c8509ed926265c4572e30d61ec62f2f69f0",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}

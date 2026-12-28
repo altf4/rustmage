@@ -1,0 +1,50 @@
+{
+  "name": "Great Hart",
+  "catalogue_id": 13153,
+  "oracle_id": "694afc0a-bb32-4f24-9347-66665117ac9f",
+  "facts_sha256": "2754aaa3dff73d1c14ec6144cd1a1111612d4ceb49802bbdb84f3b8422b9efbc",
+  "physical_metadata_sha256": "3c0f70b74768fb4267b27a067e3a36f59794d613d7e32cccaada80339703a899",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GreatHart.java",
+  "java_sha256": "d61ad3bb2f0c740061bf0d6b3bbe4d40b1258f5aab7939f4943d4b3b66fe21ec",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "70cd7d2b-e9c4-4900-89a0-f6eb0c6cb22b",
+    "set": "bng",
+    "collector_number": "15",
+    "uri": "https://scryfall.com/card/bng/15/great-hart?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/70cd7d2b-e9c4-4900-89a0-f6eb0c6cb22b",
+    "type_line": "Creature — Elk",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

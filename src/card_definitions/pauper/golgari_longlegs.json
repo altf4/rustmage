@@ -1,0 +1,50 @@
+{
+  "name": "Golgari Longlegs",
+  "catalogue_id": 13149,
+  "oracle_id": "f1534fbf-eab6-4f12-8037-e71d6861b636",
+  "facts_sha256": "3a5b530d2fd2998042b65d351e81d39787c206c9444a824bb31d0b93a30758c6",
+  "physical_metadata_sha256": "53d069ed6c7d0e8e45f30b9eb89130a5cf26868cd8fa9313250b1ec3f2f88482",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/g/GolgariLonglegs.java",
+  "java_sha256": "b7ba2e2ae1e4e3d6d57cc99a5ff6244bb3d9dc8b4d948fa18753f3383775be47",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "d44058ba-3419-4777-8d59-05dea5e864e1",
+    "set": "rtr",
+    "collector_number": "216",
+    "uri": "https://scryfall.com/card/rtr/216/golgari-longlegs?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d44058ba-3419-4777-8d59-05dea5e864e1",
+    "type_line": "Creature — Insect",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "has_rules_abilities": false,
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::simple_creatures_resolve_with_their_printed_characteristics"
+}

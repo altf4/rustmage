@@ -1,0 +1,54 @@
+{
+  "name": "Inspiring Roar",
+  "catalogue_id": 12885,
+  "oracle_id": "96cf2810-35b8-437e-b609-f9765604b8cf",
+  "facts_sha256": "71af8979be51f759c645678a53096fe5301eb2d21f61d4f0a34fba05426ae95e",
+  "physical_metadata_sha256": "36b7a17249432d7a4ed025f056341e714e77958ae6e5f7e27e9980ae469cfcfe",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/i/InspiringRoar.java",
+  "java_sha256": "1ca0885421c97efc12f8793538891f7375ebcaf8db5c8640132d295134f137be",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersAllEffect.java",
+      "sha256": "064c925d60c97db41aa0444db30fd482c857b12e3bf8c0635f990dfd4a7094d5"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "d64dd5cd9a6f3818e7f21ef2d09bc1917b61352ce8650b37e69c2a1a37456753"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "2bb1c12daa0e1344e542f0516f2e0438755bae7c12018595939f4c8d64761155"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "1287d422-d6b0-43eb-8e89-3d6a0201100d",
+    "set": "cmr",
+    "collector_number": "23",
+    "uri": "https://scryfall.com/card/cmr/23/inspiring-roar?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1287d422-d6b0-43eb-8e89-3d6a0201100d",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "eb20322f85ef9ba3cf2c4ef53fab8ab7bfc8099c181d56e3d5f7eac85367ad42",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/batch.rs::matching_cards_keep_their_typed_rules"
+}
