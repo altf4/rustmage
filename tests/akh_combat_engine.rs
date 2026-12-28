@@ -464,3 +464,60 @@ fn committed_activated_exert_only_marks_the_exact_permanent_in_that_turn() {
     act(&mut game, Action::FinishAttackers);
     assert_eq!(game.state.pending, Pending::AttackExert { player });
 }
+
+#[test]
+fn copied_flying_attack_protection_follows_live_abilities_and_controller() {
+    const CREATURE_PROVIDER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        ..CONVERGENCE
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &CREATURE_PROVIDER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let flyer = put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
+    let original = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let mirror = put(&mut game, opponent, "Mirage Mirror", Zone::Battlefield);
+    let blank = put(&mut game, player, "Frogify", Zone::Hand);
+    let steal = put(&mut game, player, "Act of Treason", Zone::Hand);
+    let route = Action::Attack { card: flyer };
+
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: mirror,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(original),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(mirror).name, "Grizzly Bears");
+
+    for spell in [None, Some(blank), Some(steal)] {
+        let mut branch = game.clone();
+        if let Some(spell) = spell {
+            cast(&mut branch, spell, Some(Target::Card(mirror)));
+            settle(&mut branch);
+        }
+        pass_to_attackers(&mut branch);
+        assert!(
+            branch
+                .object_view(flyer)
+                .keywords
+                .contains(Keywords::FLYING)
+        );
+        if spell.is_some() {
+            act(&mut branch, route.clone());
+        } else {
+            reject(&mut branch, route.clone());
+        }
+    }
+}
