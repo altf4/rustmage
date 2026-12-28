@@ -189,6 +189,8 @@ fn a_permanent_can_gain_its_first_kind_between_targeting_and_resolution() {
     let target = put(&mut game, player, "Bear Cub", Zone::Battlefield);
     let veil = put(&mut game, player, "Snakeskin Veil", Zone::Hand);
     let blink = put(&mut game, player, "Cloudshift", Zone::Hand);
+    let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+    let plains = put(&mut game, player, "Plains", Zone::Battlefield);
     let target_action = attack_player(&mut game, attacker, Target::Card(target));
     act(&mut game, target_action);
 
@@ -197,14 +199,26 @@ fn a_permanent_can_gain_its_first_kind_between_targeting_and_resolution() {
     assert_eq!(empty.counter_count(target, CounterKind::PlusOne), 0);
 
     let mut changed = game.clone();
+    choose(
+        &mut changed,
+        |action| matches!(action, Action::ActivateMana { card, .. } if *card == forest),
+    );
     cast(&mut changed, veil, Some(Target::Card(target)));
     settle(&mut changed);
     assert_eq!(changed.counter_count(target, CounterKind::PlusOne), 2);
 
     let before = game.object_ref(target);
+    choose(
+        &mut game,
+        |action| matches!(action, Action::ActivateMana { card, .. } if *card == plains),
+    );
     cast(&mut game, blink, Some(Target::Card(target)));
     pass_pair(&mut game);
     assert_ne!(game.object_ref(target), before);
+    choose(
+        &mut game,
+        |action| matches!(action, Action::ActivateMana { card, .. } if *card == forest),
+    );
     cast(&mut game, veil, Some(Target::Card(target)));
     settle(&mut game);
     assert_eq!(game.counter_count(target, CounterKind::PlusOne), 1);
