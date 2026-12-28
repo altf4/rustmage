@@ -228,3 +228,88 @@ fn the_standalone_artifact_name_check_scans_wide_boards_once() {
         assert!(game.has_same_named_artifacts(player, width));
     }
 }
+
+#[test]
+fn a_room_with_two_open_doors_counts_for_each_of_its_live_names() {
+    let _rules = fixture_rules::activate(&[(aura_card(), &PRODUCTION)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(
+        &mut game,
+        player,
+        "Encroaching Mycosynth",
+        Zone::Battlefield,
+    );
+    let unrelated = put(&mut game, player, "Mind Stone", Zone::Battlefield);
+    game.state.players[player.index()].mana = [0, 9, 0, 0, 0, 4];
+    let mut last_room = None;
+    for door in [RoomDoor::Left; 7].into_iter().chain([RoomDoor::Right]) {
+        let card = put(
+            &mut game,
+            player,
+            "Bottomless Pool // Locker Room",
+            Zone::Hand,
+        );
+        act(
+            &mut game,
+            Action::AnnounceRoom {
+                card,
+                door,
+                flash_surcharge: false,
+            },
+        );
+        pay(&mut game);
+        pass_pair(&mut game);
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        settle(&mut game);
+        let room = game.object_view(card);
+        assert_eq!(room.zone, Zone::Battlefield);
+        assert_ne!(room.kinds & 16, 0);
+        assert_eq!(
+            room.room_doors,
+            Some(RoomDoors {
+                left: door == RoomDoor::Left,
+                right: door == RoomDoor::Right,
+            })
+        );
+        last_room = Some(room.reference);
+    }
+
+    let mut one_door = game.clone();
+    one_door.state.players[player.index()].mana = [1, 0, 0, 0, 0, 1];
+    start_production(&mut one_door, player, unrelated);
+    settle(&mut one_door);
+    assert_eq!(one_door.outcome(), None);
+
+    let room = last_room.unwrap();
+    choose(&mut game, |action| {
+        matches!(action, Action::BeginRoomUnlock { object, door: RoomDoor::Left, .. }
+            if *object == room)
+    });
+    act(
+        &mut game,
+        Action::PayRoomUnlock {
+            payment: [0, 1, 0, 0, 0, 0],
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(room.card).room_doors,
+        Some(RoomDoors {
+            left: true,
+            right: true,
+        })
+    );
+    game.state.players[player.index()].mana = [1, 0, 0, 0, 0, 1];
+    start_production(&mut game, player, unrelated);
+    settle(&mut game);
+
+    let copy = game.controlled_token_ids(player).next().unwrap();
+    assert_eq!(game.object_view(copy).name, "Mind Stone");
+    assert_eq!(game.outcome(), Some(Outcome::Winner(player)));
+}
