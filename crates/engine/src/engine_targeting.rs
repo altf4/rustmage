@@ -1675,6 +1675,7 @@ struct TargetSourceCharacteristics<'a> {
     snapshot: Option<&'a DamageFacts>,
     target_lki: Option<SourceTargetLki>,
     source_details_lki: Option<SourceDetailsLki>,
+    source_combat_opponents: Option<&'a [SourceCombatOpponent]>,
     attachment: Option<ObjectRef>,
     attachment_event_recipient: Option<ObjectRef>,
     spell: Option<Card>,
@@ -1699,6 +1700,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             snapshot: None,
             target_lki: None,
             source_details_lki: None,
+            source_combat_opponents: None,
             attachment: None,
             attachment_event_recipient: None,
             spell: Some(definition),
@@ -1734,6 +1736,10 @@ impl<'a> TargetSourceCharacteristics<'a> {
             snapshot: Some(&source.facts),
             target_lki: source.target_lki,
             source_details_lki: item.source_details_lki(),
+            source_combat_opponents: item
+                .targeting_lki
+                .as_ref()
+                .and_then(|facts| facts.source_combat_opponents.as_deref()),
             attachment: item.source_attachment,
             attachment_event_recipient: item
                 .attachment_trigger
@@ -4723,6 +4729,44 @@ impl Game {
                     TargetPredicate::Blocked => ability_evaluation::attacker(self, id)
                         .is_some_and(|attacker| attacker.blocked),
                     TargetPredicate::Blocking => ability_evaluation::blocking(self, id),
+                    TargetPredicate::CombatOpponentOfSource => {
+                        let reference = world.reference(id);
+                        if reference != self.object_ref(id)
+                            || object.zone != Zone::Battlefield
+                            || object.controller != self.state.objects[id as usize].controller
+                        {
+                            return false;
+                        }
+                        let source_object = world.object(source.card);
+                        if world.reference(source.card) == source
+                            && source_object.zone == Zone::Battlefield
+                        {
+                            source_object.controller
+                                == self.state.objects[source.card as usize].controller
+                                && world.kinds(source.card) & PermanentType::Creature.mask() != 0
+                                && (ability_evaluation::blocking_source(self, id, source.card)
+                                    || ability_evaluation::blocking_source(self, source.card, id))
+                        } else {
+                            qualification
+                                .and_then(|facts| facts.source_combat_opponents)
+                                .and_then(|opponents| {
+                                    let key = linear::identity(Some(reference));
+                                    opponents
+                                        .binary_search_by_key(&key, |row| {
+                                            linear::identity(Some(row.reference))
+                                        })
+                                        .ok()
+                                        .map(|index| opponents[index])
+                                })
+                                .is_some_and(|opponent| {
+                                    if opponent.blocking {
+                                        ability_evaluation::blocking(self, id)
+                                    } else {
+                                        ability_evaluation::attacker(self, id).is_some()
+                                    }
+                                })
+                        }
+                    }
                     TargetPredicate::BlockedBySource => {
                         ability_evaluation::blocking_source(self, source.card, id)
                             && world.reference(id) == self.object_ref(id)

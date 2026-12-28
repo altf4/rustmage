@@ -1642,7 +1642,15 @@ pub(crate) struct SourceDetailsLki {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TargetingLki {
     source_details: Option<SourceDetailsLki>,
+    source_combat_opponents: Option<std::sync::Arc<[SourceCombatOpponent]>>,
     target_types: legality_work::Rows<(ObjectRef, TargetTypeLki)>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct SourceCombatOpponent {
+    reference: ObjectRef,
+    blocking: bool,
 }
 
 /// Last controlled characteristics of an ability source when it leaves the
@@ -1944,7 +1952,7 @@ impl SpellView {
                     });
             } else if let Some(facts) = &mut self.targeting_lki {
                 facts.source_details = None;
-                if facts.target_types.is_empty() {
+                if facts.target_types.is_empty() && facts.source_combat_opponents.is_none() {
                     self.targeting_lki = None;
                 }
             }
@@ -2075,7 +2083,7 @@ impl SpellView {
     }
     pub(super) fn clear_target_type_lki(&mut self) {
         if let Some(facts) = &mut self.targeting_lki {
-            if facts.source_details.is_some() {
+            if facts.source_details.is_some() || facts.source_combat_opponents.is_some() {
                 facts.target_types = Default::default();
             } else {
                 self.targeting_lki = None;
@@ -2165,6 +2173,10 @@ impl SpellView {
             + self.targeting_lki.as_ref().map_or(0, |facts| {
                 std::mem::size_of::<TargetingLki>()
                     + facts.target_types.len() * std::mem::size_of::<(ObjectRef, TargetTypeLki)>()
+                    + facts
+                        .source_combat_opponents
+                        .as_deref()
+                        .map_or(0, std::mem::size_of_val)
             })
             + self.target_controller_lki.as_ref().map_or(0, |v| {
                 std::mem::size_of::<Vec<(ObjectRef, Player)>>()
@@ -14047,6 +14059,29 @@ impl Game {
     /// Preserve event facts while retaining source targeting LKI.
     pub(super) fn capture_waiting_source_types(&mut self, before: &ObjectView, phasing_out: bool) {
         let state = &mut self.state;
+        let blocks = &state.blocks;
+        let objects = &state.objects;
+        let combat_opponents = std::cell::LazyCell::new(|| {
+            let mut rows = Vec::new();
+            for &(blocker, attacker) in blocks {
+                let (other, blocking) = if attacker == before.id {
+                    (blocker, true)
+                } else if blocker == before.id {
+                    (attacker, false)
+                } else {
+                    continue;
+                };
+                rows.push(SourceCombatOpponent {
+                    reference: ObjectRef {
+                        card: other,
+                        generation: objects[other as usize].generation,
+                    },
+                    blocking,
+                });
+            }
+            linear::order(&mut rows, |row| linear::identity(Some(row.reference)));
+            std::sync::Arc::<[SourceCombatOpponent]>::from(rows)
+        });
         for item in state
             .stack
             .iter_mut()
@@ -14070,6 +14105,21 @@ impl Game {
                     packet.source_keywords = before.keywords;
                 }
                 packet.remember_source_target_lki_at_departure(before);
+                if before.zone == Zone::Battlefield
+                    && packet.source.is_some_and(|source| source.object == before.reference)
+                    && packet.program().is_some_and(|(targets, _)| {
+                        targets.visit_target_predicates(|predicate| {
+                            predicate == TargetPredicate::CombatOpponentOfSource
+                        })
+                    })
+                {
+                    if !combat_opponents.is_empty() {
+                        packet.targeting_lki.get_or_insert_default().source_combat_opponents =
+                            Some(std::sync::Arc::clone(&combat_opponents));
+                    } else if let Some(facts) = &mut packet.targeting_lki {
+                        facts.source_combat_opponents = None;
+                    }
+                }
             });
         }
         for item in [

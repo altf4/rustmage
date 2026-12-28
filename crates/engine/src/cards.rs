@@ -845,6 +845,9 @@ pub enum TargetPredicate {
     Blocking,
     /// The target creature is blocking this exact attacking ability source.
     BlockingSource,
+    /// A blocker directly blocking the source, or the attacker directly
+    /// blocked by the source, using the source's last battlefield relationship.
+    CombatOpponentOfSource,
     /// The source is still blocking this exact attacker.
     BlockedBySource,
     Nontoken,

@@ -188,3 +188,115 @@ fn counter_evasion_is_a_live_source_rule_and_qualifies_the_width_once_per_visit(
         |action| matches!(action, Action::Block { attacker, .. } if *attacker == plus),
     );
 }
+
+const COMBAT_DAMAGE_BY_TOUGHNESS: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    activated: &[ActivatedAbility {
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cost: ActivationCost {
+            generic: 1,
+            colored: [1, 0, 0, 0, 0, 0],
+            mana_component: true,
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+            base: &TargetRule::Creature,
+            predicate: &TargetPredicate::CombatOpponentOfSource,
+        })),
+        program: &[Instruction::DamageScaled(AmountValue::SourceToughness)],
+        cycling: false,
+        sorcery: false,
+        exhaust: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn combat_opponent_uses_live_or_last_battlefield_toughness_with_the_exact_relationship() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &COMBAT_DAMAGE_BY_TOUGHNESS)]);
+    for source_attacks in [false, true] {
+        let active = Player::P0;
+        let actor = if source_attacks {
+            active
+        } else {
+            active.other()
+        };
+        let mut game = scenario(active);
+        let source = spawn(&mut game, actor, Card::HillGiant, Zone::Battlefield);
+        if source_attacks {
+            // A real attacking source with vigilance can still pay its tap cost.
+            game.state.objects[source as usize].gained_keywords = Keywords::VIGILANCE;
+        }
+        let target = put(
+            &mut game,
+            actor.other(),
+            "Colossal Dreadmaw",
+            Zone::Battlefield,
+        );
+        let unrelated = put(&mut game, actor.other(), "Grizzly Bears", Zone::Battlefield);
+        let (attacker, blocker) = if source_attacks {
+            (source, target)
+        } else {
+            (target, source)
+        };
+        declare(&mut game, &[attacker]);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Block { blocker, attacker });
+        act(&mut game, Action::FinishBlockers);
+        if game.actor() != Some(actor) {
+            act(&mut game, Action::Pass);
+        }
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: source,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(unrelated),
+            },
+        );
+        let choose = Action::ChooseTarget {
+            target: Target::Card(target),
+        };
+        let mut indexed = game.clone();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|offered| *offered == choose)
+            .unwrap();
+        indexed.apply_index(actor, game.revision(), index).unwrap();
+        act(&mut game, choose);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        pay(&mut game);
+        assert!(game.object_view(source).tapped);
+        game.add_counter(source, CounterKind::PlusOne, 2);
+
+        let mut live = game.clone();
+        settle(&mut live);
+        assert_eq!(live.object_view(target).damage, 5);
+
+        let mut no_relationship = game.clone();
+        no_relationship.remove_from_combat(source, game.object_ref(source));
+        no_relationship.move_object(source, Zone::Graveyard);
+        settle(&mut no_relationship);
+        assert_eq!(no_relationship.object_view(target).damage, 0);
+
+        game.move_object(source, Zone::Graveyard);
+        let mut stale_target = game.clone();
+        stale_target.move_object(target, Zone::Exile);
+        stale_target.move_object(target, Zone::Battlefield);
+        settle(&mut stale_target);
+        assert_eq!(stale_target.object_view(target).damage, 0);
+        settle(&mut game);
+        assert_eq!(game.object_view(target).damage, 5);
+    }
+}
