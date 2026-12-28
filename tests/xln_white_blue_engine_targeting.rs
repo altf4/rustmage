@@ -362,3 +362,82 @@ fn a_pirate_token_that_cannot_return_still_supplies_the_blink_exile_receipt() {
     assert_ne!(game.object_view(pirate).zone, Zone::Battlefield);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
 }
+
+const WIDE_PERMANENT_TARGETS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 0,
+                relation: -1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            },
+            min: 1,
+            max: 32,
+        }),
+        &[Instruction::ReturnAllTargetsToHand],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn exact_creature_stack_incidence_does_not_scan_unrelated_artifact_type_providers_per_target() {
+    let defender = Card::from_name("Cerulean Drake").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (defender, &STORMTAMER_RULES),
+        (Card::Shock, &WIDE_PERMANENT_TARGETS),
+    ]);
+    let attacker = Player::P0;
+    let player = attacker.other();
+    for width in [8, 24] {
+        let mut game = scenario(attacker);
+        let guard = spawn(&mut game, player, defender, Zone::Battlefield);
+        for _ in 0..width {
+            put(
+                &mut game,
+                player,
+                "Encroaching Mycosynth",
+                Zone::Battlefield,
+            );
+        }
+        let mut targets: Vec<_> = (0..width)
+            .map(|_| Target::Card(put(&mut game, player, "Arcane Signet", Zone::Battlefield)))
+            .collect();
+        let creature = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        targets.push(Target::Card(creature));
+        let spell = spawn(&mut game, attacker, Card::Shock, Zone::Hand);
+        announce(&mut game, spell, &targets);
+
+        let mut stale = game.clone();
+        stale.move_object(creature, Zone::Hand);
+        for (branch, valid) in [(&game, true), (&stale, false)] {
+            let packet = branch.activation_packet(player, guard, 0);
+            let mut choices = Vec::new();
+            Game::take_characteristic_provider_rows();
+            ability_evaluation::during_visit(branch, || {
+                branch.visit_item_targets(
+                    &packet,
+                    TargetRule::SpellOrAbilityTargetsYouOrControlledCreature,
+                    |target| {
+                        choices.push(target);
+                        false
+                    },
+                );
+            });
+            if valid {
+                assert_eq!(choices, vec![Target::Spell(spell)]);
+            } else {
+                assert!(choices.is_empty());
+            }
+            let reads = Game::take_characteristic_provider_rows();
+            assert!(
+                reads <= width,
+                "{width} providers and {reads} examined rows"
+            );
+        }
+    }
+}

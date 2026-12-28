@@ -11,6 +11,7 @@ use crate::cards::{
 #[cfg(feature = "test-support")]
 thread_local! {
     static TYPE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static CHARACTERISTIC_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static ANIMATION_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static LEGENDARY_GRANT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
@@ -28,6 +29,10 @@ pub(super) fn animation_reads(_n: usize) {
 impl Game {
     pub fn take_animation_reads() -> usize {
         ANIMATION_READS.replace(0)
+    }
+
+    pub fn take_characteristic_provider_rows() -> usize {
+        CHARACTERISTIC_PROVIDER_ROWS.replace(0)
     }
 
     pub fn take_type_reads() -> usize {
@@ -1094,6 +1099,9 @@ fn characteristic_sources_for_controller<'a, W: CharacteristicWorld + ?Sized>(
             .characteristic_sources
             .iter()
             .filter_map(move |&reference| {
+                #[cfg(feature = "test-support")]
+                CHARACTERISTIC_PROVIDER_ROWS
+                    .set(CHARACTERISTIC_PROVIDER_ROWS.get().saturating_add(1));
                 let source = world.object(reference.card);
                 if source.zone != Zone::Battlefield
                     || world.reference(reference.card) != reference
