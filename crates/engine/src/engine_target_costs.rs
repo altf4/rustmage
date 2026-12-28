@@ -822,7 +822,7 @@ impl Game {
                 *next = Some(witness);
             }
         }
-        let Some(best) = witnesses[..state_count]
+        let Some(best) = legality_work::rows(&witnesses[..state_count])
             .iter()
             .enumerate()
             .filter(|(state, _)| state & full == full)

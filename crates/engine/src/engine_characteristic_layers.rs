@@ -943,7 +943,7 @@ pub(super) fn loyalty_affects_entry<W: CharacteristicWorld + ?Sized>(
     kinds: u16,
     loyalty: u64,
 ) -> bool {
-    kinds & 64 != 0 && loyalty > 0 && loyalty_creature_effects(world).next().is_some()
+    kinds & 64 != 0 && loyalty > 0 && !loyalty_creature_effects(world).is_empty()
 }
 
 /// Fast entry paths have no entrant-specific layer-four changes. The existing

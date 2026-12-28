@@ -1019,16 +1019,18 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
     let counter_count = |source, kind| world.counter_count(source, kind);
     let mut changes = characteristic_layers::subtype_changes(world, id, all_types);
     let reference = world.reference(id);
-    changes.extend(ability_evaluation::creature_type_rows(world, reference).map(|row| {
-        (
-            row.timestamp,
-            if row.additional {
-                characteristic_layers::SubtypeChange::Add(row.types)
-            } else {
-                characteristic_layers::SubtypeChange::Named(row.types, false)
-            },
-        )
-    }));
+    changes.extend(
+        ability_evaluation::creature_type_rows(world, reference).map(|row| {
+            (
+                row.timestamp,
+                if row.additional {
+                    characteristic_layers::SubtypeChange::Add(row.types)
+                } else {
+                    characteristic_layers::SubtypeChange::Named(row.types, false)
+                },
+            )
+        }),
+    );
     if all_types && let Some(state) = world.roles() {
         changes.extend(
             state
