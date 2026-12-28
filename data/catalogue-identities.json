@@ -2,7 +2,7 @@
   "schema": 1,
   "baseline_revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
   "source_catalogue_sha256": "fc523880211a2f576ec8f37f6eab5a392cb02bfc8ca2bb488ebb352922e26914",
-  "physical_count": 16194,
+  "physical_count": 16331,
   "token_base": 5236,
   "emblem_base": 5333,
   "colors": [
@@ -17367,7 +17367,167 @@
     2,
     2,
     1,
-    1
+    1,
+    1,
+    16,
+    10,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    1,
+    2,
+    1,
+    1,
+    2,
+    3,
+    1,
+    2,
+    2,
+    1,
+    2,
+    1,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    1,
+    4,
+    4,
+    4,
+    4,
+    4,
+    8,
+    8,
+    8,
+    12,
+    4,
+    8,
+    4,
+    4,
+    8,
+    8,
+    8,
+    8,
+    4,
+    8,
+    8,
+    4,
+    8,
+    8,
+    4,
+    8,
+    4,
+    4,
+    8,
+    8,
+    4,
+    4,
+    8,
+    4,
+    4,
+    8,
+    12,
+    4,
+    4,
+    4,
+    4,
+    4,
+    8,
+    4,
+    17,
+    16,
+    1,
+    16,
+    6,
+    2,
+    4,
+    16,
+    20,
+    16,
+    4,
+    16,
+    5,
+    4,
+    1,
+    16,
+    16,
+    9,
+    1,
+    8,
+    16,
+    14,
+    14,
+    16,
+    16,
+    16,
+    20,
+    16,
+    16,
+    16,
+    16,
+    18,
+    2,
+    16,
+    10,
+    8,
+    2,
+    16,
+    9,
+    16,
+    16,
+    18,
+    24,
+    16,
+    16,
+    24,
+    8,
+    16,
+    16,
+    10,
+    6,
+    16,
+    5
   ],
   "aliases": [
     [
@@ -18807,6 +18967,18 @@
       5412
     ],
     [
+      "@token/hou-horse",
+      17362
+    ],
+    [
+      "@token/hou-insect-flying-haste",
+      17364
+    ],
+    [
+      "@token/hou-snake",
+      17363
+    ],
+    [
       "@token/iko-cat-bird",
       10084
     ],
@@ -19955,6 +20127,10 @@
       13432
     ],
     [
+      "Abandoned Sarcophagus",
+      17365
+    ],
+    [
       "Abbey Griffin",
       12480
     ],
@@ -20159,6 +20335,10 @@
       15432
     ],
     [
+      "Accursed Horde",
+      17426
+    ],
+    [
       "Accursed Marauder",
       15433
     ],
@@ -20209,6 +20389,10 @@
     [
       "Acrobatic Maneuver",
       16470
+    ],
+    [
+      "Act of Heroism",
+      17384
     ],
     [
       "Act of Treason",
@@ -20297,6 +20481,10 @@
     [
       "Adorned Crocodile",
       60
+    ],
+    [
+      "Adorned Pouncer",
+      17385
     ],
     [
       "Adrenaline Jockey",
@@ -21315,6 +21503,10 @@
       148
     ],
     [
+      "Ammit Eternal",
+      17427
+    ],
+    [
       "Amoeboid Changeling",
       17015
     ],
@@ -21535,6 +21727,10 @@
       5718
     ],
     [
+      "Angel of Condemnation",
+      17386
+    ],
+    [
       "Angel of Destiny",
       9309
     ],
@@ -21561,6 +21757,10 @@
     [
       "Angel of the Dawn",
       11692
+    ],
+    [
+      "Angel of the God-Pharaoh",
+      17387
     ],
     [
       "Angel's Mercy",
@@ -21863,6 +22063,10 @@
       10173
     ],
     [
+      "Apocalypse Demon",
+      17428
+    ],
+    [
       "Apocalypse Runner",
       184
     ],
@@ -21893,6 +22097,14 @@
     [
       "Appa, Steadfast Guardian",
       187
+    ],
+    [
+      "Appeal",
+      17470
+    ],
+    [
+      "Appeal // Authority",
+      17469
     ],
     [
       "Appeal to Eirdu",
@@ -23203,6 +23415,10 @@
       272
     ],
     [
+      "Authority",
+      17471
+    ],
+    [
       "Authority of the Consuls",
       273
     ],
@@ -23425,6 +23641,10 @@
     [
       "Aviation Pioneer",
       11743
+    ],
+    [
+      "Avid Reclaimer",
+      17472
     ],
     [
       "Avishkar Raceway",
@@ -23941,6 +24161,10 @@
     [
       "Baneslayer Angel",
       9606
+    ],
+    [
+      "Banewhip Punisher",
+      17429
     ],
     [
       "Banish from Edoras",
@@ -24737,6 +24961,10 @@
     [
       "Belenon War Anthem",
       6361
+    ],
+    [
+      "Believe",
+      17502
     ],
     [
       "Belladonna Took",
@@ -26515,6 +26743,10 @@
       499
     ],
     [
+      "Bontu's Last Reckoning",
+      17430
+    ],
+    [
       "Book Devourer",
       11431
     ],
@@ -27673,6 +27905,10 @@
     [
       "Burning Sun's Fury",
       6210
+    ],
+    [
+      "Burning-Fist Minotaur",
+      17431
     ],
     [
       "Burning-Rune Demon",
@@ -29183,6 +29419,10 @@
       12221
     ],
     [
+      "Champion of Wits",
+      17388
+    ],
+    [
       "Champion of the Clachan",
       707
     ],
@@ -29211,6 +29451,10 @@
       711
     ],
     [
+      "Chance",
+      17488
+    ],
+    [
       "Chance for Glory",
       11435
     ],
@@ -29221,6 +29465,10 @@
     [
       "Chandler",
       14390
+    ],
+    [
+      "Chandra's Defeat",
+      17432
     ],
     [
       "Chandra's Embercat",
@@ -29373,6 +29621,10 @@
     [
       "Chaos Charm",
       15758
+    ],
+    [
+      "Chaos Maw",
+      17433
     ],
     [
       "Chaos Spewer",
@@ -30021,6 +30273,14 @@
     [
       "Clackbridge Troll",
       10441
+    ],
+    [
+      "Claim",
+      17435
+    ],
+    [
+      "Claim // Fame",
+      17434
     ],
     [
       "Claim Jumper",
@@ -31131,6 +31391,14 @@
       5762
     ],
     [
+      "Consign",
+      17474
+    ],
+    [
+      "Consign // Oblivion",
+      17473
+    ],
+    [
       "Consign to the Pit",
       11259
     ],
@@ -31301,6 +31569,10 @@
     [
       "Cooped Up",
       843
+    ],
+    [
+      "Cooperate",
+      17505
     ],
     [
       "Coordinated Charge",
@@ -31903,6 +32175,10 @@
       12280
     ],
     [
+      "Crested Sunmare",
+      17389
+    ],
+    [
       "Crew Captain",
       7409
     ],
@@ -31965,6 +32241,10 @@
     [
       "Croaking Curse",
       5204
+    ],
+    [
+      "Crook of Condemnation",
+      17366
     ],
     [
       "Crookclaw Transmuter",
@@ -32219,6 +32499,10 @@
       13869
     ],
     [
+      "Crypt of the Eternals",
+      17367
+    ],
+    [
       "Cryptcaller Chariot",
       913
     ],
@@ -32373,6 +32657,10 @@
     [
       "Cunning Strike",
       16258
+    ],
+    [
+      "Cunning Survivor",
+      17390
     ],
     [
       "Curate",
@@ -32613,6 +32901,10 @@
     [
       "Dagger Caster",
       11262
+    ],
+    [
+      "Dagger of the Worthy",
+      17368
     ],
     [
       "Daggerback Basilisk",
@@ -34135,6 +34427,10 @@
       1052
     ],
     [
+      "Desert's Hold",
+      17391
+    ],
+    [
       "Deserted Beach",
       1053
     ],
@@ -34153,6 +34449,10 @@
     [
       "Desolation of Smaug",
       1056
+    ],
+    [
+      "Despair",
+      17479
     ],
     [
       "Despark",
@@ -34309,6 +34609,10 @@
     [
       "Devoted Paladin",
       8433
+    ],
+    [
+      "Devotee of Strength",
+      17476
     ],
     [
       "Devour Intellect",
@@ -35003,6 +35307,10 @@
       16624
     ],
     [
+      "Djeru, With Eyes Open",
+      17392
+    ],
+    [
       "Djinn of Fool's Fall",
       1112
     ],
@@ -35193,6 +35501,10 @@
     [
       "Doomed Traveler",
       14142
+    ],
+    [
+      "Doomfall",
+      17437
     ],
     [
       "Doomsday Excruciator",
@@ -35911,6 +36223,10 @@
       10220
     ],
     [
+      "Dreamstealer",
+      17438
+    ],
+    [
       "Dreamtail Heron",
       9889
     ],
@@ -35969,6 +36285,14 @@
     [
       "Drill Too Deep",
       1187
+    ],
+    [
+      "Driven",
+      17478
+    ],
+    [
+      "Driven // Despair",
+      17477
     ],
     [
       "Driver of the Dead",
@@ -36243,12 +36567,20 @@
       13126
     ],
     [
+      "Dune Diviner",
+      17480
+    ],
+    [
       "Dune Drifter",
       1203
     ],
     [
       "Dune Mover",
       6479
+    ],
+    [
+      "Dunes of the Dead",
+      17369
     ],
     [
       "Dungeon Crawler",
@@ -36361,6 +36693,10 @@
     [
       "Duskwielder",
       9080
+    ],
+    [
+      "Dust",
+      17483
     ],
     [
       "Dust Animus",
@@ -36649,6 +36985,10 @@
     [
       "Earthshaker Dreadmaw",
       1245
+    ],
+    [
+      "Earthshaker Khenra",
+      17439
     ],
     [
       "Earthshaking Si",
@@ -37691,6 +38031,10 @@
       7412
     ],
     [
+      "Endless Sands",
+      17370
+    ],
+    [
       "Endrider Catalyzer",
       1331
     ],
@@ -38313,6 +38657,10 @@
     [
       "Eternal Warrior",
       13587
+    ],
+    [
+      "Eternal of Harsh Truths",
+      17393
     ],
     [
       "Eternity Snare",
@@ -39251,6 +39599,10 @@
       16294
     ],
     [
+      "Fame",
+      17436
+    ],
+    [
       "Family Reunion",
       1435
     ],
@@ -39377,6 +39729,14 @@
     [
       "Farideh, Devil's Chosen",
       8640
+    ],
+    [
+      "Farm",
+      17395
+    ],
+    [
+      "Farm // Market",
+      17394
     ],
     [
       "Farseek",
@@ -39957,6 +40317,10 @@
     [
       "Fervent Mastery",
       8795
+    ],
+    [
+      "Fervent Paincaster",
+      17440
     ],
     [
       "Fervent Strike",
@@ -41691,6 +42055,10 @@
       11805
     ],
     [
+      "Fraying Sanity",
+      17397
+    ],
+    [
       "Free Borg Revolutionaries",
       5811
     ],
@@ -41889,6 +42257,10 @@
     [
       "Frontier Seeker",
       1634
+    ],
+    [
+      "Frontline Devastator",
+      17441
     ],
     [
       "Frontline Rebel",
@@ -43239,6 +43611,10 @@
       11001
     ],
     [
+      "Gideon's Defeat",
+      17398
+    ],
+    [
       "Gideon's Lawkeeper",
       12861
     ],
@@ -43329,6 +43705,10 @@
     [
       "Gilded Assault Cart",
       9290
+    ],
+    [
+      "Gilded Cerodon",
+      17442
     ],
     [
       "Gilded Ghoda",
@@ -44335,6 +44715,10 @@
       15202
     ],
     [
+      "God-Pharaoh's Gift",
+      17371
+    ],
+    [
       "God-Pharaoh's Statue",
       11011
     ],
@@ -45279,6 +45663,14 @@
       9928
     ],
     [
+      "Grind",
+      17482
+    ],
+    [
+      "Grind // Dust",
+      17481
+    ],
+    [
       "Grinning Ignus",
       8798
     ],
@@ -45297,6 +45689,10 @@
     [
       "Grisly Sigil",
       7315
+    ],
+    [
+      "Grisly Survivor",
+      17443
     ],
     [
       "Gristle Glutton",
@@ -46383,6 +46779,10 @@
       8336
     ],
     [
+      "Hashep Oasis",
+      17372
+    ],
+    [
       "Haste Magic",
       1960
     ],
@@ -46513,6 +46913,10 @@
     [
       "Hazel's Nocturne",
       1971
+    ],
+    [
+      "Hazoret's Undying Fury",
+      17444
     ],
     [
       "Hazoret, Godseeker",
@@ -47503,6 +47907,10 @@
       2056
     ],
     [
+      "Hollow One",
+      17373
+    ],
+    [
       "Hollow Scavenger",
       2057
     ],
@@ -47687,6 +48095,10 @@
       2070
     ],
     [
+      "Hope Tender",
+      17484
+    ],
+    [
       "Hopeful Initiate",
       7831
     ],
@@ -47803,6 +48215,10 @@
       17284
     ],
     [
+      "Hostile Desert",
+      17374
+    ],
+    [
       "Hostile Hostel",
       8421
     ],
@@ -47861,6 +48277,26 @@
     [
       "Hour of Defeat",
       2080
+    ],
+    [
+      "Hour of Devastation",
+      17445
+    ],
+    [
+      "Hour of Eternity",
+      17399
+    ],
+    [
+      "Hour of Glory",
+      17446
+    ],
+    [
+      "Hour of Promise",
+      17485
+    ],
+    [
+      "Hour of Revelation",
+      17400
     ],
     [
       "Hour of Victory",
@@ -48511,6 +48947,10 @@
       10113
     ],
     [
+      "Ifnir Deadlands",
+      17375
+    ],
+    [
       "Ifrit, Warden of Inferno",
       5504
     ],
@@ -48635,6 +49075,10 @@
       10261
     ],
     [
+      "Imaginary Threats",
+      17401
+    ],
+    [
       "Imbraham, Dean of Theory",
       8852
     ],
@@ -48649,6 +49093,10 @@
     [
       "Immersturm Skullcairn",
       9257
+    ],
+    [
+      "Imminent Doom",
+      17447
     ],
     [
       "Immobilizing Ink",
@@ -49057,6 +49505,10 @@
     [
       "Inferno Hellion",
       11815
+    ],
+    [
+      "Inferno Jet",
+      17448
     ],
     [
       "Inferno of the Star Mounts",
@@ -50023,6 +50475,10 @@
       16220
     ],
     [
+      "Ipnu Rivulet",
+      17376
+    ],
+    [
       "Irascible Wolverine",
       2218
     ],
@@ -50365,6 +50821,10 @@
     [
       "Jace Reawakened",
       2247
+    ],
+    [
+      "Jace's Defeat",
+      17402
     ],
     [
       "Jace's Erasure",
@@ -51751,6 +52211,10 @@
       5513
     ],
     [
+      "Kefnet's Last Word",
+      17403
+    ],
+    [
       "Keldon Berserker",
       16087
     ],
@@ -51949,6 +52413,14 @@
     [
       "Khan, Vengeful Heart",
       5850
+    ],
+    [
+      "Khenra Eternal",
+      17449
+    ],
+    [
+      "Khenra Scrapper",
+      17450
     ],
     [
       "Khenra Spellspear",
@@ -53503,6 +53975,14 @@
       2465
     ],
     [
+      "Leave",
+      17487
+    ],
+    [
+      "Leave // Chance",
+      17486
+    ],
+    [
       "Leave in the Dust",
       14266
     ],
@@ -53721,6 +54201,10 @@
     [
       "Lethal Exploit",
       7621
+    ],
+    [
+      "Lethal Sting",
+      17451
     ],
     [
       "Letter of Acceptance",
@@ -54085,6 +54569,10 @@
     [
       "Liliana's Contract",
       11820
+    ],
+    [
+      "Liliana's Defeat",
+      17452
     ],
     [
       "Liliana's Devotee",
@@ -55395,6 +55883,10 @@
       2622
     ],
     [
+      "Magmaroth",
+      17453
+    ],
+    [
       "Magmatic Channeler",
       9466
     ],
@@ -55469,6 +55961,10 @@
     [
       "Majestic Metamorphosis",
       7285
+    ],
+    [
+      "Majestic Myriarch",
+      17489
     ],
     [
       "Make Disappear",
@@ -55791,6 +56287,10 @@
       8534
     ],
     [
+      "Manticore Eternal",
+      17454
+    ],
+    [
       "Manticore of the Gauntlet",
       16170
     ],
@@ -55841,6 +56341,10 @@
     [
       "Marauding Blight-Priest",
       2655
+    ],
+    [
+      "Marauding Boneslasher",
+      17455
     ],
     [
       "Marauding Brinefang",
@@ -55997,6 +56501,10 @@
     [
       "Marker Beetles",
       15899
+    ],
+    [
+      "Market",
+      17396
     ],
     [
       "Market Gnome",
@@ -56685,6 +57193,10 @@
     [
       "Merciless Enforcers",
       2723
+    ],
+    [
+      "Merciless Eternal",
+      17456
     ],
     [
       "Merciless Repurposing",
@@ -57393,6 +57905,10 @@
     [
       "Mirage Mesa",
       2778
+    ],
+    [
+      "Mirage Mirror",
+      17377
     ],
     [
       "Mire Blight",
@@ -59423,6 +59939,10 @@
       11068
     ],
     [
+      "Neheb, the Eternal",
+      17457
+    ],
+    [
       "Neighborhood Guardian",
       2916
     ],
@@ -59659,8 +60179,16 @@
       11070
     ],
     [
+      "Nicol Bolas, God-Pharaoh",
+      17490
+    ],
+    [
       "Nicol Bolas, the Arisen",
       11760
+    ],
+    [
+      "Nicol Bolas, the Deceiver",
+      17491
     ],
     [
       "Nicol Bolas, the Ravager",
@@ -59847,6 +60375,10 @@
       7434
     ],
     [
+      "Nimble Obstructionist",
+      17404
+    ],
+    [
       "Nimble Thopterist",
       2943
     ],
@@ -59935,6 +60467,14 @@
       9555
     ],
     [
+      "Nissa's Defeat",
+      17492
+    ],
+    [
+      "Nissa's Encouragement",
+      17493
+    ],
+    [
       "Nissa's Triumph",
       11071
     ],
@@ -59945,6 +60485,10 @@
     [
       "Nissa, Ascended Animist",
       6568
+    ],
+    [
+      "Nissa, Genesis Mage",
+      17494
     ],
     [
       "Nissa, Resurgent Animist",
@@ -60407,6 +60951,10 @@
       2984
     ],
     [
+      "Obelisk Spider",
+      17495
+    ],
+    [
       "Obelisk of Bant",
       13657
     ],
@@ -60433,6 +60981,10 @@
     [
       "Obliterating Bolt",
       2985
+    ],
+    [
+      "Oblivion",
+      17475
     ],
     [
       "Oblivion Crown",
@@ -60711,6 +61263,14 @@
       15537
     ],
     [
+      "Oketra's Avenger",
+      17405
+    ],
+    [
+      "Oketra's Last Mercy",
+      17406
+    ],
+    [
       "Okiba Reckoner Raid",
       7633
     ],
@@ -60921,6 +61481,10 @@
     [
       "Ominous Seas",
       9902
+    ],
+    [
+      "Ominous Sphinx",
+      17407
     ],
     [
       "Omnath, Locus of All",
@@ -61713,6 +62277,10 @@
     [
       "Overwhelming Remorse",
       6835
+    ],
+    [
+      "Overwhelming Splendor",
+      17408
     ],
     [
       "Overwhelming Surge",
@@ -63819,6 +64387,10 @@
       3227
     ],
     [
+      "Pride Sovereign",
+      17496
+    ],
+    [
       "Pride of Conquerors",
       12143
     ],
@@ -64257,6 +64829,10 @@
     [
       "Proud Wildbonder",
       10063
+    ],
+    [
+      "Proven Combatant",
+      17409
     ],
     [
       "Provisions Merchant",
@@ -64781,6 +65357,10 @@
     [
       "Quarrel's End",
       16753
+    ],
+    [
+      "Quarry Beetle",
+      17497
     ],
     [
       "Quarry Hauler",
@@ -65595,6 +66175,18 @@
       10580
     ],
     [
+      "Ramunap Excavator",
+      17498
+    ],
+    [
+      "Ramunap Hydra",
+      17499
+    ],
+    [
+      "Ramunap Ruins",
+      17378
+    ],
+    [
       "Ran and Shaw",
       3367
     ],
@@ -65935,6 +66527,14 @@
       3404
     ],
     [
+      "Razaketh's Rite",
+      17458
+    ],
+    [
+      "Razaketh, the Foulblooded",
+      17459
+    ],
+    [
       "Raze",
       15659
     ],
@@ -66109,6 +66709,14 @@
     [
       "Rearing Embermare",
       3415
+    ],
+    [
+      "Reason",
+      17501
+    ],
+    [
+      "Reason // Believe",
+      17500
     ],
     [
       "Reasonable Doubt",
@@ -66473,6 +67081,14 @@
     [
       "Refraction Elemental",
       6389
+    ],
+    [
+      "Refuse",
+      17504
+    ],
+    [
+      "Refuse // Cooperate",
+      17503
     ],
     [
       "Refuse to Yield",
@@ -66975,6 +67591,10 @@
       7292
     ],
     [
+      "Resilient Khenra",
+      17506
+    ],
+    [
       "Resilient Roadrunner",
       3478
     ],
@@ -67009,6 +67629,10 @@
     [
       "Resolute Strike",
       9344
+    ],
+    [
+      "Resolute Survivors",
+      17507
     ],
     [
       "Resolute Watchdog",
@@ -67397,6 +68021,14 @@
     [
       "Rhizome Lurcher",
       11617
+    ],
+    [
+      "Rhonas's Last Stand",
+      17508
+    ],
+    [
+      "Rhonas's Stalwart",
+      17509
     ],
     [
       "Rhovanion Rampager",
@@ -67893,6 +68525,10 @@
     [
       "River Heralds' Boon",
       16784
+    ],
+    [
+      "River Hoopoe",
+      17510
     ],
     [
       "River Kaijin",
@@ -69331,6 +69967,10 @@
       3669
     ],
     [
+      "Samut, the Tested",
+      17511
+    ],
+    [
       "Sanar, Innovative First-Year",
       3670
     ],
@@ -69425,6 +70065,10 @@
     [
       "Sand Augury",
       16561
+    ],
+    [
+      "Sand Strangler",
+      17460
     ],
     [
       "Sandbar Merfolk",
@@ -69807,6 +70451,10 @@
       3697
     ],
     [
+      "Saving Grace",
+      17410
+    ],
+    [
       "Saving Grasp",
       14302
     ],
@@ -70041,6 +70689,10 @@
     [
       "Scavenger Folk",
       14459
+    ],
+    [
+      "Scavenger Grounds",
+      17379
     ],
     [
       "Scavenger Regent",
@@ -71779,6 +72431,10 @@
       3824
     ],
     [
+      "Shefet Dunes",
+      17380
+    ],
+    [
       "Shell Shield",
       9392
     ],
@@ -72375,6 +73031,10 @@
       3863
     ],
     [
+      "Sidewinder Naga",
+      17512
+    ],
+    [
       "Sidisi's Faithful",
       15500
     ],
@@ -72429,6 +73089,10 @@
     [
       "Sift",
       11773
+    ],
+    [
+      "Sifter Wurm",
+      17513
     ],
     [
       "Sigarda's Imprisonment",
@@ -72861,6 +73525,10 @@
     [
       "Sinuous Benthisaur",
       3885
+    ],
+    [
+      "Sinuous Striker",
+      17411
     ],
     [
       "Siona, Captain of the Pyleas",
@@ -74119,12 +74787,20 @@
       3958
     ],
     [
+      "Solemnity",
+      17412
+    ],
+    [
       "Solid Footing",
       9875
     ],
     [
       "Solidarity",
       13797
+    ],
+    [
+      "Solitary Camel",
+      17413
     ],
     [
       "Solitary Cell",
@@ -74857,6 +75533,10 @@
     [
       "Spellscorn Coven // Take It Back",
       4011
+    ],
+    [
+      "Spellweaver Eternal",
+      17414
     ],
     [
       "Spelunking",
@@ -76003,6 +76683,10 @@
       8460
     ],
     [
+      "Steadfast Sentinel",
+      17415
+    ],
+    [
       "Steadfast Sentry",
       10871
     ],
@@ -76197,6 +76881,10 @@
     [
       "Stern Lesson",
       6885
+    ],
+    [
+      "Steward of Solidarity",
+      17416
     ],
     [
       "Steward of Valeron",
@@ -76915,6 +77603,14 @@
       14317
     ],
     [
+      "Struggle",
+      17515
+    ],
+    [
+      "Struggle // Survive",
+      17514
+    ],
+    [
       "Struggle for Skemfar",
       9188
     ],
@@ -77415,6 +78111,14 @@
       13513
     ],
     [
+      "Sunscourge Champion",
+      17417
+    ],
+    [
+      "Sunset Pyramid",
+      17381
+    ],
+    [
       "Sunset Revelry",
       8165
     ],
@@ -77571,6 +78275,10 @@
       11777
     ],
     [
+      "Supreme Will",
+      17418
+    ],
+    [
       "Sure Strike",
       4266
     ],
@@ -77679,6 +78387,10 @@
       14319
     ],
     [
+      "Survive",
+      17516
+    ],
+    [
       "Survive the Night",
       15062
     ],
@@ -77773,6 +78485,10 @@
     [
       "Swarm Guildmage",
       11625
+    ],
+    [
+      "Swarm Intelligence",
+      17419
     ],
     [
       "Swarm Shambler",
@@ -79123,6 +79839,10 @@
       5956
     ],
     [
+      "Tenacious Hunter",
+      17517
+    ],
+    [
       "Tenacious Tomeseeker",
       4378
     ],
@@ -80039,6 +80759,10 @@
       4467
     ],
     [
+      "The Locust God",
+      17518
+    ],
+    [
       "The Lonely Mountain",
       4468
     ],
@@ -80255,8 +80979,16 @@
       4493
     ],
     [
+      "The Scarab God",
+      17519
+    ],
+    [
       "The Scarlet Witch",
       4494
+    ],
+    [
+      "The Scorpion God",
+      17461
     ],
     [
       "The Seedcore",
@@ -81883,6 +82615,18 @@
       13707
     ],
     [
+      "Torment of Hailfire",
+      17462
+    ],
+    [
+      "Torment of Scarabs",
+      17463
+    ],
+    [
+      "Torment of Venom",
+      17464
+    ],
+    [
       "Tormented Angel",
       12704
     ],
@@ -82105,6 +82849,10 @@
     [
       "Tragic Fall",
       16351
+    ],
+    [
+      "Tragic Lesson",
+      17420
     ],
     [
       "Tragic Poet",
@@ -83411,6 +84159,10 @@
       4755
     ],
     [
+      "Uncage the Menagerie",
+      17520
+    ],
+    [
       "Uncaged Fury",
       10883
     ],
@@ -83449,6 +84201,10 @@
     [
       "Uncontrolled Infestation",
       17067
+    ],
+    [
+      "Unconventional Tactics",
+      17421
     ],
     [
       "Uncover the Moon-Letters",
@@ -83659,6 +84415,10 @@
       4776
     ],
     [
+      "Unesh, Criosphinx Sovereign",
+      17422
+    ],
+    [
       "Unexpected Assistance",
       4777
     ],
@@ -83859,8 +84619,16 @@
       9975
     ],
     [
+      "Unquenchable Thirst",
+      17423
+    ],
+    [
       "Unravel",
       4792
+    ],
+    [
+      "Unraveling Mummy",
+      17521
     ],
     [
       "Unrooted Ancestor",
@@ -85283,6 +86051,10 @@
       4892
     ],
     [
+      "Vile Manifestation",
+      17465
+    ],
+    [
       "Vile Mutilator",
       4893
     ],
@@ -85535,6 +86307,10 @@
       4913
     ],
     [
+      "Visage of Bolas",
+      17382
+    ],
+    [
       "Visage of Dread",
       4914
     ],
@@ -85695,12 +86471,20 @@
       13413
     ],
     [
+      "Vizier of the Anointed",
+      17424
+    ],
+    [
       "Vizier of the Menagerie",
       4925
     ],
     [
       "Vizier of the Scorpion",
       11147
+    ],
+    [
+      "Vizier of the True",
+      17425
     ],
     [
       "Vizkopa Vampire",
@@ -86291,6 +87075,10 @@
       13965
     ],
     [
+      "Wall of Forgotten Pharaohs",
+      17383
+    ],
+    [
       "Wall of Glare",
       17154
     ],
@@ -86753,6 +87541,10 @@
     [
       "Wash Away",
       7910
+    ],
+    [
+      "Wasp of the Bitter End",
+      17466
     ],
     [
       "Waste Away",
@@ -87631,6 +88423,10 @@
       13972
     ],
     [
+      "Wildfire Eternal",
+      17467
+    ],
+    [
       "Wildfire Howl",
       5064
     ],
@@ -88469,6 +89265,10 @@
     [
       "Wretched Anurid",
       15262
+    ],
+    [
+      "Wretched Camel",
+      17468
     ],
     [
       "Wretched Doll",
@@ -91881,6 +92681,24 @@
       "name": "Plant Token",
       "subtypes": "Plant",
       "colors": 16
+    },
+    {
+      "factory_identity": "@token/hou-horse",
+      "name": "Horse Token",
+      "subtypes": "Horse",
+      "colors": 1
+    },
+    {
+      "factory_identity": "@token/hou-snake",
+      "name": "Snake Token",
+      "subtypes": "Snake",
+      "colors": 16
+    },
+    {
+      "factory_identity": "@token/hou-insect-flying-haste",
+      "name": "Insect Token",
+      "subtypes": "Insect",
+      "colors": 10
     }
   ],
   "emblems": [
@@ -590466,6 +591284,4507 @@
         0
       ],
       "generic": 5,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17362,
+      "module": "card_17362",
+      "path": "hou/token_horse.rs",
+      "set": "hou",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/hou-horse",
+      "mana_cost": "",
+      "type_line": "Creature — Horse",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17363,
+      "module": "card_17363",
+      "path": "hou/token_snake.rs",
+      "set": "hou",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/hou-snake",
+      "mana_cost": "",
+      "type_line": "Creature — Snake",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17364,
+      "module": "card_17364",
+      "path": "hou/token_insect_flying_haste.rs",
+      "set": "hou",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/hou-insect-flying-haste",
+      "mana_cost": "",
+      "type_line": "Creature — Insect",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Flying",
+        "Haste"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17365,
+      "module": "card_17365",
+      "path": "hou/abandoned_sarcophagus.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "a051dee0-60c8-4f58-84cb-55460c097115",
+      "facts_sha256": "9d4a62d0465819b22cf11b8fe9167b07198ba88b1e5d7b28a8d4830999371752",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Abandoned Sarcophagus",
+      "mana_cost": "{3}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17366,
+      "module": "card_17366",
+      "path": "hou/crook_of_condemnation.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "afc8df6d-7291-400e-b768-0c0c3e3fdc32",
+      "facts_sha256": "5f97d5feb86cc27e19bd2d744f9bbc14a6e6b746464ff7de999e6370b8a25ce4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Crook of Condemnation",
+      "mana_cost": "{2}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17367,
+      "module": "card_17367",
+      "path": "hou/crypt_of_the_eternals.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "cc78776b-822b-4f11-8982-0805a25a9d36",
+      "facts_sha256": "d3ede8f8522dc28b621efe428e2ad9880690b4bcf8cac717ae94817ff859d970",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Crypt of the Eternals",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17368,
+      "module": "card_17368",
+      "path": "hou/dagger_of_the_worthy.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "459d7385-11b9-4f81-a6c1-0a77d163a0e5",
+      "facts_sha256": "2a638558302251412eb9cdf49821aab2cdc1260f1f00ba20709631f5874ad00a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dagger of the Worthy",
+      "mana_cost": "{2}",
+      "type_line": "Artifact — Equipment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Equip"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17369,
+      "module": "card_17369",
+      "path": "hou/dunes_of_the_dead.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "c761f71c-785c-4533-a2b7-2da3667688b8",
+      "facts_sha256": "acb36ccd6ab4ad500eb89ae61e2356b3f748ea54302931fa85846cd755c1b683",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dunes of the Dead",
+      "mana_cost": "",
+      "type_line": "Land — Desert",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17370,
+      "module": "card_17370",
+      "path": "hou/endless_sands.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "c4033d97-769f-4811-8b11-f85b8817b7a2",
+      "facts_sha256": "2674d83420a698dd162a796c92a97b791cd3cdf7fa55b89c6c57e8d468bbc915",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Endless Sands",
+      "mana_cost": "",
+      "type_line": "Land — Desert",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17371,
+      "module": "card_17371",
+      "path": "hou/god_pharaoh_s_gift.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "9f2d2fda-f098-4375-8fe9-63f929e3928c",
+      "facts_sha256": "cdff7a68d4f1f40b60d40dda7d9d3bac25c47efdf8754a757b398d1bb71aa9d8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "God-Pharaoh's Gift",
+      "mana_cost": "{7}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 7,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17372,
+      "module": "card_17372",
+      "path": "hou/hashep_oasis.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "eab70fff-6a9f-4f9f-89a2-b6910c199e46",
+      "facts_sha256": "9404185eb0e07d671b5309deb86c44597a0a150b11cb7e72ccfc381491e82ba5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hashep Oasis",
+      "mana_cost": "",
+      "type_line": "Land — Desert",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17373,
+      "module": "card_17373",
+      "path": "hou/hollow_one.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "b9e4d34a-ba91-4ad6-b886-daeeda6c9498",
+      "facts_sha256": "b09ae46c8748c08df5508d292c94097f6549d3d734aca8cafc06e98868b6a3f5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hollow One",
+      "mana_cost": "{5}",
+      "type_line": "Artifact Creature — Golem",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Cycling"
+      ],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17374,
+      "module": "card_17374",
+      "path": "hou/hostile_desert.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "41459587-7509-404e-bd7d-fb8831dee789",
+      "facts_sha256": "4e955705a02602f0d90e1d00ffbd9e37bca4fd03fcc7ce3f177576c2ddbb2660",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hostile Desert",
+      "mana_cost": "",
+      "type_line": "Land — Desert",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17375,
+      "module": "card_17375",
+      "path": "hou/ifnir_deadlands.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "af698bd5-5f56-4d2a-9f02-8c3e781210cd",
+      "facts_sha256": "18c1258c70ba3a5ed0d3961c5e58d175a07a319cd1e61c9d632a96ea69ab1324",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ifnir Deadlands",
+      "mana_cost": "",
+      "type_line": "Land — Desert",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17376,
+      "module": "card_17376",
+      "path": "hou/ipnu_rivulet.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "c17d799f-adc9-4c41-87cf-b243b5ea3be1",
+      "facts_sha256": "b13a6d8aaa1c00bdad0af9efcd70eb30b60019e53b7a939710b6552c056c5fa9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ipnu Rivulet",
+      "mana_cost": "",
+      "type_line": "Land — Desert",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Mill"
+      ],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17377,
+      "module": "card_17377",
+      "path": "hou/mirage_mirror.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "6a84eda1-7e72-4b5a-849f-b6e177565aeb",
+      "facts_sha256": "ca6a6b6180989603dc1aaa10b8dbba074cb67e507f61a8ac2ca35991ab117e8f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mirage Mirror",
+      "mana_cost": "{3}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17378,
+      "module": "card_17378",
+      "path": "hou/ramunap_ruins.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "d0d35864-1edc-4af1-9b89-3d7e94908011",
+      "facts_sha256": "df2b4e2696660dde5a774383b17b143c1523ff2c8812ac59581f7ca430b74dc6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ramunap Ruins",
+      "mana_cost": "",
+      "type_line": "Land — Desert",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17379,
+      "module": "card_17379",
+      "path": "hou/scavenger_grounds.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "5ece7d03-9ee7-4953-a06e-9d8e41874903",
+      "facts_sha256": "147ea30ebfedd118fe32bdf3919ac35d97c28f2f3f5565dd041fb5fea298aebf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Scavenger Grounds",
+      "mana_cost": "",
+      "type_line": "Land — Desert",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17380,
+      "module": "card_17380",
+      "path": "hou/shefet_dunes.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "8305715e-f711-47d6-8efe-d0efe4ced418",
+      "facts_sha256": "5dc2d7bf71ad729399bb5968b507cba883f6ad0f2df7c143c477f1113ec46809",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Shefet Dunes",
+      "mana_cost": "",
+      "type_line": "Land — Desert",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17381,
+      "module": "card_17381",
+      "path": "hou/sunset_pyramid.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "5972f426-4a51-4130-baf5-25407c1499f1",
+      "facts_sha256": "fa9f58224a5084d17039a640dc9cf7be47ae7e38dd28ae4b2b2229e70be46711",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sunset Pyramid",
+      "mana_cost": "{2}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Scry"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17382,
+      "module": "card_17382",
+      "path": "hou/visage_of_bolas.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "21bb3c03-c1c0-40ec-8df4-8d0054c3742b",
+      "facts_sha256": "ca56758b84999ab9c5ec53396e6c3956995e36673f22ed9cf1e4ce7e92872030",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Visage of Bolas",
+      "mana_cost": "{4}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17383,
+      "module": "card_17383",
+      "path": "hou/wall_of_forgotten_pharaohs.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "7ab15fcd-8371-4b3c-b534-e9ef44249213",
+      "facts_sha256": "4d756a9e391bd6a6224f04594eccf105391d19ff4dc7d788984295fdbd92f781",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Wall of Forgotten Pharaohs",
+      "mana_cost": "{2}",
+      "type_line": "Artifact Creature — Wall",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Defender"
+      ],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17384,
+      "module": "card_17384",
+      "path": "hou/act_of_heroism.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "25edb501-11b5-4617-8a65-2eb4869cccd5",
+      "facts_sha256": "835a0690eef089c16645ec57a8f6469e8b721696f52003b4ff037499b18ecbf5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Act of Heroism",
+      "mana_cost": "{1}{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17385,
+      "module": "card_17385",
+      "path": "hou/adorned_pouncer.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "80b8ee3d-4174-4f47-a533-a3db1e703382",
+      "facts_sha256": "8b895607dbdebf03eba8598e6a2834ab664203332878f4acb16d1fa056800fe4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Adorned Pouncer",
+      "mana_cost": "{1}{W}",
+      "type_line": "Creature — Cat",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Double strike",
+        "Eternalize"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17386,
+      "module": "card_17386",
+      "path": "hou/angel_of_condemnation.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "2317a33f-665e-4cbc-bb5c-16b912ac2eef",
+      "facts_sha256": "20975248d1ad76336ecba2c0df6dfc509135e367becef05acf278dc87c457970",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Angel of Condemnation",
+      "mana_cost": "{2}{W}{W}",
+      "type_line": "Creature — Angel",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flying",
+        "Vigilance",
+        "Exert"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17387,
+      "module": "card_17387",
+      "path": "hou/angel_of_the_god_pharaoh.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "701912d5-9995-4ac7-9858-188f78b2b8a3",
+      "facts_sha256": "a564664e21ed4cd95384a1d255bd9ab02852074f87ff03c2d330dd99b36d0ca6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Angel of the God-Pharaoh",
+      "mana_cost": "{4}{W}{W}",
+      "type_line": "Creature — Angel",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying",
+        "Cycling"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17388,
+      "module": "card_17388",
+      "path": "hou/champion_of_wits.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "3fd8ba0c-75ec-43ea-8706-f71e6cf1d236",
+      "facts_sha256": "414ab69722f49ff94502472f55106af2e5732a51a5ed2399809230b040ca1566",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Champion of Wits",
+      "mana_cost": "{2}{U}",
+      "type_line": "Creature — Snake Wizard",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Eternalize"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17389,
+      "module": "card_17389",
+      "path": "hou/crested_sunmare.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "054fedbb-062e-491e-9a94-594fda33094f",
+      "facts_sha256": "e77c01c37852637bb8da1a8985e652fd836bb68f7d7261919d5450126a3be766",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Crested Sunmare",
+      "mana_cost": "{3}{W}{W}",
+      "type_line": "Creature — Horse",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17390,
+      "module": "card_17390",
+      "path": "hou/cunning_survivor.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "e6dfac7c-72ed-4db8-97b0-371ed9108b00",
+      "facts_sha256": "5e9e04699c01dfd805023f412057ec677a80aa535a058461ba169dac3e4d3fc5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Cunning Survivor",
+      "mana_cost": "{1}{U}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17391,
+      "module": "card_17391",
+      "path": "hou/desert_s_hold.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "a3639381-e401-409e-8f07-0a3bc736c50d",
+      "facts_sha256": "bbd857c99a574248ba5c35e0a779d68bf651672f42f0654cd19b05c6980c2ed1",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Desert's Hold",
+      "mana_cost": "{2}{W}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17392,
+      "module": "card_17392",
+      "path": "hou/djeru_with_eyes_open.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "5d520dd4-7986-41fa-ab94-9226da751668",
+      "facts_sha256": "e8fecf163c33be4d929e197dbe4468a6565d1f8fc940e3f8aef4ed0b9425ccdc",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Djeru, With Eyes Open",
+      "mana_cost": "{3}{W}{W}",
+      "type_line": "Legendary Creature — Human Warrior",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Vigilance"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17393,
+      "module": "card_17393",
+      "path": "hou/eternal_of_harsh_truths.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "5c09d646-afea-4fd0-9752-04820b81cc5b",
+      "facts_sha256": "415a98c643005b9e0c590a581c716e6271634f25bfda6d594577b91c61e3ff26",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Eternal of Harsh Truths",
+      "mana_cost": "{2}{U}",
+      "type_line": "Creature — Zombie Cleric",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Afflict"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17394,
+      "module": "card_17394",
+      "path": "hou/farm_market.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "2ab857cc-64b9-4115-8fa5-6dfae9edbdb5",
+      "facts_sha256": "dc7debcd76282da56d3b7369b6bab775329cc349ba90adc90508f8b93653419b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Farm // Market",
+      "mana_cost": "{2}{W} // {2}{U}",
+      "type_line": "Instant // Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 12,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17395,
+      "module": "card_17395",
+      "path": "hou/farm.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "2ab857cc-64b9-4115-8fa5-6dfae9edbdb5",
+      "facts_sha256": "dc7debcd76282da56d3b7369b6bab775329cc349ba90adc90508f8b93653419b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Farm",
+      "mana_cost": "{2}{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17396,
+      "module": "card_17396",
+      "path": "hou/market.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "2ab857cc-64b9-4115-8fa5-6dfae9edbdb5",
+      "facts_sha256": "dc7debcd76282da56d3b7369b6bab775329cc349ba90adc90508f8b93653419b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Market",
+      "mana_cost": "{2}{U}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17397,
+      "module": "card_17397",
+      "path": "hou/fraying_sanity.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "ab4e9284-7904-413e-97b0-69793be79cc5",
+      "facts_sha256": "f0ab3613ea8fa9b2437cf8d865d656843d76fa1adea841692cb4805b2345ea19",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Fraying Sanity",
+      "mana_cost": "{2}{U}",
+      "type_line": "Enchantment — Aura Curse",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Enchant",
+        "Mill"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17398,
+      "module": "card_17398",
+      "path": "hou/gideon_s_defeat.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "d9d76570-d951-4c09-aa0e-c204c3407aaf",
+      "facts_sha256": "d049cc54add95facca59bec4bcb9e42e4a5509f84a64903a5b5538de8b960510",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Gideon's Defeat",
+      "mana_cost": "{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17399,
+      "module": "card_17399",
+      "path": "hou/hour_of_eternity.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "6fbaac3b-37ec-4815-a4ea-544c547e90b1",
+      "facts_sha256": "b0b16da2617e2acdeaa0f9ec673d0f037d3460e8ba9fc8b8951ef13c55bb3a8f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hour of Eternity",
+      "mana_cost": "{X}{X}{U}{U}{U}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17400,
+      "module": "card_17400",
+      "path": "hou/hour_of_revelation.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "920c1dd4-c3f6-4020-a6f0-2e8acad2c212",
+      "facts_sha256": "1d74250d1ffde86b32438660ae3f71c9e278534b436e7f88955c40d9ac077b47",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hour of Revelation",
+      "mana_cost": "{3}{W}{W}{W}",
+      "type_line": "Sorcery",
+      "colored": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17401,
+      "module": "card_17401",
+      "path": "hou/imaginary_threats.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "b1bc4498-43c0-461c-afba-ef81d743e5aa",
+      "facts_sha256": "817196bcf5359e8d46c9640bf2c1a1d25eb9270419cee80f3b4c8755b427ee28",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Imaginary Threats",
+      "mana_cost": "{2}{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Cycling"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17402,
+      "module": "card_17402",
+      "path": "hou/jace_s_defeat.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "8ed8e27b-2137-4e19-99bb-5e0d6d32e3af",
+      "facts_sha256": "25cf88a69f104bb75aa9af3117c9ae491edc292f8353c11ef4f20568df219f11",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Jace's Defeat",
+      "mana_cost": "{1}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Scry"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17403,
+      "module": "card_17403",
+      "path": "hou/kefnet_s_last_word.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "67cf6ba1-55ad-4008-ba1f-96c363a96b16",
+      "facts_sha256": "1aa5f4e0634a13c75e0fd14b538d2ea6f31a1a5445f71cc079921973ad8789ba",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kefnet's Last Word",
+      "mana_cost": "{2}{U}{U}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17404,
+      "module": "card_17404",
+      "path": "hou/nimble_obstructionist.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "750d846e-2774-4296-8d9f-5207477d842d",
+      "facts_sha256": "83bdb8ce5312acd3ee3f4ac2ecd19460636cae72b2595cef00fb0ef8e4f5ec10",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Nimble Obstructionist",
+      "mana_cost": "{2}{U}",
+      "type_line": "Creature — Bird Wizard",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flying",
+        "Flash",
+        "Cycling"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17405,
+      "module": "card_17405",
+      "path": "hou/oketra_s_avenger.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "8f064160-3afe-408a-85b4-b335eae8571c",
+      "facts_sha256": "39b05ffa0640c8ec16c29fe78e8191f05d8a619bed5c3c45c0b81c5fc99b37ab",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Oketra's Avenger",
+      "mana_cost": "{1}{W}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Exert"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17406,
+      "module": "card_17406",
+      "path": "hou/oketra_s_last_mercy.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "b5e0aa12-920d-4700-a287-5ca24933abb1",
+      "facts_sha256": "a9716d28587b9686c1108a226a000d666ce63ebbe33810e0fb75cb5cea7dcb89",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Oketra's Last Mercy",
+      "mana_cost": "{1}{W}{W}",
+      "type_line": "Sorcery",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17407,
+      "module": "card_17407",
+      "path": "hou/ominous_sphinx.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "2cb968c4-5b50-4242-8db7-dd1fa9ce4948",
+      "facts_sha256": "6e641ab13308b2de2762c91b9449283f12b5a42832b8116b1d4078c3ff4810b8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ominous Sphinx",
+      "mana_cost": "{3}{U}{U}",
+      "type_line": "Creature — Sphinx",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17408,
+      "module": "card_17408",
+      "path": "hou/overwhelming_splendor.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "1099588c-cc26-4523-8bd2-90e1e1433f53",
+      "facts_sha256": "10994dbabafe65ced82cdcaa4c84eca45e9b612b62053063b1003c0c5d56c04a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Overwhelming Splendor",
+      "mana_cost": "{6}{W}{W}",
+      "type_line": "Enchantment — Aura Curse",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17409,
+      "module": "card_17409",
+      "path": "hou/proven_combatant.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "24ce3dbe-2b61-43a6-ab16-32b37e385127",
+      "facts_sha256": "0c85e1133c6cb29f004b1952a091eb9d56924c8de8c58e3b3accc7106dd38303",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Proven Combatant",
+      "mana_cost": "{U}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Eternalize"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17410,
+      "module": "card_17410",
+      "path": "hou/saving_grace.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "50ddbea3-7ef4-4f6a-83c9-0c3ea1dfa3c9",
+      "facts_sha256": "4d12d94211c0feb22ccdc40eedda5a756eb426bc7dd3ce0ea05c8017aab947cf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Saving Grace",
+      "mana_cost": "{1}{W}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Enchant",
+        "Flash"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17411,
+      "module": "card_17411",
+      "path": "hou/sinuous_striker.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "b4ed24b2-ba4f-492d-8b8d-44a5b21e4b33",
+      "facts_sha256": "b102fc877dbe36ab0eed9ce2e43e5f6a55a4fdc7f5481f1ddc403061d26b23e3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sinuous Striker",
+      "mana_cost": "{2}{U}",
+      "type_line": "Creature — Snake Warrior",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Eternalize"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17412,
+      "module": "card_17412",
+      "path": "hou/solemnity.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "f0b4331b-ddd3-4f11-ba16-67c651c8954c",
+      "facts_sha256": "e6304bcec605b2333547bd47bdf89b9b8906155a805a9b495ad2d329bb6623f0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Solemnity",
+      "mana_cost": "{2}{W}",
+      "type_line": "Enchantment",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17413,
+      "module": "card_17413",
+      "path": "hou/solitary_camel.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "2eac0c6a-b289-4b75-9571-59869e62d180",
+      "facts_sha256": "11f9888cd8b12de0ca248e0aa41fac423543da5ff9923d401caf5839e51f44a4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Solitary Camel",
+      "mana_cost": "{2}{W}",
+      "type_line": "Creature — Camel",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17414,
+      "module": "card_17414",
+      "path": "hou/spellweaver_eternal.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "71f3d3d3-3f82-43f6-b2a9-d21afbdd7739",
+      "facts_sha256": "005e626b0cb833e211c315ce542d3cd2e69e0d3c31c62d4b6150919c4ed7c7a0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Spellweaver Eternal",
+      "mana_cost": "{1}{U}",
+      "type_line": "Creature — Zombie Snake Wizard",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Prowess",
+        "Afflict"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17415,
+      "module": "card_17415",
+      "path": "hou/steadfast_sentinel.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "38bfc0bc-66a6-4d9e-9186-5ccaef773014",
+      "facts_sha256": "26abafeb326bb91b9516849f7297b1d22a9a01937c372e9201f3488038353656",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Steadfast Sentinel",
+      "mana_cost": "{3}{W}",
+      "type_line": "Creature — Human Cleric",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Vigilance",
+        "Eternalize"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17416,
+      "module": "card_17416",
+      "path": "hou/steward_of_solidarity.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "dcaf3c6f-06e2-4762-82aa-625113e375a1",
+      "facts_sha256": "d3f66629adb11a3b68ee579632e2fee93dfcaa0781419f45481cdd43e13ef821",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Steward of Solidarity",
+      "mana_cost": "{1}{W}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Exert"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17417,
+      "module": "card_17417",
+      "path": "hou/sunscourge_champion.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "f5e9c69f-b949-4e9a-91d8-e0d52f8d8d3e",
+      "facts_sha256": "a15f7429d80a98101f493d9cf326a396b82efa46bb4238d3d6b0c40dbc0b0bde",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sunscourge Champion",
+      "mana_cost": "{2}{W}",
+      "type_line": "Creature — Human Wizard",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Eternalize"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17418,
+      "module": "card_17418",
+      "path": "hou/supreme_will.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "75325029-e6f1-44af-88b2-53cc2b7233c0",
+      "facts_sha256": "5db9a89df35469431c23174f2ec209989e3f8f2725d14bc7a1a55473cf1575b9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Supreme Will",
+      "mana_cost": "{2}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17419,
+      "module": "card_17419",
+      "path": "hou/swarm_intelligence.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "4a7a5ea9-b633-459f-bcd4-40de53afce0e",
+      "facts_sha256": "77a2f548a55064c7088e5df34720f1ac18ab09ceaca672d1a40ca0c972601f14",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Swarm Intelligence",
+      "mana_cost": "{6}{U}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17420,
+      "module": "card_17420",
+      "path": "hou/tragic_lesson.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "516d1ac4-e831-44b6-8266-131dde7fe802",
+      "facts_sha256": "d9af6dbbf83656ec64a9006c18aa71c3ad288c3106582bcf48efe4ce4ebb3d7d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tragic Lesson",
+      "mana_cost": "{2}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17421,
+      "module": "card_17421",
+      "path": "hou/unconventional_tactics.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "95ee46ec-4b60-4fea-a09b-d15c083916b3",
+      "facts_sha256": "be01a6821016ae0873d65adb62c438a3adfbc519104e6221206233839659e913",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Unconventional Tactics",
+      "mana_cost": "{2}{W}",
+      "type_line": "Sorcery",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17422,
+      "module": "card_17422",
+      "path": "hou/unesh_criosphinx_sovereign.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "7492ea06-24d5-4a1f-a6ac-c33743e91aa7",
+      "facts_sha256": "bc1886bddc8cb3b2cc98f950b5463633c9434913062c288ed56c4b46dd9e678c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Unesh, Criosphinx Sovereign",
+      "mana_cost": "{4}{U}{U}",
+      "type_line": "Legendary Creature — Sphinx",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17423,
+      "module": "card_17423",
+      "path": "hou/unquenchable_thirst.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "5f55d41a-ef93-4d4f-ab55-13ea887e7af2",
+      "facts_sha256": "fa6b3f7f17e3855fa1bd423776bf62ada541d58caf28eb7fc8c9f4afdfe47359",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Unquenchable Thirst",
+      "mana_cost": "{1}{U}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17424,
+      "module": "card_17424",
+      "path": "hou/vizier_of_the_anointed.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "cb5aa38e-6a76-4c0c-be14-3c546acd353d",
+      "facts_sha256": "811bc681cf61808ecabc2ed05c93e31896ec148efa935a97d236d3d28c0beb6d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Vizier of the Anointed",
+      "mana_cost": "{3}{U}",
+      "type_line": "Creature — Human Cleric",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17425,
+      "module": "card_17425",
+      "path": "hou/vizier_of_the_true.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "0e31d70e-2b5e-4c32-81cf-aed2a13e8aa5",
+      "facts_sha256": "9ef92ac9cf0aa6bda2163693c00b857e6a609bbff2a1a693414b9d57b6e550f9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Vizier of the True",
+      "mana_cost": "{3}{W}",
+      "type_line": "Creature — Human Cleric",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Exert"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17426,
+      "module": "card_17426",
+      "path": "hou/accursed_horde.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "8f3cba20-e7a4-47f4-8bce-90168ce9cc5c",
+      "facts_sha256": "fcad3f369f940e30e4f4985cf2f7baac7d1fb8abd1efa939d6a77fa93a2f8e6f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Accursed Horde",
+      "mana_cost": "{3}{B}",
+      "type_line": "Creature — Zombie",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17427,
+      "module": "card_17427",
+      "path": "hou/ammit_eternal.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "c2f6ddc2-86bc-43da-9bdd-0c2af79c62fd",
+      "facts_sha256": "7ceeeaf7f5b54ca882179e675e5971830d211b4b178a078bd71a84e0aa7322af",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ammit Eternal",
+      "mana_cost": "{2}{B}",
+      "type_line": "Creature — Zombie Crocodile Demon",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Afflict"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17428,
+      "module": "card_17428",
+      "path": "hou/apocalypse_demon.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "5b8084b2-0c3c-4a54-86dc-41f4fe513e99",
+      "facts_sha256": "9d18a3c09b30fcbf7b107df6e97d1cc34d8a4ebb39ebd6ee6b546111466acd88",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Apocalypse Demon",
+      "mana_cost": "{4}{B}{B}",
+      "type_line": "Creature — Demon",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17429,
+      "module": "card_17429",
+      "path": "hou/banewhip_punisher.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "d46c397c-e772-4a29-bbd2-1d7b47a461e8",
+      "facts_sha256": "db9a838a74788321ee622f1ebd38741fd220adbc2f30b32404ebe2e1f2fe2649",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Banewhip Punisher",
+      "mana_cost": "{2}{B}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17430,
+      "module": "card_17430",
+      "path": "hou/bontu_s_last_reckoning.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "c010d833-1873-4132-b4ff-8d78b3d7c2d7",
+      "facts_sha256": "14bda544bac804ad0a64e95c7d071f5cef1935b39c08a5f4c00afd8e94956d5e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Bontu's Last Reckoning",
+      "mana_cost": "{1}{B}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17431,
+      "module": "card_17431",
+      "path": "hou/burning_fist_minotaur.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "5460c76f-39dc-4db0-acf7-146d533d822b",
+      "facts_sha256": "68afde9795bb9ddec4afcc6cfb5f885dc38fabbb0977a580491f3334cda84542",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Burning-Fist Minotaur",
+      "mana_cost": "{1}{R}",
+      "type_line": "Creature — Minotaur Wizard",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "First strike"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17432,
+      "module": "card_17432",
+      "path": "hou/chandra_s_defeat.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "a57ad23b-cff3-45e5-98b3-1b20224aaa19",
+      "facts_sha256": "738fb545869a3d1fb8bac776fe9b638badb681b3ababe269ce091b3553907216",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Chandra's Defeat",
+      "mana_cost": "{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17433,
+      "module": "card_17433",
+      "path": "hou/chaos_maw.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "04f0c489-3d1e-4ee4-a0ab-7983ae643ecb",
+      "facts_sha256": "6d96f83dac1badf296bdc48c7f659f57daa54b182149a06b0aca17f69f5d9139",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Chaos Maw",
+      "mana_cost": "{5}{R}{R}",
+      "type_line": "Creature — Hellion",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17434,
+      "module": "card_17434",
+      "path": "hou/claim_fame.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "16da9e4b-c6ee-4e70-8653-31ca147f3b01",
+      "facts_sha256": "153e110e2aacb80863091f3fb10d4e28efba8f56403247e74f2d0a9cc5daaee7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Claim // Fame",
+      "mana_cost": "{B} // {1}{R}",
+      "type_line": "Sorcery // Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17435,
+      "module": "card_17435",
+      "path": "hou/claim.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "16da9e4b-c6ee-4e70-8653-31ca147f3b01",
+      "facts_sha256": "153e110e2aacb80863091f3fb10d4e28efba8f56403247e74f2d0a9cc5daaee7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Claim",
+      "mana_cost": "{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17436,
+      "module": "card_17436",
+      "path": "hou/fame.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "16da9e4b-c6ee-4e70-8653-31ca147f3b01",
+      "facts_sha256": "153e110e2aacb80863091f3fb10d4e28efba8f56403247e74f2d0a9cc5daaee7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Fame",
+      "mana_cost": "{1}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17437,
+      "module": "card_17437",
+      "path": "hou/doomfall.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "ba2c2a65-256a-46db-bf2b-b02b7d114a42",
+      "facts_sha256": "79b173c3a1cc6662d50f864b46ea33c0e3a6d9652e6d8bb736d7b33cdcec5f0b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Doomfall",
+      "mana_cost": "{2}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17438,
+      "module": "card_17438",
+      "path": "hou/dreamstealer.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "bf7201e6-1b3f-40f1-9b79-44921b00b0de",
+      "facts_sha256": "c040f4834ec45bfbe557eb8d32ff73ec1fe296115e06ba21fc94633289d2bd94",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dreamstealer",
+      "mana_cost": "{2}{B}",
+      "type_line": "Creature — Human Wizard",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Menace",
+        "Eternalize"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17439,
+      "module": "card_17439",
+      "path": "hou/earthshaker_khenra.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "df660a8e-39c2-455d-8860-522e2998a95e",
+      "facts_sha256": "6453767c3cc825f8fa3ba10b5f9d81adc03753fd1b538175f580b67e9fb920c0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Earthshaker Khenra",
+      "mana_cost": "{1}{R}",
+      "type_line": "Creature — Jackal Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Haste",
+        "Eternalize"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17440,
+      "module": "card_17440",
+      "path": "hou/fervent_paincaster.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "1d569df1-23cf-4e01-8ef9-a1a8b815f11e",
+      "facts_sha256": "5311b2c7e33226ad70bebc04314f22ddfb620d8b8efc11a58cc6d877145f70c3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Fervent Paincaster",
+      "mana_cost": "{2}{R}",
+      "type_line": "Creature — Human Wizard",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Exert"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17441,
+      "module": "card_17441",
+      "path": "hou/frontline_devastator.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "5ace15b8-f853-4c44-b9c7-d307367b612c",
+      "facts_sha256": "e2c56457299e6d3e5b112203872d702bfdc51c60d608a4689fc79f9560a108e4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Frontline Devastator",
+      "mana_cost": "{3}{R}",
+      "type_line": "Creature — Zombie Minotaur Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Afflict"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17442,
+      "module": "card_17442",
+      "path": "hou/gilded_cerodon.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "93dd5f2e-aa13-4616-bfe6-466524b274ff",
+      "facts_sha256": "32eaecbc1419be9ef1660612d0d5717b631f39b901b97c07af9fac425d71485b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Gilded Cerodon",
+      "mana_cost": "{4}{R}",
+      "type_line": "Creature — Beast",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17443,
+      "module": "card_17443",
+      "path": "hou/grisly_survivor.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "8fe1e619-f827-43f5-acaf-3b79aa671d1d",
+      "facts_sha256": "38dbd66ad6a46b6eafcaa498e0549d805895ccd4130b156ac3418bd12a9e12b5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Grisly Survivor",
+      "mana_cost": "{2}{B}",
+      "type_line": "Creature — Minotaur Warrior",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17444,
+      "module": "card_17444",
+      "path": "hou/hazoret_s_undying_fury.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "af4d3489-6bba-4538-928c-50c9a7073813",
+      "facts_sha256": "c8882cfb6874e3d745d45aba1886cde2f8aed9b2313ed2378f3abd537bd4250e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hazoret's Undying Fury",
+      "mana_cost": "{4}{R}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17445,
+      "module": "card_17445",
+      "path": "hou/hour_of_devastation.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "b9ea0d4c-cd71-4817-8213-96899e1a14bb",
+      "facts_sha256": "cc5cb617fa44eac33236320de6f74feb87249afd79f773b589d4852495b541a8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hour of Devastation",
+      "mana_cost": "{3}{R}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17446,
+      "module": "card_17446",
+      "path": "hou/hour_of_glory.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "d97fd43b-146f-4d13-9c45-51bceaff742e",
+      "facts_sha256": "2402521a4c77d024a98bfe8bf3d8f4a060d59dc5b847b9d50e8bb8210d9f5fe1",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hour of Glory",
+      "mana_cost": "{3}{B}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17447,
+      "module": "card_17447",
+      "path": "hou/imminent_doom.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "6ded956d-30ed-49ca-8653-cbaaae676b0c",
+      "facts_sha256": "7d6e362cbaed389b3d0c09b89a54ea0c602ffd0cc92f62e54199cbbd32411b16",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Imminent Doom",
+      "mana_cost": "{2}{R}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17448,
+      "module": "card_17448",
+      "path": "hou/inferno_jet.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "50c13b38-9865-4c60-b2df-3fd6e3a9c6a2",
+      "facts_sha256": "663bfeeafcbcbc8fb30e3a4169229b71ad7cebaa5a06ceb30e1246e3ee7e7212",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Inferno Jet",
+      "mana_cost": "{5}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Cycling"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17449,
+      "module": "card_17449",
+      "path": "hou/khenra_eternal.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "91b46b22-8062-434b-8432-5ed1062ccaf9",
+      "facts_sha256": "0978cfe0c645dd1d0ce15cf88467c5cb0a29e38bcf6ceb03e4452af80200da8f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Khenra Eternal",
+      "mana_cost": "{1}{B}",
+      "type_line": "Creature — Zombie Jackal Warrior",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Afflict"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17450,
+      "module": "card_17450",
+      "path": "hou/khenra_scrapper.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "6ab8958b-10a2-4601-a609-7a372a47f36c",
+      "facts_sha256": "bbc6cbd5b84964c3dd1995ea238665f37cce78ce65c4932abea4df7ac3d00702",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Khenra Scrapper",
+      "mana_cost": "{2}{R}",
+      "type_line": "Creature — Jackal Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Menace",
+        "Exert"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17451,
+      "module": "card_17451",
+      "path": "hou/lethal_sting.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "464749e1-9df2-47d0-8fcd-516f566022b5",
+      "facts_sha256": "1a45398670bd096fbb4ce16172731bba136605888c18b5abff99fcedaf0fc937",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Lethal Sting",
+      "mana_cost": "{2}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17452,
+      "module": "card_17452",
+      "path": "hou/liliana_s_defeat.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "7c8b38b3-b808-4ad8-b4e5-39e216063ff6",
+      "facts_sha256": "0a995f329f0f03a69f221951cfd557bebcb0e5b87142b9af74e0efc96d599448",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Liliana's Defeat",
+      "mana_cost": "{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17453,
+      "module": "card_17453",
+      "path": "hou/magmaroth.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "ac5c2069-0706-4b85-a811-a522db016e3e",
+      "facts_sha256": "2a8c77ff90b2490bae5954641e1aa663651aad6882b6692f8c634c9c7cedce56",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Magmaroth",
+      "mana_cost": "{3}{R}",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17454,
+      "module": "card_17454",
+      "path": "hou/manticore_eternal.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "d859e9b3-7804-418d-be95-e03a5de290ca",
+      "facts_sha256": "09d6a7ff7fc52d9c2d790c9159443a42323de723d52720767a42c006db26c406",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Manticore Eternal",
+      "mana_cost": "{3}{R}{R}",
+      "type_line": "Creature — Zombie Manticore",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Afflict"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17455,
+      "module": "card_17455",
+      "path": "hou/marauding_boneslasher.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "a0bc9c88-8bec-4d92-a078-08883c82cb28",
+      "facts_sha256": "026245fc78d161ddbcf3dd90eb64bebacf5b8564b1ea9f7fe87317d8dd80dd7e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Marauding Boneslasher",
+      "mana_cost": "{2}{B}",
+      "type_line": "Creature — Zombie Minotaur",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17456,
+      "module": "card_17456",
+      "path": "hou/merciless_eternal.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "55c419e9-43f2-4d2d-8c13-057a48d47b53",
+      "facts_sha256": "b9e5688db7aaf59f7ca0e6e0d3207c9e623c96dcade3c3eefc6aa7633f5d5402",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Merciless Eternal",
+      "mana_cost": "{2}{B}",
+      "type_line": "Creature — Zombie Cleric",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Afflict"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17457,
+      "module": "card_17457",
+      "path": "hou/neheb_the_eternal.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "b0d3fd57-1420-4dd1-8410-9d659655287f",
+      "facts_sha256": "058b8b53e3cd779063f0c737701649b8c6f84b6953d2a4d8f2f2fe95e9429706",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Neheb, the Eternal",
+      "mana_cost": "{3}{R}{R}",
+      "type_line": "Legendary Creature — Zombie Minotaur Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Afflict"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17458,
+      "module": "card_17458",
+      "path": "hou/razaketh_s_rite.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "0ab0be8e-d6be-411b-827f-584bb5d03766",
+      "facts_sha256": "e6a0ee4042b365c10d6ce8f20bac1a74bb0caefca61b2e4f4e731541cdb12bd7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Razaketh's Rite",
+      "mana_cost": "{3}{B}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Cycling"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17459,
+      "module": "card_17459",
+      "path": "hou/razaketh_the_foulblooded.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "136c9ecb-59b4-4ef6-bcb2-7b8d3df3ee75",
+      "facts_sha256": "4ec87c429a1215f9e39f9b436ccf1ba560b48da9236461f2f0a76588d5564ab6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Razaketh, the Foulblooded",
+      "mana_cost": "{5}{B}{B}{B}",
+      "type_line": "Legendary Creature — Demon",
+      "colored": [
+        0,
+        0,
+        3,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Flying",
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17460,
+      "module": "card_17460",
+      "path": "hou/sand_strangler.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "c429716b-bd3a-4060-b8a3-82e3d6aecd88",
+      "facts_sha256": "e216d596d335d9f65d5cf86147e756005202d63bc0aa0431fb44d99a898f24c2",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sand Strangler",
+      "mana_cost": "{3}{R}",
+      "type_line": "Creature — Beast",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17461,
+      "module": "card_17461",
+      "path": "hou/the_scorpion_god.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "aff223d4-6338-460d-a4d5-d45f522864dc",
+      "facts_sha256": "06fc403ffc8fb4f3783528aca8207581e07db12e111e20bb52d30d632a20b750",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "The Scorpion God",
+      "mana_cost": "{3}{B}{R}",
+      "type_line": "Legendary Creature — God",
+      "colored": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17462,
+      "module": "card_17462",
+      "path": "hou/torment_of_hailfire.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "30a0a6c2-1fbb-4784-ab96-22611d57e62c",
+      "facts_sha256": "dd11b4c638c82265fca8ddb203ea5018400e04727dd0897116ee381cf57ec672",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Torment of Hailfire",
+      "mana_cost": "{X}{B}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17463,
+      "module": "card_17463",
+      "path": "hou/torment_of_scarabs.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "4ba5bcee-fc95-4d05-965e-b1762529ec5f",
+      "facts_sha256": "8b3546c5b25e7ed85493221261ab27b2c37ae7ca5f0df7fad84e0f81e636e51b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Torment of Scarabs",
+      "mana_cost": "{3}{B}",
+      "type_line": "Enchantment — Aura Curse",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17464,
+      "module": "card_17464",
+      "path": "hou/torment_of_venom.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "9e9a7f0b-ffba-43d6-892a-95fd0b8b39f8",
+      "facts_sha256": "50cb737c9b408ca65733f48451a3ac127a4bad102336fe601b3a1d0affc6d6f4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Torment of Venom",
+      "mana_cost": "{2}{B}{B}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17465,
+      "module": "card_17465",
+      "path": "hou/vile_manifestation.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "3d747c43-a09b-4209-b042-2b89156612d8",
+      "facts_sha256": "ca6a5129aae09580c906371e2d9a6fec0441c1857a0907ad2677999732e4f9c9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Vile Manifestation",
+      "mana_cost": "{1}{B}",
+      "type_line": "Creature — Horror",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Cycling"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17466,
+      "module": "card_17466",
+      "path": "hou/wasp_of_the_bitter_end.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "9331cfd7-a818-45ed-9e4a-4d3c381052e0",
+      "facts_sha256": "b02153ce2cad959c660541ff26e5a0adae691932bf2015fef8961b1fe7832de4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Wasp of the Bitter End",
+      "mana_cost": "{1}{B}",
+      "type_line": "Creature — Insect Horror",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17467,
+      "module": "card_17467",
+      "path": "hou/wildfire_eternal.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "195736a9-d8b0-4c74-abe9-0289aa83c67d",
+      "facts_sha256": "c975e6110b6e4cac49b2b3ff1a77827d3b78329750320b151c14b52c7801243c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Wildfire Eternal",
+      "mana_cost": "{3}{R}",
+      "type_line": "Creature — Zombie Jackal Cleric",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Afflict"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17468,
+      "module": "card_17468",
+      "path": "hou/wretched_camel.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "525d1562-4fb6-4df3-ab6d-ab6a94c866e0",
+      "facts_sha256": "fec0d80687e2a51f8d2b1c419c204a4378af3fb94c584c99cceaac73fedc2214",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Wretched Camel",
+      "mana_cost": "{1}{B}",
+      "type_line": "Creature — Zombie Camel",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17469,
+      "module": "card_17469",
+      "path": "hou/appeal_authority.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "3ecc4b57-3e0c-48b8-9952-e4b63b6bc45d",
+      "facts_sha256": "2daa75d1a32537026eb9222c3562a5cc97545dee91925b9917c461f8304ca69d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Appeal // Authority",
+      "mana_cost": "{G} // {1}{W}",
+      "type_line": "Sorcery // Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17470,
+      "module": "card_17470",
+      "path": "hou/appeal.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "3ecc4b57-3e0c-48b8-9952-e4b63b6bc45d",
+      "facts_sha256": "2daa75d1a32537026eb9222c3562a5cc97545dee91925b9917c461f8304ca69d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Appeal",
+      "mana_cost": "{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17471,
+      "module": "card_17471",
+      "path": "hou/authority.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "3ecc4b57-3e0c-48b8-9952-e4b63b6bc45d",
+      "facts_sha256": "2daa75d1a32537026eb9222c3562a5cc97545dee91925b9917c461f8304ca69d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Authority",
+      "mana_cost": "{1}{W}",
+      "type_line": "Sorcery",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17472,
+      "module": "card_17472",
+      "path": "hou/avid_reclaimer.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "a94bb381-74e2-488f-896d-a017a2b568ab",
+      "facts_sha256": "357c8d52ff1628c8f8b103af36cc55212bbccd8c7fd0f8ced3743b067e5557a5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Avid Reclaimer",
+      "mana_cost": "{2}{G}",
+      "type_line": "Creature — Human Druid",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17473,
+      "module": "card_17473",
+      "path": "hou/consign_oblivion.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "8fe7436b-2467-486e-8a2d-7cbf21a65da9",
+      "facts_sha256": "d748b384e09d78c8d07a4a6f4c8633f53dabafe58dcd3234c27eaf2fabc132d5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Consign // Oblivion",
+      "mana_cost": "{1}{U} // {4}{B}",
+      "type_line": "Instant // Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 12,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17474,
+      "module": "card_17474",
+      "path": "hou/consign.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "8fe7436b-2467-486e-8a2d-7cbf21a65da9",
+      "facts_sha256": "d748b384e09d78c8d07a4a6f4c8633f53dabafe58dcd3234c27eaf2fabc132d5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Consign",
+      "mana_cost": "{1}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17475,
+      "module": "card_17475",
+      "path": "hou/oblivion.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "8fe7436b-2467-486e-8a2d-7cbf21a65da9",
+      "facts_sha256": "d748b384e09d78c8d07a4a6f4c8633f53dabafe58dcd3234c27eaf2fabc132d5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Oblivion",
+      "mana_cost": "{4}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17476,
+      "module": "card_17476",
+      "path": "hou/devotee_of_strength.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "a6d8f944-f516-49d7-9aa8-77b98e862d6a",
+      "facts_sha256": "2e563a0d969bb4606058ba1309e7463b5eebc4cda0a245840d8d2a02f2c009ca",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Devotee of Strength",
+      "mana_cost": "{2}{G}",
+      "type_line": "Creature — Snake Wizard",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17477,
+      "module": "card_17477",
+      "path": "hou/driven_despair.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "87fca901-678d-4c9a-be4a-9dce2a53074b",
+      "facts_sha256": "ee97a6141813fd8ec97d3e6d53896e6e26456fc9e6b6ce5e0b2e5344e66ef24a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Driven // Despair",
+      "mana_cost": "{1}{G} // {1}{B}",
+      "type_line": "Sorcery // Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17478,
+      "module": "card_17478",
+      "path": "hou/driven.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "87fca901-678d-4c9a-be4a-9dce2a53074b",
+      "facts_sha256": "ee97a6141813fd8ec97d3e6d53896e6e26456fc9e6b6ce5e0b2e5344e66ef24a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Driven",
+      "mana_cost": "{1}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17479,
+      "module": "card_17479",
+      "path": "hou/despair.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "87fca901-678d-4c9a-be4a-9dce2a53074b",
+      "facts_sha256": "ee97a6141813fd8ec97d3e6d53896e6e26456fc9e6b6ce5e0b2e5344e66ef24a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Despair",
+      "mana_cost": "{1}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17480,
+      "module": "card_17480",
+      "path": "hou/dune_diviner.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "4bf308fc-a54e-4fba-b0fd-3bedb4db3b18",
+      "facts_sha256": "2c23272bf0d3621691571477c1edf13478bec5b8ba11a71d95e68e0039fb054c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dune Diviner",
+      "mana_cost": "{2}{G}",
+      "type_line": "Creature — Snake Cleric",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17481,
+      "module": "card_17481",
+      "path": "hou/grind_dust.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "ab5b697b-ab62-4ee7-a10e-cc937fef3095",
+      "facts_sha256": "427d73df6c4f6e078e3381aebd988d3d1dc546f2bdb34ca424b8dc49d44b23b0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Grind // Dust",
+      "mana_cost": "{1}{B} // {3}{W}",
+      "type_line": "Sorcery // Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17482,
+      "module": "card_17482",
+      "path": "hou/grind.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "ab5b697b-ab62-4ee7-a10e-cc937fef3095",
+      "facts_sha256": "427d73df6c4f6e078e3381aebd988d3d1dc546f2bdb34ca424b8dc49d44b23b0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Grind",
+      "mana_cost": "{1}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17483,
+      "module": "card_17483",
+      "path": "hou/dust.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "ab5b697b-ab62-4ee7-a10e-cc937fef3095",
+      "facts_sha256": "427d73df6c4f6e078e3381aebd988d3d1dc546f2bdb34ca424b8dc49d44b23b0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dust",
+      "mana_cost": "{3}{W}",
+      "type_line": "Sorcery",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17484,
+      "module": "card_17484",
+      "path": "hou/hope_tender.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "6f377da9-7d7b-4407-8846-75a12b4dd72d",
+      "facts_sha256": "492389b84bc75982ff20f340e86490aa99f0ef1deda9abd90539d53c7d47e145",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hope Tender",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Human Druid",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Exert"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17485,
+      "module": "card_17485",
+      "path": "hou/hour_of_promise.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "51ff3e53-90bb-41bf-80e4-bb3fd51d574a",
+      "facts_sha256": "f0b6ec13418339dc7692fa236c82ec1eacdd6ee1c8e7d8c5a98c0e6235185027",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hour of Promise",
+      "mana_cost": "{4}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17486,
+      "module": "card_17486",
+      "path": "hou/leave_chance.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "dff5d16f-3a41-4873-8188-076e77f18c75",
+      "facts_sha256": "532d0f845a06ed759775ec32c80b2d8e360909fef131c83be38d55b9003002b7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Leave // Chance",
+      "mana_cost": "{1}{W} // {3}{R}",
+      "type_line": "Instant // Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 12,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17487,
+      "module": "card_17487",
+      "path": "hou/leave.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "dff5d16f-3a41-4873-8188-076e77f18c75",
+      "facts_sha256": "532d0f845a06ed759775ec32c80b2d8e360909fef131c83be38d55b9003002b7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Leave",
+      "mana_cost": "{1}{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17488,
+      "module": "card_17488",
+      "path": "hou/chance.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "dff5d16f-3a41-4873-8188-076e77f18c75",
+      "facts_sha256": "532d0f845a06ed759775ec32c80b2d8e360909fef131c83be38d55b9003002b7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Chance",
+      "mana_cost": "{3}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17489,
+      "module": "card_17489",
+      "path": "hou/majestic_myriarch.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "c39dca94-3849-4edb-bba9-e7a2eefa5021",
+      "facts_sha256": "9dfc672f6a72c807eaa2def7557a756b6afa6a897595a3295e13fec734fd5249",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Majestic Myriarch",
+      "mana_cost": "{4}{G}",
+      "type_line": "Creature — Chimera",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17490,
+      "module": "card_17490",
+      "path": "hou/nicol_bolas_god_pharaoh.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "cb33e07b-9599-4979-991f-df0c43ddac31",
+      "facts_sha256": "36c195c617a258c62ad470cbcdf2eee14fc66965528984b7ba03d7fcea80cd27",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Nicol Bolas, God-Pharaoh",
+      "mana_cost": "{4}{U}{B}{R}",
+      "type_line": "Legendary Planeswalker — Bolas",
+      "colored": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17491,
+      "module": "card_17491",
+      "path": "hou/nicol_bolas_the_deceiver.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "524b00ea-0372-40f9-a6a1-76a8497a1ea6",
+      "facts_sha256": "1c0e281d809e848e404cbe381ae568ab95c47ad713c2a43f6752cb1ce2bff097",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Nicol Bolas, the Deceiver",
+      "mana_cost": "{5}{U}{B}{R}",
+      "type_line": "Legendary Planeswalker — Bolas",
+      "colored": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17492,
+      "module": "card_17492",
+      "path": "hou/nissa_s_defeat.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "5f808e3b-6b69-4b46-8a92-36d960527acc",
+      "facts_sha256": "95586edc93e44777276f4d8990da3ef54ed723dc5df439522abde7d814917116",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Nissa's Defeat",
+      "mana_cost": "{2}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17493,
+      "module": "card_17493",
+      "path": "hou/nissa_s_encouragement.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "55e897e9-5c70-4e32-8f24-3e0fefa319cd",
+      "facts_sha256": "3d46c453b1e876535fcc033b72f2afebcbb821ec224ee698f21e59d323d99dfe",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Nissa's Encouragement",
+      "mana_cost": "{4}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17494,
+      "module": "card_17494",
+      "path": "hou/nissa_genesis_mage.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "ac905661-37c4-495a-ac76-96032c23a144",
+      "facts_sha256": "83d8f72d1b65983fbc35bc7ec0a86e009cdff0b9827166b21aa64618173dc880",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Nissa, Genesis Mage",
+      "mana_cost": "{5}{G}{G}",
+      "type_line": "Legendary Planeswalker — Nissa",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17495,
+      "module": "card_17495",
+      "path": "hou/obelisk_spider.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "f7289e62-ce5e-4f11-8d64-9fb62531b578",
+      "facts_sha256": "8b4f1eeafa047aa2f40312410c410f06e93f427ba8bd3b4c69f12ab31ef97ee9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Obelisk Spider",
+      "mana_cost": "{1}{B}{G}",
+      "type_line": "Creature — Spider",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Reach"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17496,
+      "module": "card_17496",
+      "path": "hou/pride_sovereign.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "a131c32d-2b4f-4ee4-aab2-ab05ab010978",
+      "facts_sha256": "b4553a29946c6010444f50702eb3bc8abadf5bdf6f372b26a0b65d8c2f3f9825",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Pride Sovereign",
+      "mana_cost": "{2}{G}",
+      "type_line": "Creature — Cat",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Exert"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17497,
+      "module": "card_17497",
+      "path": "hou/quarry_beetle.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "fff66029-24bb-4354-a650-99a205fd168f",
+      "facts_sha256": "9f82fceedf29115ff549fa312bea77e6c17d1497f9966e807bf9e4727cc147ce",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Quarry Beetle",
+      "mana_cost": "{4}{G}",
+      "type_line": "Creature — Insect",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17498,
+      "module": "card_17498",
+      "path": "hou/ramunap_excavator.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "4f819ba4-52ef-4fdd-8e4c-5ae3b2f44db5",
+      "facts_sha256": "491503af3b562c3c5813282b5740bd8c84f7c335d4fa15e54fd9a2d8b7af7610",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ramunap Excavator",
+      "mana_cost": "{2}{G}",
+      "type_line": "Creature — Snake Cleric",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17499,
+      "module": "card_17499",
+      "path": "hou/ramunap_hydra.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "a2dadaf5-eaa1-4c43-9e21-bb2334ceb918",
+      "facts_sha256": "9f9289dd7ad48ac1ff312bb46adc24f3ef48e4bd78bbf64ca9395a97f9fa8462",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ramunap Hydra",
+      "mana_cost": "{3}{G}",
+      "type_line": "Creature — Snake Hydra",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Reach",
+        "Vigilance",
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17500,
+      "module": "card_17500",
+      "path": "hou/reason_believe.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "e2b152ea-82d5-465e-8e13-3d62aacd6692",
+      "facts_sha256": "7154b930b1574a31b334ab0e96641f2f0f9c02f640e4dd46931fd621c62fc061",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Reason // Believe",
+      "mana_cost": "{U} // {4}{G}",
+      "type_line": "Sorcery // Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Aftermath",
+        "Scry"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17501,
+      "module": "card_17501",
+      "path": "hou/reason.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "e2b152ea-82d5-465e-8e13-3d62aacd6692",
+      "facts_sha256": "7154b930b1574a31b334ab0e96641f2f0f9c02f640e4dd46931fd621c62fc061",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Reason",
+      "mana_cost": "{U}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Scry"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17502,
+      "module": "card_17502",
+      "path": "hou/believe.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "e2b152ea-82d5-465e-8e13-3d62aacd6692",
+      "facts_sha256": "7154b930b1574a31b334ab0e96641f2f0f9c02f640e4dd46931fd621c62fc061",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Believe",
+      "mana_cost": "{4}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17503,
+      "module": "card_17503",
+      "path": "hou/refuse_cooperate.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "7db22241-fe43-4071-9af9-de1cf394f7f5",
+      "facts_sha256": "bb35e6c9933a6e22d7748d0db8945f9c996b951a7b71b27809195af0d68a8a09",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Refuse // Cooperate",
+      "mana_cost": "{3}{R} // {2}{U}",
+      "type_line": "Instant // Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17504,
+      "module": "card_17504",
+      "path": "hou/refuse.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "7db22241-fe43-4071-9af9-de1cf394f7f5",
+      "facts_sha256": "bb35e6c9933a6e22d7748d0db8945f9c996b951a7b71b27809195af0d68a8a09",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Refuse",
+      "mana_cost": "{3}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17505,
+      "module": "card_17505",
+      "path": "hou/cooperate.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "7db22241-fe43-4071-9af9-de1cf394f7f5",
+      "facts_sha256": "bb35e6c9933a6e22d7748d0db8945f9c996b951a7b71b27809195af0d68a8a09",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Cooperate",
+      "mana_cost": "{2}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17506,
+      "module": "card_17506",
+      "path": "hou/resilient_khenra.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "eb23f999-e7f9-4082-b322-5b00ba64b458",
+      "facts_sha256": "6f3d20319e93a15b3bf757cd7bad5e86f38d6e6e18305185d0b5628898325e44",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Resilient Khenra",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Jackal Wizard",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Eternalize"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17507,
+      "module": "card_17507",
+      "path": "hou/resolute_survivors.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "3d699db7-cc52-4ee3-947b-0ba291bf037a",
+      "facts_sha256": "f72dcec9e6cd9ad9e64e049e36ff5e4f69fae57dfc43d85fa5d4ab4164c7f385",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Resolute Survivors",
+      "mana_cost": "{1}{R}{W}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Exert"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17508,
+      "module": "card_17508",
+      "path": "hou/rhonas_s_last_stand.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "01c729d7-9b80-479d-8d30-ae47c76c2c50",
+      "facts_sha256": "6f4b9fb8b4c90554a14c6c1c5245bf0a04bb8de90c11cbd10ee865397fbc6b18",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Rhonas's Last Stand",
+      "mana_cost": "{G}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17509,
+      "module": "card_17509",
+      "path": "hou/rhonas_s_stalwart.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "8c95230b-7a4a-4293-ab5f-2070d951082b",
+      "facts_sha256": "5af1e6dc07a0dffb32e36cfd771399c71a104cb802f1c7fea9197397a0d8c580",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Rhonas's Stalwart",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Exert"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17510,
+      "module": "card_17510",
+      "path": "hou/river_hoopoe.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "058bbc0a-9c09-4c98-8735-83255a71bbca",
+      "facts_sha256": "0deaa4f8da5ca9d8fd48906232a39d3ce047e91a5519f0ad377ac82978afa490",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "River Hoopoe",
+      "mana_cost": "{G}{U}",
+      "type_line": "Creature — Bird",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17511,
+      "module": "card_17511",
+      "path": "hou/samut_the_tested.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "fffdc2ac-bde4-4e4c-a5bd-0e6c6e49ad91",
+      "facts_sha256": "78b6506471b8536055ac6f904e27708e097dfcc1f453178e7624409421d0a012",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Samut, the Tested",
+      "mana_cost": "{2}{R}{G}",
+      "type_line": "Legendary Planeswalker — Samut",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17512,
+      "module": "card_17512",
+      "path": "hou/sidewinder_naga.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "92247856-35a4-4c1d-90bc-fa0d28524ecd",
+      "facts_sha256": "8b95785d7882be5e2abc709f1a59055a87f082fb2aba531c16c800222928db1d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sidewinder Naga",
+      "mana_cost": "{2}{G}",
+      "type_line": "Creature — Snake Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17513,
+      "module": "card_17513",
+      "path": "hou/sifter_wurm.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "ed36b1f6-2922-46a9-b48d-b9ebedb9a142",
+      "facts_sha256": "56d2c95a9009df7711feb1133b195e008a93ff827bab1c8e9d4862fd2278eb7b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sifter Wurm",
+      "mana_cost": "{5}{G}{G}",
+      "type_line": "Creature — Wurm",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Trample",
+        "Scry"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17514,
+      "module": "card_17514",
+      "path": "hou/struggle_survive.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "0b1f2522-960c-405f-9622-4cadbc7ba545",
+      "facts_sha256": "2a38ff177e3c4a635089e70dd25124d660e4b0c90bdcff5930629dfff9297a45",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Struggle // Survive",
+      "mana_cost": "{2}{R} // {1}{G}",
+      "type_line": "Instant // Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 12,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17515,
+      "module": "card_17515",
+      "path": "hou/struggle.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "0b1f2522-960c-405f-9622-4cadbc7ba545",
+      "facts_sha256": "2a38ff177e3c4a635089e70dd25124d660e4b0c90bdcff5930629dfff9297a45",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Struggle",
+      "mana_cost": "{2}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17516,
+      "module": "card_17516",
+      "path": "hou/survive.rs",
+      "set": "hou",
+      "category": "split_face",
+      "oracle_id": "0b1f2522-960c-405f-9622-4cadbc7ba545",
+      "facts_sha256": "2a38ff177e3c4a635089e70dd25124d660e4b0c90bdcff5930629dfff9297a45",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Survive",
+      "mana_cost": "{1}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Aftermath"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17517,
+      "module": "card_17517",
+      "path": "hou/tenacious_hunter.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "8c7436fa-4802-405b-ba45-4e14f14a3d8e",
+      "facts_sha256": "5a3316a399b2bc8529239e19df72ccc2d1da7e5be74f40cae4ad4f7348ef8cd3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tenacious Hunter",
+      "mana_cost": "{2}{G}{G}",
+      "type_line": "Creature — Crocodile",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17518,
+      "module": "card_17518",
+      "path": "hou/the_locust_god.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "e025a714-02da-4b0c-8021-cf3e8dc9b19e",
+      "facts_sha256": "37d0cb91c0fbc4ff8cdfb678a9eccef1763ab2188da3e7e33820ac308475f559",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "The Locust God",
+      "mana_cost": "{4}{U}{R}",
+      "type_line": "Legendary Creature — God",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17519,
+      "module": "card_17519",
+      "path": "hou/the_scarab_god.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "c75e55f2-fd6c-4816-9d96-21eeb8369aff",
+      "facts_sha256": "88e767f4156a4dbd14d15df2a609543d3d8c3d3d0c7d20691d9127ca17e4d72f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "The Scarab God",
+      "mana_cost": "{3}{U}{B}",
+      "type_line": "Legendary Creature — God",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Scry"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 17520,
+      "module": "card_17520",
+      "path": "hou/uncage_the_menagerie.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "d2043685-f091-444f-9c35-d238afa24d7b",
+      "facts_sha256": "a01a5a23c7f4ad41ed5f8dbc82bc3d8f77ad3f4926b30d786eed15afed1988e7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Uncage the Menagerie",
+      "mana_cost": "{X}{G}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17521,
+      "module": "card_17521",
+      "path": "hou/unraveling_mummy.rs",
+      "set": "hou",
+      "category": "physical",
+      "oracle_id": "ea30f395-86fc-444f-8c9e-b9876287084e",
+      "facts_sha256": "9168f4eab7c7ea35f4aac9b0401d397faf1f09a2487c6278f5318a1c8d4ffbe8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Unraveling Mummy",
+      "mana_cost": "{1}{W}{B}",
+      "type_line": "Creature — Zombie",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
       "oracle_keywords": [],
       "kind": 1,
       "legendary": false,

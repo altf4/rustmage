@@ -24,7 +24,7 @@ check_record!(
     switch [rng, search_chance, cast_rollback, entry_batch, transform_choices, zone_rules],
     replay [
         outside_game, library_top, paradigm, linked_choices, combat_rules, combat_payment,
-        attack_enlist, ending_turn, turn_skips, untap_skips, player_control, turn_schedule, day_night,
+        attack_enlist, attack_exert, ending_turn, turn_skips, untap_skips, player_control, turn_schedule, day_night,
         dungeons, bound_sources, mana_lots, controls, temporary_controls, casting_prohibited,
         noncreature_casting_prohibited, spell_allowance_until_cleanup, damage_prevention_prohibited,
         life_gain_prohibited, temporary_abilities, adapt_counter_overrides, self_granted_abilities, suspected,
@@ -195,7 +195,7 @@ check_record!(
         riot, copy_preparation, delayed_return_exile, exile_on_exit,
         attach_to_controlled_creature, uses_next_enchantment_creature_counters, choice,
         attachment_copy, gift, before, zone_plan, source_before, meld, craft_materials,
-        face_down, controller, opponent_controller_replaced, loses_printed_land_abilities,
+        face_down, controller, opponent_controller_replaced, loses_printed_entry_abilities,
         battle_protector, destination, tapped, attachment, specified_attachment,
         player_attachment, role_after, suspect_after, life_bonus, effect_counter,
         effect_counter_kinds, type_entry_counters, effect_counters, post_entry_counters,
@@ -318,7 +318,7 @@ check_record!(
         combat_damage_since_last_own_turn, noncombat_damage_dealt_by_color_this_turn,
         drew_in_own_draw_step, cards_discarded_this_turn, permanents_sacrificed_this_turn,
         cards_library_to_graveyard_this_turn, descended_this_turn,
-        cards_left_graveyard_this_turn, food_sacrificed_this_turn,
+        cards_left_graveyard_this_turn, cards_entered_graveyard_this_turn, food_sacrificed_this_turn,
         controlled_creature_died_this_turn, controlled_creatures_died_this_turn,
         controlled_creature_departures_this_turn, controlled_creatures_exiled_this_turn,
         life_gain_events_this_turn, life_gained_this_turn, life_lost_this_turn, lost_life_last_turn,
@@ -500,7 +500,7 @@ check_record!(
     search::SearchChoice,
     switch [],
     replay [
-        spec, defer_shuffle, entry_counters, minimum, different_names, include_graveyard,
+        spec, defer_shuffle, entry_counters, minimum, different_names, include_graveyard, require_graveyard_matches,
         library_prohibited, distinct_colors, distinct_powers, paired_qualities, selected,
         distributed, partition_cohort, destination_pending
     ]
@@ -588,16 +588,23 @@ check_record!(
 );
 
 check_record!(
+    replacements::DamageRedirectionRecipients,
+    switch [],
+    replay [by_player, by_target]
+);
+
+check_record!(
     replacements::DamageBatch,
     switch [],
     replay [paused, events, remembering, heals, damage_counters, damage_mills, prevention_triggers,
-        prevented_for_tokens, whole_event_shields, used_preventions, chosen_player_redirection, order, next, used, from_white_spell]
+        prevented_for_tokens, whole_event_shields, used_preventions, chosen_player_redirection, redirect_recipients,
+        order, next, used, from_white_spell]
 );
 
 check_record!(
     CreatureDamageRedirectionView,
     switch [],
-    replay [id, source, source_card, controller, recipient, player_and_permanents_this_turn]
+    replay [id, source, source_card, controller, recipient, player_and_permanents_this_turn, follow_source_attachment]
 );
 
 check_record!(
@@ -662,4 +669,14 @@ check_record!(
     event_objects::DepartureQuantities,
     switch [],
     replay [creature, owner, counters, mana_value, sacrificed, arrival, graveyard_companion, merged_arrivals]
+);
+
+check_record!(exert::AttackExert, switch [], replay [slots, next]);
+check_record!(exert::AttackExertSlot, switch [], replay [source, line, trigger, paid]);
+
+// The completed targeting and program history reconstruct the optional exclusion.
+check_record!(
+    effect_choices::RepeatedLifeChoice,
+    switch [],
+    replay [payer, remaining, life, excluded_sacrifice]
 );

@@ -301,10 +301,11 @@ impl Game {
             },
         )
     }
-    pub(super) fn start_top_land_selection(
+    pub(super) fn start_private_top_type_selection(
         &mut self,
         item: &SpellView,
         destination: LibraryPickDestination,
+        selected_kinds: u16,
     ) -> bool {
         let stage = match destination {
             LibraryPickDestination::Hand => TopLandStage::Hand,
@@ -319,9 +320,9 @@ impl Game {
         };
         let object = self.object_ref(id);
         let kinds = self.current_kinds(id);
-        let land = kinds & 2 != 0;
+        let matches_type = kinds & selected_kinds != 0;
         let battlefield = stage == TopLandStage::BattlefieldOrHand;
-        let eligible = land
+        let eligible = matches_type
             && (!battlefield
                 || !ability_world::CharacteristicWorld::battlefield_entry_prohibited(
                     self, id, kinds, false,
@@ -329,7 +330,7 @@ impl Game {
         self.remember_private_library_top(owner, owner, object);
         self.state.active_resolution_mut().selection = Some(Box::new(LibrarySelection {
             // Ineligible hidden cards still take the same first decision. The
-            // opponent must not infer landness from public resolution pacing.
+            // opponent must not infer the hidden card type from resolution pacing.
             alternating: None,
             other_reveal: None,
             top_land: Some(stage),
@@ -338,7 +339,7 @@ impl Game {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Any,
                 optional: true,
-                reveal: land && !battlefield,
+                reveal: matches_type && !battlefield,
                 remainder: LibraryRemainder::Keep,
             },
             owner,

@@ -360,6 +360,11 @@ impl Game {
             return true;
         }
         let origin = self.spell_origin(card);
+        // A permission to cast from another zone cannot override the printed
+        // restriction. This also checks the recorded origin during payment.
+        if origin != Zone::Graveyard && definition.has_aftermath() {
+            return true;
+        }
         if origin == Zone::Hand && self.hand_play_prohibited(actor) {
             return true;
         }
@@ -652,12 +657,22 @@ impl Game {
             && (kind != GraveyardCastKind::Play
                 || !cast_origins::graveyard_land_plays_prohibited(self, player)
                     && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, card))
-            && ((kind == GraveyardCastKind::Play
-                && object.card.is_land()
-                && object.card.has_mayhem_land()
-                && self.discarded_to_graveyard_this_turn(card))
+            && ((kind == GraveyardCastKind::Cast && spell.has_aftermath())
+                || (kind == GraveyardCastKind::Play
+                    && object.card.is_land()
+                    && object.card.has_mayhem_land()
+                    && self.discarded_to_graveyard_this_turn(card))
                 || (kind == GraveyardCastKind::Cast
                     && self.turn_graveyard_spells_and_exile_cards(player))
+                || (kind == GraveyardCastKind::Cast
+                    && !spell.is_land()
+                    && spell.has_cycling()
+                    && cast_origins::has_fragment(self, player, |fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::CastCyclingSpellsFromGraveyard
+                        )
+                    }))
                 || (kind == GraveyardCastKind::Cast
                     && !spell.is_land()
                     && crate::cards::CastFilter::Permanent.matches(spell)

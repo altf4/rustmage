@@ -117,6 +117,7 @@
 01ab7724-1967-4da6-aebd-3729983d6a0e	Bloodthorn Flail
 01b3af6d-ab7d-4137-a94a-1cf2cbfd9d44	Lich's Caress
 01c179aa-533e-47e1-b6e5-c35587a39680	Thran Vigil
+01c729d7-9b80-479d-8d30-ae47c76c2c50	Rhonas's Last Stand
 01cd52f9-7fac-4396-bec7-d06bf683e011	Akki Rockspeaker
 01cdaf69-f53a-4735-92f2-ef149de4d5c9	Snow Villiers
 01cf689c-5a64-4ecf-b45d-3f385c9b212b	Thraxodemon
@@ -337,6 +338,7 @@
 04e615e6-4088-4170-904c-f2d4bcebed59	Starry-Eyed Skyrider
 04ea21b3-084b-4746-9b49-99b6ef4f0885	Thrumming Hivepool
 04ea7e88-7ea5-4b4c-9a7c-2a6ac0bc0682	Absorb Vis
+04f0c489-3d1e-4ee4-a0ab-7983ae643ecb	Chaos Maw
 04f2c320-dfcc-440a-9e24-3c2083d74e7c	Jiang Yanggu, Wildcrafter
 04fbb7aa-0dd4-4ac6-837d-822227fb6356	Faerie Guidemother
 04fd8c1f-80e5-4b3d-b63e-7af6ccafbbaa	Wildfire Howl
@@ -356,6 +358,7 @@
 05425f2f-7228-4bf5-8fe1-6fe99107e8e0	Spined Wurm
 054a0193-861e-4644-ab0a-8aa33407abc8	Kor Skyfisher
 054c6250-ac96-42f6-931d-925761ab7764	Power Plant Worker
+054fedbb-062e-491e-9a94-594fda33094f	Crested Sunmare
 05551d91-50c6-46d1-86a4-cd3d177d0923	Anim Pakal, Thousandth Moon
 0566ab5d-c804-4ac0-add2-87fc352b4c7e	Phyrexian Awakening
 056b5d53-f2fd-4e83-9fd3-d8f0d0be64b9	Bounty Agent
@@ -371,6 +374,7 @@
 0587fe46-1bed-4ef3-b087-04d4cc6a334d	Hamato Ninpō
 058917c1-21ab-488a-9f9c-591c55f3c596	Diabolic Edict
 058a8475-649f-433a-b258-42bc03bf40ba	Grotesque Mutation
+058bbc0a-9c09-4c98-8735-83255a71bbca	River Hoopoe
 058dae67-807e-4542-ae51-f2b1216ffaed	Retrofitted Transmogrant
 0594f19c-c4c2-4812-8f4d-5630fc24c47a	Swooping Lookout
 0595b074-8f25-469d-9e82-ed60c4a7a2cd	Benalish Honor Guard
@@ -686,6 +690,7 @@
 0aa9ee99-69a8-452b-a0d5-001384bdff3c	Omen of the Dead
 0aaefa00-86f4-4e12-87ae-3a362d862fa4	Centaur Rootcaster
 0ab090db-f8fc-42ff-95db-e9370796db97	Perilous Voyage
+0ab0be8e-d6be-411b-827f-584bb5d03766	Razaketh's Rite
 0ab43fc3-53ec-4686-873d-8dbeee2634f4	One with the Stars
 0abc993b-18c7-4bb8-aa58-0d06a41cb48f	Gisa's Bidding
 0ac5c149-f6af-46b6-974e-14689e9a583d	Clawing Torment
@@ -707,6 +712,7 @@
 0b137853-7cb9-424b-8285-12938991eafb	Pillage
 0b16a650-68b0-44dc-a9e1-15b7966e0b18	Orcish Oriflamme
 0b19082c-8f80-448b-9e1b-0f324a159409	Builder's Talent
+0b1f2522-960c-405f-9622-4cadbc7ba545	Struggle	Survive
 0b21ab85-2405-4410-9624-fb3c7d11ba56	Ember-Eye Wolf
 0b23d9aa-d4ed-4ccf-8810-4a4d11d6fb9c	Lively Dirge
 0b2481d6-97a0-4f92-b7e5-3451863fd7fb	Archangel Elspeth
@@ -907,6 +913,7 @@
 0e2c11b2-d95f-4402-9a4a-afd3f7ffb8be	Eureka Moment
 0e2f8758-7457-4b54-ae61-a9c68cea4a23	Chrome Cat
 0e3099ca-ac2b-4163-bef7-e62a84567744	Order of the Sacred Bell
+0e31d70e-2b5e-4c32-81cf-aed2a13e8aa5	Vizier of the True
 0e3246ef-e0b4-49bc-a715-b69c4b6be461	Skola Grovedancer
 0e3ac581-3d78-4879-9afb-3db69c5c47a5	Archon of Absolution
 0e3ac78c-8a98-4786-b86c-ecfe61e13c83	Vodalian Soldiers
@@ -1061,6 +1068,7 @@
 10871545-1c44-4e31-a49a-5b16c3b5cac5	Felhide Minotaur
 10916f33-aaa6-43a1-9835-b60fd061161f	A.I.M. Synthoids
 1091c83a-a4b9-457f-a69a-9a44a7e10759	Echo, Perceptive Prodigy
+1099588c-cc26-4523-8bd2-90e1e1433f53	Overwhelming Splendor
 109cdefd-e8cc-4ac7-b6ba-2cfdef8d780f	Icetill Explorer
 109f7a7d-dc08-4c8f-8065-93c620a9194e	Faerie Squadron
 10a66403-606d-4814-9583-50cdcd6976e0	Bankrupt in Blood
@@ -1242,6 +1250,7 @@
 135e6545-4ec5-4136-9019-3fda92052b7a	Lys Alana Bowmaster
 135eb851-3f2d-45c5-bfb9-49d1e6c98344	Folk Medicine
 13613f6e-a6e4-4493-b029-8ec11610c29f	Ground Assault
+136c9ecb-59b4-4ef6-bcb2-7b8d3df3ee75	Razaketh, the Foulblooded
 13718d93-fe46-4a18-a511-88649ef1c9de	Sovereign's Bite
 137594f7-2422-461b-a3ae-7ce3c135e0c7	Hill Gigas
 137e0ad2-e10a-4327-86a3-5ac7bc7fc469	Raging Spirit
@@ -1475,6 +1484,7 @@
 16cf1cf9-6900-406c-a5b4-0e5750f530e0	Plague Rats
 16d2a56a-7181-4ef3-866b-10dd8615d9e9	Jacob Hauken, Inspector
 16da72a3-d980-4dd8-99f2-8191cce00978	Mythos of Nethroi
+16da9e4b-c6ee-4e70-8653-31ca147f3b01	Claim	Fame
 16e48b95-f030-400c-a2b7-c3f3111cc165	Excavated Wall
 16e555f2-5aa8-4100-a036-eed48db0e84a	Bone Saw
 16e9c452-6288-4da8-813d-2eb6b7a538c3	Valley Mightcaller
@@ -1651,6 +1661,7 @@
 194af2be-50c7-484b-bdd3-402bad70335b	Donatello, Way with Machines
 19504e19-2886-4d28-a813-b798a9a446a2	Alien Symbiosis
 195107ad-879d-4b02-a44a-a3ba70fedf88	Desert
+195736a9-d8b0-4c74-abe9-0289aa83c67d	Wildfire Eternal
 195837b4-e5e4-479d-8dab-6ac77f9fcd83	Chaplain's Blessing
 195ab0c7-0848-4803-a299-9155e1f56a85	Mesmerizing Dose
 195c6453-e5cc-4b3b-8518-eaccf29bc4a6	Canopy Claws
@@ -1907,6 +1918,7 @@
 1d41aacf-e15d-4457-b12a-c71bcdb7b5de	Captain's Tutelage
 1d453331-6b8e-4d3d-b658-683eab2760da	Hobgoblin, Mantled Marauder
 1d4e7422-2e26-49ce-beef-08f61583089a	Armasaur Guide
+1d569df1-23cf-4e01-8ef9-a1a8b815f11e	Fervent Paincaster
 1d5e32b1-1a2d-4b3d-80f2-f8c688b90587	Pouncing Cheetah
 1d5ff280-7f4d-4801-aefd-9b6e6b1f2818	Ajani, Caller of the Pride
 1d60c80d-9a95-4051-bbf7-02ca51ee1be2	Scrawling Crawler
@@ -2163,6 +2175,7 @@
 21aaecc7-b9ec-4068-8e47-4dffaa12f102	Broadcast Rambler
 21ad3d41-54e9-48f9-b150-be65f52ae464	Ninth Bridge Patrol
 21b8d59f-a90d-44ff-a2e3-9f439ac3e14a	Semester Foreseer
+21bb3c03-c1c0-40ec-8df4-8d0054c3742b	Visage of Bolas
 21c768fa-4f1a-4a1a-abb9-e69e17426233	Shimmerwing Chimera
 21c77cdb-9ba1-4621-b096-7eb94c076cef	Red Sun's Twilight
 21d3db6b-58cc-435c-bfd6-8320f6efcbbe	Forceful Denial
@@ -2231,6 +2244,7 @@
 23102d8a-3a93-4e83-af5b-401c85ba9dbc	Spikeshell Harrier
 2313a3f9-3eac-4684-a25e-6a6ae445a723	Veteran Guardmouse
 23140c6f-c674-4d13-9b78-bce0ffcb981f	Melek, Reforged Researcher
+2317a33f-665e-4cbc-bb5c-16b912ac2eef	Angel of Condemnation
 23195903-04e1-4461-a4ac-f0ce39f21c20	Strength in Numbers
 231f8edb-4ea1-44be-8794-b76a31462dfc	Divine Offering
 2321b4fc-6b73-4d1a-84cc-13524adb0899	Yathan Tombguard
@@ -2343,6 +2357,7 @@
 24bd190c-04bf-44d3-97ba-9dafd9adf7ae	Watchwing Scarecrow
 24c3c505-ddaa-4adb-983e-7c78d9933cc7	Soulcoil Viper
 24cd8f54-c1d4-4040-93bf-a7b9b719ac30	Consuming Tide
+24ce3dbe-2b61-43a6-ab16-32b37e385127	Proven Combatant
 24d0f5e7-0d9e-4b76-900e-a7274e80312d	Mulldrifter
 24d22bcb-8a77-4c47-a508-6f4bc093c1d0	Parhelion II
 24d2e266-2dcb-40f1-a465-cfc63e9aa6ae	Basilica Guards
@@ -2412,6 +2427,7 @@
 25dce517-ac0a-4577-89ed-04296c7c4069	Sedgemoor Witch
 25eaa977-ca85-4f8d-8be5-9297a3edb14f	Gyruda, Doom of Depths
 25ec6309-0ccb-4f27-80f1-ec6dcc6461fa	Seismic Spike
+25edb501-11b5-4617-8a65-2eb4869cccd5	Act of Heroism
 25edeff3-7727-4b80-9459-2bb6b8587fb9	Hornet Sting
 25f0527c-1340-4218-970f-9e4f84ef96e8	Severed Strands
 25f5cca6-a414-46d9-82e3-ce2fa21b14ca	Even the Score
@@ -2669,6 +2685,7 @@
 2a98f634-d739-47a7-98cb-b7f935cd65ef	Sabertooth Outrider
 2aac0ddc-1005-4049-a337-fe86e092b461	Rebuild the City
 2aac3575-4a06-452c-bb0f-68dc34086226	Sparring Regimen
+2ab857cc-64b9-4115-8fa5-6dfae9edbdb5	Farm	Market
 2abaab80-1d0d-4670-8e9e-f4dfc1778f98	Fill with Fright
 2ac0d584-997b-4d11-aecf-f1494eebc94c	Narnam Cobra
 2ac1c95c-2a9d-40bc-9cad-9cadfa3f19f7	Kazandu Mammoth
@@ -2786,6 +2803,7 @@
 2cb1c213-b3f2-4433-8f89-6a3b4c3d2795	Kroxa, Titan of Death's Hunger
 2cb95721-56c8-4008-8055-579a5a97fc8b	Gaea's Gift
 2cb96408-9195-4e41-ad9a-f8c74fbad083	Torens, Fist of the Angels
+2cb968c4-5b50-4242-8db7-dd1fa9ce4948	Ominous Sphinx
 2cbccc46-bdef-4dfb-90a4-0278c5c8488a	Quandrix, the Proof
 2cc075da-f79b-4050-84eb-2c1b9a30260c	Hexhaven Dueling Arena
 2cc439e8-d112-44e6-bc5a-6e99333c519a	Benalish Marshal
@@ -2906,6 +2924,7 @@
 2e9289d6-dbc6-456d-88cf-d1f534e731d6	Firebrand Archer
 2ea2bf6c-a427-4d0c-b447-159959327697	Sapphire Charm
 2ea95e03-b95d-4ccf-afc6-1a26ac6cf354	Sergeant-at-Arms
+2eac0c6a-b289-4b75-9571-59869e62d180	Solitary Camel
 2eb16535-718f-4b88-92bc-96429d796327	Syr Ginger, the Meal Ender
 2eb2f6a2-e31a-4d3e-93ce-100394899014	Kotis, the Fangkeeper
 2eb69a8f-9456-4852-b868-85ae609d3441	Bountiful Landscape
@@ -3054,6 +3073,7 @@
 30929713-47dc-40f0-883c-4bd41aa399d5	Nimble Innovator
 3094f214-5aa8-4003-8a1e-035485dfb978	Godtoucher
 30997b43-fc13-41d3-8064-1ccc2cb6fd2b	Raging Goblin
+30a0a6c2-1fbb-4784-ab96-22611d57e62c	Torment of Hailfire
 30a9ad0e-1b23-41ce-bacc-3b27f78ef628	Boulder Dash
 30ab812f-a055-4c68-ad81-9dd23e38827f	Knight of the New Coalition
 30aefabc-5fd2-451b-aa93-8e5a972c7691	Into the North
@@ -3568,6 +3588,7 @@
 38b23fe1-0e76-494a-ad9b-bc22c7d21a5e	Sunder Shaman
 38b4798d-47cc-4ffd-8b0b-e90b5da2ee2d	Naiad of Hidden Coves
 38bdb4f8-012e-460c-ad20-e51bec1e6745	Streetbreaker Wurm
+38bfc0bc-66a6-4d9e-9186-5ccaef773014	Steadfast Sentinel
 38c43f30-0e01-4dcd-88fc-f1de318a5e29	Highly Illogical
 38c588ae-7254-4fae-aa9a-03e2a5524492	Seraph of Dawn
 38c83332-2d21-450c-ae97-34109b565f59	Tyrite Sanctum
@@ -3877,9 +3898,11 @@
 3d563149-7d4e-43e5-b701-28e3212051ec	Raging Regisaur
 3d5b6151-d985-423b-8ade-f00958bbd3f6	Armed and Armored
 3d62c8f8-7a1c-4771-891d-05fdaa56bf47	Vodalian Merchant
+3d699db7-cc52-4ee3-947b-0ba291bf037a	Resolute Survivors
 3d6af1ee-16d2-4b82-8d9f-6d956603a746	Dinosaur Stampede
 3d6fa57a-aa53-4b5c-b8af-a7612c823117	Faithless Looting
 3d713c11-36a7-4b19-8c42-a9b61ef5902c	Thundering Raiju
+3d747c43-a09b-4209-b042-2b89156612d8	Vile Manifestation
 3d794629-9014-460a-8d3b-785eadc1cdb5	Wickerbough Elder
 3d79cbe2-cf1b-4313-ab47-0118fcdbfc6c	Phylath, World Sculptor
 3d8aae86-266f-4bfd-a058-0fe12b5ea354	Ceremonial Guard
@@ -3965,6 +3988,7 @@
 3ec767f2-40ba-46c9-b7cd-5821986dda0c	Deeproot Wayfinder
 3ec889bc-f4d7-492a-91c3-d3691eb90eac	Huatli, Warrior Poet
 3ecaefc8-ead2-47a3-a7ea-b030faab65a7	Quirion Ranger
+3ecc4b57-3e0c-48b8-9952-e4b63b6bc45d	Appeal	Authority
 3ece897d-5b52-4fca-9f97-d7e864134c0b	Crush Dissent
 3ed41d2d-211b-4013-8562-8c64d54cc43a	Ramos, Dragon Engine
 3ee5d7b6-0263-4239-a5fb-de1e1a220c55	Ketria Crystal
@@ -4035,6 +4059,7 @@
 3fc640dd-6292-4d36-82fb-bd366bc00bd3	Infernal Scarring
 3fcd1432-66d0-40e1-85ef-b57a6fa94b7c	North Pole Gates
 3fd2651d-89fb-4bd1-af4a-f7eae7ef9fd2	Flameborn Viron
+3fd8ba0c-75ec-43ea-8706-f71e6cf1d236	Champion of Wits
 3fdba8ee-6dfe-480d-b84a-43922229d9b4	Exploratory Mission
 3fdc082b-1abf-4715-9d66-105981c1f989	Steelgaze Griffin
 3fdc76b0-450a-4fcb-8a64-113edce67f3d	Bronze Walrus
@@ -4122,6 +4147,7 @@
 412eb5ec-bf13-45fb-94b3-c41e62b19d1d	Savior of the Sleeping
 4139f40a-873b-4842-96a2-b7875de1c20a	TCRI Building
 413fb2db-f1a1-4d22-ac37-a52821d35ca2	Dragonback Assault
+41459587-7509-404e-bd7d-fb8831dee789	Hostile Desert
 4145c75d-d052-40d2-8ef4-0a08071582b8	Rally the Forces
 414c97a3-cf31-4145-a431-3b1ad4343947	Sparring Mummy
 415e9484-0788-4c00-bb1f-19308511114b	Cateran Persuader
@@ -4401,6 +4427,7 @@
 45873747-f2a4-4d83-9492-bfc97df7b605	Ravenous Robots
 45900b2f-f6a9-4c42-9642-008f3c1cf6dd	Tarmogoyf
 4591e1e5-5cac-4812-80e0-67c1237862d3	Aven Farseer
+459d7385-11b9-4f81-a6c1-0a77d163a0e5	Dagger of the Worthy
 45a8c126-5396-4736-a37e-460a50706a98	Escape to the Wilds
 45b1a19b-6a0c-4534-9106-99c2e5fc30d6	Khaaaaaaaaaaaannn!
 45b42694-9ee8-44f3-9de3-aa2c0f1b6a13	Jungle Lion
@@ -4440,6 +4467,7 @@
 464372ef-0b16-4b8d-ba6f-fbf5c905c479	Behold the Unspeakable
 4644013f-c96a-450e-a7bc-ddfa7a563050	Super-Skrull
 46466819-3c8b-4f7e-82c2-93cb0118a6e6	Skybridge Towers
+464749e1-9df2-47d0-8fcd-516f566022b5	Lethal Sting
 464968a8-865e-4ac8-927e-7c931e3dabb3	Black Market Tycoon
 46535f8e-1bcd-4588-ac6c-a4bc89c379c8	Abzan Banner
 46570366-5e58-40b7-b725-833321a3b7b1	Niv-Mizzet, Guildpact
@@ -4709,6 +4737,7 @@
 4a74cccb-5d75-4362-9c9e-2622096544fe	Nyxborn Colossus
 4a782bf9-4051-4613-8852-33b0d85a0edd	Ajani's Welcome
 4a7a55a3-568c-4c31-9460-5b94dc0121d8	Hungry Ghoul
+4a7a5ea9-b633-459f-bcd4-40de53afce0e	Swarm Intelligence
 4a7c7ecc-df72-4da0-af35-dd0af58ec02c	Mister Hyde, Monster Within
 4a7fef1e-3f11-4350-86da-6f1315fedc53	Ferocious Tigorilla
 4a83c2fa-f2d2-4b86-8407-4269f127936d	Depopulate
@@ -4790,6 +4819,7 @@
 4b9abe7f-050f-4d0a-bc01-f442164f95de	Ranger's Longbow
 4b9f6a6e-c168-4732-b454-2272d56636da	Shire Scarecrow
 4ba4cb4b-f421-4abd-8fcf-a01174447790	Selfcraft Mechan
+4ba5bcee-fc95-4d05-965e-b1762529ec5f	Torment of Scarabs
 4ba661d7-1cb8-4fec-bfaa-5f2797235fcf	Jiang Yanggu, Never Alone
 4ba82d8e-1857-40a9-8b42-5d8348c68859	Honor Guard
 4baa7847-dfcc-4aa3-aa64-2deeaa3f013b	Murmuring Volume
@@ -4805,6 +4835,7 @@
 4bdfc580-de51-445b-b170-8c6832e44704	Epic Fight
 4be254e7-d082-4c10-8495-1ef8b80721e1	Oxidda Daredevil
 4bf0427e-5e87-4d32-ad34-1d8946ab96fd	Honored Heirloom
+4bf308fc-a54e-4fba-b0fd-3bedb4db3b18	Dune Diviner
 4bf5402f-7bba-4c0c-aebd-1b231768f2b2	Essence Drain
 4bf589ed-58f8-40ad-bcee-50cb99da02ca	Thief's Knife
 4c054431-3667-4e28-9d68-03b43447c35b	Bilbo's Deadly Slice
@@ -5020,6 +5051,7 @@
 4f7e4aff-ef68-44fe-a0dc-b9ab0ecd7146	Expose the Culprit
 4f7e7c59-e0a9-4b32-96b9-b1abf52f5ef7	Sunmane Pegasus
 4f815ca4-0197-48c7-bfa2-5eb937c615e6	Take for a Ride
+4f819ba4-52ef-4fdd-8e4c-5ae3b2f44db5	Ramunap Excavator
 4f890d42-e4f1-4eed-aa6c-718865de8927	Vizier of the Menagerie
 4f891c68-c959-4210-94e5-94a8e487d5ef	False Summoning
 4f8a70cb-2487-4e6d-9a3f-c6c5313b8e82	Commander Raffi Musiker
@@ -5098,6 +5130,7 @@
 50ace222-57f1-477f-9e06-155d7b403512	Realm-Scorcher Hellkite
 50bee80e-89df-48c2-b608-ba66ff3e794a	Imodane's Recruiter
 50c038a4-6546-4a15-a117-176849edaa3d	Raccoon Rallier
+50c13b38-9865-4c60-b2df-3fd6e3a9c6a2	Inferno Jet
 50c477c1-8457-40f6-bba9-1a4ba0862178	Owlin Shieldmage
 50c7b13d-f217-45de-837c-49f934840368	Wildfire Wickerfolk
 50c97054-77c9-4446-9a41-e4f8877b887d	Forum Necroscribe
@@ -5106,6 +5139,7 @@
 50d6cadc-07e4-479e-90f4-e3a20f769bab	Susur Secundi, Void Altar
 50d6fd91-23d3-4d32-804f-6233e4386904	Ouroboroid
 50dd9e17-6dae-4ff6-8a38-50088c71283f	Thoughtweft Lieutenant
+50ddbea3-7ef4-4f6a-83c9-0c3ea1dfa3c9	Saving Grace
 50de5faa-d22e-4909-a1ff-3810cfcfcb1a	Dissection Tools
 50f1948c-fa27-458d-be14-cb0e09e39f63	Cleansing Ray
 50f644d6-2597-4ad6-8ea8-6b09056f90c0	Knight of Sorrows
@@ -5137,6 +5171,7 @@
 515cee6a-a2e1-4eeb-8e1d-293724313b14	Chandra's Incinerator
 515fb257-ec07-4978-af16-47a10a22ba3c	Kjeldoran Pride
 51622e89-aa5e-4dd6-a078-eb45e8ebb434	Seraphic Steed
+516d1ac4-e831-44b6-8266-131dde7fe802	Tragic Lesson
 51780f71-bf60-4208-94ea-76fa84790fb6	Drivnod, Carnage Dominus
 517be4da-9aa0-4a83-a559-962df0450f2c	Oblivion's Hunger
 517c7295-8ba2-47a6-a1c6-aee722f8ca88	Leonin Skyhunter
@@ -5169,6 +5204,7 @@
 51e9af95-745b-45b9-b870-7f768578fa4f	Icatian Lieutenant
 51f1ceb9-2305-4a4e-b422-7dd7f8deef98	Weigh Down
 51f4eb1f-abf2-425a-b78e-cafac177da89	Nine-Tail White Fox
+51ff3e53-90bb-41bf-80e4-bb3fd51d574a	Hour of Promise
 5202c00a-5e47-43fe-9ed7-52c276120df3	Ghitu Journeymage
 5208a5f2-eebe-4adc-8f29-543b60116817	Sicken
 520abf49-7631-4e7f-889e-547ccc8c3b95	Chandler
@@ -5198,9 +5234,11 @@
 52478437-bb6c-48bb-855d-54a8a4d42d18	Fear of Surveillance
 5249dd0d-3bda-452e-ac6e-774c0ebc2e41	Haste Magic
 5249df56-7571-46c0-882e-cf88e452fb4d	Marsh Viper
+524b00ea-0372-40f9-a6a1-76a8497a1ea6	Nicol Bolas, the Deceiver
 524d81fb-33f5-4e77-ae41-477b91e67be4	Knight of the Tusk
 52512d7a-9b1c-4475-80aa-c95f4efa1015	Fevered Strength
 52562194-4a97-40d2-aa73-7827f7834f2f	Krang, Master Mind
+525d1562-4fb6-4df3-ab6d-ab6a94c866e0	Wretched Camel
 525d98d6-b117-44f4-b19c-3dd26e7c9fd4	Tail Swipe
 525f57df-7d4d-4089-9003-4b01005558dc	Cloud of Darkness
 52630eaf-995e-4d08-be99-888a38b598b2	Fireblade Artist
@@ -5346,6 +5384,7 @@
 5454dddf-c6e5-4b0d-b96d-4904c13606dc	Starport Security
 5456f00c-0bef-4c14-902f-f5c14475f284	Aisling Leprechaun
 545c516f-85a4-4a59-8cfa-03da27121a57	Petrahydrox
+5460c76f-39dc-4db0-acf7-146d533d822b	Burning-Fist Minotaur
 546201d0-3fa5-44e4-a526-ab0945711e49	Shanna, Sisay's Legacy
 5462cb38-7cd7-46e8-a273-35d0d1af45b4	Run Afoul
 54634ef2-cb7a-4203-8e48-2733f8c3911b	Sphinx's Disciple
@@ -5423,6 +5462,7 @@
 55b6434b-1542-40fd-b12a-697d40976582	Ob Nixilis, Captive Kingpin
 55b72b1f-6463-406a-8824-d99a3c028285	Vicious Rumors
 55bc6a7e-2356-48f0-a93a-8bf19044ee4b	Time Stop
+55c419e9-43f2-4d2d-8c13-057a48d47b53	Merciless Eternal
 55c60b29-52c5-428c-9229-11ed0e26bd71	Glory Seeker
 55c7ce94-3cd3-42f3-9dd8-0c118fa626c8	Secrets of the Key
 55cba59c-932c-4295-87dc-9179fbdfbd53	One Last Job
@@ -5432,6 +5472,7 @@
 55d94c09-b6aa-4af5-923a-b4efc2a245df	You Hear Something on Watch
 55dfe722-7487-4d25-b90c-e6ad2c82a671	Tobias Andrion
 55e4b27e-5447-4fc2-8cae-a03e344600c6	Nicol Bolas, the Ravager
+55e897e9-5c70-4e32-8f24-3e0fefa319cd	Nissa's Encouragement
 55eb9310-f24b-410b-850b-a7d0d5117946	Leafkin Druid
 55ede1d4-593d-433c-943a-4db12eeb5fa8	Scalestorm Summoner
 55ef129e-698e-424f-be3c-3fbba6c2cc3e	Thalia, the Survivor
@@ -5655,6 +5696,7 @@
 59642d6f-8a25-4f79-9e81-643eac775658	Time to Feed
 59674589-b174-4150-b8d6-30d25c5ead4c	Break of Day
 59681998-c395-4d37-a419-2a78cf894506	Treacherous Werewolf
+5972f426-4a51-4130-baf5-25407c1499f1	Sunset Pyramid
 597afe7c-a4ba-48d0-9c37-d9affe5ba195	Deadeye Plunderers
 597bd341-c5a0-47a3-9864-1fccab8a2a00	Tangle Spider
 598283f3-ae29-43b9-8743-6c065136dcad	Briarberry Cohort
@@ -5738,6 +5780,7 @@
 5ac65688-0a74-4dc4-b6cb-12bdf8aed01e	Myojin of Night's Reach
 5ac8c234-030d-4ba1-bc2f-d05761045278	Mordenkainen's Polymorph
 5acc8b39-3c3e-4012-8cfd-ac3c2c4ca982	Arc Lightning
+5ace15b8-f853-4c44-b9c7-d307367b612c	Frontline Devastator
 5ace3817-5a98-4eee-b6b9-8c105cea302f	Killer Whale
 5acf1424-6886-4777-be9c-a845502e08bd	Fleshmad Steed
 5acff7a3-bc84-4251-bd37-80231396ac38	Chains of Custody
@@ -5784,6 +5827,7 @@
 5b7abe71-0be3-4dd4-880e-88b65b47ea4d	Pack's Betrayal
 5b7b1839-2b44-4446-80b4-ddb59e4e835e	Undercity's Embrace
 5b7bbc76-22cc-482e-8d65-34cff34c93c8	Unstable Experiment
+5b8084b2-0c3c-4a54-86dc-41f4fe513e99	Apocalypse Demon
 5b83fede-851c-4e9d-98ba-d88f6caffc1b	Sudden Spinnerets
 5b865275-4114-44d0-9832-ae5d3b4efba4	Frog Butler
 5b8be856-c08d-4356-925d-fce843565189	Hidetsugu Consumes All
@@ -5824,6 +5868,7 @@
 5bf93d4f-be59-4aa7-83d5-7c35d1f07fae	Righteous Aura
 5bf9f397-0216-4ec9-a57b-406758dcc233	Undead Servant
 5c034266-8e63-4b43-8f9e-564e6fff6ec1	Smaug's Fury
+5c09d646-afea-4fd0-9752-04820b81cc5b	Eternal of Harsh Truths
 5c0c3f08-4f65-4b04-8bfc-1532160f3e28	Hornet Harasser
 5c0cbc44-6c31-44fe-a3da-a97a37a01726	Voyage Home
 5c104ac8-738a-4a9d-a68b-5706018d2061	Threats Around Every Corner
@@ -5894,6 +5939,7 @@
 5d45fa1f-110c-4bc8-a0fc-ed04556cf639	Rip-Clan Crasher
 5d46e85f-4a04-48b1-afe9-3a47678041d4	Startled Relic Sloth
 5d4ea910-3b16-4f98-89be-c1b2cfff4bf0	Figure of Fable
+5d520dd4-7986-41fa-ab94-9226da751668	Djeru, With Eyes Open
 5d55c397-3828-4e4b-8a61-8c7272ba4800	Flensing Raptor
 5d575b78-3d7b-4860-abc3-e99e429279a1	Mine Raider
 5d58aefe-a3df-4e0a-b679-b967cd5fd2c6	Boggart Cursecrafter
@@ -5992,6 +6038,7 @@
 5ebfa3f5-f80a-4845-bba7-75c4ddb88682	Fire Nation Cadets
 5ec0e58c-99b5-4ebf-8053-f59c30b86ef7	Augmenting Automaton
 5ece1778-fb19-40d5-8bcc-f23033e1d5c0	Rampart Smasher
+5ece7d03-9ee7-4953-a06e-9d8e41874903	Scavenger Grounds
 5ed23ed2-be2f-4958-affe-429f58e9dca5	Gossamer Phantasm
 5ed445c1-8a04-4fab-91ef-4d52db95c3b5	Soaring Thought-Thief
 5ed533a7-82b0-4a71-a9e9-4dffe9d18851	Dreadhound
@@ -6026,6 +6073,7 @@
 5f4e45c1-2bd2-4741-bb97-b6a324c574ba	Giant Dustwasp
 5f532b7f-cb76-4be7-b361-0106c561dcb2	Sami's Curiosity
 5f554df8-c70f-4212-aec7-597fe8a88553	Thrash of Raptors
+5f55d41a-ef93-4d4f-ab55-13ea887e7af2	Unquenchable Thirst
 5f56a303-b3da-41df-a959-7823a87ee60c	Mathemagics
 5f5c5f59-1cc0-4a72-863c-c26db411f114	Night Market Lookout
 5f5e0b10-c8cf-450c-bfd3-bcb0528ec330	Pacifism
@@ -6039,6 +6087,7 @@
 5f7a4ffb-83f7-46e5-b0a7-c8b068af6969	Blazethorn Scarecrow
 5f7c6fa9-4208-4dc8-a75b-9586200d8e19	Attended Socialite
 5f7f0a38-fb7e-4ee8-a712-9aa911f17dae	Champion of Dusk
+5f808e3b-6b69-4b46-8a92-36d960527acc	Nissa's Defeat
 5f84a140-577f-4a1e-a900-793664332fd6	Murasa Brute
 5f97d49c-d0fa-4776-9455-93c1a172cd83	HULK SMASH!
 5f9a968d-cc23-46d3-b28f-3779dd89c531	Pouncing Kavu
@@ -6570,6 +6619,7 @@
 67c603cc-ad66-4a1c-8386-5901c9c01bfb	Variable Chaser
 67ca79d7-9064-4605-8625-b1cfe5cb1b45	Goblin War Paint
 67ceffa4-2fdb-499c-88cd-49fb5eb9be59	Bant Sojourners
+67cf6ba1-55ad-4008-ba1f-96c363a96b16	Kefnet's Last Word
 67d2a021-a042-4e5f-b6e4-39cb35514794	Darkstar Augur
 67d55b4f-944e-4376-93ed-1a240bca1eae	Silversmote Ghoul
 67d66678-a8e6-4f80-bade-1f1daf4b0610	Ashiok, Wicked Manipulator
@@ -6775,11 +6825,13 @@
 6a7f3e1f-6798-4644-b64c-7765f81f0938	Vibrant Cityscape
 6a83768e-672e-4fec-8931-853f5e96d43d	Stasis Snare
 6a84a8a4-c8b0-45ce-af6f-605fcffc395b	Diligent Zookeeper
+6a84eda1-7e72-4b5a-849f-b6e177565aeb	Mirage Mirror
 6a88784c-d3be-4076-83eb-895cc1b50947	Roving Keep
 6a92b011-fd01-4b6a-a17c-73ac1967ff98	Axgard Cavalry
 6a98b586-5187-48a1-bde3-f6141f3e9cb1	Lagrella, the Magpie
 6aac0ae4-d9a7-4c40-a39e-229186c84d74	Triumphant Adventurer
 6aad6906-96ec-4994-bfc3-9a76f893bc8c	Armored Kincaller
+6ab8958b-10a2-4601-a609-7a372a47f36c	Khenra Scrapper
 6abf433e-27da-4abb-b262-3af792a1db23	Myr Convert
 6ac3abba-cf55-4d97-a253-bce45972b050	Teachings of the Archaics
 6ac470a1-c2be-4971-a5ca-10bb189ebe4d	Frenzied Goblin
@@ -6959,6 +7011,7 @@
 6de714e1-446d-4fb9-9e3d-bcd3ec6af9ca	Jungle Hollow
 6de8bdc0-9b2a-4105-bbac-d5a2f73f52dc	Pirate's Prize
 6deba6e8-077b-4602-86af-64db766fbbd9	Drover of the Mighty
+6ded956d-30ed-49ca-8653-cbaaae676b0c	Imminent Doom
 6df2e8c9-d87e-4f0d-a3d3-b8eee5cdafd0	Haazda Exonerator
 6dfb50d7-359b-4644-90e3-7ecdacee7c12	Scheming Symmetry
 6dff1d15-604f-4eea-9b7a-0c0ba6afbbac	Meticulous Excavation
@@ -7044,6 +7097,7 @@
 6f2ba142-5e7c-4709-ae03-e028cb2a9872	Super-Soldier Serum
 6f2e4607-bece-42ba-a2a3-5dc50f246793	Mammoth Bellow
 6f2e8083-29af-4cdb-a2cb-216b2f3f5616	Tea, Earl Grey, Hot
+6f377da9-7d7b-4407-8846-75a12b4dd72d	Hope Tender
 6f47a67e-1fcd-4f3f-81d0-1a6868606390	Teardrop Kami
 6f4848d4-a5dc-4c71-955c-ad2b1cbb7ede	Lightwalker
 6f498ff7-38c9-44ea-9cb5-994a003825ee	Ingenious Prodigy
@@ -7079,6 +7133,7 @@
 6faa29c4-582a-42d5-b80c-4dc0bd738493	Defiant Elf
 6fab0fa0-d082-414e-9bcf-edc0fc1f6211	Tah-Crop Skirmisher
 6fbaa853-48d4-4a3b-b22d-27415cc266d7	Quaketusk Boar
+6fbaac3b-37ec-4815-a4ea-544c547e90b1	Hour of Eternity
 6fc7401f-66fe-4d17-be2f-afcf892be740	Federation Probe
 6fcdb870-a1b6-49fe-8b5c-cdde074a7f7d	Spring of Eternal Peace
 6fd44fb9-3433-4cb0-95a4-4ac8170b2166	S.H.I.E.L.D. Spy Kit
@@ -7096,6 +7151,7 @@
 7010bfbb-8aea-473b-a9a5-27488de13cc5	Disturbing Mirth
 70113003-be5e-406a-9aec-cb480468c36d	Sephiroth, Fabled SOLDIER
 7018ccd0-96e6-458f-b412-197edcb2bafd	Gruul Locket
+701912d5-9995-4ac7-9858-188f78b2b8a3	Angel of the God-Pharaoh
 701c8624-70d8-49df-84b1-d7b2a8e83552	Child of the Volcano
 70235727-e330-46fa-b057-ddbb55cd1ac3	Adventure Awaits
 7024532b-f99b-43a7-b0ed-5b3e7ec7592b	Starfall Invocation
@@ -7208,6 +7264,7 @@
 71e28800-c42c-48c0-95e5-0296be54a4e8	Naya Panorama
 71ecb454-3598-4860-bba1-b3932f906171	Drudge Sentinel
 71f3168d-9eeb-4570-8437-a3ffc39667e9	Riveteers Ascendancy
+71f3d3d3-3f82-43f6-b2a9-d21afbdd7739	Spellweaver Eternal
 72062fb6-0329-424d-936a-882b638d6d57	Slobad, Iron Goblin
 72074972-418d-4dce-83cf-ce8cf310fc42	Sidisi, Regent of the Mire
 7209f2b6-8851-42ab-bac6-5cf06e211e46	Invasion of Fiora
@@ -7370,6 +7427,7 @@
 748c2723-dc59-4aa7-9667-d4679448c8b6	Phyrexian Ghoul
 74910702-e385-48f7-a6b3-064ebed08be7	Talon Sliver
 749141aa-f6c4-4ad8-b146-406e68ae9b0b	Sengir Vampire
+7492ea06-24d5-4a1f-a6ac-c33743e91aa7	Unesh, Criosphinx Sovereign
 7493d78c-26c4-402e-bec5-6449773d0344	Smoldering Egg
 74947e47-c4ff-4f47-9845-befa7403cbde	Preacher of the Schism
 749683c9-8cc0-4e8e-8d90-adda5e5f4e93	Hidetsugu's Second Rite
@@ -7397,6 +7455,7 @@
 74fedfc4-3eb7-4845-9d3e-9d5243a0062a	Court Hussar
 7500b7dc-588d-46bd-acc5-885dcd464668	Tam's Resistance
 75070eaf-c931-46e5-9aa1-b849e33580c6	Ambling Stormshell
+750d846e-2774-4296-8d9f-5207477d842d	Nimble Obstructionist
 75132177-0881-4158-9d65-73f5ba9d4402	Skitter Eel
 751321ac-af07-4b7e-976f-5bf4e4281470	Assembly-Worker
 7514e401-7aa1-405d-9f7a-312b4e630cc2	Etali, Primal Conqueror
@@ -7407,6 +7466,7 @@
 75269a31-3819-4410-8bb7-10de16810a5e	Howling Golem
 7528f47d-c758-42bc-bdfe-5aca805c4126	Gideon's Battle Cry
 752ebcba-97fb-43a3-8811-d244164b3e16	Basilica Screecher
+75325029-e6f1-44af-88b2-53cc2b7233c0	Supreme Will
 7532f0ea-9d13-43ca-9b7d-2d22f2a66017	Item Shopkeep
 7534d0b3-4211-4add-8e8d-370c033518d3	Goldfury Strider
 7536eb66-959d-4dca-9b75-895572ef733c	Emergence Zone
@@ -7779,6 +7839,7 @@
 7aae0a3d-8882-4485-a126-f06ea6593dcb	Titania's Command
 7aae54a6-3011-4867-b5ee-21a2111aecc6	Tunnel Surveyor
 7aae7c7b-0b31-4b48-a8d3-81c913f604cf	Study Break
+7ab15fcd-8371-4b3c-b534-e9ef44249213	Wall of Forgotten Pharaohs
 7aba1039-f108-423e-8aa4-d9d8b4da2414	Mold Shambler
 7abbbe18-a2e5-47ce-9c65-8008e5153a4d	Warriors of Wakanda
 7abc2a1b-b758-480b-9415-f8f5369ab52f	Drana and Linvala
@@ -7891,6 +7952,7 @@
 7c83fb45-03af-4f1a-b7e3-2c4f47511658	Boros Elite
 7c854a07-e031-458e-a335-9c31865020b8	Alien Invasion
 7c89ef4d-b375-4644-ac8b-034effdbe98c	Eclipsed Elf
+7c8b38b3-b808-4ad8-b4e5-39e216063ff6	Liliana's Defeat
 7c8e4f29-53e0-4242-8ef8-7a9476dce178	Candy Trail
 7c98626b-ba97-4d1e-9be7-291480ae8d22	Gas Guzzler
 7c9d8065-9ab0-4468-a11c-383bd036029f	Ritual of Rejuvenation
@@ -7974,6 +8036,7 @@
 7da64f81-64d0-4019-a208-9ee8b6782d85	Stream of Unconsciousness
 7dabd64c-8d0b-4e56-b6be-5651c9e985c5	Stronghold Arena
 7db1402e-a434-45d2-9d21-9e0faeeaff10	Rakish Revelers
+7db22241-fe43-4071-9af9-de1cf394f7f5	Refuse	Cooperate
 7db31623-5dea-4165-8593-fbac568bf5b4	Spellgyre
 7db99e21-0faf-408d-a770-189726179c66	Curio Vendor
 7dbb540f-ee96-4115-b6ef-28ffc73da8b7	Djinn of Fool's Fall
@@ -8152,6 +8215,7 @@
 8095ca78-db19-4724-a6ff-eacc85fa2274	Another Round
 809edfed-89a9-4327-b7db-1bcec63f3e66	Brokers Ascendancy
 80b4a9f7-008d-4979-a3df-7637fae68167	Tidewater Minion
+80b8ee3d-4174-4f47-a533-a3db1e703382	Adorned Pouncer
 80bb9ce4-1f3c-42ca-b75f-9a6b2f42073b	Ripjaw Raptor
 80bcb154-b4be-4bbd-bbc1-b116a59045b7	Lakeshore Apothecary
 80c2784b-f27d-4a51-9380-171eb32b961d	Inspired Tethermage
@@ -8304,6 +8368,7 @@
 82fefb82-a436-488d-8ecd-594686117e34	Foggy Swamp Vinebender
 82ff4500-b118-4ce7-9f7c-92661328b242	Pardic Wanderer
 83045a9c-57da-411f-80aa-56178d14856b	Vraska, Scheming Gorgon
+8305715e-f711-47d6-8efe-d0efe4ced418	Shefet Dunes
 8305d576-21d8-4ce7-8eda-a7cd9793aca5	Archmage Emeritus
 83094dd2-b8e9-4753-a8a0-657b446def60	Fierce Retribution
 830d3450-18e7-4bac-b330-3906ef5e4514	Tilonalli's Summoner
@@ -8656,6 +8721,7 @@
 87f1a840-021c-4699-a2c4-f2926daf98eb	Hero in Training
 87f39199-3e4b-44fa-8406-62019eb43c10	Gallia, the Merrymaker
 87f82d15-5b6b-400f-8a15-d45a2a735f7d	Experimental Confectioner
+87fca901-678d-4c9a-be4a-9dce2a53074b	Driven	Despair
 8802b7f0-1ed1-4872-9939-182afb8441ca	Academy Instructor
 88075828-a76e-412d-b738-182f50e3a133	Demonic Junker
 880793a2-84b0-4ae1-9bb8-6e942e3dc723	Boggart Brute
@@ -8935,6 +9001,7 @@
 8c653a0d-e35a-4596-bed6-b5156192955b	Scytheclaw Raptor
 8c709873-84b5-46c2-bb29-85b041a6df88	Garnet, Princess of Alexandria
 8c71cbb3-e900-4ea3-aced-8439b5803654	Vandalize
+8c7436fa-4802-405b-ba45-4e14f14a3d8e	Tenacious Hunter
 8c7641b6-3a6c-4441-a98c-3b5d61d91f76	Rage into the Valley
 8c81f7b6-38e7-482b-afff-727074a23888	Spinewoods Armadillo
 8c846841-1b44-4bc5-b803-76baaa217548	Tormod's Cryptkeeper
@@ -8945,6 +9012,7 @@
 8c8f93d7-d89a-401b-8764-76be71ad16e3	Deification
 8c9164b5-10ed-4cad-af33-7d4b5d3d6bf2	Specter's Shriek
 8c944733-3fb5-4d1f-af1a-3fd31377eb9a	Mjölnir's Might
+8c95230b-7a4a-4293-ab5f-2070d951082b	Rhonas's Stalwart
 8c95d823-6bbd-4484-8f38-b1bb20403085	Filter Out
 8ca2f668-2a4d-4a1e-abcc-093ccbc29295	Mornsong Aria
 8ca33b31-4707-40d0-b4ed-cbe625793122	Lancer Sliver
@@ -9078,6 +9146,7 @@
 8ecd3743-7c32-41ce-9ac1-c8c855a47302	Nurturing Pixie
 8ed27504-f86b-4ce5-9395-7029825176ab	Fire Nation Ambushers
 8ed7791d-6d75-4cd7-9428-c731f623b241	Dreamcaller Siren
+8ed8e27b-2137-4e19-99bb-5e0d6d32e3af	Jace's Defeat
 8ee2371c-e2c3-412e-b9e9-1ec511c9d537	Moonfolk Puzzlemaker
 8ee64f9d-54c4-4a75-a8ac-6bb0a060b960	Rushed Rebirth
 8ee98d6a-6a7e-411d-818c-816d84cfb7cd	Kinscaer Harpoonist
@@ -9085,6 +9154,7 @@
 8ef06396-861d-4599-9976-6e5c04575456	Yuan-Ti Fang-Blade
 8ef3dd68-f6a1-43b9-8837-40b326019b1b	Call to Heel
 8efa0026-c3f8-44e0-8f55-729f9c30ac93	Hammerhand
+8f064160-3afe-408a-85b4-b335eae8571c	Oketra's Avenger
 8f0777bc-4fca-4601-beed-1fd060f28075	Dimensional Exile
 8f0ab2fb-297a-4824-8d2c-0120eec09e5e	Sound the Call
 8f1a39bf-7597-4655-b7af-4b1332edf529	Defense Force Aggressor
@@ -9095,6 +9165,7 @@
 8f32ceb2-92c2-4dde-bf73-40bb79c3fcef	Inspiration
 8f36e058-e5fa-48f9-9996-09b77fc193b3	Self-Assembler
 8f36e0db-eea7-4c97-98ce-4bc2d8c7f734	Rumbling Ruin
+8f3cba20-e7a4-47f4-8bce-90168ce9cc5c	Accursed Horde
 8f3e6554-eb8a-4096-81a3-2411186d9cb4	Covetous Castaway
 8f40d73b-9106-448e-8649-5d62939f0d38	Voyager Glidecar
 8f446660-f72a-454f-bc96-3b6dd8633228	Glory Bearers
@@ -9146,8 +9217,10 @@
 8fd88b98-9899-4bc0-a4b7-7ef6fba36dfd	Glimmerlight
 8fd8b4ef-69c8-43aa-9cbe-c46dba845ba8	Murderous Compulsion
 8fda6c20-04dc-4b60-9313-896a032ee5cb	Havengul Skaab
+8fe1e619-f827-43f5-acaf-3b79aa671d1d	Grisly Survivor
 8fe257e5-b54a-4e56-8040-d2eaa0bb0a6a	Enlightened Ascetic
 8fe6e954-f19b-4d11-83d3-74c634d51bad	Briarbridge Tracker
+8fe7436b-2467-486e-8a2d-7cbf21a65da9	Consign	Oblivion
 8feb7149-a4dc-491a-a0b4-d2e8b85a97ce	Pterodon Knight
 8fedb2c2-fb13-4af1-b85e-714832562da7	Leovold's Operative
 8ff7c8af-de9a-45f8-a9ba-98209a746891	Unlucky Witness
@@ -9252,6 +9325,7 @@
 91a45e96-2a93-4c48-b472-11904d2b856d	Vampire Socialite
 91af3c81-615a-4b89-acf2-34c72001ebbd	Fiery Conclusion
 91b2520e-85b6-4e1f-88cf-a585feeb8e65	Krenko, Baron of Tin Street
+91b46b22-8062-434b-8432-5ed1062ccaf9	Khenra Eternal
 91b89c21-5f35-4aa5-925b-c756ec6969b4	Ticked Off
 91b8c0bc-2599-4423-a23f-5dc95b23cf25	Ragefire
 91babc5f-ebeb-4894-8c35-b0f60249cb80	Quintorius Kand
@@ -9278,6 +9352,7 @@
 9203bee0-718a-4ede-9556-5521417c4080	One With the Wind
 9204de14-cbb6-40e5-9dcc-44cce3723e8e	Galadhrim Guide
 9207facd-fbf9-4faa-ac44-6c0bcac81551	Goliath Daydreamer
+920c1dd4-c3f6-4020-a6f0-2e8acad2c212	Hour of Revelation
 920cc1a7-ac6b-44c0-ade7-347f05bba0f2	Knight Errant
 92116bbd-c7ad-4033-8d98-3ea09fea8ae7	Quandrix Apprentice
 921252df-6679-4f70-ae26-d4956c90b7df	Hardened Academic
@@ -9287,6 +9362,7 @@
 92225b59-4f39-4175-ad0d-88e96f4d906a	Galadhrim Bow
 92226fd2-ad93-4722-89a0-ca88ea03e1b4	Eumidian Terrabotanist
 9223488e-5206-4d43-90ef-387189dcee16	Suki, Kyoshi Warrior
+92247856-35a4-4c1d-90bc-fa0d28524ecd	Sidewinder Naga
 9228f04c-506f-4453-a335-e66876b8ce8d	Smile at Death
 922a8e27-a367-40c6-84df-86ed32f71c7c	Oltec Cloud Guard
 922d9d79-8038-4185-9dfb-2d2d52fd8460	Serum Visionary
@@ -9355,6 +9431,7 @@
 932708ae-9d5c-4561-aa8b-0d2222d37fdc	Darkness
 932a47fa-9b78-4c7b-8df8-65e0309d663c	Wave of Indifference
 932a86e5-9640-4ef5-8264-2ce97bde33e2	Haktos the Unscarred
+9331cfd7-a818-45ed-9e4a-4d3c381052e0	Wasp of the Bitter End
 933a1811-7e1a-4173-b1c9-34b2c858ba68	Orcish Vandal
 933e4e8a-01ea-4f58-8f5e-4f6c43f4e105	Platypus-Bear
 933fe6e5-8d00-4411-aa54-7780382c1ea6	Leonardo, Cutting Edge
@@ -9404,6 +9481,7 @@
 93cf50cf-0ecc-4d3e-abea-778c1ebacec4	Massacre Wurm
 93d1e21b-7326-4aad-9f6e-e0e391845a18	Enduring Angel
 93d7f6e7-b6b0-48f3-891a-73970826af3b	Bajor
+93dd5f2e-aa13-4616-bfe6-466524b274ff	Gilded Cerodon
 93e0fd89-8a0d-4d97-aa22-aafe83d53515	Time of Ice
 93e336e3-2be7-4581-8ab3-9bea422d81c3	Cargo Ship
 93e38650-ce22-4ab9-b79d-cc7b6477c075	The Gold Saucer
@@ -9533,6 +9611,7 @@
 95e1c368-b58a-4e69-9583-587560ad558d	Eagle's Rescue
 95e66851-7aff-4559-91b4-6b8a95c6e1f8	Vega, the Watcher
 95e94dea-5ac0-4d6f-adec-ca147aee861f	Ajani's Pridemate
+95ee46ec-4b60-4fea-a09b-d15c083916b3	Unconventional Tactics
 95efbb81-2418-42ed-ae34-5759efff8253	Inspiring Paladin
 95f20067-4471-4bfa-952d-dbbfbb2c2178	Rearing Embermare
 95f47e9b-0290-4ec4-a1ba-bc5a432ffab2	Candlegrove Witch
@@ -10072,6 +10151,7 @@
 9e8e5ad4-05a3-4757-8797-c37bf49506d5	Lead Astray
 9e9164be-3534-4445-bfad-00d16a50575c	Workshop Elders
 9e9189d9-3b25-476b-b096-bb540398c1d1	Veiled Shade
+9e9a7f0b-ffba-43d6-892a-95fd0b8b39f8	Torment of Venom
 9e9d5242-424d-4f61-b625-806295dbb0c7	Standing Troops
 9ea58a77-9b2e-4ae2-8a31-a51804900a3b	Gravestone Strider
 9ea747cf-5d04-4aa7-bdc3-8145860cd1ba	Elegant Parlor
@@ -10102,6 +10182,7 @@
 9f1c5040-ac46-4e8f-a5ff-8205e13a8893	Atrocious Experiment
 9f1d416c-60de-4796-a513-097d1d9a2305	Consider the Prime Directive
 9f2c8398-1606-400b-a593-2635656e8c4b	Legion Vanguard
+9f2d2fda-f098-4375-8fe9-63f929e3928c	God-Pharaoh's Gift
 9f2e03fb-45c0-442d-a716-a472373c72d0	Glamorous Grapplers
 9f2e713f-c7d5-4c91-9934-9e36888244fd	Leyline Invocation
 9f2e7533-cfc1-4dd8-a9b8-09cdc712ef2f	Hulking Raptor
@@ -10165,6 +10246,7 @@ a0380b63-58ef-4545-beec-6ad307bbc21b	Eruth, Tormented Prophet
 a03fa584-ceb5-410c-9b80-f75d00215537	Tenderize
 a04696c4-4138-47e2-8da4-81d61748519f	March of the World Ooze
 a04c6059-d9e2-4b2b-9db5-f936d69da4d4	Soldier of the Grey Host
+a051dee0-60c8-4f58-84cb-55460c097115	Abandoned Sarcophagus
 a054b6ed-f6ca-4436-a433-89771ffdd2d6	Astral Wingspan
 a05ab59e-680a-4050-aecb-56ee69dcd13f	Wild Guess
 a05bcc3e-25d5-4111-820e-a097189afb7e	Weldfast Wingsmith
@@ -10190,6 +10272,7 @@ a0a7319d-9441-4aed-a351-9ff3fb3b1d9e	Hulldrifter
 a0aa1aa1-f011-4c65-9886-95521947beef	Spiked Pit Trap
 a0b2d446-fe90-40f8-8674-7421c425b489	Seeker of Insight
 a0b4fa95-4c61-40ff-b645-a1dbe8825750	Mage-Ring Bully
+a0bc9c88-8bec-4d92-a078-08883c82cb28	Marauding Boneslasher
 a0c3c26e-e9e8-424d-922e-a692bb479ebd	Ridged Kusite
 a0c47ab6-dfb4-46ee-a3f7-9e1521b4bb4b	Shalai, Voice of Plenty
 a0c4eb78-bee0-42c6-ab1e-64bacde87960	Phantom Train
@@ -10216,6 +10299,7 @@ a1230e78-0bfa-489e-a1b9-3c227bceb6fb	North Pole Patrol
 a123aab8-3f3a-4187-abcb-21a99dcf13bb	Riverwalk Technique
 a129423d-c886-4120-96f7-c2517ea7eb83	Fire Lord Zuko
 a12a66b5-ea4a-4a58-b0f0-13152598b7e6	Reptilian Recruiter
+a131c32d-2b4f-4ee4-aab2-ab05ab010978	Pride Sovereign
 a1379c25-6daf-4efa-a517-6e6e25c31875	Glassdust Hulk
 a1380d07-f582-46dd-a63a-9806123ebcd3	Ossuary Rats
 a139eb7f-3853-490c-a839-35d0e5aed7b5	Enlightened Confidant
@@ -10311,6 +10395,7 @@ a2d3e3f0-7399-4eb9-a0cf-831710c3d431	Presumed Dead
 a2d90efe-80f2-4069-b135-a8bd00ccd2b0	Agent Maria Hill
 a2d9554e-70c0-4213-ba5e-f0954ad32854	Goblin Banneret
 a2daaf32-dbfe-4618-892e-0da24f63a44a	Angel of Mercy
+a2dadaf5-eaa1-4c43-9e21-bb2334ceb918	Ramunap Hydra
 a2db1035-008e-4de3-b5e5-2a0de83082b2	Grazing Kelpie
 a2dd89a1-9b3e-4bd1-9b48-36516d63726a	Ithilien Kingfisher
 a2ea435c-5a61-4c98-bb76-8ff4ef0a0da9	Daybreak Chimera
@@ -10355,6 +10440,7 @@ a35b7fd3-fdef-4414-b720-978f7ce70bff	Rebel Salvo
 a35ff288-0ba0-47de-9848-4ff4bef6b91b	Steelfin Whale
 a361fdd1-7f97-4aed-8e24-ab2a03387f73	Adult Gold Dragon
 a3635b3f-839c-4fe5-83a5-7c70e8630184	Moonshadow
+a3639381-e401-409e-8f07-0a3bc736c50d	Desert's Hold
 a3643f66-dfa2-4275-a093-23e162496354	Perforating Artist
 a3648376-dc8b-409b-b2d1-c29e326a059c	Surveillance Room
 a37159df-f6d7-4db6-85de-0ea77f425993	Mons's Goblin Raiders
@@ -10484,6 +10570,7 @@ a56c5ca5-70eb-4d5f-8116-2acbe5f5a3cb	Jaya Ballard
 a56d301b-8f4c-4f12-8ee0-34c6b66faee0	Ardent Soldier
 a5729f11-6cde-4830-b882-ab4c5251c1a9	Lorehold Charm
 a57389ad-7f2a-47a6-8ae6-2821503cbb28	Deadbridge Shaman
+a57ad23b-cff3-45e5-98b3-1b20224aaa19	Chandra's Defeat
 a57b84e4-951c-4475-bb34-b68815858f87	Hold at Bay
 a585186c-d7c2-4f8b-acdc-c5f9ab950398	Jungle Weaver
 a5852994-d816-4e62-8a03-254223714544	Final Parting
@@ -10559,6 +10646,7 @@ a6c28bde-10d9-471b-acd0-32a1c6195805	Swarm Culler
 a6c5c5ea-0bd0-4d5a-bd3f-6217f14c9939	Piper of the Swarm
 a6d5d164-a06a-4383-b9d2-a7a33400631d	Silverglade Elemental
 a6d646e8-0d84-489b-a46a-3bd5b1141864	Era of Enlightenment
+a6d8f944-f516-49d7-9aa8-77b98e862d6a	Devotee of Strength
 a6d95d26-48d8-4a97-9a42-f492a61300c9	Assassin's Ink
 a6df9679-1e4c-4791-855b-28bc2fa35b49	Smokespew Invoker
 a6e12be3-4166-4bd7-8254-e28b7c8588c7	Expel from Orazca
@@ -10720,6 +10808,7 @@ a93a8edf-2879-4cae-b3b9-b46298270823	Hydro-Man, Fluid Felon
 a93b5956-c11e-434e-bed5-94af9de55382	Nezumi Prowler
 a945710e-fab6-4b54-ba40-586f2e54baf4	Vampire Scrivener
 a9471b33-b5b0-408a-9900-6964e5fe42da	Plan the Heist
+a94bb381-74e2-488f-896d-a017a2b568ab	Avid Reclaimer
 a9530416-d5fb-4ddd-ae6f-0eefb9f276c5	Stormchaser Drake
 a9564593-b5a6-4a83-be1e-2af8caf647d7	Daring Discovery
 a9595011-8ddb-403a-ba35-5a79d346557e	Tranquil Path
@@ -10841,9 +10930,11 @@ ab433d41-e801-405c-81f7-06fa6640797d	Hard-Won Jitte
 ab44c6fe-6a66-42f0-9e75-8b25641e1f13	Font of Agonies
 ab48147c-0bd7-4875-8e11-0e26185453dd	Cackling Flames
 ab4887e6-f71b-462d-9243-9ebe54da98f4	Maggot Therapy
+ab4e9284-7904-413e-97b0-69793be79cc5	Fraying Sanity
 ab56df8f-0ba3-4d66-bde2-4c9b4acf07e5	Jace's Phantasm
 ab56f7cf-9538-45b5-a657-1e2ebef1e92b	Mabel, Valley Hero
 ab5a9749-5c94-43e0-b9df-bd2c3601936f	The Antiquities War
+ab5b697b-ab62-4ee7-a10e-cc937fef3095	Grind	Dust
 ab5ebae2-cd77-4a7d-a93b-8042cd486429	Dungeon Geists
 ab5f6e83-a151-48b6-8cc5-3b2dae94079c	Saheeli's Silverwing
 ab5f8b8c-e3f7-4265-bbc6-814bbfd4693a	Crossroads Watcher
@@ -10903,6 +10994,7 @@ ac5294c6-bc79-4a0f-b8b3-52b554561e38	Frilled Cave-Wurm
 ac5487ba-6d6e-47ee-ae29-776e186789cc	Captive Weird
 ac5585ce-2959-4eaf-af56-5dca8cdfb2d6	Sword-Point Diplomacy
 ac5a13b1-0725-4978-8c93-cebd76be58ba	Cursebreak
+ac5c2069-0706-4b85-a811-a522db016e3e	Magmaroth
 ac5d5133-6f5c-43b7-82da-24802246e5a4	Heliod's Punishment
 ac641490-ca14-48d7-8cc4-b69ce984befa	Preordain
 ac65ed8c-abe8-4044-9ce5-70b1370d0e19	Boggart Mischief
@@ -10917,6 +11009,7 @@ ac87cc33-4a71-471b-917d-6a92721ea0b9	Tajuru Stalwart
 ac8952c9-bd30-48cd-b964-7e6271f9cbc8	Sephara, Sky's Blade
 ac8cae63-270c-4f73-b29b-50f8f2395fd9	City Pigeon
 ac8cc74d-e43b-4118-bba0-dfa8b9c04d45	Snow-Covered Plains
+ac905661-37c4-495a-ac76-96032c23a144	Nissa, Genesis Mage
 ac914d98-221e-426c-8a50-342896b15f9e	Snap
 ac935fad-2fa7-4afc-9db4-3cd30ec4aabd	Protocol Knight
 ac946047-4933-4b55-a4eb-85abde1839bb	Tocatli Honor Guard
@@ -11088,10 +11181,12 @@ af3936ab-0156-438d-9fef-a924d2fcffc3	Gossamer Chains
 af422a4b-087c-4753-9288-c31fb3457740	Barging Sergeant
 af4684cf-f109-44be-adfb-7c551a36635e	Bishop of Wings
 af4b5853-ae60-48c9-9be1-bf121fa2e03d	Gore Swine
+af4d3489-6bba-4538-928c-50c9a7073813	Hazoret's Undying Fury
 af5302d3-782b-4d92-bc97-dccbfc76ac95	Looming Altisaur
 af6351a9-ac01-4fed-9ea9-a352d21a8312	Tenacious Drone
 af642b8d-a085-4a07-8a1d-ca385d4700f7	Leyline Phantom
 af6438b9-3fde-45c9-af69-dff686c1e0de	Virtue of Courage
+af698bd5-5f56-4d2a-9f02-8c3e781210cd	Ifnir Deadlands
 af6cfc23-b64b-4c8a-94b4-69d2b01cb3b9	Octoprophet
 af6f771f-5154-4fb3-8ed4-768d71eea568	Expansion	Explosion
 af753429-c121-4957-b768-8bed43dc06cb	Samite Herbalist
@@ -11112,6 +11207,7 @@ afb278f1-0e21-4f6d-96bb-c34aa3ef96b0	Tyrant's Scorn
 afb71560-0fc9-4ea5-9d52-d93c17d72519	Sanctum Seeker
 afc2269c-d3b5-487d-9445-800c7a8e526b	Domri, Anarch of Bolas
 afc3a65e-7a7a-4bd9-bca4-aa762b9bbbcb	Skywing Aven
+afc8df6d-7291-400e-b768-0c0c3e3fdc32	Crook of Condemnation
 afc9436b-8cad-4916-929d-ff33a37b42d5	Dawnsire, Sunstar Dreadnought
 afd8ff3e-1d57-4fc5-91dc-1a8400c98787	Linvala, Shield of Sea Gate
 afddba56-f9a0-4917-8167-c9fd17ca9954	Solarium Sentry
@@ -11121,6 +11217,7 @@ afe8fd01-f0c7-46a5-9e9c-e8b9599cd19a	No One Left Behind
 afedce7b-0e18-40ad-a26a-1933fddb560d	Akoum Warrior
 aff0740f-51d5-41c7-ac13-97c298cfd743	Oildeep Gearhulk
 aff20717-265d-4214-a8f5-f520bb243cb5	Capital Guard
+aff223d4-6338-460d-a4d5-d45f522864dc	The Scorpion God
 aff34f28-f707-4458-8af3-1bd5b13a6b10	Cleansing Nova
 aff4e43d-cafa-47de-8e39-011f9254a26a	Marwyn, the Clearcutter
 aff51c27-fb61-41b3-a7ea-7092cd280c63	Solemn Offering
@@ -11188,6 +11285,7 @@ b0c28b2b-a2dd-4b76-bb1c-cec55a0a6784	Flotsam	Jetsam
 b0c2938d-8370-4786-8ddd-126c61538bdd	The Fabulous Frog-Man
 b0c50079-5376-47ff-82c5-d52dbf49afdf	Consign to the Pit
 b0d0c534-8bd2-4801-aadd-dcc9c92d6ec3	Maul Splicer
+b0d3fd57-1420-4dd1-8410-9d659655287f	Neheb, the Eternal
 b0dbfd40-ecc5-493b-976b-bc3f62137fcf	Pestered Wellguard
 b0e1d26e-2fa1-4826-bfe9-01b0bd2c138b	Resounding Thunder
 b0e533dd-baf2-482a-b9e1-872eb5e47439	Lich-Knights' Conquest
@@ -11238,6 +11336,7 @@ b1a0e129-27f0-4a09-b00d-497e18777306	Abhorrent Oculus
 b1a3b2ab-d9f8-4a0a-b2e2-aaa9989b2e41	Surtland Elementalist
 b1a9f49a-b0e2-481f-806d-0bc321517a4f	Icatian Scout
 b1afaf1c-2311-4fdc-b78c-98bf1892d1de	Grave Scrabbler
+b1bc4498-43c0-461c-afba-ef81d743e5aa	Imaginary Threats
 b1c38b70-575d-4d87-bc50-0b77b48ee823	Clash of the Eikons
 b1c56e23-eae6-47a1-a1cd-3a2d01621768	Vona, Butcher of Magan
 b1ce2971-fffa-40b3-9bfd-29afdb929e74	Thousand Moons Crackshot
@@ -11429,6 +11528,7 @@ b4d970ed-f332-440c-8c2f-8a8a0191410b	Endrider Catalyzer
 b4de9edd-4a5b-4858-8454-38381df8b9a2	Ghirapur Osprey
 b4e85b7c-3047-46d1-a6e6-2ec5eac0268a	Maze's Mantle
 b4eafd12-5f3e-43e6-aa0a-6bb5f4f5782b	Judge of Currents
+b4ed24b2-ba4f-492d-8b8d-44a5b21e4b33	Sinuous Striker
 b4ee6843-bb79-4665-9763-83f656863dc5	Stab
 b4f0bda0-1051-4ab8-b254-891f427b33ad	Rakdos Cluestone
 b4f89885-eeb9-46c7-9820-9758b624ca24	Tethermage's Advantage
@@ -11502,6 +11602,7 @@ b5d64271-4478-4c55-8c71-ba8f02b47fac	Fiendish Panda
 b5d856a3-0305-4c3b-b447-99570d6e8195	Vivid Revival
 b5dbb212-0399-475b-a831-921f7c76cdc4	Maniacal Rage
 b5dce42a-a769-4d7d-b29e-8722f79d4092	Kindred Judgment
+b5e0aa12-920d-4700-a287-5ca24933abb1	Oketra's Last Mercy
 b5e42be3-6bfc-4905-9237-cb8d53e2349e	Mounted Dreadknight
 b5e44bd6-0b67-4770-868d-c46af5b6a42f	Zephyr Falcon
 b5e51171-2e36-4b09-b43d-e5d437a19305	Fire Prophecy
@@ -11741,7 +11842,9 @@ b9dd5841-7e4b-40bf-9969-e8fb5df46763	Batterhorn
 b9dec104-c636-4770-a7fc-7a3331face15	Wildwood Scourge
 b9dee727-8ad8-42e0-93c6-5ef91d3f7309	Aquitect's Defenses
 b9df2cdf-397c-458d-89cf-911568737ffa	Mockingbird
+b9e4d34a-ba91-4ad6-b886-daeeda6c9498	Hollow One
 b9e53414-c21f-4479-b8c1-8b36c3e6e006	Civic Wayfinder
+b9ea0d4c-cd71-4817-8213-96899e1a14bb	Hour of Devastation
 b9ea2e9c-a83b-40dd-ad52-b16d65989ba3	Tangle Asp
 b9f4f96b-6e54-4fe6-8df7-623e0fc72409	Mentor of the Meek
 b9fff42d-31cf-4edf-8353-4a3b996bb77b	Meek Attack
@@ -11754,6 +11857,7 @@ ba11a517-1dbd-4797-9f5e-46ce0f6c77c0	Scene of the Crime
 ba11db54-149d-427e-b9ff-d1e29bbcbb11	Stasis Cocoon
 ba21f18e-ee65-4c10-92c9-b9fb41510eba	Valiant Veteran
 ba26ff0a-e714-44f2-95cf-1a5a6088edf9	The Skullspore Nexus
+ba2c2a65-256a-46db-bf2b-b02b7d114a42	Doomfall
 ba36f27a-08fc-46a5-bc55-2a71091cebcc	Tattered Ratter
 ba48e067-f4d9-45b2-ade1-71cf8cda418c	Kaito Shizuki
 ba4d644f-1931-4fc4-aed5-681a476a5a58	Cease	Desist
@@ -12093,6 +12197,7 @@ bf689834-dcb7-4370-a986-bf542f88aba5	Healer's Headdress
 bf69dc2a-9aec-4181-bbe9-70875055ec03	Infestation Expert
 bf6ea336-6a4d-4653-acdd-f09af0b9f0e3	Violet Pall
 bf71c210-8fef-4eda-a943-8c52cbae6159	Bonded Horncrest
+bf7201e6-1b3f-40f1-9b79-44921b00b0de	Dreamstealer
 bf75a3d1-f184-4b48-a913-21caee1db084	Izzet Guildgate
 bf7ec320-64bb-46ca-aac0-ca3d4224b69e	Ajani's Response
 bf7f5e9d-de3d-4a29-af25-f0b56336cecb	Shivan Branch-Burner
@@ -12130,6 +12235,7 @@ c008d60a-ee06-4411-b8e7-c2df13616105	Pigment Wrangler
 c00a0be5-d9a9-4263-a87e-7bf2d128ab3a	Yoshimaru, Beloved Companion
 c00a13cc-3c2b-473f-801c-3cfcca642ac0	Gift of Compleation
 c00f082b-787f-4f96-8356-c10d35713bc4	Coalhauler Swine
+c010d833-1873-4132-b4ff-8d78b3d7c2d7	Bontu's Last Reckoning
 c0112586-3826-452e-9e44-7e6edd197f78	Devouring Tendrils
 c01516e0-eec3-4370-b935-7674982e8850	Judith, the Scourge Diva
 c0162a6c-12d9-4b84-811a-ee6e39401863	Mists of Littjara
@@ -12222,6 +12328,7 @@ c178953c-3888-4edd-9d0c-265bd82b1d24	Glasspool Mimic
 c17b9e5b-58b6-4ccf-8283-945ba77429e7	Mutagenic Growth
 c17d4818-5825-4bff-8fc5-5fd740cc0c70	Enduring Bondwarden
 c17d5153-cc74-4fbb-9d75-f7ee7b557b0a	Scatter the Seeds
+c17d799f-adc9-4c41-87cf-b243b5ea3be1	Ipnu Rivulet
 c17f0e65-e5a3-4113-b782-0b192ab52046	Killian's Confidence
 c18013e4-0b99-44e3-a2b2-027ace68723a	Skirk Prospector
 c181d2a4-5959-4409-9bd3-ecedf8ec9516	Giant Octopus
@@ -12318,6 +12425,7 @@ c2e68ac5-cfff-4b76-8062-25a82fdf9a5c	Liliana's Triumph
 c2f0b795-9f73-43db-aa8c-3b06963ba2b6	Wildslayer Elves
 c2f2fd39-4a21-489b-893e-4258f8d2aa63	Roofstalker Wight
 c2f42c67-ff88-4248-bfa5-79a18c6473d5	Darigaaz Reincarnated
+c2f6ddc2-86bc-43da-9bdd-0c2af79c62fd	Ammit Eternal
 c2f7f39b-0569-4c32-bdbf-7fb0a0efd5cf	Colossal Collision
 c2fbdc80-ad5d-4fe0-a860-3e4f452e6302	Arcane Spyglass
 c2ffce33-ab1a-40f1-959b-31583219ed1a	Parapet Watchers
@@ -12354,6 +12462,7 @@ c394b767-620c-4310-b78f-ece312259e46	Misty Mountains Raider
 c394d4b6-cfb8-4639-90cb-a322a25c0a2f	Dropkick Bomber
 c396db03-bf11-4e20-b630-4f9aa8fd78da	The Mightstone and Weakstone
 c3974ec7-7af0-4b65-baf6-4c1c4fe8a5c4	Ajani, Strength of the Pride
+c39dca94-3849-4edb-bba9-e7a2eefa5021	Majestic Myriarch
 c39e2046-173a-44b6-8e93-b22ede35485d	Vraska's Stoneglare
 c3a1bb65-556a-4016-a06a-3894710cb190	Totem-Guide Hartebeest
 c3a46eb3-38d9-4f47-9b71-26c9ea7ef1ce	The Dragon-Kami Reborn
@@ -12376,6 +12485,7 @@ c3fb2829-64f2-4795-b815-edcc5bbbc360	Guardian of the Halls
 c3fdfb94-2d10-4743-864c-a59fdd57d8b7	Reflections of Littjara
 c4020178-71d9-4363-a0bd-b9a7eecd5d02	Crafty Pathmage
 c4023e1f-26e3-4225-98d0-3d33f6654616	Caustic Exhale
+c4033d97-769f-4811-8b11-f85b8817b7a2	Endless Sands
 c4073754-7d92-4976-8e7d-d6eb85b91608	Mothrider Patrol
 c40bc9f6-2b72-4ae1-b912-50075af59628	Remorseful Cleric
 c41172c6-5133-48ed-bde0-3168b5371c18	Vineshaper Prodigy
@@ -12386,6 +12496,7 @@ c4229cc8-11e5-4221-b00d-86969701e21b	Alesha's Legacy
 c426c2b0-82fa-4ea0-bbdb-3a40e60c495e	Hydromorph Guardian
 c4272676-a38a-4b23-988e-9cdb2feb46c1	Interface Ace
 c42833e6-3e42-4bd6-acbc-d8e284e9833e	Bonepicker Skirge
+c429716b-bd3a-4060-b8a3-82e3d6aecd88	Sand Strangler
 c42ce2e9-4dfe-468a-8f41-49e187cb91d4	Vaevictis Asmadi, the Dire
 c43425c1-ad01-4088-a061-f691fa2f6c20	Thassa's Bounty
 c43b176a-9001-4fe4-bd9b-809880134067	Hexgold Halberd
@@ -12580,6 +12691,8 @@ c7556be3-649a-4994-8aaa-a0f258856682	Bonded Construct
 c756d786-9aff-4d2e-9c06-6ae01d5fca2e	Riveteers Initiate
 c75bdc5f-22f2-4558-bb8f-5a53ff7ab1ac	Ferocity of the Wilds
 c75d87b0-7de9-4c50-b781-9749d67c1e07	Earth, Sector 001
+c75e55f2-fd6c-4816-9d96-21eeb8369aff	The Scarab God
+c761f71c-785c-4533-a2b7-2da3667688b8	Dunes of the Dead
 c775d3ef-2184-4425-8c8e-2bbc49687f76	Brackish Trudge
 c777002d-dcd4-4d75-8175-5440a8bb118e	Daring Escape
 c77b89ec-4514-4e62-a508-2012f38a3e15	Errant Ephemeron
@@ -12820,6 +12933,7 @@ cb1e697f-6689-4f0b-8725-61d51432b8dd	Restore with Empathy
 cb27dc83-85ee-4f54-b032-41cd1806d3ac	Way of the Healer
 cb2803ee-825b-420e-b404-c7c44f15ec15	The Black Arrow
 cb2d222c-df42-41a7-a517-0a41e47a4280	Knightfisher
+cb33e07b-9599-4979-991f-df0c43ddac31	Nicol Bolas, God-Pharaoh
 cb33edaf-b604-48b8-8b9c-d6e462a8bebb	Charmed Sleep
 cb3b4cfe-fd8d-4a26-905e-8ccd30f033a3	Lt. Cmdr. Geordi La Forge
 cb3edb86-ddd5-461c-98b5-ffb4df437a39	Boommobile
@@ -12828,6 +12942,7 @@ cb490f3f-74ed-4d38-8eda-9948c095f3bc	Davriel's Shadowfugue
 cb4b4b63-682b-4439-9757-84cca7a27db2	Eagle of the Great Shelf
 cb4baf53-51ed-468b-a468-5d7d45a6dc26	Cloak of Feathers
 cb50ec2e-cb27-4ee5-a7de-64ab93619cea	Awe for the Guilds
+cb5aa38e-6a76-4c0c-be14-3c546acd353d	Vizier of the Anointed
 cb5de977-d420-41cc-85f0-6ffee8bbeff1	Conclave Naturalists
 cb5ed146-5079-46ef-a3e0-e584fa4467f6	Spectral Interference
 cb6465f9-dcf8-4258-aa18-661ad252b58b	Priest of Yawgmoth
@@ -12895,6 +13010,7 @@ cc6a83c7-e645-4a53-9550-be79b42cd851	Loyal Warhound
 cc6e6e16-da2b-4fc0-91ad-b76f0a101306	Masterful Replication
 cc710da0-5a2e-4bc4-8fdd-d90e7bc1f224	Baron, Airship Kingdom
 cc71b6c4-09d4-423b-a134-2f2f2fd7b533	Veteran Swordsmith
+cc78776b-822b-4f11-8982-0805a25a9d36	Crypt of the Eternals
 cc7d902e-c86e-4771-ba66-2f63e847cff1	Grave Exchange
 cc7dcb89-534b-4e86-abd2-8362855e2f66	Vampire's Zeal
 cc94462f-a207-4fdb-8704-aa979c244cab	Gravepurge
@@ -13173,6 +13289,7 @@ d0cc7e79-69dc-4f9d-9eed-1848f8ddb1be	Harald Unites the Elves
 d0ce03fa-2284-4217-85b2-4db6b8a88c94	Divining Duelist
 d0d13d5d-677d-4e1a-9e58-2f9840581f6d	Thornfist Striker
 d0d2c45b-b6e3-4999-bdab-976e8f0d6617	Dragon Fodder
+d0d35864-1edc-4af1-9b89-3d7e94908011	Ramunap Ruins
 d0d4ab83-8b9b-49cd-86b8-720abd0550f4	Axgard Braggart
 d0d844f2-6cf4-49f2-95db-64e932a15b17	Gangrenous Zombies
 d0d90dd8-0642-489f-9afc-11c307f258f2	Tifa's Limit Break
@@ -13242,6 +13359,7 @@ d1edb950-a118-4b4d-a0ef-9a6683d74c9f	Purple Dragon Punks
 d1efc4fd-2978-4434-8fdf-ddc05484ebb1	Plated Geopede
 d1f10cca-8dfa-4ea5-b227-4446cd8514a8	Drannith Ruins
 d1faaa3e-8e99-48e9-bb04-98bd46b7217c	Escaped Experiment
+d2043685-f091-444f-9c35-d238afa24d7b	Uncage the Menagerie
 d2075f58-b0e9-4e85-b7e6-0523a27a1d5b	Bala Ged Recovery
 d209b948-9afb-4fd1-a961-72c87282878c	Kenrith, the Returned King
 d2110083-b30f-43f1-9352-7536f5e19d3c	Meteor Shower
@@ -13399,6 +13517,7 @@ d463de75-8d3c-4077-a2cc-c304a63acc69	Run Amok
 d4647f16-b287-46a2-9c38-93881c290f76	Nether Horror
 d464b54c-3b02-4c4e-99ef-1ad75f336c65	Goblin Assault Team
 d465a3d6-5830-456c-8e7a-908b464db846	Inspired Charge
+d46c397c-e772-4a29-bbd2-1d7b47a461e8	Banewhip Punisher
 d46c3fb6-f1c7-4a96-ae42-5bce17fc7c1d	Ziatora, the Incinerator
 d47fc902-51f7-4ad1-8ee4-c973e32192b8	Sage Owl
 d481630c-83c4-47d2-a770-db331154d2b9	Skyraker Giant
@@ -13654,6 +13773,7 @@ d83e1a42-11d1-412a-b66c-850c7a528777	Brilliant Plan
 d849be9d-0447-4f0b-a382-3f4ceb98f9a5	Order of the Mirror
 d851312f-8b4e-4d8e-bfee-c470853be930	Relic Axe
 d8599f06-f030-4575-8497-307a4d7ec182	Spiral into Solitude
+d859e9b3-7804-418d-be95-e03a5de290ca	Manticore Eternal
 d85ba214-fa05-44ca-a7f9-ab2c5dc07962	Teach by Example
 d85e5398-fa97-4bcd-8b93-008f3f435e22	Verazol, the Split Current
 d85ea576-a794-44bf-b405-1f1c49477409	Sacred Cat
@@ -13742,6 +13862,7 @@ d9717522-358b-41ac-9183-8a6b3981f921	Protective Parents
 d9722ec3-aa5e-4c69-8ff0-cef1b1839fa4	Wisdom of Ages
 d9763c75-75f7-4766-8cca-84c899796e3c	Parasitic Grasp
 d97de156-5a6d-4dc6-953e-d4bad63cbad2	Elite Interceptor
+d97fd43b-146f-4d13-9c45-51bceaff742e	Hour of Glory
 d9806ba7-8af4-4e8e-9238-7bc40c6bee0b	Collective Drone
 d981977d-acfa-432a-b1d7-1808a89a5998	Rise of the Varmints
 d981d85c-e97b-4fe7-b415-6e73a3e7e35c	Akroan Crusader
@@ -13765,6 +13886,7 @@ d9c57520-9827-4b8b-8f81-43cca4227c60	Taigam's Scheming
 d9cb3d86-cb3a-4e2e-a24e-ed3cfe5233d0	Tyrant's Machine
 d9d33dcd-3352-478e-afc4-40f2ff369c39	Rise of the Ants
 d9d3f6fc-5087-451a-94b1-ffe1a5d30f5e	Elemental Uprising
+d9d76570-d951-4c09-aa0e-c204c3407aaf	Gideon's Defeat
 d9dbe40f-38e9-460a-b84f-4aa22650017e	Champion of the Flame
 d9e48750-d930-4095-abf0-dec2ac53be81	Gulping Scraptrap
 d9e752f2-d552-4d72-babd-29eca3508820	Wedding Invitation
@@ -13934,6 +14056,7 @@ dc9ae094-139f-4f28-9d4e-4d6def765744	Liquify
 dca25245-523a-4587-a059-a14ee2ef908d	Armored Armadillo
 dca51281-fb21-45b6-beb4-1f13397caee2	Blackblade Reforged
 dca7102e-c020-4fdc-9b59-f186e3e615a5	Dusk Rose Reliquary
+dcaf3c6f-06e2-4762-82aa-625113e375a1	Steward of Solidarity
 dcb6d317-5c55-4973-8e3d-2e98211dc30e	Gift of Orzhova
 dcbcbf42-4654-487a-acad-21f2606d229b	Druid Class
 dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3	Invasion of Dominaria
@@ -14092,6 +14215,7 @@ df587772-516f-4ae8-aefe-e6fc63f8b365	Sheoldred's Restoration
 df5a66d1-61f6-44d9-b464-3ee739e78dce	Manifest Dread
 df5e4100-8c83-42d6-af96-1a1ec84a9210	Spellbook Seeker
 df63e124-1542-48d6-b255-cf45855f1e93	Woodland Liege
+df660a8e-39c2-455d-8860-522e2998a95e	Earthshaker Khenra
 df67597f-42a8-4fa7-b426-d7db8b384445	Goblin Motivator
 df6d9787-b423-4067-adf4-c09dcee1329e	Cinderhaze Wretch
 df6fc0b4-333b-4f6c-804c-ba6c8e29c88e	Rescue Girl, First Responder
@@ -14137,6 +14261,7 @@ dfedb968-f27c-4117-aff6-da707dd43e82	With Great Power . . .
 dfee20a6-7737-49a8-b1cb-0a4914ac0ad3	Knighted Myr
 dff11626-ad4d-443a-b7db-f508790b5fd2	Namor the Sub-Mariner
 dff3f4c7-f792-4ca3-9b0a-0738e70664d9	Old Gnawbone
+dff5d16f-3a41-4873-8188-076e77f18c75	Leave	Chance
 dff72513-b67a-4732-a8fc-269cbf21ae99	Kuldotha Ringleader
 dffc6785-31b0-487c-b9a0-980bca39753d	Security Rhox
 dfff6f8f-b038-4619-8190-7a6918afab1e	Worf, Intelligence Contractor
@@ -14153,6 +14278,7 @@ e0190e13-89f6-4b51-a277-bf3eb842963e	Dusk Charger
 e01ab6d8-8419-436e-a8fb-10aa46ca3d05	Akki War Paint
 e01b3d52-297d-42e3-9de9-4f45c2359bcc	Audacious Infiltrator
 e0206af2-8034-4351-a797-a1d996f080b5	Stop Cold
+e025a714-02da-4b0c-8021-cf3e8dc9b19e	The Locust God
 e025c802-9862-4dee-8c2a-b875eb001714	Dhund Operative
 e02abbc0-687b-4aef-95b8-bf18e199725a	Vicious Clown
 e02fff6b-9ee4-474f-97fc-d70d4bc8001b	Pactdoll Terror
@@ -14323,6 +14449,7 @@ e2a35850-92c5-40ab-8697-2e995819d7ac	Armaggon, Future Shark
 e2a37967-4212-4553-9f77-bcb613405807	Haunted Ridge
 e2ac369a-f6d4-4b58-8695-a7c5b906e999	Lash of the Whip
 e2aeac0b-af74-4c47-9ac1-51fbf869c95f	Corpse Churn
+e2b152ea-82d5-465e-8e13-3d62aacd6692	Reason	Believe
 e2b472dd-047d-47eb-9ebb-df6aa4b52dd4	Perilous Landscape
 e2baf24c-7055-431d-8e96-ba5ff2ef91e1	Doom Foretold
 e2bbf963-794d-4600-bb92-cb9d1d00205a	Pierce Strider
@@ -14577,6 +14704,7 @@ e6c9a699-0468-42f8-aad5-b9d45a3c1d37	Gorgon Recluse
 e6ccebf4-f4f0-404f-a634-4d751ef9c8aa	Overgrowth
 e6d13c0d-23ed-41f5-a726-f18d4bb44c9a	Ashcoat Bear
 e6ddea98-b23f-44de-a63d-5d5dfad60e71	Festival Crasher
+e6dfac7c-72ed-4db8-97b0-371ed9108b00	Cunning Survivor
 e6e1b51c-ba4b-4997-968a-751b4cba110f	Jinx
 e6e4ad3c-079d-429b-9f29-b9e42a1a236f	Slickshot Lockpicker
 e6e6e3d2-f2fb-46a1-8798-13a2f2efe8cc	The Wandering Minstrel
@@ -14805,6 +14933,7 @@ ea0b0c71-4a1b-49aa-b4cd-db6c5d26b95e	Valkyrior Skyrider
 ea27c8bf-33c5-443f-b8b2-51235efc2491	Ardenvale Tactician
 ea2a6bee-8634-429d-a5ca-e5f9f7eb9350	Razorgrass Invoker
 ea2dce18-195e-4681-a687-f9819edaf9fc	Dusk Legion Zealot
+ea30f395-86fc-444f-8c9e-b9876287084e	Unraveling Mummy
 ea3401a9-76db-4f38-b973-2b7754087b97	Veteran Adventurer
 ea384b0d-3091-4d50-b15f-1f6763647b7c	Crusader of Odric
 ea405cb4-a21b-4a26-98f3-251e65ea2aef	Blightreaper Thallid
@@ -14842,6 +14971,7 @@ eaaed253-9b11-47e2-8624-0340ab2207f6	Resolute Reinforcements
 eab16fd1-735c-411f-a23a-0b93131c2eb2	Volshe Tideturner
 eab27405-f590-40b7-ad7c-0e6c52410c0a	Gilt-Leaf Seer
 eab5eef8-d180-4b08-a770-6b3a1df03745	Nibelheim Aflame
+eab70fff-6a9f-4f9f-89a2-b6910c199e46	Hashep Oasis
 eab71e4e-27c3-4c41-b95f-259c1d14b97a	Dragon Mage
 eac02e36-15c8-4b6d-b9b4-da549a722336	Outwit
 eac79f15-3b63-457a-b6a8-f9237439c93c	Riverwise Augur
@@ -14877,6 +15007,7 @@ eb16f188-fe12-4a13-9947-d43cd6ce270c	Chandra's Fury
 eb1ab332-5549-4ff4-8afa-b385a236fb9b	Cleaving Skyrider
 eb1dfa29-7371-4cb6-bfa2-16f7820b69be	Refute
 eb2094cf-b4be-4f52-8615-e179ef7c741d	Mobilized District
+eb23f999-e7f9-4082-b322-5b00ba64b458	Resilient Khenra
 eb25920a-3162-4838-b092-09cbd43332fd	Brambleback Brute
 eb2ff7f2-b7fd-4984-a4e8-cf57b619c1a5	Wose Pathfinder
 eb35d7e5-eddd-4e02-99ac-1a42cd575041	Tezzeret's Gatebreaker
@@ -15002,6 +15133,7 @@ ed2e8718-4b20-4310-96ce-05a29a24ef32	Drafna, Founder of Lat-Nam
 ed2ef95e-8851-4226-9c63-4c19ea323b82	Lead Pipe
 ed347609-15f9-4d57-9523-63a33a9dccbc	Nyx Herald
 ed3652da-0127-4c9e-9913-f20becdd0ba9	Scattershot
+ed36b1f6-2922-46a9-b48d-b9ebedb9a142	Sifter Wurm
 ed37ce4e-d84e-442a-ac4e-0512f358c138	Spinning Wheel Kick
 ed3b80eb-8915-4428-89b8-90f4278f2733	La'An Noonien-Singh, Security
 ed3d113d-f2c3-4ef3-8bdd-ed4824a22ab0	Underworld Fires
@@ -15225,6 +15357,7 @@ f0a7ef59-7897-4e84-a85e-1fcbe3dc9f6a	Brood Weaver
 f0adab66-c3fe-4989-b7c8-ab7bdc7f0fd1	Temporal Machinations
 f0ae687a-7222-4521-a514-ba10373fed7e	Rescue
 f0b24d59-b3f4-47e6-befd-40a25ad976e2	Strength of the Coalition
+f0b4331b-ddd3-4f11-ba16-67c651c8954c	Solemnity
 f0bbcabf-29e7-4c7e-893f-86b64d3620a9	Virtue of Knowledge
 f0bd4a29-ac13-4d4f-8479-e0e80f8d846f	Deem Inferior
 f0c1c97f-b8e1-49ec-b369-3d2694c33f29	Jake Sisko, War Correspondent
@@ -15524,6 +15657,7 @@ f5d9248e-9cff-4f80-b6ed-7d368099e97b	Rimewind Taskmage
 f5d9be71-91d0-4166-ba58-cbbf5d490c40	Ajani, the Greathearted
 f5daadc1-98ff-480a-82bb-fe7bfaa7b60e	Jin-Gitaxias, Progress Tyrant
 f5e2fb92-4678-410c-8c83-42aead9d29d3	Arterial Flow
+f5e9c69f-b949-4e9a-91d8-e0d52f8d8d3e	Sunscourge Champion
 f5eace41-0f53-4084-8bec-1e079c04287b	Synapse Necromage
 f5ef25fb-545e-41b7-8fed-d3cfff3d8668	Ravenous Daggertooth
 f5f0deb0-070a-45b6-9b81-0bc8143f3040	Jaya's Immolating Inferno
@@ -15613,6 +15747,7 @@ f718e507-296b-4f22-842b-5fb91322069b	Feign Death
 f71bbaf2-02ea-4fc0-9a39-49d6689b36cd	Nocturnal Feeder
 f71fcdc3-5e96-416e-a49d-37019806e2e2	Lembas
 f72558f5-ac5c-4efa-b01b-439bc0bbf18d	Nemata, Primeval Warden
+f7289e62-ce5e-4f11-8d64-9fb62531b578	Obelisk Spider
 f728c4f1-178f-421b-a713-21f85892f051	Scroll of Avacyn
 f73416a8-40e5-4791-948f-147ef2221ee7	Might of the Masses
 f73d89ec-05c9-4998-a24b-bc675b04ec16	Jackhammer
@@ -16186,9 +16321,11 @@ ffd666c7-a8ca-4467-8733-878efb127268	Hazardous Blast
 ffd6c4b8-928d-40f1-9549-d13fa0b3af82	Stinging Lionfish
 ffe25048-0bd4-49b5-aecb-2b1b57fb8d8b	Borderland Ranger
 fff28b30-9903-4a0a-a723-31216abd457d	Young Blue Dragon
+fff66029-24bb-4354-a650-99a205fd168f	Quarry Beetle
 fff6f2d0-22b5-41d0-99dc-bc817c3bd166	Devoted Hero
 fff728a1-56f5-4e97-91e2-19aba5772909	The Lion-Turtle
 fffa9334-3576-4f70-9605-2ad062cdbc69	Without Weakness
 fffaa634-42a0-4038-b027-24f28754fec7	Firesong and Sunspeaker
 fffcb71f-e802-436e-917d-eaa6607ab74f	Toralf, God of Fury
+fffdc2ac-bde4-4e4c-a5bd-0e6c6e49ad91	Samut, the Tested
 ffff90c3-63c4-4dee-a21d-6b2b113f4f80	Sinew Sliver

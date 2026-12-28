@@ -339,7 +339,7 @@ pub mod exert;
 pub mod saddle;
 pub use adventure::{AdventurePermission, SpellCharacteristicsView};
 pub use crew::{CrewChoiceView, CrewContext, CrewHistory};
-pub use exert::ExertionView;
+pub use exert::{AttackExertChoiceView, ExertionView};
 pub use saddle::SaddleChoiceView;
 pub use teamwork::TeamworkChoiceView;
 #[doc(hidden)]
@@ -1245,6 +1245,7 @@ struct PlayerState {
     cards_library_to_graveyard_this_turn: u64,
     descended_this_turn: u64,
     cards_left_graveyard_this_turn: u64,
+    cards_entered_graveyard_this_turn: u64,
     food_sacrificed_this_turn: bool,
     controlled_creature_died_this_turn: bool,
     controlled_creatures_died_this_turn: u64,
@@ -2298,7 +2299,7 @@ impl SpellView {
         if self
             .source_copy_recipe
             .as_ref()
-            .is_some_and(|r| r.exceptions.embalm)
+            .is_some_and(|r| r.exceptions.has_no_mana_cost())
         {
             return 0;
         }
@@ -2937,6 +2938,9 @@ enum Pending {
     Enlist {
         player: Player,
     },
+    AttackExert {
+        player: Player,
+    },
     BlockPayment {
         player: Player,
     },
@@ -3423,6 +3427,7 @@ struct State {
     combat_rules: Option<Box<combat_allocations::CombatRulesState>>,
     combat_payment: Option<Box<combat_restrictions::CombatPayment>>,
     attack_enlist: Option<Box<enlist::AttackEnlist>>,
+    attack_exert: Option<Box<exert::AttackExert>>,
     ending_turn: bool,
     turn_skips: Option<Box<[u64; 2]>>,
     untap_skips: Option<Box<[u64; 2]>>,
@@ -3869,7 +3874,10 @@ enum BatchMoveCause {
     ExileLibraryPrefix,
     BottomExiledCards,
     PrivateLibraryHandPick,
-    Discard(Option<Player>),
+    Discard {
+        cause: Option<Player>,
+        cycled: Option<ObjectRef>,
+    },
     PutOnLibrary {
         insertion_from_bottom: usize,
         first_highest: bool,
@@ -4070,6 +4078,9 @@ pub struct PlayerView {
     /// Number of actual permanent card arrivals in this player's graveyard this turn.
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub descended_this_turn: u64,
+    /// Physical card arrivals in this player’s graveyard, including repeated arrivals.
+    #[serde(skip_serializing_if = "is_zero_u64")]
+    pub cards_entered_graveyard_this_turn: u64,
     pub card_left_graveyard_this_turn: bool,
     pub controlled_creature_died_this_turn: bool,
     #[serde(skip_serializing_if = "is_zero_u64")]
@@ -4538,6 +4549,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enlist_choice: Option<EnlistChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub attack_exert_choice: Option<AttackExertChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub defiler_offer: Option<DefilerOffer>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub block_payment: Option<BlockPaymentView>,
@@ -4673,6 +4686,9 @@ pub struct Observation {
     /// Resolving-controller counts applying to current creatures of their opponents.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub require_opposing_attack_until_next_turn: Option<[usize; 2]>,
+    /// All-creature attack requirements by affected controller, through cleanup.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub require_attack_until_cleanup: Option<[usize; 2]>,
     /// Per-attacker generic costs by defender seat, expiring on each defender's next turn.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attack_taxes_until_next_turn: Option<[u32; 2]>,
@@ -5422,6 +5438,7 @@ impl Game {
             cards_library_to_graveyard_this_turn: 0,
             descended_this_turn: 0,
             cards_left_graveyard_this_turn: 0,
+            cards_entered_graveyard_this_turn: 0,
             food_sacrificed_this_turn: false,
             controlled_creature_died_this_turn: false,
             controlled_creatures_died_this_turn: 0,
@@ -5544,6 +5561,7 @@ impl Game {
                 combat_rules: None,
                 combat_payment: None,
                 attack_enlist: None,
+                attack_exert: None,
                 permanent_damage_history: None,
                 excess_damage_controllers: 0,
                 turn_event_history: None,
@@ -5823,6 +5841,7 @@ impl Game {
             | Pending::ResolutionMana { player }
             | Pending::AttackPayment { player }
             | Pending::Enlist { player }
+            | Pending::AttackExert { player }
             | Pending::BlockPayment { player }
             | Pending::AdditionalCost { player }
             | Pending::EntryTimestamp { player }
@@ -6064,6 +6083,7 @@ impl Game {
                 || self.state.room_unlock_payment().is_some()
                 || self.state.combat_payment.is_some()
                 || self.state.attack_enlist.is_some()
+                || self.state.attack_exert.is_some()
                 || self.state.announcing.is_some()
                 || self.state.entry_batch.is_some())
                 && (!self.state.objects.ptr_eq(&checkpoint.objects)
@@ -6272,6 +6292,7 @@ impl Game {
                     && !self.companion_payment_pending()
                     && self.state.combat_payment.is_none()
                     && self.state.attack_enlist.is_none()
+                    && self.state.attack_exert.is_none()
                     // The successive mana choices still reverse one casting proposal.
                     // No player would receive priority between retained payments.
                     && !matches!(self.state.pending, Pending::ManaRollback { .. })
@@ -7470,7 +7491,11 @@ impl Game {
                 for object in self.effect_candidates(choice, player) {
                     let action = match choice.kind.payment_kind() {
                         EffectChoiceKind::ExileGraveyard
-                            if choice.kind == EffectChoiceKind::ExileGraveyardLinked =>
+                            if matches!(
+                                choice.kind,
+                                EffectChoiceKind::ExileGraveyardLinked
+                                    | EffectChoiceKind::ExileGraveyardCreatureForZombieCopy
+                            ) =>
                         {
                             Action::SelectResolutionExile { object }
                         }
@@ -9151,6 +9176,11 @@ impl Game {
                 }
                 return self.visit_attack_pairs(actor, proposed, skip, emit);
             }
+            Pending::AttackExert { .. } => {
+                self.attack_exert_choice_view().or_rollback("attack exert");
+                return emit(Action::ChooseAttackExert { exert: false })
+                    || emit(Action::ChooseAttackExert { exert: true });
+            }
             Pending::Enlist { player } => {
                 if self.visit_enlist_actions(player, &mut emit) {
                     return true;
@@ -9700,15 +9730,11 @@ impl Game {
                         }
                     }
                 } else {
-                    if u64::try_from(choice.selected.len()).capacity("search length")
-                        >= choice.minimum
-                        && emit(Action::FinishSearch)
-                    {
+                    let selected = u64::try_from(choice.selected.len()).capacity("search length");
+                    if choice.can_finish(self, player, selected) && emit(Action::FinishSearch) {
                         return true;
                     }
-                    if u64::try_from(choice.selected.len()).capacity("search length")
-                        < choice.spec.maximum
-                    {
+                    if selected < choice.spec.maximum {
                         let available = choice.remaining_cards(self, player);
                         for card in choice.searchable_cards(self, player) {
                             if s.objects[card as usize].is_card()
@@ -12210,6 +12236,7 @@ impl Game {
             }
             Action::FinishAttackers => self.begin_attack_declaration(actor),
             Action::ChooseEnlist { contributor } => self.choose_enlist(actor, contributor),
+            Action::ChooseAttackExert { exert } => self.choose_attack_exert(actor, exert),
             Action::PayAttackCost { payment } | Action::PayBlockCost { payment } => {
                 self.pay_combat_tax(actor, payment)
             }
@@ -13576,8 +13603,14 @@ impl Game {
         &mut self,
         ids: &[CardId],
         cause: Option<Player>,
+        cycled: Option<ObjectRef>,
     ) -> Vec<ZoneChange> {
-        self.move_objects_raw_configured(ids, Zone::Graveyard, None, BatchMoveCause::Discard(cause))
+        self.move_objects_raw_configured(
+            ids,
+            Zone::Graveyard,
+            None,
+            BatchMoveCause::Discard { cause, cycled },
+        )
     }
 
     fn move_objects_raw_configured(
@@ -13663,7 +13696,9 @@ impl Game {
                     | BatchMoveCause::PutOnLibrary { .. } => {
                         self.freeze_zone_rules(&view, destination, None)
                     }
-                    BatchMoveCause::Discard(cause) => self.freeze_discard_rules(&view, cause),
+                    BatchMoveCause::Discard { cause, cycled } => {
+                        self.freeze_discard_rules(&view, cause, cycled == Some(view.reference))
+                    }
                 };
                 let controller = self.raw_entry_controller(&view, destination, None);
                 let tapped = destination == Zone::Battlefield
@@ -13897,7 +13932,10 @@ impl Game {
         ) || (!(kinds & 2 != 0
             && !basic
             && subtypes::nonbasic_land_type_setters(self).next().is_some())
-            && self.self_entry_requires_tapped(id, controller))
+            && self.self_entry_requires_tapped(id, controller)
+            && !self.enchanted_player_blanks_entry(controller, || {
+                self.entry_move(id, Zone::Battlefield, false)
+            }))
     }
 
     fn self_entry_requires_tapped(&self, id: CardId, controller: Player) -> bool {
@@ -14611,6 +14649,9 @@ impl Game {
         self.forget_cast_entry_counters(before.reference);
         self.capture_turn_callback_source_departure(&before);
         self.capture_source_prevention_departure(&before);
+        if before.zone == Zone::Battlefield {
+            self.remember_damage_redirection_attachment(&before);
+        }
         self.capture_source_counter_departure(&before);
         self.capture_target_types_departure(&before);
         self.clear_entry_value(before.reference);
@@ -15135,12 +15176,19 @@ impl Game {
             let card = &self.state.objects[id as usize];
             // Read the physical card after the move. Each meld component
             // follows this commit path and records its own arrival.
-            if before.zone != Zone::Graveyard
-                && card.is_card()
-                && card.card.kind_mask() & crate::cards::PERMANENT_KINDS != 0
-            {
-                let count = &mut self.state.players[card.owner.index()].descended_this_turn;
-                *count = count.checked_add(1).capacity("descended history exhausted");
+            if before.zone != Zone::Graveyard && card.is_card() {
+                let is_permanent = card.card.kind_mask() & crate::cards::PERMANENT_KINDS != 0;
+                let player = &mut self.state.players[card.owner.index()];
+                player.cards_entered_graveyard_this_turn = player
+                    .cards_entered_graveyard_this_turn
+                    .checked_add(1)
+                    .capacity("graveyard arrival history exhausted");
+                if is_permanent {
+                    player.descended_this_turn = player
+                        .descended_this_turn
+                        .checked_add(1)
+                        .capacity("descended history exhausted");
+                }
             }
             self.record_graveyard_arrival(id, &before);
         }
@@ -15300,6 +15348,7 @@ impl Game {
     /// Complete the turn-based declaration before dispatching attack events.
     /// Keeping this boundary explicit also permits testing live trigger guards.
     fn finish_attack_declaration(&mut self, actor: Player, pre_tapped: bool) {
+        self.pay_attack_exertions(actor);
         let first_attacks: Vec<_> = self
             .state
             .selected_attackers
@@ -15579,6 +15628,7 @@ impl Game {
             player.cards_library_to_graveyard_this_turn = 0;
             player.descended_this_turn = 0;
             player.cards_left_graveyard_this_turn = 0;
+            player.cards_entered_graveyard_this_turn = 0;
             player.food_sacrificed_this_turn = false;
             player.controlled_creature_died_this_turn = false;
             player.controlled_creatures_died_this_turn = 0;
@@ -15787,6 +15837,7 @@ impl Game {
             rules.attack_without_defender.clear();
             rules.player_attack_prohibitions = [0; 2];
             rules.cannot_attack_this_turn = [false; 2];
+            rules.require_attack_until_cleanup = [0; 2];
             rules.cannot_block_this_turn = [false; 2];
             rules.blocker_power_ceiling_by_controller_this_turn = [None; 2];
             rules.nonflying_cannot_block_this_turn = false;
@@ -16974,6 +17025,9 @@ impl Game {
             creature_type_choice: self.creature_type_tokens_view(),
             secret_creature_types: self.secret_creature_types_view(viewer),
             enlist_choice: owns_choice.then(|| self.enlist_choice_view()).flatten(),
+            attack_exert_choice: owns_choice
+                .then(|| self.attack_exert_choice_view())
+                .flatten(),
             defiler_offer: owns_choice.then(|| self.defiler_offer_view()).flatten(),
             attack_payment: s
                 .combat_payment
@@ -17473,6 +17527,10 @@ impl Game {
                 (rules.require_opposing_attack_until_next_turn != [0; 2])
                     .then_some(rules.require_opposing_attack_until_next_turn)
             }),
+            require_attack_until_cleanup: s.combat_rules.as_ref().and_then(|rules| {
+                (rules.require_attack_until_cleanup != [0; 2])
+                    .then_some(rules.require_attack_until_cleanup)
+            }),
             attack_taxes_until_next_turn: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.attack_taxes_until_next_turn != [0; 2])
                     .then_some(rules.attack_taxes_until_next_turn)
@@ -17662,6 +17720,7 @@ impl Game {
                 Pending::ResolutionMana { .. } => "resolution_mana",
                 Pending::AttackPayment { .. } => "attack_payment",
                 Pending::Enlist { .. } => "enlist",
+                Pending::AttackExert { .. } => "attack_exert",
                 Pending::BlockPayment { .. } => "block_payment",
                 Pending::ResolutionLife { .. } => "resolution_life",
                 Pending::RevealedLibraryLifeChoice { .. } => "revealed_library_life_choice",
@@ -17920,6 +17979,7 @@ impl Game {
                 cards_library_to_graveyard_this_turn: s.players[i]
                     .cards_library_to_graveyard_this_turn,
                 descended_this_turn: s.players[i].descended_this_turn,
+                cards_entered_graveyard_this_turn: s.players[i].cards_entered_graveyard_this_turn,
                 card_left_graveyard_this_turn: s.players[i].cards_left_graveyard_this_turn > 0,
                 controlled_creature_died_this_turn: s.players[i].controlled_creature_died_this_turn,
                 controlled_creatures_died_this_turn: s.players[i]
@@ -18726,7 +18786,10 @@ impl Game {
                 })
                 .unwrap_or_default(),
             attackers: if (owns_choice
-                && matches!(s.pending, Pending::Attackers | Pending::Enlist { .. }))
+                && matches!(
+                    s.pending,
+                    Pending::Attackers | Pending::Enlist { .. } | Pending::AttackExert { .. }
+                ))
                 || attack_payment
             {
                 s.selected_attackers.iter().map(|a| a.card).collect()
@@ -18734,7 +18797,10 @@ impl Game {
                 s.attackers.iter().map(|a| a.card).collect()
             },
             attack_declarations: if (owns_choice
-                && matches!(s.pending, Pending::Attackers | Pending::Enlist { .. }))
+                && matches!(
+                    s.pending,
+                    Pending::Attackers | Pending::Enlist { .. } | Pending::AttackExert { .. }
+                ))
                 || attack_payment
             {
                 s.selected_attackers.to_vec()
@@ -19315,6 +19381,9 @@ impl Game {
             + s.attack_enlist
                 .as_ref()
                 .map_or(0, |enlist| enlist.owned_bytes())
+            + s.attack_exert
+                .as_ref()
+                .map_or(0, |exert| exert.owned_bytes())
             + s.selected_blocks.len() * std::mem::size_of::<(CardId, CardId)>()
             + s.hits.len() * std::mem::size_of::<DamageEvent>()
             + s.permanent_damage_history.as_ref().map_or(0, |rows| {

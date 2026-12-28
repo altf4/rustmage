@@ -33,6 +33,9 @@ impl Game {
                 continue;
             };
             let rules = row.granting_card.activation(ability);
+            if self.enchanted_activation_prohibited(actor, rules) {
+                continue;
+            }
             if rules.mana_production().is_none()
                 && (self.nonmana_actions_prohibited()
                     || self.named_activation_prohibited(card)

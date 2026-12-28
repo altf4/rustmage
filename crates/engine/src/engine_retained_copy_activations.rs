@@ -110,6 +110,7 @@ impl Game {
             "unsupported retained activation lifecycle"
         );
         if self.nonmana_actions_prohibited()
+            || ability_evaluation::enchanted_nonmana_nonloyalty_prohibited(self, actor)
             || self.state.objects[id as usize].controller != actor
             || ability_world::CharacteristicWorld::activation_prohibited(self, actor, id)
             || ability_world::CharacteristicWorld::attached_nonmana_activation_prohibited(self, id)

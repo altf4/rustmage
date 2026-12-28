@@ -7,15 +7,8 @@ impl Game {
         item: &SpellView,
         cleanup: Option<(Keywords, temporary_tokens::TokenCleanup)>,
     ) {
-        if let Some(recipes) = self
-            .state
-            .resolving
-            .as_mut()
-            .or_rollback("active resolution")
-            .remembered_copy_recipes
-            .take()
-        {
-            let completion = cleanup.map_or(
+        self.stage_remembered_copies(item, || {
+            cleanup.map_or(
                 replacements::TokenCompletion::None,
                 |(keywords, cleanup)| {
                     replacements::TokenCompletion::TemporaryTokens(Box::new(
@@ -30,13 +23,39 @@ impl Game {
                         },
                     ))
                 },
-            );
+            )
+        });
+    }
+
+    pub(super) fn create_remembered_copies_with_keywords(
+        &mut self,
+        item: &SpellView,
+        keywords: Keywords,
+    ) {
+        let source = item.source.or_rollback("copy keyword effect source").object;
+        self.stage_remembered_copies(item, || replacements::TokenCompletion::Keywords {
+            source,
+            keywords,
+        });
+    }
+
+    fn stage_remembered_copies(
+        &mut self,
+        item: &SpellView,
+        completion: impl FnOnce() -> replacements::TokenCompletion,
+    ) {
+        if let Some(recipes) = self
+            .state
+            .active_resolution_mut()
+            .remembered_copy_recipes
+            .take()
+        {
             self.stage_copy_recipes_with_completion(
                 item.controller,
                 recipes.into_iter().collect(),
                 1,
                 false,
-                completion,
+                completion(),
             );
         }
     }
@@ -121,6 +140,52 @@ impl Game {
             .collect();
         self.finish_zone_events(&events, &[]);
         self.stage_copy_recipes_until_own_end_step(item, recipes);
+    }
+
+    pub(super) fn exile_graveyard_targets_copy_as_zombies(
+        &mut self,
+        item: &SpellView,
+        require_exile: bool,
+    ) {
+        let targets: Vec<_> = item
+            .targets
+            .iter()
+            .filter_map(|bound| {
+                let object = bound.object?;
+                let before = &self.state.objects[object.card as usize];
+                (self.same_target_object(*bound)
+                    && before.zone == Zone::Graveyard
+                    && before.is_card())
+                .then_some((object.card, before.card))
+            })
+            .collect();
+        let ids: Vec<_> = targets.iter().map(|&(id, _)| id).collect();
+        if ids.is_empty() {
+            return;
+        }
+        let events = self.move_objects_raw(&ids, Zone::Exile);
+        let recipes = if require_exile {
+            events
+                .iter()
+                .filter(|event| event.moved && event.was_card && event.destination == Zone::Exile)
+                .flat_map(ZoneChange::objects_after)
+                .filter(|&object| self.is_exact_face_up_exile_card(object))
+                .map(|object| {
+                    CopyRecipe::black_zombie_from_card(
+                        self.state.objects[object.card as usize].card,
+                    )
+                })
+                .collect()
+        } else {
+            // The independent copy instruction still uses each legal target's
+            // earlier printed characteristics if its exile is prevented or replaced.
+            targets
+                .into_iter()
+                .map(|(_, card)| CopyRecipe::black_zombie_from_card(card))
+                .collect()
+        };
+        self.finish_zone_events(&events, &[]);
+        self.stage_copy_recipes(item.controller, recipes, 1, false);
     }
 
     pub(super) fn copy_each_target(&mut self, item: &SpellView, amount: u128) {

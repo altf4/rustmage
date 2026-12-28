@@ -1,0 +1,76 @@
+{
+  "name": "Ifnir Deadlands",
+  "catalogue_id": 17375,
+  "oracle_id": "af698bd5-5f56-4d2a-9f02-8c3e781210cd",
+  "facts_sha256": "18c1258c70ba3a5ed0d3961c5e58d175a07a319cd1e61c9d632a96ea69ab1324",
+  "physical_metadata_sha256": "6f1df6f857298211d6a499345349586817b699fbe7c5566a86f75874be6e0d37",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IfnirDeadlands.java",
+  "java_sha256": "172dbdea3863831fedf47951eb1dd98f9318cfa8d5d467462f48fb6bd9cc6fcc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/ActivateAsSorceryActivatedAbility.java",
+      "sha256": "2d0d81d2946e17a8d1feceda98c79cf3fa47d4a7fcb2d71c136034fb2e7ee7dc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/PayLifeCost.java",
+      "sha256": "c8f22864cdcf8fec2928294b6d19e9cc92ca303cdeee82d00f422c9ebe8350c4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/SacrificeTargetCost.java",
+      "sha256": "4fd1acbd8ec238f778f4d2863fd170e9bba51cf22364caff12efdcd2a7bc0f04"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/TapSourceCost.java",
+      "sha256": "41b33f6e584b5116680537101b6fb839541ff884bab7d029e570f076ba77d93b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersTargetEffect.java",
+      "sha256": "18b3e30b6245d685aa6e3915025590aa64647ce760831f93bffaa5129181c8a0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/ColorlessManaAbility.java",
+      "sha256": "4987cb71ee89f496075de0f3a30824281e53300d701d9c7442230e7a7ec2e03a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledPermanent.java",
+      "sha256": "a3c23d23924140312c07b798cd975b7c1bd3b5fad30eed623d5b75f375b923e9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponentsCreaturePermanent.java",
+      "sha256": "4bf6d716acf0d6de0efaa5f057664a490a6d79a3a34bc879b43aad817ca5308a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "0b88728b-9b18-40c6-b634-f87f8da83665",
+    "set": "hou",
+    "collector_number": "179",
+    "uri": "https://scryfall.com/card/hou/179/ifnir-deadlands?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0b88728b-9b18-40c6-b634-f87f8da83665",
+    "type_line": "Land — Desert",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=set&page=2&q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "053619216d2c3b6f5499a866ba5d7b339a1c41f56866259d80f889b5c52a6064",
+    "oracle_text_sha256": "c85a62e4415734dfd4914b3c57f0ed36ac5e6d531df8c002a7de91cbba4e0eef"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_colorless_cards.rs::the_five_colored_deserts_offer_independent_colorless_life_and_sacrifice_costs"
+}

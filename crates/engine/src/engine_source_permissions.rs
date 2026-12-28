@@ -157,7 +157,10 @@ impl Game {
             Some(_) => return false,
             None => None,
         };
-        if self.state.active != actor || self.nonmana_actions_prohibited() {
+        if self.state.active != actor
+            || self.nonmana_actions_prohibited()
+            || ability_evaluation::enchanted_nonmana_nonloyalty_prohibited(self, actor)
+        {
             return false;
         }
         let Some(rows) = self.state.exiled_copy_grants.as_ref() else {

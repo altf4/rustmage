@@ -1,0 +1,806 @@
+{
+  "decks": [
+    {
+      "id": "wu_eternals",
+      "name": "White-blue Eternalize",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 8
+        },
+        {
+          "name": "Desert of the True",
+          "oracle_id": "2672e0ca-8d5c-449f-8483-35d0e697fbb2",
+          "count": 3
+        },
+        {
+          "name": "Desert of the Mindful",
+          "oracle_id": "508f9e7e-2ff7-4593-b0a9-0612d7b5d646",
+          "count": 3
+        },
+        {
+          "name": "Proven Combatant",
+          "oracle_id": "24ce3dbe-2b61-43a6-ab16-32b37e385127",
+          "count": 3
+        },
+        {
+          "name": "Steadfast Sentinel",
+          "oracle_id": "38bfc0bc-66a6-4d9e-9186-5ccaef773014",
+          "count": 3
+        },
+        {
+          "name": "Vizier of the Anointed",
+          "oracle_id": "cb5aa38e-6a76-4c0c-be14-3c546acd353d",
+          "count": 3
+        },
+        {
+          "name": "Eternal of Harsh Truths",
+          "oracle_id": "5c09d646-afea-4fd0-9752-04820b81cc5b",
+          "count": 3
+        },
+        {
+          "name": "Cunning Survivor",
+          "oracle_id": "e6dfac7c-72ed-4db8-97b0-371ed9108b00",
+          "count": 3
+        },
+        {
+          "name": "Tragic Lesson",
+          "oracle_id": "516d1ac4-e831-44b6-8266-131dde7fe802",
+          "count": 3
+        },
+        {
+          "name": "Adorned Pouncer",
+          "oracle_id": "80b8ee3d-4174-4f47-a533-a3db1e703382",
+          "count": 4
+        },
+        {
+          "name": "Champion of Wits",
+          "oracle_id": "3fd8ba0c-75ec-43ea-8706-f71e6cf1d236",
+          "count": 4
+        },
+        {
+          "name": "Farm // Market",
+          "oracle_id": "2ab857cc-64b9-4115-8fa5-6dfae9edbdb5",
+          "count": 4
+        },
+        {
+          "name": "Solitary Camel",
+          "oracle_id": "2eac0c6a-b289-4b75-9571-59869e62d180",
+          "count": 2
+        },
+        {
+          "name": "Unconventional Tactics",
+          "oracle_id": "95ee46ec-4b60-4fea-a09b-d15c083916b3",
+          "count": 2
+        },
+        {
+          "name": "Unsummon",
+          "oracle_id": "837182db-1bf3-4a2c-bd01-1af9d9873561",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "br_afflict",
+      "name": "Black-red Afflict",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 9
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 9
+        },
+        {
+          "name": "Cinder Barrens",
+          "oracle_id": "f155a05f-9f5e-4875-a407-103b85ce30ee",
+          "count": 4
+        },
+        {
+          "name": "Khenra Eternal",
+          "oracle_id": "91b46b22-8062-434b-8432-5ed1062ccaf9",
+          "count": 4
+        },
+        {
+          "name": "Earthshaker Khenra",
+          "oracle_id": "df660a8e-39c2-455d-8860-522e2998a95e",
+          "count": 4
+        },
+        {
+          "name": "Ammit Eternal",
+          "oracle_id": "c2f6ddc2-86bc-43da-9bdd-0c2af79c62fd",
+          "count": 4
+        },
+        {
+          "name": "Claim // Fame",
+          "oracle_id": "16da9e4b-c6ee-4e70-8653-31ca147f3b01",
+          "count": 4
+        },
+        {
+          "name": "Khenra Scrapper",
+          "oracle_id": "6ab8958b-10a2-4601-a609-7a372a47f36c",
+          "count": 3
+        },
+        {
+          "name": "Dreamstealer",
+          "oracle_id": "bf7201e6-1b3f-40f1-9b79-44921b00b0de",
+          "count": 3
+        },
+        {
+          "name": "Abrade",
+          "oracle_id": "f9db72dc-9a5b-48a4-a86e-7464d9a2166a",
+          "count": 3
+        },
+        {
+          "name": "Banewhip Punisher",
+          "oracle_id": "d46c397c-e772-4a29-bbd2-1d7b47a461e8",
+          "count": 3
+        },
+        {
+          "name": "Granitic Titan",
+          "oracle_id": "d398868b-7574-40d5-8915-6393ee489067",
+          "count": 3
+        },
+        {
+          "name": "Wildfire Eternal",
+          "oracle_id": "195736a9-d8b0-4c74-abe9-0289aa83c67d",
+          "count": 3
+        },
+        {
+          "name": "Ramunap Ruins",
+          "oracle_id": "d0d35864-1edc-4af1-9b89-3d7e94908011",
+          "count": 2
+        },
+        {
+          "name": "Torment of Hailfire",
+          "oracle_id": "30a0a6c2-1fbb-4784-ab96-22611d57e62c",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "rg_deserts",
+      "name": "Red-green Deserts",
+      "cards": [
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 7
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 7
+        },
+        {
+          "name": "Dunes of the Dead",
+          "oracle_id": "c761f71c-785c-4533-a2b7-2da3667688b8",
+          "count": 2
+        },
+        {
+          "name": "Scavenger Grounds",
+          "oracle_id": "5ece7d03-9ee7-4953-a06e-9d8e41874903",
+          "count": 2
+        },
+        {
+          "name": "Sifter Wurm",
+          "oracle_id": "ed36b1f6-2922-46a9-b48d-b9ebedb9a142",
+          "count": 2
+        },
+        {
+          "name": "Hashep Oasis",
+          "oracle_id": "eab70fff-6a9f-4f9f-89a2-b6910c199e46",
+          "count": 3
+        },
+        {
+          "name": "Ramunap Ruins",
+          "oracle_id": "d0d35864-1edc-4af1-9b89-3d7e94908011",
+          "count": 3
+        },
+        {
+          "name": "Ramunap Hydra",
+          "oracle_id": "a2dadaf5-eaa1-4c43-9e21-bb2334ceb918",
+          "count": 3
+        },
+        {
+          "name": "Sand Strangler",
+          "oracle_id": "c429716b-bd3a-4060-b8a3-82e3d6aecd88",
+          "count": 3
+        },
+        {
+          "name": "Hour of Promise",
+          "oracle_id": "51ff3e53-90bb-41bf-80e4-bb3fd51d574a",
+          "count": 3
+        },
+        {
+          "name": "Dune Diviner",
+          "oracle_id": "4bf308fc-a54e-4fba-b0fd-3bedb4db3b18",
+          "count": 3
+        },
+        {
+          "name": "Firebrand Archer",
+          "oracle_id": "2e9289d6-dbc6-456d-88cf-d1f534e731d6",
+          "count": 3
+        },
+        {
+          "name": "Open Fire",
+          "oracle_id": "8b218023-50b8-4d9d-b17b-9647479d3675",
+          "count": 3
+        },
+        {
+          "name": "Rhonas's Stalwart",
+          "oracle_id": "8c95230b-7a4a-4293-ab5f-2070d951082b",
+          "count": 4
+        },
+        {
+          "name": "Sidewinder Naga",
+          "oracle_id": "92247856-35a4-4c1d-90bc-fa0d28524ecd",
+          "count": 4
+        },
+        {
+          "name": "Gilded Cerodon",
+          "oracle_id": "93dd5f2e-aa13-4616-bfe6-466524b274ff",
+          "count": 4
+        },
+        {
+          "name": "Struggle // Survive",
+          "oracle_id": "0b1f2522-960c-405f-9622-4cadbc7ba545",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "wb_zombies",
+      "name": "White-black Zombies",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Ifnir Deadlands",
+          "oracle_id": "af698bd5-5f56-4d2a-9f02-8c3e781210cd",
+          "count": 2
+        },
+        {
+          "name": "Shefet Dunes",
+          "oracle_id": "8305715e-f711-47d6-8efe-d0efe4ced418",
+          "count": 2
+        },
+        {
+          "name": "God-Pharaoh's Gift",
+          "oracle_id": "9f2d2fda-f098-4375-8fe9-63f929e3928c",
+          "count": 2
+        },
+        {
+          "name": "Desert's Hold",
+          "oracle_id": "a3639381-e401-409e-8f07-0a3bc736c50d",
+          "count": 2
+        },
+        {
+          "name": "Crook of Condemnation",
+          "oracle_id": "afc8df6d-7291-400e-b768-0c0c3e3fdc32",
+          "count": 2
+        },
+        {
+          "name": "Mummy Paramount",
+          "oracle_id": "99cc909d-3cb2-499c-8231-41418745cd71",
+          "count": 4
+        },
+        {
+          "name": "Khenra Eternal",
+          "oracle_id": "91b46b22-8062-434b-8432-5ed1062ccaf9",
+          "count": 4
+        },
+        {
+          "name": "Grind // Dust",
+          "oracle_id": "ab5b697b-ab62-4ee7-a10e-cc937fef3095",
+          "count": 4
+        },
+        {
+          "name": "Adorned Pouncer",
+          "oracle_id": "80b8ee3d-4174-4f47-a533-a3db1e703382",
+          "count": 3
+        },
+        {
+          "name": "Accursed Horde",
+          "oracle_id": "8f3cba20-e7a4-47f4-8bce-90168ce9cc5c",
+          "count": 3
+        },
+        {
+          "name": "Wretched Camel",
+          "oracle_id": "525d1562-4fb6-4df3-ab6d-ab6a94c866e0",
+          "count": 3
+        },
+        {
+          "name": "Steward of Solidarity",
+          "oracle_id": "dcaf3c6f-06e2-4762-82aa-625113e375a1",
+          "count": 3
+        },
+        {
+          "name": "Sunscourge Champion",
+          "oracle_id": "f5e9c69f-b949-4e9a-91d8-e0d52f8d8d3e",
+          "count": 3
+        },
+        {
+          "name": "Vile Manifestation",
+          "oracle_id": "3d747c43-a09b-4209-b042-2b89156612d8",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "ur_spells",
+      "name": "Blue-red Spellweavers",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Ipnu Rivulet",
+          "oracle_id": "c17d799f-adc9-4c41-87cf-b243b5ea3be1",
+          "count": 2
+        },
+        {
+          "name": "Ramunap Ruins",
+          "oracle_id": "d0d35864-1edc-4af1-9b89-3d7e94908011",
+          "count": 2
+        },
+        {
+          "name": "Swarm Intelligence",
+          "oracle_id": "4a7a5ea9-b633-459f-bcd4-40de53afce0e",
+          "count": 2
+        },
+        {
+          "name": "Spellweaver Eternal",
+          "oracle_id": "71f3d3d3-3f82-43f6-b2a9-d21afbdd7739",
+          "count": 4
+        },
+        {
+          "name": "Firebrand Archer",
+          "oracle_id": "2e9289d6-dbc6-456d-88cf-d1f534e731d6",
+          "count": 4
+        },
+        {
+          "name": "Abrade",
+          "oracle_id": "f9db72dc-9a5b-48a4-a86e-7464d9a2166a",
+          "count": 4
+        },
+        {
+          "name": "Riddleform",
+          "oracle_id": "cc261487-060f-47e6-ac5e-a204254058b3",
+          "count": 4
+        },
+        {
+          "name": "Supreme Will",
+          "oracle_id": "75325029-e6f1-44af-88b2-53cc2b7233c0",
+          "count": 3
+        },
+        {
+          "name": "Refuse // Cooperate",
+          "oracle_id": "7db22241-fe43-4071-9af9-de1cf394f7f5",
+          "count": 3
+        },
+        {
+          "name": "Tragic Lesson",
+          "oracle_id": "516d1ac4-e831-44b6-8266-131dde7fe802",
+          "count": 3
+        },
+        {
+          "name": "Countervailing Winds",
+          "oracle_id": "2c51e20b-07b2-4c96-8d73-87379aafbc7c",
+          "count": 3
+        },
+        {
+          "name": "Cunning Survivor",
+          "oracle_id": "e6dfac7c-72ed-4db8-97b0-371ed9108b00",
+          "count": 3
+        },
+        {
+          "name": "Wildfire Eternal",
+          "oracle_id": "195736a9-d8b0-4c74-abe9-0289aa83c67d",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "gw_exert",
+      "name": "Green-white Exert",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 8
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 8
+        },
+        {
+          "name": "Hashep Oasis",
+          "oracle_id": "eab70fff-6a9f-4f9f-89a2-b6910c199e46",
+          "count": 2
+        },
+        {
+          "name": "Shefet Dunes",
+          "oracle_id": "8305715e-f711-47d6-8efe-d0efe4ced418",
+          "count": 2
+        },
+        {
+          "name": "Steward of Solidarity",
+          "oracle_id": "dcaf3c6f-06e2-4762-82aa-625113e375a1",
+          "count": 2
+        },
+        {
+          "name": "Survivors' Encampment",
+          "oracle_id": "152e7e91-4eda-4e72-a9fb-bd5cb2e68239",
+          "count": 4
+        },
+        {
+          "name": "Rhonas's Stalwart",
+          "oracle_id": "8c95230b-7a4a-4293-ab5f-2070d951082b",
+          "count": 4
+        },
+        {
+          "name": "Dauntless Aven",
+          "oracle_id": "7104e471-06aa-426d-af1e-d5f0b1fb18c3",
+          "count": 4
+        },
+        {
+          "name": "Appeal // Authority",
+          "oracle_id": "3ecc4b57-3e0c-48b8-9952-e4b63b6bc45d",
+          "count": 4
+        },
+        {
+          "name": "Oketra's Avenger",
+          "oracle_id": "8f064160-3afe-408a-85b4-b335eae8571c",
+          "count": 4
+        },
+        {
+          "name": "Hope Tender",
+          "oracle_id": "6f377da9-7d7b-4407-8846-75a12b4dd72d",
+          "count": 3
+        },
+        {
+          "name": "Solitary Camel",
+          "oracle_id": "2eac0c6a-b289-4b75-9571-59869e62d180",
+          "count": 3
+        },
+        {
+          "name": "Ambuscade",
+          "oracle_id": "5e419975-e054-4c35-8845-a08589ebb08f",
+          "count": 3
+        },
+        {
+          "name": "Crested Sunmare",
+          "oracle_id": "054fedbb-062e-491e-9a94-594fda33094f",
+          "count": 3
+        },
+        {
+          "name": "Rhonas's Last Stand",
+          "oracle_id": "01c729d7-9b80-479d-8d30-ae47c76c2c50",
+          "count": 3
+        },
+        {
+          "name": "Resilient Khenra",
+          "oracle_id": "eb23f999-e7f9-4082-b322-5b00ba64b458",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "ub_cycling",
+      "name": "Blue-black Cycling",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Desert of the Mindful",
+          "oracle_id": "508f9e7e-2ff7-4593-b0a9-0612d7b5d646",
+          "count": 2
+        },
+        {
+          "name": "Desert of the Glorified",
+          "oracle_id": "190e664b-9875-4335-af46-353886ed18ff",
+          "count": 2
+        },
+        {
+          "name": "Hollow One",
+          "oracle_id": "b9e4d34a-ba91-4ad6-b886-daeeda6c9498",
+          "count": 2
+        },
+        {
+          "name": "Striped Riverwinder",
+          "oracle_id": "725972de-4816-44cf-a2a5-4326c3bc1b4b",
+          "count": 4
+        },
+        {
+          "name": "Ominous Sphinx",
+          "oracle_id": "2cb968c4-5b50-4242-8db7-dd1fa9ce4948",
+          "count": 4
+        },
+        {
+          "name": "Vile Manifestation",
+          "oracle_id": "3d747c43-a09b-4209-b042-2b89156612d8",
+          "count": 4
+        },
+        {
+          "name": "Consign // Oblivion",
+          "oracle_id": "8fe7436b-2467-486e-8a2d-7cbf21a65da9",
+          "count": 4
+        },
+        {
+          "name": "Abandoned Sarcophagus",
+          "oracle_id": "a051dee0-60c8-4f58-84cb-55460c097115",
+          "count": 3
+        },
+        {
+          "name": "Countervailing Winds",
+          "oracle_id": "2c51e20b-07b2-4c96-8d73-87379aafbc7c",
+          "count": 3
+        },
+        {
+          "name": "Cunning Survivor",
+          "oracle_id": "e6dfac7c-72ed-4db8-97b0-371ed9108b00",
+          "count": 3
+        },
+        {
+          "name": "Grisly Survivor",
+          "oracle_id": "8fe1e619-f827-43f5-acaf-3b79aa671d1d",
+          "count": 3
+        },
+        {
+          "name": "Razaketh's Rite",
+          "oracle_id": "0ab0be8e-d6be-411b-827f-584bb5d03766",
+          "count": 3
+        },
+        {
+          "name": "Ruin Rat",
+          "oracle_id": "f77012cd-170f-40df-816b-330bf85e809d",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "wu_eternals",
+      "p1": "br_afflict",
+      "runs": [
+        {
+          "seed": 20170714,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170714,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170717,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170717,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rg_deserts",
+      "p1": "wb_zombies",
+      "runs": [
+        {
+          "seed": 20170719,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170719,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170721,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170721,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ur_spells",
+      "p1": "gw_exert",
+      "runs": [
+        {
+          "seed": 20170723,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170723,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170727,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170727,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ub_cycling",
+      "p1": "wu_eternals",
+      "runs": [
+        {
+          "seed": 20170729,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170729,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170731,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170731,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "br_afflict",
+      "p1": "gw_exert",
+      "runs": [
+        {
+          "seed": 20170801,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170801,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170803,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170803,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rg_deserts",
+      "p1": "ur_spells",
+      "runs": [
+        {
+          "seed": 20170807,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170807,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170809,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170809,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "wb_zombies",
+      "p1": "ub_cycling",
+      "runs": [
+        {
+          "seed": 20170811,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170811,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170813,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170813,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "gw_exert",
+      "p1": "rg_deserts",
+      "runs": [
+        {
+          "seed": 20170817,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170817,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170819,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170819,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

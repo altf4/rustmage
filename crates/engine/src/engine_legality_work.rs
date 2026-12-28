@@ -233,6 +233,11 @@ thread_local! {
 thread_local! {
     static RELATION_READS: Cell<usize> = const { Cell::new(0) };
     static LAND_NONMANA_ROWS: Cell<usize> = const { Cell::new(0) };
+    static ENCHANTED_PLAYER_LAYER_ROWS: Cell<usize> = const { Cell::new(0) };
+    static LAYER_SIX_DEPENDENCY_ROWS: Cell<usize> = const { Cell::new(0) };
+    static ENCHANTED_PLAYER_ENTRY_PREVIEWS: Cell<usize> = const { Cell::new(0) };
+    static SOURCE_CONDITIONAL_KEYWORD_ROWS: Cell<usize> = const { Cell::new(0) };
+    static DAMAGE_REDIRECTION_SUFFIX_ROWS: Cell<usize> = const { Cell::new(0) };
     // Separate menu construction, display and a single raw proposal.
     static CHOICE_CHECKS: Cell<usize> = const { Cell::new(0) };
     static CONTROL_ATTACHMENT_VISITS: Cell<usize> = const { Cell::new(0) };
@@ -278,6 +283,26 @@ impl Game {
         LIBRARY_BOTTOM_SLOT_MOVES.replace(0)
     }
 
+    pub fn take_damage_redirection_suffix_rows() -> usize {
+        DAMAGE_REDIRECTION_SUFFIX_ROWS.replace(0)
+    }
+
+    pub fn take_source_conditional_keyword_rows() -> usize {
+        SOURCE_CONDITIONAL_KEYWORD_ROWS.replace(0)
+    }
+
+    pub fn take_layer_six_dependency_rows() -> usize {
+        LAYER_SIX_DEPENDENCY_ROWS.replace(0)
+    }
+
+    pub fn take_enchanted_player_entry_previews() -> usize {
+        ENCHANTED_PLAYER_ENTRY_PREVIEWS.replace(0)
+    }
+
+    pub fn take_enchanted_player_layer_rows() -> usize {
+        ENCHANTED_PLAYER_LAYER_ROWS.replace(0)
+    }
+
     pub fn take_land_nonmana_rows() -> usize {
         LAND_NONMANA_ROWS.replace(0)
     }
@@ -299,6 +324,36 @@ impl Game {
 
 // Work accounting is on the hot path for every point read. Borrow the
 // thread's counter once per debit, even when a query needs many reads.
+#[inline]
+pub(super) fn damage_redirection_suffix_rows(_count: usize) {
+    #[cfg(feature = "test-support")]
+    DAMAGE_REDIRECTION_SUFFIX_ROWS.set(DAMAGE_REDIRECTION_SUFFIX_ROWS.get().saturating_add(_count));
+}
+
+#[inline]
+pub(super) fn source_conditional_keyword_row() {
+    #[cfg(feature = "test-support")]
+    SOURCE_CONDITIONAL_KEYWORD_ROWS.set(SOURCE_CONDITIONAL_KEYWORD_ROWS.get() + 1);
+}
+
+#[inline]
+pub(super) fn layer_six_dependency_rows(_count: usize) {
+    #[cfg(feature = "test-support")]
+    LAYER_SIX_DEPENDENCY_ROWS.set(LAYER_SIX_DEPENDENCY_ROWS.get().saturating_add(_count));
+}
+
+#[inline]
+pub(super) fn enchanted_player_entry_preview() {
+    #[cfg(feature = "test-support")]
+    ENCHANTED_PLAYER_ENTRY_PREVIEWS.set(ENCHANTED_PLAYER_ENTRY_PREVIEWS.get().saturating_add(1));
+}
+
+#[inline]
+pub(super) fn enchanted_player_layer_rows(_count: usize) {
+    #[cfg(feature = "test-support")]
+    ENCHANTED_PLAYER_LAYER_ROWS.set(ENCHANTED_PLAYER_LAYER_ROWS.get().saturating_add(_count));
+}
+
 #[inline]
 pub(super) fn land_nonmana_rows(_count: usize) {
     #[cfg(feature = "test-support")]

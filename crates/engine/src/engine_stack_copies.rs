@@ -238,6 +238,10 @@ impl Game {
             }
             TargetRule::SingleTargetStackObject => item.targets.len() == 1,
             TargetRule::Ability => item.kind != StackKind::Spell,
+            TargetRule::ActivatedOrTriggeredAbility { relation } => {
+                !matches!(item.kind, StackKind::Spell | StackKind::InherentRule { .. })
+                    && (relation < 0 || (item.controller == controller) == (relation == 0))
+            }
             TargetRule::YourAbility => {
                 item.kind != StackKind::Spell && item.controller == controller
             }
@@ -371,15 +375,21 @@ impl Game {
             } => {
                 item.kind == StackKind::Spell
                     && (colors == 0
-                        || ability_world::CharacteristicWorld::colors(
-                            self,
-                            match item.source {
-                                Some(value) => value,
-                                None => return false,
-                            }
-                            .id,
-                        ) & colors
-                            != 0)
+                        || item.source.is_some_and(|source| {
+                            let actual_colors = if self
+                                .state
+                                .objects
+                                .get(source.id as usize)
+                                .is_some_and(|object| {
+                                    object.zone == Zone::Stack
+                                        && object.generation == source.object.generation
+                                }) {
+                                characteristic_layers::stack_colors(self, source.id, source.card)
+                            } else {
+                                source.card.colors()
+                            };
+                            actual_colors & colors != 0
+                        }))
                     && (min_mana..=max_mana).contains(&item.mana_value())
             }
             _ => false,

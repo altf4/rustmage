@@ -1,0 +1,76 @@
+{
+  "name": "Manticore Eternal",
+  "catalogue_id": 17454,
+  "oracle_id": "d859e9b3-7804-418d-be95-e03a5de290ca",
+  "facts_sha256": "09d6a7ff7fc52d9c2d790c9159443a42323de723d52720767a42c006db26c406",
+  "physical_metadata_sha256": "0d0265d5362003dd85797df56b769489888275897aaf3080008084088cc0afa8",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/ManticoreEternal.java",
+  "java_sha256": "3d55542500236829c616b0e67e3232decadc55c22f2e62f0a0997517a3fc8e4f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksEachCombatStaticAbility.java",
+      "sha256": "85243fdf02d35648e569259e01a901a2b356807971b1db74bb8d27153c6ae40d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesBlockedSourceTriggeredAbility.java",
+      "sha256": "a6fd68a591f2a8b99d5d1d6fc52adfaee6ba12683b2a23aafece837c68f4c4fd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetEffect.java",
+      "sha256": "cb540577a835c69b5b4bd5182c58715215e03ee165d349a7d19d388c03224e37"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/AttacksIfAbleSourceEffect.java",
+      "sha256": "d6230d30e62ef789a51c2584ff4b0d213f744792672d6fc99263ea6d9ba5194a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AfflictAbility.java",
+      "sha256": "9490c600db88d892a0c94bf3e407850487d8da26b15faa9051362a88f66efde9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "b03a9686-d30b-4048-8b0a-23fd2f0aed4b",
+    "set": "hou",
+    "collector_number": "103",
+    "uri": "https://scryfall.com/card/hou/103/manticore-eternal?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b03a9686-d30b-4048-8b0a-23fd2f0aed4b",
+    "type_line": "Creature — Zombie Manticore",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "a146bb55a584048e75eea8141c3af5126beb7268fa4fed8d8b5b055cea9225dd"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_black_red_cards/combat.rs::afflict_bodies_trigger_once_per_attack_even_when_blocked_twice"
+}

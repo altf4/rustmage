@@ -1093,6 +1093,7 @@ define_actions! {
     AttackBattle { card: CardId, defender: ObjectRef },
     FinishAttackers,
     ChooseEnlist { contributor: Option<ObjectRef> },
+    ChooseAttackExert { exert: bool },
     CancelAttackDeclaration,
     PayAttackCost { payment: Mana },
     AbortAttackPayment,

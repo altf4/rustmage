@@ -1,6 +1,6 @@
 //! Exact linked exile incarnations and choice continuations.
 use super::*;
-use crate::cards::{SourceCharacteristicFilter, StaticAbilityFragment};
+use crate::cards::StaticAbilityFragment;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -220,18 +220,7 @@ impl Game {
                     StaticAbilityFragment::QualifiedHexproof(filter)
                         if allowed.intersects(Keywords::HEXPROOF_ABILITIES) =>
                     {
-                        donated = donated.union(match filter {
-                            SourceCharacteristicFilter::Color(color) => {
-                                Keywords::hexproof_from_color(*color)
-                            }
-                            SourceCharacteristicFilter::Instant => Keywords::HEXPROOF_INSTANTS,
-                            SourceCharacteristicFilter::Multicolored => {
-                                Keywords::HEXPROOF_MULTICOLORED
-                            }
-                            SourceCharacteristicFilter::Planeswalker => {
-                                Keywords::HEXPROOF_PLANESWALKERS
-                            }
-                        });
+                        donated = donated.union(filter.hexproof_keyword());
                     }
                     _ if allowed.contains(Keywords::PROTECTION_ABILITIES) => {
                         if let Some(rule) = ability_order::SourceProtection::from_fragment(fragment)

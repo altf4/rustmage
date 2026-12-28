@@ -1,0 +1,56 @@
+{
+  "name": "Visage of Bolas",
+  "catalogue_id": 17382,
+  "oracle_id": "21bb3c03-c1c0-40ec-8df4-8d0054c3742b",
+  "facts_sha256": "ca56758b84999ab9c5ec53396e6c3956995e36673f22ed9cf1e4ce7e92872030",
+  "physical_metadata_sha256": "df0e01895313cf209b2e695b64db234ee0a154122354ce2972226d80d3a99d00",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VisageOfBolas.java",
+  "java_sha256": "a88436fb030a40b97d80c8dfb20ab0417ce275e4db3d28e0d770bae835cd12c5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryGraveyardPutInHandEffect.java",
+      "sha256": "e066ab1d23be04ff8f341311d68ea02f0efcc7888b0140eb4503fd943a8fe3af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/NamePredicate.java",
+      "sha256": "dd549c35b34f063ea5ec3f405a726fbee961e09b9a10f1cacf821f9125db9858"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "f29bbfe2-d59f-4361-8ea4-6a8d1b909769",
+    "set": "hou",
+    "collector_number": "208",
+    "uri": "https://scryfall.com/card/hou/208/visage-of-bolas?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f29bbfe2-d59f-4361-8ea4-6a8d1b909769",
+    "type_line": "Artifact",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=set&page=2&q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "053619216d2c3b6f5499a866ba5d7b339a1c41f56866259d80f889b5c52a6064",
+    "oracle_text_sha256": "91a807fa9dff8ac8fd602820d60f814d9ed48ffcbe372b64f457651562e97d24"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_colorless_cards.rs::visage_searches_only_its_named_card_and_produces_blue_black_or_red"
+}

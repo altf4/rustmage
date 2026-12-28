@@ -35,12 +35,16 @@ impl Game {
     ) {
         for bound in &item.targets {
             if let Target::Player(player) = bound.target {
-                self.state
-                    .roles
-                    .get_or_insert_with(Default::default)
-                    .next_untap_kind_locks[player.index()] |= kinds;
+                self.prevent_kinds_untap_in_next_step(player, kinds);
             }
         }
+    }
+
+    pub(super) fn prevent_kinds_untap_in_next_step(&mut self, player: Player, kinds: u16) {
+        self.state
+            .roles
+            .get_or_insert_with(Default::default)
+            .next_untap_kind_locks[player.index()] |= kinds;
     }
 
     pub(super) fn prevent_untap_in_your_next_step(&mut self, item: &SpellView, subject: Subject) {

@@ -384,6 +384,20 @@ impl Game {
         }
     }
 
+    pub(super) fn exile_until_nonland_grant_free_this_turn(
+        &mut self,
+        caster: Player,
+        library: Player,
+    ) {
+        self.exile_library_prefix(library, |game, object, definition| {
+            if definition.is_land() {
+                return false;
+            }
+            game.grant_exile_free_permission_until_end(caster, object);
+            true
+        });
+    }
+
     pub(super) fn repeat_exile_nonland_to_hand_then_damage(
         &mut self,
         item: &SpellView,

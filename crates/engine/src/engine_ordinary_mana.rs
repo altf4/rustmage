@@ -84,5 +84,17 @@ pub(super) fn activation(card: Card, index: u16, ability: &ActivatedAbility) -> 
         && !ability.sorcery
         && card.activation_turn_limit(index).is_none()
         && card.activation_put_counter(index).is_none()
-        && matches!(ability.program, [Instruction::AddMana(output)] if recipe(*output))
+        && !ability.targets.has_targets()
+        && match ability.program {
+            [Instruction::AddMana(output)] => recipe(*output),
+            [Instruction::ExertCost, Instruction::AddMana(output)] => {
+                // Exert adds a future untap obligation, while the current
+                // payment projection already accounts for the source tap.
+                cost == (ActivationCost {
+                    tap: true,
+                    ..ActivationCost::ZERO
+                }) && recipe(*output)
+            }
+            _ => false,
+        }
 }

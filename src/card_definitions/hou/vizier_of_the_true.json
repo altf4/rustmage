@@ -1,0 +1,46 @@
+{
+  "name": "Vizier of the True",
+  "catalogue_id": 17425,
+  "oracle_id": "0e31d70e-2b5e-4c32-81cf-aed2a13e8aa5",
+  "facts_sha256": "9ef92ac9cf0aa6bda2163693c00b857e6a609bbff2a1a693414b9d57b6e550f9",
+  "physical_metadata_sha256": "663a7b5cd2965b3e97be0612b081c74c8f13fb7c8fa65bc15945492e63e5d022",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VizierOfTheTrue.java",
+  "java_sha256": "a1ab5e2084a1f5c956ebfb3d83803dda8c41a5c5a89de78890810fe8875ffaea",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/ExertCreatureControllerTriggeredAbility.java",
+      "sha256": "1185132227532b291a2e8d746dcad05ecde3179e1f8727019ddd71f15a3793b5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TapTargetEffect.java",
+      "sha256": "b5034a8802be9867ee395d5222aa4d7574fd79e9a2746ae746eb94cbc77139bb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ExertAbility.java",
+      "sha256": "a379ebd33134a8c726a15fe30faf25365c5802a2b276973e69e713735e75433f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponentsCreaturePermanent.java",
+      "sha256": "4bf6d716acf0d6de0efaa5f057664a490a6d79a3a34bc879b43aad817ca5308a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "c1800882-e886-48d5-ac85-0a8e5841dc9a",
+    "set": "hou",
+    "collector_number": "28",
+    "uri": "https://scryfall.com/card/hou/28/vizier-of-the-true?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c1800882-e886-48d5-ac85-0a8e5841dc9a",
+    "type_line": "Creature — Human Cleric",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "b4110f198018b38a97d2084b0a13fc52710832d390abb9ebd5a159886bf004af"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/combat_and_timing.rs::paid_attack_and_activation_exertions_use_actual_avenger_steward_and_vizier"
+}

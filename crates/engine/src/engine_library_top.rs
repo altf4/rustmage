@@ -1014,13 +1014,24 @@ impl Game {
         }
     }
 
-    fn reveal_top_to_hand_mana_value(&mut self, item: &SpellView) -> Option<i128> {
+    fn reveal_top_mana_value(&mut self, item: &SpellView) -> Option<(CardId, i128)> {
         let reveal = self.reveal_top_for(item)?;
         let id = reveal.revealed.object.card;
         let amount = i128::from(self.object_mana_value(id));
         self.state.library_top.get_or_insert_default().reveal = Some(reveal);
+        Some((id, amount))
+    }
+
+    fn reveal_top_to_hand_mana_value(&mut self, item: &SpellView) -> Option<i128> {
+        let (id, amount) = self.reveal_top_mana_value(item)?;
         self.move_revealed_top_to_hand(id);
         Some(amount)
+    }
+
+    pub(super) fn reveal_top_gain_mana_value(&mut self, item: &SpellView) {
+        if let Some((_, amount)) = self.reveal_top_mana_value(item) {
+            self.gain_life(item.controller, amount);
+        }
     }
 
     pub(super) fn reveal_top_to_hand_lose_mana_value(

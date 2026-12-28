@@ -1,0 +1,46 @@
+{
+  "name": "Supreme Will",
+  "catalogue_id": 17418,
+  "oracle_id": "75325029-e6f1-44af-88b2-53cc2b7233c0",
+  "facts_sha256": "5db9a89df35469431c23174f2ec209989e3f8f2725d14bc7a1a55473cf1575b9",
+  "physical_metadata_sha256": "04f03c075436fcc9690104f7f8c85134d99b9773d4d417980499c348f55c3140",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SupremeWill.java",
+  "java_sha256": "d005801b8a6e7a46c98c8b7d26b881a3145ec5303ebe5509719be445c17bbc3a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/GenericManaCost.java",
+      "sha256": "aa33b85567960c3a5eba6e72ee50b1ca29b7d26281235e3e1d4d5403f94029b5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterUnlessPaysEffect.java",
+      "sha256": "5ffa921304ee0b483a705a1348d308bcfcbfd5f6093ab59e679b0d8f858a34e4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "b677e7cb-7b5d-4993-8f13-881493c498ce",
+    "set": "hou",
+    "collector_number": "49",
+    "uri": "https://scryfall.com/card/hou/49/supreme-will?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b677e7cb-7b5d-4993-8f13-881493c498ce",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "cd27f3c6e2c36ee91d6754f9770ffc214e664ad1b907fdebeeba597a7001c4df"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/stack_and_choices.rs::supreme_will_has_independent_counter_tax_and_private_ordered_selection_modes"
+}

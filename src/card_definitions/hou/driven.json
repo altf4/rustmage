@@ -1,0 +1,71 @@
+{
+  "name": "Driven",
+  "catalogue_id": 17478,
+  "oracle_id": "87fca901-678d-4c9a-be4a-9dce2a53074b",
+  "facts_sha256": "ee97a6141813fd8ec97d3e6d53896e6e26456fc9e6b6ce5e0b2e5344e66ef24a",
+  "physical_metadata_sha256": "08c4dd0768e3feeaf2879ea40f6a93b992db742871c53c2bbeae0a91f9076f9a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DrivenDespair.java",
+  "java_sha256": "3428836981b2235d8a30904d2fe85d8f05cd76ccf97dc2e1e71b16343c741331",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/common/DealsCombatDamageToAPlayerTriggeredAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "4826a26f14f7c32de8ceb0871e12f257bee129e617692a51866243e43865eb11"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilityControlledEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "4d0179305bf4650cd782fa4f3c2df12c5966416ecebe5a9fd239a9e32e649e59"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/AftermathAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "4f4dd743df718968452ba26b4bf107b04966d8ad27b7951e57b0f58598078a79"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/MenaceAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "e9d08dba8430a640c7cf3f2d13bdad8af1f1c877f4b866e9535b797783aaaae2"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "7713ba59-dd4c-4b49-93a7-292728df86b8",
+    "set": "hou",
+    "collector_number": "157",
+    "uri": "https://scryfall.com/card/hou/157/driven-despair?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7713ba59-dd4c-4b49-93a7-292728df86b8",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "2a76c4b00a3746813d473b906fc244dfa8a39db769b654f426a00aad2be3a609"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "87fca901-678d-4c9a-be4a-9dce2a53074b",
+    "index": 0,
+    "sha256": "d97681729ef83b27acb032f0b8e1aba78fcf65bf921f42cb19ad44fb9e3d1ddc"
+  },
+  "rules_tests": "tests/hou_green_gold_cards.rs::driven_and_despair_grant_exact_creature_cohorts_two_combat_triggers"
+}

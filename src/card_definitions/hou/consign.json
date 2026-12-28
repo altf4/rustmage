@@ -1,0 +1,56 @@
+{
+  "name": "Consign",
+  "catalogue_id": 17474,
+  "oracle_id": "8fe7436b-2467-486e-8a2d-7cbf21a65da9",
+  "facts_sha256": "d748b384e09d78c8d07a4a6f4c8633f53dabafe58dcd3234c27eaf2fabc132d5",
+  "physical_metadata_sha256": "200e97d64920900e3d98ef040ed72149b09577f1182815fb0e7fc85c3bd44f27",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ConsignOblivion.java",
+  "java_sha256": "eff119568a9794cd008e167fac442ca370b7622d1346576d496ed06389c22444",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/AftermathAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "4f4dd743df718968452ba26b4bf107b04966d8ad27b7951e57b0f58598078a79"
+    },
+    {
+      "path": "Mage/src/main/java/mage/target/common/TargetNonlandPermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "6e4720e1386bdaa8f84eaf97cc8d6646845307f0be8697190c25cd1285ba598a"
+    },
+    {
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "7adc313a31365110b54db2054eba79059f3af8a5145f34591bb0272d9f1e304a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "1c1ead90-10d8-4217-80e4-6f40320c5569",
+    "set": "hou",
+    "collector_number": "149",
+    "uri": "https://scryfall.com/card/hou/149/consign-oblivion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1c1ead90-10d8-4217-80e4-6f40320c5569",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "b04c6dc57919c570543209fe41e656414ec21294f396fe442bb85ecdabbd5929"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "8fe7436b-2467-486e-8a2d-7cbf21a65da9",
+    "index": 0,
+    "sha256": "dae72bdd1ae453c345b68453800d0a0b2467bf2cf319c0ab65a3528409019388"
+  },
+  "rules_tests": "tests/hou_green_gold_cards.rs::consign_bounces_only_nonlands_and_oblivion_is_opposing_private_discard"
+}

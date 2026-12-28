@@ -31,6 +31,7 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             | TargetRule::SpellNotCastFromHand
             | TargetRule::SingleTargetStackObject
             | TargetRule::Ability
+            | TargetRule::ActivatedOrTriggeredAbility { .. }
             | TargetRule::YourAbility
             | TargetRule::TriggeredAbility { .. }
             | TargetRule::YourSpellKinds { .. }

@@ -27,6 +27,7 @@ const TAX: CardRules = CardRules {
 const ORDINARY: CardRules = opener(2, 2);
 
 pub(super) fn exercise(audit: &mut Audit) {
+    super::hou_combat::exercise(audit);
     capped_chosen_source(audit);
     colored_source(audit);
     all_recipient_source(audit);

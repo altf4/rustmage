@@ -1,0 +1,56 @@
+{
+  "name": "Crypt of the Eternals",
+  "catalogue_id": 17367,
+  "oracle_id": "cc78776b-822b-4f11-8982-0805a25a9d36",
+  "facts_sha256": "d3ede8f8522dc28b621efe428e2ad9880690b4bcf8cac717ae94817ff859d970",
+  "physical_metadata_sha256": "09fae326b6bdacde62ca398fc05146e3d6cd1dad557c7eb73cea2935ac4c3f00",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CryptOfTheEternals.java",
+  "java_sha256": "4637de88d3dbdb8d14d6986358ca768450ac95a3e0d604d76440392c498d3561",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/TapSourceCost.java",
+      "sha256": "41b33f6e584b5116680537101b6fb839541ff884bab7d029e570f076ba77d93b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/ColorlessManaAbility.java",
+      "sha256": "4987cb71ee89f496075de0f3a30824281e53300d701d9c7442230e7a7ec2e03a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/SimpleManaAbility.java",
+      "sha256": "ffbd6c3be6ec8684aa67a8fc907e8ac29726751ae3f37cda50a024843e650bba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "cab5b199-e79d-4ca9-970c-cfd9df8fd1e4",
+    "set": "hou",
+    "collector_number": "169",
+    "uri": "https://scryfall.com/card/hou/169/crypt-of-the-eternals?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cab5b199-e79d-4ca9-970c-cfd9df8fd1e4",
+    "type_line": "Land",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "1fdc29873dbfe924c32949c99e5ddb185ba57f4afb029557d64997cbf370ff33"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_colorless_cards.rs::crypt_gains_life_and_uses_an_independent_mana_for_its_three_colored_outputs"
+}

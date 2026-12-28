@@ -1,0 +1,56 @@
+{
+  "name": "Ominous Sphinx",
+  "catalogue_id": 17407,
+  "oracle_id": "2cb968c4-5b50-4242-8db7-dd1fa9ce4948",
+  "facts_sha256": "6e641ab13308b2de2762c91b9449283f12b5a42832b8116b1d4078c3ff4810b8",
+  "physical_metadata_sha256": "40b84631083bb35413261b229ac668232c8289c359a2cdebbea3744393cc1fca",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OminousSphinx.java",
+  "java_sha256": "9297da52ba1b172315ab45e097b2caf60c61b470bb813ba0ee21749d45866e5b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/CycleOrDiscardControllerTriggeredAbility.java",
+      "sha256": "886012b222a1c311077b5493ebf98042d97cdc34dc8d1e03bb280f718e7db9e0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "2361bd3b-9ae0-4198-9296-6d278feff042",
+    "set": "hou",
+    "collector_number": "41",
+    "uri": "https://scryfall.com/card/hou/41/ominous-sphinx?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2361bd3b-9ae0-4198-9296-6d278feff042",
+    "type_line": "Creature — Sphinx",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "cfa08c4f2fbc0c7cb7aa7f997bcfa8f71add3ba196bcba554492b7c8cfc5cece"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/combat_and_timing.rs::discard_and_cycling_trigger_survivor_and_sphinx_once_per_card"
+}

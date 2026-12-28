@@ -1,0 +1,51 @@
+{
+  "name": "@token/hou-insect-flying-haste",
+  "catalogue_id": 17364,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "5bebc79b7ffab3bae2e39cb0e0846fbb1b653c19a492aed7cc31351e653eb853",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/TheLocustGodInsectToken.java",
+  "java_sha256": "35bc3257c44f571749eefc5e57fbcf35ad7d64f05bb77715f9cd50ca2f45c8aa",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "ae56d9e8-de05-456b-af32-b5992992ee15",
+    "set": "thou",
+    "collector_number": "12",
+    "uri": "https://scryfall.com/card/thou/12/insect?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ae56d9e8-de05-456b-af32-b5992992ee15",
+    "type_line": "Token Creature — Insect",
+    "oracle_text_sha256": "9e9e7cdf08e4e4260bc39b2f0dc6996ba88b5582f79e3b0540c724daac45fb80",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Athou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "6ce51227ce8a0dc6326a728e3c3b25606af2e1071b804f41fc115903dfa10b8d"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_green_gold_cards.rs::locust_god_loots_makes_hasty_fliers_and_returns_the_exact_dead_card"
+}

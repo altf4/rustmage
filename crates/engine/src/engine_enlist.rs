@@ -55,7 +55,12 @@ impl Game {
             .selected_attackers
             .iter()
             .any(|attack| self.has_enlist(attack.card));
-        if !may_enlist && self.projected_attack_tax() == 0 {
+        let may_exert = self
+            .state
+            .selected_attackers
+            .iter()
+            .any(|attack| self.has_attack_exert(attack.card));
+        if !may_enlist && !may_exert && self.projected_attack_tax() == 0 {
             self.finish_attack_declaration(player, false);
             return;
         }
@@ -66,7 +71,18 @@ impl Game {
         self.tap_selected_attackers();
         self.refresh_continuous_designations();
 
-        if may_enlist {
+        if !may_exert || !self.begin_attack_exert(player) {
+            self.begin_attack_enlist(player);
+        }
+    }
+
+    pub(super) fn begin_attack_enlist(&mut self, player: Player) {
+        if self
+            .state
+            .selected_attackers
+            .iter()
+            .any(|attack| self.has_enlist(attack.card))
+        {
             let slots: Vec<_> = self
                 .state
                 .selected_attackers

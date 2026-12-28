@@ -1301,6 +1301,10 @@ impl FundingState<'_> {
                             Some(ZoneReplacementRule::ExileControllerGraveyard) => {
                                 (o.is_card() || o.is_token()) && p.controller == o.owner
                             }
+                            Some(ZoneReplacementRule::ExileControllerGraveyardCyclingCards) => {
+                                o.is_card() && p.controller == o.owner
+                                    && zone_replacements::has_available_cycling(self, r.card)
+                            }
                             Some(
                                 rule @ (ZoneReplacementRule::ExileOpponentGraveyardCards
                                 | ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked),
@@ -2913,6 +2917,14 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                         == Some(ZoneReplacementRule::ExileInstantSorceryCards)
                     && self.printed_abilities_available(id)
             });
+            let exile_cycling = self.static_sources().iter().any(|&id| {
+                let source = self.object(id);
+                source.zone == Zone::Battlefield
+                    && source.controller == c.actor
+                    && source.card.zone_replacement()
+                        == Some(ZoneReplacementRule::ExileControllerGraveyardCyclingCards)
+                    && self.printed_abilities_available(id)
+            });
             let Some(discard) = hand.min_by_key(|r| {
                 let card = r.object.card;
                 let replaced = matches!(
@@ -2922,6 +2934,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                             | ZoneReplacementRule::ExileSelfInsteadOfGraveyard
                     )
                 ) || (exile_spells && card.kind_mask() & 12 != 0)
+                    || (exile_cycling && zone_replacements::has_available_cycling(self, r.id))
                     || zone_replacements::discard_with_madness(card);
                 (!replaced, card.fixed_mana_value())
             }) else {

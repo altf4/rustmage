@@ -1,0 +1,61 @@
+{
+  "name": "Hope Tender",
+  "catalogue_id": 17484,
+  "oracle_id": "6f377da9-7d7b-4407-8846-75a12b4dd72d",
+  "facts_sha256": "492389b84bc75982ff20f340e86490aa99f0ef1deda9abd90539d53c7d47e145",
+  "physical_metadata_sha256": "f295e0e9e6016363f05301f92b12033c1e7a67c4eedf37a25c23f4df7a36197f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HopeTender.java",
+  "java_sha256": "afd4e31e859b91cf73e321c2cf433f41624f8fb22b7ca5a1cae4dd5edd81deca",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/costs/common/ExertSourceCost.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "70fee901ee3dd2ae04bac4fd9bd1ec5a54e30bcb895c3645eb6e51f5b1314f41"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/costs/common/TapSourceCost.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "41b33f6e584b5116680537101b6fb839541ff884bab7d029e570f076ba77d93b"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/GenericManaCost.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "aa33b85567960c3a5eba6e72ee50b1ca29b7d26281235e3e1d4d5403f94029b5"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapTargetEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "69bec57593db2620ef750768e381badf6843aefaf7584c796037dcdf87f1b973"
+    },
+    {
+      "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "9ffb676d-54b7-4d30-9c84-ff9b48030705",
+    "set": "hou",
+    "collector_number": "119",
+    "uri": "https://scryfall.com/card/hou/119/hope-tender?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9ffb676d-54b7-4d30-9c84-ff9b48030705",
+    "type_line": "Creature — Human Druid",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "52486aff442646dcc1e9e27617c3cd500f901054fa3fcafda67e5f3d2722f6a5"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_green_gold_cards.rs::hope_tender_exerts_to_untap_two_distinct_lands_and_skips_its_next_untap"
+}

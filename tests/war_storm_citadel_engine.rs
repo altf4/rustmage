@@ -19,6 +19,7 @@ const STORM: CardRules = CardRules {
                 power: 2,
                 toughness: 2,
             },
+            keywords: Keywords::NONE,
             trigger: 0,
         }],
     ),

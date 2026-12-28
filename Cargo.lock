@@ -218,6 +218,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmage-cards-hou"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
 name = "rustmage-cards-iko"
 version = "0.1.0"
 dependencies = [
@@ -545,6 +552,7 @@ dependencies = [
  "rustmage-cards-grn",
  "rustmage-cards-hob",
  "rustmage-cards-hoc",
+ "rustmage-cards-hou",
  "rustmage-cards-iko",
  "rustmage-cards-inr",
  "rustmage-cards-jmp",

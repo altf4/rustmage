@@ -562,6 +562,16 @@ impl Game {
             })
     }
 
+    pub(super) fn enchanted_activation_prohibited(
+        &self,
+        actor: Player,
+        ability: &ActivatedAbility,
+    ) -> bool {
+        ability.cost.loyalty.is_none()
+            && ability.mana_production().is_none()
+            && ability_evaluation::enchanted_nonmana_nonloyalty_prohibited(self, actor)
+    }
+
     pub(super) fn activation_cost_available(
         &self,
         card: CardId,
@@ -570,6 +580,9 @@ impl Game {
         actor: Player,
         sorcery: bool,
     ) -> bool {
+        if self.enchanted_activation_prohibited(actor, ability) {
+            return false;
+        }
         let readiness = self.activation_readiness(actor, ability);
         if ability.mana_production().is_some() {
             let additional_life =

@@ -12,6 +12,7 @@ impl Game {
                     | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer
                     | TriggerCondition::NinjutsuActivated
+                    | TriggerCondition::ActivatedEmbalmOrEternalize
                     | TriggerCondition::BoastActivatedBy(_)
                     | TriggerCondition::NonmanaAbilityActivated
                     | TriggerCondition::NonmanaAbilityActivatedBy(_)
@@ -340,6 +341,10 @@ impl Game {
                 .is_some_and(|r| r.replay.is_some())
         {
             let mut battlefield_kinds = None;
+            let embalm_or_eternalize = identity
+                .card
+                .activation(ability_index)
+                .is_embalm_or_eternalize();
             let observers: Vec<_> = self
                 .state
                 .activation_observers
@@ -361,6 +366,9 @@ impl Game {
                             relation.matches(source.controller, item.controller)
                                 && identity.card.activation(ability_index).guard
                                     == ActivationGuard::Boast
+                        }
+                        TriggerCondition::ActivatedEmbalmOrEternalize => {
+                            own && embalm_or_eternalize
                         }
                         TriggerCondition::NonmanaAbilityActivated => own,
                         TriggerCondition::NonmanaAbilityActivatedBy(relation) => {
@@ -402,6 +410,9 @@ impl Game {
                         _ => false,
                     };
                     if qualifies && self.queue_trigger(&source, index) {
+                        if event == TriggerCondition::ActivatedEmbalmOrEternalize {
+                            continue;
+                        }
                         let trigger = self.state.pending_trigger_mut();
                         if matches!(
                             event,

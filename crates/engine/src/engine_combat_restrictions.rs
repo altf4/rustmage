@@ -473,9 +473,12 @@ impl Game {
         let recipient = self.object_ref(id);
         let this_combat = self.state.combat_rules.as_ref().map_or(0, |rules| {
             let [p0, p1] = rules.require_all_attack_until_next_turn;
-            let opposing = self.state.objects[id as usize].controller.other();
+            let controller = self.state.objects[id as usize].controller;
             p0.saturating_add(p1)
-                .saturating_add(rules.require_opposing_attack_until_next_turn[opposing.index()])
+                .saturating_add(
+                    rules.require_opposing_attack_until_next_turn[controller.other().index()],
+                )
+                .saturating_add(rules.require_attack_until_cleanup[controller.index()])
                 .saturating_add(
                     rules
                         .must_attack_this_combat

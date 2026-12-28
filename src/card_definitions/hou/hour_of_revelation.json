@@ -1,0 +1,56 @@
+{
+  "name": "Hour of Revelation",
+  "catalogue_id": 17400,
+  "oracle_id": "920c1dd4-c3f6-4020-a6f0-2e8acad2c212",
+  "facts_sha256": "1d74250d1ffde86b32438660ae3f71c9e278534b436e7f88955c40d9ac077b47",
+  "physical_metadata_sha256": "43df061ee328944951def5a4eecac178d85c392593e0039b6288c46b99e0985e",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HourOfRevelation.java",
+  "java_sha256": "91f05335abff1d2be7b4603f39b01a28257d4285a9f4d255e6bc78fea25c688c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/PermanentsOnTheBattlefieldCondition.java",
+      "sha256": "d4bb4e37ded82f75909b5acd27a92ddfad615ff3f1aa70c443e375fd5dd569e4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/PermanentsOnBattlefieldCount.java",
+      "sha256": "5379ebfc3d684f5e1b4209f1423d842a38604fff48bf0805da46842d6bb54f5d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyAllEffect.java",
+      "sha256": "ff52578966339bd976dc24cb1505f5862e3ee9b7b1abf41d2d8fac78cb43b48d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/cost/SpellCostReductionSourceEffect.java",
+      "sha256": "c877e6d5d339d0c8a602f1c16190e62f1dd0a5e1c11ba333a698b6dfee367304"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterNonlandPermanent.java",
+      "sha256": "451cffb8d2af71777225c79e09772339e74603483d0f32ad2cc65c88e3a73cb9"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "89a89652-95ef-45b4-80c3-02241483f3c0",
+    "set": "hou",
+    "collector_number": "15",
+    "uri": "https://scryfall.com/card/hou/15/hour-of-revelation?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/89a89652-95ef-45b4-80c3-02241483f3c0",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "80319452d547fdf5c9eb13fb3e502114785be7b0deea5ff7f00028edb624142c"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/stack_and_choices.rs::hour_of_revelation_discounts_at_ten_and_destroys_all_nonlands"
+}

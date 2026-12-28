@@ -72,6 +72,7 @@ pub(super) struct CombatRulesState {
     pub must_attack_next_combat: legality_work::Rows<ObjectRef>,
     pub require_all_attack_until_next_turn: [usize; 2],
     pub require_opposing_attack_until_next_turn: [usize; 2],
+    pub require_attack_until_cleanup: [usize; 2],
     /// Per-attacker generic costs indexed by the protected defender seat.
     pub attack_taxes_until_next_turn: [u32; 2],
     /// Protected player seats, indexed by the attacking player.

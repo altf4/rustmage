@@ -33,6 +33,11 @@ mod grn_dimir;
 mod grn_guilds;
 mod grn_izzet;
 mod hands;
+mod hou_aftermath;
+mod hou_combat;
+mod hou_eternalize;
+mod hou_green;
+mod hou_white;
 mod interruptions;
 mod layout;
 mod library;
@@ -271,6 +276,7 @@ families! {
     ],
     combat: [
         Attackers,
+        AttackExert,
         AttackPayment,
         Enlist,
         Blockers,
@@ -334,6 +340,38 @@ fn rix_citys_blessing_legend_fork() {
     let mut audit = Audit::default();
     rix_ascend::exercise(&mut audit);
     audit.check(&[K::Legend]);
+}
+
+#[test]
+fn hou_aftermath_forks() {
+    let mut audit = Audit::default();
+    hou_aftermath::exercise(&mut audit);
+    audit.check(&[K::EffectDiscard, K::Priority, K::PayCosts]);
+}
+
+#[test]
+fn hou_eternalize_forks() {
+    let mut audit = Audit::default();
+    hou_eternalize::exercise(&mut audit);
+    audit.check(&[K::EffectChoice]);
+}
+
+#[test]
+fn hou_search_forks() {
+    let mut audit = Audit::default();
+    hou_green::exercise(&mut audit);
+    audit.check(&[
+        K::EffectSearch,
+        K::HandCardChoice,
+        K::EffectLibrarySelection,
+    ]);
+}
+
+#[test]
+fn hou_white_replacement_forks() {
+    let mut audit = Audit::default();
+    hou_white::exercise(&mut audit);
+    audit.check(&[K::Replacement]);
 }
 
 #[test]

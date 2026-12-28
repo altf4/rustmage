@@ -1136,6 +1136,7 @@ const PRINTED: &[(&str, i32, i32, Keywords)] = &[
 #[rustfmt::skip]
 const CYCLING: &[(&str, Mana)] = &[
     ("Barkhide Mauler", [0, 0, 0, 0, 0, 2]),
+    ("Countervailing Winds", [0, 0, 0, 0, 0, 2]),
     ("Deadshot Minotaur", [0, 0, 0, 1, 0, 0]),
     ("Deadshot Minotaur", [0, 0, 0, 0, 1, 0]),
     ("Desert Cerodon", [0, 0, 0, 1, 0, 0]),

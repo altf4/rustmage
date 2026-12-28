@@ -1,0 +1,41 @@
+{
+  "name": "Oketra's Last Mercy",
+  "catalogue_id": 17406,
+  "oracle_id": "b5e0aa12-920d-4700-a287-5ca24933abb1",
+  "facts_sha256": "a9716d28587b9686c1108a226a000d666ce63ebbe33810e0fb75cb5cea7dcb89",
+  "physical_metadata_sha256": "3b1e5ee32290d603793a8364cfd087a3cbe47afc3f04f4633ee8cad273c75775",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OketrasLastMercy.java",
+  "java_sha256": "b3fc600a659aeb29a3543a287cec4546e629a6f0165472539eb18493c6d068ed",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/OneShotEffect.java",
+      "sha256": "9a6cf80e7a4e1469175b851daa10548a861b53cf7bb3b6d4658c983b82d63863"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DontUntapInControllersUntapStepAllEffect.java",
+      "sha256": "63da73573975f2d9d44e17b10ce2ffe2c070811c41ce5d8b84f50375f75a8d62"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "c4d3bf26-6003-4699-a26e-b3b5bcd3e8dc",
+    "set": "hou",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/hou/18/oketras-last-mercy?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c4d3bf26-6003-4699-a26e-b3b5bcd3e8dc",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "fb4b400c051f67f7b3174a5bf6f11736c0f0e95c5c218887ef0fdfdb87a349e8"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/combat_and_timing.rs::threats_and_last_words_affect_the_correct_next_untap_step"
+}

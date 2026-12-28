@@ -1,0 +1,46 @@
+{
+  "name": "Jace's Defeat",
+  "catalogue_id": 17402,
+  "oracle_id": "8ed8e27b-2137-4e19-99bb-5e0d6d32e3af",
+  "facts_sha256": "25cf88a69f104bb75aa9af3117c9ae491edc292f8353c11ef4f20568df219f11",
+  "physical_metadata_sha256": "d3992725e57aa445dc020c4b246c6f798d444c6f5a62903fc19272cb26b26807",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/j/JacesDefeat.java",
+  "java_sha256": "f4d97ffe150c5951531f0860814e39509a752ee7b3d3b8c6b49875698dad0cbc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/OneShotEffect.java",
+      "sha256": "9a6cf80e7a4e1469175b851daa10548a861b53cf7bb3b6d4658c983b82d63863"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterSpell.java",
+      "sha256": "50fd3169b7ed9ae7f81bce450a44155f4326c657186c1ba6713e2d0f8c3e3a6c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/ColorPredicate.java",
+      "sha256": "b62ced1f121575b7737a20875425334d7bf61e018a809548805d14f38d71e82b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "c6b103c1-9b25-4bfe-9081-570977e9fdad",
+    "set": "hou",
+    "collector_number": "38",
+    "uri": "https://scryfall.com/card/hou/38/jaces-defeat?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c6b103c1-9b25-4bfe-9081-570977e9fdad",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "37d032698881dbf35a4fa38ffd00206d48afd8a280e70c67e0cbf00a12788beb"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/stack_and_choices.rs::jaces_defeat_counters_blue_and_only_the_actual_jace_spell_offers_scry"
+}

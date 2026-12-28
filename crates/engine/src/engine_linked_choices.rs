@@ -1302,6 +1302,7 @@ impl Game {
         destination: Zone,
         remember_count: bool,
         controller: Option<Player>,
+        kinds: u16,
     ) {
         // A new copy effect acquires a new pair of linked abilities. The queued
         // packet retains its own acquisition identity after source departure.
@@ -1310,9 +1311,8 @@ impl Game {
             .iter()
             .filter_map(|object| {
                 let card = &self.state.objects[object.card as usize];
-                let permanent_kinds = 1 | 2 | 16 | 32 | 64 | crate::cards::BATTLE_KIND;
                 if destination == Zone::Battlefield
-                    && (!card.is_card() || card.card.kind_mask() & permanent_kinds == 0)
+                    && (!card.is_card() || card.card.kind_mask() & kinds == 0)
                 {
                     return None;
                 }

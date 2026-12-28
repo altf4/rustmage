@@ -1,0 +1,66 @@
+{
+  "name": "Obelisk Spider",
+  "catalogue_id": 17495,
+  "oracle_id": "f7289e62-ce5e-4f11-8d64-9fb62531b578",
+  "facts_sha256": "8b4f1eeafa047aa2f40312410c410f06e93f427ba8bd3b4c69f12ab31ef97ee9",
+  "physical_metadata_sha256": "b30e472b10681b6ee20f14b6b51cbc98e3370d5d1c9d2a9e0adf585e63ae0938",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/ObeliskSpider.java",
+  "java_sha256": "8b5b73078c80470236f5f098a7481013a90942eb5759a8d187613f20dc83a658",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/common/DealsDamageToACreatureTriggeredAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "5aefa1ce2fe30cee71b8de23334fcf0945b60954b1af2297838bf4b99766931d"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/common/PutCounterOnPermanentTriggeredAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "f333016822bde02a6e1be7257787d3031615b525220bf0e7403a392289f4e5d3"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeOpponentsEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "0efbab18123aec32ac502d57e9a8d9571965d09f3f4e09c448a4ed4cf10aa0e1"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersTargetEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "18b3e30b6245d685aa6e3915025590aa64647ce760831f93bffaa5129181c8a0"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "ae054604-0d77-45d0-b17b-55a83fb18e39",
+    "set": "hou",
+    "collector_number": "141",
+    "uri": "https://scryfall.com/card/hou/141/obelisk-spider?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ae054604-0d77-45d0-b17b-55a83fb18e39",
+    "type_line": "Creature — Spider",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "b0d0810e1055addc3c46e33d2d71864c5780e59772a3ca62a7e8d8a35b7feb7e"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_green_gold_cards.rs::obelisk_spider_places_a_combat_counter_and_drains_only_for_its_players_placements"
+}

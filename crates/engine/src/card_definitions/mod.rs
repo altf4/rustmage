@@ -590,6 +590,8 @@ pub struct CardExtras {
     /// Spell halves of a nonpermanent split card, using their actual definitions.
     pub split_faces: Option<[Card; 2]>,
     pub split_parent: Option<Card>,
+    /// The split half with the two graveyard cast rules and stack-exit replacement.
+    pub aftermath: bool,
     /// Alternate copiable characteristics of a spell cast prototyped (CR 718).
     pub prototype: Option<Card>,
     /// Underlying physical card of this single-faced prototype inset.
@@ -845,6 +847,7 @@ impl CardExtras {
         room_parent: None,
         split_faces: None,
         split_parent: None,
+        aftermath: false,
         prototype: None,
         prototype_parent: None,
         targets_up_to_x: false,

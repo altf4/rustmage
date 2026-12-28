@@ -1,0 +1,61 @@
+{
+  "name": "Unesh, Criosphinx Sovereign",
+  "catalogue_id": 17422,
+  "oracle_id": "7492ea06-24d5-4a1f-a6ac-c33743e91aa7",
+  "facts_sha256": "bc1886bddc8cb3b2cc98f950b5463633c9434913062c288ed56c4b46dd9e678c",
+  "physical_metadata_sha256": "dffb7e7ce76f8b747ec5aaefda4f1ce1678ef9cf5abb2aa99bfe1443c6145b93",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UneshCriosphinxSovereign.java",
+  "java_sha256": "97d6fc974264447d5b8393be315ff6f58e147d49637c0ed6d5cd0cada3b411c4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldThisOrAnotherTriggeredAbility.java",
+      "sha256": "2f5818fd959ec418604af2da920faa13d4eab583848e899591ef1a473a3b126f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/RevealAndSeparatePilesEffect.java",
+      "sha256": "0c3f5c7ed0827f16e9e62c92e4dd12615d43b19ef02528b99abb89b04b0dcbc6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/cost/SpellsCostReductionControllerEffect.java",
+      "sha256": "47783fefecfbb22810317538f30e9e92302add21ebff508bc21f43683a85ad06"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "fdd1a8b2-f4ba-45af-9586-98a98834b8bc",
+    "set": "hou",
+    "collector_number": "52",
+    "uri": "https://scryfall.com/card/hou/52/unesh-criosphinx-sovereign?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fdd1a8b2-f4ba-45af-9586-98a98834b8bc",
+    "type_line": "Legendary Creature — Sphinx",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "bdf41a48e6377be7d4b3e0367b7b81737f3a7ea8820fe6e1424414a6cf46fe5f"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/stack_and_choices.rs::unesh_reveals_two_public_pile_decisions_and_discounts_a_later_sphinx"
+}

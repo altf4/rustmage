@@ -1,0 +1,18 @@
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ShuffleYourLibrary,
+            Instruction::ExileTopLibraryRemember {
+                players: PlayerSet::Controller,
+                amount: AmountValue::Fixed(4),
+            },
+            Instruction::CastRememberedExileFreeUpTo(StatValue::Fixed(5)),
+            Instruction::PreventKindsUntapInPlayersNextStep {
+                players: PlayerSet::Controller,
+                kinds: 2,
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};

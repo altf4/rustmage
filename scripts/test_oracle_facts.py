@@ -88,7 +88,7 @@ class OracleFactsTests(_FactsFixture):
                  dict(name='Archived Back', oracle_text_sha256='c'*64)]
         for card in [normal, dict(normal, layout='saga'), dict(normal, layout='mutate'),
                      *[dict(name='Archived Front // Archived Back', layout=layout,
-                                    card_faces=faces) for layout in ('transform', 'modal_dfc', 'adventure')]]:
+                                    card_faces=faces) for layout in ('transform', 'modal_dfc', 'adventure', 'split')]]:
             with self.subTest(layout=card['layout']):
                 facts, standard_ids = self.load_supplemental_body_fixture(card)
                 self.assertEqual(facts[CUTTER], dict(card, oracle_id=CUTTER))
@@ -125,7 +125,7 @@ class OracleFactsTests(_FactsFixture):
             'inline face with pin': dict(card, card_faces=[front, dict(back, oracle_text='')]),
             'inline body': dict(card, oracle_text=''),
             'competing pin': dict(card, oracle_text_sha256='0'*64),
-            'unsupported face layout': dict(card, layout='split'),
+            'unsupported face layout': dict(card, layout='normal'),
         }
         for label, invalid in cases.items():
             with self.subTest(label=label), self.assertRaises(ValueError):

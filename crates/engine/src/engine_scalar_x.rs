@@ -950,6 +950,12 @@ impl Game {
                     }
                 })
                 .unwrap_or(0),
+            AmountValue::EnchantedPlayerGraveyardArrivalsThisTurn => self
+                .program_players(PlayerSet::EnchantedPlayer, item)
+                .next()
+                .map_or(0, |player| {
+                    u128::from(self.state.players[player.index()].cards_entered_graveyard_this_turn)
+                }),
             AmountValue::TargetPlayerHandSize => item
                 .targets
                 .iter()

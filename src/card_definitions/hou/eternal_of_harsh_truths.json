@@ -1,0 +1,41 @@
+{
+  "name": "Eternal of Harsh Truths",
+  "catalogue_id": 17393,
+  "oracle_id": "5c09d646-afea-4fd0-9752-04820b81cc5b",
+  "facts_sha256": "415a98c643005b9e0c590a581c716e6271634f25bfda6d594577b91c61e3ff26",
+  "physical_metadata_sha256": "95bb161f887743259383f35af73d10ab343f8821c84c7017b30e621578441748",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EternalOfHarshTruths.java",
+  "java_sha256": "fe9868978e115a3cb0f43e5a621465ebe3818f0137fe0a9a485360ec504e6bec",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksAndIsNotBlockedTriggeredAbility.java",
+      "sha256": "98c5b93ea8134a81d53f2e1456364ab84312720ef626a254897e3da0cc2d8369"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AfflictAbility.java",
+      "sha256": "9490c600db88d892a0c94bf3e407850487d8da26b15faa9051362a88f66efde9"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "0389daf7-0818-488f-8e6a-94818a6c94a6",
+    "set": "hou",
+    "collector_number": "34",
+    "uri": "https://scryfall.com/card/hou/34/eternal-of-harsh-truths?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0389daf7-0818-488f-8e6a-94818a6c94a6",
+    "type_line": "Creature — Zombie Cleric",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "478e4b46a2181bb4f99a79966163acb98032a6c6874b7588bd69f655a9bc2770"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/combat_and_timing.rs::both_afflict_creatures_trigger_once_and_unblocked_eternal_draws"
+}

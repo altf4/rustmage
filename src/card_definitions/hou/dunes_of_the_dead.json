@@ -1,0 +1,46 @@
+{
+  "name": "Dunes of the Dead",
+  "catalogue_id": 17369,
+  "oracle_id": "c761f71c-785c-4533-a2b7-2da3667688b8",
+  "facts_sha256": "acb36ccd6ab4ad500eb89ae61e2356b3f748ea54302931fa85846cd755c1b683",
+  "physical_metadata_sha256": "6937d45a7098fc31f38c3790f931638f3a40dd3b4fbf0993b4c8a197f419e833",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DunesOfTheDead.java",
+  "java_sha256": "b36f87932419a014439de749f24ab97a7298e88a39d049e1df4cb3d59e0daf93",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/PutIntoGraveFromBattlefieldSourceTriggeredAbility.java",
+      "sha256": "d68a84aa9f0e48cb7d0847b1bcd5fe447d39b876eef5f1b972a2b448db04ce37"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/ColorlessManaAbility.java",
+      "sha256": "4987cb71ee89f496075de0f3a30824281e53300d701d9c7442230e7a7ec2e03a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/ZombieToken.java",
+      "sha256": "5f597b5065b0c9b6edcef5cac9ca6a7a3018a1a7588ef4b983e700bc6a473e4d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "326c7483-2c45-4804-85c4-d40ecdba4fc7",
+    "set": "hou",
+    "collector_number": "175",
+    "uri": "https://scryfall.com/card/hou/175/dunes-of-the-dead?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/326c7483-2c45-4804-85c4-d40ecdba4fc7",
+    "type_line": "Land — Desert",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "f89b9ce5faee1009cda7fdf4123c1d0275784f23f51895843c2e5cca59fb1a2a"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_colorless_cards.rs::the_desert_sacrifice_pays_for_scavenger_grounds_and_dunes_triggers_before_it"
+}

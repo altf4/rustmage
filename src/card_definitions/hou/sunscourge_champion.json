@@ -1,0 +1,56 @@
+{
+  "name": "Sunscourge Champion",
+  "catalogue_id": 17417,
+  "oracle_id": "f5e9c69f-b949-4e9a-91d8-e0d52f8d8d3e",
+  "facts_sha256": "a15f7429d80a98101f493d9cf326a396b82efa46bb4238d3d6b0c40dbc0b0bde",
+  "physical_metadata_sha256": "bdc9d0b53cc76ddcc7697405557416b370cb2a581926b090e37a63d4fe663bba",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SunscourgeChampion.java",
+  "java_sha256": "ddd81ebca45f79378420f4cef06cb4d1ee735b8d9c9d88c05df3913ee42786ed",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/DiscardCardCost.java",
+      "sha256": "085ef2bd42c1943cba6d91100388647826c8d236f4bacfc79140b806a340d189"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/ExileSourceFromGraveCost.java",
+      "sha256": "d7a1ca35cc0ab176e1c1550439750c8cb01d983da9e8223ec70c64a87db1160d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/OneShotEffect.java",
+      "sha256": "9a6cf80e7a4e1469175b851daa10548a861b53cf7bb3b6d4658c983b82d63863"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EternalizeAbility.java",
+      "sha256": "9fe6968a8c54c0083f0d01ca8f7376350505c8030b5eb48fe285d5a8b3c51b5b"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "f0bb41cc-6edb-4a31-92cb-b17850b49432",
+    "set": "hou",
+    "collector_number": "26",
+    "uri": "https://scryfall.com/card/hou/26/sunscourge-champion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f0bb41cc-6edb-4a31-92cb-b17850b49432",
+    "type_line": "Creature — Human Wizard",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "6f7686c197b05955837bbe6c3154210926f5fe8b9f78749eb050079c6710341d"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/engine_wiring.rs::champion_and_sunscourge_use_live_or_departed_power_for_their_entry_effects"
+}

@@ -1,0 +1,46 @@
+{
+  "name": "Rhonas's Last Stand",
+  "catalogue_id": 17508,
+  "oracle_id": "01c729d7-9b80-479d-8d30-ae47c76c2c50",
+  "facts_sha256": "6f4b9fb8b4c90554a14c6c1c5245bf0a04bb8de90c11cbd10ee865397fbc6b18",
+  "physical_metadata_sha256": "c06e7b4f63593be9f14679631d490716a55f0330eba6dc3771cb6880814ee8b2",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RhonassLastStand.java",
+  "java_sha256": "fb2ee32cd8ea65dabb2833358fde28bb4bd4141469d889351ae619dd6f7a6dbd",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DontUntapInControllersUntapStepAllEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "63da73573975f2d9d44e17b10ce2ffe2c070811c41ce5d8b84f50375f75a8d62"
+    },
+    {
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "path": "Mage/src/main/java/mage/game/permanent/token/RhonassLastStandToken.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "994107c464ea6102ab683eced15e2853badc0b46585c7306920dabe3f92d1b6d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "e991d1eb-70ab-4e2c-862d-fb8bfcefc542",
+    "set": "hou",
+    "collector_number": "132",
+    "uri": "https://scryfall.com/card/hou/132/rhonass-last-stand?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e991d1eb-70ab-4e2c-862d-fb8bfcefc542",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "f51b955ef284b53a0c16b03f9689cb46dba30594f5881519946e08e794f7a8cf"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_green_gold_cards.rs::rhonass_last_stand_makes_the_snake_and_locks_only_its_next_land_untap"
+}

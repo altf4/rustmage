@@ -538,6 +538,10 @@ pub enum StaticAbilityFragment {
     },
     /// Generic cost per declared blocker while this permanent is attacking.
     BlockTaxWhileAttacking(u32),
+    /// Optional attack cost linked only to this static ability’s own trigger.
+    AttackExert {
+        trigger: Option<u16>,
+    },
     /// This creature may be declared blocking two distinct attackers.
     CanBlockTwoAttackers,
     /// An unlimited permission has no numerical bonus.
@@ -612,6 +616,7 @@ pub enum StaticAbilityFragment {
     PlayFromLibraryTopForLife,
     PlayLandFromGraveyard,
     PlayFromGraveyardDuringOwnTurn,
+    CastCyclingSpellsFromGraveyard,
     /// This command-zone emblem lets its controller play their graveyard lands
     /// and cast their permanent spells subject to ordinary timing and costs.
     EmblemPlayPermanentFromGraveyard,
@@ -1024,6 +1029,7 @@ pub enum StaticAbilityFragment {
     CantPayLifeOrSacrificeNonlandsForSpellsOrAbilities,
     OpponentsCantGainLife,
     EnchantedPlayerCantGainLife,
+    EnchantedPlayerNonmanaNonloyaltyActivationsProhibited,
     DamageCantBePrevented,
     /// Combat damage from any source ignores prevention.
     CombatDamageCantBePrevented,

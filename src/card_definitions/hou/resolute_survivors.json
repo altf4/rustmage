@@ -1,0 +1,51 @@
+{
+  "name": "Resolute Survivors",
+  "catalogue_id": 17507,
+  "oracle_id": "3d699db7-cc52-4ee3-947b-0ba291bf037a",
+  "facts_sha256": "f72dcec9e6cd9ad9e64e049e36ff5e4f69fae57dfc43d85fa5d4ab4164c7f385",
+  "physical_metadata_sha256": "35fcf20f5ed6b71cd65f479fa4ea3c996010c77fe872aea9a0b699791759dc5d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/ResoluteSurvivors.java",
+  "java_sha256": "989d172ebed4b38c57d78238558f549b1d61bb4c5ec80604f51707c2618886bc",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/common/ExertCreatureControllerTriggeredAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "1185132227532b291a2e8d746dcad05ecde3179e1f8727019ddd71f15a3793b5"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamagePlayersEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "ae765ca40d5968e18120a0ef35393677f0e96300ec0d174d3c070d0958410dfe"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/keyword/ExertAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "a379ebd33134a8c726a15fe30faf25365c5802a2b276973e69e713735e75433f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "713f469e-58c3-4db4-aa7a-77126bda13f2",
+    "set": "hou",
+    "collector_number": "142",
+    "uri": "https://scryfall.com/card/hou/142/resolute-survivors?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/713f469e-58c3-4db4-aa7a-77126bda13f2",
+    "type_line": "Creature — Human Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "5909ac5334a7c1725382cc34c81b19aa41b1db6892d16c8ab8ce3626fba832da"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_green_gold_cards.rs::rhonass_stalwart_and_resolute_survivors_use_actual_attack_exertions"
+}

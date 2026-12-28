@@ -1,0 +1,46 @@
+{
+  "name": "Devotee of Strength",
+  "catalogue_id": 17476,
+  "oracle_id": "a6d8f944-f516-49d7-9aa8-77b98e862d6a",
+  "facts_sha256": "2e563a0d969bb4606058ba1309e7463b5eebc4cda0a245840d8d2a02f2c009ca",
+  "physical_metadata_sha256": "4b8927fb35f68239f1e180ba4ebcbf64ceae3128f101faef6d7b7f45f519934a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DevoteeOfStrength.java",
+  "java_sha256": "1213739c4490a305f8e9e0c064e4bb3636f865dfff4f3a6166288f377301dfe6",
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "977698ab-3b64-41f2-a214-ac95e04c9956",
+    "set": "hou",
+    "collector_number": "113",
+    "uri": "https://scryfall.com/card/hou/113/devotee-of-strength?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/977698ab-3b64-41f2-a214-ac95e04c9956",
+    "type_line": "Creature — Snake Wizard",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "02474674c9e5660fe9775385707c8f20b7ea5ffebcc36a767720666a48f1a238"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_green_gold_cards.rs::devotee_and_river_hoopoe_offer_repeatable_instant_speed_abilities"
+}

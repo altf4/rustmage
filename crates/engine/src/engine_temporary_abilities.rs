@@ -234,6 +234,7 @@ impl Game {
                     event.as_ref(),
                     None,
                     None,
+                    false,
                 )
                 || (ability.condition.requires_opponents_turn()
                     && self.state.active == source.controller)

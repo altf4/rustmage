@@ -1,0 +1,41 @@
+{
+  "name": "Proven Combatant",
+  "catalogue_id": 17409,
+  "oracle_id": "24ce3dbe-2b61-43a6-ab16-32b37e385127",
+  "facts_sha256": "0c85e1133c6cb29f004b1952a091eb9d56924c8de8c58e3b3accc7106dd38303",
+  "physical_metadata_sha256": "202e36fe855db947a5ddadb0785b63f983610f65dda2c0d74ad6c6343e1bb799",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/ProvenCombatant.java",
+  "java_sha256": "d7239cbf599ddba05a04c38e279aa75e0b0758d7270702b7eb4631eb6bf4dc03",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/ExileSourceFromGraveCost.java",
+      "sha256": "d7a1ca35cc0ab176e1c1550439750c8cb01d983da9e8223ec70c64a87db1160d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EternalizeAbility.java",
+      "sha256": "9fe6968a8c54c0083f0d01ca8f7376350505c8030b5eb48fe285d5a8b3c51b5b"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "d83fd08a-c87b-4e29-bd1d-31dea3732156",
+    "set": "hou",
+    "collector_number": "42",
+    "uri": "https://scryfall.com/card/hou/42/proven-combatant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d83fd08a-c87b-4e29-bd1d-31dea3732156",
+    "type_line": "Creature — Human Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "096f7088c7b08f85a628834f4d6c01acff83c3828c6da7d7390c64ea6417fc5e"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/engine_wiring.rs::eternalized_tokens_preserve_printed_types_and_keywords_without_mana_cost"
+}

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "catalogue_version": "19f301fa297ea9b119c33322fcb3c7f094a04dae92c231e3c7a2e5a0edccbdf2",
+  "catalogue_version": "633470866caf0ff263921ce8ec6aacce1f535433a903c2cd7eb280b8942269f9",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 16199,
-  "token_definitions": 441,
+  "implemented_total": 16336,
+  "token_definitions": 444,
   "emblem_definitions": 49,
   "adventure_definitions": 116,
   "omen_definitions": 13,
@@ -129774,6 +129774,1102 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/xln/wakening_sun_s_avatar.rs",
       "set": "xln"
+    },
+    {
+      "name": "Abandoned Sarcophagus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/abandoned_sarcophagus.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Crook of Condemnation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/crook_of_condemnation.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Crypt of the Eternals",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/crypt_of_the_eternals.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Dagger of the Worthy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/dagger_of_the_worthy.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Dunes of the Dead",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/dunes_of_the_dead.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Endless Sands",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/endless_sands.rs",
+      "set": "hou"
+    },
+    {
+      "name": "God-Pharaoh's Gift",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/god_pharaoh_s_gift.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Hashep Oasis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/hashep_oasis.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Hollow One",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/hollow_one.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Hostile Desert",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/hostile_desert.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Ifnir Deadlands",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/ifnir_deadlands.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Ipnu Rivulet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/ipnu_rivulet.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Mirage Mirror",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/mirage_mirror.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Ramunap Ruins",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/ramunap_ruins.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Scavenger Grounds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/scavenger_grounds.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Shefet Dunes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/shefet_dunes.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Sunset Pyramid",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/sunset_pyramid.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Visage of Bolas",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/visage_of_bolas.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Wall of Forgotten Pharaohs",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/wall_of_forgotten_pharaohs.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Act of Heroism",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/act_of_heroism.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Adorned Pouncer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/adorned_pouncer.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Angel of Condemnation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/angel_of_condemnation.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Angel of the God-Pharaoh",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/angel_of_the_god_pharaoh.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Champion of Wits",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/champion_of_wits.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Crested Sunmare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/crested_sunmare.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Cunning Survivor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/cunning_survivor.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Desert's Hold",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/desert_s_hold.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Djeru, With Eyes Open",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/djeru_with_eyes_open.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Eternal of Harsh Truths",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/eternal_of_harsh_truths.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Farm // Market",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/farm_market.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Fraying Sanity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/fraying_sanity.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Gideon's Defeat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/gideon_s_defeat.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Hour of Eternity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/hour_of_eternity.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Hour of Revelation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/hour_of_revelation.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Imaginary Threats",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/imaginary_threats.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Jace's Defeat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/jace_s_defeat.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Kefnet's Last Word",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/kefnet_s_last_word.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Nimble Obstructionist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/nimble_obstructionist.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Oketra's Avenger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/oketra_s_avenger.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Oketra's Last Mercy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/oketra_s_last_mercy.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Ominous Sphinx",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/ominous_sphinx.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Overwhelming Splendor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/overwhelming_splendor.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Proven Combatant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/proven_combatant.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Saving Grace",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/saving_grace.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Sinuous Striker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/sinuous_striker.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Solemnity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/solemnity.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Solitary Camel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/solitary_camel.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Spellweaver Eternal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/spellweaver_eternal.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Steadfast Sentinel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/steadfast_sentinel.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Steward of Solidarity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/steward_of_solidarity.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Sunscourge Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/sunscourge_champion.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Supreme Will",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/supreme_will.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Swarm Intelligence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/swarm_intelligence.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Tragic Lesson",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/tragic_lesson.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Unconventional Tactics",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/unconventional_tactics.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Unesh, Criosphinx Sovereign",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/unesh_criosphinx_sovereign.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Unquenchable Thirst",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/unquenchable_thirst.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Vizier of the Anointed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/vizier_of_the_anointed.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Vizier of the True",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/vizier_of_the_true.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Accursed Horde",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/accursed_horde.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Ammit Eternal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/ammit_eternal.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Apocalypse Demon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/apocalypse_demon.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Banewhip Punisher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/banewhip_punisher.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Bontu's Last Reckoning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/bontu_s_last_reckoning.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Burning-Fist Minotaur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/burning_fist_minotaur.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Chandra's Defeat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/chandra_s_defeat.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Chaos Maw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/chaos_maw.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Claim // Fame",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/claim_fame.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Doomfall",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/doomfall.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Dreamstealer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/dreamstealer.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Earthshaker Khenra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/earthshaker_khenra.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Fervent Paincaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/fervent_paincaster.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Frontline Devastator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/frontline_devastator.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Gilded Cerodon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/gilded_cerodon.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Grisly Survivor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/grisly_survivor.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Hazoret's Undying Fury",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/hazoret_s_undying_fury.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Hour of Devastation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/hour_of_devastation.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Hour of Glory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/hour_of_glory.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Imminent Doom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/imminent_doom.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Inferno Jet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/inferno_jet.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Khenra Eternal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/khenra_eternal.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Khenra Scrapper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/khenra_scrapper.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Lethal Sting",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/lethal_sting.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Liliana's Defeat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/liliana_s_defeat.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Magmaroth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/magmaroth.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Manticore Eternal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/manticore_eternal.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Marauding Boneslasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/marauding_boneslasher.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Merciless Eternal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/merciless_eternal.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Neheb, the Eternal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/neheb_the_eternal.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Razaketh's Rite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/razaketh_s_rite.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Razaketh, the Foulblooded",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/razaketh_the_foulblooded.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Sand Strangler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/sand_strangler.rs",
+      "set": "hou"
+    },
+    {
+      "name": "The Scorpion God",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/the_scorpion_god.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Torment of Hailfire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/torment_of_hailfire.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Torment of Scarabs",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/torment_of_scarabs.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Torment of Venom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/torment_of_venom.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Vile Manifestation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/vile_manifestation.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Wasp of the Bitter End",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/wasp_of_the_bitter_end.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Wildfire Eternal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/wildfire_eternal.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Wretched Camel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/wretched_camel.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Appeal // Authority",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/appeal_authority.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Avid Reclaimer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/avid_reclaimer.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Consign // Oblivion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/consign_oblivion.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Devotee of Strength",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/devotee_of_strength.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Driven // Despair",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/driven_despair.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Dune Diviner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/dune_diviner.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Grind // Dust",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/grind_dust.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Hope Tender",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/hope_tender.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Hour of Promise",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/hour_of_promise.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Leave // Chance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/leave_chance.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Majestic Myriarch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/majestic_myriarch.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Nicol Bolas, God-Pharaoh",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/nicol_bolas_god_pharaoh.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Nicol Bolas, the Deceiver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/nicol_bolas_the_deceiver.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Nissa's Defeat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/nissa_s_defeat.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Nissa's Encouragement",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/nissa_s_encouragement.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Nissa, Genesis Mage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/nissa_genesis_mage.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Obelisk Spider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/obelisk_spider.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Pride Sovereign",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/pride_sovereign.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Quarry Beetle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/quarry_beetle.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Ramunap Excavator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/ramunap_excavator.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Ramunap Hydra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/ramunap_hydra.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Reason // Believe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/reason_believe.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Refuse // Cooperate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/refuse_cooperate.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Resilient Khenra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/resilient_khenra.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Resolute Survivors",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/resolute_survivors.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Rhonas's Last Stand",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/rhonas_s_last_stand.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Rhonas's Stalwart",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/rhonas_s_stalwart.rs",
+      "set": "hou"
+    },
+    {
+      "name": "River Hoopoe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/river_hoopoe.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Samut, the Tested",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/samut_the_tested.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Sidewinder Naga",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/sidewinder_naga.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Sifter Wurm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/sifter_wurm.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Struggle // Survive",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/struggle_survive.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Tenacious Hunter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/tenacious_hunter.rs",
+      "set": "hou"
+    },
+    {
+      "name": "The Locust God",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/the_locust_god.rs",
+      "set": "hou"
+    },
+    {
+      "name": "The Scarab God",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/the_scarab_god.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Uncage the Menagerie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/uncage_the_menagerie.rs",
+      "set": "hou"
+    },
+    {
+      "name": "Unraveling Mummy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/hou/unraveling_mummy.rs",
+      "set": "hou"
     }
   ]
 }
