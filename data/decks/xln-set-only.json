@@ -346,7 +346,7 @@
         {
           "name": "Fell Flagship",
           "oracle_id": "e5afa88a-8bde-47fe-a890-3759f807360f",
-          "count": 3
+          "count": 2
         },
         {
           "name": "Treasure Map // Treasure Cove",
@@ -359,9 +359,9 @@
           "count": 3
         },
         {
-          "name": "Pirate's Cutlass",
-          "oracle_id": "ac77591c-39d7-4fd1-a6e9-805f57c6614a",
-          "count": 2
+          "name": "Conqueror's Galleon // Conqueror's Foothold",
+          "oracle_id": "88b18901-50cd-461c-b1bc-be900210be8e",
+          "count": 3
         },
         {
           "name": "Lightning Strike",

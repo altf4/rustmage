@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "eab73a9f472a6b118fb32deafa50e0ed644d1e4fe9c8f992a44046b9a8b71be2",
+  "catalogue_version": "6a7c4ad7238c89c1996b4cd1698ea510440353dd9edaa94e98b4c5bc682b9bb2",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 16068,
+  "implemented_total": 16199,
   "token_definitions": 441,
   "emblem_definitions": 49,
   "adventure_definitions": 116,
@@ -128725,6 +128725,1054 @@
       "implemented": true,
       "implementation": "typed_rust",
       "definition": "src/card_definitions/xln/vanquisher_s_banner.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Angrath's Marauders",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/angrath_s_marauders.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Arguel's Blood Fast // Temple of Aclazotz",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/arguel_s_blood_fast_temple_of_aclazotz.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Bishop of the Bloodstained",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/bishop_of_the_bloodstained.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Bloodcrazed Paladin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/bloodcrazed_paladin.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Bonded Horncrest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/bonded_horncrest.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Boneyard Parley",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/boneyard_parley.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Burning Sun's Avatar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/burning_sun_s_avatar.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Captain Lannery Storm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/captain_lannery_storm.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Captivating Crew",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/captivating_crew.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Charging Monstrosaur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/charging_monstrosaur.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Dark Nourishment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/dark_nourishment.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Deadeye Tracker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/deadeye_tracker.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Deathless Ancient",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/deathless_ancient.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Desperate Castaways",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/desperate_castaways.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Dinosaur Stampede",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/dinosaur_stampede.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Dire Fleet Ravager",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/dire_fleet_ravager.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Fathom Fleet Captain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/fathom_fleet_captain.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Grim Captain's Call",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/grim_captain_s_call.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Huatli's Spurring",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/huatli_s_spurring.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Lightning-Rig Crew",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/lightning_rig_crew.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Lurking Chupacabra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/lurking_chupacabra.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Otepec Huntmaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/otepec_huntmaster.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Raiders' Wake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/raiders_wake.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Rampaging Ferocidon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/rampaging_ferocidon.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Raptor Hatchling",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/raptor_hatchling.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Repeating Barrage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/repeating_barrage.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Revel in Riches",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/revel_in_riches.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Rigging Runner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/rigging_runner.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Rowdy Crew",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/rowdy_crew.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Ruin Raider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/ruin_raider.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Ruthless Knave",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/ruthless_knave.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Sanctum Seeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/sanctum_seeker.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Star of Extinction",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/star_of_extinction.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Storm Fleet Arsonist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/storm_fleet_arsonist.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Sunbird's Invocation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/sunbird_s_invocation.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Sword-Point Diplomacy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/sword_point_diplomacy.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Tilonalli's Skinshifter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/tilonalli_s_skinshifter.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Trove of Temptation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/trove_of_temptation.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Vance's Blasting Cannons // Spitfire Bastion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/vance_s_blasting_cannons_spitfire_bastion.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Vicious Conquistador",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/vicious_conquistador.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Vraska's Contempt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/vraska_s_contempt.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Walk the Plank",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/walk_the_plank.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Wanted Scoundrels",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/wanted_scoundrels.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Wily Goblin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/wily_goblin.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Admiral Beckett Brass",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/admiral_beckett_brass.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Atzocan Archer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/atzocan_archer.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Belligerent Brontodon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/belligerent_brontodon.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Carnage Tyrant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/carnage_tyrant.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Deadeye Plunderers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/deadeye_plunderers.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Deathgorge Scavenger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/deathgorge_scavenger.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Deeproot Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/deeproot_champion.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Dire Fleet Captain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/dire_fleet_captain.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Drover of the Mighty",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/drover_of_the_mighty.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Emergent Growth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/emergent_growth.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Emperor's Vanguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/emperor_s_vanguard.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Hostage Taker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/hostage_taker.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Huatli, Dinosaur Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/huatli_dinosaur_knight.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Huatli, Warrior Poet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/huatli_warrior_poet.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Kumena's Speaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/kumena_s_speaker.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Marauding Looter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/marauding_looter.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Merfolk Branchwalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/merfolk_branchwalker.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Old-Growth Dryads",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/old_growth_dryads.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Raging Swordtooth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/raging_swordtooth.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Ranging Raptors",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/ranging_raptors.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Regisaur Alpha",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/regisaur_alpha.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Ripjaw Raptor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/ripjaw_raptor.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Savage Stomp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/savage_stomp.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Shapers of Nature",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/shapers_of_nature.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Shapers' Sanctuary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/shapers_sanctuary.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Sky Terror",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/sky_terror.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Slice in Twain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/slice_in_twain.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Snapping Sailback",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/snapping_sailback.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Sun-Blessed Mount",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/sun_blessed_mount.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Thundering Spineback",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/thundering_spineback.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Tishana, Voice of Thunder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/tishana_voice_of_thunder.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Verdant Rebirth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/verdant_rebirth.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Verdant Sun's Avatar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/verdant_sun_s_avatar.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Vineshaper Mystic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/vineshaper_mystic.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Vona, Butcher of Magan",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/vona_butcher_of_magan.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Vraska, Relic Seeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/vraska_relic_seeker.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Waker of the Wilds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/waker_of_the_wilds.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Wildgrowth Walker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/wildgrowth_walker.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Adanto Vanguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/adanto_vanguard.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Arcane Adaptation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/arcane_adaptation.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Ashes of the Abhorrent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/ashes_of_the_abhorrent.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Axis of Mortality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/axis_of_mortality.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Bellowing Aegisaur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/bellowing_aegisaur.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Bishop of Rebirth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/bishop_of_rebirth.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Bright Reprisal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/bright_reprisal.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Daring Saboteur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/daring_saboteur.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Deadeye Quartermaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/deadeye_quartermaster.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Deeproot Waters",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/deeproot_waters.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Dreamcaller Siren",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/dreamcaller_siren.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Duskborne Skymarcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/duskborne_skymarcher.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Emissary of Sunrise",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/emissary_of_sunrise.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Entrancing Melody",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/entrancing_melody.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Favorable Winds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/favorable_winds.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Fleet Swallower",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/fleet_swallower.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Glorifier of Dusk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/glorifier_of_dusk.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Goring Ceratops",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/goring_ceratops.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Grasping Current",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/grasping_current.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Herald of Secret Streams",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/herald_of_secret_streams.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Imperial Aerosaur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/imperial_aerosaur.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Imperial Lancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/imperial_lancer.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Inspiring Cleric",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/inspiring_cleric.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Ixalan's Binding",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/ixalan_s_binding.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Jace's Sentinel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/jace_s_sentinel.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Jace, Cunning Castaway",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/jace_cunning_castaway.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Jace, Ingenious Mind-Mage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/jace_ingenious_mind_mage.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Kinjalli's Sunwing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/kinjalli_s_sunwing.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Kopala, Warden of Waves",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/kopala_warden_of_waves.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Legion's Landing // Adanto, the First Fort",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/legion_s_landing_adanto_the_first_fort.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Lookout's Dispersal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/lookout_s_dispersal.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Mavren Fein, Dusk Apostle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/mavren_fein_dusk_apostle.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Navigator's Ruin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/navigator_s_ruin.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Overflowing Insight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/overflowing_insight.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Perilous Voyage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/perilous_voyage.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Priest of the Wakening Sun",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/priest_of_the_wakening_sun.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Rallying Roar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/rallying_roar.rs",
+      "set": "xln"
+    },
+    {
+      "name": "River Sneak",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/river_sneak.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Sanguine Sacrament",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/sanguine_sacrament.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Search for Azcanta // Azcanta, the Sunken Ruin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/search_for_azcanta_azcanta_the_sunken_ruin.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Sheltering Light",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/sheltering_light.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Siren Stormtamer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/siren_stormtamer.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Siren's Ruse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/siren_s_ruse.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Spell Swindle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/spell_swindle.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Steadfast Armasaur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/steadfast_armasaur.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Storm Fleet Aerialist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/storm_fleet_aerialist.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Tempest Caller",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/tempest_caller.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Tocatli Honor Guard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/tocatli_honor_guard.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Wakening Sun's Avatar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/wakening_sun_s_avatar.rs",
       "set": "xln"
     }
   ]

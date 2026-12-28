@@ -591,3 +591,7 @@ path = "tests/rix_complete_games.rs"
 [[test]]
 name = "xln_scenarios"
 path = "tests/suite_xln_scenarios.rs"
+
+[[test]]
+name = "xln_complete_games"
+path = "tests/xln_complete_games.rs"

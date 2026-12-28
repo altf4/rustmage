@@ -138,8 +138,9 @@ fn shapers_place_counters_on_targets_and_remove_an_own_counter_as_a_cost() {
     pay(&mut game);
     settle(&mut game);
     act(&mut game, activation(source, 1));
-    let choice = |game: &Game, card| Action::ChooseAdditionalCost {
+    let choice = |game: &Game, card| Action::ChooseCreatureCounterCost {
         object: game.object_ref(card),
+        counter: CounterKind::PlusOne,
     };
     let bad = choice(&game, rival);
     reject(&mut game, bad);
