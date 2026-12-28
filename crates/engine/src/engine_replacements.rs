@@ -2180,11 +2180,26 @@ impl Game {
         if current.amount == 0 {
             return Vec::new();
         }
-        let player = current.player;
-        let placed_by = batch.player_placed_by.unwrap_or(player);
-        let effect = batch.player_effect[player.index()];
-        let applied = applied_printed(&current.applied_external);
-        let mixed = batch.simultaneous_player_counters().is_some();
+        self.player_counter_replacements_for(
+            current.player,
+            current.kind,
+            batch.player_placed_by.unwrap_or(current.player),
+            batch.player_effect[current.player.index()],
+            batch.simultaneous_player_counters().is_some(),
+            &current.applied_external,
+        )
+    }
+
+    fn player_counter_replacements_for(
+        &self,
+        player: Player,
+        kind: PlayerCounterKind,
+        placed_by: Player,
+        effect: bool,
+        mixed: bool,
+        used: &[(ObjectRef, u16)],
+    ) -> Vec<ReplacementEffectView> {
+        let applied = applied_printed(used);
         let world = self.characteristic_query();
         let mut whole = Vec::new();
         let mut out = Vec::new();
@@ -2209,7 +2224,7 @@ impl Game {
                     }
                     ReplacementSpec::FirstPoisonCountersToController => {
                         player == object.controller
-                            && current.kind == crate::cards::PlayerCounterKind::Poison
+                            && kind == crate::cards::PlayerCounterKind::Poison
                     }
                     _ => player_counter_rule_matches(
                         spec,
@@ -2217,7 +2232,7 @@ impl Game {
                         player,
                         placed_by,
                         effect,
-                        current.kind,
+                        kind,
                     ),
                 };
                 if applies
@@ -4312,15 +4327,17 @@ impl Game {
                 crate::cards::PlayerCounterKind::ALL
                     .into_iter()
                     .all(|kind| {
-                        self.player_counter_replacements(
-                            player,
-                            kind,
-                            player_placed_by.unwrap_or(player),
-                            player_effect,
-                            player_counters[player.index()][kind.index()],
-                            &[],
-                        )
-                        .is_empty()
+                        player_counters[player.index()][kind.index()] == 0
+                            || self
+                                .player_counter_replacements_for(
+                                    player,
+                                    kind,
+                                    player_placed_by.unwrap_or(player),
+                                    player_effect,
+                                    false,
+                                    &[],
+                                )
+                                .is_empty()
                     })
             })
         {
