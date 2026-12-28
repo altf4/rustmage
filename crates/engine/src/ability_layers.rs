@@ -1767,6 +1767,8 @@ pub enum PermanentForm {
     TreasureArtifact,
     /// Add creature type without removing other card or creature types.
     AddCreature,
+    /// Add creature type only while the attached permanent has the Vehicle subtype.
+    AddCreatureIfVehicle,
     /// Add creature and remove planeswalker without changing other types.
     CreatureWithoutPlaneswalker,
     /// Add creature subtypes without changing card types or colors.

@@ -23,6 +23,20 @@ const SIEGE: EquipmentSpec = EquipmentSpec {
     keywords: Keywords::FIRST_STRIKE,
 };
 
+const VEHICLE_ANIMATION: StaticAbilityGroup = StaticAbilityGroup {
+    line: 1,
+    first_layer: AbilityLayer::Type,
+    fragments: &[StaticAbilityFragment::AttachedCharacteristics(
+        &AttachedCharacteristics {
+            name: None,
+            form: PermanentForm::AddCreatureIfVehicle,
+            creature_types: &[],
+            colors: &[],
+            base: None,
+        },
+    )],
+};
+
 const AERIAL_RULES: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
         TargetRule::CreatureOrVehicle { relation: -1 },
@@ -36,14 +50,17 @@ const AERIAL_RULES: CardRules = CardRules {
         aura_kind_or_subtype: Some("Vehicle"),
         ..CardExtras::EMPTY
     },
-    static_groups: &[StaticAbilityGroup {
-        line: 2,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::AttachmentStats(AERIAL.stats),
-            StaticAbilityFragment::AttachmentKeywords(AERIAL.keywords),
-        ],
-    }],
+    static_groups: &[
+        VEHICLE_ANIMATION,
+        StaticAbilityGroup {
+            line: 2,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[
+                StaticAbilityFragment::AttachmentStats(AERIAL.stats),
+                StaticAbilityFragment::AttachmentKeywords(AERIAL.keywords),
+            ],
+        },
+    ],
     ..CardRules::EMPTY
 };
 
@@ -54,19 +71,7 @@ const SIEGE_RULES: CardRules = CardRules {
         bonus: SIEGE,
     }),
     static_groups: &[
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Type,
-            fragments: &[StaticAbilityFragment::AttachedCharacteristics(
-                &AttachedCharacteristics {
-                    name: None,
-                    form: PermanentForm::AddCreature,
-                    creature_types: &[],
-                    colors: &[],
-                    base: None,
-                },
-            )],
-        },
+        VEHICLE_ANIMATION,
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Ability,
@@ -174,6 +179,21 @@ fn siege_modification_does_not_keep_a_former_vehicle_animated() {
     assert_eq!(later.current_kinds(vehicle) & 17, 17);
     assert_eq!(stats(&later, vehicle), (8, 5));
     assert!(later.keywords(vehicle).contains(Keywords::FIRST_STRIKE));
+    let mut replaces_artifact_type = later.clone();
+    let stars = put(
+        &mut replaces_artifact_type,
+        P,
+        "One with the Stars",
+        Zone::Hand,
+    );
+    cast_attach(&mut replaces_artifact_type, stars, vehicle);
+    assert_eq!(replaces_artifact_type.current_kinds(vehicle), 32);
+    assert!(!replaces_artifact_type.has_subtype(vehicle, "Vehicle"));
+    assert_eq!(
+        replaces_artifact_type.object_view(source).zone,
+        Zone::Graveyard
+    );
+
     cast_attach(&mut later, containment, vehicle);
     assert!(!later.has_subtype(vehicle, "Vehicle"));
     assert_eq!(later.current_kinds(vehicle) & 17, 16);

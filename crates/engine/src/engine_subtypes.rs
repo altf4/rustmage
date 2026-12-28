@@ -187,6 +187,97 @@ pub struct GrantedSubtypes {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl GrantedSubtypes {
+    fn apply_battlefield_subtype_change(
+        &mut self,
+        change: characteristic_layers::SubtypeChange,
+        target_kinds: u16,
+        card: Card,
+    ) {
+        match change {
+            characteristic_layers::SubtypeChange::Add(types) => {
+                if target_kinds & CREATURE_OR_KINDRED != 0 {
+                    for typ in types {
+                        self.insert(typ);
+                    }
+                }
+            }
+            characteristic_layers::SubtypeChange::RemoveCreatureTypes => {
+                self.replace_creature_types(&[]);
+                self.set_flag(ALL_CREATURE_TYPES, false);
+            }
+            characteristic_layers::SubtypeChange::FilterByEffectiveCardTypes => {
+                self.card_types = Some(target_kinds);
+            }
+            characteristic_layers::SubtypeChange::Chosen(typ) => {
+                self.chosen = Some(typ);
+            }
+            characteristic_layers::SubtypeChange::Granted(typ, required_subtype) => {
+                if required_subtype.is_none_or(|subtype| self.has(card, subtype)) {
+                    self.additional_creature_types.insert(typ);
+                }
+            }
+            characteristic_layers::SubtypeChange::BasicLand(kind) => {
+                self.basic_land = Some(kind);
+                self.added_basic_lands = 0;
+            }
+            characteristic_layers::SubtypeChange::AddBasicLand(kind) => {
+                if target_kinds & 2 != 0 {
+                    self.added_basic_lands |= 1 << kind.index();
+                }
+            }
+            characteristic_layers::SubtypeChange::AuraOnly => {
+                *self = Self::aura_only();
+            }
+            characteristic_layers::SubtypeChange::FoodOnly => {
+                *self = Self::food_only();
+            }
+            characteristic_layers::SubtypeChange::FoodArtifact => {
+                self.replace_creature_types(&[]);
+                self.set_flag(ALL_CREATURE_TYPES | LAND_ONLY, false);
+                self.card_types = Some(target_kinds);
+                self.set_flag(ADDED_FOOD, true);
+            }
+            characteristic_layers::SubtypeChange::AddFood => {
+                self.set_flag(ADDED_FOOD, true);
+            }
+            characteristic_layers::SubtypeChange::TreasureOnly => {
+                *self = Self::treasure_only();
+            }
+            characteristic_layers::SubtypeChange::EquipmentOnly => {
+                self.set_flag(ADDED_ARTIFACT_SUBTYPES, false);
+                self.added_vehicle = false;
+                self.set_flag(ADDED_EQUIPMENT, true);
+                self.set_flag(SUPPRESS_PRINTED_ARTIFACT, true);
+            }
+            characteristic_layers::SubtypeChange::RemoveEquipment => {
+                self.set_flag(ADDED_EQUIPMENT, false);
+                self.suppress_printed_equipment = true;
+            }
+            characteristic_layers::SubtypeChange::LandOnly => {
+                self.added_vehicle = false;
+                self.set_flag(ADDED_FOOD | ADDED_TREASURE, false);
+                self.replace_creature_types(&[]);
+                self.set_flag(ALL_CREATURE_TYPES, false);
+                self.set_flag(LAND_ONLY, true);
+            }
+            characteristic_layers::SubtypeChange::All => {
+                self.replace_creature_types(&[]);
+                self.set_flag(ALL_CREATURE_TYPES, true);
+            }
+            characteristic_layers::SubtypeChange::Named(types, all) => {
+                self.replace_creature_types(types);
+                self.set_flag(ALL_CREATURE_TYPES, false);
+                if all {
+                    self.set_flag(ADDED_ARTIFACT_SUBTYPES, false);
+                    self.added_vehicle = false;
+                    self.added_cave = false;
+                    self.set_flag(SUPPRESS_PRINTED, true);
+                    self.set_flag(LAND_ONLY, false);
+                }
+            }
+        }
+    }
+
     pub(super) fn aura_only() -> Self {
         Self {
             added_aura: true,
@@ -968,6 +1059,29 @@ pub(super) fn initial_subtypes<W: super::ability_world::CharacteristicWorld + ?S
     mask
 }
 
+/// The start of the remaining Vehicle subtype, before evaluating effects that
+/// depend on the recipient becoming a creature. Artifact-type support is a
+/// separate part of the same layer-four dependency.
+pub(super) fn vehicle_subtype_since(
+    recipe: CopyRecipe,
+    mut changes: Vec<(u64, characteristic_layers::SubtypeChange)>,
+) -> Option<u64> {
+    let mut subtypes = GrantedSubtypes::default();
+    subtypes.apply_copy_subtypes(Some(recipe));
+    let mut present = subtypes.has(recipe.definition, "Vehicle");
+    let mut since = 0;
+    linear::order(&mut changes, |row| u128::from(row.0));
+    for (time, change) in legality_work::rows(&changes).iter().copied() {
+        subtypes.apply_battlefield_subtype_change(change, 16, recipe.definition);
+        let now = subtypes.has(recipe.definition, "Vehicle");
+        if now && !present {
+            since = time;
+        }
+        present = now;
+    }
+    present.then_some(since)
+}
+
 /// Earlier subtype layers over actual or projected source registries.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
@@ -1219,89 +1333,7 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
         })
         .map(|row| row.0);
     for (_, change) in changes {
-        match change {
-            characteristic_layers::SubtypeChange::Add(types) => {
-                if target_kinds & CREATURE_OR_KINDRED != 0 {
-                    for typ in types {
-                        mask.insert(typ);
-                    }
-                }
-            }
-            characteristic_layers::SubtypeChange::RemoveCreatureTypes => {
-                mask.replace_creature_types(&[]);
-                mask.set_flag(ALL_CREATURE_TYPES, false);
-            }
-            characteristic_layers::SubtypeChange::FilterByEffectiveCardTypes => {
-                mask.card_types = Some(target_kinds);
-            }
-            characteristic_layers::SubtypeChange::Chosen(typ) => {
-                mask.chosen = Some(typ);
-            }
-            characteristic_layers::SubtypeChange::Granted(typ, required_subtype) => {
-                if required_subtype.is_none_or(|subtype| mask.has(target.card, subtype)) {
-                    mask.additional_creature_types.insert(typ);
-                }
-            }
-            characteristic_layers::SubtypeChange::BasicLand(kind) => {
-                mask.basic_land = Some(kind);
-                mask.added_basic_lands = 0;
-            }
-            characteristic_layers::SubtypeChange::AddBasicLand(kind) => {
-                if target_kinds & 2 != 0 {
-                    mask.added_basic_lands |= 1 << kind.index();
-                }
-            }
-            characteristic_layers::SubtypeChange::AuraOnly => {
-                mask = GrantedSubtypes::aura_only();
-            }
-            characteristic_layers::SubtypeChange::FoodOnly => {
-                mask = GrantedSubtypes::food_only();
-            }
-            characteristic_layers::SubtypeChange::FoodArtifact => {
-                mask.replace_creature_types(&[]);
-                mask.set_flag(ALL_CREATURE_TYPES | LAND_ONLY, false);
-                mask.card_types = Some(target_kinds);
-                mask.set_flag(ADDED_FOOD, true);
-            }
-            characteristic_layers::SubtypeChange::AddFood => {
-                mask.set_flag(ADDED_FOOD, true);
-            }
-            characteristic_layers::SubtypeChange::TreasureOnly => {
-                mask = GrantedSubtypes::treasure_only();
-            }
-            characteristic_layers::SubtypeChange::EquipmentOnly => {
-                mask.set_flag(ADDED_ARTIFACT_SUBTYPES, false);
-                mask.added_vehicle = false;
-                mask.set_flag(ADDED_EQUIPMENT, true);
-                mask.set_flag(SUPPRESS_PRINTED_ARTIFACT, true);
-            }
-            characteristic_layers::SubtypeChange::RemoveEquipment => {
-                mask.set_flag(ADDED_EQUIPMENT, false);
-                mask.suppress_printed_equipment = true;
-            }
-            characteristic_layers::SubtypeChange::LandOnly => {
-                mask.added_vehicle = false;
-                mask.set_flag(ADDED_FOOD | ADDED_TREASURE, false);
-                mask.replace_creature_types(&[]);
-                mask.set_flag(ALL_CREATURE_TYPES, false);
-                mask.set_flag(LAND_ONLY, true);
-            }
-            characteristic_layers::SubtypeChange::All => {
-                mask.replace_creature_types(&[]);
-                mask.set_flag(ALL_CREATURE_TYPES, true);
-            }
-            characteristic_layers::SubtypeChange::Named(types, all) => {
-                mask.replace_creature_types(types);
-                mask.set_flag(ALL_CREATURE_TYPES, false);
-                if all {
-                    mask.set_flag(ADDED_ARTIFACT_SUBTYPES, false);
-                    mask.added_vehicle = false;
-                    mask.added_cave = false;
-                    mask.set_flag(SUPPRESS_PRINTED, true);
-                    mask.set_flag(LAND_ONLY, false);
-                }
-            }
-        }
+        mask.apply_battlefield_subtype_change(change, target_kinds, target.card);
     }
     let land_timeline = all_types.then(|| basic_land_timeline(world, id));
     if let Some(land_timeline) = land_timeline.filter(|timeline| timeline.has_events) {

@@ -660,8 +660,11 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     mut result: u16,
     all_kinds: bool,
 ) -> (u16, Vec<(u64, CardTypeChange)>) {
-    let mut changes: Vec<_> = aura_effects(world, id)
-        .into_iter()
+    let auras = aura_effects(world, id);
+    let mut vehicle_auras = Vec::new();
+    let mut changes: Vec<_> = auras
+        .iter()
+        .copied()
         .filter_map(|(time, spec)| {
             let change = match spec.form {
                 PermanentForm::Creature => CardTypeChange::Set(1),
@@ -671,6 +674,10 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
                     CardTypeChange::Set(16)
                 }
                 PermanentForm::AddCreature => CardTypeChange::Add(1),
+                PermanentForm::AddCreatureIfVehicle => {
+                    vehicle_auras.push(time);
+                    return None;
+                }
                 PermanentForm::CreatureWithoutPlaneswalker => {
                     CardTypeChange::CreatureWithoutPlaneswalker
                 }
@@ -686,7 +693,8 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     if let Some(timestamp) = remove_creature_timestamp(world, id) {
         changes.push((timestamp, CardTypeChange::Remove(1)));
     }
-    if let Some(change) = source_conditional_creature(world, id)
+    let conditional_creature = source_conditional_creature(world, id);
+    if let Some(change) = &conditional_creature
         && change.kinds != 0
     {
         let effect = if change.additive {
@@ -745,6 +753,17 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     if world.counter_count(id, CounterKind::Loyalty) != 0 {
         insert_loyalty_type_changes(result, &mut changes, &loyalty_creature_effects(world));
     }
+    if !vehicle_auras.is_empty()
+        && let Some(vehicle_since) =
+            vehicle_since(world, id, result, &changes, &auras, conditional_creature)
+    {
+        changes.extend(
+            vehicle_auras
+                .into_iter()
+                .map(|time| (time.max(vehicle_since), CardTypeChange::Add(1))),
+        );
+        linear::order(&mut changes, |row| u128::from(row.0));
+    }
     if !all_kinds {
         return (result, changes);
     }
@@ -794,24 +813,15 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     let has_artifact_provider = artifact_providers.peek().is_some();
     let artifact_land_time = kind_scope_timestamp(result, &changes, 16);
     let prior_count = changes.len();
-    if has_artifact_provider {
-        let mut current = result;
-        let mut scope_since = 0;
-        for &(timestamp, change) in &changes {
-            let previous = current;
-            current = change.apply(current);
-            if nonland_permanent(previous) != nonland_permanent(current) {
-                scope_since = timestamp;
-            }
-        }
-        if nonland_permanent(current) {
-            changes.extend(artifact_providers.map(|(_, time)| {
-                (
-                    time.max(scope_since),
-                    CardTypeChange::NonlandPermanentArtifact,
-                )
-            }));
-        }
+    if has_artifact_provider
+        && let Some(scope_since) = type_scope_timestamp(result, &changes, nonland_permanent)
+    {
+        changes.extend(artifact_providers.map(|(_, time)| {
+            (
+                time.max(scope_since),
+                CardTypeChange::NonlandPermanentArtifact,
+            )
+        }));
     }
     if !world.is_token(id) && (has_artifact_provider || artifact_land_time.is_some()) {
         // Adding artifact and making artifacts lands can change each other's
@@ -1092,20 +1102,24 @@ fn first_type_times(
 
 /// Return the start of the uninterrupted interval containing this card type.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn kind_scope_timestamp(
+fn kind_scope_timestamp(kinds: u16, changes: &[(u64, CardTypeChange)], mask: u16) -> Option<u64> {
+    type_scope_timestamp(kinds, changes, |kinds| kinds & mask != 0)
+}
+
+fn type_scope_timestamp(
     mut kinds: u16,
     changes: &[(u64, CardTypeChange)],
-    mask: u16,
+    in_scope: impl Fn(u16) -> bool,
 ) -> Option<u64> {
     let mut latest = 0;
     for &(timestamp, change) in changes {
-        let had_type = kinds & mask != 0;
+        let was_in_scope = in_scope(kinds);
         kinds = change.apply(kinds);
-        if !had_type && kinds & mask != 0 {
+        if !was_in_scope && in_scope(kinds) {
             latest = timestamp;
         }
     }
-    (kinds & mask != 0).then_some(latest)
+    in_scope(kinds).then_some(latest)
 }
 
 /// A creature-only subtype grant depends on an effect which first animates its
@@ -1261,6 +1275,7 @@ fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 
             if matches!(
                 spec.form,
                 PermanentForm::AddCreature
+                    | PermanentForm::AddCreatureIfVehicle
                     | PermanentForm::Enchantment
                     | PermanentForm::CreatureWithoutPlaneswalker
                     | PermanentForm::AddCreatureSubtypes
@@ -1389,6 +1404,103 @@ pub(super) enum SubtypeChange {
     EquipmentOnly,
     RemoveEquipment,
 }
+fn attached_subtype_change(spec: &AttachedCharacteristics) -> Option<SubtypeChange> {
+    let change = match spec.form {
+        PermanentForm::Creature => SubtypeChange::Named(spec.creature_types, true),
+        PermanentForm::Land => SubtypeChange::LandOnly,
+        PermanentForm::FoodArtifact => SubtypeChange::FoodArtifact,
+        PermanentForm::TreasureArtifact => SubtypeChange::TreasureOnly,
+        PermanentForm::Preserve | PermanentForm::PreserveWithColors => {
+            SubtypeChange::Named(spec.creature_types, false)
+        }
+        PermanentForm::AddCreature
+        | PermanentForm::AddCardTypes(_)
+        | PermanentForm::AddCreatureSubtypes
+        | PermanentForm::AddCreatureSubtypesAndColors => SubtypeChange::Add(spec.creature_types),
+        PermanentForm::CreatureWithoutPlaneswalker | PermanentForm::Enchantment => {
+            SubtypeChange::FilterByEffectiveCardTypes
+        }
+        PermanentForm::AddCreatureIfVehicle => return None,
+    };
+    Some(change)
+}
+
+fn animation_subtype_change(row: &AnimationView) -> Option<SubtypeChange> {
+    let change = if row.reconfigured {
+        SubtypeChange::RemoveCreatureTypes
+    } else if row.food_only {
+        SubtypeChange::FoodOnly
+    } else if row.equipment_name.is_some() {
+        SubtypeChange::EquipmentOnly
+    } else if row.artifact_noncreature || row.enchantment_noncreature {
+        // Filter correlated subtypes after resolving the type changes.
+        return None;
+    } else if row.all_creature_types {
+        SubtypeChange::All
+    } else {
+        let types = row.creature_types?;
+        if row.additional_creature_types {
+            SubtypeChange::Add(types)
+        } else {
+            SubtypeChange::Named(types, false)
+        }
+    };
+    Some(change)
+}
+
+fn vehicle_since<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    kinds: u16,
+    type_changes: &[(u64, CardTypeChange)],
+    auras: &[(u64, &'static AttachedCharacteristics)],
+    conditional_creature: Option<SourceCreatureChange>,
+) -> Option<u64> {
+    // The Creature addition cannot create a Vehicle subtype. Use only the
+    // independent layer-four changes that can affect that artifact subtype.
+    let vehicle_changes = auras
+        .iter()
+        .filter_map(|&(time, spec)| attached_subtype_change(spec).map(|change| (time, change)))
+        .chain(conditional_creature.and_then(|row| Some((row.timestamp, row.subtypes?))))
+        .chain(returned_auras::row(world, id).map(|row| (row.timestamp, SubtypeChange::AuraOnly)))
+        .chain(source_type_forms(world, id).map(|(row, _, change)| (row.timestamp, change)))
+        .chain(
+            animations(world, id)
+                .filter_map(|row| Some((row.timestamp, animation_subtype_change(row)?))),
+        )
+        .filter(|(_, change)| {
+            matches!(
+                change,
+                SubtypeChange::Named(_, true)
+                    | SubtypeChange::AuraOnly
+                    | SubtypeChange::FoodOnly
+                    | SubtypeChange::FoodArtifact
+                    | SubtypeChange::TreasureOnly
+                    | SubtypeChange::EquipmentOnly
+                    | SubtypeChange::LandOnly
+            )
+        })
+        .collect();
+    let subtype_since = subtypes::vehicle_subtype_since(world.recipe(id), vehicle_changes)?;
+    legality_work::charge(type_changes.len());
+    type_reads(type_changes.len());
+    let artifact_since = kind_scope_timestamp(kinds, type_changes, 16).or_else(|| {
+        // Global Artifact additions may restore the card type without
+        // replacing the existing artifact subtype.
+        let nonland_artifact = type_scope_timestamp(kinds, type_changes, nonland_permanent)
+            .and_then(|scope| {
+                controlled_characteristic_sources(world, id, nonland_artifact_source)
+                    .map(|(_, time)| time.max(scope))
+                    .min()
+            });
+        let food = kind_scope_timestamp(kinds, type_changes, 1)
+            .zip(other_creatures_food_timestamp(world, id))
+            .map(|(start, time)| time.max(start));
+        nonland_artifact.into_iter().chain(food).min()
+    })?;
+    Some(artifact_since.max(subtype_since))
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[inline]
 pub(super) fn subtype_changes<W: CharacteristicWorld + ?Sized>(
@@ -1437,37 +1549,20 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     let mut changes: Vec<_> = aura_effects(world, id)
         .into_iter()
         .filter_map(|(time, s)| {
-            let change = match s.form {
-                PermanentForm::Creature => SubtypeChange::Named(s.creature_types, true),
-                PermanentForm::Land => SubtypeChange::LandOnly,
-                PermanentForm::FoodArtifact => SubtypeChange::FoodArtifact,
-                PermanentForm::TreasureArtifact => SubtypeChange::TreasureOnly,
-                PermanentForm::Preserve | PermanentForm::PreserveWithColors => {
-                    SubtypeChange::Named(s.creature_types, false)
-                }
-                PermanentForm::AddCreature => SubtypeChange::Add(s.creature_types),
-                PermanentForm::CreatureWithoutPlaneswalker | PermanentForm::Enchantment => {
-                    SubtypeChange::FilterByEffectiveCardTypes
-                }
+            let change = attached_subtype_change(s)?;
+            match s.form {
                 PermanentForm::AddCardTypes(_) => {
-                    return Some((
-                        time,
-                        SubtypeChange::Add(s.creature_types),
-                        CreatureOrKindred,
-                    ));
+                    return Some((time, change, CreatureOrKindred));
                 }
                 PermanentForm::AddCreatureSubtypes
                 | PermanentForm::AddCreatureSubtypesAndColors => {
                     // A live grant depends on the animation that creates its recipient.
                     let time = time.max(creature_since.unwrap_or(0));
-                    dependent_attachments.push((
-                        time,
-                        SubtypeChange::Add(s.creature_types),
-                        CreatureOrKindred,
-                    ));
+                    dependent_attachments.push((time, change, CreatureOrKindred));
                     return None;
                 }
-            };
+                _ => {}
+            }
             Some((time, change, Always))
         })
         .collect();
@@ -1499,39 +1594,14 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
             .map(|row| (row.timestamp, SubtypeChange::RemoveEquipment, Always)),
     );
     changes.extend(animations(world, id).filter_map(|row| {
-        if row.reconfigured {
-            return Some((row.timestamp, SubtypeChange::RemoveCreatureTypes, Neither));
-        }
-        if row.food_only {
-            return Some((row.timestamp, SubtypeChange::FoodOnly, Always));
-        }
-        if row.equipment_name.is_some() {
-            return Some((row.timestamp, SubtypeChange::EquipmentOnly, Always));
-        }
-        // Artifact-only form filters correlated subtypes against final layer-four
-        // card types in the shared subtype projection. Later animation may restore them.
-        if row.artifact_noncreature || row.enchantment_noncreature {
-            return None;
-        }
-        let change = if row.all_creature_types {
-            SubtypeChange::All
-        } else {
-            let types = row.creature_types?;
-            if row.additional_creature_types {
-                SubtypeChange::Add(types)
-            } else {
-                SubtypeChange::Named(types, false)
-            }
+        let change = animation_subtype_change(row)?;
+        let condition = match change {
+            SubtypeChange::RemoveCreatureTypes if row.reconfigured => Neither,
+            SubtypeChange::FoodOnly | SubtypeChange::EquipmentOnly => Always,
+            _ if row.preserve_card_types => CreatureOrKindred,
+            _ => Always,
         };
-        Some((
-            row.timestamp,
-            change,
-            if row.preserve_card_types {
-                CreatureOrKindred
-            } else {
-                Always
-            },
-        ))
+        Some((row.timestamp, change, condition))
     }));
     // A dependent grant follows the subtype change on the enabling animation.
     changes.extend(dependent_attachments);
