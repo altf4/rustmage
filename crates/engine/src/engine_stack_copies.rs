@@ -301,7 +301,7 @@ impl Game {
                             bound.object == Some(world.reference(id))
                                 && object.zone == Zone::Battlefield
                                 && object.controller == controller
-                                && characteristic_layers::creature_kind(world, id)
+                                && ability_evaluation::stack_target_creature(world, id)
                         }
                         Target::Spell(_) | Target::Stack(_) => false,
                     })

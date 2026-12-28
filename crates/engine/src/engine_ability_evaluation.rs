@@ -77,6 +77,7 @@ struct Layers {
     animations_by_recipient: Option<ExactRecipientRows>,
     characteristic_attachments: Option<ExactRecipientRows>,
     source_linked_characteristics: Option<ExactRecipientRows>,
+    stack_target_creatures: linear::IdMap<bool>,
     creature_type_rows: Option<ExactRecipientRows>,
     loyalty_creature_timestamps: Option<Rc<[u64]>>,
     face_down: Option<linear::IdIndex>,
@@ -175,6 +176,7 @@ pub(super) fn during_visit<T>(
             animations_by_recipient: None,
             characteristic_attachments: None,
             source_linked_characteristics: None,
+            stack_target_creatures: linear::IdMap::default(),
             creature_type_rows: None,
             loyalty_creature_timestamps: None,
             face_down: None,
@@ -444,6 +446,27 @@ pub(super) fn loyalty_creature_timestamps<W: CharacteristicWorld + ?Sized>(
         });
     }
     timestamps
+}
+
+/// Cache the final creature bit only in the exact immutable world. An
+/// overlay can alter whether an animation applies despite sharing its rows.
+pub(super) fn stack_target_creature<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> bool {
+    let key = linear::identity(Some(world.reference(id)));
+    if let Some(creature) = current(world, |layers| {
+        layers.stack_target_creatures.get(key).copied()
+    })
+    .flatten()
+    {
+        return creature;
+    }
+    let creature = characteristic_layers::creature_kind(world, id);
+    current(world, |layers| {
+        layers.stack_target_creatures.insert(key, creature);
+    });
+    creature
 }
 
 pub(super) fn characteristic_attachments<W: CharacteristicWorld + ?Sized>(

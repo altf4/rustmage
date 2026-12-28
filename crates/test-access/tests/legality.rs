@@ -717,6 +717,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_subtypes.rs", "clear_times", "rows"),
         ("engine_subtypes.rs", "for_source", "rows"),
         (
+            "engine_ability_evaluation.rs",
+            "stack_target_creature",
+            "get",
+        ),
+        (
             "engine_combat_restrictions.rs",
             "defender_attack_requirements",
             "relation_reads",
