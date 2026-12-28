@@ -1,0 +1,66 @@
+{
+  "name": "Nimble Obstructionist",
+  "catalogue_id": 17404,
+  "oracle_id": "750d846e-2774-4296-8d9f-5207477d842d",
+  "facts_sha256": "83bdb8ce5312acd3ee3f4ac2ecd19460636cae72b2595cef00fb0ef8e4f5ec10",
+  "physical_metadata_sha256": "440ec259c3d1445a805f5ba4f912f1ec5688ee74900084179708db8ea27e53c3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NimbleObstructionist.java",
+  "java_sha256": "fb2c2c5b1989b90d70951992567fe6ab0a2fba3acdd5e3dcca019161273c1ee9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/CycleTriggeredAbility.java",
+      "sha256": "a320abe58d7fe90bdd908a013cc2064ac619ccb4e2815f7748e6b54f67fc5c40"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashAbility.java",
+      "sha256": "f5bbe5b3d23af9bc03709718cf2fc47ca00dd9413b5d19a68adbd0fe48a53549"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterActivatedOrTriggeredAbility.java",
+      "sha256": "c51749f44f9b5f4c9607dbac6293fba1c375901be296340c9b946a21d4d7838b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetActivatedOrTriggeredAbility.java",
+      "sha256": "1d83aa0018d3a33d04dfba3966f177e2e60e6a807c28bf6ac49832bad5d3bcdd"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "26012b65-7e0a-427e-945e-de24738517fb",
+    "set": "hou",
+    "collector_number": "40",
+    "uri": "https://scryfall.com/card/hou/40/nimble-obstructionist?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/26012b65-7e0a-427e-945e-de24738517fb",
+    "type_line": "Creature — Bird Wizard",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "27bccaec616d5576035eae9a367cfce45d8161d01ad304df04bf40b803392ae1"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/stack_and_choices.rs::nimble_cycles_over_an_opposing_activated_ability_without_countering_its_own_draw"
+}

@@ -1,0 +1,51 @@
+{
+  "name": "Solemnity",
+  "catalogue_id": 17412,
+  "oracle_id": "f0b4331b-ddd3-4f11-ba16-67c651c8954c",
+  "facts_sha256": "e6304bcec605b2333547bd47bdf89b9b8906155a805a9b495ad2d329bb6623f0",
+  "physical_metadata_sha256": "9b8d922dc499870023663de3aaaf3bd20fb6ffe4c18582d805a90baf0c36ced8",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/Solemnity.java",
+  "java_sha256": "a423608949e9ad08ff7f280f54f8ce4b4d761b88a6cebcffbc69675f2650e750",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/ReplacementEffectImpl.java",
+      "sha256": "d575331184e31fd4a909956ff2822c038832dc6a6febff6e4502bcac82b836e4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ruleModifying/CantHaveCountersAllEffect.java",
+      "sha256": "6b6fc1f4aa19da147464ebbc212b66e32028e664fa3af7902de052e489f74312"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "0a71fb62-acbd-49f5-842f-0fc9fa48afea",
+    "set": "hou",
+    "collector_number": "22",
+    "uri": "https://scryfall.com/card/hou/22/solemnity?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0a71fb62-acbd-49f5-842f-0fc9fa48afea",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "797d164ad06e173f20a649e996dc49dbaf76e4bfb9748fb3091101869d447ab2"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/stack_and_choices.rs::solemnity_blocks_incoming_permanent_and_player_counters_but_not_loyalty"
+}

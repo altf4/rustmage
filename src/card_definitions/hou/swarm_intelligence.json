@@ -1,0 +1,41 @@
+{
+  "name": "Swarm Intelligence",
+  "catalogue_id": 17419,
+  "oracle_id": "4a7a5ea9-b633-459f-bcd4-40de53afce0e",
+  "facts_sha256": "77a2f548a55064c7088e5df34720f1ac18ab09ceaca672d1a40ca0c972601f14",
+  "physical_metadata_sha256": "6ac00c11eb963070cd85330e409934267d18bff7d35f0dd7c1c3dcea2d3ca92a",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SwarmIntelligence.java",
+  "java_sha256": "d9bde0d16b5666c2a147768afe489a446ffdb5c10c1767565230473585a881e2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SpellCastControllerTriggeredAbility.java",
+      "sha256": "ce0e43dcafae177c0b5ad79437bfd9ed8bd3f63c57557dda4bbe27ed77ac94a2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CopyTargetStackObjectEffect.java",
+      "sha256": "b2e6312cd63002c83d7f2a3ac9d7240f1d5691bcd77156af2c0752cb28dc1172"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterInstantOrSorcerySpell.java",
+      "sha256": "b271d68baa3227e6b955ec16d8e4f56d1e8f0ef1548ee3fa5ef029f24f39e1ee"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "c2bec26d-20ba-4f31-a153-2c93a4f474e5",
+    "set": "hou",
+    "collector_number": "50",
+    "uri": "https://scryfall.com/card/hou/50/swarm-intelligence?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c2bec26d-20ba-4f31-a153-2c93a4f474e5",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "e36e6fa22c50b6d6cebd1a33c8e9244295f84f25cf73d18769856e21c3dafe83"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/stack_and_choices.rs::swarm_offers_an_independent_spell_copy_and_accepts_new_targets"
+}

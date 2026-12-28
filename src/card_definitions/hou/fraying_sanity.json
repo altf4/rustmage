@@ -1,0 +1,51 @@
+{
+  "name": "Fraying Sanity",
+  "catalogue_id": 17397,
+  "oracle_id": "ab4e9284-7904-413e-97b0-69793be79cc5",
+  "facts_sha256": "f0ab3613ea8fa9b2437cf8d865d656843d76fa1adea841692cb4805b2345ea19",
+  "physical_metadata_sha256": "d9fbb04b79dd1e9381e1e13a80f71722c23b1de2033352e16db8370aefe64bed",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FrayingSanity.java",
+  "java_sha256": "8115e9db8a040916d03030e0097c24496fa8151db3e6591e97c0d209c4ab3f24",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/OneShotEffect.java",
+      "sha256": "9a6cf80e7a4e1469175b851daa10548a861b53cf7bb3b6d4658c983b82d63863"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/AttachEffect.java",
+      "sha256": "c200654822a4b7d2513fdb9ee599db5ce6d6a74cbe382a0a3d3a355acb883c8d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EnchantAbility.java",
+      "sha256": "fe03844cf5cbe656f14eb9982418fd985fed4432daad6d12fe7eb969e84eb7fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/CardsPutIntoGraveyardWatcher.java",
+      "sha256": "7adcba89bfd94638c279998a6175725be871324c3f70b3f05ab0b540f107b2a3"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "79e5c1ab-eebd-41ca-a1ca-29b00370f6e8",
+    "set": "hou",
+    "collector_number": "35",
+    "uri": "https://scryfall.com/card/hou/35/fraying-sanity?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/79e5c1ab-eebd-41ca-a1ca-29b00370f6e8",
+    "type_line": "Enchantment — Aura Curse",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "be1dddabc46089e29ce50529355cbee84d97a0856ac6742880ef4081a860624f"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/stack_and_choices.rs::two_fraying_sanity_auras_count_actual_arrivals_from_their_own_resolution"
+}
