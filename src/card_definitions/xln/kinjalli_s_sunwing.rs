@@ -6,5 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::OpponentEntryTapped(0, 1)],
     }],
+    extras: &CardExtras {
+        opponent_entry_tapped: 1,
+        ..CardExtras::EMPTY
+    },
     ..CardRules::EMPTY
 };
