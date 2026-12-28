@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToBattlefield { tapped: true }],
+        program: &[Instruction::ReturnSource(ReturnSpec::OWNER.tapped())],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

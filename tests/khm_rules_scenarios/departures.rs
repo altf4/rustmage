@@ -10,7 +10,7 @@ const FRONT: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayIfEventCardCanReturnFromGraveyard { skip: 1 },
-            Instruction::ReturnEventCardToBattlefieldUnderControl,
+            Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL),
         ],
     }],
     ..CardRules::EMPTY

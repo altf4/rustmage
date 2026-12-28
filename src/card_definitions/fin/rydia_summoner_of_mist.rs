@@ -36,7 +36,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::ActivationX,
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefieldWithCounter(CounterKind::Finality),
+            Instruction::ReturnTargets(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
+            ),
             Instruction::GrantEntryResultKeywords {
                 keywords: Keywords::HASTE,
                 permanent: false,

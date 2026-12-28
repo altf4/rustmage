@@ -40,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SelectGroup(0),
             Instruction::Destroy,
             Instruction::SelectGroup(1),
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
         ],
     }],
     extras: &CardExtras {

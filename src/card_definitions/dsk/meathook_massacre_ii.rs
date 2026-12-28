@@ -1,9 +1,5 @@
-const RETURN_WITH_FINALITY: Instruction = Instruction::ReturnDeathCardWithCounters {
-    under_controller: true,
-    tapped: false,
-    counter: CounterKind::Finality,
-    amount: 1,
-};
+const RETURN_WITH_FINALITY: Instruction =
+    Instruction::ReturnFromDeath(ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

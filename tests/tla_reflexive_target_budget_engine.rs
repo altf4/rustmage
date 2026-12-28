@@ -31,7 +31,7 @@ const REANIMATOR: CardRules = CardRules {
                 min: 0,
                 max: usize::MAX,
             }),
-            program: &[Instruction::ReturnToBattlefieldUnderControl],
+            program: &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,

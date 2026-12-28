@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: u32::MAX,
         }),
         &[
-            Instruction::ReturnToBattlefieldUnderControl,
+            Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
             Instruction::Proliferate(AmountValue::Fixed(1)),
         ],
     ),

@@ -90,7 +90,7 @@ const RETURN_AND_COPY: CardRules = CardRules {
         &[
             Instruction::GiveGift,
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefieldUnderControl,
+            Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
             Instruction::IfGift {
                 promised: true,
                 skip: 1,

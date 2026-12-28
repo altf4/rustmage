@@ -26,7 +26,7 @@ const RULES: CardRules = CardRules {
         program: &[
             Instruction::MayOncePerAbilityEachTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::ReturnToBattlefieldTapped,
+            Instruction::ReturnTargets(ReturnSpec::OWNER.tapped()),
         ],
     }],
     ..CardRules::EMPTY

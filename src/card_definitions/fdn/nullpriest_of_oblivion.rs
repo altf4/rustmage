@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        program: &[Instruction::ReturnToBattlefield],
+        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     }],
     activated: &[],
     enters: Counters {

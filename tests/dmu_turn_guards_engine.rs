@@ -16,7 +16,7 @@ const ACTIVATION: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::ReturnSourceToBattlefield { tapped: true }],
+    program: &[Instruction::ReturnSource(ReturnSpec::OWNER.tapped())],
     cycling: false,
     exhaust: false,
     sorcery: false,

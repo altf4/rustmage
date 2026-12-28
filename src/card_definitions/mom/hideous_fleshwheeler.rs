@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::Permanent,
         }),
-        program: &[Instruction::ReturnToBattlefieldUnderControl],
+        program: &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
     }],
     ..CardRules::EMPTY
 };

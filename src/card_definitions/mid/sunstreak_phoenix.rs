@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::ReturnSourceToBattlefield { tapped: true },
+            Instruction::ReturnSource(ReturnSpec::OWNER.tapped()),
         ],
     }],
     extras: &CardExtras {

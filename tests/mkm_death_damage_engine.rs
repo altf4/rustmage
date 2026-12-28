@@ -27,7 +27,7 @@ const GRAVEYARD_SPELL_DAMAGE: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::CaptureEntryResult,
-            Instruction::ReturnSourceToBattlefield { tapped: false },
+            Instruction::ReturnSource(ReturnSpec::OWNER),
             Instruction::GrantEntryResultKeywords {
                 keywords: Keywords::HASTE,
                 permanent: false,
@@ -133,7 +133,7 @@ const DEATH_OBSERVER: CardRules = CardRules {
         }),
         program: &[
             Instruction::ExileEventGraveyardCard,
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
         ],
     }],
     ..CardRules::EMPTY

@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 3,
         }),
-        &[Instruction::ReturnToBattlefieldUnderControl],
+        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

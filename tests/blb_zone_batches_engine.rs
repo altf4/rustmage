@@ -129,7 +129,7 @@ const RETURN: CardRules = CardRules {
                 max_mana: u32::MAX,
             },
         }),
-        &[Instruction::ReturnToBattlefield],
+        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

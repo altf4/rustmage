@@ -27,7 +27,7 @@ const RETURN: CardRules = CardRules {
             })),
             program: &[
                 Instruction::CaptureEntryResult,
-                Instruction::ReturnToBattlefieldUnderControl,
+                Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
                 Instruction::GrantEntryResultKeywords {
                     keywords: Keywords::HASTE,
                     permanent: true,

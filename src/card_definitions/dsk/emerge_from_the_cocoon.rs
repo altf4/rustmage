@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: u32::MAX,
         })),
         &[
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::GainLife(PlayerSet::Controller, 3),
         ],
     ),

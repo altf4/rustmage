@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: AmountValue::ChosenX,
             maximum: None,
         }),
-        &[Instruction::ReturnToBattlefield],
+        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     ),
     extras: &CardExtras {
         x_symbols: 1,

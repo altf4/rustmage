@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::GiveGift,
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefieldUnderControl,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::IfGift {
                 promised: true,
                 skip: 1,

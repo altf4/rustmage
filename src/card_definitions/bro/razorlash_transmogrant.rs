@@ -9,10 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToBattlefieldWithCounter {
-            tapped: false,
-            counter: CounterKind::PlusOne,
-        }],
+        program: &[Instruction::ReturnSource(
+            ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::PlusOne, 1),
+        )],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
         exhaust: false,

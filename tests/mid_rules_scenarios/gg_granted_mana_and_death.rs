@@ -70,7 +70,7 @@ const RETURN: CardRules = CardRules {
         }),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefieldUnderControl,
+            Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
             Instruction::GrantEntryResultPermanentAbility(SelfGrantedAbilityKind::ExileOnDeath),
         ],
     ),

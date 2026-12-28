@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnEventCardToBattlefield],
+        program: &[Instruction::ReturnEventCard(ReturnSpec::OWNER)],
     }],
     ..CardRules::EMPTY
 };

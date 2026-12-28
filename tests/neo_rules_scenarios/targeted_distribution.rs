@@ -32,7 +32,7 @@ const DISTRIBUTE: CardRules = CardRules {
             }),
         ]),
         &[
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::SelectGroup(1),
             Instruction::DistributeCountersAmongTargetPlayersPermanents {
                 total: 4,

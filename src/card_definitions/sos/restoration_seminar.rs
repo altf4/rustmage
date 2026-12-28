@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Permanent,
         }),
         &[
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::Paradigm { ability: 0 },
         ],
     ),

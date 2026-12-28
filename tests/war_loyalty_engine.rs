@@ -106,7 +106,7 @@ const COENTER: CardRules = CardRules {
             min: 3,
             max: 3,
         }),
-        &[Instruction::ReturnToBattlefield],
+        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

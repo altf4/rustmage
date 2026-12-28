@@ -289,35 +289,37 @@ fn rangers_guile_grows_an_own_creature_and_invalidates_the_pending_opposing_spel
 
 #[test]
 fn rise_again_returns_only_an_exact_own_creature_card() {
-    let player = Player::P0;
-    let mut game = scenario(player);
-    let own = put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
-    let land = put(&mut game, player, "Forest", Zone::Graveyard);
-    let enemy = put(&mut game, player.other(), "Grizzly Bears", Zone::Graveyard);
-    let spell = put(&mut game, player, "Rise Again", Zone::Hand);
-    let original = game.object_ref(own);
-    act(&mut game, Action::AnnounceCast { card: spell });
-    for wrong in [land, enemy] {
-        reject(
+    for name in ["Rise Again", "Zombify"] {
+        let player = Player::P0;
+        let mut game = scenario(player);
+        let own = put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
+        let land = put(&mut game, player, "Forest", Zone::Graveyard);
+        let enemy = put(&mut game, player.other(), "Grizzly Bears", Zone::Graveyard);
+        let spell = put(&mut game, player, name, Zone::Hand);
+        let original = game.object_ref(own);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        for wrong in [land, enemy] {
+            reject(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(wrong),
+                },
+            );
+        }
+        act(
             &mut game,
             Action::ChooseTarget {
-                target: Target::Card(wrong),
+                target: Target::Card(own),
             },
         );
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(own).zone, Zone::Battlefield);
+        assert_ne!(game.object_ref(own), original);
     }
-    act(
-        &mut game,
-        Action::ChooseTarget {
-            target: Target::Card(own),
-        },
-    );
-    if game.legal_actions().contains(&Action::FinishTargets) {
-        act(&mut game, Action::FinishTargets);
-    }
-    pay(&mut game);
-    settle(&mut game);
-    assert_eq!(game.object_view(own).zone, Zone::Battlefield);
-    assert_ne!(game.object_ref(own), original);
 }
 
 #[test]

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::ExhaustAbilityActivated,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToBattlefield { tapped: false }],
+        program: &[Instruction::ReturnSource(ReturnSpec::OWNER)],
     }],
     activated: &[ActivatedAbility {
         exhaust: true,

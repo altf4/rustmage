@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToBattlefield { tapped: false }],
+        program: &[Instruction::ReturnSource(ReturnSpec::OWNER)],
     }],
     ..CardRules::EMPTY
 };

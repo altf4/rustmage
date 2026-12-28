@@ -22,8 +22,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         }),
-        program: &[Instruction::ReturnToBattlefieldWithCounter(
-            CounterKind::Finality,
+        program: &[Instruction::ReturnTargets(
+            ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
         )],
         sorcery: true,
         once_per_turn: false,

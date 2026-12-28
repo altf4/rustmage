@@ -1,5 +1,5 @@
 //! Smoke policies for tests and benchmarks; not a training implementation.
-use crate::cards::{CounterKind, Effect, Instruction, PlayerSet};
+use crate::cards::{CounterKind, Effect, Instruction, PlayerSet, ReturnSpec};
 use crate::engine::AttachmentControl;
 use crate::{Action, CastMethod, Game, Observation, StackKind, Target, Zone};
 
@@ -98,10 +98,12 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 | Instruction::Regenerate(crate::cards::Subject::Targets)
                 | Instruction::BlinkUntilEndStep { .. }
                 | Instruction::BlinkExiledTargetsUntilEndStep
-                | Instruction::ReturnToBattlefield
+                | Instruction::ReturnTargets(ReturnSpec {
+                    under_controller: false,
+                    ..
+                })
                 | Instruction::ReturnAllTargetsToBattlefield
                 | Instruction::ReturnToBattlefieldWithRole { .. }
-                | Instruction::ReturnToBattlefieldTapped
                 | Instruction::AttachSource
                 | Instruction::EquipPlaneswalker => Some(true),
                 Instruction::Draw(PlayerSet::Targeted, _)

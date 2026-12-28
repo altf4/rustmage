@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: 4,
         }),
-        &[Instruction::ReturnToBattlefield],
+        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     ),
     extras: &CardExtras {
         teamwork: Some(TeamworkSpec {

@@ -34,7 +34,7 @@ const VEHICLE_FORM: AnimationSpec = AnimationSpec {
 };
 const TUNE_PROGRAM: &[Instruction] = &[
     Instruction::CaptureEntryResult,
-    Instruction::ReturnToBattlefieldUnderControl,
+    Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
     Instruction::AnimateEntryResultIfSubtype {
         subtype: "Vehicle",
         spec: VEHICLE_FORM,
@@ -101,7 +101,9 @@ const COALSTOKE: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(CREATURE_GRAVE)),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefieldWithCounter(CounterKind::Finality),
+            Instruction::ReturnTargets(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
+            ),
             Instruction::GrantEntryResultKeywords {
                 keywords: Keywords::MENACE
                     .union(Keywords::DEATHTOUCH)
@@ -405,12 +407,12 @@ fn failed_entry_witness_never_binds_a_later_successful_attempt_of_same_card() {
             })),
             &[
                 Instruction::CaptureEntryResult,
-                Instruction::ReturnToBattlefieldUnderControl,
+                Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
                 Instruction::PutHandFiltered {
                     filter: SearchFilter::Creature,
                     skip: 0,
                 },
-                Instruction::ReturnToBattlefieldUnderControl,
+                Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
                 Instruction::GrantEntryResultKeywords {
                     keywords: Keywords::HASTE,
                     permanent: true,

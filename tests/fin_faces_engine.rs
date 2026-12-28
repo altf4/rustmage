@@ -445,7 +445,9 @@ fn a_death_return_tapped_uses_the_resolving_controller_and_the_exact_graveyard_f
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnEventCardToBattlefieldTappedUnderControl],
+            program: &[Instruction::ReturnEventCard(
+                ReturnSpec::YOUR_CONTROL.tapped(),
+            )],
         }],
         ..CardRules::EMPTY
     };

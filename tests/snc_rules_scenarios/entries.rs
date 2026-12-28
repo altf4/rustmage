@@ -70,7 +70,7 @@ const RETURN_AND_RESTRICT: CardRules = CardRules {
         })),
         program: &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefieldUnderControl,
+            Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
             Instruction::PreventEntryResultAttackAndBlockWhileSourceControlled,
         ],
     }],

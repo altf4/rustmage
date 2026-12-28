@@ -70,7 +70,7 @@ const RETURN_FIGHT: CardRules = CardRules {
         one(GRAVE_CREATURE),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::ReflexiveForEntryResult { ability: 0 },
         ],
     ),

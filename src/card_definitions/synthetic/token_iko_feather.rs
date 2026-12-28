@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::Subtype("Phoenix"),
         }),
-        program: &[Instruction::ReturnToBattlefieldTapped],
+        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

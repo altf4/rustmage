@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::ManaValueLessThanEvent { other: false },
         }),
-        program: &[Instruction::ReturnToBattlefield],
+        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     }],
     ..CardRules::EMPTY
 };

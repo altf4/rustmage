@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: 3,
             })),
-            program: &[Instruction::ReturnToBattlefield],
+            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

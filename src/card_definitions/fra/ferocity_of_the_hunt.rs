@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedCreatureDies,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::ReturnEventCardToBattlefieldTapped],
+        program: &[Instruction::ReturnEventCard(ReturnSpec::OWNER.tapped())],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,

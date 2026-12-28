@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[TargetSpec::one(RETURN)]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
             ],
         },
         SpellMode {
@@ -42,9 +42,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[TargetSpec::one(RETURN), TargetSpec::one(RETURN)]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
             ],
         },
         SpellMode {
@@ -56,11 +56,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::SelectGroup(2),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
             ],
         },
         SpellMode {
@@ -73,13 +73,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::SelectGroup(2),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::SelectGroup(3),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
             ],
         },
         SpellMode {
@@ -94,7 +94,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(0),
                 Instruction::Destroy,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
             ],
         },
         SpellMode {
@@ -108,9 +108,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(0),
                 Instruction::Destroy,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::SelectGroup(2),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
             ],
         },
         SpellMode {
@@ -125,11 +125,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(0),
                 Instruction::Destroy,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::SelectGroup(2),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::SelectGroup(3),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
             ],
         },
         SpellMode {
@@ -155,7 +155,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(1),
                 Instruction::Destroy,
                 Instruction::SelectGroup(2),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
             ],
         },
         SpellMode {
@@ -172,9 +172,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(1),
                 Instruction::Destroy,
                 Instruction::SelectGroup(2),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::SelectGroup(3),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
             ],
         },
         SpellMode {
@@ -209,7 +209,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(2),
                 Instruction::Destroy,
                 Instruction::SelectGroup(3),
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
             ],
         },
         SpellMode {

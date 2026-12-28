@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::ExileEventGraveyardCard,
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
             ],
         },
     ],

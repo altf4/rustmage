@@ -46,8 +46,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 predicate: &TargetPredicate::Permanent,
             })),
-            program: &[Instruction::ReturnToBattlefieldWithCounter(
-                CounterKind::Finality,
+            program: &[Instruction::ReturnTargets(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
             )],
         },
     ],

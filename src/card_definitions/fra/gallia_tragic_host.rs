@@ -27,10 +27,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        program: &[Instruction::ReturnSourceToBattlefieldWithCounter {
-            tapped: true,
-            counter: CounterKind::PlusOne,
-        }],
+        program: &[Instruction::ReturnSource(
+            ReturnSpec::YOUR_CONTROL
+                .tapped()
+                .with_counter(CounterKind::PlusOne, 1),
+        )],
     }],
     ..CardRules::EMPTY
 };

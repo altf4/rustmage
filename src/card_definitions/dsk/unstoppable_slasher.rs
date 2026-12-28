@@ -15,12 +15,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceWithoutCounters),
             targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDeathCardWithCounters {
-                under_controller: false,
-                tapped: true,
-                counter: CounterKind::Stun,
-                amount: 2,
-            }],
+            program: &[Instruction::ReturnFromDeath(
+                ReturnSpec::OWNER
+                    .tapped()
+                    .with_counter(CounterKind::Stun, 2),
+            )],
         },
     ],
     ..CardRules::EMPTY

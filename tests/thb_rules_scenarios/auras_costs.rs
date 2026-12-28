@@ -274,7 +274,7 @@ fn returned_permanents_allow_either_counter_after_successful_entry_only() {
             })),
             &[
                 Instruction::CaptureEntryResult,
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::ChooseCounterKindForEntryResult(&[
                     CounterKind::PlusOne,
                     CounterKind::Loyalty,

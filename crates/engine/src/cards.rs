@@ -5493,13 +5493,8 @@ pub enum Instruction {
         actual_exile_only: bool,
     },
     ReturnDeathCard(ReturnKind),
-    /// Return the exact death card with a counter under its owner or this ability's controller.
-    ReturnDeathCardWithCounters {
-        under_controller: bool,
-        tapped: bool,
-        counter: CounterKind,
-        amount: u64,
-    },
+    /// Use the captured death link, or the event's exact graveyard arrival.
+    ReturnFromDeath(ReturnSpec),
     /// A delayed death trigger remembers its exact graveyard arrival and creates
     /// an owner-controlled return at the beginning of the next end step.
     ScheduleDelayedDeathReturnWithCounter(CounterKind),
@@ -7822,14 +7817,8 @@ pub enum Instruction {
     PutDeathEventOnLibraryBottom,
     /// Attempt to pay the exact death-card cost before returning linked exiles.
     BottomDepartedSourceAndReturnLinkedExile,
-    /// Return the exact death-event card tapped under its owner’s control.
-    ReturnEventCardToBattlefieldTapped,
-    /// Return the linked graveyard card under its owner's control.
-    ReturnEventCardToBattlefield,
-    /// Return the exact death-event card tapped under this resolving ability's controller.
-    ReturnEventCardToBattlefieldTappedUnderControl,
-    /// Return the exact death-event card under this resolving ability's controller.
-    ReturnEventCardToBattlefieldUnderControl,
+    /// Return the exact card(s) produced by the triggering zone change.
+    ReturnEventCard(ReturnSpec),
     PutSourceOnLibraryTop {
         origin: TargetZone,
     },
@@ -7854,9 +7843,8 @@ pub enum Instruction {
     ReturnSourceAndTargetsTapped,
     /// Return this card from your graveyard with the effects of CR 702.84a.
     Unearth,
-    ReturnSourceToBattlefield {
-        tapped: bool,
-    },
+    /// Return the source only if its exact graveyard incarnation remains.
+    ReturnSource(ReturnSpec),
     /// Resolve a hand activation by putting its exact source in tapped and
     /// attacking the defender captured when its unblocked attacker was returned.
     PutHandSourceAttacking,
@@ -7865,17 +7853,6 @@ pub enum Instruction {
     PutHandSourceAttackingChosenDefender,
     /// Put the exact, still-in-hand source of an activation onto the battlefield.
     PutHandSourceOntoBattlefield,
-    /// Return the exact graveyard source with an entry counter.
-    ReturnSourceToBattlefieldWithCounter {
-        tapped: bool,
-        counter: CounterKind,
-    },
-    /// Return the exact graveyard source with a specified number of entry counters.
-    ReturnSourceToBattlefieldWithCounters {
-        tapped: bool,
-        counter: CounterKind,
-        amount: u64,
-    },
     CounterRelated,
     AddPoison(PlayerSet, u16),
     /// Sample one resolved quantity and place that many counters on each selected player.
@@ -10076,19 +10053,17 @@ pub enum Instruction {
     MultiplyTargetStats {
         factor: u8,
     },
-    ReturnToBattlefield,
+    /// Return the legal cards in the selected target group together.
+    ReturnTargets(ReturnSpec),
     /// Return the exact graveyard target, then gain life equal to its resulting toughness.
     ReturnTargetAndGainToughness,
     ReturnArtifactAsRobot,
     /// Return the target with a Skeleton subtype and no abilities as it enters.
     ReturnToBattlefieldAsSkeletonWithoutAbilities,
-    ReturnToBattlefieldUnderControl,
     /// Return the current graveyard target attached to a chosen controlled creature.
     ReturnTargetAttachmentToControlledCreature,
     /// Return under your control; grant attack-each-combat and a permanent triggered template.
     ReturnToBattlefieldWithAttackTrigger(u16),
-    /// Return legal target cards with an additional entry counter.
-    ReturnToBattlefieldWithCounter(CounterKind),
     /// Return exact graveyard targets with this counter and exile them if they would leave.
     ReturnGraveyardTargetsWithCounterAndExileOnExit(CounterKind),
     /// Apply this entry counter only to an entrant with one of these prospective kinds.
@@ -10116,7 +10091,6 @@ pub enum Instruction {
     ReturnExiledTargetTappedWithCounters(&'static [(CounterKind, u64)]),
     /// Return first, freeze entry observers, then counter only successful exact results.
     ReturnToBattlefieldThenCounters(&'static [(CounterKind, u64)]),
-    ReturnToBattlefieldTapped,
     ReturnToBattlefieldAttacking(PlayerSet),
     /// Return an exact graveyard target under your control, tapped and attacking
     /// a defender chosen as it enters.
@@ -14242,6 +14216,38 @@ pub enum ReturnDeathFilter {
     OpposingNontokenCreature,
     ControlledSubtype(&'static str),
 }
+/// How a returning card enters. Its identity comes from the target, source
+/// or event, independently of who controls the resolving spell or ability.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ReturnSpec {
+    pub under_controller: bool,
+    pub tapped: bool,
+    pub counter: Option<(CounterKind, u64)>,
+}
+
+impl ReturnSpec {
+    pub const OWNER: Self = Self {
+        under_controller: false,
+        tapped: false,
+        counter: None,
+    };
+    pub const YOUR_CONTROL: Self = Self {
+        under_controller: true,
+        ..Self::OWNER
+    };
+
+    pub const fn tapped(mut self) -> Self {
+        self.tapped = true;
+        self
+    }
+
+    pub const fn with_counter(mut self, kind: CounterKind, amount: u64) -> Self {
+        self.counter = Some((kind, amount));
+        self
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReturnKind {

@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::GrantEntryResultKeywordsUntilNextTurn(Keywords::HASTE),
         ],
     ),

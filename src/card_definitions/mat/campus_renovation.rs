@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 1,
         }),
         &[
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::ExileTopPlay {
                 amount: 2,
                 next_turn: true,

@@ -165,7 +165,7 @@ fn owned_creature_deaths_follow_the_graveyard_instead_of_the_last_controller() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::OwnedCreature),
             targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnEventCardToBattlefieldUnderControl],
+            program: &[Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL)],
         }],
         ..CardRules::EMPTY
     };

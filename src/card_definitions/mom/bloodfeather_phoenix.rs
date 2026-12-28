@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::CaptureEntryResult,
-            Instruction::ReturnSourceToBattlefield { tapped: false },
+            Instruction::ReturnSource(ReturnSpec::OWNER),
             Instruction::GrantEntryResultKeywords {
                 keywords: Keywords::HASTE,
                 permanent: false,

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: 3,
         }),
-        &[Instruction::ReturnToBattlefield],
+        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(11376)),

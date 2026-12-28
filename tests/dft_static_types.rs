@@ -672,7 +672,7 @@ fn chosen_type_entry_is_owned_across_raw_indexed_restore_and_parent_disposal() {
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            &[Instruction::ReturnToBattlefieldUnderControl],
+            &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
         ),
         ..CardRules::EMPTY
     };

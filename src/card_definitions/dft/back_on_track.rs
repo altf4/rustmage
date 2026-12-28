@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ]))),
         &[
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::create_tokens(Card(5422), 1),
         ],
     ),

@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::GraveCreatureSourcePower { maximum: None }),
-            program: &[Instruction::ReturnToBattlefield],
+            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         },
     ],
     ..CardRules::EMPTY

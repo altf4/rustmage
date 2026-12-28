@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: HAS_MOUNT,
                 skip: 2,
             },
-            Instruction::ReturnToBattlefieldUnderControl,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::Skip(1),
             Instruction::ReturnToHand,
         ],

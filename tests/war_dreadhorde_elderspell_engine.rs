@@ -35,7 +35,7 @@ const COMMAND: CardRules = CardRules {
                 PlayerSet::Controller,
                 AmountValue::TargetCardsTotalManaValue(0),
             ),
-            Instruction::ReturnToBattlefieldUnderControl,
+            Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
         ],
     ),
     ..CardRules::EMPTY

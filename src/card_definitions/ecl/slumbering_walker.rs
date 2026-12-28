@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 predicate: &TargetPredicate::PowerAtMost(2),
             }),
-            program: &[Instruction::ReturnToBattlefield],
+            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         },
     ],
     ..CardRules::EMPTY

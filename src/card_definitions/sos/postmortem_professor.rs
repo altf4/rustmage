@@ -49,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        program: &[Instruction::ReturnSourceToBattlefield { tapped: false }],
+        program: &[Instruction::ReturnSource(ReturnSpec::OWNER)],
     }],
     ..CardRules::EMPTY
 };

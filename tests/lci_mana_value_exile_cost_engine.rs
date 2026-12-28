@@ -56,7 +56,7 @@ const RETURN: ActivatedAbility = ActivatedAbility {
         min_mana: 0,
         max_mana: u32::MAX,
     })),
-    program: &[Instruction::ReturnToBattlefield],
+    program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     sorcery: true,
     ..TAP_MANA
 };

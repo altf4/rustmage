@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
         ],
     }],
     ..CardRules::EMPTY

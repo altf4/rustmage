@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     min_mana: 0,
                     max_mana: 4,
                 })),
-                program: &[Instruction::ReturnToBattlefieldTapped],
+                program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
             },
             SpellMode {
                 text: "Exile target Skeleton, Spirit, or Zombie.",

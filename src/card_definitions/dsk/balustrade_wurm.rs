@@ -19,10 +19,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToBattlefieldWithCounter {
-            tapped: false,
-            counter: CounterKind::Finality,
-        }],
+        program: &[Instruction::ReturnSource(
+            ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
+        )],
         sorcery: true,
         once_per_turn: false,
     }],

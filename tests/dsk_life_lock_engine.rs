@@ -458,7 +458,7 @@ fn noncast_player_aura_chooses_through_hexproof_and_keeps_exact_owned_attachment
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            &[Instruction::ReturnToBattlefield],
+            &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         ),
         ..CardRules::EMPTY
     };

@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ])),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::ControlsEachPermanentType(16 | 32)),
                 minimum: 1,

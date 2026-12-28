@@ -194,7 +194,7 @@ const SCAVENGE: CardRules = CardRules {
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::GraveCreatureSourcePower {
                 maximum: None,
             })),
-            program: &[Instruction::ReturnToBattlefield],
+            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         },
     ],
     ..CardRules::EMPTY

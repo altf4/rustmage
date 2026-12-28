@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 predicate: &TargetPredicate::Subtype("Cave"),
             })),
-            program: &[Instruction::ReturnToBattlefieldTapped],
+            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
         },
     ]),
     triggers: &[],

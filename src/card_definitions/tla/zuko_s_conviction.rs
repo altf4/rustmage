@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::ReturnToBattlefieldTapped,
+            Instruction::ReturnTargets(ReturnSpec::OWNER.tapped()),
             Instruction::Skip(1),
             Instruction::ReturnToHand,
         ],

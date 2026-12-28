@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         }),
-        &[Instruction::ReturnToBattlefieldUnderControl],
+        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     ),
     extras: &CardExtras {
         self_cast_timing: Some(SelfCastTiming::FlashWithGraveyardManaValues(5)),

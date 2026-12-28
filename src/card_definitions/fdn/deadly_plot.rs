@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 predicate: &TargetPredicate::Subtype("Zombie"),
             })),
-            program: &[Instruction::ReturnToBattlefieldTapped],
+            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
         },
     ]),
     ..CardRules::EMPTY

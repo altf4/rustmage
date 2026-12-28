@@ -267,7 +267,10 @@ const fn distinct_targets(min: u16) -> TargetPlan {
     })
 }
 const AWAKEN: CardRules = CardRules {
-    effect: Effect::Spell(distinct_targets(0), &[Instruction::ReturnToBattlefield]),
+    effect: Effect::Spell(
+        distinct_targets(0),
+        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+    ),
     extras: &CardExtras {
         x_symbols: 1,
         ..CardExtras::EMPTY
@@ -438,7 +441,10 @@ fn a_copy_keeps_its_x_and_cannot_finish_new_targets_with_a_repeated_mana_value()
 #[test]
 fn projecting_a_required_group_uses_the_cheapest_distinct_mana_values() {
     const REQUIRED: CardRules = CardRules {
-        effect: Effect::Spell(distinct_targets(2), &[Instruction::ReturnToBattlefield]),
+        effect: Effect::Spell(
+            distinct_targets(2),
+            &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        ),
         ..AWAKEN
     };
     let p = Player::P0;

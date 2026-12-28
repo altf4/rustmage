@@ -37,7 +37,7 @@ const RULES: CardRules = CardRules {
         program: &[
             Instruction::ActivationNonmanaX,
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::GrantEntryResultKeywords {
                 keywords: Keywords::HASTE,
                 permanent: false,

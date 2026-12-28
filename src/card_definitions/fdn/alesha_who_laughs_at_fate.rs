@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Attacked,
             },
             targets: one(TargetRule::GraveCreatureSourcePower { maximum: None }),
-            program: &[Instruction::ReturnToBattlefield],
+            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         },
     ],
     ..CardRules::EMPTY

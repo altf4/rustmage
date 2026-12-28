@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::ControlledNonSkeletonCreatureDiedThisTurn,
         origin: ActivationOrigin::Graveyard,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToBattlefield { tapped: true }],
+        program: &[Instruction::ReturnSource(ReturnSpec::OWNER.tapped())],
         cycling: false,
         exhaust: false,
         once_per_turn: false,

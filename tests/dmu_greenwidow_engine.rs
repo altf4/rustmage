@@ -26,7 +26,7 @@ const RETURN: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnSourceToBattlefield { tapped: true },
+            Instruction::ReturnSource(ReturnSpec::OWNER.tapped()),
             Instruction::GrantEntryResultPermanentAbility(
                 SelfGrantedAbilityKind::ExileOnLeavingBattlefield,
             ),

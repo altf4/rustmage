@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SelectGroup(0),
             Instruction::ReturnToHand,
             Instruction::SelectGroup(1),
-            Instruction::ReturnToBattlefieldTapped,
+            Instruction::ReturnTargets(ReturnSpec::OWNER.tapped()),
         ],
     ),
     ..CardRules::EMPTY

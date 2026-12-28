@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::Subtype("Spacecraft"),
             },
         ])),
-        program: &[Instruction::ReturnToBattlefield],
+        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         exhaust: false,

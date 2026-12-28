@@ -23,7 +23,7 @@ const REMOVAL: TargetSpec = TargetSpec::one(TargetRule::Object {
 });
 
 const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, 2);
-const RETURN: Instruction = Instruction::ReturnToBattlefield;
+const RETURN: Instruction = Instruction::ReturnTargets(ReturnSpec::OWNER);
 const DESTROY: Instruction = Instruction::Destroy;
 const SECOND: Instruction = Instruction::SelectGroup(1);
 const THIRD: Instruction = Instruction::SelectGroup(2);

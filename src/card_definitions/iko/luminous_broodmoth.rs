@@ -6,12 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ReturnDeathFilter::ControlledCreatureWithoutKeyword(Keywords::FLYING),
         ),
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDeathCardWithCounters {
-            under_controller: false,
-            tapped: false,
-            counter: CounterKind::Flying,
-            amount: 1,
-        }],
+        program: &[Instruction::ReturnFromDeath(
+            ReturnSpec::OWNER.with_counter(CounterKind::Flying, 1),
+        )],
     }],
     ..CardRules::EMPTY
 };

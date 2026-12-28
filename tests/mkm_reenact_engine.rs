@@ -237,7 +237,7 @@ const RETURN_RECENT: CardRules = CardRules {
             },
             predicate: &TargetPredicate::EnteredGraveyardFromBattlefieldThisTurn,
         })),
-        &[Instruction::ReturnToBattlefieldTapped],
+        &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
     ),
     ..CardRules::EMPTY
 };

@@ -114,7 +114,7 @@ const BORTUK: CardRules = CardRules {
                 maximum: AmountValue::Stat(StatValue::ControllerDomain),
                 skip: 2,
             },
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::Skip(1),
             Instruction::ReturnToHand,
         ],

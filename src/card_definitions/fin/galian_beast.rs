@@ -4,7 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnEventCardToBattlefieldTappedUnderControl],
+        program: &[Instruction::ReturnEventCard(
+            ReturnSpec::YOUR_CONTROL.tapped(),
+        )],
     }],
     ..CardRules::EMPTY
 };

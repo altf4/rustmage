@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::CaptureEntryResult,
-                Instruction::ReturnToBattlefield,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::ChooseCounterKindForEntryResult(&[
                     CounterKind::PlusOne,
                     CounterKind::Loyalty,

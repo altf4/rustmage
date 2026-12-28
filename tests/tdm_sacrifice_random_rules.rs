@@ -39,7 +39,7 @@ const SIDISI: CardRules = CardRules {
         })),
         program: &[
             Instruction::ActivationNonmanaX,
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
         ],
         sorcery: true,
         once_per_turn: false,

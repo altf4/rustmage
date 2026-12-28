@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedCreatureDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnEventCardToBattlefieldTapped],
+        program: &[Instruction::ReturnEventCard(ReturnSpec::OWNER.tapped())],
     }],
     ..CardRules::EMPTY
 };

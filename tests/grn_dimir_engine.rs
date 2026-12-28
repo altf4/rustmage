@@ -182,7 +182,7 @@ const MAY_RETURN_IF_MILLED: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::ReturnSourceToBattlefield { tapped: false },
+            Instruction::ReturnSource(ReturnSpec::OWNER),
         ],
     }],
     ..CardRules::EMPTY

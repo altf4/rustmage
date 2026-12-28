@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnSourceToBattlefield { tapped: true },
+            Instruction::ReturnSource(ReturnSpec::OWNER.tapped()),
             Instruction::GrantEntryResultPermanentAbility(
                 rustmage_core::engine::SelfGrantedAbilityKind::ExileOnLeavingBattlefield,
             ),

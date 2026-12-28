@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colors(4),
                 colors(5),
             ])),
-            program: &[Instruction::ReturnToBattlefieldTapped],
+            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
         },
         SpellMode {
             text: "Counter an instant or sorcery spell",

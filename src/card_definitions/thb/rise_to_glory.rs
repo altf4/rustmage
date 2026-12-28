@@ -21,7 +21,7 @@ const AURA: TargetSpec = TargetSpec::one(TargetRule::Filtered {
     },
     predicate: &TargetPredicate::Subtype("Aura"),
 });
-const RETURN: Instruction = Instruction::ReturnToBattlefield;
+const RETURN: Instruction = Instruction::ReturnTargets(ReturnSpec::OWNER);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

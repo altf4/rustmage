@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: 6,
         }),
         &[
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::EnsureJaceToken,
             Instruction::EmpowerJace(2),
         ],

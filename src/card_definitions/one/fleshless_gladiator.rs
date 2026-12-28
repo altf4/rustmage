@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ReturnSourceToBattlefield { tapped: true },
+            Instruction::ReturnSource(ReturnSpec::OWNER.tapped()),
             Instruction::LoseLife(PlayerSet::Controller, 1),
         ],
         sorcery: false,

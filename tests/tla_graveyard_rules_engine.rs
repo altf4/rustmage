@@ -59,10 +59,9 @@ const BAT: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::ReturnSourceToBattlefieldWithCounter {
-                tapped: false,
-                counter: CounterKind::Finality,
-            },
+            Instruction::ReturnSource(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
+            ),
         ],
     }],
     ..CardRules::EMPTY

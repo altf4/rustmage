@@ -9,7 +9,7 @@ const AURA: CardRules = CardRules {
         condition: TriggerCondition::AttachedCreatureDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ReturnEventCardToBattlefieldUnderControl,
+            Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL),
             Instruction::ReturnDepartedSourceTransformedUnderControl,
         ],
     }],

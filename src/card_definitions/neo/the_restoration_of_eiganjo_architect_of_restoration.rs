@@ -46,7 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 predicate: &TargetPredicate::Permanent,
             }),
-            program: &[Instruction::ReturnToBattlefieldTapped],
+            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
         },
     ],
     extras: &CardExtras {

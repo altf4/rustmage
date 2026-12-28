@@ -142,7 +142,7 @@ const REANIMATE: CardRules = CardRules {
         })),
         &[
             Instruction::RememberCount(AmountValue::TargetCardManaValue(0)),
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     ),

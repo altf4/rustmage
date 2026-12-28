@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: 3,
             tapped: false,
         }),
-        &[Instruction::ReturnToBattlefield],
+        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     ),
     activated: &[ActivatedAbility {
         cost: ActivationCost {

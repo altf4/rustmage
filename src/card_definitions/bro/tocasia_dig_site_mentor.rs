@@ -44,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 0,
                 max: usize::MAX,
             }),
-            program: &[Instruction::ReturnToBattlefield],
+            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
             sorcery: true,
             once_per_turn: false,
         },

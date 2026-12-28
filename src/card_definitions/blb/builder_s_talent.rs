@@ -41,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::BecomesClassLevel(3),
             targets: TargetPlan::Single(TargetSpec::one(RETURN)),
-            program: &[Instruction::ReturnToBattlefield],
+            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         },
     ],
     activated: &[

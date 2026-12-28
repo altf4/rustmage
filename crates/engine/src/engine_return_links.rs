@@ -1,36 +1,21 @@
 //! Exact-object death returns and source-independent next-end-step returns.
 use super::*;
-use crate::cards::{CreatureType, ReturnDeathFilter, ReturnKind};
+use crate::cards::{CreatureType, ReturnDeathFilter, ReturnKind, ReturnSpec};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
     pub(super) fn capture_event_return(&mut self, event: &ZoneChange, program: &[Instruction]) {
-        let tapped = program.contains(&Instruction::ReturnEventCardToBattlefieldTapped)
-            || program.contains(&Instruction::ReturnEventCardToBattlefieldTappedUnderControl);
-        let under_control = program
-            .contains(&Instruction::ReturnEventCardToBattlefieldUnderControl)
-            || program.contains(&Instruction::ReturnEventCardToBattlefieldTappedUnderControl);
-        let (under_control, tapped) = if tapped
-            || under_control
-            || program.contains(&Instruction::ReturnEventCardToHand)
-            || program.contains(&Instruction::ReturnEventCardToBattlefield)
-        {
-            (under_control, tapped)
-        } else {
-            if self.return_link.is_some() || event.destination != Zone::Graveyard {
-                return;
+        let Some(spec) = program.iter().find_map(|&op| match op {
+            Instruction::ReturnEventCard(spec) => Some(spec),
+            Instruction::ReturnEventCardToHand => Some(ReturnSpec::OWNER),
+            Instruction::ReturnFromDeath(spec)
+                if self.return_link.is_none() && event.destination == Zone::Graveyard =>
+            {
+                Some(spec)
             }
-            let Some(values) = program.iter().find_map(|instruction| match *instruction {
-                Instruction::ReturnDeathCardWithCounters {
-                    under_controller,
-                    tapped,
-                    ..
-                } => Some((under_controller, tapped)),
-                _ => None,
-            }) else {
-                return;
-            };
-            values
+            _ => None,
+        }) else {
+            return;
         };
         if event.destination != Zone::Graveyard
             && program
@@ -39,13 +24,17 @@ impl SpellView {
         {
             return;
         }
-        let controller = if under_control {
+        let controller = if spec.under_controller {
             self.controller
         } else {
             event.before.owner
         };
         self.return_link = Some(Box::new(ReturnLinkView::from_event(
-            event, controller, None, tapped, false,
+            event,
+            controller,
+            None,
+            spec.tapped,
+            false,
         )));
     }
 }
@@ -1022,31 +1011,43 @@ impl Game {
         self.stage_linked_return(&link, modification);
     }
 
-    pub(super) fn return_death_card_with_counters(
-        &mut self,
-        item: &SpellView,
-        under_controller: bool,
-        tapped: bool,
-        counter: (CounterKind, u64),
-    ) {
+    pub(super) fn return_controller(
+        &self,
+        id: CardId,
+        controller: Player,
+        spec: ReturnSpec,
+    ) -> Player {
+        if spec.under_controller {
+            controller
+        } else {
+            self.state.objects[id as usize].owner
+        }
+    }
+
+    pub(super) fn return_entry_move(
+        &self,
+        id: CardId,
+        controller: Player,
+        spec: ReturnSpec,
+    ) -> entries::EntryMove {
+        let mut movement = self.entry_move(id, Zone::Battlefield, spec.tapped);
+        movement.controller = self.return_controller(id, controller, spec);
+        movement.effect_counter = spec.counter;
+        movement
+    }
+
+    pub(super) fn return_event_card(&mut self, item: &SpellView, spec: ReturnSpec) {
         let Some(link) = &item.return_link else {
             return;
         };
-        let movements = link
+        // A copy can have a different controller. Reuse the exact arrivals,
+        // and apply this ability's entry instructions when it resolves.
+        let moves = link
             .cards()
             .filter(|&card| self.can_follow_return(card))
-            .map(|card| {
-                let mut movement = self.entry_move(card.object.card, Zone::Battlefield, tapped);
-                movement.controller = if under_controller {
-                    item.controller
-                } else {
-                    self.state.objects[card.object.card as usize].owner
-                };
-                movement.effect_counter = Some(counter);
-                movement
-            })
+            .map(|card| self.return_entry_move(card.object.card, item.controller, spec))
             .collect();
-        self.stage_entries(movements, None);
+        self.stage_entries(moves, None);
     }
 
     pub(super) fn return_targets_as_skeletons(&mut self, item: &SpellView) {
@@ -1143,13 +1144,6 @@ impl Game {
                     && self.can_offer_permanent_entry(card.object.card, item.controller)
             })
         })
-    }
-
-    pub(super) fn return_event_card_under_control(&mut self, item: &SpellView) {
-        if let Some(mut link) = item.return_link.as_deref().cloned() {
-            link.set_recipient_values(item.controller, None);
-            self.stage_linked_return(&link, None);
-        }
     }
 
     pub(super) fn resolve_delayed_return(&mut self, item: &SpellView) {

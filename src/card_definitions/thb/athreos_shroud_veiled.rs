@@ -40,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnEventCardToBattlefieldUnderControl],
+            program: &[Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL)],
         },
     ],
     ..CardRules::EMPTY

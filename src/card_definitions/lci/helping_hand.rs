@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: 3,
         }),
-        &[Instruction::ReturnToBattlefieldTapped],
+        &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
     ),
     ..CardRules::EMPTY
 };

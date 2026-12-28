@@ -30,7 +30,7 @@ const DEATH_OBSERVER: CardRules = CardRules {
             base: &GRAVE_CREATURE,
             predicate: &TargetPredicate::ManaValueLessThanEvent { other: true },
         }),
-        program: &[Instruction::ReturnToBattlefield],
+        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     }],
     ..CardRules::EMPTY
 };

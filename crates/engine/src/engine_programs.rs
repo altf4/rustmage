@@ -4,8 +4,8 @@ use super::*;
 use crate::cards::CapturedSpellModification;
 use crate::cards::{
     CastFilter, CastTarget, ControlledPermanentFilter, CreatureCastQualifier, CreatureSet,
-    ExileCastColor, LibraryPickDestination, SearchFilter, StaticAbilityFragment, TriggerLimit,
-    TurnCallbackEvent,
+    ExileCastColor, LibraryPickDestination, ReturnSpec, SearchFilter, StaticAbilityFragment,
+    TriggerLimit, TurnCallbackEvent,
 };
 
 /// Effective characteristics of the committed spell face at the cast event.
@@ -6664,6 +6664,30 @@ impl Game {
                 .find_map(|&op| self.optional_draw_request(op, item))
                 .is_some_and(cannot_draw);
         }
+        // CR 608.2d. A legal target may still be unable to enter. Only
+        // check standalone returns here, since a larger block can do more.
+        match block {
+            [Instruction::ReturnTargets(spec)] => {
+                return !self.target_batch_cards(&item.targets).any(|id| {
+                    self.can_offer_permanent_entry(
+                        id,
+                        self.return_controller(id, item.controller, *spec),
+                    )
+                });
+            }
+            [Instruction::ReturnSource(spec)] => {
+                return self
+                    .exact_source_in_zone(item, TargetZone::Graveyard)
+                    .is_none_or(|id| {
+                        !self.can_offer_permanent_entry(
+                            id,
+                            self.return_controller(id, item.controller, *spec),
+                        )
+                    });
+            }
+            [Instruction::FightAttached] => return self.attached_fighters(item).is_none(),
+            _ => {}
+        }
         let Some(&first) = block.iter().find(|op| {
             !matches!(
                 op,
@@ -10706,17 +10730,9 @@ impl Game {
                     Some((counter, 1)),
                 ),
                 Instruction::ReturnDeathCard(kind) => self.return_death_card(&item, kind),
-                Instruction::ReturnDeathCardWithCounters {
-                    under_controller,
-                    tapped,
-                    counter,
-                    amount,
-                } => self.return_death_card_with_counters(
-                    &item,
-                    under_controller,
-                    tapped,
-                    (counter, amount),
-                ),
+                Instruction::ReturnFromDeath(spec) | Instruction::ReturnEventCard(spec) => {
+                    self.return_event_card(&item, spec);
+                }
                 Instruction::ScheduleDelayedDeathReturnWithCounter(_) => {
                     if let Some(link) = &item.return_link {
                         self.register_delayed_return(&item, (**link).clone());
@@ -10775,13 +10791,7 @@ impl Game {
                         self.return_linked_exile(&item, Zone::Hand, false, None, 0);
                     }
                 }
-                Instruction::ReturnEventCardToBattlefield
-                | Instruction::ReturnEventCardToBattlefieldTapped
-                | Instruction::ResolveDelayedReturn => self.resolve_delayed_return(&item),
-                Instruction::ReturnEventCardToBattlefieldTappedUnderControl
-                | Instruction::ReturnEventCardToBattlefieldUnderControl => {
-                    self.return_event_card_under_control(&item)
-                }
+                Instruction::ResolveDelayedReturn => self.resolve_delayed_return(&item),
                 Instruction::ScheduleDeathCopyWithCountersAtNextEnd { ability, .. } => {
                     if let Some(death) = &item.event_object
                         && matches!(death.facts, EventObjectFacts::DeathCopy(_))
@@ -11236,49 +11246,10 @@ impl Game {
                     }
                 }
                 Instruction::Unearth => self.unearth_source(&item),
-                Instruction::ReturnSourceToBattlefield { tapped } => {
-                    if self.object_ref(
-                        item.source
-                            .ok_or("instruction requires an object source")?
-                            .id,
-                    ) == item
-                        .source
-                        .ok_or("instruction requires an object source")?
-                        .object
-                        && self.state.objects[item
-                            .source
-                            .ok_or("instruction requires an object source")?
-                            .id as usize]
-                            .zone
-                            == Zone::Graveyard
-                    {
-                        let movement = self.entry_move(
-                            item.source
-                                .ok_or("instruction requires an object source")?
-                                .id,
-                            Zone::Battlefield,
-                            tapped,
-                        );
-                        self.stage_entries(vec![movement], None);
-                    }
-                }
-                Instruction::ReturnSourceToBattlefieldWithCounter { tapped, counter }
-                | Instruction::ReturnSourceToBattlefieldWithCounters {
-                    tapped, counter, ..
-                } => {
-                    let source = item.source.ok_or("instruction requires an object source")?;
-                    if self.object_ref(source.id) == source.object
-                        && self.state.objects[source.id as usize].zone == Zone::Graveyard
-                    {
-                        let amount = match instruction {
-                            Instruction::ReturnSourceToBattlefieldWithCounters {
-                                amount, ..
-                            } => amount,
-                            _ => 1,
-                        };
-                        let mut movement = self.entry_move(source.id, Zone::Battlefield, tapped);
-                        movement.controller = item.controller;
-                        movement.effect_counter = Some((counter, amount));
+                Instruction::ReturnSource(spec) => {
+                    item.source.ok_or("instruction requires an object source")?;
+                    if let Some(id) = self.exact_source_in_zone(&item, TargetZone::Graveyard) {
+                        let movement = self.return_entry_move(id, item.controller, spec);
                         self.stage_entries(vec![movement], None);
                     }
                 }
@@ -19740,35 +19711,6 @@ impl Game {
                     let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     let available = match instruction {
-                        // CR 608.2d: the targets can still be legal when no card
-                        // can enter. Only gate a standalone optional return here.
-                        Instruction::May { skip: 1 }
-                            if resolution.program[resolution.pc]
-                                == Instruction::ReturnToBattlefield =>
-                        {
-                            self.target_batch_cards(&item.targets).any(|id| {
-                                self.can_offer_permanent_entry(
-                                    id,
-                                    self.state.objects[id as usize].controller,
-                                )
-                            })
-                        }
-                        Instruction::May { skip: 1 }
-                            if matches!(
-                                resolution.program[resolution.pc],
-                                Instruction::ReturnSourceToBattlefield { .. }
-                            ) =>
-                        {
-                            self.exact_source_in_zone(&item, TargetZone::Graveyard)
-                                .is_some_and(|id| {
-                                    self.can_offer_permanent_entry(id, item.controller)
-                                })
-                        }
-                        Instruction::May { skip: 1 }
-                            if resolution.program[resolution.pc] == Instruction::FightAttached =>
-                        {
-                            self.attached_fighters(&item).is_some()
-                        }
                         Instruction::May { .. } | Instruction::MayDraw { .. } => !self
                             .optional_instruction_prohibited(
                                 &item,
@@ -23791,28 +23733,19 @@ impl Game {
                         true,
                     );
                 }
-                Instruction::ReturnToBattlefieldWithCounter(counter)
-                | Instruction::ReturnToBattlefieldWithCounterIfKinds { kind: counter, .. } => {
-                    let moves = item
-                        .targets
-                        .iter()
-                        .copied()
-                        .filter(|&bound| self.same_target_object(bound))
-                        .filter_map(|bound| match bound.target {
-                            Target::Card(id) => {
-                                let mut movement = self.entry_move(id, Zone::Battlefield, false);
-                                movement.controller = item.controller;
-                                movement.effect_counter = Some((counter, 1));
-                                if let Instruction::ReturnToBattlefieldWithCounterIfKinds {
-                                    kinds,
-                                    ..
-                                } = instruction
-                                {
-                                    movement.effect_counter_kinds = kinds;
-                                }
-                                Some(movement)
-                            }
-                            _ => None,
+                Instruction::ReturnTargets(spec) => {
+                    let moves = self.target_batch_cards(&item.targets)
+                        .map(|id| self.return_entry_move(id, item.controller, spec))
+                        .collect();
+                    self.stage_entries(moves, None);
+                }
+                Instruction::ReturnToBattlefieldWithCounterIfKinds { kind, kinds } => {
+                    let spec = ReturnSpec::YOUR_CONTROL.with_counter(kind, 1);
+                    let moves = self.target_batch_cards(&item.targets)
+                        .map(|id| {
+                            let mut movement = self.return_entry_move(id, item.controller, spec);
+                            movement.effect_counter_kinds = kinds;
+                            movement
                         })
                         .collect();
                     self.stage_entries(moves, None);
@@ -23825,41 +23758,17 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::ReturnToBattlefieldUnderControl => {
-                    let moves = item
-                        .targets
-                        .iter()
-                        .copied()
-                        .filter(|&bound| self.same_target_object(bound))
-                        .filter_map(|bound| match bound.target {
-                            Target::Card(id) => {
-                                let mut movement = self.entry_move(id, Zone::Battlefield, false);
-                                movement.controller = item.controller;
-                                Some(movement)
-                            }
-                            _ => None,
-                        })
-                        .collect();
-                    self.stage_entries(moves, None);
-                }
                 Instruction::ReturnToBattlefieldAttacking(players) => {
                     let defender = self
                         .program_players(players, &item)
                         .next()
                         .map(CombatDefender::Player);
-                    let moves = item
-                        .targets
-                        .iter()
-                        .copied()
-                        .filter(|&bound| self.same_target_object(bound))
-                        .filter_map(|bound| match bound.target {
-                            Target::Card(id) => {
-                                let mut movement = self.entry_move(id, Zone::Battlefield, true);
-                                movement.controller = item.controller;
-                                movement.attacking = defender;
-                                Some(movement)
-                            }
-                            _ => None,
+                    let spec = ReturnSpec::YOUR_CONTROL.tapped();
+                    let moves = self.target_batch_cards(&item.targets)
+                        .map(|id| {
+                            let mut movement = self.return_entry_move(id, item.controller, spec);
+                            movement.attacking = defender;
+                            movement
                         })
                         .collect();
                     self.stage_entries(moves, None);
@@ -23899,19 +23808,6 @@ impl Game {
                                 .then_some(&item),
                         );
                     }
-                }
-                Instruction::ReturnToBattlefieldTapped => {
-                    let moves = item
-                        .targets
-                        .iter()
-                        .copied()
-                        .filter(|&bound| self.same_target_object(bound))
-                        .filter_map(|bound| match bound.target {
-                            Target::Card(id) => Some(self.entry_move(id, Zone::Battlefield, true)),
-                            _ => None,
-                        })
-                        .collect();
-                    self.stage_entries(moves, None);
                 }
                 Instruction::ReturnNonlandNontokenPermanents => {
                     let ids = self
@@ -24226,24 +24122,10 @@ impl Game {
                         self.gain_life(item.controller, toughness);
                     }
                 }
-                Instruction::Exile
-                | Instruction::Destroy
-                | Instruction::ReturnToHand
-                | Instruction::ReturnToBattlefield => {
-                    let zone = if instruction == Instruction::Exile {
-                        Zone::Exile
-                    } else if instruction == Instruction::ReturnToHand {
-                        Zone::Hand
-                    } else if instruction == Instruction::ReturnToBattlefield {
-                        Zone::Battlefield
-                    } else {
-                        Zone::Graveyard
-                    };
-                    if instruction == Instruction::Destroy {
-                        self.destroy_targets_outcome(&item.targets);
-                    } else {
-                        self.move_target_batch(&item.targets, zone);
-                    }
+                Instruction::Exile => self.move_target_batch(&item.targets, Zone::Exile),
+                Instruction::ReturnToHand => self.move_target_batch(&item.targets, Zone::Hand),
+                Instruction::Destroy => {
+                    self.destroy_targets_outcome(&item.targets);
                 }
             }
         }

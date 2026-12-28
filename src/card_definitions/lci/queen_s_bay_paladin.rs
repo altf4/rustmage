@@ -21,7 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 1,
         }),
         program: &[
-            Instruction::ReturnToBattlefieldWithCounter(CounterKind::Finality),
+            Instruction::ReturnTargets(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
+            ),
             Instruction::LoseLifeTargetCardManaValue(PlayerSet::Controller),
         ],
     }],

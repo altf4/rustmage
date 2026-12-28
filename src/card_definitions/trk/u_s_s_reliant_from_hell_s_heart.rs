@@ -18,8 +18,8 @@ const CREATURE: TargetPlan = one(TargetRule::Object {
     min_mana: 0,
     max_mana: 4,
 });
-const RETURN: &[Instruction] = &[Instruction::ReturnToBattlefieldWithCounter(
-    CounterKind::Finality,
+const RETURN: &[Instruction] = &[Instruction::ReturnTargets(
+    ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
 )];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

@@ -17,7 +17,7 @@ const RETURN: CardRules = CardRules {
         }),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::PutEntryResultCountersIfKinds {
                 kinds: u16::MAX,
                 kind: CounterKind::PlusOne,

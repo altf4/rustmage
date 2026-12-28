@@ -46,7 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 x_counters: None,
             },
             Instruction::Skip(1),
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
         ],
     ),
     extras: &CardExtras {

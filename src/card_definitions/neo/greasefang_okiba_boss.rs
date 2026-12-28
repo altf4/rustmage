@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             program: &[
                 Instruction::CaptureEntryResult,
-                Instruction::ReturnToBattlefieldUnderControl,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::GrantEntryResultKeywords {
                     keywords: Keywords::HASTE,
                     permanent: true,

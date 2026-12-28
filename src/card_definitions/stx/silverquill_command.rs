@@ -39,7 +39,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Grant flight and reanimate",
             targets: TargetPlan::Groups(&[CREATURE, GRAVEYARD]),
-            program: &[GROW, FLY, SECOND, Instruction::ReturnToBattlefield],
+            program: &[
+                GROW,
+                FLY,
+                SECOND,
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
+            ],
         },
         SpellMode {
             text: "Grant flight and draw",
@@ -54,12 +59,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Reanimate and draw",
             targets: TargetPlan::Groups(&[GRAVEYARD, PLAYER]),
-            program: &[Instruction::ReturnToBattlefield, SECOND, DRAW, LOSE],
+            program: &[
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
+                SECOND,
+                DRAW,
+                LOSE,
+            ],
         },
         SpellMode {
             text: "Reanimate and demand a sacrifice",
             targets: TargetPlan::Groups(&[GRAVEYARD, OPPONENT]),
-            program: &[Instruction::ReturnToBattlefield, SECOND, SACRIFICE],
+            program: &[
+                Instruction::ReturnTargets(ReturnSpec::OWNER),
+                SECOND,
+                SACRIFICE,
+            ],
         },
         SpellMode {
             text: "Draw and demand a sacrifice",

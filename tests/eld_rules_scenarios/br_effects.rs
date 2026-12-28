@@ -20,7 +20,7 @@ const fn revive(n: u32, guard: ActivationGuard) -> ActivatedAbility {
         },
         guard,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToBattlefield { tapped: false }],
+        program: &[Instruction::ReturnSource(ReturnSpec::OWNER)],
         sorcery: false,
         once_per_turn: false,
         cycling: false,

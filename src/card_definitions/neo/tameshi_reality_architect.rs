@@ -30,7 +30,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: AmountValue::ChosenX,
             maximum: None,
         }),
-        program: &[Instruction::ActivationX, Instruction::ReturnToBattlefield],
+        program: &[
+            Instruction::ActivationX,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
+        ],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(

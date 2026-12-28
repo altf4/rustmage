@@ -16,12 +16,9 @@ const WATCHER: CardRules = CardRules {
         program: &[
             Instruction::MayPayEventPlayerLife { amount: 3, skip: 1 },
             Instruction::Skip(1),
-            Instruction::ReturnDeathCardWithCounters {
-                under_controller: true,
-                tapped: false,
-                counter: CounterKind::Finality,
-                amount: 1,
-            },
+            Instruction::ReturnFromDeath(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
+            ),
         ],
     }],
     ..CardRules::EMPTY
@@ -131,12 +128,11 @@ fn a_counterless_death_returns_the_exact_card_tapped_to_its_owner() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceWithoutCounters),
             targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDeathCardWithCounters {
-                under_controller: false,
-                tapped: true,
-                counter: CounterKind::Stun,
-                amount: 2,
-            }],
+            program: &[Instruction::ReturnFromDeath(
+                ReturnSpec::OWNER
+                    .tapped()
+                    .with_counter(CounterKind::Stun, 2),
+            )],
         }],
         ..CardRules::EMPTY
     };
@@ -476,12 +472,9 @@ fn attached_death_returns_only_that_opposing_card_with_an_entry_counter() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::AttachedCreatureDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDeathCardWithCounters {
-                under_controller: true,
-                tapped: false,
-                counter: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::ReturnFromDeath(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::PlusOne, 1),
+            )],
         }],
         ..CardRules::EMPTY
     };

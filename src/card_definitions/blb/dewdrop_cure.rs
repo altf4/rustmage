@@ -15,7 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 2,
         }),
-        &[Instruction::GiveGift, Instruction::ReturnToBattlefield],
+        &[
+            Instruction::GiveGift,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
+        ],
     ),
     triggers: &[],
     activated: &[],

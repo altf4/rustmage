@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     predicate: &TargetPredicate::WithoutSubtype("Dragon"),
                 }),
                 program: &[
-                    Instruction::ReturnToBattlefieldUnderControl,
+                    Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
                     Instruction::LoseLife(PlayerSet::Controller, 2),
                 ],
             },

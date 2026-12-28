@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToBattlefield { tapped: true }],
+        program: &[Instruction::ReturnSource(ReturnSpec::OWNER.tapped())],
     }],
     ..CardRules::EMPTY
 };

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         &[
             Instruction::RememberCount(AmountValue::TargetCardManaValue(0)),
-            Instruction::ReturnToBattlefield,
+            Instruction::ReturnTargets(ReturnSpec::OWNER),
             Instruction::IfKicked { skip: 2 },
             Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
             Instruction::Skip(1),
