@@ -15292,9 +15292,15 @@ impl Game {
                     }
                 }
                 Instruction::ExileOtherNightmares => self.exile_other_nightmares(item.controller),
-                Instruction::DamageDivided { .. } | Instruction::DamageDividedScaled(_) => {
-                    self.damage_divided(&item)
-                }
+                Instruction::DamageDivided { .. }
+                | Instruction::DamageDividedScaled(_)
+                | Instruction::DamageDividedScaledRememberCreatures(_) => self.damage_divided(
+                    &item,
+                    matches!(
+                        instruction,
+                        Instruction::DamageDividedScaledRememberCreatures(_)
+                    ),
+                ),
                 Instruction::DistributeCounters { kind, .. }
                 | Instruction::DistributeCountersX { kind }
                 | Instruction::DistributeCountersScaled { kind, .. } => {

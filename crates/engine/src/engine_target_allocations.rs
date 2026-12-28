@@ -25,6 +25,7 @@ impl SpellView {
                 Instruction::SelectGroup(selected) => group = selected,
                 Instruction::DamageDivided { .. }
                 | Instruction::DamageDividedScaled(_)
+                | Instruction::DamageDividedScaledRememberCreatures(_)
                 | Instruction::DistributeCounters { .. }
                 | Instruction::DistributeCountersX { .. }
                 | Instruction::DistributeCountersScaled { .. } => {
@@ -41,7 +42,9 @@ impl SpellView {
             Instruction::DamageDivided { total }
             | Instruction::DistributeCounters { total, .. } => u64::from(total),
             Instruction::DistributeCountersX { .. } => u64::from(self.x?),
-            Instruction::DamageDividedScaled(_) | Instruction::DistributeCountersScaled { .. } => {
+            Instruction::DamageDividedScaled(_)
+            | Instruction::DamageDividedScaledRememberCreatures(_)
+            | Instruction::DistributeCountersScaled { .. } => {
                 *self.announced_division.as_deref()?
             }
             _ => unreachable!(),
@@ -57,6 +60,7 @@ impl SpellView {
     fn scaled_division_amount(&self) -> Option<AmountValue> {
         match self.division_instruction()?.1 {
             Instruction::DamageDividedScaled(amount)
+            | Instruction::DamageDividedScaledRememberCreatures(amount)
             | Instruction::DistributeCountersScaled { total: amount, .. } => Some(amount),
             _ => None,
         }
@@ -195,7 +199,7 @@ impl Game {
         };
         self.finish_announcement();
     }
-    pub(super) fn damage_divided(&mut self, item: &SpellView) {
+    pub(super) fn damage_divided(&mut self, item: &SpellView, remember_creatures: bool) {
         let source = self.program_damage_source(item);
         let events: Vec<_> = item
             .target_allocations
@@ -211,6 +215,18 @@ impl Game {
                 preventable: true,
             })
             .collect();
-        self.apply_damage_batch(&events);
+        let remembering = remember_creatures.then(|| {
+            self.state
+                .active_resolution_mut()
+                .facts
+                .get_or_insert_with(Default::default)
+                .damage = Some(programs::RememberedDamage {
+                permanents: Some(Default::default()),
+                creatures_only: true,
+                ..Default::default()
+            });
+            item.id
+        });
+        self.apply_damage_batch_recording(&events, remembering);
     }
 }

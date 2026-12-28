@@ -6512,6 +6512,8 @@ pub enum Instruction {
     },
     /// Sample once as targets are announced, retaining total/shares on copies.
     DamageDividedScaled(AmountValue),
+    /// Retain exact creature recipients that actually took the divided damage.
+    DamageDividedScaledRememberCreatures(AmountValue),
     DistributeCounters {
         total: u16,
         kind: CounterKind,

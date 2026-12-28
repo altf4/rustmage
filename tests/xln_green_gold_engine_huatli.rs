@@ -26,7 +26,7 @@ const HUATLI: CardRules = CardRules {
             Instruction::SourceCounterCost {
                 kind: CounterKind::Loyalty,
             },
-            Instruction::DamageDividedScaled(AmountValue::ChosenX),
+            Instruction::DamageDividedScaledRememberCreatures(AmountValue::ChosenX),
             Instruction::PreventDamagedCreaturesBlockingThisTurn,
         ],
         cycling: false,
