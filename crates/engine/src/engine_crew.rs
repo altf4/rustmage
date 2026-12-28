@@ -72,17 +72,17 @@ impl LoyaltyCrewCost {
     }
 }
 
-fn can_remove_crew_loyalty<W: CharacteristicWorld + ?Sized>(
+pub(super) fn can_remove_crew_loyalty<W: CharacteristicWorld + ?Sized>(
     world: &W,
     payer: Player,
     walker: ObjectRef,
 ) -> bool {
     let object = world.object(walker.card);
-    world.reference(walker.card) == walker
-        && object.zone == Zone::Battlefield
+    object.zone == Zone::Battlefield
         && object.controller == payer
-        && world.kinds(walker.card) & PermanentType::Planeswalker.mask() != 0
+        && world.reference(walker.card) == walker
         && world.counter_count(walker.card, CounterKind::Loyalty) > 0
+        && world.kinds(walker.card) & PermanentType::Planeswalker.mask() != 0
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -428,29 +428,7 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
-        if !self.crew_valid() {
-            return false;
-        }
-        if self.visit_contributors(proposed, emit) {
-            return true;
-        }
-        let payment = self
-            .state
-            .crew
-            .as_ref()
-            .and_then(|crew| crew.payment.as_ref())
-            .or_rollback("Crew payment");
-        if payment.loyalty != LoyaltyCrewCost::Available || !payment.selected.is_empty() {
-            return false;
-        }
-        (0..self.state.objects.len()).any(|id| {
-            let walker = self.object_ref(id as CardId);
-            let action = Action::ChooseAdditionalCost { object: walker };
-            proposed.is_none_or(|proposed| *proposed == action)
-                && can_remove_crew_loyalty(self, payment.actor, walker)
-                && self.crew_loyalty_fundable(walker)
-                && emit(action)
-        })
+        self.crew_valid() && self.visit_contributors(proposed, emit)
     }
     pub(super) fn start_crew_payment(&mut self) -> bool {
         let Some(a) = &self.state.announcing else {

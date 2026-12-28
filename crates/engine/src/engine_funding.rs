@@ -5579,13 +5579,33 @@ impl Game {
         } else {
             Action::FinishCrew
         };
-        proposed.is_none_or(|a| *a == finish)
+        if proposed.is_none_or(|a| *a == finish)
             && (if ordinary {
                 paid.enough(choice.minimum)
             } else {
                 self.contributor_selection_fundable(&choice.selected, true)
             })
             && emit(finish)
+        {
+            return true;
+        }
+        if choice.loyalty != crew::LoyaltyCrewCost::Available || !choice.selected.is_empty() {
+            return false;
+        }
+        // Use the shared projection for a cost with no separate mana. The
+        // chosen walker changes only which exact counter must still be payable.
+        (0..self.state.objects.len()).any(|id| {
+            let walker = self.object_ref(id as CardId);
+            let action = Action::ChooseAdditionalCost { object: walker };
+            proposed.is_none_or(|proposed| *proposed == action)
+                && crew::can_remove_crew_loyalty(self, choice.actor, walker)
+                && if ordinary {
+                    crew::can_remove_crew_loyalty(&world, choice.actor, walker)
+                } else {
+                    self.crew_loyalty_fundable(walker)
+                }
+                && emit(action)
+        })
     }
     pub(super) fn contributor_selection_fundable(
         &self,
