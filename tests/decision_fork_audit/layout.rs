@@ -73,6 +73,13 @@ check_record!(
     ]
 );
 
+// The selected loyalty source remains owned until the other Crew costs commit.
+check_record!(
+    crew::CrewPayment,
+    switch [],
+    replay [loyalty, source, actor, minimum, selected, complete]
+);
+
 // Public turn receipts are reconstructed by the actual events. Pirate hits
 // preserve their exact source identity and recipient through the turn.
 check_record!(

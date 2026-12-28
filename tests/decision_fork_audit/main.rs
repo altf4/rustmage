@@ -167,6 +167,7 @@ families! {
     ],
     entry_forms: [EntryValue],
     replacement_forms: [Replacement],
+    aer_loss: [GameLossReplacement],
     tokens: [
         CreatedToken,
         CopiedSagaLore,
@@ -474,10 +475,10 @@ fn aer_energy_forks() {
 }
 
 #[test]
-fn aer_loss_forks() {
+fn aer_crew_mana_forks() {
     let mut audit = Audit::default();
-    aer_loss::exercise(&mut audit);
-    audit.check(&[K::GameLossReplacement]);
+    aer_crew::exercise_mana(&mut audit);
+    audit.check(&[K::Crew, K::PayCosts]);
 }
 
 #[test]
