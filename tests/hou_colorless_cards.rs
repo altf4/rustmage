@@ -48,6 +48,13 @@ fn mana_action(card: CardId, ability: u16, production: Mana) -> Action {
     }
 }
 
+fn produce(game: &mut Game, card: CardId, ability: u16, production: Mana) {
+    act(game, mana_action(card, ability, production));
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+}
+
 fn resolve_pair(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
@@ -73,7 +80,7 @@ fn crypt_gains_life_and_uses_an_independent_mana_for_its_three_colored_outputs()
         assert!(branch.object_view(crypt).tapped);
         assert_eq!(branch.state.players[PLAYER.index()].mana, output);
     }
-    act(&mut game, mana_action(crypt, 0, COLORLESS));
+    produce(&mut game, crypt, 0, COLORLESS);
     assert_eq!(game.state.players[PLAYER.index()].mana, COLORLESS);
 }
 
@@ -109,7 +116,7 @@ fn the_desert_sacrifice_pays_for_scavenger_grounds_and_dunes_triggers_before_it(
     let second = put(&mut game, OPPONENT, "Forest", Zone::Graveyard);
     let mut mana_branch = game.clone();
     for card in [grounds, dunes] {
-        act(&mut mana_branch, mana_action(card, 0, COLORLESS));
+        produce(&mut mana_branch, card, 0, COLORLESS);
     }
     assert_eq!(mana_branch.state.players[PLAYER.index()].mana[5], 10);
     act(&mut game, announce_ability(grounds, 1));
@@ -184,7 +191,7 @@ fn hostile_desert_exiles_an_own_land_and_retains_its_land_type_and_abilities() {
     let own_spell = put(&mut game, PLAYER, "Opt", Zone::Graveyard);
     act(&mut game, Action::PlayLand { card: desert });
     let mut mana_branch = game.clone();
-    act(&mut mana_branch, mana_action(desert, 0, COLORLESS));
+    produce(&mut mana_branch, desert, 0, COLORLESS);
     act(&mut game, announce_ability(desert, 1));
     for card in [foreign_land, own_spell] {
         let illegal = select_cost(&game, card);
@@ -218,17 +225,14 @@ fn the_five_colored_deserts_offer_independent_colorless_life_and_sacrifice_costs
         let mut game = scenario(PLAYER);
         let desert = put(&mut game, PLAYER, name, Zone::Battlefield);
         let mut colorless = game.clone();
-        act(&mut colorless, mana_action(desert, 0, COLORLESS));
+        produce(&mut colorless, desert, 0, COLORLESS);
         assert_eq!(colorless.state.players[PLAYER.index()].mana[5], 9);
         assert_eq!(colorless.state.players[PLAYER.index()].life, 20);
 
         let mut paid_life = game.clone();
         let mut production = [0; 6];
         production[color] = 1;
-        act(&mut paid_life, mana_action(desert, 1, production));
-        if matches!(paid_life.state.pending, Pending::PayCosts { .. }) {
-            pay(&mut paid_life);
-        }
+        produce(&mut paid_life, desert, 1, production);
         assert_eq!(paid_life.state.players[PLAYER.index()].mana[color], 9);
         assert_eq!(paid_life.state.players[PLAYER.index()].life, 19);
 
@@ -344,15 +348,23 @@ fn sunset_pyramid_enters_with_brick_counters_and_scry_needs_none() {
     cast(&mut game, pyramid, None);
     settle(&mut game);
     assert_eq!(game.counter_count(pyramid, CounterKind::Brick), 3);
+    let mut counter_payment = Counters::default();
+    counter_payment.add(CounterKind::Brick, 1);
+    let draw = Action::AnnounceActivate {
+        card: pyramid,
+        ability: 0,
+        counter_payment,
+    };
     for remaining in [2, 1, 0] {
-        activate(&mut game, pyramid, 0, None, None);
+        act(&mut game, draw.clone());
+        pay(&mut game);
         settle(&mut game);
         assert_eq!(game.counter_count(pyramid, CounterKind::Brick), remaining);
         assert!(game.object_view(pyramid).tapped);
         game.state.objects[pyramid as usize].tapped = false;
     }
     assert_eq!(game.state.players[PLAYER.index()].cards_drawn_this_turn, 3);
-    reject(&mut game, announce_ability(pyramid, 0));
+    reject(&mut game, draw);
     activate(&mut game, pyramid, 1, None, None);
     resolve_pair(&mut game);
     choose(&mut game, |action| matches!(action, Action::Bottom { .. }));
@@ -571,7 +583,7 @@ fn visage_searches_only_its_named_card_and_produces_blue_black_or_red() {
         let mut production = [0; 6];
         production[color] = 1;
         let previous = branch.state.players[PLAYER.index()].mana[color];
-        act(&mut branch, mana_action(visage, 0, production));
+        produce(&mut branch, visage, 0, production);
         assert_eq!(
             branch.state.players[PLAYER.index()].mana[color],
             previous + 1
