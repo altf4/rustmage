@@ -153,6 +153,37 @@ fn only_actually_destroyed_permanents_supply_simultaneous_entries_before_shuffli
 }
 
 #[test]
+fn a_protective_aura_sacrifice_supplies_no_creativity_library_result() {
+    let effect = Card::from_name("By Force").unwrap();
+    let _rules = fixture_rules::activate(&[(effect, &REPLACE_DESTROYED)]);
+    let mut game = scenario(P);
+    let spell = spawn(&mut game, P, effect, Zone::Hand);
+    let land = put(&mut game, P, "Forest", Zone::Battlefield);
+    let aura = put(&mut game, P, "Harmonious Emergence", Zone::Hand);
+    let candidate = put(&mut game, P, "Grizzly Bears", Zone::Library);
+    let land_ref = game.object_ref(land);
+
+    cast(&mut game, aura, Some(Target::Card(land)));
+    settle(&mut game);
+    assert_eq!(game.object_view(land).kinds & 3, 3);
+    assert_eq!(game.object_view(aura).attached_to, Some(land_ref));
+
+    let libraries = [P, Q].map(|player| game.state.players[player.index()].library.clone());
+    let rng = game.state.rng;
+    cast_with_x(&mut game, spell, &[land]);
+    pass_pair(&mut game);
+    assert_eq!(game.object_ref(land), land_ref);
+    assert!(game.on_battlefield(land));
+    assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(candidate).zone, Zone::Library);
+    for (player, library) in [P, Q].into_iter().zip(libraries) {
+        assert_eq!(game.state.players[player.index()].library, library);
+        assert!(game.observe(player).zone_reveals.is_empty());
+    }
+    assert_eq!(game.state.rng, rng);
+}
+
+#[test]
 fn multiple_destructions_reveal_only_first_matches_and_shuffle_an_empty_result() {
     let effect = Card::from_name("By Force").unwrap();
     let _rules = fixture_rules::activate(&[(effect, &REPLACE_DESTROYED)]);
