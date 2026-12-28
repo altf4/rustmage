@@ -9,6 +9,8 @@ mod battlefield;
 mod choices;
 #[path = "xln_green_gold_cards_gold.rs"]
 mod gold;
+#[path = "xln_green_gold_cards_reprints.rs"]
+mod reprints;
 
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
@@ -38,6 +40,7 @@ fn advance_to(game: &mut Game, step: Step) {
                 action,
                 Action::Pass
                     | Action::AssignDamage { .. }
+                    | Action::FinishAttackers
                     | Action::FinishBlockers
                     | Action::PutTrigger { .. }
             )
