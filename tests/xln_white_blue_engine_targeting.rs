@@ -743,3 +743,86 @@ fn subtype_tax_does_not_revisit_equivalent_maskwood_nexuses_for_each_real_target
         }
     }
 }
+
+#[test]
+fn repeated_exact_stack_bindings_share_one_creature_type_timeline() {
+    const TARGET_PHYSICAL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 0,
+                relation: -1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            &[],
+        ),
+        ..CardRules::EMPTY
+    };
+    let defender = Card::from_name("Cerulean Drake").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (defender, &STORMTAMER_RULES),
+        (Card::Shock, &TARGET_PHYSICAL),
+    ]);
+    let attacker = Player::P0;
+    let player = attacker.other();
+    const SAME_TYPES: AnimationSpec = AnimationSpec {
+        artifact: false,
+        creature_types: AnimationCreatureTypes::Unchanged,
+        base: None,
+        keywords: Keywords::NONE,
+        duration: AnimationDuration::EndOfTurn,
+    };
+    for (bindings, local_forms) in [(8, 8), (24, 8), (8, 24), (24, 24)] {
+        let mut game = scenario(attacker);
+        let guard = spawn(&mut game, player, defender, Zone::Battlefield);
+        let signet = put(&mut game, player, "Arcane Signet", Zone::Battlefield);
+        let reference = game.object_ref(signet);
+        for _ in 0..local_forms {
+            game.change_object_form(
+                reference,
+                SAME_TYPES,
+                characteristic_layers::AnimationTypeMode::PreserveCardTypes,
+            );
+        }
+        game.state.players[attacker.index()].mana = [0, 0, 0, bindings, 0, 0];
+        for _ in 0..bindings {
+            let spell = spawn(&mut game, attacker, Card::Shock, Zone::Hand);
+            cast(&mut game, spell, Some(Target::Card(signet)));
+        }
+
+        let mut creature = game.clone();
+        creature.change_object_form(
+            reference,
+            AnimationSpec {
+                base: Some((2, 2)),
+                ..SAME_TYPES
+            },
+            characteristic_layers::AnimationTypeMode::AddCreature,
+        );
+        for (world, expected) in [(&game, 0), (&creature, bindings)] {
+            ability_evaluation::during_visit(world, || {
+                let packet = world.activation_packet(player, guard, 0);
+                let mut count = 0;
+                Game::take_type_reads();
+                world.visit_item_targets(
+                    &packet,
+                    TargetRule::SpellOrAbilityTargetsYouOrControlledCreature,
+                    |_| {
+                        count += 1;
+                        false
+                    },
+                );
+                assert_eq!(count, expected);
+                let work = Game::take_type_reads();
+                assert!(
+                    work <= 4 * (local_forms + 1) as usize,
+                    "{bindings} exact bindings to one permanent with {local_forms} local forms read {work} type rows"
+                );
+            });
+        }
+    }
+}
