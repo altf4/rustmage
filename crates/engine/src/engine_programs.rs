@@ -9740,6 +9740,9 @@ impl Game {
                             crate::cards::LiveTargetPredicate::Blocking => {
                                 self.state.blocking.contains(&id)
                             }
+                            crate::cards::LiveTargetPredicate::AttackedOrBlockedThisTurn => {
+                                self.permanent_attacked_or_blocked_this_turn(object)
+                            }
                             crate::cards::LiveTargetPredicate::HasCounters => {
                                 self.counter_amounts(id).has_any()
                             }

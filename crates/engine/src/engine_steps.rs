@@ -906,8 +906,7 @@ impl Game {
                 return self.state.attacked_this_turn.contains(&source);
             }
             StepGuard::SourceAttackedOrBlockedThisTurn => {
-                return self.state.attacked_this_turn.contains(&source)
-                    || self.permanent_blocked_this_turn(source);
+                return self.permanent_attacked_or_blocked_this_turn(source);
             }
             StepGuard::DeclaredAttackSubtypesAll(subtypes) => {
                 return self.declared_attack_subtypes_all(player, subtypes);

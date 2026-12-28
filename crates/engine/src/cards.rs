@@ -758,6 +758,8 @@ pub enum LiveTargetPredicate {
     /// Condition sampled when the instruction runs, after targets were rechecked.
     EnchantedOrEnchantment,
     Blocking,
+    /// This exact permanent was declared as an attacker or blocker during this turn.
+    AttackedOrBlockedThisTurn,
     ToughnessAtLeast(i32),
     /// The permanent has at least one of these live card types.
     Kinds(u16),

@@ -429,6 +429,10 @@ impl Game {
             .map_or(&[], |history| history.declared_blockers.as_slice())
     }
 
+    pub(super) fn permanent_attacked_or_blocked_this_turn(&self, object: ObjectRef) -> bool {
+        ability_evaluation::attacked(self, object) || self.permanent_blocked_this_turn(object)
+    }
+
     pub(super) fn permanent_blocked_this_turn(&self, object: ObjectRef) -> bool {
         self.state
             .turn_event_history

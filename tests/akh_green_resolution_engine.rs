@@ -171,7 +171,7 @@ const DEFERMENT: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         program: &[
             Instruction::IfLiveTarget {
-                predicate: LiveTargetPredicate::Blocking,
+                predicate: LiveTargetPredicate::AttackedOrBlockedThisTurn,
                 skip: 2,
             },
             Instruction::May { skip: 1 },
