@@ -2027,6 +2027,7 @@ impl Game {
                     | TriggerCondition::DelayedCreatureAttacksSubtypeAny(_)
                     | TriggerCondition::DelayedControlledCreatureAttacksSubtypeAny(_)
                     | TriggerCondition::SelfAttacksOrBlocks
+                    | TriggerCondition::SelfBlocks
                     | TriggerCondition::SelfBlocksCreatureWithKeyword(_)
                     | TriggerCondition::SelfBlocksCreature
                     | TriggerCondition::SelfBlocksOrBecomesBlockedByCreature
@@ -5242,6 +5243,7 @@ impl Game {
                     matches!(
                         ability.condition.event(),
                         TriggerCondition::SelfAttacksOrBlocks
+                            | TriggerCondition::SelfBlocks
                             | TriggerCondition::SelfBlocksCreatureWithKeyword(_)
                     )
                 })
@@ -5251,7 +5253,7 @@ impl Game {
             let source = self.object_view(id);
             for (index, ability) in source.trigger_templates() {
                 match ability.condition.event() {
-                    TriggerCondition::SelfAttacksOrBlocks => {
+                    TriggerCondition::SelfAttacksOrBlocks | TriggerCondition::SelfBlocks => {
                         self.queue_trigger(&source, index);
                     }
                     TriggerCondition::SelfBlocksCreatureWithKeyword(keyword) => {

@@ -14798,6 +14798,8 @@ pub enum TriggerCondition {
     /// Intervening equipped clause, with exact source-departure quantities.
     SelfAttacksIfEquipped,
     SelfAttacksOrBlocks,
+    /// Once when this exact creature is declared as a blocker.
+    SelfBlocks,
     /// One trigger for each attacker with this effective ability that the source blocks.
     SelfBlocksCreatureWithKeyword(Keywords),
     /// One event for each attacking creature this exact blocker was declared against.

@@ -1003,6 +1003,7 @@ pub enum StaticAbilityFragment {
     /// Opposing spells or opposing ability sources must have this color to target the permanent.
     CannotBeTargetedByOpposingSourcesWithoutColor(ChoiceColor),
     CannotBeBlockedByArtifactCreatures,
+    CannotBlockArtifactCreatures,
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
     OpposingCreatureHexproofAndWardDisabled,
     /// Opponents and permanents they control can be targeted through hexproof.
