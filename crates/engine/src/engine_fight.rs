@@ -341,10 +341,8 @@ impl Game {
             self.creatures_deal_power_damage(source.id, target, true, 1);
         }
     }
-    pub(super) fn attached_fight(&mut self, item: &SpellView) {
-        let Some(source) = self.attached_subject(item) else {
-            return;
-        };
+    pub(super) fn attached_fighters(&self, item: &SpellView) -> Option<(CardId, CardId)> {
+        let source = self.attached_subject(item)?;
         let target = item.targets.iter().find_map(|bound| {
             if self.same_target_object(*bound)
                 && let Target::Card(id) = bound.target
@@ -355,8 +353,12 @@ impl Game {
             } else {
                 None
             }
-        });
-        if let Some(target) = target {
+        })?;
+        Some((source, target))
+    }
+
+    pub(super) fn attached_fight(&mut self, item: &SpellView) {
+        if let Some((source, target)) = self.attached_fighters(item) {
             self.creatures_deal_power_damage(source, target, true, 1);
         }
     }

@@ -19829,6 +19829,11 @@ impl Game {
                                     self.can_offer_permanent_entry(id, item.controller)
                                 })
                         }
+                        Instruction::May { skip: 1 }
+                            if resolution.program[resolution.pc] == Instruction::FightAttached =>
+                        {
+                            self.attached_fighters(&item).is_some()
+                        }
                         Instruction::May { .. } | Instruction::MayDraw { .. } => !self
                             .optional_instruction_prohibited(
                                 &item,
