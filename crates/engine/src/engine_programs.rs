@@ -2178,6 +2178,7 @@ impl Game {
                             && CreatureComparisonFacts::from_view(&entered)
                                 .greater_than(CreatureComparisonFacts::from_view(source))
                     }
+                    TriggerCondition::CreatureEntersUnderEnchantedPlayer => false,
                     TriggerCondition::OtherCreatureEntersYou => {
                         yours && !same && entered.is_creature()
                     }

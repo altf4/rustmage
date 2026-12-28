@@ -254,3 +254,76 @@ fn life_loss_fallback_cannot_be_chosen_over_a_legal_sacrifice() {
     assert_eq!(game.object_view(bear).zone, Zone::Graveyard);
     assert_eq!(game.state.players[opponent.index()].life, 20);
 }
+
+const TRESPASSER: CardRules = CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+        opponent_only: false,
+    }))),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::CreatureEntersUnderEnchantedPlayer,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::LoseLife(PlayerSet::EventPlayer, 1),
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+    }],
+    extras: &rustmage_core::cards::authored::CardExtras {
+        enchant_player: true,
+        ..rustmage_core::cards::authored::CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn aura_drains_once_per_creature_entering_under_its_enchanted_player() {
+    let aura = Card::from_name("Torment of Scarabs").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &TRESPASSER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let curse = spawn(&mut game, player, aura, Zone::Hand);
+    let ours = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    let theirs = put(&mut game, opponent, "Raise the Alarm", Zone::Hand);
+    cast(&mut game, curse, Some(Target::Player(opponent)));
+    settle(&mut game);
+    cast(&mut game, ours, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 20);
+
+    act(&mut game, Action::Pass);
+    cast(&mut game, theirs, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 22);
+    assert_eq!(game.state.players[opponent.index()].life, 18);
+}
+
+const OPTIONAL_COUNTER: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[
+            Instruction::May { skip: 1 },
+            Instruction::PutCountersScaled {
+                subject: Subject::Targets,
+                kind: CounterKind::MinusOne,
+                amount: AmountValue::Fixed(1),
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn scaled_positive_counter_placement_cannot_be_offered_under_solemnity() {
+    let spell = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &OPTIONAL_COUNTER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Solemnity", Zone::Battlefield);
+    let creature = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let action = spawn(&mut game, player, spell, Zone::Hand);
+    cast(&mut game, action, Some(Target::Card(creature)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert_eq!(game.object_view(creature).counters.get(CounterKind::MinusOne), 0);
+}
