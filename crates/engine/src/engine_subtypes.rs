@@ -982,7 +982,11 @@ pub(super) fn battlefield_creature_types<W: super::ability_world::Characteristic
     world: &W,
     id: CardId,
 ) -> CreatureTypeSet {
-    in_world_with_types(world, id, false).creature_type_set(world.object(id).card)
+    let object = world.object(id);
+    // Lifecraft Engine's Vehicle requirement and other noncreature
+    // subtype tests must still see their correlated card-type changes.
+    let all_types = ability_evaluation::creature_subtypes_need_full_types(world, object.controller);
+    in_world_with_types(world, id, all_types).creature_type_set(object.card)
 }
 
 fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
@@ -1096,7 +1100,7 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
         ability_evaluation::provider_time(world, source)
             .or_rollback("registered layer-four provider timestamp")
     };
-    if target_kinds & CREATURE_OR_KINDRED != 0 {
+    if target_kinds & CREATURE_OR_KINDRED != 0 && !world.attachment_sources().is_empty() {
         for source in ability_evaluation::attached_objects(world, reference) {
             let origin = world.reference(source);
             // An Aura's enchant restriction can query these same subtypes.
@@ -1374,6 +1378,9 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
                 mask.insert(subtype);
             }
         }
+    }
+    if world.attachment_sources().is_empty() {
+        return mask;
     }
     for source in ability_evaluation::attached_objects(world, reference) {
         let o = world.object(source);

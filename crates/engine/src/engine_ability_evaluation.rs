@@ -95,7 +95,7 @@ struct Layers {
     cannot_block: Option<linear::IdSet>,
     static_block_rules: Option<Rc<blocking::StaticBlockRules>>,
     subtype_target_taxes: [Option<Rc<target_costs::SubtypeTargetTaxes>>; 2],
-    creature_subtype_sources: Option<Rc<[Vec<CardId>; 2]>>,
+    creature_subtype_sources: Option<Rc<CreatureSubtypeSources>>,
     attacked: Option<linear::IdSet>,
     activated: Option<linear::IdSet>,
     blocked: Option<linear::IdSet>,
@@ -238,43 +238,77 @@ pub(super) fn subtype_target_taxes(
     taxes
 }
 
+struct CreatureSubtypeSources {
+    sources: [Vec<CardId>; 2],
+    reads_noncreature_subtypes: [bool; 2],
+}
+
+fn creature_subtype_sources_for_world<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Rc<CreatureSubtypeSources> {
+    current(world, |layers| layers.creature_subtype_sources.clone())
+        .flatten()
+        .unwrap_or_else(|| {
+            let mut facts = CreatureSubtypeSources {
+                sources: Default::default(),
+                reads_noncreature_subtypes: [false; 2],
+            };
+            for &id in world.static_sources() {
+                let object = world.object(id);
+                if object.zone != Zone::Battlefield {
+                    continue;
+                }
+                let seat = object.controller.index();
+                let mut provides_creature_type = false;
+                for group in object.card.static_ability_groups() {
+                    for fragment in group.fragments {
+                        use StaticAbilityFragment::*;
+                        match *fragment {
+                            ControlledCreatureSubtype { required_subtype, .. } => {
+                                provides_creature_type = true;
+                                if let Some(name) = required_subtype
+                                    && crate::cards::CreatureType::from_name(name).is_none()
+                                {
+                                    facts.reads_noncreature_subtypes[seat] = true;
+                                }
+                            }
+                            ControlledCreatureWithCounterSubtype { .. }
+                            | AllCreatureSubtypesAcrossZones
+                            | ChosenCreatureSubtypeAcrossZones
+                            | ControlledForeignOwnedCreatureSubtype(_) => {
+                                provides_creature_type = true;
+                            }
+                            _ => (),
+                        }
+                    }
+                }
+                if provides_creature_type {
+                    facts.sources[seat].push(id);
+                }
+            }
+            let facts = Rc::new(facts);
+            current(world, |layers| {
+                layers.creature_subtype_sources = Some(Rc::clone(&facts));
+            });
+            facts
+        })
+}
+
+pub(super) fn creature_subtypes_need_full_types<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+) -> bool {
+    creature_subtype_sources_for_world(world).reads_noncreature_subtypes[controller.index()]
+}
+
 pub(super) fn creature_subtype_sources<W: CharacteristicWorld + ?Sized>(
     world: &W,
     controller: Player,
 ) -> impl Iterator<Item = CardId> {
-    let sources = current(world, |layers| layers.creature_subtype_sources.clone())
-        .flatten()
-        .unwrap_or_else(|| {
-            let mut rows: [Vec<CardId>; 2] = Default::default();
-            for &id in world.static_sources() {
-                let object = world.object(id);
-                if object.zone == Zone::Battlefield
-                    && object.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            use StaticAbilityFragment::*;
-                            matches!(
-                                fragment,
-                                ControlledCreatureSubtype { .. }
-                                    | ControlledCreatureWithCounterSubtype { .. }
-                                    | AllCreatureSubtypesAcrossZones
-                                    | ChosenCreatureSubtypeAcrossZones
-                                    | ControlledForeignOwnedCreatureSubtype(_)
-                            )
-                        })
-                    })
-                {
-                    rows[object.controller.index()].push(id);
-                }
-            }
-            let rows = Rc::new(rows);
-            current(world, |layers| {
-                layers.creature_subtype_sources = Some(Rc::clone(&rows));
-            });
-            rows
-        });
+    let sources = creature_subtype_sources_for_world(world);
     let mut next = 0;
     std::iter::from_fn(move || {
-        let id = *sources[controller.index()].get(next)?;
+        let id = *sources.sources[controller.index()].get(next)?;
         next += 1;
         legality_work::charge(1);
         Some(id)

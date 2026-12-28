@@ -1413,6 +1413,21 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "visit_limited_library_top_casts",
             "priority_origin",
         ),
+        (
+            "engine_activation_target_costs.rs",
+            "visit_target_cost_direct_actions",
+            "candidate_fee",
+        ),
+        (
+            "engine_target_costs.rs",
+            "prepare_target_pricing",
+            "candidate_fee",
+        ),
+        (
+            "engine_target_costs.rs",
+            "of",
+            "battlefield_creature_types",
+        ),
     ];
     let mut issues = code.issues();
     assert!(
