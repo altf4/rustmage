@@ -1,0 +1,88 @@
+{
+  "name": "Rhet-Crop Spearmaster",
+  "catalogue_id": 17587,
+  "oracle_id": "4853bb11-2994-4caf-9981-8a480d472004",
+  "facts_sha256": "e3dfe55fd190f1145d521699bdb81aa778b5836c98566259ffe6e05c7212132d",
+  "physical_metadata_sha256": "a28a671d6e33e8e8eaa19c6a8b998613dc76ce05ee4613767b0292986dbef0e4",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RhetCropSpearmaster.java",
+  "java_sha256": "b56b252560fa1f6cef89b5106e9210a6a0a4e1ab3570f91fb5a69fa484e100d7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesExertSourceTriggeredAbility.java",
+      "sha256": "c4c4655e70a8c4aa7848c8c9f132230e6b980010ef8a98529ea488f2acaf75dc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceEffect.java",
+      "sha256": "f70c5d44d10fe7ecc2e640530cdbf486b741ea8f559b5d5aad2c0324776ea950"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilitySourceEffect.java",
+      "sha256": "c50de3c643777a7006e318469307c6dcf3cf45ea9786e80ac4a67099495f27c9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ExertAbility.java",
+      "sha256": "a379ebd33134a8c726a15fe30faf25365c5802a2b276973e69e713735e75433f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FirstStrikeAbility.java",
+      "sha256": "997831ae93b8f148ce96ac211e3e2a86e2df46403677fe1106d7c20554678235"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "3fcfc2d3-8719-4ba1-b4c5-b2f8f6bab634",
+    "set": "akh",
+    "collector_number": "26",
+    "uri": "https://scryfall.com/card/akh/26/rhet-crop-spearmaster?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3fcfc2d3-8719-4ba1-b4c5-b2f8f6bab634",
+    "type_line": "Creature — Human Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
+    "oracle_text_sha256": "ea5add92861fd511c78241d1f12d6c56c057139452f6a7bf4d92543ffb6c918a"
+  },
+  "complete": false,
+  "rules_tests": [
+    "tests/akh_white_blue_cards.rs::exert_attackers_resolve_their_individual_rewards"
+  ]
+}

@@ -179,6 +179,7 @@ fn as_foretold_adds_time_and_reserves_its_zero_price_once() {
     let mut game = scenario(P);
     let foretold = play(&mut game, P, "As Foretold", None);
     game.begin_step(Step::Upkeep);
+    game.prepare_triggers();
     settle(&mut game);
     assert_eq!(game.counter_count(foretold, CounterKind::Time), 1);
     game.begin_step(Step::Main1);
@@ -197,7 +198,14 @@ fn as_foretold_adds_time_and_reserves_its_zero_price_once() {
         pay(&mut game);
     }
     pass_pair(&mut game);
-    act(&mut game, Action::FinishScry);
+    let card = game.observe(P).library_choice.unwrap().remaining[0].id;
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card,
+            destination: LibraryDestination::Top,
+        },
+    );
     settle(&mut game);
     let used = action(&game, other);
     reject(&mut game, used);
@@ -417,4 +425,534 @@ fn pull_from_tomorrow_draws_x_then_discards_even_at_zero() {
         assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
         assert_eq!(game.hand_count(P), x as usize);
     }
+}
+
+fn pass_to_attackers(game: &mut Game) {
+    for _ in 0..16 {
+        if game.state.pending == Pending::Attackers {
+            return;
+        }
+        act(game, Action::Pass);
+    }
+    assert_eq!(game.state.pending, Pending::Attackers);
+}
+
+fn take_loyalty(game: &mut Game, card: CardId, ability: u16, target: Option<Target>) {
+    if let Some(action) = game.legal_actions().into_iter().find(|action| {
+        matches!(action, Action::Activate { card: source, ability: slot, target: actual, .. }
+            if *source == card && *slot == ability && *actual == target)
+    }) {
+        act(game, action);
+    } else {
+        act(
+            game,
+            Action::AnnounceActivate {
+                card,
+                ability,
+                counter_payment: Counters::default(),
+            },
+        );
+        if let Some(target) = target {
+            choose_target(game, target);
+        }
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(game);
+        }
+    }
+    settle(game);
+}
+
+fn play_embalm(game: &mut Game, source: CardId) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(game);
+    assert_eq!(game.object_view(source).zone, Zone::Exile);
+    pass_pair(game);
+}
+
+#[test]
+fn trials_resolve_and_return_when_your_cartouche_enters() {
+    for name in ["Trial of Knowledge", "Trial of Solidarity"] {
+        let mut game = scenario(P);
+        let bearer = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        let old_card = put(&mut game, P, "Forest", Zone::Hand);
+        let trial = put(&mut game, P, name, Zone::Hand);
+        cast(&mut game, trial, None);
+        pass_pair(&mut game);
+        if name == "Trial of Knowledge" {
+            pass_pair(&mut game);
+            act(&mut game, Action::Discard { card: old_card });
+            assert_eq!(game.object_view(old_card).zone, Zone::Graveyard);
+            assert_eq!(game.hand_count(P), 3);
+        } else {
+            settle(&mut game);
+            assert_eq!(stats(&game, bearer), (4, 3));
+            assert!(game.keywords(bearer).contains(Keywords::VIGILANCE));
+        }
+        let cartouche = put(&mut game, P, "Cartouche of Solidarity", Zone::Hand);
+        cast(&mut game, cartouche, Some(Target::Card(bearer)));
+        settle(&mut game);
+        assert_eq!(game.object_view(trial).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn curator_haven_sentinels_and_zenith_observe_a_real_cycle() {
+    for name in [
+        "Curator of Mysteries",
+        "Drake Haven",
+        "Hekma Sentinels",
+        "Zenith Seeker",
+    ] {
+        let mut game = scenario(P);
+        let source = play(&mut game, P, name, None);
+        let recipient = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        let cycle = put(&mut game, P, "Desert Cerodon", Zone::Hand);
+        activation(&mut game, cycle, None);
+        match name {
+            "Curator of Mysteries" => {
+                pass_pair(&mut game);
+                let card = game.observe(P).library_choice.unwrap().remaining[0].id;
+                assert!(game.observe(P.other()).library_choice.is_none());
+                act(
+                    &mut game,
+                    Action::ArrangeLibrary {
+                        card,
+                        destination: LibraryDestination::Top,
+                    },
+                );
+            }
+            "Drake Haven" => {
+                pass_pair(&mut game);
+                choose(&mut game, |action| {
+                    matches!(action, Action::PayResolutionMana { .. })
+                });
+                let drake = game.controlled_token_ids(P).next().unwrap();
+                assert_eq!(stats(&game, drake), (2, 2));
+                assert!(game.keywords(drake).contains(Keywords::FLYING));
+                assert!(game.object_view(drake).has_subtype("Drake"));
+            }
+            "Hekma Sentinels" => {
+                settle(&mut game);
+                assert_eq!(stats(&game, source), (3, 4));
+            }
+            "Zenith Seeker" => {
+                choose_target(&mut game, Target::Card(recipient));
+                settle(&mut game);
+                assert!(game.keywords(recipient).contains(Keywords::FLYING));
+            }
+            _ => unreachable!(),
+        }
+        settle(&mut game);
+        assert_eq!(game.object_view(cycle).zone, Zone::Graveyard);
+        assert_eq!(game.hand_count(P), 1);
+    }
+}
+
+#[test]
+fn glyph_keeper_counters_only_the_first_spell_and_labyrinth_guardian_sacrifices() {
+    for name in ["Glyph Keeper", "Labyrinth Guardian"] {
+        let mut game = scenario(P);
+        let source = play(&mut game, P, name, None);
+        let first = play(&mut game, P, "Giant Growth", Some(Target::Card(source)));
+        assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+        if name == "Glyph Keeper" {
+            assert_eq!(stats(&game, source), (5, 3));
+            play(&mut game, P, "Giant Growth", Some(Target::Card(source)));
+            assert_eq!(stats(&game, source), (8, 6));
+        } else {
+            assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+        }
+    }
+}
+
+#[test]
+fn exert_attackers_resolve_their_individual_rewards() {
+    for (name, body, reward) in [
+        ("Glory-Bound Initiate", (4, 4), Keywords::LIFELINK),
+        ("Gust Walker", (3, 3), Keywords::FLYING),
+        ("Rhet-Crop Spearmaster", (4, 1), Keywords::FIRST_STRIKE),
+        ("Tah-Crop Elite", (3, 3), Keywords::FLYING),
+        ("Devoted Crop-Mate", (3, 2), Keywords::NONE),
+    ] {
+        let mut game = scenario(P);
+        let source = put(&mut game, P, name, Zone::Battlefield);
+        let other = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        let recover = put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
+        let invalid = put(&mut game, P, "Hill Giant", Zone::Graveyard);
+        pass_to_attackers(&mut game);
+        act(&mut game, Action::Attack { card: source });
+        act(&mut game, Action::FinishAttackers);
+        act(&mut game, Action::ChooseAttackExert { exert: true });
+        if name == "Devoted Crop-Mate" {
+            reject(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(invalid),
+                },
+            );
+            choose_target(&mut game, Target::Card(recover));
+        }
+        settle(&mut game);
+        assert_eq!(stats(&game, source), body);
+        assert!(game.keywords(source).contains(reward));
+        assert_eq!(
+            stats(&game, other),
+            if name == "Tah-Crop Elite" {
+                (3, 3)
+            } else {
+                (2, 2)
+            }
+        );
+        assert_eq!(
+            game.object_view(recover).zone,
+            if name == "Devoted Crop-Mate" {
+                Zone::Battlefield
+            } else {
+                Zone::Graveyard
+            }
+        );
+    }
+}
+
+#[test]
+fn gods_and_river_serpent_observe_their_attack_thresholds() {
+    for (name, fixture, zone, threshold) in [
+        ("Kefnet the Mindful", "Forest", Zone::Hand, 7),
+        ("Oketra the True", "Grizzly Bears", Zone::Battlefield, 3),
+        ("River Serpent", "Forest", Zone::Graveyard, 5),
+    ] {
+        let mut game = scenario(P);
+        let source = put(&mut game, P, name, Zone::Battlefield);
+        for _ in 1..threshold {
+            put(&mut game, P, fixture, zone);
+        }
+        put(&mut game, P.other(), fixture, zone);
+        pass_to_attackers(&mut game);
+        reject(&mut game, Action::Attack { card: source });
+        put(&mut game, P, fixture, zone);
+        act(&mut game, Action::Attack { card: source });
+    }
+}
+
+#[test]
+fn gods_draw_return_a_land_and_create_a_vigilant_warrior() {
+    let mut game = scenario(P);
+    let kefnet = play(&mut game, P, "Kefnet the Mindful", None);
+    let oketra = play(&mut game, P, "Oketra the True", None);
+    let land = put(&mut game, P, "Plains", Zone::Battlefield);
+    let enemy = put(&mut game, P.other(), "Plains", Zone::Battlefield);
+    activation(&mut game, kefnet, None);
+    pass_pair(&mut game);
+    assert_eq!(game.hand_count(P), 1);
+    let invalid = game.object_ref(enemy);
+    let object = game.object_ref(land);
+    reject(&mut game, Action::ChooseEffectObject { object: invalid });
+    act(&mut game, Action::ChooseEffectObject { object });
+    if game.legal_actions().contains(&Action::FinishEffectChoice) {
+        act(&mut game, Action::FinishEffectChoice);
+    }
+    assert_eq!(game.object_view(land).zone, Zone::Hand);
+    activation(&mut game, oketra, None);
+    settle(&mut game);
+    let warrior = game.controlled_token_ids(P).next().unwrap();
+    assert!(game.object_view(warrior).has_subtype("Warrior"));
+    assert!(game.keywords(warrior).contains(Keywords::VIGILANCE));
+    assert_eq!(stats(&game, warrior), (1, 1));
+}
+
+#[test]
+fn gideon_creates_an_emblem_and_allows_companion_to_untap() {
+    let mut game = scenario(P);
+    let companion = play(&mut game, P, "Companion of the Trials", None);
+    let target = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    game.state.objects[target as usize].tapped = true;
+    let announce = Action::AnnounceActivate {
+        card: companion,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut game, announce);
+    let gideon = play(&mut game, P, "Gideon of the Trials", None);
+    assert_eq!(game.counter_count(gideon, CounterKind::Loyalty), 3);
+    take_loyalty(&mut game, gideon, 2, None);
+    assert!(
+        game.observe(P)
+            .objects
+            .iter()
+            .any(|object| object.zone == Zone::Command
+                && object.emblem.is_some()
+                && object.controller == P)
+    );
+    activation(&mut game, companion, Some(Target::Card(target)));
+    settle(&mut game);
+    assert!(!game.object_view(target).tapped);
+}
+
+#[test]
+fn intervention_names_a_card_and_protects_its_controllers_permanents() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Gideon's Intervention", Zone::Hand);
+    let creature = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let same_name = put(&mut game, P.other(), "Shock", Zone::Hand);
+    let different = put(&mut game, P.other(), "Lightning Strike", Zone::Hand);
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::CardName(rustmage::CardName::from_name("Shock").unwrap()),
+        },
+    );
+    assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+    let own = put(&mut game, P, "Shock", Zone::Hand);
+    cast(&mut game, own, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+    act(&mut game, Action::Pass);
+    reject(&mut game, Action::AnnounceCast { card: same_name });
+    cast(&mut game, different, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+}
+
+#[test]
+fn gideons_resolve_buffs_only_its_creatures_and_can_search_its_graveyard() {
+    let mut game = scenario(P);
+    let own = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let opponent = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+    let absent = put(&mut game, P, "Serra Angel", Zone::Graveyard);
+    let source = put(&mut game, P, "Gideon's Resolve", Zone::Hand);
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseSearchZones {
+            library: false,
+            graveyard: true,
+        },
+    );
+    reject(&mut game, Action::ChooseSearchGraveyard { card: absent });
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
+    assert_eq!(stats(&game, own), (3, 3));
+    assert_eq!(stats(&game, opponent), (2, 2));
+}
+
+#[test]
+fn lay_claim_changes_control_of_a_land_until_it_leaves() {
+    let mut game = scenario(P);
+    let land = put(&mut game, P.other(), "Island", Zone::Battlefield);
+    let aura = play(&mut game, P, "Lay Claim", Some(Target::Card(land)));
+    assert_eq!(game.object_view(land).owner, P.other());
+    assert_eq!(game.object_view(land).controller, P);
+    game.move_object(aura, Zone::Graveyard);
+    assert_eq!(game.object_view(land).controller, P.other());
+}
+
+#[test]
+fn attendants_cycle_and_embalm_and_vizier_copies_with_exact_exceptions() {
+    let mut game = scenario(P);
+    let attendant = put(&mut game, P, "Oketra's Attendant", Zone::Hand);
+    activation(&mut game, attendant, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(attendant).zone, Zone::Graveyard);
+    assert_eq!(game.hand_count(P), 1);
+    play_embalm(&mut game, attendant);
+    settle(&mut game);
+    let bird = game.controlled_token_ids(P).next().unwrap();
+    assert!(game.object_view(bird).has_subtype("Zombie"));
+    assert!(game.keywords(bird).contains(Keywords::FLYING));
+    assert_eq!(stats(&game, bird), (3, 3));
+
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Vizier of Many Faces", Zone::Hand);
+    let donor = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+    let selected = Some(game.object_ref(donor));
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseEntryCopy { object: selected });
+    assert_eq!(game.object_view(source).name, "Grizzly Bears");
+    assert!(!game.object_view(source).has_subtype("Zombie"));
+    play(&mut game, P, "Murder", Some(Target::Card(source)));
+    play_embalm(&mut game, source);
+    act(&mut game, Action::ChooseEntryCopy { object: selected });
+    settle(&mut game);
+    let copy = game.controlled_token_ids(P).next().unwrap();
+    assert_eq!(game.object_view(copy).name, "Grizzly Bears");
+    assert!(game.object_view(copy).has_subtype("Zombie"));
+    assert_eq!(
+        game.object_view(copy).colors,
+        1 << ChoiceColor::White.index()
+    );
+    assert_eq!(game.object_mana_value(copy), 0);
+}
+
+#[test]
+fn sacred_excavation_returns_up_to_two_cyclers_from_its_owners_graveyard() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Sacred Excavation", Zone::Hand);
+    let first = put(&mut game, P, "Desert Cerodon", Zone::Graveyard);
+    let second = put(&mut game, P, "Oketra's Attendant", Zone::Graveyard);
+    let normal = put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
+    let opposing = put(&mut game, P.other(), "Desert Cerodon", Zone::Graveyard);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    for card in [normal, opposing] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(first),
+        },
+    );
+    choose_target(&mut game, Target::Card(second));
+    pay(&mut game);
+    settle(&mut game);
+    for card in [first, second] {
+        assert_eq!(game.object_view(card).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn open_into_wonder_grants_unblockability_and_combat_damage_draw() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Open into Wonder", Zone::Hand);
+    let recipient = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let blocker = put(&mut game, P.other(), "Hill Giant", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: source });
+    act(&mut game, Action::ChooseX { value: 1 });
+    choose_target(&mut game, Target::Card(recipient));
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.keywords(recipient).contains(Keywords::CANT_BE_BLOCKED));
+    pass_to_attackers(&mut game);
+    act(&mut game, Action::Attack { card: recipient });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    if game.state.pending == Pending::Blockers {
+        reject(
+            &mut game,
+            Action::Block {
+                blocker,
+                attacker: recipient,
+            },
+        );
+        act(&mut game, Action::FinishBlockers);
+    }
+    for _ in 0..12 {
+        if game.hand_count(P) == 1 {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    assert_eq!(life(&game, P.other()), 18);
+    assert_eq!(game.hand_count(P), 1);
+}
+
+#[test]
+fn temmet_at_combat_grows_an_owned_creature_token_and_prevents_blocks() {
+    let mut game = scenario(P);
+    play(&mut game, P, "Temmet, Vizier of Naktamun", None);
+    let other = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    play(&mut game, P, "Raise the Alarm", None);
+    let token = game.controlled_token_ids(P).next().unwrap();
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(other),
+        },
+    );
+    choose_target(&mut game, Target::Card(token));
+    settle(&mut game);
+    assert_eq!(stats(&game, token), (2, 2));
+    assert!(game.keywords(token).contains(Keywords::CANT_BE_BLOCKED));
+}
+
+#[test]
+fn trueheart_blocks_two_and_time_to_reflect_needs_a_zombie_partner() {
+    let mut game = scenario(P.other());
+    let blocker = put(&mut game, P, "Trueheart Duelist", Zone::Battlefield);
+    let zombie = put(&mut game, P, "Walking Corpse", Zone::Battlefield);
+    let attackers = ["Grizzly Bears", "Hill Giant", "Bear Cub", "Centaur Courser"]
+        .map(|name| put(&mut game, P.other(), name, Zone::Battlefield));
+    let reflect = put(&mut game, P, "Time to Reflect", Zone::Hand);
+    let plains = put(&mut game, P, "Plains", Zone::Battlefield);
+    pass_to_attackers(&mut game);
+    for card in attackers {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    for attacker in attackers[..2].iter().copied() {
+        act(&mut game, Action::Block { blocker, attacker });
+    }
+    reject(
+        &mut game,
+        Action::Block {
+            blocker,
+            attacker: attackers[2],
+        },
+    );
+    act(
+        &mut game,
+        Action::Block {
+            blocker: zombie,
+            attacker: attackers[2],
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::TapMana { card: plains });
+    act(&mut game, Action::AnnounceCast { card: reflect });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(attackers[0]),
+        },
+    );
+    choose_target(&mut game, Target::Card(attackers[2]));
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(attackers[2]).zone, Zone::Exile);
+}
+
+#[test]
+fn vizier_of_deferment_blinks_a_combatant_until_the_end_step() {
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let vizier = put(&mut game, P, "Vizier of Deferment", Zone::Hand);
+    let plains = [(); 3].map(|_| put(&mut game, P, "Plains", Zone::Battlefield));
+    pass_to_attackers(&mut game);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    for card in plains {
+        act(&mut game, Action::TapMana { card });
+    }
+    let original = game.object_ref(attacker);
+    cast(&mut game, vizier, None);
+    pass_pair(&mut game);
+    choose_target(&mut game, Target::Card(attacker));
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.object_view(attacker).zone, Zone::Exile);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.object_view(attacker).zone, Zone::Battlefield);
+    assert_ne!(game.object_ref(attacker), original);
 }
