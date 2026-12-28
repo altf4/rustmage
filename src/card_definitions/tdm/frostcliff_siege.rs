@@ -53,7 +53,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NamedModes(&["Jeskai", "Temur"])),
         entry_mode_triggers: &[(0, 0)],
-        static_ability_groups: GROUPS,
         static_modifiers: &[BONUS],
         keyword_grants: &[GRANT],
         ..CardExtras::EMPTY

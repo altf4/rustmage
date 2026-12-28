@@ -11,10 +11,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     activated: &[NINJUTSU],
     static_groups: GRANTS,
-    extras: &CardExtras {
-        static_ability_groups: GRANTS,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::NinjutsuActivated),
         targets: TargetPlan::NONE,

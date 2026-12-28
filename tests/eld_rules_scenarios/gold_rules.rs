@@ -205,7 +205,6 @@ const RESTRICTED: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: RESTRICTIONS,
     extras: &CardExtras {
-        static_ability_groups: RESTRICTIONS,
         combat_restriction: Some(RESTRICTION),
         ..CardExtras::EMPTY
     },

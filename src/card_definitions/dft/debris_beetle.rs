@@ -42,17 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     entry: EntryTapped::Never,
     keywords: Keywords::TRAMPLE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::TRAMPLE)],
-    }],
     extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::TRAMPLE)],
-        }],
         vehicle_stats: Some(Stats {
             power: 6,
             toughness: 6,

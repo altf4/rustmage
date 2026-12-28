@@ -179,7 +179,6 @@ const REDUCER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: REDUCTION_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: REDUCTION_GROUPS,
         cost_reductions: &[LEGENDARY_REDUCTION],
         ..CardExtras::EMPTY
     },
@@ -332,10 +331,6 @@ const ANTHEM_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const LEGENDARY_ANTHEM: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: ANTHEM_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: ANTHEM_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

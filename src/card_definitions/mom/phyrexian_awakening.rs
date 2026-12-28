@@ -10,10 +10,6 @@ const VIGILANCE: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: VIGILANCE,
-    extras: &CardExtras {
-        static_ability_groups: VIGILANCE,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,

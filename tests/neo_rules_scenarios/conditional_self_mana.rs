@@ -1,6 +1,6 @@
 //! A static ability can grant its source a mana ability that other effects can acquire.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const GREEN: [u32; 6] = [0, 0, 0, 0, 1, 0];
@@ -30,10 +30,6 @@ const DONOR: CardRules = CardRules {
         program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
     }],
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

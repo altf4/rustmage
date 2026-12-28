@@ -1,7 +1,7 @@
 //! Exact type-preserving animation with live layer-7b base values.
 
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -61,10 +61,6 @@ const FLYING_LANDS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const LANDFALL: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: FLYING_LANDS,
-    extras: &CardExtras {
-        static_ability_groups: FLYING_LANDS,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::LandEntersYou,

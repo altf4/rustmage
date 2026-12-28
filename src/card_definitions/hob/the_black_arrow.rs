@@ -47,17 +47,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             keywords: Keywords::REACH,
         }),
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[
-                StaticAbilityFragment::AttachmentStats(Stats {
-                    power: 1,
-                    toughness: 1,
-                }),
-                StaticAbilityFragment::AttachmentKeywords(Keywords::REACH),
-            ],
-        }],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

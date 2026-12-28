@@ -37,17 +37,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::Color),
-        aura: Some(AuraSpec {
-            kinds: 2,
-            relation: -1,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

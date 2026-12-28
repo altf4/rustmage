@@ -11,34 +11,25 @@ const OWN: CreatureFilter = CreatureFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::CREW_SADDLE_PLUS_TWO,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-                filters: &[
-                    CreatureFilter {
-                        subtype: Some("Mount"),
-                        ..OWN
-                    },
-                    CreatureFilter {
-                        subtype: Some("Vehicle"),
-                        ..OWN
-                    },
-                ],
-                stats: Stats {
-                    power: 1,
-                    toughness: 1,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[
+                CreatureFilter {
+                    subtype: Some("Mount"),
+                    ..OWN
                 },
-            }],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::CREW_SADDLE_PLUS_TWO,
-            )],
-        },
-    ],
+                CreatureFilter {
+                    subtype: Some("Vehicle"),
+                    ..OWN
+                },
+            ],
+            stats: Stats {
+                power: 1,
+                toughness: 1,
+            },
+        }],
+    }],
     ..CardRules::EMPTY
 };

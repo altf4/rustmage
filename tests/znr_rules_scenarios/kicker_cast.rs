@@ -309,7 +309,6 @@ const GECKO: CardRules = CardRules {
     static_groups: GECKO_GROUPS,
     extras: &CardExtras {
         cost_reductions: &[GECKO_PRICE],
-        static_ability_groups: GECKO_GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

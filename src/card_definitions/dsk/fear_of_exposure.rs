@@ -2,11 +2,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     keywords: Keywords::TRAMPLE,
-    static_groups: &[StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::TRAMPLE)],
-    }],
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::TapPermanents(2),

@@ -26,9 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AURA),
     static_groups: GROUPS,
     extras: &CardExtras {
-        aura: Some(AURA),
         combat_restriction: Some(RESTRICTION),
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {

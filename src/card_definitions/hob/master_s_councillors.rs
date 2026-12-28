@@ -33,20 +33,11 @@ const BONUS: ScalingModifier = ScalingModifier {
         toughness: 0,
     },
 };
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::VIGILANCE,
-        )],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, BONUS)],
-    },
-];
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 1,
+    first_layer: AbilityLayer::Modify,
+    fragments: &[StaticAbilityFragment::ScalingModifier(0, BONUS)],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::VIGILANCE,
@@ -62,7 +53,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         scaling_modifiers: &[BONUS],
         ..CardExtras::EMPTY
     },

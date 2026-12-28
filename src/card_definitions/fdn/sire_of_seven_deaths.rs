@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
     triggers: &[TriggeredAbility {
@@ -26,54 +25,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::TRAMPLE)
         .union(Keywords::FIRST_STRIKE)
         .union(Keywords::MENACE),
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::REACH.union(Keywords::FIRST_STRIKE),
-            )],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::VIGILANCE.union(Keywords::MENACE),
-            )],
-        },
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::LIFELINK.union(Keywords::TRAMPLE),
-            )],
-        },
-    ],
-    extras: &CardExtras {
-        static_ability_groups: &[
-            StaticAbilityGroup {
-                line: 0,
-                first_layer: AbilityLayer::Ability,
-                fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                    Keywords::REACH.union(Keywords::FIRST_STRIKE),
-                )],
-            },
-            StaticAbilityGroup {
-                line: 1,
-                first_layer: AbilityLayer::Ability,
-                fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                    Keywords::VIGILANCE.union(Keywords::MENACE),
-                )],
-            },
-            StaticAbilityGroup {
-                line: 2,
-                first_layer: AbilityLayer::Ability,
-                fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                    Keywords::LIFELINK.union(Keywords::TRAMPLE),
-                )],
-            },
-        ],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

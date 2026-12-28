@@ -9,21 +9,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::Draw(PlayerSet::Controller, 1)],
     }],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: 1,
-                other: false,
-                keywords: Keywords::WITHER,
-            }],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
+            kinds: 1,
+            other: false,
+            keywords: Keywords::WITHER,
+        }],
+    }],
     ..CardRules::EMPTY
 };

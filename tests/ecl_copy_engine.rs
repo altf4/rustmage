@@ -542,7 +542,6 @@ const CROWN: CardRules = CardRules {
     static_groups: CROWN_GROUPS,
     extras: &CardExtras {
         replacement_effects: &[ReplacementSpec::FirstTokensCopyAttached],
-        static_ability_groups: CROWN_GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -18,7 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         controlled_entry_untapped: 2,
         activation_generic_reductions: &[(
             0,

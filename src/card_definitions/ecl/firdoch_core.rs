@@ -7,14 +7,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[StaticAbilityFragment::Changeling],
     }],
-    extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Type,
-            fragments: &[StaticAbilityFragment::Changeling],
-        }],
-        ..CardExtras::EMPTY
-    },
     activated: &[
         ActivatedAbility {
             exhaust: false,

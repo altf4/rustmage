@@ -94958,20 +94958,8 @@
       "Option<EquipmentSpec>"
     ],
     [
-      "aura",
-      "Option<AuraSpec>"
-    ],
-    [
-      "static_ability_groups",
-      "&'static [StaticAbilityGroup]"
-    ],
-    [
       "live_static_effects",
       "&'static [LiveStaticEffect]"
-    ],
-    [
-      "tiered_costs",
-      "Option<&'static [ManaCost]>"
     ],
     [
       "base_stat_setter",

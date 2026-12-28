@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const FACE_DOWN_OBSERVER: CardRules = CardRules {
@@ -100,10 +100,6 @@ const LOCK: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TURN_UP_LOCK: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: LOCK,
-    extras: &CardExtras {
-        static_ability_groups: LOCK,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

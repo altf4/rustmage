@@ -31,7 +31,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: STATIC,
     extras: &CardExtras {
-        static_ability_groups: STATIC,
         keyword_grants: &[OWN_TURN_EQUIPPED],
         ..CardExtras::EMPTY
     },

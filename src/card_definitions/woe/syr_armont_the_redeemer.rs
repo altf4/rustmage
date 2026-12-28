@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
@@ -51,28 +50,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::EnchantedModifier(
-                0,
-                EnchantedModifier {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
-                    stats: Stats {
-                        power: 1,
-                        toughness: 1,
-                    },
-                },
-            )],
-        }],
         enchanted_modifiers: &[EnchantedModifier {
             filter: CreatureFilter {
                 relation: 0,

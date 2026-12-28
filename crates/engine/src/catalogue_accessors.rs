@@ -376,10 +376,7 @@ pub(super) fn token_info(card: Card) -> Option<&'static TokenInfo> { (catalogue(
 pub(super) fn emblem_info(card: Card) -> Option<&'static EmblemInfo> { (catalogue().emblem_info)(card) }
 pub(super) fn static_modifiers(card: Card) -> &'static [StaticModifier] { super::authored::extras(card).static_modifiers }
 pub(super) fn equipment(card: Card) -> Option<EquipmentSpec> { super::authored::extras(card).equipment }
-pub(super) fn aura(card: Card) -> Option<AuraSpec> { super::authored::extras(card).aura }
-pub(super) fn static_ability_groups(card: Card) -> &'static [StaticAbilityGroup] { super::authored::extras(card).static_ability_groups }
 pub(super) fn live_static_effects(card: Card) -> &'static [LiveStaticEffect] { super::authored::extras(card).live_static_effects }
-pub(super) fn tiered_costs(card: Card) -> Option<&'static [ManaCost]> { super::authored::extras(card).tiered_costs }
 pub(super) fn base_stat_setter(card: Card) -> Option<BaseStatSetter> { super::authored::extras(card).base_stat_setter }
 pub(super) fn combat_restriction(card: Card) -> Option<CombatRestriction> { super::authored::extras(card).combat_restriction }
 pub(super) fn role(card: Card) -> Option<RoleKind> { super::authored::extras(card).role }

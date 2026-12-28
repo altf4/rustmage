@@ -16,7 +16,6 @@ const FIREPOWER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: FIRE_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: FIRE_GROUPS,
         replacement_effects: &[FIRE_BONUS],
         x_symbols: 1,
         entry_counter_rules: &[EntryCounterRule {

@@ -2,22 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::DOUBLE_STRIKE,
-            )],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentKeywords(
-                Keywords::DOUBLE_STRIKE,
-            )],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::AttachmentKeywords(
+            Keywords::DOUBLE_STRIKE,
+        )],
+    }],
     activated: &[
         ActivatedAbility {
             exhaust: false,

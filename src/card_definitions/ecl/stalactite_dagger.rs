@@ -63,17 +63,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             keywords: Keywords::NONE,
         }),
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Type,
-            fragments: &[
-                StaticAbilityFragment::AttachedAllCreatureTypes,
-                StaticAbilityFragment::AttachmentStats(Stats {
-                    power: 1,
-                    toughness: 1,
-                }),
-            ],
-        }],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

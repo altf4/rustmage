@@ -20,11 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Creature)),
     aura: Some(AURA),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        aura: Some(AURA),
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::AttachedCreatureBecomesTapped,

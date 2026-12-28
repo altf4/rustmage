@@ -44,8 +44,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::PreventAttachedCombatDamage],
         },
     ],
-    extras: &CardExtras {
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

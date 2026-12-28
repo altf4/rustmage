@@ -1084,7 +1084,6 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         amount: u16,
     },
-    IntrinsicKeywords(Keywords),
     Changeling,
     /// A characteristic-defining ability that adds these creature subtypes in every zone.
     IntrinsicCreatureSubtypes(&'static [&'static str]),

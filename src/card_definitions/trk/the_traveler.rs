@@ -16,26 +16,16 @@ const STATS: DynamicStats = DynamicStats {
     }),
     toughness: None,
 };
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::REACH.union(Keywords::VIGILANCE),
-        )],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
-    },
-];
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 1,
+    first_layer: AbilityLayer::Cda,
+    fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
     keywords: Keywords::REACH.union(Keywords::VIGILANCE),
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         dynamic_stats: Some(STATS),
         ..CardExtras::EMPTY
     },

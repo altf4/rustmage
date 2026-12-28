@@ -39,7 +39,6 @@ const TYPE_DISCOUNT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: TYPE_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: TYPE_GROUPS,
         entry_choice: Some(EntryChoiceKind::NonlandNoncreatureCardType),
         cost_reductions: &[TYPE_REDUCTION],
         ..CardExtras::EMPTY

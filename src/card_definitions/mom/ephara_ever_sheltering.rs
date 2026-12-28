@@ -22,10 +22,6 @@ const PROTECTION: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: PROTECTION,
-    extras: &CardExtras {
-        static_ability_groups: PROTECTION,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PermanentEntersYou {
             kinds: 32,

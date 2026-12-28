@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[],
@@ -12,17 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     entry: EntryTapped::Never,
     keywords: Keywords::MENACE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-    }],
     extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-        }],
         adventure_identity: Some("Two-Headed Hunter // Twice the Rage"),
         adventure_spell: Some(Card(5185)),
         ..CardExtras::EMPTY

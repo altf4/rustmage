@@ -8,7 +8,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: SCRY_BEFORE_EXPLORE,
     extras: &CardExtras {
-        static_ability_groups: SCRY_BEFORE_EXPLORE,
         transforming_double_face: true,
         ..CardExtras::EMPTY
     },

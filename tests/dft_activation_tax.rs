@@ -37,10 +37,6 @@ const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TAX: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: TAX_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TAX_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SOURCE: CardRules = CardRules {
@@ -126,10 +122,6 @@ fn increase_precedes_reduction_and_the_raw_alternative_receipt_survives_owned_br
     const REDUCER: CardRules = CardRules {
         effect: Effect::Creature(2, 1),
         static_groups: REDUCTIONS,
-        extras: &CardExtras {
-            static_ability_groups: REDUCTIONS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const ALTERNATIVES: CardRules = CardRules {
@@ -372,10 +364,6 @@ fn a_granted_mana_packet_keeps_quality_and_cost_after_its_provider_leaves_while_
             },
             &[Instruction::AddMana(ManaProduction::Fixed(TWO))],
         )],
-        extras: &CardExtras {
-            static_ability_groups: GRANTS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[
@@ -441,10 +429,6 @@ fn borrowed_mana_uses_the_borrowers_name_and_preserves_donor_slot_identity() {
     }];
     const BORROWER: CardRules = CardRules {
         static_groups: BORROW,
-        extras: &CardExtras {
-            static_ability_groups: BORROW,
-            ..CardExtras::EMPTY
-        },
         ..PLAIN
     };
     const DONOR: CardRules = CardRules {
@@ -655,10 +639,6 @@ fn source_max_speed_graveyard_mana_pays_the_tax_atomically_and_keeps_owner_autho
                 &[Instruction::AddMana(ManaProduction::Fixed(BLUE))],
             )
         }],
-        extras: &CardExtras {
-            static_ability_groups: MAX,
-            ..CardExtras::EMPTY
-        },
         ..PLAIN
     };
     let _scope = fixture_rules::activate(&[

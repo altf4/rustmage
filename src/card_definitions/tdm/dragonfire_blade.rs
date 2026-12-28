@@ -36,7 +36,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             keywords: Keywords::HEXPROOF_MONOCOLORED,
         }),
-        static_ability_groups: GROUPS,
         activation_target_color_discounts: &[(0, 1)],
         ..CardExtras::EMPTY
     },

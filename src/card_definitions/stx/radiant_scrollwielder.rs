@@ -8,10 +8,6 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::Upkeep,

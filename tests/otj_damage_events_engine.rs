@@ -8,11 +8,6 @@ use rustmage_core::{cards::*, engine::*};
 const POWER_DAMAGE: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     keywords: Keywords::LIFELINK,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::LIFELINK)],
-    }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherCreatureEntersYou,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),

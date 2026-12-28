@@ -15,10 +15,6 @@ const RETURN: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const RECURRING: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: RETURN,
-    extras: &CardExtras {
-        static_ability_groups: RETURN,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCast,
         targets: TargetPlan::NONE,
@@ -232,7 +228,6 @@ fn replacing_a_revealed_lessons_admission_preserves_knowledge_and_triggers_only_
         static_groups: GROUPS,
         extras: &CardExtras {
             replacement_effects: &[PREVENT, EXILE],
-            static_ability_groups: GROUPS,
             ..CardExtras::EMPTY
         },
         triggers: &[TriggeredAbility {

@@ -40,8 +40,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             UntapRestriction::ControllerStep,
         )],
     }],
-    extras: &CardExtras {
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

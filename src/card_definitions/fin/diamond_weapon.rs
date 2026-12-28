@@ -17,32 +17,17 @@ const REDUCTION: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Always,
 };
-const STATIC: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::REACH)],
-    },
-    StaticAbilityGroup {
-        line: 2,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::PREVENT_COMBAT_TO,
-        )],
-    },
-];
+const STATIC: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Rule,
+    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+}];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 8),
     keywords: Keywords::REACH.union(Keywords::PREVENT_COMBAT_TO),
     static_groups: STATIC,
     extras: &CardExtras {
-        static_ability_groups: STATIC,
         cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },

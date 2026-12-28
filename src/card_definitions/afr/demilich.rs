@@ -56,7 +56,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GRAVE_COST,
     extras: &CardExtras {
         cost_reductions: &[CAST_DISCOUNT],
-        static_ability_groups: GRAVE_COST,
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {

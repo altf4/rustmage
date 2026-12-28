@@ -24,18 +24,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::Draw(PlayerSet::Controller, 1)],
         },
     ],
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-    }],
-    extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

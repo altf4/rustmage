@@ -21,10 +21,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         colored: [0, 0, 0, 2, 0, 0],
     })],
     keywords: Keywords::MENACE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-    }],
     ..CardRules::EMPTY
 };

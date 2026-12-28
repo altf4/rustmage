@@ -1,12 +1,6 @@
-const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::HASTE)],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::HASTE,
-    static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::End,
@@ -36,9 +30,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

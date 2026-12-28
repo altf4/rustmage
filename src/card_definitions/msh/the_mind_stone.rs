@@ -2,20 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::INDESTRUCTIBLE,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::INDESTRUCTIBLE,
-            )],
-        },
-        StaticAbilityGroup {
-            line: 3,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::HarnessedTrigger(0)],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 3,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::HarnessedTrigger(0)],
+    }],
     activated: &[
         ActivatedAbility {
             exhaust: false,

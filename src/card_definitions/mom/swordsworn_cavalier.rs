@@ -10,9 +10,5 @@ const FIRST_STRIKE_AFTER_ANOTHER_KNIGHT: &[StaticAbilityGroup] = &[StaticAbility
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     static_groups: FIRST_STRIKE_AFTER_ANOTHER_KNIGHT,
-    extras: &CardExtras {
-        static_ability_groups: FIRST_STRIKE_AFTER_ANOTHER_KNIGHT,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

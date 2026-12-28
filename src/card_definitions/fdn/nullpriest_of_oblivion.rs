@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     triggers: &[TriggeredAbility {
@@ -25,31 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     entry: EntryTapped::Never,
     keywords: Keywords::LIFELINK.union(Keywords::MENACE),
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::LIFELINK)],
-        },
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-        },
-    ],
     extras: &CardExtras {
-        static_ability_groups: &[
-            StaticAbilityGroup {
-                line: 1,
-                first_layer: AbilityLayer::Ability,
-                fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::LIFELINK)],
-            },
-            StaticAbilityGroup {
-                line: 2,
-                first_layer: AbilityLayer::Ability,
-                fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-            },
-        ],
         kicker_cost: Some(ManaCost {
             colored: [0, 0, 1, 0, 0, 0],
             generic: 3,

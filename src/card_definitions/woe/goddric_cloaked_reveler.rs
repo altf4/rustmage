@@ -12,25 +12,18 @@ const DRAGON_BASE: BaseStatSetter = BaseStatSetter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::HASTE,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::HASTE)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Type,
-            fragments: &[
-                StaticAbilityFragment::SourceCelebrationCreatureForm {
-                    subtypes: &["Dragon"],
-                    keywords: Keywords::FLYING,
-                    activation: 0,
-                },
-                StaticAbilityFragment::BaseStatSetter(0, DRAGON_BASE),
-            ],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Type,
+        fragments: &[
+            StaticAbilityFragment::SourceCelebrationCreatureForm {
+                subtypes: &["Dragon"],
+                keywords: Keywords::FLYING,
+                activation: 0,
+            },
+            StaticAbilityFragment::BaseStatSetter(0, DRAGON_BASE),
+        ],
+    }],
     extras: &CardExtras {
         base_stat_setter: Some(DRAGON_BASE),
         ..CardExtras::EMPTY

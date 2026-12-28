@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[TriggeredAbility {
@@ -25,11 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::StaticCastRestriction(0, 1)],
     }],
     extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::StaticCastRestriction(0, 1)],
-        }],
         static_cast_restriction: 1,
         ..CardExtras::EMPTY
     },

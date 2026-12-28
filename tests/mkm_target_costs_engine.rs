@@ -111,10 +111,6 @@ const HEXPROOF: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const HEXPROOF_CREATURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: HEXPROOF,
-    extras: &CardExtras {
-        static_ability_groups: HEXPROOF,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

@@ -22,7 +22,6 @@ const MENTOR: CardRules = CardRules {
     },
     static_groups: STATIC,
     extras: &CardExtras {
-        static_ability_groups: STATIC,
         replacement_effects: &[INCREASE],
         ..CardExtras::EMPTY
     },

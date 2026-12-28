@@ -4223,7 +4223,6 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::LookAtLibraryTop
                         | StaticAbilityFragment::CastFromLibraryTop(_)
                         | StaticAbilityFragment::GrantGraveyardJumpStartForColorCount(_)
-                        | StaticAbilityFragment::IntrinsicKeywords(_)
                         | StaticAbilityFragment::ChosenModifier(_)
                         | StaticAbilityFragment::DynamicStats(..)
                         | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }

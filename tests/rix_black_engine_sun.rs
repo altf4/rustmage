@@ -1,10 +1,7 @@
 //! Symmetric selective land ability removal over actual and prospective worlds.
 use crate::support::*;
 use rustmage_core::{
-    cards::{
-        authored::{CardExtras, CardRules},
-        *,
-    },
+    cards::{authored::CardRules, *},
     engine::*,
 };
 
@@ -17,10 +14,6 @@ const SUN_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const SUN: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: SUN_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: SUN_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -240,10 +233,6 @@ fn land_nonmana_removal_keeps_a_triggered_mana_ability_from_a_land() {
     const MANA_TRIGGER_LAND: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: TAP_BONUS,
-        extras: &CardExtras {
-            static_ability_groups: TAP_BONUS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let definition = Card::from_name("Impact Tremors").unwrap();

@@ -26,7 +26,6 @@ const RECIPIENT: CardRules = CardRules {
     }],
     extras: &CardExtras {
         replacement_effects: &[HEAL],
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -57,8 +57,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::ReturnSourceAuraAttached],
     }],
     extras: &CardExtras {
-        aura: Some(AURA),
-        static_ability_groups: GROUPS,
         cost_alternatives: HYBRID,
         ..CardExtras::EMPTY
     },

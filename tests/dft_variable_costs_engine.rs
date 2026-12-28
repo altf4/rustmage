@@ -158,10 +158,6 @@ const EXILE_BLOCKER_MANA: CardRules = CardRules {
             0, 1, 1, 0, 0, 2,
         ]))],
     )],
-    extras: &CardExtras {
-        static_ability_groups: BLOCK_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SIDESWIPE: CardRules = CardRules {

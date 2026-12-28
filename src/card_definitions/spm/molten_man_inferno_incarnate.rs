@@ -62,7 +62,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     static_groups: MOUNTAIN_ABILITY,
     extras: &CardExtras {
-        static_ability_groups: MOUNTAIN_ABILITY,
         scaling_modifiers: &[MOUNTAIN_BOOST],
         ..CardExtras::EMPTY
     },

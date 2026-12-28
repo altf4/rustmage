@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[],
@@ -71,22 +70,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 .union(Keywords::TRAMPLE)
                 .union(Keywords::FIRST_STRIKE),
         }),
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[
-                StaticAbilityFragment::AttachmentStats(Stats {
-                    power: 2,
-                    toughness: 0,
-                }),
-                StaticAbilityFragment::AttachmentKeywords(
-                    Keywords::HASTE
-                        .union(Keywords::VIGILANCE)
-                        .union(Keywords::TRAMPLE)
-                        .union(Keywords::FIRST_STRIKE),
-                ),
-            ],
-        }],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

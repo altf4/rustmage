@@ -31,7 +31,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::May { skip: 1 }, Instruction::TransformSource],
     }],
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         cost_reductions: &[FIRST_LEGEND],
         transforming_double_face: true,
         ..CardExtras::EMPTY

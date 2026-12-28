@@ -1,6 +1,6 @@
 //! Careful Cultivation grants its mana ability to a creature, including a crewed Vehicle.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const MANA: [u32; 6] = [0, 0, 0, 0, 2, 0];
@@ -34,10 +34,6 @@ const ENCHANT: CardRules = CardRules {
         },
     }),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -125,10 +121,6 @@ const CREATURE_BONUS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 const CONDITIONAL_AURA: CardRules = CardRules {
     static_groups: CREATURE_BONUS,
-    extras: &CardExtras {
-        static_ability_groups: CREATURE_BONUS,
-        ..CardExtras::EMPTY
-    },
     ..ENCHANT
 };
 #[test]

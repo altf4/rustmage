@@ -9,13 +9,6 @@ const OTHER_ARTIFACTS: CountFilter = CountFilter {
     other: true,
     cards_only: false,
 };
-const INTRINSIC: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-        Keywords::VIGILANCE.union(Keywords::TRAMPLE),
-    )],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[TriggeredAbility {
@@ -36,9 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     entry: EntryTapped::Never,
     keywords: Keywords::VIGILANCE.union(Keywords::TRAMPLE),
-    static_groups: INTRINSIC,
     extras: &CardExtras {
-        static_ability_groups: INTRINSIC,
         cost_alternatives: &[
             ManaCost {
                 colored: [0, 0, 0, 0, 1, 0],

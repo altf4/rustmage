@@ -46,9 +46,7 @@ const AURA: CardRules = CardRules {
     aura: Some(AURA_SPEC),
     static_groups: GROUPS,
     extras: &CardExtras {
-        aura: Some(AURA_SPEC),
         aura_kind_or_subtype: Some("Vehicle"),
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

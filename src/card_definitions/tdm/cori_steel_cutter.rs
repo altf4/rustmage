@@ -50,7 +50,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
         }),
-        static_ability_groups: EQUIPPED,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

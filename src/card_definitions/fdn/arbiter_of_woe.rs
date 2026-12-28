@@ -12,11 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GainLife(PlayerSet::Controller, 2),
         ],
     }],
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-    }],
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::Sacrifice,

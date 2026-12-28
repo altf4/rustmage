@@ -90,25 +90,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::HASTE
         .union(Keywords::VIGILANCE)
         .union(Keywords::DOUBLE_STRIKE),
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::HASTE
-                .union(Keywords::VIGILANCE)
-                .union(Keywords::DOUBLE_STRIKE),
-        )],
-    }],
     extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::HASTE
-                    .union(Keywords::VIGILANCE)
-                    .union(Keywords::DOUBLE_STRIKE),
-            )],
-        }],
         exhaust_mask: 7,
         ..CardExtras::EMPTY
     },

@@ -69,7 +69,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             keywords: Keywords::NONE,
         }),
         scaling_modifiers: &[REV_BONUS],
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

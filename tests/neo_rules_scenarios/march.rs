@@ -244,10 +244,6 @@ fn a_hand_discount_cannot_pay_a_target_specific_life_fee_or_hide_an_affordable_l
     const PROVIDER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         static_groups: TAX,
-        extras: &CardExtras {
-            static_ability_groups: TAX,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[

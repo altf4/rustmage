@@ -33,7 +33,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: STATIC,
     extras: &CardExtras {
-        static_ability_groups: STATIC,
         cost_reductions: &[REDUCTION],
         replacement_effects: &[DOUBLE_COUNTERS],
         ..CardExtras::EMPTY

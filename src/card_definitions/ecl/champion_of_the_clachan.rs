@@ -16,18 +16,11 @@ const LORD: StaticModifier = StaticModifier {
         toughness: 1,
     },
 };
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLASH)],
-    },
-    StaticAbilityGroup {
-        line: 2,
-        first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(0, LORD)],
-    },
-];
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 2,
+    first_layer: AbilityLayer::Modify,
+    fragments: &[StaticAbilityFragment::StaticModifier(0, LORD)],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     keywords: Keywords::FLASH,
@@ -52,7 +45,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }),
         static_modifiers: &[LORD],
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

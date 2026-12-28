@@ -41,8 +41,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(ENCHANT),
     static_groups: GROUPS,
     extras: &CardExtras {
-        aura: Some(ENCHANT),
-        static_ability_groups: GROUPS,
         combat_restriction: Some(RESTRICTION),
         ..CardExtras::EMPTY
     },

@@ -118,7 +118,6 @@ const EQUIPMENT: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: EQUIPMENT_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: EQUIPMENT_GROUPS,
         equipment: Some(EquipmentSpec {
             stats: Stats {
                 power: 0,

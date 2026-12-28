@@ -30,7 +30,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
         cost_reductions: &[DISCOUNT],
-        static_ability_groups: FLASH_RULES,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

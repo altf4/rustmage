@@ -45,21 +45,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::UntapPermanentGroup(VALLEY),
         ],
     }],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLASH)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CastTiming(
-                0,
-                CastFilter::Noncreature,
-            )],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CastTiming(
+            0,
+            CastFilter::Noncreature,
+        )],
+    }],
     extras: &CardExtras {
         cast_timing_grants: &[CastFilter::Noncreature],
         ..CardExtras::EMPTY

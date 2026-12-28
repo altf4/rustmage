@@ -15,18 +15,11 @@ const RHINOS: KeywordGrant = KeywordGrant {
     own_turn: false,
     keywords: Keywords::MENACE,
 };
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, RHINOS)],
-    },
-];
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 1,
+    first_layer: AbilityLayer::Ability,
+    fragments: &[StaticAbilityFragment::KeywordGrant(0, RHINOS)],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     keywords: Keywords::MENACE,
@@ -62,7 +55,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         keyword_grants: &[RHINOS],
         ..CardExtras::EMPTY
     },

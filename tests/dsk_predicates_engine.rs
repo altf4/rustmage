@@ -62,7 +62,6 @@ const HAND_SIZED_CREATURE: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     static_groups: HAND_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: HAND_GROUPS,
         scaling_modifiers: &[HAND_SCALING],
         ..CardExtras::EMPTY
     },
@@ -98,7 +97,6 @@ const EXILE_SMALL: CardRules = CardRules {
     ),
     static_groups: REDUCTION_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: REDUCTION_GROUPS,
         cost_reductions: &[PROJECTED_REDUCTION],
         ..CardExtras::EMPTY
     },

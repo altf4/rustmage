@@ -117,7 +117,6 @@ const SIEGE: CardRules = CardRules {
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NamedModes(MODES)),
         entry_mode_triggers: &[(0, 0), (1, 0)],
-        static_ability_groups: STATIC,
         static_modifiers: &[BONUS],
         keyword_grants: &[GRANT],
         ..CardExtras::EMPTY

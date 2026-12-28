@@ -6,13 +6,6 @@ const MAX_SPEED: StatValue = StatValue::AtLeast {
 
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::FLYING.union(Keywords::HASTE),
-        )],
-    },
-    StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::StartYourEngines],
@@ -33,9 +26,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[],
     triggers: &[],
 
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

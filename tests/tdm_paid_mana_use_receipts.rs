@@ -130,10 +130,6 @@ fn paid_choice_exhaust_rejects_fictitious_second_use_including_autarch_reuse() {
     const REUSE: CardRules = CardRules {
         effect: Effect::Creature(2, 1),
         static_groups: REUSE_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: REUSE_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules =

@@ -22,7 +22,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: STATIC,
     extras: &CardExtras {
-        static_ability_groups: STATIC,
         equipment: Some(EquipmentSpec {
             stats: Stats {
                 power: 0,

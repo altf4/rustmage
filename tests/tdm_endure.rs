@@ -2,7 +2,7 @@
 //! force a Spirit. These scenarios use actual Anafenza death triggers.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -24,10 +24,6 @@ const NO_COUNTERS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const BARRIER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: NO_COUNTERS,
-    extras: &CardExtras {
-        static_ability_groups: NO_COUNTERS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

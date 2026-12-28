@@ -38,15 +38,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::FLASH
-                .union(Keywords::FLYING)
-                .union(Keywords::VIGILANCE),
-        )],
-    }],
     extras: &CardExtras {
         x_symbols: 1,
         ..CardExtras::EMPTY

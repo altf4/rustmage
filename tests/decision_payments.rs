@@ -52,10 +52,6 @@ fn retained_shuffle_restores_a_reversed_library_spell_at_the_top() {
     const PROVIDER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         static_groups: TOP,
-        extras: &CardExtras {
-            static_ability_groups: TOP,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[

@@ -1,13 +1,7 @@
 // Complete Oracle/XMage: one discard-batch trigger retaining its actual count.
-const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::MENACE,
-    static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Discarded {
             relation: CastRelation::You,
@@ -32,7 +26,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         vehicle_stats: Some(Stats {
             power: 5,
             toughness: 5,

@@ -18,7 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         cost_reductions: &[DISCOUNT],
         ..CardExtras::EMPTY
     },

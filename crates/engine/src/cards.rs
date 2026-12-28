@@ -16760,28 +16760,7 @@ impl Card {
         if let Some((groups, _)) = test_counter_providers::provider(self) {
             return groups;
         }
-        authored::rules(self).map_or_else(
-            || {
-                let groups = generated::static_ability_groups(self);
-                if self.controlled_entry_untapped() != 0 {
-                    // These legacy providers were added after the original typed
-                    // origin table. Their sole static effect gets its own source-
-                    // local identity without interpreting English or card names.
-                    assert!(
-                        groups.is_empty(),
-                        "new typed provider needs explicit combined groups"
-                    );
-                    &[StaticAbilityGroup {
-                        line: 0,
-                        first_layer: AbilityLayer::Rule,
-                        fragments: &[StaticAbilityFragment::ControlledEntryUntapped],
-                    }]
-                } else {
-                    groups
-                }
-            },
-            |rules| rules.static_groups,
-        )
+        authored::rules(self).map_or(&[], |rules| rules.static_groups)
     }
     #[doc(hidden)]
     pub fn live_static_effects(self) -> &'static [LiveStaticEffect] {
@@ -16797,7 +16776,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn tiered_costs(self) -> Option<&'static [ManaCost]> {
-        authored::mode_costs(self).or_else(|| generated::tiered_costs(self))
+        authored::rules(self).and_then(|rules| rules.mode_costs)
     }
     #[doc(hidden)]
     pub fn selected_mode_count(self, index: u16) -> Option<u8> {
@@ -16941,7 +16920,7 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn aura(self) -> Option<AuraSpec> {
-        authored::rules(self).map_or_else(|| generated::aura(self), |rules| rules.aura)
+        authored::rules(self).and_then(|rules| rules.aura)
     }
     #[doc(hidden)]
     pub fn attachment_bonus(self) -> Option<EquipmentSpec> {

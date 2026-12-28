@@ -49,7 +49,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         dynamic_stats: Some(BASE),
         cost_reductions: &[DISCOUNT],
-        static_ability_groups: ABILITIES,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

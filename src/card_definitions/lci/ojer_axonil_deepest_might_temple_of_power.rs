@@ -18,7 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         transforming_double_face: true,
-        static_ability_groups: GROUPS,
         replacement_effects: &[FLOOR],
         ..CardExtras::EMPTY
     },

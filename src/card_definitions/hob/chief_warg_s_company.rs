@@ -17,18 +17,11 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
         maximum: None,
     }),
 };
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::TRAMPLE)],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CombatRestriction(0, RESTRICTION)],
-    },
-];
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 1,
+    first_layer: AbilityLayer::Rule,
+    fragments: &[StaticAbilityFragment::CombatRestriction(0, RESTRICTION)],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 3),
     keywords: Keywords::TRAMPLE,
@@ -47,7 +40,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         combat_restriction: Some(RESTRICTION),
         ..CardExtras::EMPTY
     },

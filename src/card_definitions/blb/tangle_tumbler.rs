@@ -13,13 +13,6 @@ const BASE_ACTIVATION: ActivatedAbility = ActivatedAbility {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::VIGILANCE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::VIGILANCE,
-        )],
-    }],
     activated: &[
         ActivatedAbility {
             cost: ActivationCost {

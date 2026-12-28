@@ -31,10 +31,6 @@ const CREATURE_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const CREATURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: CREATURE_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: CREATURE_GROUP,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: CORRUPTED,
@@ -100,11 +96,6 @@ const AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
     static_groups: AURA_GROUPS,
     aura: Some(BONUS),
-    extras: &CardExtras {
-        static_ability_groups: AURA_GROUPS,
-        aura: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const FLASHBACK: CardRules = CardRules {
@@ -145,7 +136,6 @@ const DISCOUNT: CardRules = CardRules {
     static_groups: DISCOUNT_GROUP,
     extras: &CardExtras {
         cost_reductions: &[REDUCTION],
-        static_ability_groups: DISCOUNT_GROUP,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

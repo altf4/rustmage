@@ -58,9 +58,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     static_groups: GRAVEYARD,
-    extras: &CardExtras {
-        static_ability_groups: GRAVEYARD,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

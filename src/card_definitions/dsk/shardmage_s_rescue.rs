@@ -13,11 +13,6 @@ const AURA: AuraSpec = AuraSpec {
 };
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLASH)],
-    },
-    StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::AttachmentEntryTurnKeywords(
@@ -45,10 +40,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH,
     aura: Some(AURA),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        aura: Some(AURA),
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

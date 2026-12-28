@@ -19,7 +19,6 @@ const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: FLOOR_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: FLOOR_GROUPS,
         replacement_effects: &[FLOOR],
         ..CardExtras::EMPTY
     },

@@ -30,7 +30,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     static_groups: STATIC,
     extras: &CardExtras {
-        static_ability_groups: STATIC,
         combat_restriction: Some(RESTRICTION),
         ..CardExtras::EMPTY
     },

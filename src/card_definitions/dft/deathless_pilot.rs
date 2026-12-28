@@ -1,15 +1,7 @@
 // Full pinned Oracle/XMage: contribution bonus is as-though power, not a stat boost.
-const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-        Keywords::CREW_SADDLE_PLUS_TWO,
-    )],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::CREW_SADDLE_PLUS_TWO,
-    static_groups: GROUPS,
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,
@@ -26,9 +18,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

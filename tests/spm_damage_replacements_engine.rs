@@ -64,7 +64,6 @@ const REDIRECTING_AURA: CardRules = CardRules {
         },
     ],
     extras: &CardExtras {
-        aura: Some(AURA),
         replacement_effects: &[REDIRECT],
         ..CardExtras::EMPTY
     },

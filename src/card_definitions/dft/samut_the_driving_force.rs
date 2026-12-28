@@ -36,15 +36,6 @@ const REDUCTION: SpellReduction = SpellReduction {
 };
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::FIRST_STRIKE
-                .union(Keywords::VIGILANCE)
-                .union(Keywords::HASTE),
-        )],
-    },
-    StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::StartYourEngines],
@@ -72,7 +63,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::HASTE),
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },

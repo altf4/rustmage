@@ -22,9 +22,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachedCreatureAttacksEachCombat,
         ],
     }],
-    extras: &CardExtras {
-        aura: Some(ENCHANT),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

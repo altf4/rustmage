@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -48,26 +47,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     entry: EntryTapped::Never,
     keywords: Keywords::INDESTRUCTIBLE,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::INDESTRUCTIBLE,
-            )],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[
-                StaticAbilityFragment::AttachmentStats(Stats {
-                    power: 0,
-                    toughness: 8,
-                }),
-                StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE),
-            ],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::AttachmentStats(Stats {
+                power: 0,
+                toughness: 8,
+            }),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE),
+        ],
+    }],
     extras: &CardExtras {
         equipment: Some(EquipmentSpec {
             stats: Stats {
@@ -76,26 +66,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             keywords: Keywords::VIGILANCE,
         }),
-        static_ability_groups: &[
-            StaticAbilityGroup {
-                line: 0,
-                first_layer: AbilityLayer::Ability,
-                fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                    Keywords::INDESTRUCTIBLE,
-                )],
-            },
-            StaticAbilityGroup {
-                line: 1,
-                first_layer: AbilityLayer::Ability,
-                fragments: &[
-                    StaticAbilityFragment::AttachmentStats(Stats {
-                        power: 0,
-                        toughness: 8,
-                    }),
-                    StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE),
-                ],
-            },
-        ],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

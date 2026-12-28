@@ -18,7 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH,
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         dynamic_stats: Some(STATS),
         ..CardExtras::EMPTY
     },

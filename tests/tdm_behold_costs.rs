@@ -17,10 +17,6 @@ const FREE_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const FILTERED_FREE: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: FREE_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: FREE_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const FREE_ANY_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -29,10 +25,6 @@ const FREE_ANY_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 const FREE_ANY: CardRules = CardRules {
     static_groups: FREE_ANY_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: FREE_ANY_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..FILTERED_FREE
 };
 fn free(card: CardId) -> Action {
@@ -769,10 +761,6 @@ fn target_color_reduction_keeps_named_tax_wide_until_the_final_payable_total() {
     const TAX: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: TAX_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: TAX_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[
@@ -826,10 +814,6 @@ fn target_color_and_named_tax_total_remains_locked_when_the_tax_provider_funds_i
     const TAX_MANA: CardRules = CardRules {
         effect: Effect::Creature(1, 1),
         static_groups: GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: GROUPS,
-            ..CardExtras::EMPTY
-        },
         activated: &[ActivatedAbility {
             cost: ActivationCost {
                 tap: true,
@@ -1277,10 +1261,6 @@ fn behold_and_granted_delve_share_the_ordered_mana_and_witness_frame() {
     const PROVIDER: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[
@@ -1639,10 +1619,6 @@ fn filtered_free_cost_requires_separate_exact_graveyard_exile_or_library_permiss
     }];
     const TOP: CardRules = CardRules {
         static_groups: TOP_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: TOP_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..FILTERED_FREE
     };
     let _scope = fixture_rules::activate(&[
@@ -1741,10 +1717,6 @@ fn free_cost_retains_taxes_mandatory_additional_costs_and_zero_printed_x() {
     }];
     const TAX: CardRules = CardRules {
         static_groups: TAX_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: TAX_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..FILTERED_FREE
     };
     const SAC: AdditionalCost = AdditionalCost {
@@ -1832,10 +1804,6 @@ fn filtered_free_graveyard_route_preserves_its_life_and_sacrifice_costs_independ
     const ORIGIN: CardRules = CardRules {
         effect: Effect::Creature(5, 5),
         static_groups: ORIGIN_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: ORIGIN_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[
@@ -1892,10 +1860,6 @@ fn filtered_free_graveyard_routes_pay_counter_cost_or_exact_permanent_type_allow
     }];
     const TYPES: CardRules = CardRules {
         static_groups: TYPES_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: TYPES_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..FILTERED_FREE
     };
     let _scope = fixture_rules::activate(&[
@@ -2134,10 +2098,6 @@ fn free_alternative_stays_locked_when_its_provider_is_the_required_sacrificed_ma
     }];
     const TAX: CardRules = CardRules {
         static_groups: TAX_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: TAX_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..FILTERED_FREE
     };
     const PRODUCER: CardRules = CardRules {

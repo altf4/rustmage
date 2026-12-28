@@ -31,7 +31,6 @@ const TYPAL_PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: TYPAL_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: TYPAL_GROUPS,
         replacement_effects: &[TYPAL],
         ..CardExtras::EMPTY
     },
@@ -42,7 +41,6 @@ const CLASS_PROVIDER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: CLASS_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: CLASS_GROUPS,
         replacement_effects: &[CLASS],
         ..CardExtras::EMPTY
     },

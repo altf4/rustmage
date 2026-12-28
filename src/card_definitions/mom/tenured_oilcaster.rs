@@ -30,7 +30,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MENACE,
     static_groups: STATIC,
     extras: &CardExtras {
-        static_ability_groups: STATIC,
         scaling_modifiers: &[GRAVEYARD_BONUS],
         ..CardExtras::EMPTY
     },

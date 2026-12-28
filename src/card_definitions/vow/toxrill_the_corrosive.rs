@@ -22,10 +22,6 @@ const SCALES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
     static_groups: SCALES,
-    extras: &CardExtras {
-        static_ability_groups: SCALES,
-        ..CardExtras::EMPTY
-    },
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::AtStep {

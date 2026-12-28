@@ -11,10 +11,6 @@ const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TAX: CardRules = CardRules {
     effect: Effect::Creature(0, 17),
     static_groups: TAX_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TAX_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const REPEATED_TARGET: CardRules = CardRules {

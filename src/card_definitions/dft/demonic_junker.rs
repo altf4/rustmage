@@ -79,7 +79,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power: 4,
             toughness: 3,
         }),
-        static_ability_groups: GROUPS,
         cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },

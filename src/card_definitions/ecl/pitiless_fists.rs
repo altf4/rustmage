@@ -47,27 +47,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             toughness: 2,
         })],
     }],
-    extras: &CardExtras {
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: 0,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 2,
-                    toughness: 2,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStats(Stats {
-                power: 2,
-                toughness: 2,
-            })],
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

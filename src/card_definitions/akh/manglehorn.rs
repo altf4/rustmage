@@ -10,7 +10,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: ENTRY,
     extras: &CardExtras {
         opponent_entry_tapped: 16,
-        static_ability_groups: ENTRY,
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {

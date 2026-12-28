@@ -1,6 +1,6 @@
 //! Hand-origin grants retain the creature card as the source of ninjutsu.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const NINJUTSU: ActivatedAbility = ActivatedAbility::ninjutsu(ManaCost {
@@ -17,10 +17,6 @@ const GRANTOR: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     activated: &[NINJUTSU],
     static_groups: GRANTS,
-    extras: &CardExtras {
-        static_ability_groups: GRANTS,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::NinjutsuActivated),
         targets: TargetPlan::NONE,
@@ -36,10 +32,6 @@ const DISCOUNTS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const DISCOUNT: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: DISCOUNTS,
-    extras: &CardExtras {
-        static_ability_groups: DISCOUNTS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

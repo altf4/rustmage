@@ -22,12 +22,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             GraveyardCastKind::Flashback,
         )],
     }],
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::FLASH.union(Keywords::FLYING),
-        )],
-    }],
     ..CardRules::EMPTY
 };

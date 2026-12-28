@@ -17,10 +17,6 @@ const PAID_ORIGIN: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: PAID_ORIGIN,
-    extras: &CardExtras {
-        static_ability_groups: PAID_ORIGIN,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -419,10 +415,6 @@ fn compleated_ignores_other_life_fees_and_uncast_entries() {
     }];
     const WALKER_PROVIDER: CardRules = CardRules {
         static_groups: PAID_WALKER,
-        extras: &CardExtras {
-            static_ability_groups: PAID_WALKER,
-            ..CardExtras::EMPTY
-        },
         ..PROVIDER
     };
     let _rules =

@@ -4,11 +4,6 @@ const ABILITIES: Keywords = Keywords::TRAMPLE.union(Keywords::HASTE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: ABILITIES,
-    static_groups: &[StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(ABILITIES)],
-    }],
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::StatAtLeast {

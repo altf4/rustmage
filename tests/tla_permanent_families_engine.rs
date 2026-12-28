@@ -70,7 +70,6 @@ const FLYER: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: FLYER_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: FLYER_GROUPS,
         cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },

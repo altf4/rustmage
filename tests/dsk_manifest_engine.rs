@@ -606,11 +606,6 @@ fn an_attached_face_up_prohibition_follows_the_exact_aura() {
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
         aura: Some(ENCHANT_CREATURE),
         static_groups: GROUPS,
-        extras: &CardExtras {
-            aura: Some(ENCHANT_CREATURE),
-            static_ability_groups: GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[
@@ -672,10 +667,6 @@ fn shuffling_uses_the_last_exact_attachment_then_manifests_even_if_it_left() {
             sorcery: true,
             once_per_turn: false,
         }],
-        extras: &CardExtras {
-            aura: Some(ENCHANT_CREATURE),
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[(Card::from_name("Pacifism").unwrap(), &AURA)]);
@@ -737,10 +728,6 @@ fn a_look_permission_learns_face_down_creatures_through_a_live_provider() {
     const PROVIDER: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: LOOK,
-        extras: &CardExtras {
-            static_ability_groups: LOOK,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const REMOVE: CardRules = CardRules {

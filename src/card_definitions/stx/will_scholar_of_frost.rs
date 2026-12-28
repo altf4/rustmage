@@ -37,7 +37,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
         starting_loyalty: 4,
-        static_ability_groups: GROUPS,
         cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },

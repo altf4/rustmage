@@ -14,25 +14,11 @@ const REDUCTION: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 5),
     keywords: KEYWORDS,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-        },
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::VIGILANCE,
-            )],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SpellCast {
             relation: CastRelation::You,

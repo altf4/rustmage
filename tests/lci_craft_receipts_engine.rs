@@ -467,7 +467,6 @@ fn crafted_power_uses_exile_cdas_and_signed_physical_card_power() {
         effect: Effect::Creature(0, 1),
         static_groups: SOULS_GROUPS,
         extras: &CardExtras {
-            static_ability_groups: SOULS_GROUPS,
             dynamic_stats: Some(SOULS_STATS),
             ..CardExtras::EMPTY
         },
@@ -477,7 +476,6 @@ fn crafted_power_uses_exile_cdas_and_signed_physical_card_power() {
         effect: Effect::Creature(0, 4),
         static_groups: RAPTOR_GROUPS,
         extras: &CardExtras {
-            static_ability_groups: RAPTOR_GROUPS,
             dynamic_stats: Some(RAPTOR_STATS),
             ..CardExtras::EMPTY
         },

@@ -21,7 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CreatureType),
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {

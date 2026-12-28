@@ -1,7 +1,7 @@
 //! An acquired dies trigger follows the exact creature spell into play.
 
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -34,10 +34,6 @@ const GRANT: CardRules = CardRules {
         },
     ],
     static_groups: GRAVEYARD,
-    extras: &CardExtras {
-        static_ability_groups: GRAVEYARD,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DRAGON: CardRules = CardRules {

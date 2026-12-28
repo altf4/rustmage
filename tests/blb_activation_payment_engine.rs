@@ -59,10 +59,6 @@ const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TAX: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: TAX_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TAX_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

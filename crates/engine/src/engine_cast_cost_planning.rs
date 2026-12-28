@@ -873,8 +873,7 @@ impl FundingState<'_> {
                         .any(|fragment| {
                             use crate::cards::StaticAbilityFragment::*;
                             match *fragment {
-                                IntrinsicKeywords(_)
-                                | Changeling
+                                Changeling
                                 | AttachmentStats(_)
                                 | AttachmentKeywords(_)
                                 | AttachmentTrigger(_)
@@ -2609,8 +2608,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                     .any(|f| {
                         !matches!(
                             f,
-                            crate::cards::StaticAbilityFragment::IntrinsicKeywords(_)
-                                | crate::cards::StaticAbilityFragment::Changeling
+                            crate::cards::StaticAbilityFragment::Changeling
                                 | crate::cards::StaticAbilityFragment::AttachmentStats(_)
                                 | crate::cards::StaticAbilityFragment::AttachmentKeywords(_)
                                 | crate::cards::StaticAbilityFragment::AttachmentTrigger(_)

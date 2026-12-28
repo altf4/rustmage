@@ -18,7 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         companion: Some(CompanionCondition::SharedNonlandType),
         entry_choice: Some(EntryChoiceKind::AnyCardType),
         cost_reductions: &[DISCOUNT],
-        static_ability_groups: CHOSEN,
         cost_alternatives: &[
             ManaCost {
                 colored: [0, 0, 1, 0, 1, 0],

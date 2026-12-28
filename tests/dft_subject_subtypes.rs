@@ -125,7 +125,6 @@ const ATTACHED_BRANCH: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        aura: Some(AURA_SPEC),
         aura_kind_or_subtype: Some("Vehicle"),
         ..CardExtras::EMPTY
     },

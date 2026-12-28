@@ -40,7 +40,6 @@ const WINDOW: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         live_static_effects: &[BONUS],
         ..CardExtras::EMPTY
     },

@@ -22,7 +22,6 @@ const AURA: CardRules = CardRules {
     ))),
     aura: Some(SPEC),
     extras: &CardExtras {
-        aura: Some(SPEC),
         aura_kind_or_subtype: Some("Vehicle"),
         ..CardExtras::EMPTY
     },

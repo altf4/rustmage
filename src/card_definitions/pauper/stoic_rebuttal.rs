@@ -27,7 +27,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(one(TargetRule::Spell), &[Instruction::Counter]),
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         cost_reductions: &[DISCOUNT],
         ..CardExtras::EMPTY
     },

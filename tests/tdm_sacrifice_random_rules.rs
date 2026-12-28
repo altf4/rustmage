@@ -580,10 +580,6 @@ fn nonmana_x_preserves_sorcery_sickness_tap_control_and_sacrifice_prohibition() 
     const BLOCK: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _s = fixture_rules::activate(&[
@@ -1020,10 +1016,6 @@ fn taxed_nonmana_x_requires_the_returned_sacrifice_material_up_front() {
     const TAX: CardRules = CardRules {
         effect: Effect::Creature(2, 1),
         static_groups: TAX_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: TAX_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const PRODUCER: CardRules = CardRules {

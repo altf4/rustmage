@@ -1,12 +1,6 @@
-const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 7),
     keywords: Keywords::FLYING,
-    static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Threshold {
@@ -43,9 +37,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::LoseHalfLifeRoundedUp(PlayerSet::Opponent),
         ],
     }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

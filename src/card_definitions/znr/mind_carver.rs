@@ -42,7 +42,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: ATTACHMENT,
     extras: &CardExtras {
         equipment: Some(BASE_BONUS),
-        static_ability_groups: ATTACHMENT,
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {

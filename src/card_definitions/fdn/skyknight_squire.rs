@@ -30,18 +30,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             keywords: Keywords::FLYING,
         }],
     }],
-    extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Type,
-            fragments: &[StaticAbilityFragment::SourceCounterSubtype {
-                kind: CounterKind::PlusOne,
-                minimum: 3,
-                subtype: "Knight",
-                keywords: Keywords::FLYING,
-            }],
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

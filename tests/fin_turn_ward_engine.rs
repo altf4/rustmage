@@ -17,10 +17,6 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::Ward),
         targets: TargetPlan::NONE,
@@ -198,10 +194,6 @@ const FILTERED_GROUPS: &[StaticAbilityGroup] = &[
 const FILTERED_PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     static_groups: FILTERED_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: FILTERED_GROUPS,
-        ..CardExtras::EMPTY
-    },
     triggers: SOURCE.triggers,
     ..CardRules::EMPTY
 };
@@ -298,7 +290,6 @@ const TRANSFORMED_PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     static_groups: TRANSFORMED_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: TRANSFORMED_GROUPS,
         scaling_modifiers: &[TRANSFORMED_SCALING],
         ..CardExtras::EMPTY
     },

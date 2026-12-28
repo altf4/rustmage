@@ -13,7 +13,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GRAVEYARD,
     extras: &CardExtras {
-        static_ability_groups: GRAVEYARD,
         zone_replacement: Some(ZoneReplacementRule::ExileControllerGraveyard),
         ..CardExtras::EMPTY
     },

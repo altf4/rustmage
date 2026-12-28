@@ -37,7 +37,6 @@ const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },
@@ -562,10 +561,6 @@ const BLANK_AURA: CardRules = CardRules {
         },
     }),
     static_groups: BLANK_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: BLANK_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

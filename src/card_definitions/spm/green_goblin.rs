@@ -24,7 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::MENACE),
     static_groups: GOBLIN_FORMULA,
     extras: &CardExtras {
-        static_ability_groups: GOBLIN_FORMULA,
         cost_reductions: &[GRAVEYARD_REDUCTION],
         ..CardExtras::EMPTY
     },

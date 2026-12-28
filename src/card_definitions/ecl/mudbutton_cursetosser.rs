@@ -1,15 +1,7 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
-const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 1,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-        Keywords::CANT_BLOCK,
-    )],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::CANT_BLOCK,
-    static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: one(TargetRule::Filtered {
@@ -29,7 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
 
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::Behold,
             filter: SacrificeFilter {

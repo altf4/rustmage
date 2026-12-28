@@ -28,11 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::SacrificeSource],
         },
     ],
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::TRAMPLE)],
-    }],
     extras: &CardExtras {
         mayhem_cost: Some(ManaCost {
             colored: [0, 0, 1, 1, 0, 0],

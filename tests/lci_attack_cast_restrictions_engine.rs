@@ -1,7 +1,7 @@
 //! Source-independent attack prohibitions and live cast restrictions by defender seat.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const PROHIBIT: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -12,10 +12,6 @@ const PROHIBIT: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const WANDERGLYPH: CardRules = CardRules {
     effect: Effect::Creature(5, 3),
     static_groups: PROHIBIT,
-    extras: &CardExtras {
-        static_ability_groups: PROHIBIT,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DuringOpponentsTurn(&TriggerCondition::SpellCast {
             relation: CastRelation::Opponent,

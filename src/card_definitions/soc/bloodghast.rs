@@ -1,21 +1,12 @@
 // Complete pinned Oracle/XMage: optional exact graveyard landfall and live life-conditioned haste.
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::CANT_BLOCK,
-        )],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::OpponentLifeAtMost(10),
-            keywords: Keywords::HASTE,
-        }],
-    },
-];
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 1,
+    first_layer: AbilityLayer::Ability,
+    fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
+        condition: StatValue::OpponentLifeAtMost(10),
+        keywords: Keywords::HASTE,
+    }],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::CANT_BLOCK,
@@ -31,9 +22,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ReturnSourceToBattlefield { tapped: false },
         ],
     }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

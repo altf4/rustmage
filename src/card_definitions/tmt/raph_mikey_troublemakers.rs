@@ -1,17 +1,8 @@
 // Direct typed behavior from full Oracle and complete pinned XMage sources.
-const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-        Keywords::TRAMPLE.union(Keywords::HASTE),
-    )],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
     keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
-    static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         cost_alternatives: &[
             ManaCost {
                 colored: [0, 0, 0, 1, 1, 0],

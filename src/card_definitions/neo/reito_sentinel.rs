@@ -32,10 +32,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[Instruction::BottomLibrary],
     }],
-    static_groups: &[StaticAbilityGroup {
-        line: 20,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::DEFENDER)],
-    }],
     ..CardRules::EMPTY
 };

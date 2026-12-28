@@ -26,7 +26,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         dynamic_stats: Some(STATS),
         ..CardExtras::EMPTY
     },

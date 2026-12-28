@@ -34,9 +34,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
     }],
     static_groups: DISCARD_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: DISCARD_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

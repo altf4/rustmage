@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     triggers: &[TriggeredAbility {
@@ -32,21 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     entry: EntryTapped::Never,
     keywords: Keywords::FLYING.union(Keywords::DEATHTOUCH),
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::FLYING.union(Keywords::DEATHTOUCH),
-        )],
-    }],
     extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::FLYING.union(Keywords::DEATHTOUCH),
-            )],
-        }],
         adventure_identity: Some("Feral Deathgorger // Dusk Sight"),
         omen_spell: Some(Card(5224)),
         ..CardExtras::EMPTY

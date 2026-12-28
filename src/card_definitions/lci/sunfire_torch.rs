@@ -19,7 +19,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GRANT,
     extras: &CardExtras {
         equipment: Some(EQUIPMENT),
-        static_ability_groups: GRANT,
         ..CardExtras::EMPTY
     },
     triggers: &[

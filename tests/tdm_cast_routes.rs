@@ -94,10 +94,6 @@ const EXILE_BLOCK_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const EXILE_BLOCK: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: EXILE_BLOCK_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: EXILE_BLOCK_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const X_LIFE: CardRules = CardRules {
@@ -187,10 +183,6 @@ const DELVE_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const DELVE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: DELVE_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: DELVE_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const fn mana_ability(cost: ActivationCost) -> ActivatedAbility {
@@ -266,10 +258,6 @@ const TOP_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TOP_DELVE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: TOP_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TOP_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -280,10 +268,6 @@ const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TAX: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: TAX_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TAX_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const REDUCTION_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -304,7 +288,6 @@ const REDUCER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: REDUCTION_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: REDUCTION_GROUPS,
         cost_reductions: &[SpellReduction {
             source_only: false,
             filter: CastFilter::Any,

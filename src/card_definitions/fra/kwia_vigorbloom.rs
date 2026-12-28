@@ -4,25 +4,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING
         .union(Keywords::VIGILANCE)
         .union(Keywords::LIFELINK),
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::VIGILANCE,
-            )],
-        },
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::LIFELINK)],
-        },
-    ],
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Ward,

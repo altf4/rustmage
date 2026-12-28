@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const MARKER: CounterKind = CounterKind::Collection;
@@ -16,10 +16,6 @@ const OBSERVER: CardRules = CardRules {
         program: &[Instruction::ExileGraveyardArrivalWithCounter(MARKER)],
     }],
     static_groups: GROUP,
-    extras: &CardExtras {
-        static_ability_groups: GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const MILL: CardRules = CardRules {

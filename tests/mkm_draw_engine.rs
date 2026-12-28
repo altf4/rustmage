@@ -295,7 +295,6 @@ const DRAW_REDUCTION_PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: DRAW_REDUCTION_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: DRAW_REDUCTION_GROUPS,
         cast_timing_grants: &[CastFilter::Any],
         cost_reductions: &[OPPONENT_DRAW_REDUCTION],
         ..CardExtras::EMPTY

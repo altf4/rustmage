@@ -34,7 +34,6 @@ const EXILE_RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: EXILE_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: EXILE_GROUPS,
         self_graveyard_alternative_mana: Some(ManaCost {
             colored: [0, 0, 0, 1, 0, 0],
             generic: 3,
@@ -59,10 +58,6 @@ const DISCARD_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const DISCARD_RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: DISCARD_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: DISCARD_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

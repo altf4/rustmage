@@ -2,15 +2,9 @@
 const INTRINSIC: Keywords = Keywords::FLYING
     .union(Keywords::FIRST_STRIKE)
     .union(Keywords::LIFELINK);
-const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(INTRINSIC)],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: INTRINSIC,
-    static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
@@ -53,7 +47,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 generic: 0,
             },
         ],
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

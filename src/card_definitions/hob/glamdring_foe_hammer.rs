@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[],
@@ -66,20 +65,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             keywords: Keywords::NONE,
         }),
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(
-                0,
-                SpellReduction {
-                    source_only: false,
-                    filter: CastFilter::InstantSorcery,
-                    amount: SpellReductionAmount::EquippedPower,
-                    turn: CostTurn::Any,
-                    guard: StepGuard::Always,
-                },
-            )],
-        }],
         adventure_identity: Some("Glamdring, Foe-hammer // Gleam of Death"),
         adventure_spell: Some(Card(5190)),
         cost_reductions: &[SpellReduction {

@@ -26,11 +26,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::HEXPROOF,
             }],
         },
-        StaticAbilityGroup {
-            line: 20,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::TRAMPLE)],
-        },
     ],
     extras: &CardExtras {
         cost_reductions: &[REDUCTION],

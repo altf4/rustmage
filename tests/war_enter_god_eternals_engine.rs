@@ -33,7 +33,6 @@ const PREVENTER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: PREVENT_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: PREVENT_GROUPS,
         replacement_effects: &[PREVENT],
         ..CardExtras::EMPTY
     },
@@ -49,7 +48,6 @@ const REDIRECTOR: CardRules = CardRules {
     effect: Effect::Creature(3, 7),
     static_groups: REDIRECT_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: REDIRECT_GROUPS,
         replacement_effects: &[REDIRECT],
         ..CardExtras::EMPTY
     },

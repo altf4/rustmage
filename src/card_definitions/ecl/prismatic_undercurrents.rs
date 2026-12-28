@@ -30,13 +30,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AdditionalLandPlays(1)],
     }],
-    extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::AdditionalLandPlays(1)],
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -12,11 +12,6 @@ const DAMAGE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule:
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 5),
     keywords: Keywords::TRAMPLE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::TRAMPLE)],
-    }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,

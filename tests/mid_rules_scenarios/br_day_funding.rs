@@ -58,7 +58,6 @@ const DRUID: CardRules = CardRules {
     static_groups: GROUPS,
     extras: &CardExtras {
         dynamic_stats: Some(DAY_POWER),
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {

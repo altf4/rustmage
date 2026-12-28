@@ -1,13 +1,7 @@
 // Complete Oracle/XMage: permanent animation and a deduplicated live other Mount/Vehicle count.
-const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::HASTE)],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::HASTE,
-    static_groups: GROUPS,
     activated: &[
         ActivatedAbility {
             exhaust: true,
@@ -89,7 +83,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power: 5,
             toughness: 4,
         }),
-        static_ability_groups: GROUPS,
         exhaust_mask: 1,
         ..CardExtras::EMPTY
     },

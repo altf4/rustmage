@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -83,33 +82,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             keywords: Keywords::NONE,
         }),
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Type,
-            fragments: &[
-                StaticAbilityFragment::AttachedSubtype("Artificer"),
-                StaticAbilityFragment::ScalingModifier(
-                    0,
-                    ScalingModifier {
-                        subject: Subject::Attached,
-                        value: StatValue::Count(CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 16,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        }),
-                        stats: Stats {
-                            power: 2,
-                            toughness: 2,
-                        },
-                    },
-                ),
-            ],
-        }],
         attached_subtype: Some("Artificer"),
         scaling_modifiers: &[ScalingModifier {
             subject: Subject::Attached,

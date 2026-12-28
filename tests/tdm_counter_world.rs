@@ -1,7 +1,7 @@
 //! TDM shared characteristic queries; these fixtures do not admit any set cards.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
@@ -153,10 +153,6 @@ const HISTORY_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const HISTORY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: HISTORY_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: HISTORY_GROUPS,
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         ..activated(ActivationCost::ZERO, &[Instruction::Damage(1)])
@@ -411,10 +407,6 @@ const DRAGON_GRANT: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: DRAGON_GRANT,
-    extras: &CardExtras {
-        static_ability_groups: DRAGON_GRANT,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DRAGON_MANA: CardRules = CardRules {

@@ -39,7 +39,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         self_cast_timing: Some(SelfCastTiming::ControlSubtype("Human")),
         static_modifiers: &[BONUS],
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

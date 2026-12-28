@@ -12,13 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::Crew { minimum: 1 }],
     }],
-    static_groups: &[StaticAbilityGroup {
-        line: 20,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::VIGILANCE,
-        )],
-    }],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 4,

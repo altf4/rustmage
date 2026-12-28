@@ -18,20 +18,11 @@ const AFFINITY: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Always,
 };
-const STATIC_GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, AFFINITY)],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::NO_POWER_LE_TWO_BLOCKERS,
-        )],
-    },
-];
+const STATIC_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Rule,
+    fragments: &[StaticAbilityFragment::CostReduction(0, AFFINITY)],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 8),
     keywords: Keywords::NO_POWER_LE_TWO_BLOCKERS,
@@ -50,7 +41,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     static_groups: STATIC_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: STATIC_GROUPS,
         cost_reductions: &[AFFINITY],
         ..CardExtras::EMPTY
     },

@@ -144,10 +144,6 @@ const AURA: CardRules = CardRules {
             Keywords::VIGILANCE,
         )],
     }],
-    extras: &CardExtras {
-        aura: Some(COMBAT_AURA),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const LARGE: CardRules = CardRules {

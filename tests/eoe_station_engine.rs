@@ -75,7 +75,6 @@ const SHIP: CardRules = CardRules {
     static_groups: SHIP_GROUPS,
     extras: &CardExtras {
         base_stat_setter: Some(SHIP_BASE),
-        static_ability_groups: SHIP_GROUPS,
         ..CardExtras::EMPTY
     },
     activated: &[ACTIVATE],

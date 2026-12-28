@@ -14,12 +14,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         colored: [0, 0, 0, 2, 0, 0],
     })],
     keywords: Keywords::DOUBLE_STRIKE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::DOUBLE_STRIKE,
-        )],
-    }],
     ..CardRules::EMPTY
 };

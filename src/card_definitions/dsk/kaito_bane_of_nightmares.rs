@@ -32,7 +32,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         starting_loyalty: 4,
         base_stat_setter: Some(BASE),
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     activated: &[

@@ -26,10 +26,6 @@ const BIRD_GROUPS: &[StaticAbilityGroup] = &[
 const BIRD: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: BIRD_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: BIRD_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -44,10 +40,6 @@ const AFTER_ATTACK_GROUPS: &[StaticAbilityGroup] = &[
 const AFTER_ATTACK: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: AFTER_ATTACK_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: AFTER_ATTACK_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -64,10 +56,6 @@ const ARTIFACT_GROUPS: &[StaticAbilityGroup] = &[
 const ARTIFACT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: ARTIFACT_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: ARTIFACT_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 5),
     triggers: &[],
@@ -38,51 +37,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     entry: EntryTapped::Never,
     keywords: Keywords::VIGILANCE,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::VIGILANCE,
-            )],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Base,
-            fragments: &[StaticAbilityFragment::BaseStatSetter(
-                0,
-                BaseStatSetter {
-                    power: Some(5),
-                    toughness: Some(2),
-                    own_turn: true,
-                    condition: None,
-                },
-            )],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Base,
+        fragments: &[StaticAbilityFragment::BaseStatSetter(
+            0,
+            BaseStatSetter {
+                power: Some(5),
+                toughness: Some(2),
+                own_turn: true,
+                condition: None,
+            },
+        )],
+    }],
     extras: &CardExtras {
-        static_ability_groups: &[
-            StaticAbilityGroup {
-                line: 0,
-                first_layer: AbilityLayer::Ability,
-                fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                    Keywords::VIGILANCE,
-                )],
-            },
-            StaticAbilityGroup {
-                line: 1,
-                first_layer: AbilityLayer::Base,
-                fragments: &[StaticAbilityFragment::BaseStatSetter(
-                    0,
-                    BaseStatSetter {
-                        power: Some(5),
-                        toughness: Some(2),
-                        own_turn: true,
-                        condition: None,
-                    },
-                )],
-            },
-        ],
         base_stat_setter: Some(BaseStatSetter {
             power: Some(5),
             toughness: Some(2),

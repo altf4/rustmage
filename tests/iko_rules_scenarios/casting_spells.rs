@@ -174,7 +174,6 @@ const TYPE_PROVIDER: CardRules = CardRules {
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::AnyCardType),
         cost_reductions: &[CHOSEN],
-        static_ability_groups: TYPE_GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
@@ -249,7 +248,6 @@ const FLASH_REWARD: CardRules = CardRules {
     }],
     extras: &CardExtras {
         cost_reductions: &[FLASH_REDUCTION],
-        static_ability_groups: FLASH_GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

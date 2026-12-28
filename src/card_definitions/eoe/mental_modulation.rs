@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Object {
@@ -42,20 +41,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(
-                0,
-                SpellReduction {
-                    source_only: true,
-                    filter: CastFilter::Any,
-                    amount: SpellReductionAmount::Fixed(1),
-                    turn: CostTurn::Own,
-                    guard: StepGuard::Always,
-                },
-            )],
-        }],
         cost_reductions: &[SpellReduction {
             source_only: true,
             filter: CastFilter::Any,

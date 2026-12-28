@@ -50,7 +50,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power: 13,
             toughness: 13,
         }),
-        static_ability_groups: GROUPS,
         scaling_modifiers: &[MODIFIER],
         ..CardExtras::EMPTY
     },

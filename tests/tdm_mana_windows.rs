@@ -35,10 +35,6 @@ const FREE_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const DRACOGENESIS: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: FREE_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: FREE_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -49,10 +45,6 @@ const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TAX: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: TAX_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TAX_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ACT_TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -63,10 +55,6 @@ const ACT_TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const ACT_TAX: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: ACT_TAX_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: ACT_TAX_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PRODUCER: CardRules = CardRules {
@@ -250,10 +238,6 @@ fn priority_basic_intrinsic_granted_and_zero_cost_mana_abilities_remain_availabl
     const GRANT: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: LAND,
-        extras: &CardExtras {
-            static_ability_groups: LAND,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const EXPLICIT_ZERO: CardRules = CardRules {
@@ -345,10 +329,6 @@ fn target_equip_discount_uses_final_zero_or_positive_total() {
     const REDUCER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         static_groups: GROUP,
-        extras: &CardExtras {
-            static_ability_groups: GROUP,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _s = fixture_rules::activate(&[
@@ -477,10 +457,6 @@ fn positive_cost_payable_entirely_by_delve_keeps_its_initial_mana_window() {
     const C: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: DELVE_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: DELVE_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _s = fixture_rules::activate(&[(Card::GrizzlyBears, &C)]);
@@ -688,7 +664,6 @@ fn spell_reduction_to_zero_closes_window_but_a_positive_tax_still_opens_it() {
         effect: Effect::Creature(2, 2),
         static_groups: GROUP,
         extras: &CardExtras {
-            static_ability_groups: GROUP,
             cost_reductions: &[RED],
             ..CardExtras::EMPTY
         },

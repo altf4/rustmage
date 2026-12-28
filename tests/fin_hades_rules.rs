@@ -16,7 +16,6 @@ const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: GRAVEYARD_PLAY,
     extras: &CardExtras {
-        static_ability_groups: GRAVEYARD_PLAY,
         zone_replacement: Some(ZoneReplacementRule::ExileControllerGraveyard),
         ..CardExtras::EMPTY
     },

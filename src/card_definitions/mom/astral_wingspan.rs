@@ -23,7 +23,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }),
     extras: &CardExtras {
         has_convoke: true,
-        static_ability_groups: AURA_ABILITIES,
         ..CardExtras::EMPTY
     },
     static_groups: AURA_ABILITIES,

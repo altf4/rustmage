@@ -21,9 +21,5 @@ const ANTHEM: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: ANTHEM,
-    extras: &CardExtras {
-        static_ability_groups: ANTHEM,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

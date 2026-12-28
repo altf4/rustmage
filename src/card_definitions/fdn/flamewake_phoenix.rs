@@ -1,21 +1,9 @@
 // Direct typed behavior; complete Oracle and pinned executable sources reviewed.
-const STATIC_GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::HASTE)],
-    },
-    StaticAbilityGroup {
-        line: 2,
-        first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::AttacksEachCombat],
-    },
-];
+const STATIC_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 2,
+    first_layer: AbilityLayer::Rule,
+    fragments: &[StaticAbilityFragment::AttacksEachCombat],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING.union(Keywords::HASTE),
@@ -45,9 +33,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     static_groups: STATIC_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: STATIC_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

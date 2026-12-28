@@ -12,10 +12,6 @@ const DISCOUNT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const DISCOUNT: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: DISCOUNT_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: DISCOUNT_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const VARIABLE_TARGETS: CardRules = CardRules {

@@ -34,9 +34,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[],
 
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

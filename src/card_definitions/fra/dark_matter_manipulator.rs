@@ -36,7 +36,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         scaling_modifiers: &[MODIFIER],
         ..CardExtras::EMPTY
     },

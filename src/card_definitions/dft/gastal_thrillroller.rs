@@ -1,14 +1,8 @@
 // Complete Oracle/XMage: temporary entry animation, ordinary Crew and finality on graveyard return.
 const KEYS: Keywords = Keywords::HASTE.union(Keywords::TRAMPLE);
-const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(KEYS)],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: KEYS,
-    static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
@@ -73,7 +67,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power: 4,
             toughness: 2,
         }),
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

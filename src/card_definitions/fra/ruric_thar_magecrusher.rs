@@ -4,25 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH
         .union(Keywords::VIGILANCE)
         .union(Keywords::TRAMPLE),
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::REACH
-                    .union(Keywords::VIGILANCE)
-                    .union(Keywords::TRAMPLE),
-            )],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::SourceHasNotDealtCombatDamage,
-                keywords: Keywords::HEXPROOF,
-            }],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
+            condition: StatValue::SourceHasNotDealtCombatDamage,
+            keywords: Keywords::HEXPROOF,
+        }],
+    }],
     extras: &CardExtras {
         uncounterable: true,
         ..CardExtras::EMPTY

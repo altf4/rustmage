@@ -667,7 +667,6 @@ const GRAVE_CASTER: CardRules = CardRules {
     static_groups: GRAVE_COST,
     extras: &rustmage_core::cards::authored::CardExtras {
         cost_reductions: &[CAST_DISCOUNT],
-        static_ability_groups: GRAVE_COST,
         ..rustmage_core::cards::authored::CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {

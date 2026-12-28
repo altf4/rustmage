@@ -31,7 +31,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
     }],
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         replacement_effects: &[BONUS],
         ..CardExtras::EMPTY
     },

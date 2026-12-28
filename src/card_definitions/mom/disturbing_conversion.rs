@@ -25,10 +25,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     }),
     static_groups: AURA_STATS,
-    extras: &CardExtras {
-        static_ability_groups: AURA_STATS,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,

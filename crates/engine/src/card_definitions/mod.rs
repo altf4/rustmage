@@ -357,13 +357,12 @@ impl CardRules {
                 self.triggers.is_empty()
                     && self.activated.is_empty()
                     && self.static_groups.is_empty()
-                    && self.extras.static_ability_groups.is_empty()
                     && self.extras.entry_copy.is_none()
                     && self.extras.entry_exile_counters.is_none(),
                 "abilityless definition has rules abilities"
             );
             assert!(
-                self.keywords.0 == 0 && self.aura.is_none() && self.extras.aura.is_none(),
+                self.keywords.0 == 0 && self.aura.is_none(),
                 "abilityless definition has keywords or enchant ability"
             );
         }
@@ -671,10 +670,7 @@ pub struct CardExtras {
     pub chosen_entry_counters: Option<CounterKind>,
     pub static_modifiers: &'static [StaticModifier],
     pub equipment: Option<EquipmentSpec>,
-    pub aura: Option<AuraSpec>,
-    pub static_ability_groups: &'static [StaticAbilityGroup],
     pub live_static_effects: &'static [LiveStaticEffect],
-    pub tiered_costs: Option<&'static [ManaCost]>,
     /// Cast-time conditions for specified modal options.
     pub cast_mode_requirements: &'static [(u16, StatValue)],
     pub base_stat_setter: Option<BaseStatSetter>,
@@ -906,10 +902,7 @@ impl CardExtras {
         chosen_entry_counters: None,
         static_modifiers: &[],
         equipment: None,
-        aura: None,
-        static_ability_groups: &[],
         live_static_effects: &[],
-        tiered_costs: None,
         cast_mode_requirements: &[],
         base_stat_setter: None,
         combat_restriction: None,
@@ -1041,8 +1034,4 @@ pub fn rules(card: Card) -> Option<&'static CardRules> {
 /// through the same lookup as the rest of the authored rules.
 pub(super) fn extras(card: Card) -> &'static CardExtras {
     rules(card).map_or(&CardExtras::EMPTY, |rules| rules.extras)
-}
-
-pub fn mode_costs(card: Card) -> Option<&'static [ManaCost]> {
-    rules(card).and_then(|r| r.mode_costs)
 }

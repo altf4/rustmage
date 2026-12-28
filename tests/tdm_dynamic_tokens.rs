@@ -1,7 +1,7 @@
 //! Shared sampled copiable bases and exact untargeted Endure recipients.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -88,10 +88,6 @@ const BARRIER_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const BARRIER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: BARRIER_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: BARRIER_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

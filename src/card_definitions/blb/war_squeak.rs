@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
     triggers: &[TriggeredAbility {
@@ -50,30 +49,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachmentKeywords(Keywords::HASTE),
         ],
     }],
-    extras: &CardExtras {
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: -1,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-                keywords: Keywords::HASTE,
-            },
-        }),
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[
-                StaticAbilityFragment::AttachmentStats(Stats {
-                    power: 1,
-                    toughness: 1,
-                }),
-                StaticAbilityFragment::AttachmentKeywords(Keywords::HASTE),
-            ],
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -32,7 +32,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: STATIC_GROUPS,
     extras: &CardExtras {
         keyword_grants: &[OWN_TURN_HEXPROOF],
-        static_ability_groups: STATIC_GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

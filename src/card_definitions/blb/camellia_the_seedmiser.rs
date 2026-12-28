@@ -67,67 +67,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     entry: EntryTapped::Never,
     keywords: Keywords::MENACE,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(
-                0,
-                KeywordGrant {
-                    condition: None,
-                    requires_life_gain: false,
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: true,
-                        subtype: Some("Squirrel"),
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
-                    source_only: false,
-                    own_turn: false,
-                    keywords: Keywords::MENACE,
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            0,
+            KeywordGrant {
+                condition: None,
+                requires_life_gain: false,
+                filter: CreatureFilter {
+                    relation: 0,
+                    other: true,
+                    subtype: Some("Squirrel"),
+                    keyword: Keywords::NONE,
+                    attacking: false,
+                    tokens: None,
+                    artifact: false,
                 },
-            )],
-        },
-    ],
+                source_only: false,
+                own_turn: false,
+                keywords: Keywords::MENACE,
+            },
+        )],
+    }],
     extras: &CardExtras {
-        static_ability_groups: &[
-            StaticAbilityGroup {
-                line: 0,
-                first_layer: AbilityLayer::Ability,
-                fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-            },
-            StaticAbilityGroup {
-                line: 1,
-                first_layer: AbilityLayer::Ability,
-                fragments: &[StaticAbilityFragment::KeywordGrant(
-                    0,
-                    KeywordGrant {
-                        condition: None,
-                        requires_life_gain: false,
-                        filter: CreatureFilter {
-                            relation: 0,
-                            other: true,
-                            subtype: Some("Squirrel"),
-                            keyword: Keywords::NONE,
-                            attacking: false,
-                            tokens: None,
-                            artifact: false,
-                        },
-                        source_only: false,
-                        own_turn: false,
-                        keywords: Keywords::MENACE,
-                    },
-                )],
-            },
-        ],
         keyword_grants: &[KeywordGrant {
             condition: None,
             requires_life_gain: false,

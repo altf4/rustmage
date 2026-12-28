@@ -15,26 +15,17 @@ const HEROES: KeywordGrant = KeywordGrant {
     own_turn: false,
     keywords: Keywords::HEXPROOF,
 };
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::FIRST_STRIKE,
-        )],
-    },
-    StaticAbilityGroup {
-        line: 2,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, HEROES),
-            StaticAbilityFragment::PlayerHexproofIfSourceCounter {
-                kind: CounterKind::Shield,
-                minimum: 1,
-            },
-        ],
-    },
-];
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 2,
+    first_layer: AbilityLayer::Ability,
+    fragments: &[
+        StaticAbilityFragment::KeywordGrant(0, HEROES),
+        StaticAbilityFragment::PlayerHexproofIfSourceCounter {
+            kind: CounterKind::Shield,
+            minimum: 1,
+        },
+    ],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::FIRST_STRIKE,
@@ -42,7 +33,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         fixed_entry_counters: &[(CounterKind::Shield, 1)],
         keyword_grants: &[HEROES],
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

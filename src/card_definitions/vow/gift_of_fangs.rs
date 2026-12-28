@@ -34,11 +34,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
     aura: Some(AURA),
     static_groups: AURA_GROUPS,
-    extras: &CardExtras {
-        aura: Some(AURA),
-        static_ability_groups: AURA_GROUPS,
-        ..CardExtras::EMPTY
-    },
 
     ..CardRules::EMPTY
 };

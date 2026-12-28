@@ -22,19 +22,11 @@ const HOLO_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const OVERFLOW: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: OVERFLOW_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: OVERFLOW_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const HOLODECK: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: HOLO_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: HOLO_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const AURA_OR_EQUIPMENT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -44,10 +36,6 @@ const AURA_OR_EQUIPMENT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 const AURA_OR_EQUIPMENT: CardRules = CardRules {
     static_groups: AURA_OR_EQUIPMENT_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: AURA_OR_EQUIPMENT_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..OVERFLOW
 };
 const WEB_HART: CardRules = CardRules {

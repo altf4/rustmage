@@ -23,17 +23,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             optional_skip: None,
         }],
     }],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::TRAMPLE)],
-        },
-    ],
     ..CardRules::EMPTY
 };

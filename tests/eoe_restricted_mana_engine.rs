@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -54,10 +54,6 @@ const ARTIFACT_MANA: &[StaticAbilityGroup] = &[
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: ARTIFACT_MANA,
-    extras: &CardExtras {
-        static_ability_groups: ARTIFACT_MANA,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const CREATURE_PROVIDER: CardRules = CardRules {
@@ -161,10 +157,6 @@ const FOOD_PROVIDER: CardRules = CardRules {
         ..LIFE_ABILITY
     }],
     static_groups: FOOD_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: FOOD_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -534,10 +526,6 @@ const RECIPIENT_COLOR_GRANTS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const MILL_RETRIEVER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: RECIPIENT_COLOR_GRANTS,
-    extras: &CardExtras {
-        static_ability_groups: RECIPIENT_COLOR_GRANTS,
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         cost: ActivationCost {
             generic: 1,

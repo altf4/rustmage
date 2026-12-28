@@ -24,11 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    static_groups: &[StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::HASTE)],
-    }],
     extras: &CardExtras {
         disguise: Some(DisguiseSpec {
             mana: ManaCost {

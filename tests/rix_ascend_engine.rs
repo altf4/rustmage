@@ -459,7 +459,6 @@ const CHOSEN_BLESSING: CardRules = CardRules {
     static_groups: CHOSEN_GROUPS,
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CreatureType),
-        static_ability_groups: CHOSEN_GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

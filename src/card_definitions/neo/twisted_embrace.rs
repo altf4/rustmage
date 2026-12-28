@@ -50,10 +50,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[Instruction::Destroy],
     }],
-    extras: &CardExtras {
-        aura: Some(ENCHANT),
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -24,10 +24,6 @@ const GROUPS: &[StaticAbilityGroup] = &[
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);

@@ -70,10 +70,6 @@ const ARREST: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AttachedCannotCrewVehicles],
     }],
-    extras: &CardExtras {
-        aura: Some(AURA_SPEC),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

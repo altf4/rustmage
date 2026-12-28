@@ -44,9 +44,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         once_per_turn: false,
     }],
-    extras: &CardExtras {
-        aura: Some(AURA),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

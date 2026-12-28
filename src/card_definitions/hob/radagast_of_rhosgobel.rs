@@ -23,7 +23,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 5),
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         cast_timing_grants: &[CastFilter::Creature],
         cast_timing_guard: FIRST,
         cost_reductions: &[REDUCTION],

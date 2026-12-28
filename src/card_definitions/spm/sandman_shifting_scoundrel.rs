@@ -17,26 +17,16 @@ const STATS: DynamicStats = DynamicStats {
     power: Some(LAND_COUNT),
     toughness: Some(LAND_COUNT),
 };
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::NO_POWER_LE_TWO_BLOCKERS,
-        )],
-    },
-];
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Cda,
+    fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     keywords: Keywords::NO_POWER_LE_TWO_BLOCKERS,
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         dynamic_stats: Some(STATS),
         ..CardExtras::EMPTY
     },

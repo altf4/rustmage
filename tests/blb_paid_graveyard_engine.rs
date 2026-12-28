@@ -70,10 +70,6 @@ const LIFE_RULE: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const LIFE_PROVIDER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: LIFE_RULE,
-    extras: &CardExtras {
-        static_ability_groups: LIFE_RULE,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

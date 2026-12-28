@@ -12,7 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         counter_keyword_grants: &[(CounterKind::PlusOne, Keywords::VIGILANCE)],
         enters_prepared: true,
         prepared_spell: Some(Card(5456)),

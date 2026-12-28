@@ -320,11 +320,6 @@ fn attached_hexproof_lasts_only_for_the_exact_auras_entry_turn() {
         keywords: Keywords::FLASH,
         aura: Some(AURA),
         static_groups: GROUPS,
-        extras: &CardExtras {
-            aura: Some(AURA),
-            static_ability_groups: GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[(Card::from_name("Pacifism").unwrap(), &RESCUE)]);

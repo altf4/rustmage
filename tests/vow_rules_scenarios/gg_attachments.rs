@@ -33,10 +33,6 @@ const AURA: CardRules = CardRules {
         },
     }),
     static_groups: GROUP,
-    extras: &CardExtras {
-        static_ability_groups: GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 #[test]

@@ -14,7 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         replacement_effects: &[SPEC],
         ..CardExtras::EMPTY
     },

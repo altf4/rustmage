@@ -26,8 +26,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::AttachmentStats(BONUS.stats)],
     }],
-    extras: &CardExtras {
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

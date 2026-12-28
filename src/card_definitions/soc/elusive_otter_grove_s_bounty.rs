@@ -21,7 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         adventure_identity: Some("Elusive Otter // Grove's Bounty"),
         adventure_spell: Some(Card(5423)),
         ..CardExtras::EMPTY

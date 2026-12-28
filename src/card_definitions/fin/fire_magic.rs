@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
@@ -64,22 +63,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     entry: EntryTapped::Never,
     keywords: Keywords::NONE,
-    extras: &CardExtras {
-        tiered_costs: Some(&[
-            ManaCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 5,
-            },
-        ]),
-        ..CardExtras::EMPTY
-    },
+    mode_costs: Some(&[
+        ManaCost {
+            colored: [0, 0, 0, 0, 0, 0],
+            generic: 0,
+        },
+        ManaCost {
+            colored: [0, 0, 0, 0, 0, 0],
+            generic: 2,
+        },
+        ManaCost {
+            colored: [0, 0, 0, 0, 0, 0],
+            generic: 5,
+        },
+    ]),
     ..CardRules::EMPTY
 };

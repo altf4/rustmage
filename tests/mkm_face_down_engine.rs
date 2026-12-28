@@ -372,10 +372,6 @@ const TURN_UP_WATCH: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const WATCHDOG: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: TURN_UP_WATCH,
-    extras: &CardExtras {
-        static_ability_groups: TURN_UP_WATCH,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const FORCE_TURN_UP: CardRules = CardRules {

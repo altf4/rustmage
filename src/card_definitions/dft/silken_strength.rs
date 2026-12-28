@@ -32,9 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::UntapAttached],
     }],
     extras: &CardExtras {
-        aura: Some(AURA),
         aura_kind_or_subtype: Some("Vehicle"),
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

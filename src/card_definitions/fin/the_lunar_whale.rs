@@ -28,7 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     extras: &CardExtras {
-        static_ability_groups: STATIC,
         vehicle_stats: Some(Stats {
             power: 3,
             toughness: 5,

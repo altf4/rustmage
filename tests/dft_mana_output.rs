@@ -30,10 +30,6 @@ const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TAX: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: TAX_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TAX_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 fn named(name: &str) -> Card {
@@ -829,10 +825,6 @@ fn granted_dynamic_mana_uses_the_actual_power_after_manual_counter_removal() {
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
         aura: Some(AURA),
         static_groups: GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const PLAIN: CardRules = CardRules {

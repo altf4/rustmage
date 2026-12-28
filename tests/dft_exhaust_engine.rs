@@ -94,10 +94,6 @@ const REUSE_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const REUSE: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: REUSE_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: REUSE_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const REDUCE_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -119,7 +115,6 @@ const REDUCE: CardRules = CardRules {
         COUNTER,
     )],
     extras: &CardExtras {
-        static_ability_groups: REDUCE_GROUP,
         exhaust_mask: 1,
         ..CardExtras::EMPTY
     },
@@ -562,7 +557,6 @@ fn external_exhaust_grants_keep_separate_use_keys_from_recipient_and_other_grant
             &[Instruction::GainLife(PlayerSet::Controller, 1)],
         )],
         extras: &CardExtras {
-            static_ability_groups: GRANT_GROUP,
             exhaust_mask: 1,
             ..CardExtras::EMPTY
         },
@@ -697,10 +691,6 @@ fn distinct_borrowed_exhaust_abilities_retain_donor_slot_history_and_reuse_indep
     const BORROWER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         static_groups: GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[

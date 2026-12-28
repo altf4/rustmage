@@ -33,31 +33,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         aura_kind_or_subtype: Some("Food"),
         ..CardExtras::EMPTY
     },
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLASH)],
-        },
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Type,
-            fragments: &[
-                StaticAbilityFragment::AttachedCharacteristics(&AttachedCharacteristics {
-                    name: None,
-                    form: PermanentForm::FoodArtifact,
-                    creature_types: &[],
-                    colors: &[],
-                    base: None,
-                }),
-                StaticAbilityFragment::RemoveAttachedAbilities,
-                StaticAbilityFragment::AttachmentActivation {
-                    ability: 0,
-                    tap_attachment: false,
-                },
-            ],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 2,
+        first_layer: AbilityLayer::Type,
+        fragments: &[
+            StaticAbilityFragment::AttachedCharacteristics(&AttachedCharacteristics {
+                name: None,
+                form: PermanentForm::FoodArtifact,
+                creature_types: &[],
+                colors: &[],
+                base: None,
+            }),
+            StaticAbilityFragment::RemoveAttachedAbilities,
+            StaticAbilityFragment::AttachmentActivation {
+                ability: 0,
+                tap_attachment: false,
+            },
+        ],
+    }],
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

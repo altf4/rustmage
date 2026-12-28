@@ -134,10 +134,6 @@ const REALM_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const REALM: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: REALM_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: REALM_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

@@ -38,10 +38,6 @@ const ENCHANTMENT_REQUIREMENT: CardRules = CardRules {
             StaticAbilityFragment::AttachedCreatureAttacksEachCombat,
         ],
     }],
-    extras: &CardExtras {
-        aura: Some(FUROR_AURA),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PLAYER_ATTACK_TAX: CardRules = CardRules {

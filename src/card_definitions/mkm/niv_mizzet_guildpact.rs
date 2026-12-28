@@ -31,9 +31,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     }],
-    extras: &CardExtras {
-        static_ability_groups: HEXPROOF,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

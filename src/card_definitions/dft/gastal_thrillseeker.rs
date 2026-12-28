@@ -30,9 +30,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GainLife(PlayerSet::Controller, 1),
         ],
     }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

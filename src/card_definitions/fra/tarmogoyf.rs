@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     triggers: &[],
@@ -32,25 +31,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Cda,
-            fragments: &[StaticAbilityFragment::DynamicStats(
-                0,
-                DynamicStats {
-                    power: Some(StatExpr {
-                        value: StatValue::GraveyardCardTypes,
-                        multiplier: 1,
-                        offset: 0,
-                    }),
-                    toughness: Some(StatExpr {
-                        value: StatValue::GraveyardCardTypes,
-                        multiplier: 1,
-                        offset: 1,
-                    }),
-                },
-            )],
-        }],
         dynamic_stats: Some(DynamicStats {
             power: Some(StatExpr {
                 value: StatValue::GraveyardCardTypes,

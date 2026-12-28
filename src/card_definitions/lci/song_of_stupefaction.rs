@@ -46,7 +46,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Vehicle"),
         scaling_modifiers: &[SCALE],
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

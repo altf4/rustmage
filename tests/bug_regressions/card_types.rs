@@ -15,10 +15,19 @@ fn catalogue_and_fixture_extras_share_the_same_lookup() {
         let card = Card::test_index(id.try_into().unwrap());
         assert_eq!(card.has_convoke(), rules.extras.has_convoke);
         assert_eq!(card.has_improvise(), rules.extras.has_improvise);
+        assert_eq!(card.aura(), rules.aura);
+        assert_eq!(card.tiered_costs(), rules.mode_costs);
+        assert!(std::ptr::eq(
+            card.static_ability_groups(),
+            rules.static_groups
+        ));
     }
     let missing = Card::test_index(u16::MAX);
     assert!(!missing.has_convoke());
     assert!(!missing.has_improvise());
+    assert!(missing.aura().is_none());
+    assert!(missing.tiered_costs().is_none());
+    assert!(missing.static_ability_groups().is_empty());
     let _fixture = fixture_rules::activate(&[(
         Card::Shock,
         &CardRules {

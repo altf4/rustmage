@@ -1,7 +1,7 @@
 //! Independent hidden exile entitlements and explicit graveyard casting routes.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -66,10 +66,6 @@ const ROUTE_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const WICKER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: ROUTE_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: ROUTE_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ARTIFACT_MANA: CardRules = CardRules {
@@ -100,10 +96,6 @@ const PREVENT_SAC_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const PREVENT_SAC: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: PREVENT_SAC_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: PREVENT_SAC_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 fn named(name: &str) -> Card {

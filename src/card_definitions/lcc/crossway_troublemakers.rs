@@ -38,7 +38,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     static_groups: STATIC_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: STATIC_GROUPS,
         keyword_grants: &[ATTACKING_VAMPIRES],
         ..CardExtras::EMPTY
     },

@@ -4,11 +4,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     static_groups: &[
         StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-        },
-        StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::LifeGainAdditional(1)],
@@ -33,36 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     extras: &CardExtras {
-        static_ability_groups: &[
-            StaticAbilityGroup {
-                line: 0,
-                first_layer: AbilityLayer::Ability,
-                fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-            },
-            StaticAbilityGroup {
-                line: 1,
-                first_layer: AbilityLayer::Rule,
-                fragments: &[StaticAbilityFragment::LifeGainAdditional(1)],
-            },
-            StaticAbilityGroup {
-                line: 2,
-                first_layer: AbilityLayer::Modify,
-                fragments: &[StaticAbilityFragment::ScalingModifier(
-                    0,
-                    ScalingModifier {
-                        subject: Subject::Source,
-                        value: StatValue::AtLeast {
-                            value: &StatValue::ControllerLife,
-                            minimum: 25,
-                        },
-                        stats: Stats {
-                            power: 2,
-                            toughness: 2,
-                        },
-                    },
-                )],
-            },
-        ],
         scaling_modifiers: &[ScalingModifier {
             subject: Subject::Source,
             value: StatValue::AtLeast {

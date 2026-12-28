@@ -21,20 +21,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             keywords: Keywords::FIRST_STRIKE,
         }],
     }],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLASH)],
-        },
-        StaticAbilityGroup {
-            line: 3,
-            first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStats(Stats {
-                power: 2,
-                toughness: 0,
-            })],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 3,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::AttachmentStats(Stats {
+            power: 2,
+            toughness: 0,
+        })],
+    }],
     ..CardRules::EMPTY
 };

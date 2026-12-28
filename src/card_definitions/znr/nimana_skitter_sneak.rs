@@ -35,7 +35,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     static_groups: THRESHOLD_ABILITY,
     extras: &CardExtras {
-        static_ability_groups: THRESHOLD_ABILITY,
         scaling_modifiers: &[BONUS],
         ..CardExtras::EMPTY
     },

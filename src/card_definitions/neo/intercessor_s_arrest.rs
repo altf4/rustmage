@@ -28,7 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        aura: Some(AURA),
         combat_restriction: Some(RESTRICTION),
         ..CardExtras::EMPTY
     },

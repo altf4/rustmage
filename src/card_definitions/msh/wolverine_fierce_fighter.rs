@@ -1,19 +1,12 @@
 // Full frozen Oracle and pinned Java; healing preserves simultaneous damage and history.
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::HASTE)],
-    },
-    StaticAbilityGroup {
-        line: 2,
-        first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::Replacement(
-            0,
-            ReplacementSpec::HealPreviousDamageToSelf,
-        )],
-    },
-];
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 2,
+    first_layer: AbilityLayer::Rule,
+    fragments: &[StaticAbilityFragment::Replacement(
+        0,
+        ReplacementSpec::HealPreviousDamageToSelf,
+    )],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     keywords: Keywords::HASTE,
@@ -38,7 +31,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         replacement_effects: &[ReplacementSpec::HealPreviousDamageToSelf],
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

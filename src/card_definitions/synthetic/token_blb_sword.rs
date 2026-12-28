@@ -31,7 +31,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             stats: BOOST,
             keywords: Keywords::NONE,
         }),
-        static_ability_groups: EQUIPPED,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

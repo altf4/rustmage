@@ -45,7 +45,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },

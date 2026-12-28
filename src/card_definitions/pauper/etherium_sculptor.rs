@@ -15,20 +15,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(
-                0,
-                SpellReduction {
-                    source_only: false,
-                    filter: CastFilter::Artifact,
-                    amount: SpellReductionAmount::Fixed(1),
-                    turn: CostTurn::Any,
-                    guard: StepGuard::Always,
-                },
-            )],
-        }],
         cost_reductions: &[SpellReduction {
             source_only: false,
             filter: CastFilter::Artifact,

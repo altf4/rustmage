@@ -2,21 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::HASTE,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::HASTE)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::CounterKeywordOther(
-                CounterKind::PlusOne,
-                Keywords::HASTE,
-            )],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::CounterKeywordOther(
+            CounterKind::PlusOne,
+            Keywords::HASTE,
+        )],
+    }],
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

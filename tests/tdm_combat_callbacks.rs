@@ -178,7 +178,6 @@ const ADD_FOOD: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: FOOD_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: FOOD_GROUPS,
         replacement_effects: &[ADD_FOOD_SPEC],
         ..CardExtras::EMPTY
     },

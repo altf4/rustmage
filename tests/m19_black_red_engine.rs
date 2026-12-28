@@ -977,7 +977,6 @@ const CHOSEN_LAND_BLANKER: CardRules = CardRules {
     static_groups: CHOSEN_LAND_BLANKER_GROUP,
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NonbasicLandCardName),
-        static_ability_groups: CHOSEN_LAND_BLANKER_GROUP,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

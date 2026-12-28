@@ -30,11 +30,6 @@ const fn activated(
         once_per_turn: false,
     }
 }
-const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     keywords: Keywords::FLYING,
@@ -74,10 +69,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[Instruction::Draw(PlayerSet::Targeted, 4)],
         ),
     ],
-    static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

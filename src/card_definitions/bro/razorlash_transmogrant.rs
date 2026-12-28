@@ -1,13 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     keywords: Keywords::CANT_BLOCK,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::CANT_BLOCK,
-        )],
-    }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
             colored: [0, 0, 2, 0, 0, 0],

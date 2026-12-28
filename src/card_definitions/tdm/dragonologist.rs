@@ -25,9 +25,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remainder: LibraryRemainder::BottomRandom,
         })],
     }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

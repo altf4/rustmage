@@ -34,7 +34,6 @@ const EQUIPMENT: CardRules = CardRules {
             },
             keywords: Keywords::NONE,
         }),
-        static_ability_groups: GRANT,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

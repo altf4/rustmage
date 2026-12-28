@@ -50,10 +50,6 @@ const EVASION: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const WATCHER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: EVASION,
-    extras: &CardExtras {
-        static_ability_groups: EVASION,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PlayerAttacksWithAtLeast(2),
         targets: TargetPlan::NONE,

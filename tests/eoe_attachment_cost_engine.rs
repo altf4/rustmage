@@ -44,7 +44,6 @@ const BRACELET: CardRules = CardRules {
     static_groups: GRANTS,
     extras: &CardExtras {
         equipment: Some(BONUS),
-        static_ability_groups: GRANTS,
         attachment_activation_exile_costs: &[0],
         activation_generic_reductions: &[(0, ActivationGenericReduction::SourcePower)],
         ..CardExtras::EMPTY

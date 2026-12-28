@@ -95,7 +95,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             keywords: Keywords::FLYING,
         }),
-        static_ability_groups: EQUIPPED,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

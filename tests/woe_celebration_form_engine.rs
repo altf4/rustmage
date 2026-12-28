@@ -16,32 +16,24 @@ const BASE: BaseStatSetter = BaseStatSetter {
         minimum: 2,
     }),
 };
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::HASTE)],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Type,
-        fragments: &[
-            StaticAbilityFragment::SourceCelebrationCreatureForm {
-                subtypes: &["Dragon"],
-                keywords: Keywords::FLYING,
-                activation: 0,
-            },
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
-        ],
-    },
-];
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 1,
+    first_layer: AbilityLayer::Type,
+    fragments: &[
+        StaticAbilityFragment::SourceCelebrationCreatureForm {
+            subtypes: &["Dragon"],
+            keywords: Keywords::FLYING,
+            activation: 0,
+        },
+        StaticAbilityFragment::BaseStatSetter(0, BASE),
+    ],
+}];
 const FORM: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::HASTE,
     static_groups: GROUPS,
     extras: &CardExtras {
         base_stat_setter: Some(BASE),
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {

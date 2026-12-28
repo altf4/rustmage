@@ -27,7 +27,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[STATIC],
     extras: &CardExtras {
         starting_loyalty: 5,
-        static_ability_groups: &[STATIC],
         replacement_effects: &[TOKEN_DOUBLING],
         ..CardExtras::EMPTY
     },

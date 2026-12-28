@@ -32,9 +32,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::DEFENDER,
     static_groups: LOOKOUT_ABILITIES,
-    extras: &CardExtras {
-        static_ability_groups: LOOKOUT_ABILITIES,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

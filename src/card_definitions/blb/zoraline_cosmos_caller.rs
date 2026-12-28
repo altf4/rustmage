@@ -3,11 +3,6 @@ const KEYWORDS: Keywords = Keywords::FLYING.union(Keywords::VIGILANCE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: KEYWORDS,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(KEYWORDS)],
-    }],
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::ControlledSubtypeAttacks {

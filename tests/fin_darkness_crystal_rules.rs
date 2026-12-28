@@ -237,10 +237,6 @@ fn a_payment_preview_uses_one_replacement_and_preserves_life_results() {
     const EXTRA_GAIN: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         static_groups: ADD_LIFE,
-        extras: &CardExtras {
-            static_ability_groups: ADD_LIFE,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules =

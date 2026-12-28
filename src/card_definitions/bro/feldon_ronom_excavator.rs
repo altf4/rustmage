@@ -9,12 +9,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     keywords: Keywords::HASTE.union(Keywords::CANT_BLOCK),
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::HASTE.union(Keywords::CANT_BLOCK),
-        )],
-    }],
     ..CardRules::EMPTY
 };

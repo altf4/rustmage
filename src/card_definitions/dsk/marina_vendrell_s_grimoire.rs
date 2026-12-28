@@ -47,9 +47,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     static_groups: GRIMOIRE_RULES,
-    extras: &CardExtras {
-        static_ability_groups: GRIMOIRE_RULES,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

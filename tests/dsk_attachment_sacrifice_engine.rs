@@ -54,10 +54,6 @@ const STAY: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 
 const PREVENT_MOVE: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        static_ability_groups: STAY,
-        ..CardExtras::EMPTY
-    },
     static_groups: STAY,
     ..CardRules::EMPTY
 };
@@ -90,10 +86,6 @@ const AURA: CardRules = CardRules {
         }],
     }],
     aura: Some(ENCHANT_CREATURE),
-    extras: &CardExtras {
-        aura: Some(ENCHANT_CREATURE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

@@ -38,7 +38,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::NONE,
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         entry_choice: Some(EntryChoiceKind::NamedModes(MODES)),
         entry_mode_triggers: &[(0, 1)],
         ..CardExtras::EMPTY

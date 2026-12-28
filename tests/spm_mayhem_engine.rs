@@ -27,7 +27,6 @@ const GRANT: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GRANT_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GRANT_GROUPS,
         cost_reductions: &[GRAVEYARD_REDUCTION],
         ..CardExtras::EMPTY
     },

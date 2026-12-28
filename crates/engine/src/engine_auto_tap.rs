@@ -150,7 +150,6 @@ impl Game {
                         | F::DeathBaronLord
                         | F::StaticModifier(..)
                         | F::ScalingModifier(..)
-                        | F::IntrinsicKeywords(_)
                         | F::ControlledCreatureScaling { .. }
                         | F::ControlledLegendaryCreatureBonus(_)
                         | F::OtherControlledLegendaryCreatureBonus(_)

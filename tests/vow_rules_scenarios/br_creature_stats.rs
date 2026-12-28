@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const AURA: AuraSpec = AuraSpec {
@@ -37,11 +37,6 @@ const GIFT: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
     aura: Some(AURA),
     static_groups: AURA_GROUPS,
-    extras: &CardExtras {
-        aura: Some(AURA),
-        static_ability_groups: AURA_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -91,10 +86,6 @@ const SCALES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: SCALES,
-    extras: &CardExtras {
-        static_ability_groups: SCALES,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

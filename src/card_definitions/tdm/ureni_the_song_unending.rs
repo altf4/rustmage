@@ -1,17 +1,5 @@
 // Divide the frozen land count at announcement, retaining each target's share.
 const PROTECTION: Keywords = Keywords::PROTECTION_WHITE.union(Keywords::PROTECTION_BLACK);
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(PROTECTION)],
-    },
-];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(10, 10),
     triggers: &[TriggeredAbility {
@@ -53,10 +41,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     entry: EntryTapped::Never,
     keywords: Keywords::FLYING.union(PROTECTION),
-    static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

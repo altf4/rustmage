@@ -55,10 +55,6 @@ const DISCOUNT_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const NINJUTSU_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: DISCOUNT_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: DISCOUNT_GROUP,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::NinjutsuActivated,
         targets: TargetPlan::NONE,
