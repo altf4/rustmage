@@ -6587,6 +6587,10 @@ pub enum Instruction {
     SetControllerLifeToStarting,
     /// Set the controller's life by gaining or losing the difference from a signed total.
     SetControllerLife(ResolvedStatValue),
+    SetPlayersLife {
+        players: PlayerSet,
+        value: ResolvedStatValue,
+    },
     /// Exchange with the targeted player, optionally drawing the controller's actual loss.
     ExchangeLifeTotalsWithTarget {
         draw_controller_loss: bool,

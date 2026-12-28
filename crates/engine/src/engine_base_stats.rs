@@ -152,6 +152,10 @@ impl Game {
                     value: ResolvedStatValue::EnteringPower,
                     ..
                 } | Instruction::SetControllerLife(ResolvedStatValue::EnteringPower)
+                    | Instruction::SetPlayersLife {
+                        value: ResolvedStatValue::EnteringPower,
+                        ..
+                    }
                     | Instruction::IfEnteringPowerGreaterThanSource { .. }
                     | Instruction::DamageByEnteringPower
             )

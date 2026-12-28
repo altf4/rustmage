@@ -6285,6 +6285,10 @@ impl Game {
                     | Instruction::GainLifeScaled(PlayerSet::TargetController, _)
                     | Instruction::LoseLife(PlayerSet::TargetController, _)
                     | Instruction::LoseLifeScaled(PlayerSet::TargetController, _)
+                    | Instruction::SetPlayersLife {
+                        players: PlayerSet::TargetController,
+                        ..
+                    }
                     | Instruction::SetPlayersLifeToHalfStarting {
                         players: PlayerSet::TargetController,
                         ..
@@ -20434,9 +20438,16 @@ impl Game {
                 Instruction::SetControllerLifeToStarting => {
                     self.set_player_life(item.controller, STARTING_LIFE);
                 }
-                Instruction::SetControllerLife(value) => {
+                Instruction::SetControllerLife(value)
+                | Instruction::SetPlayersLife { value, .. } => {
+                    let players = match instruction {
+                        Instruction::SetPlayersLife { players, .. } => players,
+                        _ => PlayerSet::Controller,
+                    };
                     if let Some(total) = self.resolved_stat_value(&item, value) {
-                        self.set_player_life(item.controller, total);
+                        for player in self.program_players(players, &item) {
+                            self.set_player_life(player, total);
+                        }
                     }
                 }
                 Instruction::GainLifeIfControlsAny { filters, amount } => {

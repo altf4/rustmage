@@ -20,7 +20,10 @@ const FIXED_LIFE: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: false,
         })),
-        program: &[Instruction::SetControllerLife(ResolvedStatValue::Fixed(1))],
+        program: &[Instruction::SetPlayersLife {
+            players: PlayerSet::Targeted,
+            value: ResolvedStatValue::Fixed(1),
+        }],
         cycling: false,
         sorcery: true,
         once_per_turn: false,
