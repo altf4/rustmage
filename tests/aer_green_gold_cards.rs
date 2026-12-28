@@ -419,3 +419,570 @@ fn tusker_grants_counters_to_other_creatures_controlled_at_resolution() {
         (5, 5)
     );
 }
+
+fn target(card: CardId) -> Action {
+    Action::ChooseTarget {
+        target: Target::Card(card),
+    }
+}
+
+fn finish_library(game: &mut Game) {
+    for _ in 0..8 {
+        let actions = game.legal_actions();
+        if actions.contains(&Action::FinishLibrarySelection) {
+            act(game, Action::FinishLibrarySelection);
+        } else if let Some(action) = actions.into_iter().find(|a| {
+            matches!(
+                a,
+                Action::SelectLibrary { .. } | Action::OrderLibraryBottom { .. }
+            )
+        }) {
+            act(game, action);
+        } else {
+            return;
+        }
+    }
+    panic!("unexpected library continuation");
+}
+
+fn search_graveyard(game: &mut Game, card: CardId) {
+    act(
+        game,
+        Action::ChooseSearchZones {
+            library: false,
+            graveyard: true,
+        },
+    );
+    act(game, Action::ChooseSearch { card });
+    act(game, Action::FinishSearch);
+    settle(game);
+}
+
+#[test]
+fn cowl_and_hidden_stockpile_use_private_scry_and_public_end_step_revolt() {
+    let mut game = scenario(P);
+    let stockpile = cast_permanent(&mut game, "Hidden Stockpile");
+    let fodder = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let top = put(&mut game, P, "Shock", Zone::Library);
+    choose(
+        &mut game,
+        |a| matches!(a, Action::AnnounceActivate { card, ability: 0, .. } if *card == stockpile),
+    );
+    let object = game.object_ref(fodder);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    pay(&mut game);
+    pass_pair(&mut game);
+    assert!(game.observe(P.other()).library_selection.is_none());
+    let scry = game.legal_actions().into_iter().find(|a| matches!(a, Action::ArrangeLibrary { card, destination: rustmage_core::engine::LibraryDestination::Top } if *card == top)).unwrap();
+    act(&mut game, scry);
+    settle(&mut game);
+    assert_eq!(game.object_view(fodder).zone, Zone::Graveyard);
+    advance(&mut game, |g| !g.state.stack.is_empty());
+    settle(&mut game);
+    assert_eq!(
+        game.state
+            .objects
+            .iter()
+            .filter(|o| o.zone == Zone::Battlefield && o.card == Card::from_catalogue_id(5487))
+            .count(),
+        1
+    );
+
+    let mut cowl = scenario(P);
+    cast_permanent(&mut cowl, "Aid from the Cowl");
+    tap_sacrifice_artifact(&mut cowl);
+    let under = put(&mut cowl, P, "Forest", Zone::Library);
+    let reveal = put(&mut cowl, P, "Grizzly Bears", Zone::Library);
+    advance(&mut cowl, |g| !g.state.stack.is_empty());
+    pass_pair(&mut cowl);
+    let public = cowl.observe(P.other()).library_selection.unwrap();
+    assert!(public.public);
+    assert_eq!(public.remaining[0].id, reveal);
+    let mut enter = cowl.clone();
+    act(&mut enter, Action::SelectLibrary { card: reveal });
+    finish_library(&mut enter);
+    settle(&mut enter);
+    assert!(enter.on_battlefield(reveal));
+    let mut bottom = cowl.clone();
+    act(&mut bottom, Action::FinishLibrarySelection);
+    act(&mut bottom, Action::OrderLibraryBottom { card: reveal });
+    finish_library(&mut bottom);
+    assert_eq!(bottom.top_library_card(P), Some(under));
+    assert_eq!(
+        bottom.state.players[P.index()].library.first().copied(),
+        Some(reveal)
+    );
+    finish_library(&mut cowl);
+    assert_eq!(cowl.top_library_card(P), Some(reveal));
+}
+
+#[test]
+fn unyielding_reveals_only_gets_permanents_exiles_and_grants_its_counter_batch() {
+    let mut game = scenario(P);
+    let walker = cast_permanent(&mut game, "Ajani Unyielding");
+    let other = put(&mut game, P, "Karn, Scion of Urza", Zone::Battlefield);
+    game.add_counter(other, CounterKind::Loyalty, 4);
+    let yours = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(&mut game, P.other(), "Hill Giant", Zone::Battlefield);
+    let instant = put(&mut game, P, "Shock", Zone::Library);
+    let land = put(&mut game, P, "Forest", Zone::Library);
+    let permanent = put(&mut game, P, "Mind Stone", Zone::Library);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 4);
+    let mut reveal = game.clone();
+    activate(&mut reveal, walker, 0, None);
+    pass_pair(&mut reveal);
+    finish_library(&mut reveal);
+    settle(&mut reveal);
+    assert_eq!(reveal.object_view(permanent).zone, Zone::Hand);
+    assert_eq!(reveal.object_view(instant).zone, Zone::Library);
+    assert_eq!(reveal.object_view(land).zone, Zone::Library);
+    assert_eq!(reveal.counter_count(walker, CounterKind::Loyalty), 6);
+
+    let mut exile = game.clone();
+    activate(&mut exile, walker, 1, Some(Target::Card(enemy)));
+    settle(&mut exile);
+    assert_eq!(exile.object_view(enemy).zone, Zone::Exile);
+    assert_eq!(exile.state.players[P.other().index()].life, 23);
+
+    game.add_counter(walker, CounterKind::Loyalty, 6);
+    activate(&mut game, walker, 2, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 1);
+    assert_eq!(game.counter_count(other, CounterKind::Loyalty), 9);
+    assert_eq!(game.counter_count(yours, CounterKind::PlusOne), 5);
+    assert_eq!(game.counter_count(enemy, CounterKind::PlusOne), 0);
+}
+
+#[test]
+fn valiant_protector_and_aid_prove_search_reveal_loyalty_and_exact_combat_prevention() {
+    let mut game = scenario(P);
+    let walker = put(&mut game, P, "Ajani, Valiant Protector", Zone::Graveyard);
+    let creature = put(&mut game, P, "Grizzly Bears", Zone::Library);
+    let skip = put(&mut game, P, "Shock", Zone::Library);
+    let dealer = put(&mut game, P.other(), "Carnage Tyrant", Zone::Battlefield);
+    let aid = put(&mut game, P, "Ajani's Aid", Zone::Hand);
+    cast(&mut game, aid, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    search_graveyard(&mut game, walker);
+    cast(&mut game, walker, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 4);
+    let mut reveal = game.clone();
+    activate(&mut reveal, walker, 1, None);
+    pass_pair(&mut reveal);
+    finish_library(&mut reveal);
+    settle(&mut reveal);
+    assert_eq!(reveal.object_view(creature).zone, Zone::Hand);
+    assert_eq!(
+        reveal.state.players[P.index()].library.first().copied(),
+        Some(skip)
+    );
+    let mut smaller = game.clone();
+    let bear = put(&mut smaller, P, "Grizzly Bears", Zone::Battlefield);
+    activate(&mut smaller, walker, 0, Some(Target::Card(bear)));
+    settle(&mut smaller);
+    assert_eq!(smaller.counter_count(bear, CounterKind::PlusOne), 2);
+    let mut ultimate = game.clone();
+    let bear = put(&mut ultimate, P, "Grizzly Bears", Zone::Battlefield);
+    ultimate.add_counter(walker, CounterKind::Loyalty, 8);
+    activate(&mut ultimate, walker, 2, Some(Target::Card(bear)));
+    settle(&mut ultimate);
+    assert_eq!(ultimate.counter_count(bear, CounterKind::PlusOne), 20);
+    assert!(
+        ultimate
+            .object_view(bear)
+            .keywords
+            .contains(Keywords::TRAMPLE)
+    );
+
+    advance(&mut game, |g| {
+        g.state.active == P.other() && g.state.pending == Pending::Attackers
+    });
+    act(&mut game, Action::Attack { card: dealer });
+    act(&mut game, Action::FinishAttackers);
+    if game.actor() == Some(P.other()) {
+        act(&mut game, Action::Pass);
+    }
+    activate(&mut game, aid, 0, None);
+    pass_pair(&mut game);
+    let object = game.object_ref(dealer);
+    act(&mut game, Action::ChooseEffectObject { object });
+    advance(&mut game, |g| g.state.step == Step::Main2);
+    assert_eq!(game.state.players[P.index()].life, 20);
+    assert_eq!(game.object_view(aid).zone, Zone::Graveyard);
+}
+
+#[test]
+fn dark_intimations_resolves_untargeted_choices_then_marks_its_exact_cast() {
+    let mut game = scenario(P);
+    let walker = put(
+        &mut game,
+        P.other(),
+        "Karn, Scion of Urza",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 4);
+    let enemy_land = put(&mut game, P.other(), "Forest", Zone::Battlefield);
+    let discard = put(&mut game, P.other(), "Mountain", Zone::Hand);
+    let own = put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
+    let bolas = put(&mut game, P, "Nicol Bolas, God-Pharaoh", Zone::Hand);
+    let dark = put(&mut game, P, "Dark Intimations", Zone::Hand);
+    cast(&mut game, dark, None);
+    pass_pair(&mut game);
+    let object = game.object_ref(enemy_land);
+    reject(&mut game, Action::Sacrifice { object });
+    let object = game.object_ref(walker);
+    act(&mut game, Action::Sacrifice { object });
+    act(&mut game, Action::Discard { card: discard });
+    let object = game.object_ref(own);
+    act(&mut game, Action::ChooseEffectObject { object });
+    settle(&mut game);
+    assert_eq!(game.object_view(walker).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(own).zone, Zone::Hand);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+    cast(&mut game, bolas, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(dark).zone, Zone::Exile);
+    assert_eq!(game.counter_count(bolas, CounterKind::Loyalty), 8);
+}
+
+#[test]
+fn awakening_animates_a_land_but_leaves_an_uncrewed_vehicle_a_vehicle() {
+    let mut game = scenario(P);
+    let spell = put(&mut game, P, "Lifecraft Awakening", Zone::Hand);
+    let land = put(&mut game, P, "Darksteel Citadel", Zone::Battlefield);
+    let vehicle = put(&mut game, P, "High-Speed Hoverbike", Zone::Battlefield);
+    let opposing = put(&mut game, P.other(), "Mind Stone", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseX { value: 2 });
+    reject(&mut game, target(opposing));
+    for recipient in [land, vehicle] {
+        let mut branch = game.clone();
+        act(&mut branch, target(recipient));
+        pay(&mut branch);
+        settle(&mut branch);
+        let result = branch.object_view(recipient);
+        assert_eq!(branch.counter_count(recipient, CounterKind::PlusOne), 2);
+        if recipient == land {
+            assert_eq!(result.kinds & 19, 19);
+            assert_eq!((result.power, result.toughness), (2, 2));
+            assert!(result.has_subtype("Construct"));
+        } else {
+            assert!(!result.is_creature());
+            assert!(result.has_subtype("Vehicle"));
+        }
+    }
+}
+
+#[test]
+fn revolutionary_and_constrictor_add_existing_kinds_for_permanent_and_player() {
+    let mut game = scenario(P);
+    let snake = cast_permanent(&mut game, "Winding Constrictor");
+    let artifact = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    game.add_counter(artifact, CounterKind::Stun, 1);
+    game.add_counter(artifact, CounterKind::PlusOne, 1);
+    game.state.players[P.index()].add_player_counter(PlayerCounterKind::Energy, 1);
+    game.state.players[P.index()].add_player_counter(PlayerCounterKind::Experience, 1);
+    let revolutionary = put(&mut game, P, "Maulfist Revolutionary", Zone::Hand);
+    cast(&mut game, revolutionary, None);
+    pass_pair(&mut game);
+    let mut permanent = game.clone();
+    act(&mut permanent, target(artifact));
+    settle(&mut permanent);
+    for kind in [CounterKind::Stun, CounterKind::PlusOne] {
+        assert_eq!(permanent.counter_count(artifact, kind), 3);
+    }
+    assert_eq!(permanent.counter_count(artifact, CounterKind::Loyalty), 0);
+    assert_eq!(
+        (
+            permanent.object_view(snake).power,
+            permanent.object_view(snake).toughness
+        ),
+        (2, 3)
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(P),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(player_energy(&game), 3);
+    assert_eq!(
+        game.state.players[P.index()].player_counter(PlayerCounterKind::Experience),
+        3
+    );
+    let murder = put(&mut permanent, P, "Murder", Zone::Hand);
+    assert!(
+        permanent
+            .object_view(revolutionary)
+            .keywords
+            .contains(Keywords::TRAMPLE)
+    );
+    cast(&mut permanent, murder, Some(Target::Card(revolutionary)));
+    pass_pair(&mut permanent);
+    act(&mut permanent, target(artifact));
+    settle(&mut permanent);
+    assert_eq!(permanent.counter_count(artifact, CounterKind::Stun), 5);
+}
+
+#[test]
+fn onslaught_locks_the_announced_power_and_division_before_responses() {
+    let mut game = scenario(P);
+    let power = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let first = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+    let second = put(&mut game, P.other(), "Llanowar Elves", Zone::Battlefield);
+    let spell = put(&mut game, P, "Monstrous Onslaught", Zone::Hand);
+    let murder = put(&mut game, P.other(), "Murder", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, target(first));
+    act(&mut game, target(second));
+    act(&mut game, Action::FinishTargets);
+    act(&mut game, Action::AllocateTargetAmount { amount: 2 });
+    if game
+        .legal_actions()
+        .contains(&Action::AllocateTargetAmount { amount: 1 })
+    {
+        act(&mut game, Action::AllocateTargetAmount { amount: 1 });
+    }
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    cast(&mut game, murder, Some(Target::Card(power)));
+    settle(&mut game);
+    for dead in [power, first, second] {
+        assert_eq!(game.object_view(dead).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn oath_counters_the_live_creature_cohort_and_reduces_only_walker_generic_mana() {
+    let mut game = scenario(P);
+    let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let foe = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+    cast_permanent(&mut game, "Oath of Ajani");
+    assert_eq!(game.counter_count(ally, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(foe, CounterKind::PlusOne), 0);
+    let walker = put(&mut game, P, "Karn, Scion of Urza", Zone::Hand);
+    let creature = put(&mut game, P, "Hill Giant", Zone::Hand);
+    game.state.players[P.index()].mana = [0, 0, 0, 1, 0, 2];
+    reject(&mut game, Action::AnnounceCast { card: creature });
+    cast(&mut game, walker, None);
+    settle(&mut game);
+    assert!(game.on_battlefield(walker));
+    assert_eq!(game.state.players[P.index()].mana, [0; 6]);
+}
+
+#[test]
+fn expertise_draws_live_power_before_its_optional_exact_free_hand_cast() {
+    let mut game = scenario(P);
+    put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    put(&mut game, P.other(), "Carnage Tyrant", Zone::Battlefield);
+    let cheap = put(&mut game, P, "Mind Stone", Zone::Library);
+    let expensive = put(&mut game, P, "Carnage Tyrant", Zone::Hand);
+    let spell = put(&mut game, P, "Rishkar's Expertise", Zone::Hand);
+    cast(&mut game, spell, None);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 3);
+    let object = game.object_ref(expensive);
+    reject(
+        &mut game,
+        Action::CastFreeDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishResolutionCasts);
+    settle(&mut decline);
+    assert_eq!(decline.object_view(cheap).zone, Zone::Hand);
+    let object = game.object_ref(cheap);
+    act(
+        &mut game,
+        Action::CastFreeDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    assert!(game.on_battlefield(cheap));
+}
+
+#[test]
+fn schemer_cell_uses_its_printed_mana_and_emblem_animates_each_combat() {
+    let mut game = scenario(P);
+    let walker = cast_permanent(&mut game, "Tezzeret the Schemer");
+    let rock = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    let other_rock = put(&mut game, P, "Darksteel Citadel", Zone::Battlefield);
+    let enemy = put(&mut game, P.other(), "Hill Giant", Zone::Battlefield);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 5);
+    let mut cell = game.clone();
+    activate(&mut cell, walker, 0, None);
+    settle(&mut cell);
+    let token = cell
+        .state
+        .objects
+        .iter()
+        .enumerate()
+        .find_map(|(id, object)| {
+            (object.zone == Zone::Battlefield && object.card == Card::from_catalogue_id(17720))
+                .then_some(id as CardId)
+        })
+        .unwrap();
+    assert_eq!(cell.object_view(token).name(), "Etherium Cell");
+    let before = cell.state.players[P.index()].mana[3];
+    choose(&mut cell, |a| {
+        matches!(a, Action::ActivateMana { card, production, .. }
+        if *card == token && *production == [0, 0, 0, 1, 0, 0])
+    });
+    assert_eq!(cell.state.players[P.index()].mana[3], before + 1);
+    assert!(!cell.on_battlefield(token));
+    assert!(cell.state.stack.is_empty());
+
+    let mut grow = game.clone();
+    activate(&mut grow, walker, 1, Some(Target::Card(enemy)));
+    settle(&mut grow);
+    assert_eq!(
+        (
+            grow.object_view(enemy).power,
+            grow.object_view(enemy).toughness
+        ),
+        (5, 1)
+    );
+    assert_eq!(grow.counter_count(walker, CounterKind::Loyalty), 3);
+
+    game.add_counter(walker, CounterKind::Loyalty, 3);
+    activate(&mut game, walker, 2, None);
+    settle(&mut game);
+    for (round, recipient) in [rock, other_rock].into_iter().enumerate() {
+        advance(&mut game, |g| {
+            matches!(g.state.pending, Pending::Targets { .. })
+        });
+        assert_eq!(game.state.step, Step::BeginCombat);
+        reject(&mut game, target(enemy));
+        act(&mut game, target(recipient));
+        settle(&mut game);
+        let object = game.object_view(recipient);
+        assert_eq!((object.power, object.toughness), (5, 5));
+        assert_ne!(object.kinds & 17, 0);
+        if round == 1 {
+            assert_ne!(object.kinds & 2, 0);
+            assert!(game.object_view(rock).is_creature());
+        }
+    }
+}
+
+#[test]
+fn betrayal_destroys_a_creature_then_reads_the_exact_named_graveyard() {
+    let mut game = scenario(P);
+    let victim = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+    let expected = put(&mut game, P, "Tezzeret, Master of Metal", Zone::Graveyard);
+    let other = put(&mut game, P, "Tezzeret the Schemer", Zone::Graveyard);
+    let spell = put(&mut game, P, "Tezzeret's Betrayal", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(victim)));
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    let known = game.state.players[P.index()].library.clone();
+    let mut mismatch = game.clone();
+    act(
+        &mut mismatch,
+        Action::ChooseSearchZones {
+            library: false,
+            graveyard: true,
+        },
+    );
+    reject(&mut mismatch, Action::ChooseSearch { card: other });
+    search_graveyard(&mut game, expected);
+    assert_eq!(game.object_view(expected).zone, Zone::Hand);
+    assert_eq!(game.state.players[P.index()].library, known);
+    assert!(
+        game.observe(P.other())
+            .known_hand
+            .contains(&game.object_ref(expected))
+    );
+}
+
+#[test]
+fn touch_animates_an_artifact_then_returns_it_after_a_nontargeted_wipe() {
+    let mut game = scenario(P);
+    let artifact = put(&mut game, P.other(), "Mind Stone", Zone::Battlefield);
+    let not_artifact = put(&mut game, P.other(), "Hill Giant", Zone::Battlefield);
+    let touch = put(&mut game, P, "Tezzeret's Touch", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: touch });
+    reject(&mut game, target(not_artifact));
+    act(&mut game, target(artifact));
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(touch).attached_to,
+        Some(game.object_ref(artifact))
+    );
+    assert_eq!(
+        (
+            game.object_view(artifact).power,
+            game.object_view(artifact).toughness
+        ),
+        (5, 5)
+    );
+    assert_eq!(game.object_view(artifact).kinds & 17, 17);
+    let coat = put(&mut game, P, "Sugar Coat", Zone::Hand);
+    cast(&mut game, coat, Some(Target::Card(artifact)));
+    settle(&mut game);
+    assert!(!game.object_view(artifact).is_creature());
+    let wipe = put(&mut game, P, "Planar Cleansing", Zone::Hand);
+    cast(&mut game, wipe, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Hand);
+    assert_eq!(game.object_view(artifact).owner, P.other());
+    assert_eq!(game.object_view(touch).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(not_artifact).zone, Zone::Graveyard);
+}
+
+#[test]
+fn master_of_metal_reveals_artifact_drains_and_steals_the_live_union() {
+    let mut game = scenario(P);
+    let walker = cast_permanent(&mut game, "Tezzeret, Master of Metal");
+    let artifact = put(&mut game, P, "Mind Stone", Zone::Library);
+    let skip = put(&mut game, P, "Grizzly Bears", Zone::Library);
+    put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    put(&mut game, P, "Ornithopter", Zone::Battlefield);
+    let enemy_artifact = put(
+        &mut game,
+        P.other(),
+        "High-Speed Hoverbike",
+        Zone::Battlefield,
+    );
+    let enemy_creature = put(&mut game, P.other(), "Carnage Tyrant", Zone::Battlefield);
+    let neutral = put(&mut game, P.other(), "Forest", Zone::Battlefield);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 5);
+    let mut reveal = game.clone();
+    activate(&mut reveal, walker, 0, None);
+    pass_pair(&mut reveal);
+    finish_library(&mut reveal);
+    settle(&mut reveal);
+    assert_eq!(reveal.object_view(artifact).zone, Zone::Hand);
+    assert_eq!(
+        reveal.state.players[P.index()].library.first().copied(),
+        Some(skip)
+    );
+    let mut drain = game.clone();
+    activate(&mut drain, walker, 1, Some(Target::Player(P.other())));
+    settle(&mut drain);
+    assert_eq!(drain.state.players[P.other().index()].life, 18);
+    game.add_counter(walker, CounterKind::Loyalty, 3);
+    activate(&mut game, walker, 2, Some(Target::Player(P.other())));
+    settle(&mut game);
+    assert_eq!(game.object_view(enemy_artifact).controller, P);
+    assert_eq!(game.object_view(enemy_creature).controller, P);
+    assert_eq!(game.object_view(neutral).controller, P.other());
+}
