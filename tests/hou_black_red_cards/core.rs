@@ -110,13 +110,13 @@ fn venom_places_counters_then_excludes_only_the_creature_target() {
 fn hour_of_glory_reveals_only_for_a_legal_god_and_exiles_equal_names() {
     let mut game = scenario(P);
     let spell = put(&mut game, P, "Hour of Glory", Zone::Hand);
-    let god = put(&mut game, P, "The Locust God", Zone::Battlefield);
+    let god = put(&mut game, P, "Toralf, God of Fury", Zone::Battlefield);
     let object = game.object_ref(god);
     game.change_controller(object, Q);
-    let names = [(); 2].map(|()| put(&mut game, Q, "The Locust God", Zone::Hand));
+    let names = [(); 2].map(|()| put(&mut game, Q, "Toralf, God of Fury", Zone::Hand));
     let hidden = put(&mut game, Q, "Forest", Zone::Hand);
-    let own = put(&mut game, P, "The Locust God", Zone::Hand);
-    let dead = put(&mut game, Q, "The Locust God", Zone::Graveyard);
+    let own = put(&mut game, P, "Toralf, God of Fury", Zone::Hand);
+    let dead = put(&mut game, Q, "Toralf, God of Fury", Zone::Graveyard);
     let hidden_ref = game.object_ref(hidden);
     assert!(!game.observe(P).known_hand.contains(&hidden_ref));
 
@@ -199,7 +199,8 @@ fn bontu_sweeps_creatures_and_freezes_later_lands_for_one_untap() {
     let mut game = scenario(P);
     let spell = put(&mut game, P, "Bontu's Last Reckoning", Zone::Hand);
     let creature = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
-    let survivor = put(&mut game, P, "Darksteel Myr", Zone::Battlefield);
+    let survivor = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    game.state.objects[survivor as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
     let enemy_land = put(&mut game, Q, "Forest", Zone::Battlefield);
     let land = put(&mut game, P, "Swamp", Zone::Battlefield);
     game.state.objects[enemy_land as usize].tapped = true;
@@ -399,13 +400,13 @@ fn chandras_defeat_rummages_only_for_chandra_even_when_damage_is_prevented() {
         pass_pair(&mut game);
         if prevented {
             let mut decline = game.clone();
-            act(&mut decline, Action::FinishEffectChoice);
+            act(&mut decline, Action::DeclineEffectPayment);
             settle(&mut decline);
             assert_eq!(decline.state.players[P.index()].cards_drawn_this_turn, 0);
             assert_eq!(game.counter_count(victim, CounterKind::Loyalty), 5);
             act(&mut game, Action::Discard { card: discard });
-            if game.legal_actions().contains(&Action::FinishEffectChoice) {
-                act(&mut game, Action::FinishEffectChoice);
+            if game.legal_actions().contains(&Action::DeclineEffectPayment) {
+                act(&mut game, Action::DeclineEffectPayment);
             }
             settle(&mut game);
             assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
@@ -458,18 +459,13 @@ fn scarabs_follows_the_attached_players_upkeep_and_exact_payer() {
     settle(&mut game);
     game.begin_step(Step::Upkeep);
     assert!(game.state.stack.is_empty() && game.state.pending_triggers.is_empty());
-    next_turn(&mut game);
-    assert_eq!(game.state.active, Q);
+    game.state.active = Q;
     game.begin_step(Step::Upkeep);
     game.give_priority();
-    act(&mut game, Action::Pass);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
     game.move_object(spell, Zone::Graveyard);
-    for _ in 0..4 {
-        if game.state.pending != Pending::Priority {
-            break;
-        }
-        act(&mut game, Action::Pass);
-    }
+    pass_pair(&mut game);
     assert_eq!(game.actor(), Some(Q));
     let mut decline = game.clone();
     act(&mut decline, Action::DeclineEffectPayment);
