@@ -5587,6 +5587,19 @@ impl Game {
         selected: &[ObjectRef],
         complete: bool,
     ) -> bool {
+        self.contributor_payment_fundable(selected, complete, None)
+    }
+
+    pub(super) fn crew_loyalty_fundable(&self, walker: ObjectRef) -> bool {
+        self.contributor_payment_fundable(&[], true, Some(walker))
+    }
+
+    fn contributor_payment_fundable(
+        &self,
+        selected: &[ObjectRef],
+        complete: bool,
+        loyalty: Option<ObjectRef>,
+    ) -> bool {
         let a = match self.state.announcing.as_ref() {
             Some(value) => value,
             None => return false,
@@ -5599,6 +5612,9 @@ impl Game {
         };
         selection.selected = selected.into();
         selection.complete = complete;
+        if let Some(walker) = loyalty {
+            selection.loyalty = crew::LoyaltyCrewCost::Selected(walker);
+        }
         world.set_purpose(self.purpose_for_item(&a.item));
         if Self::pure_contributor_cost(&goal, a) {
             return goal.activation_life_payable(&world)

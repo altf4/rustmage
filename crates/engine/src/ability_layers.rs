@@ -685,6 +685,8 @@ pub enum StaticAbilityFragment {
     /// Actual mana can meet WUBRG requirements of controlled creatures' activations.
     SpendAnyColorForCreatureActivations,
     SpellImprovise(CastFilter),
+    /// The controller may remove a loyalty counter instead of tapping Crew contributors.
+    CrewLoyaltyAlternative,
     /// Controlled matching spells have delve while this provider's rule is available.
     SpellDelve(CastFilter),
     GraveyardPermanentTypes,

@@ -64,7 +64,7 @@ pub(super) enum ActivationPaymentCompletion {
         quality: Option<mana_lots::Quality>,
     },
     AlreadyOnStack,
-    Crew(CrewContext),
+    Crew(CrewContext, Option<ObjectRef>),
     Saddle(legality_work::Rows<ObjectRef>),
 }
 
@@ -308,8 +308,8 @@ impl Game {
             ActivationPaymentCompletion::AlreadyOnStack => {
                 self.finish_direct_activation_on_stack(payment.item);
             }
-            ActivationPaymentCompletion::Crew(context) => {
-                self.finish_paid_crew(payment.item, context);
+            ActivationPaymentCompletion::Crew(context, loyalty) => {
+                self.finish_paid_crew(payment.item, context, loyalty);
             }
             ActivationPaymentCompletion::Saddle(selected) => {
                 self.finish_paid_saddle(payment.item, selected.into());

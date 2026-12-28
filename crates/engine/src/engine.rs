@@ -10169,6 +10169,11 @@ impl Game {
             } => self.announce_controlled_activation_grant(source, grantor, ability),
             Action::ChooseResolutionCost { index } => self.choose_resolution_cost(index),
             Action::ChooseAdditionalCost { object }
+                if matches!(self.state.pending, Pending::Crew { .. }) =>
+            {
+                self.choose_crew_loyalty(object)
+            }
+            Action::ChooseAdditionalCost { object }
                 if matches!(self.state.pending, Pending::ResolutionMana { .. }) =>
             {
                 self.choose_resolution_cost_object(object)
@@ -18520,7 +18525,7 @@ impl Game {
                         .filter(|payment| {
                             matches!(
                                 payment.completion,
-                                activations::ActivationPaymentCompletion::Crew(_)
+                                activations::ActivationPaymentCompletion::Crew(_, _)
                                     | activations::ActivationPaymentCompletion::Saddle(_)
                             )
                         })
@@ -18991,7 +18996,7 @@ impl Game {
                 std::mem::size_of::<activations::ActivationPayment>()
                     + payment.item.owned_bytes()
                     + match &payment.completion {
-                        activations::ActivationPaymentCompletion::Crew(context) => {
+                        activations::ActivationPaymentCompletion::Crew(context, _) => {
                             context.contributors.len() * std::mem::size_of::<ObjectRef>()
                         }
                         activations::ActivationPaymentCompletion::Saddle(selected) => {

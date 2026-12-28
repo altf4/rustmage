@@ -6490,8 +6490,8 @@ impl Game {
         }
         if let Some(completion) = self.take_paid_contributor_completion(&announcement.item) {
             match completion {
-                activations::ActivationPaymentCompletion::Crew(context) => {
-                    self.finish_paid_crew(announcement.item, context)
+                activations::ActivationPaymentCompletion::Crew(context, loyalty) => {
+                    self.finish_paid_crew(announcement.item, context, loyalty)
                 }
                 activations::ActivationPaymentCompletion::Saddle(selected) => {
                     self.finish_paid_saddle(announcement.item, selected.into())

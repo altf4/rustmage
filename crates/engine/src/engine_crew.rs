@@ -1,4 +1,5 @@
 //! Non-targeting Crew costs and sparse exact-incarnation layer-4 animation.
+use super::ability_world::CharacteristicWorld;
 use super::saddle::PowerSum;
 use super::*;
 
@@ -53,8 +54,40 @@ pub struct CrewChoiceView {
     pub can_finish: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum LoyaltyCrewCost {
+    #[default]
+    Unavailable,
+    Available,
+    Selected(ObjectRef),
+}
+
+impl LoyaltyCrewCost {
+    fn selected(self) -> Option<ObjectRef> {
+        match self {
+            Self::Selected(walker) => Some(walker),
+            _ => None,
+        }
+    }
+}
+
+fn can_remove_crew_loyalty<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    payer: Player,
+    walker: ObjectRef,
+) -> bool {
+    let object = world.object(walker.card);
+    world.reference(walker.card) == walker
+        && object.zone == Zone::Battlefield
+        && object.controller == payer
+        && world.kinds(walker.card) & PermanentType::Planeswalker.mask() != 0
+        && object.counters.get(CounterKind::Loyalty) > 0
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct CrewPayment {
+    pub loyalty: LoyaltyCrewCost,
     pub source: ObjectRef,
     pub actor: Player,
     pub minimum: u16,
@@ -64,6 +97,7 @@ pub(super) struct CrewPayment {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone)]
 pub(super) struct ContributorSelection {
+    pub loyalty: LoyaltyCrewCost,
     pub source: ObjectRef,
     pub actor: Player,
     pub minimum: u16,
@@ -78,6 +112,20 @@ impl ContributorSelection {
         &self,
         world: &W,
     ) -> bool {
+        match self.loyalty {
+            LoyaltyCrewCost::Selected(walker) => {
+                return can_remove_crew_loyalty(world, self.actor, walker);
+            }
+            LoyaltyCrewCost::Available if self.selected.is_empty() && !self.complete => {
+                if (0..world.game().state.objects.len())
+                    .map(|id| world.reference(id as CardId))
+                    .any(|walker| can_remove_crew_loyalty(world, self.actor, walker))
+                {
+                    return true;
+                }
+            }
+            _ => {}
+        }
         self.powers(world, |_, _, _, _| {})
             .is_some_and(|(paid, maximum)| {
                 let power = if self.complete { paid } else { maximum };
@@ -234,6 +282,11 @@ impl Game {
             .map(|n| (n, false))
             .or_else(|| rules.saddle_minimum().map(|n| (n, true)))?;
         let mut selection = ContributorSelection {
+            loyalty: if !saddle && self.has_loyalty_crew_cost(*source, goal.actor) {
+                LoyaltyCrewCost::Available
+            } else {
+                LoyaltyCrewCost::Unavailable
+            },
             source: *source,
             actor: goal.actor,
             minimum,
@@ -266,6 +319,7 @@ impl Game {
             .and_then(|c| c.payment.as_deref())
             .filter(|p| p.source == *source && p.actor == goal.actor)
         {
+            selection.loyalty = p.loyalty;
             selection.selected = p.selected.clone();
             selection.complete = p.complete;
         }
@@ -282,6 +336,22 @@ impl Game {
     pub(super) fn is_creature(&self, id: CardId) -> bool {
         self.current_kinds(id) & 1 != 0
     }
+    fn has_loyalty_crew_cost(&self, source: ObjectRef, actor: Player) -> bool {
+        let accepts_loyalty = |fragment: &StaticAbilityFragment| {
+            matches!(fragment, StaticAbilityFragment::CrewLoyaltyAlternative)
+        };
+        self.on_battlefield(source.card)
+            && self.object_ref(source.card) == source
+            && self.state.objects[source.card as usize].controller == actor
+            && self
+                .definition(source.card)
+                .static_ability_groups()
+                .iter()
+                .flat_map(|group| group.fragments)
+                .any(accepts_loyalty)
+            && self.fragment_available(source.card, accepts_loyalty)
+    }
+
     fn crew_eligible(&self, source: ObjectRef, actor: Player, r: ObjectRef) -> bool {
         use ability_world::CharacteristicWorld;
         let subject = ContributorSubject::for_cost(
@@ -356,7 +426,29 @@ impl Game {
         proposed: Option<&Action>,
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
-        self.crew_valid() && self.visit_contributors(proposed, emit)
+        if !self.crew_valid() {
+            return false;
+        }
+        if self.visit_contributors(proposed, emit) {
+            return true;
+        }
+        let payment = self
+            .state
+            .crew
+            .as_ref()
+            .and_then(|crew| crew.payment.as_ref())
+            .or_rollback("Crew payment");
+        if payment.loyalty != LoyaltyCrewCost::Available || !payment.selected.is_empty() {
+            return false;
+        }
+        (0..self.state.objects.len()).any(|id| {
+            let walker = self.object_ref(id as CardId);
+            let action = Action::ChooseAdditionalCost { object: walker };
+            proposed.is_none_or(|proposed| *proposed == action)
+                && can_remove_crew_loyalty(self, payment.actor, walker)
+                && self.crew_loyalty_fundable(walker)
+                && emit(action)
+        })
     }
     pub(super) fn start_crew_payment(&mut self) -> bool {
         let Some(a) = &self.state.announcing else {
@@ -385,10 +477,18 @@ impl Game {
         {
             return false;
         }
+        let source = a.item.source.or_rollback("Crew source").object;
+        let actor = a.item.controller;
+        let loyalty = if self.has_loyalty_crew_cost(source, actor) {
+            LoyaltyCrewCost::Available
+        } else {
+            LoyaltyCrewCost::Unavailable
+        };
         let state = self.state.crew.get_or_insert_with(Default::default);
         state.payment = Some(Box::new(CrewPayment {
-            source: a.item.source.or_rollback("Crew source").object,
-            actor: a.item.controller,
+            loyalty,
+            source,
+            actor,
             minimum,
             selected: Default::default(),
             complete: false,
@@ -412,6 +512,17 @@ impl Game {
             .capacity("Crew selection capacity exhausted");
         p.selected.push(object);
     }
+    pub(super) fn choose_crew_loyalty(&mut self, walker: ObjectRef) {
+        let payment = self
+            .state
+            .crew
+            .as_mut()
+            .and_then(|crew| crew.payment.as_mut())
+            .or_rollback("Crew payment");
+        payment.loyalty = LoyaltyCrewCost::Selected(walker);
+        self.finish_crew_payment();
+    }
+
     pub(super) fn finish_crew_payment(&mut self) {
         assert!(self.crew_valid());
         let p = self
@@ -422,7 +533,11 @@ impl Game {
             .payment
             .as_ref()
             .or_rollback("payment");
-        assert!(self.contributor_selection_fundable(&p.selected, true));
+        let loyalty = p.loyalty.selected();
+        assert!(loyalty.map_or_else(
+            || self.contributor_selection_fundable(&p.selected, true),
+            |walker| self.crew_loyalty_fundable(walker),
+        ));
         let actor = p.actor;
         let free = self
             .state
@@ -435,7 +550,7 @@ impl Game {
                 colored: [0; 6],
                 generic: 0,
             };
-        if free && self.crew_sum(false).enough(p.minimum) {
+        if free && (loyalty.is_some() || self.crew_sum(false).enough(p.minimum)) {
             let sum = self.crew_sum(false);
             let p = self
                 .state
@@ -459,11 +574,11 @@ impl Game {
                     a.item,
                     phase,
                     ActivationCostRoute::Printed,
-                    activations::ActivationPaymentCompletion::Crew(context),
+                    activations::ActivationPaymentCompletion::Crew(context, loyalty),
                 );
                 return;
             }
-            self.finish_paid_crew(a.item, context);
+            self.finish_paid_crew(a.item, context, loyalty);
             return;
         }
         self.state
@@ -505,12 +620,14 @@ impl Game {
                 Some(source.facts),
             );
             let p = self.state.crew.as_mut()?.payment.take()?;
-            assert!(sum.enough(p.minimum));
+            let loyalty = p.loyalty.selected();
+            assert!(loyalty.is_some() || sum.enough(p.minimum));
             return Some(activations::ActivationPaymentCompletion::Crew(
                 CrewContext {
                     contributors: p.selected.into(),
                     paid_power: sum.represented(),
                 },
+                loyalty,
             ));
         }
         if rules.saddle_minimum().is_some()
@@ -524,7 +641,16 @@ impl Game {
         None
     }
 
-    pub(super) fn finish_paid_crew(&mut self, mut item: SpellView, context: CrewContext) {
+    pub(super) fn finish_paid_crew(
+        &mut self,
+        mut item: SpellView,
+        context: CrewContext,
+        loyalty: Option<ObjectRef>,
+    ) {
+        if let Some(walker) = loyalty {
+            assert!(can_remove_crew_loyalty(self, item.controller, walker));
+            self.pay_counters(walker.card, &Counters::of(CounterKind::Loyalty, 1));
+        }
         let vehicle = item.source.or_rollback("Crew has an object source").object;
         let history = &mut self.crew_history_mut(vehicle).contributors;
         crew_participants::remember_paid_contributors(history, &context.contributors);
