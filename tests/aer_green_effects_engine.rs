@@ -289,7 +289,7 @@ fn bind_upkeep_counter_transfer(game: &mut Game, source: CardId, target: CardId)
             assert_eq!(game.state.step, Step::Upkeep);
             return;
         }
-        match game.state.pending {
+        match &game.state.pending {
             Pending::Attackers => act(game, Action::FinishAttackers),
             Pending::OrderTriggers { .. } => {
                 choose(game, |action| matches!(action, Action::PutTrigger { .. }));

@@ -1,6 +1,10 @@
 //! A Vehicle-only Aura animation applies in the type layer.
 use crate::support::*;
-use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
+use rustmage_core::{
+    cards::authored::{CardExtras, CardRules},
+    cards::*,
+    engine::*,
+};
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;

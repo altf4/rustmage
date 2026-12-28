@@ -46,7 +46,7 @@ fn reach(game: &mut Game, condition: impl Fn(&Game) -> bool) {
         if condition(game) {
             return;
         }
-        match game.state.pending {
+        match &game.state.pending {
             Pending::Priority => act(game, Action::Pass),
             Pending::Damage => {
                 let range = game.damage_assignment_range().unwrap();
@@ -116,9 +116,7 @@ fn a_departing_source_uses_its_exact_last_velocity_and_draws_without_a_sacrifice
         let attacking = put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
         let blocker = spawn(&mut game, defender, definition, Zone::Battlefield);
         let bounce = put(&mut game, attacker, "Unsummon", Zone::Hand);
-        game.state.objects[blocker as usize]
-            .counters
-            .add(CounterKind::Velocity, count);
+        game.add_counter(blocker, CounterKind::Velocity, count);
         finish_combat(&mut game, attacking, Some(blocker));
         assert_eq!(game.state.stack.len(), 1);
         assert_eq!(velocity(&game, blocker), count);
