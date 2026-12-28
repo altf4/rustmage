@@ -7472,6 +7472,7 @@ pub enum Instruction {
     ReturnOwnedGraveyardLegendaryPermanents,
     /// Return all physical cards of these kinds from your graveyard to your hand together.
     ReturnOwnGraveyardKindsToHand(u16),
+    ReturnOwnGraveyardCreaturesWithPowerAtMost(i32),
     ReturnDiscardedThisTurnToHand,
     /// Return exact current graveyard cards of the given kinds put there this turn.
     ReturnOwnGraveyardKindsEnteredThisTurnToHand(u16),

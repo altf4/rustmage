@@ -11780,6 +11780,7 @@ impl Game {
                 Instruction::ReturnDiscardedThisTurnToHand => {
                     self.return_discarded_this_turn_to_hand(item.controller);
                 }
+                Instruction::ReturnOwnGraveyardCreaturesWithPowerAtMost(_) => {}
                 Instruction::ReturnOwnGraveyardKindsToHand(kinds) => {
                     let cards = self
                         .state

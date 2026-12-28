@@ -171,3 +171,41 @@ fn actual_embalmed_entrant_applies_white_zombie_and_free_mana_cost_after_copy_ch
     assert!(view.has_subtype("Zombie"));
     assert_eq!(game.object_mana_value(token), 0);
 }
+
+const DAWN: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ReturnOwnGraveyardCreaturesWithPowerAtMost(2)],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn graveyard_recovery_uses_current_power_in_that_zone() {
+    let spell = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &DAWN)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let dawn = spawn(&mut game, player, spell, Zone::Hand);
+    let bear = put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
+    let goyf = put(&mut game, player, "Tarmogoyf", Zone::Graveyard);
+    let land = put(&mut game, player, "Forest", Zone::Graveyard);
+    let giant = put(&mut game, player, "Hill Giant", Zone::Graveyard);
+    let foreign = put(&mut game, player.other(), "Grizzly Bears", Zone::Graveyard);
+    cast(&mut game, dawn, None);
+
+    let mut unchanged = game.clone();
+    settle(&mut unchanged);
+    for card in [bear, goyf] {
+        assert_eq!(unchanged.object_view(card).zone, Zone::Hand);
+    }
+    for card in [land, giant, foreign] {
+        assert_eq!(unchanged.object_view(card).zone, Zone::Graveyard);
+    }
+
+    let response = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, response, Some(Target::Player(player.other())));
+    settle(&mut game);
+    assert_eq!(game.object_view(goyf).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(bear).zone, Zone::Hand);
+}
