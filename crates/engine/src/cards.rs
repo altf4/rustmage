@@ -1708,6 +1708,7 @@ pub enum ManaSpellBonus {
     DragonCreatureHaste,
     Uncounterable,
     CopyRedInstantSorcery,
+    CopyInstantSorcery,
     /// Each unit spent to cast a creature spell grants that spell one Riot.
     CreatureSpellRiot,
     /// Each unit paid toward a multicolored creature spell adds one entry counter.
@@ -12990,6 +12991,7 @@ impl CreatureCastQualifier {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CastFilter {
     SourceChosenCreatureType,
+    SourceChosenCreatureSpell,
     SourceChosenCardType,
     CreaturePowerAtLeast(i32),
     /// Signed effective power of the actual creature spell, including both bounds.
@@ -13200,6 +13202,7 @@ impl CastFilter {
                 | Self::CasterMainPhase { .. }
                 | Self::SourceChosenColor
                 | Self::SourceChosenCreatureType
+                | Self::SourceChosenCreatureSpell
                 | Self::SourceChosenCardType
                 | Self::CreaturePowerAtLeast(_)
                 | Self::CreaturePowerRange { .. }

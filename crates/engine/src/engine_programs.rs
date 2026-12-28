@@ -3157,8 +3157,9 @@ impl Game {
                 CastFilter::CreatureWithKeyword(keywords) => {
                     spell_traits.kinds & 1 != 0 && spell_traits.keywords.intersects(keywords)
                 }
-                CastFilter::SourceChosenCreatureType => {
-                    matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if spell_traits.subtypes.has(card, typ.name()))
+                CastFilter::SourceChosenCreatureType | CastFilter::SourceChosenCreatureSpell => {
+                    (filter == CastFilter::SourceChosenCreatureType || spell_traits.kinds & 1 != 0)
+                        && matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if spell_traits.subtypes.has(card, typ.name()))
                 }
                 CastFilter::SourceChosenCardType => source.entry_choice.is_some_and(|choice| {
                     choice.chosen_spell_type_matches(spell_traits.kinds, card)
