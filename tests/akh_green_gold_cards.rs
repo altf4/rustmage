@@ -475,6 +475,27 @@ fn onward_doubles_live_power_and_victory_adds_both_damage_steps() {
     let mut game = scenario(PLAYER);
     let split_card = put(&mut game, PLAYER, "Onward // Victory", Zone::Hand);
     let creature = put(&mut game, PLAYER, "Grizzly Bears", Zone::Battlefield);
+
+    let mut negative = game.clone();
+    let weak = put(
+        &mut negative,
+        PLAYER.other(),
+        "Oashra Cultivator",
+        Zone::Battlefield,
+    );
+    let disfigure = put(&mut negative, PLAYER, "Disfigure", Zone::Hand);
+    cast(&mut negative, disfigure, Some(Target::Card(weak)));
+    settle(&mut negative);
+    assert_eq!(stats(&negative, weak), (-2, 1));
+    cast_half(
+        &mut negative,
+        split_card,
+        SplitHalf::Left,
+        &[Target::Card(weak)],
+    );
+    settle(&mut negative);
+    assert_eq!(stats(&negative, weak), (-2, 1));
+
     cast_half(
         &mut game,
         split_card,
@@ -562,7 +583,7 @@ fn reduce_asks_the_spells_controller_to_pay_and_rubble_locks_only_selected_lands
     );
     pass_pair(&mut game);
     assert_eq!(game.actor(), Some(PLAYER.other()));
-    act(&mut game, Action::DeclineEffectPayment);
+    act(&mut game, Action::DeclineResolutionMana);
     settle(&mut game);
     assert_eq!(game.state.players[PLAYER.index()].life, 20);
     assert_eq!(game.object_view(burn).zone, Zone::Graveyard);
@@ -769,12 +790,12 @@ fn champion_and_watchful_naga_turn_exert_into_private_deploy_and_draw() {
     let noncreature = game.object_ref(spell);
     reject(
         &mut game,
-        Action::ChooseEffectObject {
+        Action::PutHandCreature {
             object: noncreature,
         },
     );
     let chosen = game.object_ref(creature);
-    act(&mut game, Action::ChooseEffectObject { object: chosen });
+    act(&mut game, Action::PutHandCreature { object: chosen });
     if game.legal_actions().contains(&Action::FinishEffectChoice) {
         act(&mut game, Action::FinishEffectChoice);
     }
@@ -931,6 +952,13 @@ fn decimator_removes_an_allied_counter_and_places_one_on_the_actual_defender() {
     let beetle = put(&mut game, PLAYER, "Decimator Beetle", Zone::Hand);
     let ally = put(&mut game, PLAYER, "Hill Giant", Zone::Battlefield);
     let defender = put(&mut game, PLAYER.other(), "Hill Giant", Zone::Battlefield);
+    let walker = put(
+        &mut game,
+        PLAYER.other(),
+        "Chandra, Awakened Inferno",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 6);
     cast(&mut game, beetle, None);
     trigger_target(&mut game, ally);
     finish_trigger_targets(&mut game);
@@ -939,7 +967,14 @@ fn decimator_removes_an_allied_counter_and_places_one_on_the_actual_defender() {
     advance_step(&mut game, PLAYER.other(), Step::Upkeep);
     advance_step(&mut game, PLAYER, Step::Main1);
     pass_to_attackers(&mut game);
-    act(&mut game, Action::Attack { card: beetle });
+    let walker = game.object_ref(walker);
+    act(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: beetle,
+            defender: walker,
+        },
+    );
     act(&mut game, Action::FinishAttackers);
     trigger_target(&mut game, ally);
     trigger_target(&mut game, defender);
@@ -1046,10 +1081,7 @@ fn harvest_season_counts_only_tapped_own_creatures_and_puts_basics_in_tapped() {
     let island = put(&mut game, PLAYER, "Island", Zone::Library);
     let plains = put(&mut game, PLAYER, "Plains", Zone::Library);
     cast(&mut game, season, None);
-    act(
-        &mut game,
-        mana_action(elf, [0, 0, 0, 0, 1, 0], Counters::default()),
-    );
+    act(&mut game, Action::TapMana { card: elf });
     pass_pair(&mut game);
     act(&mut game, Action::ChooseSearch { card: island });
     reject(&mut game, Action::ChooseSearch { card: plains });
@@ -1156,9 +1188,9 @@ fn charioteer_and_samut_grant_other_creatures_live_keywords() {
 fn manglehorn_destroys_an_artifact_and_taps_only_opposing_artifact_entries() {
     let mut game = scenario(PLAYER);
     let manglehorn = put(&mut game, PLAYER, "Manglehorn", Zone::Hand);
-    let artifact = put(&mut game, PLAYER.other(), "Sol Ring", Zone::Battlefield);
-    let own = put(&mut game, PLAYER, "Sol Ring", Zone::Hand);
-    let opposing = put(&mut game, PLAYER.other(), "Sol Ring", Zone::Hand);
+    let artifact = put(&mut game, PLAYER.other(), "Mind Stone", Zone::Battlefield);
+    let own = put(&mut game, PLAYER, "Mind Stone", Zone::Hand);
+    let opposing = put(&mut game, PLAYER.other(), "Mind Stone", Zone::Hand);
     let enemy_creature = put(&mut game, PLAYER.other(), "Grizzly Bears", Zone::Hand);
     cast(&mut game, manglehorn, None);
     trigger_target(&mut game, artifact);
@@ -1291,6 +1323,7 @@ fn shed_weakness_can_leave_or_remove_one_minus_counter_after_pumping() {
 fn sixth_sense_lets_an_opposing_enchanted_creature_controller_draw() {
     let mut game = scenario(PLAYER);
     let aura = put(&mut game, PLAYER, "Sixth Sense", Zone::Hand);
+    put(&mut game, PLAYER, "Hill Giant", Zone::Battlefield);
     let enemy = put(
         &mut game,
         PLAYER.other(),
@@ -1306,15 +1339,10 @@ fn sixth_sense_lets_an_opposing_enchanted_creature_controller_draw() {
     until_blockers(&mut game);
     act(&mut game, Action::FinishBlockers);
     let before = game.state.players[PLAYER.other().index()].cards_drawn_this_turn;
-    for _ in 0..24 {
-        if game
-            .legal_actions()
-            .contains(&Action::ChooseOptional { accept: true })
-        {
-            break;
-        }
-        put_trigger_or_pass(&mut game);
-    }
+    advance_step(&mut game, PLAYER.other(), Step::CombatDamage);
+    assert_eq!(game.state.players[PLAYER.index()].life, 18);
+    assert_eq!(game.state.stack.len(), 1);
+    pass_pair(&mut game);
     assert_eq!(game.actor(), Some(PLAYER.other()));
     act(&mut game, Action::ChooseOptional { accept: true });
     settle(&mut game);

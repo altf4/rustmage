@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
+            condition: TriggerCondition::SelfAttacksDefendingPlayer,
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::creature_you_control()),
                 TargetSpec {

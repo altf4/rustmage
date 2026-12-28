@@ -18,7 +18,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SourceCombatDamageToPlayer),
+        condition: TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::Source,
+            combat_only: true,
+            opponent_only: false,
+            one_or_more: false,
+        }),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
