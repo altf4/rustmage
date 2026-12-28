@@ -2111,6 +2111,7 @@ impl Game {
             | EffectChoiceKind::OptionalBeholdType(_)
             | EffectChoiceKind::FilteredCost { .. }
             | EffectChoiceKind::ExileGraveyardAsCostMatching(_)
+            | EffectChoiceKind::ExileGraveyardCreatureForZombieCopy
             | EffectChoiceKind::SacrificeManaValue { .. }
             | EffectChoiceKind::DiscardHand
             | EffectChoiceKind::DiscardRandomCard

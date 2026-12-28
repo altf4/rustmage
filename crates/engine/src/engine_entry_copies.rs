@@ -454,7 +454,7 @@ impl Game {
                 object,
                 choice,
             );
-            self.replace_entry_controller_after_copy(index);
+            self.refresh_entry_abilities_after_copy(index);
         } else {
             self.state
                 .entry_batch

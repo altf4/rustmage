@@ -118,7 +118,7 @@ pub struct DamageDoublerView {
     pub controller: Player,
     pub recipient: Player,
 }
-/// A resolution-created replacement whose fixed recipient can change controller.
+/// A resolution-created replacement whose recipient can change controller.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct CreatureDamageRedirectionView {
@@ -130,6 +130,9 @@ pub struct CreatureDamageRedirectionView {
     /// Protective scope includes the player and all their permanents, through cleanup.
     #[serde(skip_serializing_if = "is_false")]
     pub player_and_permanents_this_turn: bool,
+    /// Use the exact originating Aura's current or last creature attachment.
+    #[serde(skip_serializing_if = "is_false")]
+    pub follow_source_attachment: bool,
 }
 /// A resolved noncombat damage increase, independent of its original source.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -208,6 +211,7 @@ pub enum CreatureDamageShieldScope {
         combat_only: bool,
     },
     CombatFromOrTo(ObjectRef),
+    CombatToPermanent(ObjectRef),
     CreatureSources,
     AllCreatures,
     CombatWithoutKeyword(Keywords),
@@ -861,6 +865,42 @@ struct DamageHistory {
     used: legality_work::Rows<DamageReplacementId>,
     preventions: legality_work::Rows<(ObjectRef, DamagePreventionKind)>,
 }
+/// Counts positive unprocessed hits, including the current hit. A witness
+/// for a different target can ignore the current hit because it shares
+/// the recipient being queried.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct DamageRedirectionRecipients {
+    by_player: [usize; 2],
+    by_target: linear::IdMap<usize>,
+}
+
+impl DamageRedirectionRecipients {
+    fn record(&mut self, player: Player, target: Target) {
+        self.by_player[player.index()] += 1;
+        *self.by_target.entry(linear::target(target)) += 1;
+    }
+
+    fn remove(&mut self, player: Player, target: Target, amount: usize) {
+        self.by_player[player.index()] -= amount;
+        *self.by_target.entry(linear::target(target)) -= amount;
+    }
+
+    fn has_other(&self, player: Player, target: Target) -> bool {
+        legality_work::damage_redirection_suffix_rows(1);
+        self.by_player[player.index()]
+            > self
+                .by_target
+                .get(linear::target(target))
+                .copied()
+                .unwrap_or(0)
+    }
+
+    fn owned_bytes(&self) -> usize {
+        std::mem::size_of::<Self>() + self.by_target.owned_bytes()
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DamageBatch {
@@ -881,6 +921,7 @@ struct DamageBatch {
     used_preventions: legality_work::Rows<(ObjectRef, DamagePreventionKind)>,
     /// Each protected player chooses one such destination for the whole simultaneous batch.
     chosen_player_redirection: [Option<u64>; 2],
+    redirect_recipients: Option<Box<DamageRedirectionRecipients>>,
     order: DamageOrder,
     next: usize,
     used: legality_work::Rows<DamageReplacementId>,
@@ -906,10 +947,63 @@ impl DamageBatch {
             whole_event_shields: None,
             used_preventions: Default::default(),
             chosen_player_redirection: [None; 2],
+            redirect_recipients: None,
             order: DamageOrder::Undecided,
             next: 0,
             used: Default::default(),
         }
+    }
+
+    fn index_redirection_recipients(&mut self, game: &Game) {
+        if !game.state.roles.as_ref().is_some_and(|roles| {
+            roles
+                .creature_damage_redirections
+                .as_ref()
+                .is_some_and(|rows| {
+                    rows.iter()
+                        .any(|effect| effect.player_and_permanents_this_turn)
+                })
+        }) {
+            return;
+        }
+        legality_work::damage_redirection_suffix_rows(self.events.len());
+        let mut recipients = DamageRedirectionRecipients::default();
+        for event in self.events.iter().filter(|event| event.amount > 0) {
+            recipients.record(game.damage_recipient_controller(event), event.target);
+        }
+        self.redirect_recipients = Some(Box::new(recipients));
+    }
+
+    fn change_redirection_recipient(&mut self, game: &Game, before: DamageEvent) {
+        let Some(recipients) = &mut self.redirect_recipients else {
+            return;
+        };
+        let after = self.events[self.next];
+        if before.target == after.target && (before.amount > 0) == (after.amount > 0) {
+            return;
+        }
+        if before.amount > 0 {
+            recipients.remove(game.damage_recipient_controller(&before), before.target, 1);
+        }
+        if after.amount > 0 {
+            recipients.record(game.damage_recipient_controller(&after), after.target);
+        }
+    }
+
+    fn finish_hit(&mut self, game: &Game) {
+        if let Some(recipients) = &mut self.redirect_recipients {
+            let event = self.events[self.next];
+            if event.amount > 0 {
+                recipients.remove(game.damage_recipient_controller(&event), event.target, 1);
+            }
+        }
+        self.next += 1;
+    }
+
+    fn recipient_index_bytes(&self) -> usize {
+        self.redirect_recipients
+            .as_deref()
+            .map_or(0, DamageRedirectionRecipients::owned_bytes)
     }
 
     fn same_recipient_hits(&self) -> impl Iterator<Item = (usize, &DamageEvent)> + Clone {
@@ -983,6 +1077,8 @@ impl DamageBatch {
                     .retain(|(_, kind)| *kind == DamagePreventionKind::ShieldCounter);
             }
             self.resume_hit(next);
+            // The offers swap two positive hits to the same target, so
+            // their relative order cannot change the recipient inventory.
             self.events.swap(self.next, index);
         }
         self.order = DamageOrder::Ordered;
@@ -1222,6 +1318,7 @@ impl ReplacementState {
                             + prevention_trigger_bytes(&b.prevention_triggers)
                             + b.source_receipt_bytes()
                             + b.paused_bytes()
+                            + b.recipient_index_bytes()
                             + b.used_preventions.len()
                                 * std::mem::size_of::<(ObjectRef, DamagePreventionKind)>()
                             + b.used.len() * std::mem::size_of::<DamageReplacementId>()
@@ -1275,6 +1372,7 @@ impl ReplacementState {
                             + prevention_trigger_bytes(&b.prevention_triggers)
                             + b.source_receipt_bytes()
                             + b.paused_bytes()
+                            + b.recipient_index_bytes()
                             + b.used_preventions.len()
                                 * std::mem::size_of::<(ObjectRef, DamagePreventionKind)>()
                             + b.used.len() * std::mem::size_of::<DamageReplacementId>()
@@ -2201,6 +2299,23 @@ impl Game {
         let Some(recipient) = self.live_remembered_permanents().next() else {
             return;
         };
+        self.record_damage_redirection(item, recipient, player_and_permanents_this_turn, false);
+    }
+
+    pub(super) fn redirect_damage_to_enchanted_creature_this_turn(&mut self, item: &SpellView) {
+        let Some(recipient) = item.attachment_reference(&self.state.objects) else {
+            return;
+        };
+        self.record_damage_redirection(item, recipient, true, true);
+    }
+
+    fn record_damage_redirection(
+        &mut self,
+        item: &SpellView,
+        recipient: ObjectRef,
+        player_and_permanents_this_turn: bool,
+        follow_source_attachment: bool,
+    ) {
         let source = item
             .source
             .or_rollback("resolved damage replacement source");
@@ -2216,7 +2331,36 @@ impl Game {
                 controller: item.controller,
                 recipient,
                 player_and_permanents_this_turn,
+                follow_source_attachment,
             });
+    }
+
+    pub(super) fn remember_damage_redirection_attachment(&mut self, before: &ObjectView) {
+        let Some(roles) = &mut self.state.roles else {
+            return;
+        };
+        let Some(rows) = &mut roles.creature_damage_redirections else {
+            return;
+        };
+        let matches = |row: &CreatureDamageRedirectionView| {
+            row.follow_source_attachment && row.source == before.reference
+        };
+        if !rows.iter().any(matches) {
+            return;
+        }
+        rows.retain_mut(|row| {
+            if !matches(row) {
+                return true;
+            }
+            let Some(recipient) = before.attached_to else {
+                return false;
+            };
+            row.recipient = recipient;
+            true
+        });
+        if rows.is_empty() {
+            roles.creature_damage_redirections = None;
+        }
     }
 
     pub(super) fn double_damage_to_damaged_player_until_next_turn(&mut self, item: &SpellView) {
@@ -2383,6 +2527,15 @@ impl Game {
         let applied = applied(used, |effect| match effect {
             DamageReplacementId::Printed(source, slot) => printed_key((source, slot)),
             DamageReplacementId::Resolved(id) => resolved_key(id),
+        });
+        let planeswalker_recipient = std::cell::LazyCell::new(|| match event.target {
+            Target::Card(id)
+                if self.on_battlefield(id)
+                    && self.current_kinds(id) & crate::cards::PLANESWALKER_KIND != 0 =>
+            {
+                Some(self.state.objects[id as usize].controller)
+            }
+            _ => None,
         });
         let mut out = Vec::new();
         for &id in legality_work::rows(&self.state.static_sources) {
@@ -2592,6 +2745,11 @@ impl Game {
                                     && self.is_creature(target)
                                     && object.attached_to == Some(self.object_ref(target)))
                     }
+                    ReplacementSpec::PreventDamageToControlledPlaneswalkers(amount) => {
+                        amount != 0
+                            && *planeswalker_recipient == Some(object.controller)
+                            && self.damage_prevention_allowed(event)
+                    }
                     ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount) => {
                         amount != 0
                             && event.source.controller != object.controller
@@ -2650,27 +2808,44 @@ impl Game {
         if let Some(roles) = &self.state.roles {
             if let Some(redirections) = &roles.creature_damage_redirections {
                 let controller = self.damage_recipient_controller(event);
-                out.extend(redirections.iter().copied().filter_map(|effect| {
+                let chosen =
+                    batch.and_then(|batch| batch.chosen_player_redirection[controller.index()]);
+                out.extend(redirections.iter().copied().filter_map(|mut effect| {
                     if effect.controller != controller
-                        || self.object_ref(effect.recipient.card) != effect.recipient
-                        || !self.can_receive_damage(effect.recipient.card)
+                        || (effect.player_and_permanents_this_turn && chosen.is_some_and(|id| id != effect.id))
                         || applied(DamageReplacementId::Resolved(effect.id))
                     {
                         return None;
                     }
-                    let recipient = Target::Card(effect.recipient.card);
+                    if effect.follow_source_attachment {
+                        effect.recipient = equipment::current_or_last_attachment(
+                            &self.state.objects,
+                            effect.source,
+                            Some(effect.recipient),
+                        )?;
+                    }
+                    let id = effect.recipient.card;
+                    if !self.on_battlefield(id) || self.object_ref(id) != effect.recipient {
+                        return None;
+                    }
+                    let recipient_kinds = self.current_kinds(id);
+                    let eligible = if effect.follow_source_attachment {
+                        1
+                    } else if effect.player_and_permanents_this_turn {
+                        1 | crate::cards::PLANESWALKER_KIND
+                    } else {
+                        1 | crate::cards::PLANESWALKER_KIND | crate::cards::BATTLE_KIND
+                    };
+                    if recipient_kinds & eligible == 0 {
+                        return None;
+                    }
+                    let recipient = Target::Card(id);
                     let applies = if effect.player_and_permanents_this_turn {
-                        // A plain Battle is not a legal recipient for this effect.
-                        let recipient_kinds = self.current_kinds(effect.recipient.card);
-                        let chosen = batch.and_then(|batch| batch.chosen_player_redirection[controller.index()]);
-                        recipient_kinds & (1 | crate::cards::PLANESWALKER_KIND) != 0
-                            && chosen.is_none_or(|id| id == effect.id)
-                            && (event.target != recipient || chosen.is_none() && batch.is_some_and(|batch| {
-                                batch.events[batch.next + 1..].iter().any(|hit| {
-                                    hit.amount > 0 && hit.target != recipient
-                                        && self.damage_recipient_controller(hit) == controller
-                                })
-                            }))
+                        event.target != recipient
+                            || chosen.is_none()
+                                && batch
+                                    .and_then(|batch| batch.redirect_recipients.as_deref())
+                                    .is_some_and(|recipients| recipients.has_other(controller, recipient))
                     } else {
                         matches!(event.target, Target::Card(target)
                             if target != effect.recipient.card && self.on_battlefield(target) && self.is_creature(target))
@@ -2926,6 +3101,10 @@ impl Game {
                         CreatureDamageShieldScope::CombatFromOrTo(object) => (
                             event.combat && (event.source.reference==object || matches!(event.target, Target::Card(id) if self.object_ref(id)==object)),
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::CombatToPermanent(object) => (
+                            event.combat && matches!(event.target, Target::Card(id) if self.object_ref(id)==object),
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
                         CreatureDamageShieldScope::AllCreatures => (
                             creature_controller.is_some(),
@@ -3323,7 +3502,8 @@ impl Game {
                 );
             }
             ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount)
-            | ReplacementSpec::PreventDamageToEquippedCreature(amount) => {
+            | ReplacementSpec::PreventDamageToEquippedCreature(amount)
+            | ReplacementSpec::PreventDamageToControlledPlaneswalkers(amount) => {
                 event.amount = (event.amount - i128::from(amount)).max(0);
             }
             ReplacementSpec::CapDamageToOtherControlledSubtype { maximum, .. } => {
@@ -3445,7 +3625,7 @@ impl Game {
             .capacity("damage replacement quantity exhausted");
     }
     fn apply_damage_replacement(&mut self, choice: DamageReplacement, batch: &mut DamageBatch) {
-        let original_target = batch.events[batch.next].target;
+        let before = batch.events[batch.next];
         match choice {
             DamageReplacement::Printed(effect) => self.modify_damage(effect, batch),
             DamageReplacement::Resolved(_) => Self::double_damage(&mut batch.events[batch.next]),
@@ -3465,11 +3645,12 @@ impl Game {
                 Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
             }
         }
+        batch.change_redirection_recipient(self, before);
         // A limited shield can be allocated after applying replacements to
         // multiple hits. Re-evaluate the affected recipient after redirection.
         if self.has_recipient_shield(&batch.events[batch.next]) {
             batch.order = DamageOrder::Undecided;
-        } else if batch.events[batch.next].target != original_target {
+        } else if batch.events[batch.next].target != before.target {
             batch.order = DamageOrder::Ordered;
         }
         batch.used.push(choice.id());
@@ -5425,7 +5606,10 @@ impl Game {
                     Some(Work::Proliferate(batch)) => {
                         state.active = Some(Event::Proliferate(batch))
                     }
-                    Some(Work::Damage(batch)) => state.active = Some(Event::Damage(batch)),
+                    Some(Work::Damage(mut batch)) => {
+                        batch.index_redirection_recipients(self);
+                        state.active = Some(Event::Damage(batch));
+                    }
                     Some(Work::DamageCounters(rows)) => {
                         let mut placements: Vec<_> = rows
                             .into_iter()
@@ -5716,7 +5900,7 @@ impl Game {
                     let preventions = self.batch_damage_preventions(batch);
                     match choices.len() + preventions.len() {
                         0 => {
-                            batch.next += 1;
+                            batch.finish_hit(self);
                             batch.used.clear();
                             batch
                                 .used_preventions
@@ -6592,11 +6776,25 @@ impl Game {
             // permanent, including packets redirected here after the shield
             // counter was removed. CR 615.12 still removes the counter when
             // prevention is prohibited.
-            let target = batch.events[batch.next].target;
+            let current = batch.events[batch.next];
+            let mut removed = 0;
             for event in &mut batch.events[batch.next..] {
-                if event.target == target && self.damage_prevention_allowed(event) {
+                if event.amount > 0
+                    && event.target == current.target
+                    && self.damage_prevention_allowed(event)
+                {
                     event.amount = 0;
+                    removed += 1;
                 }
+            }
+            if removed != 0
+                && let Some(recipients) = &mut batch.redirect_recipients
+            {
+                recipients.remove(
+                    self.damage_recipient_controller(&current),
+                    current.target,
+                    removed,
+                );
             }
             if !batch.used_preventions.contains(&key) {
                 self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::RemoveShield(
@@ -6606,6 +6804,7 @@ impl Game {
                 batch.used_preventions.push(key);
             }
         } else {
+            let before = batch.events[batch.next];
             let event = &mut batch.events[batch.next];
             if self.damage_prevention_allowed(event) {
                 match choice.kind {
@@ -6656,6 +6855,7 @@ impl Game {
                     _ => event.amount = 0,
                 }
             }
+            batch.change_redirection_recipient(self, before);
             batch.used_preventions.push(key);
         }
     }

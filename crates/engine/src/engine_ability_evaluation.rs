@@ -2,9 +2,9 @@
 //! Static candidates stay registered while blank, so leaving the removal source
 //! restores them without a zone change or mutable derived cache.
 use super::ability_order::{
-    GrantCondition, GrantedAbilityKey, GrantedAbilityKind, GrantedManaAbility,
-    LandAbilityRecipients, LayerSixAction, LayerSixEffect, LayerSixGrant, LayerSixObject,
-    LayerSixResult, ManaGrantOrigin, apply_layer_six,
+    GrantCondition, GrantedAbilityKey, GrantedAbilityKind, GrantedManaAbility, LayerSixAction,
+    LayerSixEffect, LayerSixGrant, LayerSixObject, LayerSixResult, ManaGrantOrigin,
+    SharedAbilityRecipients, apply_layer_six,
 };
 use super::ability_world::CharacteristicWorld;
 use super::*;
@@ -30,7 +30,7 @@ pub(super) enum LayerOwner {
     },
 }
 
-struct BattlefieldCount {
+struct FilteredCount {
     filter: CountFilter,
     controller: Player,
     name: Option<&'static str>,
@@ -51,7 +51,9 @@ struct Layers {
     inherited: Option<Rc<AbilityEvaluation>>,
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
     cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
+    cycling_cards_in_graveyard: [Option<usize>; 2],
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
+    filtered_counts: Vec<FilteredCount>,
     battlefield_counts: Vec<BattlefieldCount>,
     hand_card_counts: Option<[usize; 2]>,
     controlled_land_mana_types: [Option<[u8; 3]>; 2],
@@ -61,6 +63,7 @@ struct Layers {
     legendary_cast_enablers: [Option<bool>; 2],
     controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
     planeswalker_loyalty_blocked: Option<bool>,
+    enchanted_activation_prohibitions: Option<u8>,
     graveyard_activations_blocked: Option<bool>,
     legendary_grants: Option<linear::IdSet>,
     mox_color_facts: Option<MoxColorFacts>,
@@ -106,6 +109,7 @@ struct Layers {
     plotted: Option<Vec<usize>>,
     crew_contributors: Option<(ObjectRef, linear::IdSet)>,
     saddle_contributors: Option<(ObjectRef, linear::IdSet)>,
+    creature_counter_presence: Vec<(CounterKind, bool)>,
 }
 thread_local! {
     static MENU: RefCell<Option<Layers>> = const { RefCell::new(None) };
@@ -150,7 +154,9 @@ pub(super) fn during_visit<T>(
             inherited: None,
             controlled_subtypes: Vec::new(),
             cross_zone_creature_subtypes: [None; 2],
+            cycling_cards_in_graveyard: [None; 2],
             named_land_effects: None,
+            filtered_counts: Vec::new(),
             battlefield_counts: Vec::new(),
             hand_card_counts: None,
             controlled_land_mana_types: [None; 2],
@@ -160,6 +166,7 @@ pub(super) fn during_visit<T>(
             legendary_cast_enablers: [None; 2],
             controlled_planeswalker_loyalty_twice: [None; 2],
             planeswalker_loyalty_blocked: None,
+            enchanted_activation_prohibitions: None,
             graveyard_activations_blocked: None,
             legendary_grants: None,
             mox_color_facts: None,
@@ -205,6 +212,7 @@ pub(super) fn during_visit<T>(
             plotted: None,
             crew_contributors: None,
             saddle_contributors: None,
+            creature_counter_presence: Vec::new(),
         })),
     );
     visit()
@@ -724,7 +732,7 @@ pub(super) fn hand_card_counts<W: CharacteristicWorld + ?Sized>(world: &W) -> [u
 
 /// Share a source-independent count across providers in this one world.
 /// The callback reads effective types and names, which may query other layers.
-pub(super) fn battlefield_count<W: CharacteristicWorld + ?Sized>(
+pub(super) fn filtered_count<W: CharacteristicWorld + ?Sized>(
     world: &W,
     filter: CountFilter,
     controller: Player,
@@ -733,7 +741,7 @@ pub(super) fn battlefield_count<W: CharacteristicWorld + ?Sized>(
 ) -> usize {
     if let Some(found) = current(world, |layers| {
         layers
-            .battlefield_counts
+            .filtered_counts
             .iter()
             .find(|row| row.filter == filter && row.controller == controller && row.name == name)
             .map(|row| row.value)
@@ -749,7 +757,7 @@ pub(super) fn battlefield_count<W: CharacteristicWorld + ?Sized>(
     }
     let value = count();
     current(world, |layers| {
-        layers.battlefield_counts.push(BattlefieldCount {
+        layers.filtered_counts.push(FilteredCount {
             filter,
             controller,
             name,
@@ -757,6 +765,61 @@ pub(super) fn battlefield_count<W: CharacteristicWorld + ?Sized>(
         });
     });
     value
+}
+
+pub(super) fn cycling_cards_in_graveyard<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    count: impl FnOnce() -> usize,
+) -> usize {
+    let index = player.index();
+    if let Some(value) = current(world, |layers| layers.cycling_cards_in_graveyard[index]).flatten() {
+        return value;
+    }
+    let value = count();
+    current(world, |layers| layers.cycling_cards_in_graveyard[index] = Some(value));
+    value
+}
+
+#[cfg(feature = "test-support")]
+thread_local! {
+    static CREATURE_COUNTER_PRESENCE_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_creature_counter_presence_rows() -> usize {
+        CREATURE_COUNTER_PRESENCE_ROWS.replace(0)
+    }
+}
+
+pub(super) fn any_creature_has_counter<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    counter: CounterKind,
+) -> bool {
+    if let Some(found) = current(world, |layers| {
+        layers
+            .creature_counter_presence
+            .iter()
+            .find_map(|&(kind, found)| (kind == counter).then_some(found))
+    })
+    .flatten()
+    {
+        return found;
+    }
+    let found = (0..world.game().state.objects.len()).any(|id| {
+        #[cfg(feature = "test-support")]
+        CREATURE_COUNTER_PRESENCE_ROWS.set(CREATURE_COUNTER_PRESENCE_ROWS.get() + 1);
+        legality_work::relation_reads(1);
+        let id = id as CardId;
+        world.object(id).zone == Zone::Battlefield
+            && world.counter_count(id, counter) > 0
+            && world.kinds(id) & 1 != 0
+    });
+    current(world, |layers| {
+        layers.creature_counter_presence.push((counter, found));
+    });
+    found
 }
 
 pub(super) fn cross_zone_creature_subtypes<W: CharacteristicWorld + ?Sized>(
@@ -914,6 +977,50 @@ pub(super) fn planeswalker_loyalty_blocked<W: CharacteristicWorld + ?Sized>(worl
         layers.planeswalker_loyalty_blocked = Some(blocked)
     });
     blocked
+}
+
+/// Rule availability and exact attached players belong to one immutable world.
+pub(super) fn enchanted_nonmana_nonloyalty_prohibited<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    actor: Player,
+) -> bool {
+    let seats = current(world, |scope| scope.enchanted_activation_prohibitions)
+        .flatten()
+        .unwrap_or_else(|| {
+            let restriction = |fragment: &StaticAbilityFragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::EnchantedPlayerNonmanaNonloyaltyActivationsProhibited
+                )
+            };
+            let query = std::cell::LazyCell::new(|| {
+                characteristic_query::CharacteristicQuery::in_world(world)
+            });
+            let mut seats = 0;
+            for &id in world.static_sources() {
+                let provider = world.object(id);
+                if provider.zone == Zone::Battlefield
+                    && let Some(player) = provider.attached_to_player
+                    && seats & (1 << player.index()) == 0
+                    && world
+                        .definition(id)
+                        .static_ability_groups()
+                        .iter()
+                        .any(|group| group.fragments.iter().any(restriction))
+                    && query.continuous_fragment_available(id, restriction)
+                {
+                    seats |= 1 << player.index();
+                    if seats == 3 {
+                        break;
+                    }
+                }
+            }
+            current(world, |scope| {
+                scope.enchanted_activation_prohibitions = Some(seats)
+            });
+            seats
+        });
+    seats & (1 << actor.index()) != 0
 }
 
 /// One global prohibition serves every graveyard activation inspected in this world.
@@ -3207,7 +3314,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let effective_lands = std::cell::LazyCell::new(|| {
         legality_work::charge(game.state.objects.len());
         legality_work::land_nonmana_rows(game.state.objects.len());
-        Rc::new(LandAbilityRecipients::new(
+        Rc::new(SharedAbilityRecipients::new(
             game.state.objects.len(),
             (0..game.state.objects.len())
                 .map(|id| id as CardId)
@@ -3215,7 +3322,27 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     world.object(id).zone == Zone::Battlefield && world.kinds(id) & 2 != 0
                 })
                 .collect(),
+            true,
         ))
+    });
+    let controlled_creatures = [Player::P0, Player::P1].map(|player| {
+        std::cell::LazyCell::new(move || {
+            legality_work::charge(game.state.objects.len());
+            legality_work::enchanted_player_layer_rows(game.state.objects.len());
+            Rc::new(SharedAbilityRecipients::new(
+                game.state.objects.len(),
+                (0..game.state.objects.len())
+                    .map(|i| i as CardId)
+                    .filter(|&id| {
+                        let target = world.object(id);
+                        target.zone == Zone::Battlefield
+                            && target.controller == player
+                            && world.kinds(id) & 1 != 0
+                    })
+                    .collect(),
+                false,
+            ))
+        })
     });
     let mut objects: Vec<_> = game
         .state
@@ -3533,7 +3660,19 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 && (removes || removes_land_nonmana || removes_keywords || provides)
             {
                 let time = provider_time(source);
-                let recipients: Vec<_> = if removes_loyalty_creature {
+                let enchanted_player = live_removal
+                    .filter(|effect| {
+                        !provides
+                            && !removes_loyalty_creature
+                            && !removes_attachment
+                            && effect.recipients
+                                == crate::cards::LiveStatRecipients::EnchantedPlayerCreatures
+                            && effect.condition.is_none()
+                    })
+                    .map(|_| object.attached_to_player);
+                let recipients: Vec<_> = if enchanted_player.is_some() {
+                    Vec::new()
+                } else if removes_loyalty_creature {
                     loyalty_creature_recipients
                         .get(u128::from(time))
                         .cloned()
@@ -3648,7 +3787,12 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 {
                     None
                 } else {
-                    let action = if removes {
+                    let action = if let Some(Some(player)) = enchanted_player {
+                        LayerSixAction::RemovePlayerCreatures(
+                            player,
+                            Rc::clone(&controlled_creatures[player.index()]),
+                        )
+                    } else if removes {
                         if provides {
                             LayerSixAction::RemoveAndGrant(rows)
                         } else {

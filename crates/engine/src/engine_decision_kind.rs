@@ -46,6 +46,7 @@ decision_kinds! {
     EntryBatchCopy(player),
     TargetCounterRemoval(player),
     AttackPayment(player),
+    AttackExert(player),
     Enlist(player),
     BlockPayment(player),
     SourceCounterAmount(player),

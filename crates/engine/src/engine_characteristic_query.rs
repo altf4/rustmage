@@ -33,6 +33,29 @@ struct StatProviderIndex {
     battlefield_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
 }
 
+#[derive(Clone, Copy)]
+struct LiveBaseCandidate {
+    timestamp: u64,
+    slot: (usize, usize),
+    source: ObjectRef,
+    value: LiveStatValue,
+}
+
+impl LiveBaseCandidate {
+    fn priority(self) -> (u64, std::cmp::Reverse<(usize, usize)>) {
+        (self.timestamp, std::cmp::Reverse(self.slot))
+    }
+}
+
+#[derive(Default)]
+struct LiveStatIndex {
+    enchanted_player_bases: [[Option<LiveBaseCandidate>; 2]; 2],
+    bases: Vec<(usize, usize)>,
+    bonuses: Vec<(usize, usize)>,
+    keywords: Vec<(usize, usize)>,
+    blockers: Vec<(usize, usize)>,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game> {
     world: &'a W,
@@ -41,9 +64,13 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     attackers: OnceCell<linear::IdIndex>,
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
     stat_providers: Option<StatProviderIndex>,
+    live_stat_index: OnceCell<LiveStatIndex>,
     legendary_creature_counts: [OnceCell<i128>; 2],
     hand_card_counts: OnceCell<[usize; 2]>,
     distinct_name_counts: RefCell<Vec<(Player, CountFilter, i128)>>,
+    graveyard_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
+    cycling_cards_in_graveyard: [OnceCell<i128>; 2],
+    creature_counter_presence: RefCell<Vec<(CounterKind, bool)>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> std::ops::Deref for CharacteristicQuery<'_, W> {
@@ -72,9 +99,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             attackers: OnceCell::new(),
             source_terms: Default::default(),
             stat_providers: None,
+            live_stat_index: OnceCell::new(),
             legendary_creature_counts: Default::default(),
             hand_card_counts: OnceCell::new(),
             distinct_name_counts: Default::default(),
+            graveyard_counts: Default::default(),
+            cycling_cards_in_graveyard: Default::default(),
+            creature_counter_presence: Default::default(),
         }
     }
 
@@ -110,7 +141,21 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 && card.dynamic_stats().is_some()
                 && fragments()
                     .all(|fragment| matches!(fragment, StaticAbilityFragment::DynamicStats(..)));
-            if source_only || cda_only {
+            // These clauses contribute earlier-layer abilities and indexed base
+            // values only. They never provide an additive stat term.
+            let enchanted_player_base_only = no_group_modifiers
+                && scaling.is_empty()
+                && card.live_static_effects().iter().any(|effect| {
+                    effect.recipients == crate::cards::LiveStatRecipients::EnchantedPlayerCreatures
+                })
+                && fragments().all(|fragment| {
+                    matches!(fragment,
+                    StaticAbilityFragment::RemoveLiveAbilities(_)
+                    | StaticAbilityFragment::LiveBase(..)
+                    | StaticAbilityFragment::EnchantedPlayerNonmanaNonloyaltyActivationsProhibited
+                )
+                });
+            if source_only || cda_only || enchanted_player_base_only {
                 let index = index.get_or_insert_with(|| StatProviderIndex {
                     shared: sources[..slot].to_vec(),
                     ..StatProviderIndex::default()
@@ -262,9 +307,22 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     }
     fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
         let evaluate = || self.game.stat_value_in_world(self, value, source, owner);
-        if let Some(providers) = &self.stat_providers
-            && let StatValue::Count(filter) = value
-            && filter.zone == CountZone::Battlefield
+        if value == StatValue::CyclingCardsInGraveyard {
+            return *self.cycling_cards_in_graveyard[owner.index()].get_or_init(evaluate);
+        }
+        if let StatValue::CountUnion([first, second]) = value
+            && first.zone != second.zone
+        {
+            return self.stat_value(StatValue::Count(*first), source, owner)
+                + self.stat_value(StatValue::Count(*second), source, owner);
+        }
+        if let StatValue::Count(filter) = value
+            && let Some(counts) = match filter.zone {
+                CountZone::Battlefield => self.stat_providers.as_ref()
+                    .map(|providers| &providers.battlefield_counts[owner.index()]),
+                CountZone::Graveyard => Some(&self.graveyard_counts[owner.index()]),
+                CountZone::Exile => None,
+            }
         {
             // Share the inclusive count within this borrowed world. "Other"
             // removes only an exact source that contributes to that count.
@@ -272,7 +330,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 other: false,
                 ..filter
             };
-            let counts = &providers.battlefield_counts[owner.index()];
             let cached_count = {
                 let cached = counts.borrow();
                 legality_work::charge(cached.len());
@@ -1697,6 +1754,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         stats
     }
+    fn live_static_slot_available(&self, row: &LiveStaticSourceView, index: usize) -> bool {
+        self.continuous_fragment_available(row.source.card, |fragment| matches!(fragment,
+            StaticAbilityFragment::LiveBase(slot, _) | StaticAbilityFragment::LiveBonus(slot, _)
+            | StaticAbilityFragment::LiveKeywords(slot, _) | StaticAbilityFragment::LiveBlockRestriction(slot, _)
+            if usize::from(*slot) == index))
+    }
     fn live_static_applies(
         &self,
         row: &LiveStaticSourceView,
@@ -1704,11 +1767,68 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         index: usize,
         id: CardId,
     ) -> bool {
-        self.continuous_fragment_available(row.source.card, |fragment| matches!(fragment,
-            StaticAbilityFragment::LiveBase(slot, _) | StaticAbilityFragment::LiveBonus(slot, _)
-            | StaticAbilityFragment::LiveKeywords(slot, _) | StaticAbilityFragment::LiveBlockRestriction(slot, _)
-            if usize::from(*slot) == index))
+        self.live_static_slot_available(row, index)
             && ability_world::CharacteristicWorld::live_applies(self, row.source, effect, id)
+    }
+    fn live_stat_index(&self) -> &LiveStatIndex {
+        self.live_stat_index.get_or_init(|| {
+            let mut index = LiveStatIndex::default();
+            let Some(roles) = self.roles() else {
+                return index;
+            };
+            for (position, row) in roles.live_static.iter().enumerate() {
+                legality_work::charge(row.effects.len());
+                for (slot, effect) in row.effects.iter().enumerate() {
+                    let id = (position, slot);
+                    if effect.power.is_some() || effect.toughness.is_some() {
+                        if effect.recipients
+                            == crate::cards::LiveStatRecipients::EnchantedPlayerCreatures
+                            && effect.condition.is_none()
+                        {
+                            legality_work::enchanted_player_layer_rows(1);
+                            let aura = self.object(row.source.card);
+                            if aura.zone == Zone::Battlefield
+                                && self.object_ref(row.source.card) == row.source
+                                && let Some(player) = aura.attached_to_player
+                                && self.live_static_slot_available(row, slot)
+                            {
+                                for (axis, value) in
+                                    [effect.power, effect.toughness].into_iter().enumerate()
+                                {
+                                    let current =
+                                        &mut index.enchanted_player_bases[player.index()][axis];
+                                    if let Some(value) = value {
+                                        let candidate = LiveBaseCandidate {
+                                            timestamp: row.timestamp,
+                                            slot: id,
+                                            source: row.source,
+                                            value,
+                                        };
+                                        if current.is_none_or(|previous| {
+                                            candidate.priority() > previous.priority()
+                                        }) {
+                                            *current = Some(candidate);
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            index.bases.push(id);
+                        }
+                    }
+                    if effect.bonus_power != 0 || effect.bonus_toughness != 0 {
+                        index.bonuses.push(id);
+                    }
+                    if effect.keywords != Keywords::NONE {
+                        index.keywords.push(id);
+                    }
+                    if effect.cannot_block_subtype.is_some() {
+                        index.blockers.push(id);
+                    }
+                }
+            }
+            index
+        })
     }
     fn live_stat_value(&self, value: LiveStatValue, source: ObjectRef) -> i128 {
         match value {
@@ -1737,40 +1857,64 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         power_time: &mut Option<u64>,
         toughness_time: &mut Option<u64>,
     ) -> Stats {
-        if let Some(r) = self.roles() {
-            for row in &r.live_static {
-                for (index, effect) in row.effects.iter().enumerate() {
-                    if !self.live_static_applies(row, effect, index, id) {
-                        continue;
-                    }
-                    if let Some(power) = effect.power
-                        && power_time.is_none_or(|t| row.timestamp > t)
-                    {
-                        stats.power = self.live_stat_value(power, row.source);
-                        *power_time = Some(row.timestamp);
-                    }
-                    if let Some(toughness) = effect.toughness
-                        && toughness_time.is_none_or(|t| row.timestamp > t)
-                    {
-                        stats.toughness = self.live_stat_value(toughness, row.source);
-                        *toughness_time = Some(row.timestamp);
+        let Some(roles) = self.roles() else {
+            return stats;
+        };
+        let index = self.live_stat_index();
+        let target = self.object(id);
+        let bases = index.enchanted_player_bases[target.controller.index()];
+        let mut selected = if bases.iter().any(Option::is_some)
+            && target.zone == Zone::Battlefield
+            && self.kinds(id) & 1 != 0
+        {
+            bases
+        } else {
+            [None; 2]
+        };
+        for &(position, slot) in legality_work::rows(&index.bases) {
+            let row = &roles.live_static[position];
+            let effect = &row.effects[slot];
+            if !self.live_static_applies(row, effect, slot, id) {
+                continue;
+            }
+            for (old, value) in selected.iter_mut().zip([effect.power, effect.toughness]) {
+                if let Some(value) = value {
+                    let candidate = LiveBaseCandidate {
+                        timestamp: row.timestamp,
+                        slot: (position, slot),
+                        source: row.source,
+                        value,
+                    };
+                    if old.is_none_or(|previous| candidate.priority() > previous.priority()) {
+                        *old = Some(candidate);
                     }
                 }
+            }
+        }
+        for (base, (stat, time)) in selected.into_iter().zip([
+            (&mut stats.power, power_time),
+            (&mut stats.toughness, toughness_time),
+        ]) {
+            if let Some(candidate) = base
+                && time.is_none_or(|old| candidate.timestamp > old)
+            {
+                *stat = self.live_stat_value(candidate.value, candidate.source);
+                *time = Some(candidate.timestamp);
             }
         }
         stats
     }
     pub(super) fn live_static_bonus(&self, id: CardId) -> Stats {
         let mut stats = Stats::default();
-        if let Some(r) = self.roles() {
-            for row in &r.live_static {
-                for (index, effect) in row.effects.iter().enumerate() {
-                    if self.live_static_applies(row, effect, index, id) {
-                        stats += Stats {
-                            power: effect.bonus_power,
-                            toughness: effect.bonus_toughness,
-                        };
-                    }
+        if let Some(roles) = self.roles() {
+            for &(position, slot) in legality_work::rows(&self.live_stat_index().bonuses) {
+                let row = &roles.live_static[position];
+                let effect = &row.effects[slot];
+                if self.live_static_applies(row, effect, slot, id) {
+                    stats += Stats {
+                        power: effect.bonus_power,
+                        toughness: effect.bonus_toughness,
+                    };
                 }
             }
         }
@@ -1778,28 +1922,30 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     }
     pub(super) fn live_static_keywords(&self, id: CardId) -> Keywords {
         let mut keywords = Keywords::NONE;
-        if let Some(r) = self.roles() {
-            for row in &r.live_static {
-                for (index, effect) in row.effects.iter().enumerate() {
-                    if self.live_static_applies(row, effect, index, id) {
-                        keywords = keywords.union(effect.keywords);
-                    }
+        if let Some(roles) = self.roles() {
+            for &(position, slot) in legality_work::rows(&self.live_stat_index().keywords) {
+                let row = &roles.live_static[position];
+                let effect = &row.effects[slot];
+                if self.live_static_applies(row, effect, slot, id) {
+                    keywords = keywords.union(effect.keywords);
                 }
             }
         }
         keywords
     }
     pub(super) fn live_static_forbids_block(&self, blocker: CardId, attacker: CardId) -> bool {
-        self.roles().is_some_and(|r| {
-            r.live_static.iter().any(|row| {
-                row.effects.iter().enumerate().any(|(index, effect)| {
-                    self.live_static_applies(row, effect, index, blocker)
+        self.roles().is_some_and(|roles| {
+            legality_work::rows(&self.live_stat_index().blockers)
+                .iter()
+                .any(|&(position, slot)| {
+                    let row = &roles.live_static[position];
+                    let effect = &row.effects[slot];
+                    self.live_static_applies(row, effect, slot, blocker)
                         && effect.cannot_block_subtype.is_some_and(|subtype| {
                             self.granted_subtypes(attacker)
                                 .has(self.object(attacker).card, subtype)
                         })
                 })
-            })
         })
     }
     pub(super) fn cursed_role_timestamp(&self, recipient: ObjectRef) -> Option<u64> {
@@ -1836,6 +1982,34 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .as_ref()
                 .is_none_or(|evaluation| evaluation.group_available(source, index))
     }
+    pub(super) fn printed_qualified_hexproof_keywords(
+        &self,
+        id: CardId,
+        allowed: Keywords,
+    ) -> Keywords {
+        let object = self.object_ref(id);
+        let mut found = Keywords::NONE;
+        for (index, group) in self
+            .recipe(id)
+            .definition
+            .static_ability_groups()
+            .iter()
+            .enumerate()
+        {
+            let mut group_keywords = Keywords::NONE;
+            for fragment in group.fragments {
+                if let StaticAbilityFragment::QualifiedHexproof(filter) = *fragment {
+                    group_keywords = group_keywords.union(filter.hexproof_keyword());
+                }
+            }
+            let eligible = group_keywords.intersection(allowed);
+            if eligible != Keywords::NONE && self.continuous_group_available(object, index, group) {
+                found = found.union(eligible);
+            }
+        }
+        found
+    }
+
     pub(super) fn continuous_fragment_available(
         &self,
         source: CardId,
@@ -2500,6 +2674,23 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn named_counter_rows(&self) -> &[live_counters::NamedCounterRow] {
         self.world.named_counter_rows()
+    }
+    fn any_creature_has_counter(&self, counter: CounterKind) -> bool {
+        if let Some(found) = self
+            .creature_counter_presence
+            .borrow()
+            .iter()
+            .find_map(|&(kind, found)| (kind == counter).then_some(found))
+        {
+            return found;
+        }
+        // The query wraps the same earlier-layer types and counters. Preserve
+        // the underlying borrow's cache in scoped as well as standalone reads.
+        let found = self.world.any_creature_has_counter(counter);
+        self.creature_counter_presence
+            .borrow_mut()
+            .push((counter, found));
+        found
     }
     fn counter_amounts(&self, id: CardId) -> CounterAmounts<'_> {
         self.world.counter_amounts(id)

@@ -911,7 +911,8 @@ impl Game {
             }
             attacker.blocked |= blocked;
         }
-        self.block_relationship_triggers(first_new_block, &newly_blocked);
+        self.block_relationship_triggers(actor, first_new_block, &newly_blocked);
+        self.unblocked_declaration_triggers(actor);
         self.give_priority();
     }
 }

@@ -20,6 +20,10 @@ pub(super) fn discard_with_madness(card: Card) -> bool {
         .any(|trigger| trigger.condition.event() == TriggerCondition::Madness)
 }
 
+pub(super) fn has_available_cycling<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
+    world.definition(id).has_cycling() && world.printed_abilities_available(id)
+}
+
 /// Check resolved replacements and granted abilities in the live or projected pre-move world.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn exile_on_battlefield_exit<W: CharacteristicWorld + ?Sized>(
@@ -478,6 +482,9 @@ impl Game {
         let (Some(cast), Some(source)) = (item.cast, item.source) else {
             return;
         };
+        if cast.origin == Zone::Graveyard && source.card.has_aftermath() {
+            self.mark_exile_on_exit(source.object);
+        }
         if source.card.keywords().contains(Keywords::REBOUND) {
             self.state.zone_rules.get_or_insert_default();
         }
@@ -906,6 +913,16 @@ impl Game {
         requested: Zone,
         discard_cause: Option<Player>,
     ) -> FrozenRules {
+        self.freeze_zone_rules_with_cycling(before, requested, discard_cause, false)
+    }
+
+    fn freeze_zone_rules_with_cycling(
+        &self,
+        before: &ObjectView,
+        requested: Zone,
+        discard_cause: Option<Player>,
+        cycled: bool,
+    ) -> FrozenRules {
         let prevent = self.zone_move_prevented(before.reference, requested);
         let exile_on_battlefield_exit =
             exile_on_battlefield_exit(self, before.reference, requested);
@@ -948,6 +965,15 @@ impl Game {
                 continue;
             }
             let opposing_creature = creature_departure && source.controller != before.controller;
+            let exile_cycling = rule == ZoneReplacementRule::ExileControllerGraveyardCyclingCards
+                && source.controller == before.owner
+                && !cycled
+                && has_available_cycling(self, before.id);
+            if mixed_token && exile_cycling {
+                let cards: &mut Box<FrozenRules> = card_components.get_or_insert_default();
+                cards.exile_spell = true;
+                continue;
+            }
             if mixed_token
                 && opponent_graveyard_card_matches(
                     rule,
@@ -1019,6 +1045,9 @@ impl Game {
                                 && !before.card.is_emblem()
                                 && source.controller == before.owner
                         }
+                        ZoneReplacementRule::ExileControllerGraveyardCyclingCards => {
+                            is_card && exile_cycling
+                        }
                         ZoneReplacementRule::ExileInstantSorceryCards => spell,
                         ZoneReplacementRule::ExileOpposingCreatureDeathPlain => opposing_creature,
                         ZoneReplacementRule::ExileOpponentGraveyardCards => matches_opponent_card(),
@@ -1077,8 +1106,9 @@ impl Game {
         &self,
         before: &ObjectView,
         cause: Option<Player>,
+        cycled: bool,
     ) -> FrozenRules {
-        let mut rules = self.freeze_zone_rules(before, Zone::Graveyard, cause);
+        let mut rules = self.freeze_zone_rules_with_cycling(before, Zone::Graveyard, cause, cycled);
         rules.madness = discard_with_madness(before.card);
         rules
     }
@@ -1333,7 +1363,10 @@ impl Game {
         let exile_on_entry = requested == Zone::Battlefield
             && (rules.exile_on_entry || (!rules.prevalidated_entry && exile_uncast_entry()));
         let exile_on_exit = rules.exile_on_battlefield_exit
-            || (before.zone == Zone::Stack && self.state.objects[before.id as usize].flashback);
+            || (before.zone == Zone::Stack
+                && (self.state.objects[before.id as usize].flashback
+                    || (requested != Zone::Exile
+                        && self.marked_for_exile_on_exit(before.reference))));
         if !rules.prevent
             && test_replacement.is_none()
             && requested != Zone::Graveyard

@@ -1399,7 +1399,10 @@ impl<'g> FundingState<'g> {
                 include[link.exiled.card as usize] = true;
             }
         }
-        for reference in game.enlist_contributors() {
+        for reference in game
+            .enlist_contributors()
+            .chain(game.chosen_attack_exertions())
+        {
             include[reference.card as usize] = true;
         }
         if let Some(request) = game.plot_payment() {
@@ -2552,9 +2555,9 @@ impl<'g> FundingState<'g> {
                 {
                     continue;
                 }
-                let [Instruction::AddMana(recipe)] = ability.program else {
-                    continue;
-                };
+                let recipe = ability
+                    .mana_production()
+                    .or_rollback("ordinary mana production");
                 let template = mana_announcements::ManaActivationKey {
                     definition: giver,
                     self_grant: Some(row.timestamp),
@@ -2562,7 +2565,7 @@ impl<'g> FundingState<'g> {
                     ..key(index, None)
                 };
                 offer(
-                    *recipe,
+                    recipe,
                     Some(index),
                     template,
                     self.fixed_mana_choice_can_be_late(id, giver, index),
@@ -2583,9 +2586,9 @@ impl<'g> FundingState<'g> {
           || giver.activation_snow_cost(index)!=0
           || proposed.is_some_and(|a|!matches!(a,Action::AnnounceGrantedManaTemplate{source:r,grantor,ability,..} if *r==source && *grantor==grant.source && *ability==index))
        {continue;}
-                    let [Instruction::AddMana(recipe)] = ability.program else {
-                        continue;
-                    };
+                    let recipe = ability
+                        .mana_production()
+                        .or_rollback("ordinary mana production");
                     let origin = self.ability_origin(grant.source.card);
                     let template = mana_announcements::ManaActivationKey {
                         definition: giver,
@@ -2593,7 +2596,7 @@ impl<'g> FundingState<'g> {
                         ..key(index, Some((grant.source, giver, origin)))
                     };
                     offer(
-                        *recipe,
+                        recipe,
                         Some(index),
                         template,
                         self.fixed_mana_choice_can_be_late(id, giver, index),
@@ -2632,9 +2635,9 @@ impl<'g> FundingState<'g> {
                 {
                     continue;
                 }
-                let [Instruction::AddMana(recipe)] = ability.program else {
-                    continue;
-                };
+                let recipe = ability
+                    .mana_production()
+                    .or_rollback("ordinary mana production");
                 let from_template = definition.grants_activation(index);
                 if (if from_template {
                     !self.source_activation_template_available(id, index)
@@ -2642,7 +2645,7 @@ impl<'g> FundingState<'g> {
                     !printed
                 }) || proposed.is_some_and(|a| {
                     !matches!(a, Action::ActivateMana{ability,..} if *ability == index)
-                        || !auto_tap::deterministic_output(*recipe)
+                        || !auto_tap::deterministic_output(recipe)
                 }) || active.is_empty()
                     && goal
                         .source
@@ -2683,7 +2686,7 @@ impl<'g> FundingState<'g> {
                         | ManaProduction::DistinctColorPair { .. }
                         | ManaProduction::LinkedExileCardColor
                 ) && self.fixed_mana_choice_can_be_late(id, definition, index);
-                offer(*recipe, Some(index), key(index, grant), late, None);
+                offer(recipe, Some(index), key(index, grant), late, None);
             }
             spans[resource] = start..moves.len();
         }
@@ -6909,7 +6912,7 @@ impl Game {
                     }
                 }
             }
-            return (self.enlist_payable_in(self, request.player)
+            return (self.combat_costs_payable_in(self, request.player)
                 && payable(
                     available.map(u128::from),
                     [0; 6],
@@ -8120,12 +8123,21 @@ impl Game {
             Self::combat_funding_reachable(&state, &goal)
         })
     }
+    fn combat_costs_payable_in<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        player: Player,
+    ) -> bool {
+        self.attack_exertions_payable_in(world) && self.enlist_payable_in(world, player)
+    }
+
     fn combat_funding_reachable(state: &FundingState<'_>, goal: &FundingGoal) -> bool {
-        if state.game.state.attack_enlist.is_none() {
+        let game = state.game;
+        if game.state.attack_enlist.is_none() && game.chosen_attack_exertions().next().is_none() {
             return state.reachable(goal);
         }
         state.reachable_with_completion(goal, None, &mut |world| {
-            world.game.enlist_payable_in(world, goal.actor) && world.cost_completion()
+            game.combat_costs_payable_in(world, goal.actor) && world.cost_completion()
         })
     }
     pub(super) fn visit_combat_tax_payment(
@@ -8159,7 +8171,7 @@ impl Game {
             source: None,
         };
         let state = FundingState::from_game(self, &goal);
-        if self.enlist_payable_in(self, payment.player)
+        if self.combat_costs_payable_in(self, payment.player)
             && state.visit_available_payments(&goal, proposed, |mana| {
                 emit(payment.payment_action(concrete_payment(mana)))
             })

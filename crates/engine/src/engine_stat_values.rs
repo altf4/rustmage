@@ -9,6 +9,7 @@ thread_local! {
     static CONTROLLED_ARTIFACT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_PIRATE_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_RAT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static GRAVEYARD_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg(feature = "test-support")]
@@ -27,6 +28,10 @@ impl Game {
 
     pub fn take_controlled_rat_count_rows() -> usize {
         CONTROLLED_RAT_COUNT_ROWS.replace(0)
+    }
+
+    pub fn take_graveyard_count_rows() -> usize {
+        GRAVEYARD_COUNT_ROWS.replace(0)
     }
 }
 
@@ -49,6 +54,10 @@ fn record_count_walk(filter: CountFilter, rows: usize) {
         subtype: Some("Rat"),
         ..CONTROLLED_ARTIFACT_COUNT
     };
+
+    if filter.zone == CountZone::Graveyard {
+        GRAVEYARD_COUNT_ROWS.set(GRAVEYARD_COUNT_ROWS.get() + rows);
+    }
 
     const CONTROLLED_PIRATE_COUNT: CountFilter = CountFilter {
         subtype: Some("Pirate"),
@@ -105,7 +114,7 @@ pub(super) fn devotion_in_world<W: CharacteristicWorld + ?Sized>(
             }
         }
         let recipe = world.recipe(id);
-        if recipe.exceptions.embalm {
+        if recipe.exceptions.has_no_mana_cost() {
             continue;
         }
         // A lower merged component contributes abilities but no symbols.
@@ -344,6 +353,22 @@ impl Game {
             StatValue::ControlledCreaturePowerAtLeast { minimum, other } => world
                 .controlled_creature_power_at_least(owner, other.then_some(source), minimum)
                 as i128,
+            StatValue::CardsDiscardedThisTurn => {
+                i128::from(self.state.players[owner.index()].cards_discarded_this_turn)
+            }
+            StatValue::CyclingCardsInGraveyard => {
+                ability_evaluation::cycling_cards_in_graveyard(world, owner, || {
+                    objects()
+                        .filter(|&(id, object)| {
+                            object.owner == owner
+                                && object.zone == Zone::Graveyard
+                                && object.is_card()
+                                && world.definition(id).has_cycling()
+                                && world.printed_abilities_available(id)
+                        })
+                        .count()
+                }) as i128
+            }
             StatValue::GreatestCreatureCardPowerInGraveyard => objects()
                 .filter(|&(id, object)| {
                     object.owner == owner
@@ -572,6 +597,9 @@ impl Game {
                             && world.snow(*id)
                     })
                     .count() as i128
+            }
+            StatValue::AnyCreatureHasCounter(kind) => {
+                i128::from(world.any_creature_has_counter(kind))
             }
             StatValue::OpposingPermanentsWithCounter(kind) => {
                 live_counters::permanents_with_counter(world, owner.other(), kind).count() as i128
@@ -1359,7 +1387,7 @@ impl Game {
                         .count()
                 };
                 let count = if filter.zone == CountZone::Battlefield && !filter.other {
-                    ability_evaluation::battlefield_count(world, filter, owner, Some(name), count)
+                    ability_evaluation::filtered_count(world, filter, owner, Some(name), count)
                 } else {
                     count()
                 };
@@ -1385,12 +1413,13 @@ impl Game {
                 };
                 // With no source exclusion, the full filter and controller
                 // determine this count within one immutable world visit.
-                let share = filter.zone == CountZone::Battlefield && !filter.other;
+                let share = !filter.other
+                    && matches!(filter.zone, CountZone::Battlefield | CountZone::Graveyard);
                 let count = || {
                     #[cfg(feature = "test-support")]
                     record_count_walk(filter, self.state.objects.len());
                     #[cfg(feature = "test-support")]
-                    if share && filter.basic {
+                    if share && filter.zone == CountZone::Battlefield && filter.basic {
                         BASIC_LAND_COUNT_ROWS
                             .set(BASIC_LAND_COUNT_ROWS.get() + self.state.objects.len());
                     }
@@ -1403,7 +1432,7 @@ impl Game {
                         .count()
                 };
                 let count = if share {
-                    ability_evaluation::battlefield_count(world, filter, owner, None, count)
+                    ability_evaluation::filtered_count(world, filter, owner, None, count)
                 } else {
                     count()
                 };
@@ -1549,6 +1578,10 @@ impl Game {
                 })
                 .count()
                 as i128,
+            StatValue::CountUnion([first, second]) if first.zone != second.zone => {
+                self.stat_value_in_world(world, StatValue::Count(*first), source, owner)
+                    + self.stat_value_in_world(world, StatValue::Count(*second), source, owner)
+            }
             StatValue::CountUnion(filters) | StatValue::CardTypesUnion(filters) => {
                 let matching = objects().filter(|&(id, o)| {
                     filters.iter().any(|&filter| {
@@ -1789,6 +1822,7 @@ impl Game {
             | AmountValue::TargetDamagedThisTurn(_)
             | AmountValue::TargetNoncombatDamagedThisTurn(_)
             | AmountValue::TargetPlayerLibraryToGraveyardThisTurn
+            | AmountValue::EnchantedPlayerGraveyardArrivalsThisTurn
             | AmountValue::ControllerLandSurplusOverTarget
             | AmountValue::TargetPlayerCreatureCount
             | AmountValue::TargetPlayerGreatestCreaturePower

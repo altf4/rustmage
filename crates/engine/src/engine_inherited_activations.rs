@@ -884,7 +884,9 @@ impl DonorInventories {
                             })
                         })
             }
-            LayerSixAction::Remove => recipient && inventory.has_activation(state, filter),
+            LayerSixAction::Remove | LayerSixAction::RemovePlayerCreatures(..) => {
+                recipient && inventory.has_activation(state, filter)
+            }
             LayerSixAction::RemoveLandNonmana(_) => {
                 recipient
                     && inventory.visit(world, state, |template| {

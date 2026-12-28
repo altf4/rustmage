@@ -407,6 +407,46 @@ impl Game {
             Some(self.state.turn),
         );
     }
+    pub(super) fn grant_source_keywords_from_controlled_creatures(
+        &mut self,
+        item: &SpellView,
+        allowed: Keywords,
+    ) {
+        let Some(source) = item.source.filter(|source| {
+            self.on_battlefield(source.id) && self.object_ref(source.id) == source.object
+        }) else {
+            return;
+        };
+        let found = ability_evaluation::during_visit(self, || {
+            let query = self.characteristic_query();
+            let qualified = allowed
+                .intersection(Keywords::HEXPROOF_ABILITIES)
+                .without(Keywords::HEXPROOF);
+            let mut found = Keywords::NONE;
+            for (id, object) in self.state.objects.iter().enumerate() {
+                legality_work::relation_reads(1);
+                let id = id as CardId;
+                if object.zone == Zone::Battlefield
+                    && object.controller == item.controller
+                    && query.kinds(id) & 1 != 0
+                {
+                    found = found.union(query.keywords(id).intersection(allowed));
+                    let missing = qualified.without(found);
+                    if missing != Keywords::NONE {
+                        found = found.union(query.printed_qualified_hexproof_keywords(id, missing));
+                    }
+                    if found.contains(allowed) {
+                        break;
+                    }
+                }
+            }
+            found
+        });
+        if found != Keywords::NONE {
+            self.grant_keyword_effects(&[source.id], source.object, found);
+        }
+    }
+
     pub(super) fn grant_keyword_effects_for_incarnation(
         &mut self,
         ids: &[CardId],

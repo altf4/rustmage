@@ -63,7 +63,7 @@ pub(super) struct EntryMove {
     /// This immutable as-entry effect can apply only once to the same entry.
     pub opponent_controller_replaced: bool,
     /// Setting a basic land subtype removes the entrant's printed abilities.
-    pub loses_printed_land_abilities: bool,
+    pub loses_printed_entry_abilities: bool,
     /// Protector selected as this Battle enters, before replacement effects.
     pub battle_protector: Option<Player>,
     pub destination: Zone,
@@ -432,7 +432,7 @@ impl EntryMove {
     pub(super) fn intrinsic_entry_card(&self) -> Option<Card> {
         // CR 614.12 sees this ability loss before choosing any of the physical
         // card's as-entry replacements. A land Aura retains those abilities.
-        (!self.loses_printed_land_abilities
+        (!self.loses_printed_entry_abilities
             && self.as_entry_skeleton_source().is_none()
             && !self.returns_as_blank_aura())
         .then_some(self.before.card)
@@ -442,13 +442,15 @@ impl EntryMove {
         self.intrinsic_entry_card()
             .map_or(0, |_| self.phyrexian_life)
     }
-    pub(super) fn refresh_printed_land_abilities<W: ability_world::CharacteristicWorld + ?Sized>(
+    pub(super) fn refresh_printed_entry_abilities<
+        W: ability_world::CharacteristicWorld + ?Sized,
+    >(
         &mut self,
         world: &W,
         named: &mut Option<std::rc::Rc<subtypes::NamedLandEffects>>,
         preview: impl FnOnce(&Self) -> Option<ObjectView>,
     ) {
-        self.loses_printed_land_abilities = false;
+        self.loses_printed_entry_abilities = false;
         if self.destination != Zone::Battlefield || self.face_down.is_some() {
             return;
         }
@@ -457,30 +459,48 @@ impl EntryMove {
             return;
         }
         let preview_needed = self.requires_characteristic_preview(world);
-        if self.entry_kinds() & 2 == 0 && !preview_needed {
+        let kinds = self.entry_kinds();
+        if kinds & (1 | 2) == 0 && !preview_needed {
             return;
         }
-        let basic_type_setter = !self.before.card.is_basic_land()
+        let land_possible = kinds & 2 != 0 || preview_needed;
+        let basic_type_setter = land_possible
+            && !self.before.card.is_basic_land()
             && subtypes::nonbasic_land_type_setters(world).next().is_some();
         if !basic_type_setter && roles.ability_removal_sources.is_empty() {
             return;
         }
         let named = named.get_or_insert_with(|| ability_evaluation::named_land_effects(world));
-        if !basic_type_setter
-            && !named.has_names(self.controller)
-            && !named.has_land_nonmana_candidate()
-        {
+        let land_removal = land_possible
+            && (basic_type_setter
+                || named.has_names(self.controller)
+                || named.has_land_nonmana_candidate());
+        let enchanted_creature_removal = (kinds & 1 != 0 || preview_needed)
+            && named.removes_enchanted_player_creatures(self.controller);
+        if !land_removal && !enchanted_creature_removal {
             return;
         }
-        let preview = preview_needed.then(|| preview(self)).flatten();
+        let known_creature_removal = enchanted_creature_removal
+            && !preview_needed
+            && kinds & 1 != 0
+            && self.before.card.static_ability_groups().is_empty()
+            && named.uncontested_enchanted_player_removal(self.controller);
+        let preview = (preview_needed || enchanted_creature_removal && !known_creature_removal)
+            .then(|| preview(self))
+            .flatten();
         let (kinds, name) = preview.as_ref().map_or_else(
-            || (self.entry_kinds(), self.before.name),
+            || (kinds, self.before.name),
             |entrant| (entrant.kinds, entrant.name),
         );
-        self.loses_printed_land_abilities = kinds & 2 != 0
+        self.loses_printed_entry_abilities = (land_removal
+            && kinds & 2 != 0
             && (basic_type_setter
                 || named.matches(self.controller, name)
-                || named.lands_lose_nonmana_abilities(world));
+                || named.lands_lose_nonmana_abilities(world)))
+            || (enchanted_creature_removal
+                && kinds & 1 != 0
+                && (known_creature_removal
+                    || preview.is_some_and(|entrant| !entrant.printed_abilities_available())));
     }
 
     pub(super) fn apply_impending_cost(&mut self, cast: Option<CastInfo>) {
@@ -763,7 +783,7 @@ impl EntryMove {
             face_down: None,
             controller: before.controller,
             opponent_controller_replaced: false,
-            loses_printed_land_abilities: false,
+            loses_printed_entry_abilities: false,
             battle_protector: None,
             before,
             source_before: None,
@@ -1111,18 +1131,27 @@ impl Game {
         }
     }
 
-    /// A new copy blueprint may acquire this earlier-priority replacement.
-    pub(super) fn replace_entry_controller_after_copy(&mut self, index: usize) {
+    /// A new copy blueprint can acquire an earlier-priority replacement or
+    /// change how the existing continuous effects apply to this entrant.
+    pub(super) fn refresh_entry_abilities_after_copy(&mut self, index: usize) {
         let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
-        if Self::can_replace_entry_controller(&batch.moves[index]) {
-            let mut movement = batch.moves[index].clone();
-            self.replace_entry_controller(&mut movement);
-            self.state
-                .entry_batch
-                .as_mut()
-                .or_rollback("entry batch")
-                .moves[index] = movement;
+        let mut movement = batch.moves[index].clone();
+        let mut named = None;
+        movement.refresh_printed_entry_abilities(self, &mut named, |entry| {
+            self.ghost_entry_preview(&entry.replacement_preview())
+        });
+        let original_controller = movement.controller;
+        self.replace_entry_controller(&mut movement);
+        if movement.controller != original_controller {
+            movement.refresh_printed_entry_abilities(self, &mut named, |entry| {
+                self.ghost_entry_preview(&entry.replacement_preview())
+            });
         }
+        self.state
+            .entry_batch
+            .as_mut()
+            .or_rollback("entry batch")
+            .moves[index] = movement;
     }
 
     pub(super) fn raw_entry_controller(
@@ -1335,10 +1364,16 @@ impl Game {
         let mut named_land_effects = None;
         for movement in &mut moves {
             movement.apply_entry_prohibitions(self);
-            movement.refresh_printed_land_abilities(self, &mut named_land_effects, |m| {
+            movement.refresh_printed_entry_abilities(self, &mut named_land_effects, |m| {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
+            let original_controller = movement.controller;
             self.replace_entry_controller(movement);
+            if movement.controller != original_controller {
+                movement.refresh_printed_entry_abilities(self, &mut named_land_effects, |m| {
+                    self.ghost_entry_preview(&m.replacement_preview())
+                });
+            }
         }
         let mut captures_result = false;
         if let Some(frame) = self
@@ -1460,7 +1495,7 @@ impl Game {
                 },
             );
             if Self::can_replace_entry_controller(movement) {
-                movement.refresh_printed_land_abilities(self, &mut named_land_effects, |m| {
+                movement.refresh_printed_entry_abilities(self, &mut named_land_effects, |m| {
                     self.ghost_entry_preview(&m.replacement_preview())
                 });
                 self.replace_entry_controller(movement);
@@ -1470,7 +1505,7 @@ impl Game {
             if movement.skipped {
                 continue;
             }
-            movement.refresh_printed_land_abilities(self, &mut named_land_effects, |m| {
+            movement.refresh_printed_entry_abilities(self, &mut named_land_effects, |m| {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
             movement.choose_battle_protector();
@@ -1891,9 +1926,52 @@ impl Game {
         counters
     }
 
-    pub(super) fn pre_entry_counters(&self, before: &ObjectView, destination: Zone) -> Counters {
-        self.pre_entry_counters_with_payment(before, destination, None)
+    /// Raw entries have no staged entry record. Sample existing player Aura
+    /// removal before performing an intrinsic entry replacement.
+    pub(super) fn enchanted_player_blanks_entry(
+        &self,
+        controller: Player,
+        movement: impl FnOnce() -> EntryMove,
+    ) -> bool {
+        if self
+            .state
+            .roles
+            .as_ref()
+            .is_none_or(|roles| roles.ability_removal_sources.is_empty())
+        {
+            return false;
+        }
+        let removers = ability_evaluation::named_land_effects(self);
+        if !removers.removes_enchanted_player_creatures(controller) {
+            return false;
+        }
+        let mut movement = movement();
+        movement.controller = controller;
+        if movement.entry_kinds() & 1 != 0
+            && movement.before.card.static_ability_groups().is_empty()
+            && removers.uncontested_enchanted_player_removal(controller)
+            && !movement.requires_characteristic_preview(self)
+        {
+            return true;
+        }
+        self.ghost_entry_preview(&movement.replacement_preview())
+            .is_some_and(|entrant| entrant.is_creature() && !entrant.printed_abilities_available())
     }
+
+    pub(super) fn pre_entry_counters(&self, before: &ObjectView, destination: Zone) -> Counters {
+        let counters = self.pre_entry_counters_with_payment(before, destination, None);
+        if destination == Zone::Battlefield
+            && counters.has_any()
+            && self.enchanted_player_blanks_entry(before.controller, || {
+                EntryMove::from_view(before.clone(), destination, false)
+            })
+        {
+            Counters::default()
+        } else {
+            counters
+        }
+    }
+
     fn pre_entry_counters_with_payment(
         &self,
         before: &ObjectView,

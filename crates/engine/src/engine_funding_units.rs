@@ -260,6 +260,11 @@ impl<'g> Search<'_, 'g> {
             reserved[r.card as usize] = true;
             taps[r.card as usize] = true;
         }
+        for r in w.game.chosen_attack_exertions() {
+            if w.reference(r.card) == r {
+                reserved[r.card as usize] = true;
+            }
+        }
         let modes = w.moves(self.goal);
         if let Some(context) = &w.cast_costs {
             context.reserve_taps(w, &modes, &mut taps);

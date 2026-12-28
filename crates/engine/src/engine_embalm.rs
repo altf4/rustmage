@@ -77,6 +77,7 @@ impl Game {
         if !sorcery
             || card.owner != actor
             || self.nonmana_actions_prohibited()
+            || ability_evaluation::enchanted_nonmana_nonloyalty_prohibited(self, actor)
             || self.named_activation_prohibited(id)
             || CharacteristicWorld::activation_prohibited(self, actor, id)
         {
@@ -113,6 +114,18 @@ impl Game {
         });
         // The created token is not cast; its entry X is zero, independent of the
         // X chosen to pay the graveyard activation's mana cost.
+        self.stage_copy_creation(item.controller, recipe, 1);
+    }
+    pub(super) fn create_eternalized_source_copy(&mut self, item: &SpellView) {
+        let Some(source) = item.source else { return };
+        let mut recipe =
+            CopyRecipe::new(source.card.front_face()).with_exceptions(CopyExceptions {
+                without_mana_cost: true,
+                add_zombie_subtype: true,
+                base: Some((4, 4)),
+                ..CopyExceptions::NONE
+            });
+        recipe.color_override = Some(1 << crate::cards::ChoiceColor::Black.index());
         self.stage_copy_creation(item.controller, recipe, 1);
     }
     pub(super) fn forget_embalm(&mut self, object: ObjectRef) {

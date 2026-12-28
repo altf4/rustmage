@@ -285,11 +285,13 @@ impl super::Game {
 /// Numeric membership without comparison trees or hash-collision chains.
 /// Each path in this compressed binary trie tests strictly descending bits.
 /// At most 128 probes and two new nodes per distinct key.
-#[derive(Default)]
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct IdIndex {
     nodes: Vec<Node>,
 }
-#[derive(Clone, Copy)]
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Node {
     Leaf(u128, usize),
     Branch { bit: u32, children: [usize; 2] },
@@ -376,13 +378,19 @@ impl IdIndex {
     }
 }
 
-/// Temporary row groups use the same fixed-width, non-hashing index.
-#[derive(Default)]
+/// Sparse row groups use the same fixed-width, non-hashing index.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct IdMap<T> {
     positions: IdIndex,
     values: Vec<T>,
 }
 impl<T: Default> IdMap<T> {
+    pub(super) fn owned_bytes(&self) -> usize {
+        self.positions.nodes.len() * std::mem::size_of::<Node>()
+            + self.values.len() * std::mem::size_of::<T>()
+    }
+
     pub(super) fn values(&self) -> &[T] {
         &self.values
     }

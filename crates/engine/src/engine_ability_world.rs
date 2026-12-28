@@ -929,7 +929,7 @@ pub(super) trait CharacteristicWorld {
     fn mana_value(&self, id: CardId) -> u64 {
         let object = self.object(id);
         if object.zone == Zone::Exile && self.game().exiled_face_down(self.reference(id))
-            || self.recipe(id).exceptions.embalm
+            || self.recipe(id).exceptions.has_no_mana_cost()
         {
             return 0;
         }
@@ -1695,6 +1695,10 @@ pub(super) trait CharacteristicWorld {
             })
     }
 
+    fn any_creature_has_counter(&self, counter: CounterKind) -> bool {
+        ability_evaluation::any_creature_has_counter(self, counter)
+    }
+
     fn source_conditional_keywords(&self, id: CardId) -> Keywords {
         let object = self.object(id);
         if object.zone != Zone::Battlefield {
@@ -2182,6 +2186,9 @@ pub(super) trait CharacteristicWorld {
             && named.matches(object.controller, self.name(id))
             && self.kinds(id) & 2 != 0;
         let removable = opposing_name
+            || object.zone == Zone::Battlefield
+                && named.removes_enchanted_player_creatures(object.controller)
+                && self.kinds(id) & 1 != 0
             || object.zone == Zone::Battlefield
                 && named.has_land_nonmana_candidate()
                 && self.kinds(id) & 2 != 0
@@ -2868,6 +2875,9 @@ pub(super) trait CharacteristicWorld {
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
             LiveStatRecipients::CreaturesAttackingYou => {
                 self.attacking_defender(id) == Some(CombatDefender::Player(provider.controller))
+            }
+            LiveStatRecipients::EnchantedPlayerCreatures => {
+                provider.attached_to_player == Some(target.controller)
             }
             LiveStatRecipients::ColoredCreatures(color) => {
                 self.colors(id) & (1 << color.index()) != 0

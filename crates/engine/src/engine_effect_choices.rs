@@ -38,6 +38,7 @@ pub(super) struct RepeatedLifeChoice {
     payer: Player,
     remaining: u128,
     life: u16,
+    excluded_sacrifice: Option<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1218,7 +1219,14 @@ impl Game {
                     object.card,
                 );
         }
-        if let EffectChoiceKind::ExileGraveyardAsCostMatching(filter) = choice.kind {
+        let graveyard_exile_filter = match choice.kind {
+            EffectChoiceKind::ExileGraveyardAsCostMatching(filter) => Some(filter),
+            EffectChoiceKind::ExileGraveyardCreatureForZombieCopy => {
+                Some(crate::SearchFilter::Creature)
+            }
+            _ => None,
+        };
+        if let Some(filter) = graveyard_exile_filter {
             return o.zone == Zone::Graveyard
                 && o.owner == player
                 && o.is_card()
@@ -1483,6 +1491,13 @@ impl Game {
                 && o.generation == object.generation
                 && !picks.contains(object)
                 && self.current_kinds(object.card) & excluded == 0;
+        }
+        if matches!(choice.kind, EffectChoiceKind::SacrificeOrDiscard { .. })
+            && o.zone == Zone::Battlefield
+            && self.state.active_resolution().repeated_life_choice.as_ref()
+                .is_some_and(|sequence| sequence.excluded_sacrifice == Some(object))
+        {
+            return false;
         }
         let entitled_player = if hand_choice { o.owner } else { o.controller };
         if (entitled_player != player && choice.kind != EffectChoiceKind::RememberAnyPermanents)
@@ -1863,6 +1878,7 @@ impl Game {
         payer: Player,
         repetitions: u128,
         life: u16,
+        excluded_sacrifice: Option<ObjectRef>,
     ) {
         if repetitions != 0 {
             self.state.active_resolution_mut().repeated_life_choice =
@@ -1870,6 +1886,7 @@ impl Game {
                     payer,
                     remaining: repetitions,
                     life,
+                    excluded_sacrifice,
                 }));
         }
     }
@@ -3187,6 +3204,9 @@ impl Game {
         ) {
             self.state.active_resolution_mut().milled.clear();
         }
+        if kind == EffectChoiceKind::ExileGraveyardCreatureForZombieCopy {
+            self.state.active_resolution_mut().remembered_copy_recipes = None;
+        }
         if kind == EffectChoiceKind::ReturnRememberedCreature {
             assert_eq!(amount, 1, "one remembered creature return");
             assert_eq!(players, PlayerSet::Controller, "captured return controller");
@@ -3517,6 +3537,7 @@ impl Game {
                     | EffectChoiceKind::SacrificeCreatureCost { .. }
                     | EffectChoiceKind::ReturnGraveyardToHandAsCost(_)
                     | EffectChoiceKind::ExileGraveyardAsCostMatching(_)
+                    | EffectChoiceKind::ExileGraveyardCreatureForZombieCopy
             ) && optional_skip.is_none()
                 && available < amount as usize
             {
@@ -5311,6 +5332,19 @@ impl Game {
                     .iter()
                     .flat_map(|rows| rows.iter().map(|r| r.card))
                     .collect();
+                if choice.kind == EffectChoiceKind::ExileGraveyardCreatureForZombieCopy
+                    && !ids.is_empty()
+                {
+                    let recipes: Vec<_> = ids
+                        .iter()
+                        .map(|&id| {
+                            CopyRecipe::black_zombie_from_card(self.state.objects[id as usize].card)
+                        })
+                        .collect();
+                    // A paid cost still counts if a replacement modifies its destination.
+                    self.state.active_resolution_mut().remembered_copy_recipes =
+                        Some(recipes.into());
+                }
                 let events = self.move_objects_raw(&ids, Zone::Exile);
                 if matches!(
                     choice.kind,

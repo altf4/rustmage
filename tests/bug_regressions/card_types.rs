@@ -283,6 +283,7 @@ fn missing_pending_data_never_becomes_valid_evidence() {
         (Pending::PayCosts { player }, "active announcement"),
         (Pending::ResolutionMana { player }, "active resolution"),
         (Pending::Enlist { player }, "attack enlist"),
+        (Pending::AttackExert { player }, "attack exert"),
         (Pending::AttackPayment { player }, "combat payment"),
         (Pending::BlockPayment { player }, "combat payment"),
     ] {

@@ -614,8 +614,8 @@ impl Game {
         let fundable = if let Some(payment) = &self.state.combat_payment {
             (foreign || *pending == payment.pending())
                 .then(|| self.combat_tax_fundable(payment.player, payment.generic))
-        } else if self.state.attack_enlist.is_some() {
-            // Enlist also stays live during attack tax payment, handled above.
+        } else if self.state.attack_enlist.is_some() || self.state.attack_exert.is_some() {
+            // Optional attack choices share the original combat payment checkpoint.
             return Deferred;
         } else if self.face_up_payment().is_some() {
             (foreign || matches!(pending, Pending::FaceUpPayment { .. }))

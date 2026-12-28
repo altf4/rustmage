@@ -1501,6 +1501,8 @@ pub(super) fn nonbasic_land_type_setters<W: ability_world::CharacteristicWorld +
 pub(super) struct NamedLandEffects {
     clear_times: [std::collections::BTreeMap<&'static str, Vec<u64>>; 2],
     other_removers: Vec<ObjectRef>,
+    enchanted_player_creature_removals: u8,
+    uncontested_enchanted_player_removals: u8,
     land_nonmana_candidates: bool,
     active_land_nonmana_removal: std::cell::OnceCell<bool>,
 }
@@ -1511,6 +1513,7 @@ impl NamedLandEffects {
         let Some(roles) = world.roles() else {
             return found;
         };
+        let mut noncreature_providers = 0;
         for &source in &roles.ability_removal_sources {
             characteristic_layers::type_reads(1);
             let object = world.object(source.card);
@@ -1528,6 +1531,20 @@ impl NamedLandEffects {
                         StaticAbilityFragment::LandsLoseNonmanaAbilities => {
                             found.land_nonmana_candidates |=
                                 entry_modes::group_enabled(world, source, group);
+                        }
+                        StaticAbilityFragment::RemoveLiveAbilities(effect)
+                            if effect.recipients
+                                == crate::cards::LiveStatRecipients::EnchantedPlayerCreatures
+                                && effect.condition.is_none() =>
+                        {
+                            if let Some(player) = object.attached_to_player
+                                && entry_modes::group_enabled(world, source, group)
+                            {
+                                found.enchanted_player_creature_removals |= 1 << player.index();
+                                if world.recipe(source.card).kinds() & 1 == 0 {
+                                    noncreature_providers |= 1 << player.index();
+                                }
+                            }
                         }
                         StaticAbilityFragment::RemoveAttachedAbilities
                         | StaticAbilityFragment::RemoveLiveAbilities(_)
@@ -1549,6 +1566,24 @@ impl NamedLandEffects {
                 }
             }
         }
+        if noncreature_providers != 0
+            && found.other_removers.is_empty()
+            && !found.land_nonmana_candidates
+            && found.clear_times.iter().all(|names| names.is_empty())
+            && roles.characteristic_sources.is_empty()
+            && roles.animations.is_empty()
+            && roles.basic_land_types.is_empty()
+            && roles.resolved_ability_modifications.is_empty()
+            && !roles
+                .source_linked_effects
+                .iter()
+                .any(|row| row.kind.removes_abilities())
+        {
+            // The shared creature-only effects cannot remove these exact
+            // noncreature providers, and no other effect can change that
+            // inventory merely because another ordinary creature arrives.
+            found.uncontested_enchanted_player_removals = noncreature_providers;
+        }
         found
     }
 
@@ -1562,8 +1597,17 @@ impl NamedLandEffects {
 
     pub(super) fn any_removal(&self) -> bool {
         self.land_nonmana_candidates
+            || self.enchanted_player_creature_removals != 0
             || !self.other_removers.is_empty()
             || self.clear_times.iter().any(|names| !names.is_empty())
+    }
+
+    pub(super) fn removes_enchanted_player_creatures(&self, controller: Player) -> bool {
+        self.enchanted_player_creature_removals & (1 << controller.index()) != 0
+    }
+
+    pub(super) fn uncontested_enchanted_player_removal(&self, controller: Player) -> bool {
+        self.uncontested_enchanted_player_removals & (1 << controller.index()) != 0
     }
 
     pub(super) fn has_land_nonmana_candidate(&self) -> bool {

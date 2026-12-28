@@ -1368,7 +1368,9 @@ impl Game {
                 continue;
             }
             let ability = descriptor.rules();
-            if opposing && ability.origin != ActivationOrigin::BattlefieldAnyPlayer {
+            if (opposing && ability.origin != ActivationOrigin::BattlefieldAnyPlayer)
+                || self.enchanted_activation_prohibited(actor, ability)
+            {
                 continue;
             }
             let mut proof = descriptor.graveyard_tap_key().map(|key| taps.entry(key));

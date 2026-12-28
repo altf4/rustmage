@@ -61,6 +61,7 @@ impl CastOrigins for Card {
                         | StaticAbilityFragment::PlayFromLibraryTopForLife
                         | StaticAbilityFragment::PlayLandFromGraveyard
                         | StaticAbilityFragment::PlayFromGraveyardDuringOwnTurn
+                        | StaticAbilityFragment::CastCyclingSpellsFromGraveyard
                         | StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
                         | StaticAbilityFragment::EmblemPlaySourceExilesAnyColor
                         | StaticAbilityFragment::CastArtifactCreatureFromGraveyardOnceEachTurnWithFinality

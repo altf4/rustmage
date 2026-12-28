@@ -267,6 +267,34 @@ impl Game {
             self.remember_public_hand(reference);
         }
     }
+    pub(super) fn exile_target_reveal_hand_and_exile_name_if_subtype(
+        &mut self,
+        item: &SpellView,
+        subtype: &'static str,
+    ) {
+        let Some(target) = item.targets.iter().find_map(|bound| {
+            bound.object.filter(|object| {
+                self.on_battlefield(object.card) && self.object_ref(object.card) == *object
+            })
+        }) else {
+            return;
+        };
+        let god = self.has_subtype(target.card, subtype).then(|| {
+            (self.state.objects[target.card as usize].controller, self.object_name(target.card))
+        });
+        self.move_object(target.card, Zone::Exile);
+        if let Some((player, name)) = god {
+            let hand = self.exact_hand(player);
+            self.reveal_hand_refs(&hand);
+            let matching = hand.into_iter().filter_map(|object| {
+                crate::card_names::same_name(name, self.object_name(object.card))
+                    .then_some(object.card)
+            }).collect::<Vec<_>>();
+            let events = self.move_objects_raw(&matching, Zone::Exile);
+            self.finish_zone_events(&events, &[]);
+        }
+    }
+
     pub(super) fn reveal_and_exile_matching_hand_and_graveyard(
         &mut self,
         player: Player,
@@ -411,8 +439,18 @@ impl Game {
         item: &SpellView,
         victim: Player,
     ) -> bool {
+        self.start_player_exiles_hand_cards(item, victim, 1)
+    }
+
+    pub(super) fn start_player_exiles_hand_cards(
+        &mut self,
+        item: &SpellView,
+        victim: Player,
+        amount: usize,
+    ) -> bool {
         let candidates = self.exact_hand(victim);
-        if candidates.is_empty() {
+        let required = candidates.len().min(amount);
+        if required == 0 {
             return false;
         }
         self.set_hand_interaction(HandInteraction {
@@ -421,7 +459,7 @@ impl Game {
             controller: item.controller,
             victim: Some(victim),
             source: item.source.or_rollback("hand exile source").object,
-            required: 1,
+            required,
             selected: Default::default(),
             candidates: candidates.into(),
         });
@@ -1219,6 +1257,21 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                     };
                     resolution.pc += skip_if_chosen;
                     self.discard_batch_caused(&[object.card], None, Some(interaction.controller));
+                }
+                HandChoiceKind::ExileOwn if interaction.required > 1 => {
+                    interaction.selected.push(object);
+                    if interaction.selected.len() < interaction.required {
+                        self.set_hand_interaction(*interaction);
+                        return;
+                    }
+                    let cards = interaction
+                        .selected
+                        .iter()
+                        .filter(|&&reference| self.hand_choice_matches(&interaction, reference))
+                        .map(|reference| reference.card)
+                        .collect::<Vec<_>>();
+                    let events = self.move_objects_raw(&cards, Zone::Exile);
+                    self.finish_zone_events(&events, &[]);
                 }
                 HandChoiceKind::ExileRevealedKinds { .. }
                 | HandChoiceKind::ExileOwn

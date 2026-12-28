@@ -342,6 +342,7 @@ impl Game {
                     | TriggerCondition::ControlledKeywordCreatureBecomesBlocked(_)
                     | TriggerCondition::ControlledEquippedCreatureAttacks
                     | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
+                    | TriggerCondition::CreatureExertedByYou
             )
         }) {
             register(&mut self.state.attack_sources);
@@ -686,6 +687,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_)
                             | crate::cards::StaticAbilityFragment::OpponentPlaneswalkerLoyaltyActivationTax(_)
                             | crate::cards::StaticAbilityFragment::PlaneswalkerLoyaltyActivationsProhibited
+                            | crate::cards::StaticAbilityFragment::EnchantedPlayerNonmanaNonloyaltyActivationsProhibited
                             | crate::cards::StaticAbilityFragment::SourceManaActivationAdditionalLife(_)
                             | crate::cards::StaticAbilityFragment::NamedNonmanaActivationGenericIncrease(_)
                             | crate::cards::StaticAbilityFragment::OpponentNonmanaActivationTaxDuringOwnTurn(_)
@@ -937,6 +939,7 @@ impl Game {
                     crate::cards::ZoneReplacementRule::ExileInstantSorceryCards
                         | crate::cards::ZoneReplacementRule::ExileAllCardsAndTokens
                         | crate::cards::ZoneReplacementRule::ExileControllerGraveyard
+                        | crate::cards::ZoneReplacementRule::ExileControllerGraveyardCyclingCards
                         | crate::cards::ZoneReplacementRule::ExileOpponentGraveyardCards
                         | crate::cards::ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeath { .. }

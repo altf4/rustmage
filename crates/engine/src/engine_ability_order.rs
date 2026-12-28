@@ -167,27 +167,38 @@ pub(super) struct LayerSixGrant {
     pub abilities: Vec<GrantedAbilityKey>,
     pub mana: Vec<GrantedManaAbility>,
 }
-/// Effective battlefield lands in this immutable characteristic world.
+/// Shared earlier-layer membership in this immutable characteristic world.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Debug)]
-pub(super) struct LandAbilityRecipients {
+pub(super) struct SharedAbilityRecipients {
     rows: Vec<CardId>,
     membership: Vec<bool>,
+    meter_lands: bool,
 }
 
-impl LandAbilityRecipients {
-    pub(super) fn new(object_count: usize, rows: Vec<CardId>) -> Self {
+impl SharedAbilityRecipients {
+    pub(super) fn new(object_count: usize, rows: Vec<CardId>, meter_lands: bool) -> Self {
         let mut membership = legality_work::table(false, object_count);
         legality_work::charge(rows.len());
-        legality_work::land_nonmana_rows(rows.len());
+        if meter_lands {
+            legality_work::land_nonmana_rows(rows.len());
+        }
         for &id in &rows {
             membership[id as usize] = true;
         }
-        Self { rows, membership }
+        Self {
+            rows,
+            membership,
+            meter_lands,
+        }
     }
 
     fn contains(&self, id: CardId) -> bool {
-        legality_work::land_nonmana_rows(1);
+        if self.meter_lands {
+            legality_work::land_nonmana_rows(1);
+        } else {
+            legality_work::charge(1);
+        }
         self.membership.get(id as usize).copied().unwrap_or(false)
     }
 }
@@ -202,7 +213,8 @@ pub(super) enum LayerSixAction {
         filter: inherited_activations::AbilityFilter,
     },
     Remove,
-    RemoveLandNonmana(std::rc::Rc<LandAbilityRecipients>),
+    RemoveLandNonmana(std::rc::Rc<SharedAbilityRecipients>),
+    RemovePlayerCreatures(Player, std::rc::Rc<SharedAbilityRecipients>),
     RemoveKeywordsAndGrant {
         keywords: Keywords,
         grants: Vec<LayerSixGrant>,
@@ -259,18 +271,26 @@ impl LayerSixEffect {
         self.started_earlier || self.provider.is_none_or(|id| objects[id as usize].printed)
     }
 
-    pub(super) fn recipients(&self) -> &[CardId] {
+    fn shared_removal(&self) -> Option<(usize, &std::rc::Rc<SharedAbilityRecipients>)> {
         match &self.action {
-            LayerSixAction::RemoveLandNonmana(lands) => &lands.rows,
-            _ => &self.recipients,
+            LayerSixAction::RemoveLandNonmana(lands) => Some((0, lands)),
+            LayerSixAction::RemovePlayerCreatures(player, creatures) => {
+                Some((1 + player.index(), creatures))
+            }
+            _ => None,
         }
     }
 
+    pub(super) fn recipients(&self) -> &[CardId] {
+        self.shared_removal()
+            .map_or(&self.recipients, |(_, recipients)| &recipients.rows)
+    }
+
     pub(super) fn contains_recipient(&self, id: CardId) -> bool {
-        match &self.action {
-            LayerSixAction::RemoveLandNonmana(lands) => lands.contains(id),
-            _ => self.recipients.contains(&id),
-        }
+        self.shared_removal().map_or_else(
+            || self.recipients.contains(&id),
+            |(_, rows)| rows.contains(id),
+        )
     }
 
     fn grants(&self) -> &[LayerSixGrant] {
@@ -298,6 +318,7 @@ impl LayerSixEffect {
             match self.action {
                 LayerSixAction::Remove
                 | LayerSixAction::RemoveLandNonmana(_)
+                | LayerSixAction::RemovePlayerCreatures(..)
                 | LayerSixAction::RemoveAndGrant(_) => after = Keywords::NONE,
                 LayerSixAction::RemovePrintedAndGrant(_) => after = object.granted_keywords,
                 LayerSixAction::RemoveKeywordsAndGrant { keywords, .. } => {
@@ -331,6 +352,7 @@ impl LayerSixEffect {
                 self.action,
                 LayerSixAction::Remove
                     | LayerSixAction::RemoveLandNonmana(_)
+                    | LayerSixAction::RemovePlayerCreatures(..)
                     | LayerSixAction::RemoveAndGrant(_)
             );
         let removes_printed =
@@ -464,33 +486,41 @@ fn independent_grants(
     effects: &[LayerSixEffect],
     objects: &[LayerSixObject],
 ) -> Option<std::vec::IntoIter<usize>> {
-    let land_removal = effects.iter().find_map(|effect| match &effect.action {
-        LayerSixAction::RemoveLandNonmana(lands) => Some(lands),
-        _ => None,
-    });
+    let mut shared_removals = [None; 3];
+    for (index, rows) in effects.iter().filter_map(LayerSixEffect::shared_removal) {
+        if let Some(previous) = shared_removals[index]
+            && !std::rc::Rc::ptr_eq(previous, rows)
+        {
+            return None;
+        }
+        shared_removals[index] = Some(rows);
+    }
+    let shared_membership = |recipient| {
+        shared_removals
+            .iter()
+            .flatten()
+            .any(|rows| rows.contains(recipient))
+    };
+    let has_shared_removal = shared_removals.iter().any(Option::is_some);
     let mut order = Vec::new();
     let mut acquired = Vec::new();
     let mut conditional_readers = linear::IdMap::<Option<usize>>::default();
     for (i, effect) in effects.iter().enumerate() {
         if !effect.active(objects)
-            || !effect.started_earlier
-                && effect
-                    .provider
-                    .is_some_and(|id| land_removal.is_some_and(|lands| lands.contains(id)))
+            || !effect.started_earlier && effect.provider.is_some_and(shared_membership)
         {
             return None;
         }
         match &effect.action {
             LayerSixAction::Grant { .. } | LayerSixAction::GrantSelf(_) => {}
-            LayerSixAction::RemoveLandNonmana(lands)
-                if land_removal.is_some_and(|shared| std::rc::Rc::ptr_eq(shared, lands)) => {}
+            LayerSixAction::RemoveLandNonmana(_) | LayerSixAction::RemovePlayerCreatures(..) => {}
             LayerSixAction::GrantEach(rows) => {
                 legality_work::charge(rows.len());
                 for row in rows
                     .iter()
                     .filter(|row| row.condition != GrantCondition::Always)
                 {
-                    if land_removal?.contains(row.recipient) {
+                    if !has_shared_removal || shared_membership(row.recipient) {
                         return None;
                     }
                     let reader = conditional_readers.entry(u128::from(row.recipient));
@@ -504,7 +534,7 @@ fn independent_grants(
                 acquisition,
                 ..
             } => {
-                if land_removal.is_some() {
+                if has_shared_removal {
                     return None;
                 }
                 acquired.push((i, *source, acquisition));
@@ -623,12 +653,12 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     let mut dependency_work = legality_work::table((0usize, 0usize), effects.len());
     let mut independent =
         independent_grants(effects, &objects).or_else(|| earlier_unconditional_effects(effects));
-    let mut previous_land_removal = None;
+    let mut preceding_removals = [None; 3];
     for (effect, work) in effects.iter().zip(&mut dependency_work) {
         let grants = effect.grants();
-        let shared_lands = matches!(effect.action, LayerSixAction::RemoveLandNonmana(_));
+        let shared_membership = effect.shared_removal().is_some();
         let mut width = 1usize
-            .saturating_add(if shared_lands {
+            .saturating_add(if shared_membership {
                 0
             } else {
                 effect.recipients().len()
@@ -725,6 +755,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                             && match other.action {
                                 LayerSixAction::Remove
                                 | LayerSixAction::RemoveLandNonmana(_)
+                                | LayerSixAction::RemovePlayerCreatures(..)
                                 | LayerSixAction::RemoveAndGrant(_) => true,
                                 LayerSixAction::RemovePrintedAndGrant(_) => {
                                     acquired.is_none() && static_grant.is_none()
@@ -776,18 +807,20 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             };
         let effect = &effects[next];
         pending[next] = false;
-        if let LayerSixAction::RemoveLandNonmana(lands) = &effect.action {
-            // Dependency ordering has already selected this effect. Consecutive
-            // removals from the same exact set are idempotent, even if a
-            // different effect still waiting in the graph overlaps that set.
-            let rows = std::rc::Rc::as_ptr(lands);
-            if previous_land_removal.replace(rows) == Some(rows) {
+        if let Some((domain, recipients)) = effect.shared_removal() {
+            // Once selected by dependency order, pure removals cannot restore
+            // anything cleared by the same cohort since the last grant.
+            let rows = std::rc::Rc::as_ptr(recipients);
+            if preceding_removals[domain].replace(rows) == Some(rows) {
                 started[next] = true;
                 continue;
             }
-            legality_work::charge(lands.rows.len());
+            legality_work::charge(recipients.rows.len());
+            if domain != 0 {
+                legality_work::enchanted_player_layer_rows(recipients.rows.len());
+            }
         } else {
-            previous_land_removal = None;
+            preceding_removals = [None; 3];
         }
         if let LayerSixAction::AcquiredStaticKeywords {
             source,
@@ -934,7 +967,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 LayerSixAction::RemoveSubtypeMana => {
                     object.mana.retain(|ability| !ability.subtype_derived);
                 }
-                LayerSixAction::Remove => {
+                LayerSixAction::Remove | LayerSixAction::RemovePlayerCreatures(..) => {
                     object.printed = false;
                     object.printed_mana = false;
                     object.clear_keywords();

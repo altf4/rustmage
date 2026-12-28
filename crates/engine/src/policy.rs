@@ -255,6 +255,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::ChooseCreatedToken { .. } => 120,
             Action::ChooseCopiedSagaLore { amount, .. } => 120 + i128::from(*amount),
             Action::ChooseDefiler { pay } => i128::from(!pay),
+            Action::ChooseAttackExert { exert } => i128::from(*exert),
             Action::ChooseEnlist { contributor } => contributor
                 .and_then(|reference| {
                     observation

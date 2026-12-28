@@ -13,7 +13,7 @@ else:
     from inventory_standard import name_key
 
 SUPPLEMENT = Path('data/supplemental/card-oracle-facts.json')
-TWO_BODY_LAYOUTS = ('transform', 'modal_dfc', 'adventure')
+TWO_BODY_LAYOUTS = ('transform', 'modal_dfc', 'adventure', 'split')
 RULES_BODY_HASH = 'oracle_text_sha256'
 
 

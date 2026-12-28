@@ -257,6 +257,14 @@ impl CopyRecipe {
         })
     }
 
+    pub(super) fn black_zombie_from_card(definition: Card) -> Self {
+        Self::new(definition.front_face()).with_creature_form(
+            "Zombie",
+            1 << crate::cards::ChoiceColor::Black.index(),
+            (4, 4),
+        )
+    }
+
     pub(super) fn clear_added_creature_types(&mut self) {
         self.exceptions.add_construct_subtype = false;
         self.exceptions.add_coward_subtype = false;
@@ -358,7 +366,7 @@ impl CopyRecipe {
 
     /// Own mana cost is copiable; no-cost copies never receive a power-up reduction.
     pub(super) fn power_up_mana_reductions(self) -> Vec<ManaCost> {
-        if self.exceptions.embalm {
+        if self.exceptions.has_no_mana_cost() {
             return vec![ManaCost {
                 colored: [0; 6],
                 generic: 0,

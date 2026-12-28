@@ -379,7 +379,9 @@ impl Game {
                 .iter()
                 .map(|&id| {
                     let before = self.object_view(id);
-                    let rules = self.freeze_discard_rules(&before, cause);
+                    let rules = self.freeze_discard_rules(
+                        &before, cause, cycled == Some(before.reference),
+                    );
                     (before, Zone::Graveyard, rules, ())
                 })
                 .collect();
@@ -400,7 +402,7 @@ impl Game {
             self.stage_discard_entries(moves, context);
             return Vec::new();
         }
-        let events = self.move_discard_batch_raw(&cards, cause);
+        let events = self.move_discard_batch_raw(&cards, cause, cycled);
         self.finish_discard_events(&events, context);
         events
     }

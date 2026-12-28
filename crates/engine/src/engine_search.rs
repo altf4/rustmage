@@ -77,6 +77,8 @@ pub(super) struct SearchChoice {
     pub minimum: u64,
     pub different_names: bool,
     pub include_graveyard: bool,
+    /// A mixed search with mandatory finds in its public zone.
+    pub require_graveyard_matches: bool,
     pub library_prohibited: bool,
     pub distinct_colors: u8,
     pub distinct_powers: bool,
@@ -145,16 +147,9 @@ impl SearchChoice {
         game: &'a Game,
         player: Player,
     ) -> impl Iterator<Item = CardId> + 'a {
-        let graveyard = self.include_graveyard.then(|| {
-            game.state
-                .objects
-                .iter()
-                .enumerate()
-                .filter_map(move |(i, o)| {
-                    (o.owner == player && o.zone == Zone::Graveyard && o.is_card())
-                        .then_some(i as CardId)
-                })
-        });
+        let graveyard = self
+            .include_graveyard
+            .then(|| Self::graveyard_cards(game, player));
         let library: &[CardId] = if self.library_prohibited {
             &[]
         } else {
@@ -165,6 +160,28 @@ impl SearchChoice {
             .copied()
             .chain(graveyard.into_iter().flatten())
     }
+
+    fn graveyard_cards(game: &Game, player: Player) -> impl Iterator<Item = CardId> + '_ {
+        game.state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(move |(id, object)| {
+                (object.owner == player && object.zone == Zone::Graveyard && object.is_card())
+                    .then_some(id as CardId)
+            })
+    }
+
+    pub(super) fn can_finish(&self, game: &Game, player: Player, selected: u64) -> bool {
+        selected >= self.minimum
+            && (!self.require_graveyard_matches || selected >= self.spec.maximum || {
+                // A name found in either zone fills the role. No hidden library card
+                // is consulted to decide whether the public matches have been found.
+                let available = self.remaining_cards(game, player);
+                !Self::graveyard_cards(game, player).any(available)
+            })
+    }
+
     pub(super) fn private_hand_partition(&self) -> bool {
         self.spec.destination == SearchDestination::ControllerChosenHandRestGraveyard
     }
@@ -1484,6 +1501,7 @@ impl Game {
                 minimum,
                 different_names: false,
                 include_graveyard: false,
+                require_graveyard_matches: false,
                 library_prohibited: false,
                 distinct_colors: 0,
                 distinct_powers: false,

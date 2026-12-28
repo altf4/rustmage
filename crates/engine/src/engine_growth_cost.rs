@@ -52,6 +52,7 @@ impl Game {
             // Indexed mana templates use the normal mana action path in both
             // priority and nested payments, preserving all their real costs.
             if ability.mana_production().is_some()
+                || self.enchanted_activation_prohibited(actor, ability)
                 || !CharacteristicWorld::source_activation_template_available(self, card, index)
             {
                 continue;
@@ -316,6 +317,9 @@ impl Game {
                     _ => continue,
                 };
                 let ability = giver.card.activation(index);
+                if self.enchanted_activation_prohibited(actor, ability) {
+                    continue;
+                }
                 if ability.guard == ActivationGuard::Boast
                     && legality_work::rows(&offered_boasts).contains(&index)
                 {
@@ -518,6 +522,9 @@ impl Game {
         for (definition, slot, acquired_at) in granted.chain(acquired) {
             let index = usize::from(slot);
             let ability = definition.activation(slot);
+            if self.enchanted_activation_prohibited(actor, ability) {
+                continue;
+            }
             let Some(readiness) = self
                 .external_exhaust_readiness(recipient, grantor, definition, slot, actor, ability)
             else {
