@@ -49,6 +49,19 @@ impl Game {
                     && !(card.zone == Zone::Exile && self.exiled_face_down(object))
             })
     }
+    /// The iterator supplies exact membership and stable mill order. Asking
+    /// whether each card occurs in the batch again would make the menu quadratic.
+    pub(super) fn recovery_candidates(
+        &self,
+        player: Player,
+        filter: MilledFilter,
+    ) -> impl Iterator<Item = ObjectRef> + '_ {
+        legality_work::rows(&self.state.active_resolution().milled)
+            .iter()
+            .copied()
+            .filter(move |&object| self.milled_matches(player, filter, object))
+    }
+
     fn milled_matches(&self, player: Player, filter: MilledFilter, object: ObjectRef) -> bool {
         if !self.public_milled_object(object) {
             return false;
@@ -57,23 +70,37 @@ impl Game {
         if card.owner != player && !matches!(filter, MilledFilter::CreatureOfParityAnyOwner(_)) {
             return false;
         }
-        let kinds = self.current_kinds(object.card);
+        self.matches_recovery_filter(filter, object.card)
+    }
+
+    pub(super) fn matches_recovery_filter(&self, filter: MilledFilter, id: CardId) -> bool {
+        let card = &self.state.objects[id as usize];
+        let kinds = self.current_kinds(id);
         match filter {
             MilledFilter::Any => true,
             MilledFilter::CreatureOfParityAnyOwner(parity) => {
-                kinds & 1 != 0 && parity.matches(self.object_mana_value(object.card))
+                kinds & 1 != 0 && parity.matches(self.object_mana_value(id))
             }
             MilledFilter::Permanent => kinds & crate::cards::PERMANENT_KINDS != 0,
-            MilledFilter::Kinds(mask) => kinds & u16::from(mask) != 0,
-            MilledFilter::WideKinds(mask) => kinds & mask != 0,
+            MilledFilter::Land => kinds & 2 != 0,
+            MilledFilter::Kinds(mask) => kinds & mask != 0,
+            MilledFilter::ExcludingKinds(mask) => kinds & mask == 0,
+            MilledFilter::SubtypeOrKindsAtMost {
+                subtype,
+                kinds: mask,
+                maximum,
+            } => {
+                self.has_subtype(id, subtype)
+                    || kinds & mask != 0 && self.object_mana_value(id) <= maximum
+            }
             MilledFilter::KindsOrSubtype {
                 kinds: mask,
                 subtype,
-            } => kinds & u16::from(mask) != 0 || self.has_subtype(object.card, subtype),
+            } => kinds & u16::from(mask) != 0 || self.has_subtype(id, subtype),
             MilledFilter::KindsOrLegendary(mask) => {
-                !self.exiled_face_down(object)
+                !self.exiled_face_down(self.object_ref(id))
                     && (kinds & mask != 0
-                        || ability_world::CharacteristicWorld::legendary(self, object.card))
+                        || ability_world::CharacteristicWorld::legendary(self, id))
             }
             MilledFilter::Adventure => card.card.adventure_spell().is_some(),
             MilledFilter::CreatureWithNonmanaActivation => {
@@ -87,10 +114,7 @@ impl Game {
                             .enumerate()
                             .any(|(index, ability)| {
                                 ability.mana_production().is_none()
-                                    && self.source_activation_template_available(
-                                        object.card,
-                                        index as u16,
-                                    )
+                                    && self.source_activation_template_available(id, index as u16)
                             }))
             }
         }
@@ -167,13 +191,7 @@ impl Game {
         ) {
             self.state.active_resolution_mut().moved_count = Some(0);
         }
-        let resolution = self.state.active_resolution();
-        let eligible: Vec<_> = resolution
-            .milled
-            .iter()
-            .copied()
-            .filter(|&object| self.milled_matches(owner, spec.filter, object))
-            .collect();
+        let eligible: Vec<_> = self.recovery_candidates(owner, spec.filter).collect();
         if eligible.is_empty()
             && !matches!(
                 spec.destination,

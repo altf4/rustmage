@@ -9722,12 +9722,10 @@ impl Game {
                 if emit(Action::RecoverMilled { object: None }) {
                     return true;
                 }
-                for &object in &s.active_resolution().milled {
-                    if self.can_recover_milled(player, filter, object)
-                        && emit(Action::RecoverMilled {
-                            object: Some(object),
-                        })
-                    {
+                for object in self.recovery_candidates(player, filter) {
+                    if emit(Action::RecoverMilled {
+                        object: Some(object),
+                    }) {
                         return true;
                     }
                 }
@@ -18169,14 +18167,8 @@ impl Game {
                             .copied()
                             .filter(|&object| self.public_milled_object(object))
                             .collect(),
-                        candidates: self.choice_hint(|| {
-                            resolution
-                                .milled
-                                .iter()
-                                .copied()
-                                .filter(|&object| self.can_recover_milled(player, filter, object))
-                                .collect()
-                        }),
+                        candidates: self
+                            .choice_hint(|| self.recovery_candidates(player, filter).collect()),
                     })
                 }
                 _ => None,

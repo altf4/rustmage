@@ -164,7 +164,7 @@ fn optional_graveyard_top_choice_includes_an_older_battle_but_not_other_legendar
                 Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(2)),
                 Instruction::CollectGraveyard,
                 Instruction::SelectMilled(MilledSelectionSpec {
-                    filter: MilledFilter::WideKinds(4 | 8 | 256),
+                    filter: MilledFilter::Kinds(4 | 8 | 256),
                     count: MilledCount::Range {
                         minimum: 0,
                         maximum: 1,

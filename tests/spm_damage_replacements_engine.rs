@@ -374,7 +374,6 @@ const ANIMATING_AURA: CardRules = CardRules {
     aura: Some(AuraSpec {
         kinds: ANIMATABLE,
         relation: -1,
-        ..AuraSpec::YOUR_CREATURE
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,

@@ -13669,17 +13669,8 @@ impl Game {
                     self.destroy_targets_outcome(&item.targets);
                     self.lose_life(item.controller, i128::from(loss));
                 }
-                Instruction::RecoverMilled(filter)
-                | Instruction::RecoverMilledOrSkip { filter, .. } => {
-                    if self
-                        .state
-                        .resolving
-                        .as_ref()
-                        .ok_or("active resolution")?
-                        .milled
-                        .iter()
-                        .any(|&object| self.can_recover_milled(item.controller, filter, object))
-                    {
+                Instruction::RecoverMilled { filter, .. } => {
+                    if self.recovery_candidates(item.controller, filter).next().is_some() {
                         self.state.pending = Pending::RecoverMilled {
                             player: item.controller,
                             filter,

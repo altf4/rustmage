@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     optional_skip: Some(2),
                 },
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-                Instruction::RecoverMilled(RecoveryFilter::Permanent),
+                Instruction::may_recover_milled(MilledFilter::Permanent),
             ],
         },
     ],

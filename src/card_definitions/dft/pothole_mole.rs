@@ -6,15 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-            Instruction::CollectGraveyard,
-            Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::Kinds(2),
-                count: MilledCount::Range {
-                    minimum: 0,
-                    maximum: 1,
-                },
-                destination: MilledDestination::Hand,
-            }),
+            Instruction::may_return_from_graveyard(2),
         ],
     }],
     ..CardRules::EMPTY

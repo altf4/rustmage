@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-            Instruction::RecoverMilledOrSkip {
-                filter: RecoveryFilter::Land,
+            Instruction::RecoverMilled {
+                filter: MilledFilter::Land,
                 skip: 1,
             },
             Instruction::PutCounters {

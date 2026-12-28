@@ -6,14 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(5)),
-            Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::Kinds(32),
-                count: MilledCount::Range {
-                    minimum: 0,
-                    maximum: 1,
-                },
-                destination: MilledDestination::Hand,
-            }),
+            Instruction::may_recover_milled(MilledFilter::Kinds(32)),
         ],
     }],
     activated: &[ActivatedAbility {

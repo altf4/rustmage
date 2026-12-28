@@ -5,14 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
-            Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::Permanent,
-                count: MilledCount::Range {
-                    minimum: 0,
-                    maximum: 1,
-                },
-                destination: MilledDestination::Hand,
-            }),
+            Instruction::may_recover_milled(MilledFilter::Permanent),
             Instruction::IfFirstSpellCastThisGame { skip: 1 },
             Instruction::GainLife(PlayerSet::Controller, 2),
         ],

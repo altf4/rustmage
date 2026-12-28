@@ -1094,15 +1094,14 @@ fn eerie_gravestone_draws_and_recovers_only_a_creature_from_the_actual_mill() {
                 Zone::Graveyard
             }
         );
-        reject(&mut game, Action::SelectMilled { object: old });
+        reject(&mut game, Action::RecoverMilled { object: Some(old) });
         let object = game.object_ref(milled);
-        act(&mut game, Action::SelectMilled { object });
-        if game
-            .legal_actions()
-            .contains(&Action::FinishMilledSelection)
-        {
-            act(&mut game, Action::FinishMilledSelection);
-        }
+        act(
+            &mut game,
+            Action::RecoverMilled {
+                object: Some(object),
+            },
+        );
         settle(&mut game);
         assert_eq!(game.object_view(milled).zone, Zone::Hand);
         assert_eq!(

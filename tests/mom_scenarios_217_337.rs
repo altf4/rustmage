@@ -101,11 +101,16 @@ fn wrenn_loyalty_and_land_mana_use_owned_receipts() {
     let battle = game.object_ref(battle);
     reject(
         &mut game,
-        Action::SelectMilled {
-            object: nonpermanent,
+        Action::RecoverMilled {
+            object: Some(nonpermanent),
         },
     );
-    act(&mut game, Action::SelectMilled { object: battle });
+    act(
+        &mut game,
+        Action::RecoverMilled {
+            object: Some(battle),
+        },
+    );
     assert_eq!(game.object_view(battle.card).zone, Zone::Hand);
     assert_eq!(game.counter_amounts(wrenn).get(CounterKind::Loyalty), 2);
 

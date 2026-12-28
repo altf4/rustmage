@@ -23,16 +23,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
-            Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::KindsOrSubtype {
-                    kinds: 32,
-                    subtype: "Hero",
-                },
-                count: MilledCount::Range {
-                    minimum: 0,
-                    maximum: 1,
-                },
-                destination: MilledDestination::Hand,
+            Instruction::may_recover_milled(MilledFilter::KindsOrSubtype {
+                kinds: 32,
+                subtype: "Hero",
             }),
         ],
         sorcery: false,

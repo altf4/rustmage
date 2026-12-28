@@ -1366,10 +1366,20 @@ fn terra_recovers_its_milled_enchantment_and_esper_copies_a_saga_then_returns() 
     pass_pair(&mut game);
     for card in [old, instant] {
         let object = game.object_ref(card);
-        reject(&mut game, Action::SelectMilled { object });
+        reject(
+            &mut game,
+            Action::RecoverMilled {
+                object: Some(object),
+            },
+        );
     }
     let object = game.object_ref(milled);
-    act(&mut game, Action::SelectMilled { object });
+    act(
+        &mut game,
+        Action::RecoverMilled {
+            object: Some(object),
+        },
+    );
     assert_eq!(game.object_view(milled).zone, Zone::Hand);
     assert_eq!(game.object_view(instant).zone, Zone::Graveyard);
 

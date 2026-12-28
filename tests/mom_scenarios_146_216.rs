@@ -777,33 +777,39 @@ fn dawn_incubates_twice_for_its_controllers_lands_and_skyline_grants_reach_after
 
 #[test]
 fn seed_of_hope_chooses_only_an_actual_milled_permanent_and_life_is_unconditional() {
-    let mut game = scenario(ACTIVE);
-    let spell = put(&mut game, ACTIVE, "Seed of Hope", Zone::Hand);
-    let old = put(&mut game, ACTIVE, "Plains", Zone::Graveyard);
-    let land = put(&mut game, ACTIVE, "Island", Zone::Library);
-    let instant = put(&mut game, ACTIVE, "Shock", Zone::Library);
-    cast(&mut game, spell, None);
-    pass_pair(&mut game);
-    for illegal in [old, instant] {
-        let object = game.object_ref(illegal);
-        reject(&mut game, Action::SelectMilled { object });
+    for name in ["Rapid Rescue", "Seed of Hope"] {
+        let mut game = scenario(ACTIVE);
+        let spell = put(&mut game, ACTIVE, name, Zone::Hand);
+        let old = put(&mut game, ACTIVE, "Plains", Zone::Graveyard);
+        let land = put(&mut game, ACTIVE, "Island", Zone::Library);
+        let instant = put(&mut game, ACTIVE, "Shock", Zone::Library);
+        cast(&mut game, spell, None);
+        pass_pair(&mut game);
+        for illegal in [old, instant] {
+            let object = game.object_ref(illegal);
+            reject(
+                &mut game,
+                Action::RecoverMilled {
+                    object: Some(object),
+                },
+            );
+        }
+        let mut decline = game.clone();
+        act(&mut decline, Action::RecoverMilled { object: None });
+        settle(&mut decline);
+        assert_eq!(decline.state.players[ACTIVE.index()].life, 22);
+        assert_eq!(decline.object_view(land).zone, Zone::Graveyard);
+        let object = game.object_ref(land);
+        act(
+            &mut game,
+            Action::RecoverMilled {
+                object: Some(object),
+            },
+        );
+        settle(&mut game);
+        assert_eq!(game.object_view(land).zone, Zone::Hand);
+        assert_eq!(game.state.players[ACTIVE.index()].life, 22);
     }
-    let mut decline = game.clone();
-    act(&mut decline, Action::FinishMilledSelection);
-    settle(&mut decline);
-    assert_eq!(decline.state.players[ACTIVE.index()].life, 22);
-    assert_eq!(decline.object_view(land).zone, Zone::Graveyard);
-    let object = game.object_ref(land);
-    act(&mut game, Action::SelectMilled { object });
-    if game
-        .legal_actions()
-        .contains(&Action::FinishMilledSelection)
-    {
-        act(&mut game, Action::FinishMilledSelection);
-    }
-    settle(&mut game);
-    assert_eq!(game.object_view(land).zone, Zone::Hand);
-    assert_eq!(game.state.players[ACTIVE.index()].life, 22);
 }
 
 #[test]

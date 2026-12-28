@@ -1,6 +1,47 @@
 use super::*;
 use Instruction::*;
 
+#[test]
+fn milled_and_whole_graveyard_recovery_keep_distinct_candidate_sets() {
+    let mut audit = Audit::default();
+    const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(1))]);
+    for name in [
+        "Rapid Rescue",
+        "Seed of Hope",
+        "Eccentric Farmer",
+        "Pothole Mole",
+    ] {
+        let mut trial = Deal::new(&["Opt", name])
+            .rules("Opt", &MILL)
+            .top(&["Plains", "Mountain", "Shock", "Grizzly Bears"])
+            .start(&mut audit);
+        trial.resolve("Opt");
+        let old = trial.game().object_ref(trial.id("Plains"));
+        trial.resolve(name);
+        if matches!(name, "Rapid Rescue" | "Seed of Hope") {
+            assert_eq!(trial.kind(), K::RecoverMilled, "{name}");
+            let fresh = trial.game().object_ref(trial.id("Mountain"));
+            for viewer in [P0, P1] {
+                let view = trial.game().observe(viewer).recovery_choice.unwrap();
+                assert_eq!(view.candidates, [fresh]);
+                assert_eq!(view.milled.len(), 2);
+                assert!(!view.milled.contains(&old));
+            }
+            trial.reject(Action::RecoverMilled { object: Some(old) });
+            trial.act(Action::RecoverMilled {
+                object: Some(fresh),
+            });
+            assert_eq!(trial.game().object_view(fresh.card).zone, Zone::Hand);
+            assert_eq!(trial.game().object_view(old.card).zone, Zone::Graveyard);
+        } else {
+            trial.pass();
+            assert_eq!(trial.kind(), K::EffectChoice, "{name}");
+            trial.act(Action::SelectGraveyardReturn { object: old });
+            assert_eq!(trial.game().object_view(old.card).zone, Zone::Hand);
+        }
+    }
+}
+
 pub(super) fn exercise(audit: &mut Audit) {
     opponent_selects_revealed_hand_card(audit);
     {
@@ -44,7 +85,7 @@ pub(super) fn exercise(audit: &mut Audit) {
             Explore(Subject::Targets),
             ManifestDread,
             Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
-            RecoverMilled(RecoveryFilter::Permanent),
+            Instruction::may_recover_milled(MilledFilter::Permanent),
         ]);
         let mut t = Deal::new(&["Opt", "Bear Cub"])
             .rules("Opt", &EVENTS)

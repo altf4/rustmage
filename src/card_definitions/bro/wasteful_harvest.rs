@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(5)),
-            Instruction::RecoverMilled(RecoveryFilter::Permanent),
+            Instruction::may_recover_milled(MilledFilter::Permanent),
         ],
     ),
     ..CardRules::EMPTY

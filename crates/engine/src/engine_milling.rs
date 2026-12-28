@@ -237,45 +237,6 @@ impl Game {
         })
     }
 
-    pub(super) fn can_recover_milled(
-        &self,
-        player: Player,
-        filter: RecoveryFilter,
-        object: ObjectRef,
-    ) -> bool {
-        self.state
-            .resolving
-            .as_ref()
-            .is_some_and(|resolution| legality_work::rows(&resolution.milled).contains(&object))
-            && self.public_milled_object(object)
-            && self
-                .state
-                .objects
-                .get(object.card as usize)
-                .is_some_and(|card| card.owner == player)
-            && self.matches_recovery_filter(filter, object.card)
-    }
-
-    pub(super) fn matches_recovery_filter(&self, filter: RecoveryFilter, card: CardId) -> bool {
-        match filter {
-            RecoveryFilter::Permanent => {
-                self.current_kinds(card) & crate::cards::PERMANENT_KINDS != 0
-            }
-            RecoveryFilter::Land => self.current_kinds(card) & 2 != 0,
-            RecoveryFilter::Kinds(mask) => self.current_kinds(card) & mask != 0,
-            RecoveryFilter::ExcludingKinds(mask) => self.current_kinds(card) & mask == 0,
-            RecoveryFilter::SubtypeOrKindsAtMost {
-                subtype,
-                kinds,
-                maximum,
-            } => {
-                self.has_subtype(card, subtype)
-                    || self.current_kinds(card) & kinds != 0
-                        && self.object_mana_value(card) <= maximum
-            }
-        }
-    }
-
     pub(super) fn recover_milled(&mut self, object: Option<ObjectRef>) {
         // The legal-action visitor already checked membership, generation, zone,
         // ownership and quality. Declining consumes this choice, without targeting.
@@ -283,9 +244,7 @@ impl Game {
             let player = self.state.active_resolution().item.controller;
             self.move_milled_selection(player, &[object], MilledDestination::Hand);
             let resolution = self.state.active_resolution_mut();
-            if let Instruction::RecoverMilledOrSkip { skip, .. } =
-                resolution.program[resolution.pc - 1]
-            {
+            if let Instruction::RecoverMilled { skip, .. } = resolution.program[resolution.pc - 1] {
                 resolution.pc += skip;
             }
         }

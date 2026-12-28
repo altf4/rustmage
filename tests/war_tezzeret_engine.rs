@@ -22,9 +22,9 @@ const LOYALTY: CardRules = CardRules {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(10),
             },
-            Instruction::PutFilteredRememberedExiledPermanentsOntoBattlefield(
-                RecoveryFilter::Kinds(16),
-            ),
+            Instruction::PutFilteredRememberedExiledPermanentsOntoBattlefield(MilledFilter::Kinds(
+                16,
+            )),
         ],
         sorcery: true,
         once_per_turn: false,

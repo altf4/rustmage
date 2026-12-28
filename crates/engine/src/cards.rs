@@ -3917,9 +3917,15 @@ impl AdditionalCost {
 pub enum MilledFilter {
     Any,
     Permanent,
-    Kinds(u8),
+    Land,
     /// Match any kind in a mask that can include Battles.
-    WideKinds(u16),
+    Kinds(u16),
+    ExcludingKinds(u16),
+    SubtypeOrKindsAtMost {
+        subtype: &'static str,
+        kinds: u16,
+        maximum: u64,
+    },
     KindsOrSubtype {
         kinds: u8,
         subtype: &'static str,
@@ -3968,20 +3974,8 @@ pub struct MilledSelectionSpec {
     pub destination: MilledDestination,
 }
 
-/// Card qualities for a non-targeted choice from an exact milled batch.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-pub enum RecoveryFilter {
-    Permanent,
-    Land,
-    Kinds(u16),
-    ExcludingKinds(u16),
-    SubtypeOrKindsAtMost {
-        subtype: &'static str,
-        kinds: u16,
-        maximum: u64,
-    },
-}
+/// Public name used by the one-card recovery view.
+pub use MilledFilter as RecoveryFilter;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -7969,11 +7963,10 @@ pub enum Instruction {
     MayMill(u16),
     /// Offer the next instruction only if the complete sampled mill is possible.
     MayMillAmount(AmountValue),
-    RecoverMilled(RecoveryFilter),
-    /// A chosen recovery pays the optional action and skips its fallback block,
-    /// independently of destination replacement (CR118.12).
-    RecoverMilledOrSkip {
-        filter: RecoveryFilter,
+    /// Optionally take one exact card from this mill. Choosing it skips the
+    /// fallback block even if a replacement changes its destination (CR 118.12).
+    RecoverMilled {
+        filter: MilledFilter,
         skip: usize,
     },
     CollectGraveyard,
@@ -10800,6 +10793,21 @@ impl Instruction {
             token,
             amount: AmountValue::Fixed(amount),
             tapped: true,
+        }
+    }
+
+    pub const fn may_recover_milled(filter: MilledFilter) -> Self {
+        Self::RecoverMilled { filter, skip: 0 }
+    }
+
+    /// This choice includes cards already in the graveyard before the mill.
+    pub const fn may_return_from_graveyard(kinds: u16) -> Self {
+        Self::ChooseObjects {
+            kind: EffectChoiceKind::ReturnGraveyardToHand { kinds },
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter::ANY,
+            amount: 1,
+            optional_skip: Some(0),
         }
     }
 

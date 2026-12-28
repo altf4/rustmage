@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-                Instruction::RecoverMilled(RecoveryFilter::Permanent),
+                Instruction::may_recover_milled(MilledFilter::Permanent),
                 Instruction::GainLife(PlayerSet::Controller, 3),
             ],
         },

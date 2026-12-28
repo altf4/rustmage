@@ -79,7 +79,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: AmountValue::Fixed(10),
                 },
                 Instruction::PutFilteredRememberedExiledPermanentsOntoBattlefield(
-                    RecoveryFilter::Kinds(16),
+                    MilledFilter::Kinds(16),
                 ),
             ],
         ),

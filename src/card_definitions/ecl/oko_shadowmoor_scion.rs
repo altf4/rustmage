@@ -45,7 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-                Instruction::RecoverMilled(RecoveryFilter::Permanent),
+                Instruction::may_recover_milled(MilledFilter::Permanent),
             ],
             sorcery: true,
             once_per_turn: false,

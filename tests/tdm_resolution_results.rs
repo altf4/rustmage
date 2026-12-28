@@ -44,8 +44,8 @@ const AINOK: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-            Instruction::RecoverMilledOrSkip {
-                filter: RecoveryFilter::Land,
+            Instruction::RecoverMilled {
+                filter: MilledFilter::Land,
                 skip: 1,
             },
             Instruction::PutCounters {
@@ -299,6 +299,48 @@ fn attack(g: &mut Game, id: CardId) {
     g.state.priority = g.state.active;
     act(g, Action::Attack { card: id });
     act(g, Action::FinishAttackers);
+}
+
+#[test]
+fn one_card_recovery_visits_the_public_batch_once() {
+    const RECOVER: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(512)),
+                Instruction::may_recover_milled(MilledFilter::Permanent),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(card("Opt"), &RECOVER)]);
+    let player = Player::P0;
+    for count in [64, 512] {
+        let mut g = scenario(player);
+        clear_library(&mut g, player);
+        let first = put(&mut g, player, "Island", Zone::Library);
+        for _ in 1..count {
+            put(&mut g, player, "Forest", Zone::Library);
+        }
+        give(&mut g, player);
+        let spell = put(&mut g, player, "Opt", Zone::Hand);
+        cast(&mut g, spell, None);
+        ready(&mut g, None, |g| {
+            matches!(g.state.pending, Pending::RecoverMilled { .. })
+        });
+        let last = Action::RecoverMilled {
+            object: Some(g.object_ref(first)),
+        };
+        Game::limit_next_legality_check(32 * g.state.objects.len());
+        assert_eq!(
+            g.check_work(|| g.visit_requested_actions(Some(&last), |a| a == last)),
+            Some(true),
+            "recovery must not search the batch for each candidate at {count}"
+        );
+        let view = g.observe(player).recovery_choice.unwrap();
+        assert_eq!(view.candidates.len(), count);
+        assert_eq!(view.candidates.last(), Some(&g.object_ref(first)));
+    }
 }
 
 #[test]

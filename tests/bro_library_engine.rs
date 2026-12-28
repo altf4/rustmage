@@ -7,8 +7,8 @@ const RECOVER: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
-            Instruction::RecoverMilledOrSkip {
-                filter: RecoveryFilter::SubtypeOrKindsAtMost {
+            Instruction::RecoverMilled {
+                filter: MilledFilter::SubtypeOrKindsAtMost {
                     subtype: "Plains",
                     kinds: 1,
                     maximum: 3,
@@ -100,8 +100,8 @@ fn a_milled_card_can_acquire_the_eligible_type_in_the_graveyard() {
             TargetPlan::NONE,
             &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
-                Instruction::RecoverMilledOrSkip {
-                    filter: RecoveryFilter::Kinds(16),
+                Instruction::RecoverMilled {
+                    filter: MilledFilter::Kinds(16),
                     skip: 0,
                 },
             ],
