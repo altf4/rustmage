@@ -319,11 +319,17 @@ impl Game {
     }
 
     pub(super) fn put_source_on_library_bottom(&mut self, item: &SpellView) {
-        if let Some(source) = item.source
-            && self.on_battlefield(source.id)
-            && self.object_ref(source.id) == source.object
-        {
-            let _ = self.move_object_to_library_position(source.object, LibraryDestination::Bottom);
+        let Some(source) = item.source else { return };
+        if self.object_ref(source.id) != source.object {
+            return;
+        }
+        let object = &self.state.objects[source.id as usize];
+        let physical_spell = item.kind == StackKind::Spell
+            && !item.is_copy
+            && object.zone == Zone::Stack
+            && object.copy_kind == CopyKind::None;
+        if self.on_battlefield(source.id) || physical_spell {
+            self.move_object_to_library_position(source.object, LibraryDestination::Bottom);
         }
     }
 
