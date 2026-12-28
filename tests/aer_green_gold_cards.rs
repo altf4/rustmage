@@ -363,10 +363,10 @@ fn thopterist_uses_artifacts_for_generic_mana_and_creates_flying_thopters() {
         .objects
         .iter()
         .enumerate()
-        .filter_map(|(id, object)| {
-            (object.zone == Zone::Battlefield && object.card == Card::from_catalogue_id(5266))
-                .then(|| game.object_view(id as CardId))
+        .filter(|(_, object)| {
+            object.zone == Zone::Battlefield && object.card == Card::from_catalogue_id(5266)
         })
+        .map(|(id, _)| game.object_view(id as CardId))
         .collect();
     assert_eq!(tokens.len(), 2);
     assert!(tokens.iter().all(|x| x.kinds == 17
@@ -676,6 +676,7 @@ fn awakening_animates_a_land_but_leaves_an_uncrewed_vehicle_a_vehicle() {
         let mut branch = game.clone();
         act(&mut branch, target(recipient));
         pay(&mut branch);
+        assert_eq!(branch.state.stack.last().unwrap().mana_value(), 3);
         settle(&mut branch);
         let result = branch.object_view(recipient);
         assert_eq!(branch.counter_count(recipient, CounterKind::PlusOne), 2);
