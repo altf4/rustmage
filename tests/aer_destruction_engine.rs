@@ -201,3 +201,139 @@ fn multiple_destructions_reveal_only_first_matches_and_shuffle_an_empty_result()
     assert_eq!(game.state.players[Q.index()].library, q_expected);
     assert_eq!(game.state.rng, rng);
 }
+
+const CREATURES_TO_SACRIFICE: SacrificeFilter = SacrificeFilter {
+    keywords: Keywords::NONE,
+    source_only: false,
+    kinds: 1,
+    nonland: false,
+    other: false,
+    tokens: None,
+    artifact_enchantment_or_token: false,
+    subtype: None,
+};
+
+const CHOOSE_SACRIFICES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::Sacrifice,
+                players: PlayerSet::Opponent,
+                filter: SacrificeFilter {
+                    kinds: 16,
+                    ..CREATURES_TO_SACRIFICE
+                },
+                amount: 1,
+                optional_skip: None,
+            },
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::Sacrifice,
+                players: PlayerSet::Opponent,
+                filter: CREATURES_TO_SACRIFICE,
+                amount: 1,
+                optional_skip: None,
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn sacrifice(game: &Game, card: CardId) -> Action {
+    Action::Sacrifice {
+        object: game.object_ref(card),
+    }
+}
+
+#[test]
+fn choose_artifact_and_nonartifact_creatures_before_one_sacrifice_batch() {
+    let effect = Card::from_name("Murder").unwrap();
+    let _rules = fixture_rules::activate(&[(effect, &CHOOSE_SACRIFICES)]);
+    let mut game = scenario(P);
+    let spell = spawn(&mut game, P, effect, Zone::Hand);
+    let artifact_creature = put(&mut game, Q, "Gingerbrute", Zone::Battlefield);
+    let other_artifact_creature = put(&mut game, Q, "Foundry Inspector", Zone::Battlefield);
+    let plain_creature = put(&mut game, Q, "Cruel Celebrant", Zone::Battlefield);
+    let other_plain_creature = put(&mut game, Q, "Walking Corpse", Zone::Battlefield);
+    let noncreature = put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+    let foreign = put(&mut game, P, "Gingerbrute", Zone::Battlefield);
+
+    cast(&mut game, spell, None);
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(Q));
+    let artifact = sacrifice(&game, artifact_creature);
+    let plain = sacrifice(&game, plain_creature);
+    let mut artifact_first = game.clone();
+    act(&mut artifact_first, artifact.clone());
+    assert!(
+        artifact_first.on_battlefield(artifact_creature),
+        "first pick is only a commitment"
+    );
+    assert!(artifact_first.on_battlefield(plain_creature));
+    let duplicate_group = sacrifice(&artifact_first, other_artifact_creature);
+    reject(&mut artifact_first, duplicate_group);
+    act(&mut artifact_first, plain.clone());
+
+    for invalid in [noncreature, foreign] {
+        let action = sacrifice(&game, invalid);
+        reject(&mut game, action);
+    }
+    let snapshot = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| a == &plain)
+        .unwrap();
+    let mut indexed = game.clone();
+    act(&mut game, plain);
+    indexed.apply_index(Q, indexed.revision(), index).unwrap();
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&snapshot).unwrap();
+    assert!(indexed.on_battlefield(plain_creature));
+
+    assert!(game.on_battlefield(plain_creature));
+    let duplicate_group = sacrifice(&game, other_plain_creature);
+    reject(&mut game, duplicate_group);
+    reject(&mut game, Action::DeclineEffectPayment);
+    act(&mut game, artifact);
+
+    for branch in [&mut game, &mut artifact_first] {
+        finish_triggers(branch);
+        for card in [artifact_creature, plain_creature] {
+            assert_eq!(branch.object_view(card).zone, Zone::Graveyard);
+        }
+        for card in [
+            other_artifact_creature,
+            other_plain_creature,
+            noncreature,
+            foreign,
+        ] {
+            assert!(branch.on_battlefield(card));
+        }
+        assert_eq!(branch.state.players[P.index()].life, 18);
+        assert_eq!(branch.state.players[Q.index()].life, 22);
+    }
+}
+
+#[test]
+fn grouped_sacrifice_takes_one_available_creature_with_no_legal_other_group() {
+    let effect = Card::from_name("Murder").unwrap();
+    let _rules = fixture_rules::activate(&[(effect, &CHOOSE_SACRIFICES)]);
+    for creature in ["Gingerbrute", "Walking Corpse"] {
+        let mut game = scenario(P);
+        let spell = spawn(&mut game, P, effect, Zone::Hand);
+        let first = put(&mut game, Q, creature, Zone::Battlefield);
+        let second = put(&mut game, Q, creature, Zone::Battlefield);
+        let noncreature = put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+        cast(&mut game, spell, None);
+        pass_pair(&mut game);
+        let invalid = sacrifice(&game, noncreature);
+        reject(&mut game, invalid);
+        let action = sacrifice(&game, first);
+        act(&mut game, action);
+        assert_eq!(game.state.pending, Pending::Priority);
+        assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+        assert!(game.on_battlefield(second));
+        assert!(game.on_battlefield(noncreature));
+    }
+}
