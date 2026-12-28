@@ -12283,6 +12283,8 @@ pub enum ReplacementSpec {
         factor: u32,
         add: u32,
     },
+    /// Add one of each positive kind the source controller would receive.
+    AdditionalPlayerCounterOfEachKind,
     /// Replace counters placed on a player related to the source controller.
     #[allow(dead_code, reason = "Gated typed proliferate foundation")]
     PlayerCounters {

@@ -2041,6 +2041,7 @@ impl Game {
 fn modified_player_counters(spec: ReplacementSpec, amount: u64) -> u64 {
     let (factor, add) = match spec {
         ReplacementSpec::PlayerCounters { factor, add, .. } => (factor, add),
+        ReplacementSpec::AdditionalPlayerCounterOfEachKind => (1, 1),
         ReplacementSpec::DoubleCountersPlacedByController { .. } => (2, 0),
         ReplacementSpec::HalveCountersPlacedByOpponents => return amount / 2,
         _ => unreachable!(),
@@ -2161,6 +2162,9 @@ impl Game {
                     }
                     ReplacementSpec::HalveCountersPlacedByOpponents => {
                         object.controller != placed_by
+                    }
+                    ReplacementSpec::AdditionalPlayerCounterOfEachKind => {
+                        player == object.controller
                     }
                     ReplacementSpec::FirstPoisonCountersToController => {
                         player == object.controller
