@@ -55,6 +55,7 @@ struct Layers {
     controlled_land_mana_types: [Option<[u8; 3]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     static_cast_restrictions: [Option<cast_permissions::StaticCastRestrictions>; 2],
+    linked_cast_names: [Option<Rc<cast_permissions::LinkedCastNames>>; 2],
     legendary_cast_enablers: [Option<bool>; 2],
     controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
     planeswalker_loyalty_blocked: Option<bool>,
@@ -146,6 +147,7 @@ pub(super) fn during_visit<T>(
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
             static_cast_restrictions: [None; 2],
+            linked_cast_names: [None, None],
             legendary_cast_enablers: [None; 2],
             controlled_planeswalker_loyalty_twice: [None; 2],
             planeswalker_loyalty_blocked: None,
@@ -497,6 +499,25 @@ pub(super) fn static_cast_restrictions(
         scope.static_cast_restrictions[index] = Some(restrictions)
     });
     restrictions
+}
+
+/// Resolve source and exile identities once; each spell tests its own face name.
+pub(super) fn linked_cast_names(
+    game: &Game,
+    actor: Player,
+    collect: impl FnOnce() -> cast_permissions::LinkedCastNames,
+) -> Rc<cast_permissions::LinkedCastNames> {
+    let index = actor.index();
+    if let Some(names) = current(game, |scope| scope.linked_cast_names[index].clone()).flatten() {
+        return names;
+    }
+    during_visit(game, || {
+        let names = Rc::new(collect());
+        current(game, |scope| {
+            scope.linked_cast_names[index] = Some(names.clone())
+        });
+        names
+    })
 }
 
 pub(super) fn legendary_cast_enabler(

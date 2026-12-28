@@ -1,6 +1,9 @@
 //! Exact, owned graveyard permissions and hand-only alternative casting costs.
 use super::*;
 use crate::cards::{CastFilter, StaticAbilityFragment};
+use std::collections::HashSet;
+
+pub(super) type LinkedCastNames = HashSet<&'static str>;
 
 #[cfg(feature = "test-support")]
 thread_local! {
@@ -314,25 +317,14 @@ impl Game {
                 .unwrap_or_else(|| definition.name())
         };
         if self.state.linked_choices.as_ref().is_some_and(|state| {
-            state.links.iter().any(|link| {
-                legality_work::relation_reads(1);
-                let source = link.source;
-                self.state.objects[source.card as usize].controller != actor
-                    && link.acquired_link_cohort.is_none()
-                    && self.object_ref(source.card) == source
-                    && self.is_exact_face_up_exile_card(link.exiled)
-                    && crate::card_names::same_name(
-                        proposed_name(),
-                        self.object_name(link.exiled.card),
-                    )
-                    && self.copy_ability_origin(source) == link.ability_origin
-                    && self.active_rule_fragment(source.card, |fragment| {
-                        matches!(
-                            fragment,
-                            StaticAbilityFragment::OpponentCannotCastLinkedNames
-                        )
-                    })
-            })
+            if state.links.is_empty() {
+                return false;
+            }
+            let prohibited = ability_evaluation::linked_cast_names(self, actor, || {
+                self.linked_cast_names(actor, state)
+            });
+            !prohibited.is_empty()
+                && linear::name_keys(proposed_name()).any(|key| prohibited.contains(key))
         }) {
             return true;
         }
@@ -387,6 +379,33 @@ impl Game {
         }
         restricted || static_restrictions.noncreature_graveyard_or_exile
     }
+    fn linked_cast_names(
+        &self,
+        actor: Player,
+        state: &linked_choices::ChoiceState,
+    ) -> LinkedCastNames {
+        let mut names = LinkedCastNames::new();
+        for link in &state.links {
+            legality_work::relation_reads(1);
+            let source = link.source;
+            if self.state.objects[source.card as usize].controller != actor
+                && link.acquired_link_cohort.is_none()
+                && self.object_ref(source.card) == source
+                && self.is_exact_face_up_exile_card(link.exiled)
+                && self.copy_ability_origin(source) == link.ability_origin
+                && self.active_rule_fragment(source.card, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::OpponentCannotCastLinkedNames
+                    )
+                })
+            {
+                names.extend(linear::name_keys(self.object_name(link.exiled.card)));
+            }
+        }
+        names
+    }
+
     fn controls_legendary_spell_enabler(&self, actor: Player) -> bool {
         ability_evaluation::legendary_cast_enabler(self, actor, || {
             self.state
