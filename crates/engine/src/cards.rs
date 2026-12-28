@@ -2325,6 +2325,8 @@ pub enum SearchFilter {
     AnyOf(&'static [SearchFilter]),
     AllOf(&'static [SearchFilter]),
     Name(&'static str),
+    /// Share at least one rules name with this physical card outside the stack or battlefield.
+    NameOfCard(Card),
     NotNamed(&'static str),
     KindsWithName {
         kinds: u16,
@@ -2458,6 +2460,20 @@ impl SearchFilter {
                 Self::SharesSacrificedCreatureTypeAtManaValue(_) => false,
                 Self::AnyOf(_) | Self::AllOf(_) => unreachable!(),
                 Self::Name(name) => crate::card_names::same_name(card.name(), name),
+                Self::NameOfCard(source) => {
+                    use crate::engine::outside_names;
+                    let source_display = [source.name()];
+                    let candidate_display = [card.name()];
+                    let source_names = outside_names::names(source)
+                        .map_or(source_display.as_slice(), |names| names);
+                    let candidate_names = outside_names::names(card)
+                        .map_or(candidate_display.as_slice(), |names| names);
+                    source_names.iter().any(|source| {
+                        candidate_names
+                            .iter()
+                            .any(|candidate| crate::card_names::same_name(source, candidate))
+                    })
+                }
                 Self::NotNamed(name) => crate::engine::outside_names::names(card).map_or_else(
                     || !crate::card_names::same_name(card.name(), name),
                     |names| {
@@ -4890,6 +4906,8 @@ pub enum Instruction {
     CounterSpellThenSearchItsController,
     /// Exile an opponent's graveyard target, then optionally exile other cards with that name.
     ExileGraveTargetAndRememberSameNameSearch,
+    /// Exile the exact graveyard target, then find any number sharing a name in the controller's library.
+    ExileGraveTargetAndSearchOwnLibraryForSameName,
     /// Share a single play, with any color of mana, until the controller loses the source.
     GrantRememberedPlayWhileSourceControlled,
     Prepare {

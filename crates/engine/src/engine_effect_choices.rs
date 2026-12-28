@@ -2,6 +2,17 @@
 use super::*;
 use crate::cards::TransformationFilter;
 use ability_world::CharacteristicWorld;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ExileNameSearch {
+    ExileMatches {
+        owner: Player,
+        name: &'static str,
+        remember_exiles: bool,
+    },
+    OwnLibraryToHand(Card),
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum HandEntryFollowUp {
@@ -6103,7 +6114,11 @@ impl Game {
         self.run_program();
     }
 
-    pub(super) fn exile_then_search_same_name(&mut self, item: &SpellView, remember_exiles: bool) {
+    pub(super) fn exile_then_search_same_name(
+        &mut self,
+        item: &SpellView,
+        instruction: Instruction,
+    ) {
         let [bound] = item.targets.as_slice() else {
             return;
         };
@@ -6111,22 +6126,35 @@ impl Game {
             return;
         };
         let object = &self.state.objects[id as usize];
-        let expected_zone = if remember_exiles {
-            Zone::Graveyard
-        } else {
-            Zone::Battlefield
+        let expected_zone = match instruction {
+            Instruction::ExileTargetAndSearchItsController => Zone::Battlefield,
+            _ => Zone::Graveyard,
         };
         if !self.same_target_object(*bound) || object.zone != expected_zone {
             return;
         }
-        let owner = if remember_exiles {
-            object.owner
+        let remember_exiles = matches!(
+            instruction,
+            Instruction::ExileGraveTargetAndRememberSameNameSearch
+        );
+        let search = if matches!(
+            instruction,
+            Instruction::ExileGraveTargetAndSearchOwnLibraryForSameName
+        ) {
+            // This effect searches even if a replacement changes the target's destination.
+            ExileNameSearch::OwnLibraryToHand(object.card)
         } else {
-            object.controller
+            ExileNameSearch::ExileMatches {
+                owner: if remember_exiles {
+                    object.owner
+                } else {
+                    object.controller
+                },
+                name: self.object_name(id),
+                remember_exiles,
+            }
         };
-        let name = self.object_name(id);
-        self.state.active_resolution_mut().exile_name_search =
-            Some(Box::new((owner, name, remember_exiles)));
+        self.state.active_resolution_mut().exile_name_search = Some(Box::new(search));
         let events = self.move_objects_raw(&[id], Zone::Exile);
         if remember_exiles {
             self.state.active_resolution_mut().milled = events
@@ -6153,7 +6181,11 @@ impl Game {
         let controller = victim.controller;
         let name = self.object_name(victim.source.or_rollback("spell object").id);
         self.state.active_resolution_mut().exile_name_search =
-            Some(Box::new((controller, name, false)));
+            Some(Box::new(ExileNameSearch::ExileMatches {
+                owner: controller,
+                name,
+                remember_exiles: false,
+            }));
         self.counter_stack_item(id, false);
     }
 
@@ -6162,7 +6194,42 @@ impl Game {
         let Some(search) = resolution.exile_name_search.take() else {
             return false;
         };
-        let (owner, name, remember_exiles) = *search;
+        let (owner, name, remember_exiles) = match *search {
+            ExileNameSearch::OwnLibraryToHand(card) => {
+                let player = resolution.item.controller;
+                return self.start_library_search(
+                    player,
+                    search::SearchChoice {
+                        spec: SearchSpec {
+                            filter: crate::SearchFilter::NameOfCard(card),
+                            maximum: u64::MAX,
+                            destination: crate::SearchDestination::Hand,
+                            tapped: false,
+                            reveal: true,
+                        },
+                        defer_shuffle: false,
+                        entry_counters: &[],
+                        minimum: 0,
+                        different_names: false,
+                        include_graveyard: false,
+                        require_graveyard_matches: false,
+                        library_prohibited: false,
+                        distinct_colors: 0,
+                        distinct_powers: false,
+                        paired_qualities: None,
+                        selected: Default::default(),
+                        distributed: None,
+                        partition_cohort: None,
+                        destination_pending: false,
+                    },
+                );
+            }
+            ExileNameSearch::ExileMatches {
+                owner,
+                name,
+                remember_exiles,
+            } => (owner, name, remember_exiles),
+        };
         let item = resolution.item.clone();
         self.begin_library_search_window(item.controller, owner);
         self.start_effect_choice(

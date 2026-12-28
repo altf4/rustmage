@@ -160,7 +160,7 @@ const SALVAGE: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        &[Instruction::ExileGraveTargetAndRememberSameNameSearch],
+        &[Instruction::ExileGraveTargetAndSearchOwnLibraryForSameName],
     ),
     ..CardRules::EMPTY
 };
@@ -277,6 +277,27 @@ fn salvage_reuses_search_restrictions_and_fizzles_if_its_target_incarnation_leav
     assert_eq!(stale.state.pending, Pending::Priority);
     assert_eq!(stale.state.rng, rng);
     assert!(stale.observe(P).search_choice.is_none());
+
+    let mut prohibited = game.clone();
+    let ashiok = put(
+        &mut prohibited,
+        Q,
+        "Ashiok, Dream Render",
+        Zone::Battlefield,
+    );
+    prohibited.add_counter(ashiok, CounterKind::Loyalty, 5);
+    let mut expected_library = prohibited.state.players[P.index()].library.to_vec();
+    let mut expected_rng = rng;
+    expected_rng.shuffle(&mut expected_library);
+    pass_pair(&mut prohibited);
+    assert_eq!(prohibited.object_view(target).zone, Zone::Exile);
+    assert_eq!(prohibited.state.pending, Pending::Priority);
+    assert_eq!(
+        &prohibited.state.players[P.index()].library[..],
+        expected_library
+    );
+    assert_eq!(prohibited.state.rng, expected_rng);
+    assert!(prohibited.observe(Q).zone_reveals.is_empty());
 
     pass_pair(&mut game);
     assert_eq!(game.state.pending, Pending::EffectSearch { player: P });
