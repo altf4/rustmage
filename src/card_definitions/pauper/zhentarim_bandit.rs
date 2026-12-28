@@ -4,8 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayControllerLife { amount: 1, skip: 2 },
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::may_pay_life(1, 1),
             Instruction::create_tokens(Card(5302), 1),
         ],
     }],

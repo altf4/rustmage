@@ -446,7 +446,14 @@ fn optional_life_costs_can_be_declined() {
         pass_pair(&mut g);
         for accept in [false, true] {
             let mut copy = g.clone();
-            act(&mut copy, Action::ChooseOptional { accept });
+            act(
+                &mut copy,
+                if accept {
+                    Action::PayResolutionLife
+                } else {
+                    Action::DeclineResolutionLife
+                },
+            );
             resolve(&mut copy);
             assert_eq!(
                 copy.state.players[P.index()].life,

@@ -10250,55 +10250,27 @@ impl Game {
                     };
                     return Ok(());
                 }
-                Instruction::MayPayControllerLifeScaled { amount, skip } => {
-                    let cost = i128::try_from(self.item_amount(amount, &item))
-                        .capacity("life cost exceeds capacity");
-                    if self.start_optional_resolution_life(item.controller, cost, skip) {
-                        return Ok(());
-                    }
-                    self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
-                }
-                Instruction::MayPayEventPlayerLife { amount, skip }
-                | Instruction::MayPayDamageDealerLife { amount, skip } => {
-                    let payer = if matches!(instruction, Instruction::MayPayDamageDealerLife { .. })
-                    {
-                        let payer = self.event_object_controller(&item);
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .ok_or("active resolution")?
-                            .item
-                            .event_player = payer;
-                        payer
-                    } else {
-                        item.event_player
+                Instruction::MayPayLife { payer, amount, skip } => {
+                    use crate::cards::LifePayer;
+                    let payer = match payer {
+                        LifePayer::Controller => Some(item.controller),
+                        LifePayer::EventPlayer => item.event_player,
+                        LifePayer::DamageDealer => {
+                            let player = self.event_object_controller(&item);
+                            self.state.active_resolution_mut().item.event_player = player;
+                            player
+                        }
                     };
-                    if let Some(payer) = payer
-                        && self.start_optional_resolution_life(payer, i128::from(amount), skip)
-                    {
-                        return Ok(());
+                    if let Some(player) = payer {
+                        let cost = i128::try_from(self.item_amount(amount, &item))
+                            .capacity("life cost exceeds capacity");
+                        if self.start_optional_resolution_life(player, cost, skip) {
+                            return Ok(());
+                        }
                     }
-                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
-                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
-                    assert!(skip_to <= resolution.program.len());
-                    resolution.pc = skip_to;
-                }
-                Instruction::MayPayOpponentLife { amount, skip }
-                | Instruction::MayPayControllerLife { amount, skip } => {
-                    let player = if matches!(instruction, Instruction::MayPayControllerLife { .. })
-                    {
-                        item.controller
-                    } else {
-                        item.controller.other()
-                    };
-                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
-                    assert!(skip_to <= resolution.program.len());
-                    if amount != 0 && self.state.players[player.index()].life < i128::from(amount) {
-                        self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
-                    } else {
-                        self.state.pending = Pending::EffectOptional { player, skip_to };
-                        return Ok(());
-                    }
+                    let resolution = self.state.active_resolution_mut();
+                    resolution.pc = resolution.pc.checked_add(skip).ok_or("program offset")?;
+                    assert!(resolution.pc <= resolution.program.len());
                 }
                 Instruction::ShuffleSourceIntoOwnerLibrary => {
                     self.shuffle_source_into_owner_library(&item);
@@ -20879,20 +20851,8 @@ impl Game {
                     }
                 }
                 Instruction::LoseLife(set, amount) => {
-                    // These paired instructions represent an accepted payment,
-                    // while ordinary LoseLife remains an unreplaced loss.
-                    let life_payment = resolution.pc >= 2
-                        && matches!(
-                            resolution.program[resolution.pc - 2],
-                            Instruction::MayPayOpponentLife { .. }
-                                | Instruction::MayPayControllerLife { .. }
-                        );
                     for player in self.program_players(set, &item) {
-                        if life_payment {
-                            self.pay_life(player, i128::from(amount));
-                        } else {
-                            self.lose_life(player, i128::from(amount));
-                        }
+                        self.lose_life(player, i128::from(amount));
                     }
                 }
                 Instruction::UntapPlayerCreatures(players) => {

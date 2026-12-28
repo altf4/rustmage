@@ -14,7 +14,11 @@ const WATCHER: CardRules = CardRules {
         )),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayEventPlayerLife { amount: 3, skip: 1 },
+            Instruction::MayPayLife {
+                payer: LifePayer::EventPlayer,
+                amount: AmountValue::Fixed(3),
+                skip: 1,
+            },
             Instruction::Skip(1),
             Instruction::ReturnFromDeath(
                 ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),

@@ -9,13 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
-                    life: Some(AmountValue::Fixed(2)),
-                    ..ResolutionCost::FREE
-                }],
-                skip: 1,
-            },
+            Instruction::may_pay_life(2, 1),
             Instruction::Skip(1),
             Instruction::ExileBattlefieldSource,
         ],

@@ -12,7 +12,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayDamageDealerLife { amount: 1, skip: 1 },
+            Instruction::MayPayLife {
+                payer: LifePayer::DamageDealer,
+                amount: AmountValue::Fixed(1),
+                skip: 1,
+            },
             Instruction::Draw(PlayerSet::EventPlayer, 1),
         ],
     }],

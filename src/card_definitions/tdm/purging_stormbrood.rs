@@ -4,12 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Ward,
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[
-                Instruction::MayPayOpponentLife { amount: 2, skip: 2 },
-                Instruction::LoseLife(PlayerSet::Opponent, 2),
-                Instruction::Skip(1),
-                Instruction::CounterRelated,
-            ],
+            program: &[Instruction::CounterRelatedUnlessPayLife(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,

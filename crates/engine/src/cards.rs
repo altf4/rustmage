@@ -4228,6 +4228,15 @@ pub struct CounterPlacementChoice {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LifePayer {
+    Controller,
+    EventPlayer,
+    /// Save the damage dealer's live or last-known controller as EventPlayer.
+    DamageDealer,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CounterSubject {
     Targets,
     Related,
@@ -7874,33 +7883,16 @@ pub enum Instruction {
         cost: PlayerCounterCost,
         skip: usize,
     },
-    /// A real optional resolution cost. Declining skips the next instructions.
-    MayPayControllerLifeScaled {
+    /// Pay life during resolution. If the player declines or cannot pay,
+    /// skip the next instructions. No separate life loss is required.
+    MayPayLife {
+        payer: LifePayer,
         amount: AmountValue,
-        skip: usize,
-    },
-    MayPayControllerLife {
-        amount: u16,
-        skip: usize,
-    },
-    MayPayOpponentLife {
-        amount: u16,
         skip: usize,
     },
     /// Freeze the current or last-known controller of the source's attached permanent
     /// as EventPlayer. Without a bearer, skip the dependent instructions.
     RememberAttachedController {
-        skip: usize,
-    },
-    /// Offer the damage dealer's current or last-known controller a life payment.
-    /// EventPlayer names that payer for the subsequent instructions.
-    MayPayDamageDealerLife {
-        amount: u16,
-        skip: usize,
-    },
-    /// Offer and collect life from the player captured by the triggering event.
-    MayPayEventPlayerLife {
-        amount: u16,
         skip: usize,
     },
     DrawDamageAmount,
@@ -10796,6 +10788,14 @@ impl Instruction {
         }
     }
 
+    pub const fn may_pay_life(amount: u16, skip: usize) -> Self {
+        Self::MayPayLife {
+            payer: LifePayer::Controller,
+            amount: AmountValue::Fixed(amount),
+            skip,
+        }
+    }
+
     pub const fn may_recover_milled(filter: MilledFilter) -> Self {
         Self::RecoverMilled { filter, skip: 0 }
     }
@@ -11036,7 +11036,7 @@ impl Instruction {
                 ..
             }
             | Self::MayMillAmount(value)
-            | Self::MayPayControllerLifeScaled { amount: value, .. }
+            | Self::MayPayLife { amount: value, .. }
             | Self::Mobilize { amount: value, .. }
             | Self::MoveCountersFromSource { amount: value, .. }
             | Self::OpponentPartitionsRevealedLibraryPiles(value)

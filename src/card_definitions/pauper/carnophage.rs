@@ -8,8 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayControllerLife { amount: 1, skip: 2 },
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::may_pay_life(1, 1),
             Instruction::Skip(1),
             Instruction::TapSource,
         ],

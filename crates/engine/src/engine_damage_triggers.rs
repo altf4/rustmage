@@ -1357,10 +1357,12 @@ impl Game {
             && program.iter().any(|instruction| {
                 matches!(
                     instruction,
-                    Instruction::MayPayDamageDealerLife { .. }
-                        | Instruction::GrantExiledResultAnyColorPlayTo(
-                            PlayerSet::EventObjectController
-                        )
+                    Instruction::MayPayLife {
+                        payer: crate::cards::LifePayer::DamageDealer,
+                        ..
+                    } | Instruction::GrantExiledResultAnyColorPlayTo(
+                        PlayerSet::EventObjectController
+                    )
                 )
             })
         {

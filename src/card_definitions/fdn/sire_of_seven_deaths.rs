@@ -3,12 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Ward,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[
-            Instruction::MayPayOpponentLife { amount: 7, skip: 2 },
-            Instruction::LoseLife(PlayerSet::Opponent, 7),
-            Instruction::Skip(1),
-            Instruction::CounterRelated,
-        ],
+        program: &[Instruction::CounterRelatedUnlessPayLife(7)],
     }],
     activated: &[],
     enters: Counters {

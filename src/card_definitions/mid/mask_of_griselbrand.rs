@@ -37,7 +37,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::AttachedCreatureDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayControllerLifeScaled {
+            Instruction::MayPayLife {
+                payer: LifePayer::Controller,
                 amount: AmountValue::DeathEventPower,
                 skip: 1,
             },

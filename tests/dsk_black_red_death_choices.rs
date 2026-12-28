@@ -138,10 +138,10 @@ fn meathook_massacre_ii_uses_each_death_payer_and_applies_finality() {
     pass_pair(&mut game);
     assert_eq!(game.actor(), Some(player));
     let mut decline = game.clone();
-    act(&mut decline, Action::ChooseOptional { accept: false });
+    act(&mut decline, Action::DeclineResolutionLife);
     assert_eq!(decline.object_view(yours).zone, Zone::Graveyard);
     assert_eq!(decline.state.players[player.index()].life, 20);
-    act(&mut game, Action::ChooseOptional { accept: true });
+    act(&mut game, Action::PayResolutionLife);
     assert_eq!(game.state.players[player.index()].life, 17);
     assert_eq!(game.object_view(yours).controller, player);
     assert_eq!(game.counter_count(yours, CounterKind::Finality), 1);

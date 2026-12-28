@@ -756,7 +756,8 @@ fn sanguine_spy_surveillance_and_paid_draw_recheck_the_graveyard() {
         below_threshold.state.players[p.index()].cards_drawn_this_turn,
         0
     );
-    choose_optional(&mut game, true);
+    find_action(&mut game, |a| *a == Action::PayResolutionLife);
+    act(&mut game, Action::PayResolutionLife);
     drain(&mut game);
     assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
     assert_eq!(game.state.players[p.index()].life, 18);

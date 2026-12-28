@@ -16,8 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::Granted(&COMBAT_PLAYER),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayControllerLife { amount: 1, skip: 2 },
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::may_pay_life(1, 1),
             Instruction::Draw(PlayerSet::Controller, 1),
         ],
     }],

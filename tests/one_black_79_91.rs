@@ -19,11 +19,11 @@ fn ambulatory_edifice_pays_before_the_reflexive_target_is_chosen() {
         assert!(game.state.stack.last().unwrap().targets.is_empty());
         pass_pair(&mut game);
         let mut declined = game.clone();
-        act(&mut declined, Action::ChooseOptional { accept: false });
+        act(&mut declined, Action::DeclineResolutionLife);
         assert_eq!(declined.state.players[player.index()].life, 20);
         assert!(declined.state.stack.is_empty());
 
-        act(&mut game, Action::ChooseOptional { accept: true });
+        act(&mut game, Action::PayResolutionLife);
         assert_eq!(game.state.players[player.index()].life, 18);
         act(
             &mut game,

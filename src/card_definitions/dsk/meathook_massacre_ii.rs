@@ -18,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CastRelation::You,
             )),
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayControllerLife { amount: 3, skip: 2 },
-                Instruction::LoseLife(PlayerSet::Controller, 3),
-                RETURN_WITH_FINALITY,
-            ],
+            program: &[Instruction::may_pay_life(3, 1), RETURN_WITH_FINALITY],
         },
         TriggeredAbility {
             condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::Creature(
@@ -30,7 +26,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPayEventPlayerLife { amount: 3, skip: 1 },
+                Instruction::MayPayLife {
+                    payer: LifePayer::EventPlayer,
+                    amount: AmountValue::Fixed(3),
+                    skip: 1,
+                },
                 Instruction::Skip(1),
                 RETURN_WITH_FINALITY,
             ],

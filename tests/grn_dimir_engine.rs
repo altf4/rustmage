@@ -332,10 +332,7 @@ const GRAVEYARD_SURVEIL: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayControllerLifeScaled {
-                amount: AmountValue::Fixed(3),
-                skip: 1,
-            },
+            Instruction::may_pay_life(3, 1),
             Instruction::ReturnSourceToHand(TargetZone::Graveyard),
         ],
     }],

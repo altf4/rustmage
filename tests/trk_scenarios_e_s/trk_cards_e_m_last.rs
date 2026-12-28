@@ -622,7 +622,7 @@ fn hive_mind_grants_paid_combat_draw_only_to_controlled_artifact_creatures() {
     });
     game.apply_damage_batch(&events);
     for _ in 0..24 {
-        if matches!(game.state.pending, Pending::EffectOptional { .. }) {
+        if matches!(game.state.pending, Pending::ResolutionLife { .. }) {
             break;
         }
         choose(&mut game, |a| {
@@ -630,13 +630,13 @@ fn hive_mind_grants_paid_combat_draw_only_to_controlled_artifact_creatures() {
         });
     }
     let mut declined = game.clone();
-    act(&mut declined, Action::ChooseOptional { accept: false });
+    act(&mut declined, Action::DeclineResolutionLife);
     settle(&mut declined);
     assert_eq!(
         declined.state.players[player.index()].cards_drawn_this_turn,
         0
     );
-    act(&mut game, Action::ChooseOptional { accept: true });
+    act(&mut game, Action::PayResolutionLife);
     settle(&mut game);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
     assert_eq!(game.state.players[player.index()].life, 18);

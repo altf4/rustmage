@@ -104,8 +104,7 @@ const HIVE_GRANT: CardRules = CardRules {
         condition: TriggerCondition::Granted(&ARTIFACT_DAMAGE),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayControllerLife { amount: 1, skip: 2 },
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::may_pay_life(1, 1),
             Instruction::Draw(PlayerSet::Controller, 1),
         ],
     }],
@@ -421,7 +420,7 @@ fn only_artifact_creatures_acquire_the_paid_combat_damage_draw_trigger() {
     );
     act(&mut game, Action::FinishAttackers);
     for _ in 0..24 {
-        if matches!(game.state.pending, Pending::EffectOptional { .. }) {
+        if matches!(game.state.pending, Pending::ResolutionLife { .. }) {
             break;
         }
         choose(&mut game, |action| {
@@ -434,13 +433,13 @@ fn only_artifact_creatures_acquire_the_paid_combat_damage_draw_trigger() {
             )
         });
     }
-    assert!(matches!(game.state.pending, Pending::EffectOptional { player: p, .. } if p == player));
+    assert!(matches!(game.state.pending, Pending::ResolutionLife { player: p, .. } if p == player));
     let accepted = game.clone();
-    act(&mut game, Action::ChooseOptional { accept: false });
+    act(&mut game, Action::DeclineResolutionLife);
     drain(&mut game);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
     let mut accepted = accepted;
-    act(&mut accepted, Action::ChooseOptional { accept: true });
+    act(&mut accepted, Action::PayResolutionLife);
     drain(&mut accepted);
     assert_eq!(accepted.state.players[player.index()].life, 19);
     assert_eq!(

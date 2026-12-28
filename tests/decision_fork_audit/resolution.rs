@@ -17,6 +17,32 @@ pub(super) fn exercise(audit: &mut Audit) {
     t.first(K::TokenChoice);
 }
 
+#[test]
+fn paying_life_for_a_reflexive_trigger_precedes_target_selection() {
+    let mut audit = Audit::default();
+    let name = "Ambulatory Edifice";
+    for pay in [false, true] {
+        let mut t = Deal::new(&[name]).start(&mut audit);
+        t.resolve(name);
+        t.pass();
+        assert_eq!(t.kind(), K::ResolutionLife);
+        t.act(if pay {
+            Action::PayResolutionLife
+        } else {
+            Action::DeclineResolutionLife
+        });
+        assert_eq!(t.game().state.players[0].life, if pay { 18 } else { 20 });
+        if pay {
+            assert_eq!(t.kind(), K::Targets);
+            t.target_card(name);
+            t.pass();
+            assert_eq!(t.game().stats(t.id(name)).toughness, 1);
+        } else {
+            assert!(t.game().state.stack.is_empty());
+        }
+    }
+}
+
 fn costs(audit: &mut Audit) {
     const PAY: CardRules = spell(&[
         May { skip: 1 },
