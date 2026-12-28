@@ -13,6 +13,7 @@ use rustmage_core::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+mod akh_combat;
 mod akh_damage;
 mod akh_search;
 mod announcements;
@@ -402,4 +403,11 @@ fn xln_white_blue_forks() {
     let mut audit = Audit::default();
     xln_white_blue::exercise(&mut audit);
     audit.check(&[K::Targets, K::EffectOptional]);
+}
+
+#[test]
+fn akh_combat_exert_forks() {
+    let mut audit = Audit::default();
+    akh_combat::exercise(&mut audit);
+    audit.check(&[K::AttackExert, K::AttackPayment]);
 }

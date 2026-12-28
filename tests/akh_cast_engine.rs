@@ -172,12 +172,12 @@ fn counter_limited_cast_price_uses_the_exact_provider_once_per_turn() {
     let mut game = scenario(player);
     let first = spawn(&mut game, player, foretold, Zone::Battlefield);
     let second = spawn(&mut game, player, foretold, Zone::Battlefield);
-    let first_spell = put(&mut game, player, "Opt", Zone::Hand);
-    let second_spell = put(&mut game, player, "Opt", Zone::Hand);
+    let first_spell = put(&mut game, player, "Raise the Alarm", Zone::Hand);
+    let second_spell = put(&mut game, player, "Raise the Alarm", Zone::Hand);
     let too_large = put(&mut game, player, "Divination", Zone::Hand);
     game.state.players[player.index()].mana = [0; 6];
-    game.add_counter(first, CounterKind::Time, 1);
-    game.add_counter(second, CounterKind::Time, 1);
+    game.add_counter(first, CounterKind::Time, 2);
+    game.add_counter(second, CounterKind::Time, 2);
 
     let zero = |game: &Game, card, provider| Action::AnnounceCounterLimitedZeroCast {
         object: game.object_ref(card),
@@ -191,22 +191,17 @@ fn counter_limited_cast_price_uses_the_exact_provider_once_per_turn() {
     let first_action = zero(&game, first_spell, first);
     assert!(game.legal_actions().contains(&first_action));
     act(&mut game, first_action);
-    if game.legal_actions().contains(&Action::PayCosts) {
+    if game.legal_actions().iter().any(|action| matches!(action, Action::PayCosts { .. })) {
         pay(&mut game);
     }
-    while game.outcome().is_none() && !game.state.stack.is_empty() {
-        if game.legal_actions().contains(&Action::Decline) {
-            act(&mut game, Action::Decline);
-        } else {
-            act(&mut game, Action::Pass);
-        }
-    }
+    settle(&mut game);
 
     let reused = zero(&game, second_spell, first);
     reject(&mut game, reused);
     let alternate = zero(&game, second_spell, second);
     assert!(game.legal_actions().contains(&alternate));
     game.begin_turn();
+    game.begin_step(Step::Main1);
     let fresh = zero(&game, second_spell, first);
     assert!(game.legal_actions().contains(&fresh));
 }
