@@ -71,8 +71,9 @@ fn attached_subtypes_share_the_recipients_animation_history() {
         );
     }
     Game::take_type_reads();
-    let events =
-        ability_evaluation::during_visit(&g, || characteristic_layers::subtype_changes(&g, host));
+    let events = ability_evaluation::during_visit(&g, || {
+        characteristic_layers::subtype_changes(&g, host, true)
+    });
     let reads = Game::take_type_reads();
     assert_eq!(events.len(), n);
     assert!(g.has_subtype(host, "Demon"));
