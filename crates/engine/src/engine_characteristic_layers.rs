@@ -171,18 +171,8 @@ fn attached_effects<W: CharacteristicWorld + ?Sized, T>(
         return Vec::new();
     }
     let mut effects = Vec::new();
-    let Some(roles) = world.roles() else {
-        return effects;
-    };
-    for &reference in &roles.characteristic_sources {
-        characteristic_relation_rows(1);
+    for reference in ability_evaluation::characteristic_attachments(world, world.reference(id)) {
         let object = world.object(reference.card);
-        if object.zone != Zone::Battlefield
-            || world.reference(reference.card) != reference
-            || object.attached_to != Some(world.reference(id))
-        {
-            continue;
-        }
         for (index, group) in object.card.static_ability_groups().iter().enumerate() {
             if !available(reference, index, group) {
                 continue;
@@ -302,20 +292,14 @@ fn source_type_forms<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> impl Iterator<Item = (&SourceLinkedEffectView, u16, SubtypeChange)> {
     let recipient = world.reference(id);
-    world
-        .roles()
-        .into_iter()
-        .flat_map(|roles| &roles.source_linked_effects)
-        .filter_map(move |row| {
-            characteristic_relation_rows(1);
-            let (kinds, change) = match row.kind {
-                SourceLinkedEffectKind::LandUntilControllerNextTurn => (2, SubtypeChange::LandOnly),
-                kind if kind.grants_treasure_mana() => (16, SubtypeChange::TreasureOnly),
-                _ => return None,
-            };
-            (row.recipient == recipient && source_linked_effects::active(world, row))
-                .then_some((row, kinds, change))
-        })
+    ability_evaluation::source_linked_characteristics(world, recipient).filter_map(move |row| {
+        let (kinds, change) = match row.kind {
+            SourceLinkedEffectKind::LandUntilControllerNextTurn => (2, SubtypeChange::LandOnly),
+            kind if kind.grants_treasure_mana() => (16, SubtypeChange::TreasureOnly),
+            _ => return None,
+        };
+        source_linked_effects::active(world, row).then_some((row, kinds, change))
+    })
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

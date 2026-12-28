@@ -42,6 +42,8 @@ struct MoxColorFacts {
     colors: [Option<u8>; 2],
 }
 
+type ExactRecipientRows = Rc<linear::IdMap<Vec<usize>>>;
+
 struct Layers {
     owner: LayerOwner,
     needed: Option<bool>,
@@ -72,7 +74,9 @@ struct Layers {
     named_counters: Option<Vec<usize>>,
     attachments: Option<Rc<linear::IdMap<Vec<CardId>>>>,
     protection_rows: Option<Rc<linear::IdMap<Vec<usize>>>>,
-    animations_by_recipient: Option<Rc<linear::IdMap<Vec<usize>>>>,
+    animations_by_recipient: Option<ExactRecipientRows>,
+    characteristic_attachments: Option<ExactRecipientRows>,
+    source_linked_characteristics: Option<ExactRecipientRows>,
     face_down: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
     temporary_copies: Option<linear::IdIndex>,
@@ -167,6 +171,8 @@ pub(super) fn during_visit<T>(
             attachments: None,
             protection_rows: None,
             animations_by_recipient: None,
+            characteristic_attachments: None,
+            source_linked_characteristics: None,
             face_down: None,
             provider_times: None,
             temporary_copies: None,
@@ -214,9 +220,13 @@ fn current_owner<T>(owner: LayerOwner, use_layers: impl FnOnce(&mut Layers) -> T
     })
 }
 
-pub(super) fn subtype_target_taxes(game: &Game, actor: Player) -> Rc<target_costs::SubtypeTargetTaxes> {
+pub(super) fn subtype_target_taxes(
+    game: &Game,
+    actor: Player,
+) -> Rc<target_costs::SubtypeTargetTaxes> {
     let seat = actor.index();
-    if let Some(taxes) = current(game, |layers| layers.subtype_target_taxes[seat].clone()).flatten() {
+    if let Some(taxes) = current(game, |layers| layers.subtype_target_taxes[seat].clone()).flatten()
+    {
         return taxes;
     }
     let taxes = Rc::new(target_costs::SubtypeTargetTaxes::new(game, actor));
@@ -360,6 +370,97 @@ pub(super) fn protection_grants<W: CharacteristicWorld + ?Sized>(
     })
 }
 
+pub(super) fn characteristic_attachments<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: ObjectRef,
+) -> impl Iterator<Item = ObjectRef> + '_ {
+    let rows = world
+        .roles()
+        .map_or(&[][..], |roles| roles.characteristic_sources.as_slice());
+    characteristic_rows_for_recipient(
+        world,
+        recipient,
+        rows,
+        |layers| &mut layers.characteristic_attachments,
+        |source| {
+            let object = world.object(source.card);
+            if object.zone == Zone::Battlefield && world.reference(source.card) == *source {
+                object.attached_to
+            } else {
+                None
+            }
+        },
+    )
+    .copied()
+}
+
+pub(super) fn source_linked_characteristics<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: ObjectRef,
+) -> impl Iterator<Item = &SourceLinkedEffectView> {
+    let rows = world
+        .roles()
+        .map_or(&[][..], |roles| roles.source_linked_effects.as_slice());
+    characteristic_rows_for_recipient(
+        world,
+        recipient,
+        rows,
+        |layers| &mut layers.source_linked_characteristics,
+        |row| Some(row.recipient),
+    )
+}
+
+/// Preserve row order for equal timestamps. Index membership only; group
+/// availability and active durations still use the caller's exact world.
+fn characteristic_rows_for_recipient<'a, W: CharacteristicWorld + ?Sized, T>(
+    world: &'a W,
+    recipient: ObjectRef,
+    rows: &'a [T],
+    cache: impl Fn(&mut Layers) -> &mut Option<ExactRecipientRows>,
+    recipient_of: impl Fn(&T) -> Option<ObjectRef> + 'a,
+) -> impl Iterator<Item = &'a T> {
+    let owner = world
+        .characteristic_row_owner()
+        .filter(|_| !rows.is_empty());
+    let index = owner.and_then(|owner| {
+        if let Some(index) = current_owner(owner, |layers| cache(layers).clone())? {
+            return Some(index);
+        }
+        // Computing exact membership can use other immutable world indexes.
+        let mut index = linear::IdMap::<Vec<usize>>::default();
+        for (position, row) in rows.iter().enumerate() {
+            legality_work::charge(1);
+            characteristic_layers::characteristic_relation_rows(1);
+            if let Some(object) = recipient_of(row) {
+                index.entry(linear::identity(Some(object))).push(position);
+            }
+        }
+        let index = Rc::new(index);
+        current_owner(owner, |layers| *cache(layers) = Some(Rc::clone(&index)));
+        Some(index)
+    });
+    let fallback = index
+        .is_none()
+        .then_some(rows)
+        .into_iter()
+        .flatten()
+        .filter(move |row| {
+            legality_work::charge(1);
+            characteristic_layers::characteristic_relation_rows(1);
+            recipient_of(row) == Some(recipient)
+        });
+    let key = linear::identity(Some(recipient));
+    let mut next = 0;
+    let indexed = std::iter::from_fn(move || {
+        let &position = index.as_ref()?.get(key)?.get(next)?;
+        next += 1;
+        legality_work::charge(1);
+        characteristic_layers::characteristic_relation_rows(1);
+        rows.get(position)
+    });
+    indexed.chain(fallback)
+}
+
 /// Keep the world's row order, including effects with equal timestamps.
 pub(super) fn animation_rows<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -367,7 +468,7 @@ pub(super) fn animation_rows<W: CharacteristicWorld + ?Sized>(
 ) -> impl Iterator<Item = &AnimationView> {
     let rows = world.roles().map(|roles| &roles.animations);
     let index = rows.filter(|rows| !rows.is_empty()).and_then(|rows| {
-        current_owner(world.animation_row_owner()?, |layers| {
+        current_owner(world.characteristic_row_owner()?, |layers| {
             Rc::clone(layers.animations_by_recipient.get_or_insert_with(|| {
                 let mut index = linear::IdMap::<Vec<usize>>::default();
                 characteristic_layers::animation_reads(rows.len());
@@ -651,7 +752,10 @@ pub(super) fn graveyard_activations_blocked<W: CharacteristicWorld + ?Sized>(wor
         return blocked;
     }
     let restriction = |fragment: &StaticAbilityFragment| {
-        matches!(fragment, StaticAbilityFragment::GraveyardActivationsProhibited)
+        matches!(
+            fragment,
+            StaticAbilityFragment::GraveyardActivationsProhibited
+        )
     };
     let query =
         std::cell::LazyCell::new(|| characteristic_query::CharacteristicQuery::in_world(world));
