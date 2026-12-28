@@ -13,10 +13,12 @@ use rustmage_core::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+mod aer_black_red_effects;
 mod aer_counter_receipts;
 mod aer_crew;
 mod aer_destruction;
 mod aer_energy;
+mod aer_grant;
 mod aer_loss;
 mod akh_choices;
 mod akh_combat;

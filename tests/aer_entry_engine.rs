@@ -57,6 +57,7 @@ fn chosen_type_entry_counters_consider_live_types_and_only_other_creatures() {
     cast(&mut game, mimic, None);
     bear(&mut game);
     assert!(game.has_subtype(mimic, "Bear"));
+    assert!(game.state.static_sources.contains(&mimic));
     assert_eq!(game.object_view(mimic).counters.plus_one, 0);
 
     cast(&mut game, ordinary, None);

@@ -29,10 +29,12 @@ const VEHICLE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const CREWER: CardRules = opener(4, 4);
+
 pub(super) fn exercise(audit: &mut Audit) {
     let mut trial = Deal::new(&["Irontread Crusher", "Gideon of the Trials", "Hill Giant"])
         .rules("Irontread Crusher", &VEHICLE)
-        .rules("Hill Giant", &opener(4, 4))
+        .rules("Hill Giant", &CREWER)
         .start(audit);
     trial.resolve("Irontread Crusher");
     trial.resolve("Gideon of the Trials");

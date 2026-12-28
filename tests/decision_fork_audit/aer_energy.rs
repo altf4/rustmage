@@ -1,25 +1,24 @@
 use super::*;
 
+const OPTIONAL_PAYMENT: CardRules = spell(&[
+    Instruction::PutPlayerCountersScaled {
+        players: PlayerSet::Controller,
+        kind: PlayerCounterKind::Energy,
+        amount: AmountValue::Fixed(2),
+    },
+    Instruction::MayPayPlayerCounters {
+        cost: PlayerCounterCost {
+            kind: PlayerCounterKind::Energy,
+            amount: 2,
+        },
+        skip: 1,
+    },
+    Instruction::GainLife(PlayerSet::Controller, 3),
+]);
+
 pub(super) fn exercise(audit: &mut Audit) {
     let mut t = Deal::new(&["Opt"])
-        .rules(
-            "Opt",
-            &spell(&[
-                Instruction::PutPlayerCountersScaled {
-                    players: PlayerSet::Controller,
-                    kind: PlayerCounterKind::Energy,
-                    amount: AmountValue::Fixed(2),
-                },
-                Instruction::MayPayPlayerCounters {
-                    cost: PlayerCounterCost {
-                        kind: PlayerCounterKind::Energy,
-                        amount: 2,
-                    },
-                    skip: 1,
-                },
-                Instruction::GainLife(PlayerSet::Controller, 3),
-            ]),
-        )
+        .rules("Opt", &OPTIONAL_PAYMENT)
         .start(audit);
     t.resolve("Opt");
     assert_eq!(t.kind(), K::EffectOptional);
