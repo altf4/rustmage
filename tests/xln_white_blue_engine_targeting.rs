@@ -363,37 +363,42 @@ fn a_pirate_token_that_cannot_return_still_supplies_the_blink_exile_receipt() {
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
 }
 
+const WIDE_PERMANENT_PLAN: TargetPlan = TargetPlan::Single(TargetSpec {
+    rule: TargetRule::Object {
+        zone: TargetZone::Battlefield,
+        kinds: 0,
+        relation: -1,
+        other: false,
+        nonland: false,
+        tapped: false,
+        min_mana: 0,
+        max_mana: u32::MAX,
+    },
+    min: 1,
+    max: 32,
+});
+
 const WIDE_PERMANENT_TARGETS: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 1,
-            max: 32,
-        }),
-        &[Instruction::ReturnAllTargetsToHand],
-    ),
+    effect: Effect::Spell(WIDE_PERMANENT_PLAN, &[Instruction::ReturnAllTargetsToHand]),
+    ..CardRules::EMPTY
+};
+const WIDE_TYPE_FORMS: CardRules = CardRules {
+    effect: Effect::Spell(WIDE_PERMANENT_PLAN, &[Instruction::MakeTargetsTreasure]),
     ..CardRules::EMPTY
 };
 
 #[test]
 fn exact_creature_stack_incidence_does_not_scan_unrelated_artifact_type_providers_per_target() {
     let defender = Card::from_name("Cerulean Drake").unwrap();
+    let converter = Card::from_name("Opt").unwrap();
     let _rules = fixture_rules::activate(&[
         (defender, &STORMTAMER_RULES),
         (Card::Shock, &WIDE_PERMANENT_TARGETS),
+        (converter, &WIDE_TYPE_FORMS),
     ]);
     let attacker = Player::P0;
     let player = attacker.other();
-    for width in [8, 24] {
+    for (width, unrelated_forms) in [(8, 0), (24, 0), (24, 24)] {
         let mut game = scenario(attacker);
         let guard = spawn(&mut game, player, defender, Zone::Battlefield);
         for _ in 0..width {
@@ -404,20 +409,35 @@ fn exact_creature_stack_incidence_does_not_scan_unrelated_artifact_type_provider
                 Zone::Battlefield,
             );
         }
+        if unrelated_forms != 0 {
+            let unrelated: Vec<_> = (0..unrelated_forms)
+                .map(|_| Target::Card(put(&mut game, attacker, "Forest", Zone::Battlefield)))
+                .collect();
+            let forms = spawn(&mut game, attacker, converter, Zone::Hand);
+            announce(&mut game, forms, &unrelated);
+            settle(&mut game);
+        }
         let mut targets: Vec<_> = (0..width)
             .map(|_| Target::Card(put(&mut game, player, "Arcane Signet", Zone::Battlefield)))
             .collect();
-        let creature = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let creature = put(&mut game, player, "Arcane Signet", Zone::Battlefield);
+        let aura = put(&mut game, attacker, "Zoetic Glyph", Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(creature)));
+        settle(&mut game);
+        assert!(game.is_creature(creature));
         targets.push(Target::Card(creature));
         let spell = spawn(&mut game, attacker, Card::Shock, Zone::Hand);
         announce(&mut game, spell, &targets);
 
         let mut stale = game.clone();
         stale.move_object(creature, Zone::Hand);
-        for (branch, valid) in [(&game, true), (&stale, false)] {
+        let mut unanimated = game.clone();
+        unanimated.move_object(aura, Zone::Exile);
+        for (branch, valid) in [(&game, true), (&stale, false), (&unanimated, false)] {
             let packet = branch.activation_packet(player, guard, 0);
             let mut choices = Vec::new();
             Game::take_characteristic_provider_rows();
+            Game::take_characteristic_relation_rows();
             ability_evaluation::during_visit(branch, || {
                 branch.visit_item_targets(
                     &packet,
@@ -435,8 +455,13 @@ fn exact_creature_stack_incidence_does_not_scan_unrelated_artifact_type_provider
             }
             let reads = Game::take_characteristic_provider_rows();
             assert!(
-                reads <= width,
+                reads <= width + 1,
                 "{width} providers and {reads} examined rows"
+            );
+            let relations = Game::take_characteristic_relation_rows();
+            assert!(
+                relations <= width + unrelated_forms + 4,
+                "{width} providers, {unrelated_forms} unrelated forms and {relations} examined relation rows"
             );
         }
     }

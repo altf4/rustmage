@@ -11,6 +11,7 @@ use crate::cards::{
 #[cfg(feature = "test-support")]
 thread_local! {
     static TYPE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static CHARACTERISTIC_RELATION_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CHARACTERISTIC_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static ANIMATION_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static LEGENDARY_GRANT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -21,6 +22,11 @@ pub(super) fn type_reads(_n: usize) {
     TYPE_READS.set(TYPE_READS.get().saturating_add(_n));
 }
 #[inline]
+pub(super) fn characteristic_relation_rows(_n: usize) {
+    #[cfg(feature = "test-support")]
+    CHARACTERISTIC_RELATION_ROWS.set(CHARACTERISTIC_RELATION_ROWS.get().saturating_add(_n));
+}
+#[inline]
 pub(super) fn animation_reads(_n: usize) {
     #[cfg(feature = "test-support")]
     ANIMATION_READS.set(ANIMATION_READS.get().saturating_add(_n));
@@ -29,6 +35,10 @@ pub(super) fn animation_reads(_n: usize) {
 impl Game {
     pub fn take_animation_reads() -> usize {
         ANIMATION_READS.replace(0)
+    }
+
+    pub fn take_characteristic_relation_rows() -> usize {
+        CHARACTERISTIC_RELATION_ROWS.replace(0)
     }
 
     pub fn take_characteristic_provider_rows() -> usize {
@@ -165,6 +175,7 @@ fn attached_effects<W: CharacteristicWorld + ?Sized, T>(
         return effects;
     };
     for &reference in &roles.characteristic_sources {
+        characteristic_relation_rows(1);
         let object = world.object(reference.card);
         if object.zone != Zone::Battlefield
             || world.reference(reference.card) != reference
@@ -296,6 +307,7 @@ fn source_type_forms<W: CharacteristicWorld + ?Sized>(
         .into_iter()
         .flat_map(|roles| &roles.source_linked_effects)
         .filter_map(move |row| {
+            characteristic_relation_rows(1);
             let (kinds, change) = match row.kind {
                 SourceLinkedEffectKind::LandUntilControllerNextTurn => (2, SubtypeChange::LandOnly),
                 kind if kind.grants_treasure_mana() => (16, SubtypeChange::TreasureOnly),
