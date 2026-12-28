@@ -284,3 +284,52 @@ fn casting_offer_reuses_exact_other_controlled_linked_name_facts() {
     game.move_object(blocked_name, Zone::Exile);
     assert!(game.legal_actions().contains(&action));
 }
+
+#[test]
+fn public_free_cast_still_pays_additional_costs_and_uses_zero_for_x() {
+    let source = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &REVEAL_TWELVE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let snake = put(&mut game, player, "Stonecoil Serpent", Zone::Library);
+    let rites = put(&mut game, player, "Village Rites", Zone::Library);
+    let spell = spawn(&mut game, player, source, Zone::Hand);
+    cast(&mut game, spell, None);
+    reach_resolution_casts(&mut game, player);
+    let rites_offer = reveal_action(&game, rites, CastFace::Normal);
+    reject(&mut game, rites_offer.clone());
+
+    let mut snake_branch = game.clone();
+    let chosen = reveal_action(&snake_branch, snake, CastFace::Normal);
+    act(&mut snake_branch, chosen);
+    reach_resolution_casts(&mut snake_branch, player);
+    let spell = snake_branch.state.stack.last().unwrap();
+    assert_eq!(spell.x, Some(0));
+    assert_eq!(spell.cast.unwrap().method, CastMethod::Free);
+    act(&mut snake_branch, Action::FinishResolutionCasts);
+    settle(&mut snake_branch);
+    assert_eq!(snake_branch.object_view(snake).zone, Zone::Graveyard);
+
+    let fodder = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    act(&mut game, rites_offer);
+    let cost = Action::ChooseAdditionalCost {
+        object: game.object_ref(fodder),
+    };
+    for _ in 0..8 {
+        if game.legal_actions().contains(&cost) {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(action, Action::BeginOrderedCosts | Action::FinishTargets)
+        });
+    }
+    act(&mut game, cost);
+    reach_resolution_casts(&mut game, player);
+    assert_eq!(game.object_view(fodder).zone, Zone::Graveyard);
+    let spell = game.state.stack.last().unwrap();
+    assert_eq!(spell.cast.unwrap().method, CastMethod::Free);
+    act(&mut game, Action::FinishResolutionCasts);
+    settle(&mut game);
+    assert_eq!(game.object_view(rites).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+}
