@@ -105,8 +105,16 @@ pub(super) fn apply_blueprint(movement: &mut entries::EntryMove, mut recipe: Cop
         recipe = recipe.with_exceptions(options.exceptions);
     }
     if movement.embalmed && options.source == EntryCopySource::BattlefieldWithEmbalmExceptions {
+        let creature_or_kindred = PermanentType::Creature.mask() | crate::cards::NoncreatureCardType::Kindred.spell_mask();
+        let can_be_zombie = recipe.kinds() & creature_or_kindred != 0;
+        if !can_be_zombie {
+            // CR 205.3d: copying an animated noncreature cannot add a creature subtype.
+            recipe.color_override = Some(1 << crate::cards::ChoiceColor::White.index());
+            recipe.exceptions.add_colors = 0;
+        }
         recipe = recipe.with_exceptions(CopyExceptions {
-            embalm: true,
+            embalm: can_be_zombie,
+            without_mana_cost: true,
             ..CopyExceptions::NONE
         });
     }
