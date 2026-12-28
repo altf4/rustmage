@@ -328,6 +328,8 @@ pub enum StaticAbilityFragment {
     GraveyardCreatureEntryProhibited,
     /// Prohibit casts from graveyards, including noncreature spells.
     CastFromGraveyardProhibited,
+    /// No player can activate an ability of a card in any graveyard.
+    GraveyardActivationsProhibited,
     /// Nonland permanent cards from a graveyard or library cannot enter directly.
     NonlandEntryFromGraveyardOrLibraryProhibited,
     /// Creature cards in a graveyard or library cannot enter directly.

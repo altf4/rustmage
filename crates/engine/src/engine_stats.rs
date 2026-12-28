@@ -660,6 +660,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GraveyardPermanentEntryProhibited
                             | crate::cards::StaticAbilityFragment::GraveyardCreatureEntryProhibited
                             | crate::cards::StaticAbilityFragment::CastFromGraveyardProhibited
+                            | crate::cards::StaticAbilityFragment::GraveyardActivationsProhibited
                             | crate::cards::StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::CreatureEntryFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::ExileUncastCreatureEntries

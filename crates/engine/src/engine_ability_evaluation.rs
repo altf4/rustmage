@@ -56,6 +56,7 @@ struct Layers {
     legendary_cast_enablers: [Option<bool>; 2],
     controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
     planeswalker_loyalty_blocked: Option<bool>,
+    graveyard_activations_blocked: Option<bool>,
     legendary_grants: Option<linear::IdSet>,
     mox_color_facts: Option<MoxColorFacts>,
     return_linked_exile_counts: Option<linear::IdMap<u64>>,
@@ -143,6 +144,7 @@ pub(super) fn during_visit<T>(
             legendary_cast_enablers: [None; 2],
             controlled_planeswalker_loyalty_twice: [None; 2],
             planeswalker_loyalty_blocked: None,
+            graveyard_activations_blocked: None,
             legendary_grants: None,
             mox_color_facts: None,
             return_linked_exile_counts: None,
@@ -498,6 +500,31 @@ pub(super) fn planeswalker_loyalty_blocked<W: CharacteristicWorld + ?Sized>(worl
     });
     current(world, |layers| {
         layers.planeswalker_loyalty_blocked = Some(blocked)
+    });
+    blocked
+}
+
+/// One global prohibition serves every graveyard activation inspected in this world.
+pub(super) fn graveyard_activations_blocked<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
+    if let Some(blocked) = current(world, |layers| layers.graveyard_activations_blocked).flatten() {
+        return blocked;
+    }
+    let restriction = |fragment: &StaticAbilityFragment| {
+        matches!(fragment, StaticAbilityFragment::GraveyardActivationsProhibited)
+    };
+    let query =
+        std::cell::LazyCell::new(|| characteristic_query::CharacteristicQuery::in_world(world));
+    let blocked = world.static_sources().iter().any(|&id| {
+        world.object(id).zone == Zone::Battlefield
+            && world
+                .definition(id)
+                .static_ability_groups()
+                .iter()
+                .any(|group| group.fragments.iter().any(restriction))
+            && query.continuous_fragment_available(id, restriction)
+    });
+    current(world, |layers| {
+        layers.graveyard_activations_blocked = Some(blocked)
     });
     blocked
 }

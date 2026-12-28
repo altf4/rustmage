@@ -1556,6 +1556,9 @@ pub(super) trait CharacteristicWorld {
     }
     fn activation_prohibited(&self, actor: Player, id: CardId) -> bool {
         let target = self.object(id);
+        if target.zone == Zone::Graveyard {
+            return ability_evaluation::graveyard_activations_blocked(self);
+        }
         (target.zone == Zone::Battlefield
             && self.static_sources().iter().any(|&source| {
                 let provider = self.object(source);
