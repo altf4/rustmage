@@ -51,7 +51,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "662ebf962260e7e8e253306924a208ec35f0679335dbce7f4c52f481c303f03a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::trophy_mage_finds_exactly_three_and_whir_retains_the_paid_x"
   ]

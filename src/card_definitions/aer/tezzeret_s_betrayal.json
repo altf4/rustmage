@@ -61,7 +61,7 @@
     "response_sha256": "d9071a0af1228d2952bfb0cb7bc4fc8be2f9e44a117bfe04607f6843961913d0",
     "oracle_text_sha256": "670dce60d7e7d7fe24dc25aeffbe658195e2f681715fcca8e5bee584db082ae1"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::betrayal_destroys_a_creature_then_reads_the_exact_named_graveyard"
   ]

@@ -51,7 +51,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "3d660ff343f9e51a006504bf8c0384029c9a214de9ae0606670f4f842cd5c163"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::heart_uses_loyalty_and_dreadnought_and_colossus_apply_exact_vehicle_costs"
   ]

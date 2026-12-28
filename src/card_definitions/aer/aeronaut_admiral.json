@@ -76,7 +76,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "18c6cd9d3bdc7f2e4d068a8a04e39612400b9b50e5d0f0799273a8c156a325fc"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::aerial_modification_and_admiral_change_live_vehicle_characteristics"
   ]

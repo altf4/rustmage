@@ -141,7 +141,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "2803ba030f32d02b723dd7652feb836556d0f36ba8c2bbdf47db2472cbe9e8dc"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::dark_intimations_resolves_untargeted_choices_then_marks_its_exact_cast"
   ]

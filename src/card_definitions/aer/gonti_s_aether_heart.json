@@ -81,7 +81,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "434bb9416b3dec6147424cf0543adee367220eaf07fad754a1636816ae5506ca"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::gontis_heart_counts_own_artifact_entries_and_spends_eight_to_take_an_extra_turn"
   ]

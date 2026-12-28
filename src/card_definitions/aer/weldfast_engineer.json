@@ -76,6 +76,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "6b9bae397a7ab4b708ca9b98d1464187d5a6a2feb55479f0c177b26fc8c59e3e"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::weldfast_engineer_targets_an_artifact_creature_at_own_combat"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::weldfast_engineer_targets_an_artifact_creature_at_own_combat"
+  ]
 }

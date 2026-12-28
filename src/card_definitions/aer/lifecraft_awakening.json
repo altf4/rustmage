@@ -96,7 +96,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "d0e43927da8d3c30225f2d3e7e22becc554005bb5b3faaa3a7660b4cf86f55f4"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::awakening_animates_a_land_but_leaves_an_uncrewed_vehicle_a_vehicle"
   ]

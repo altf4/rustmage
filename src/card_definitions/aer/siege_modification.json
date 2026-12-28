@@ -101,6 +101,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "60141f6dc9da64cda0df2b6e97007d3cf740c59094f4e217987133c080e4ba9a"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::siege_modification_animates_a_vehicle_and_ends_when_vehicle_type_is_lost"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::siege_modification_animates_a_vehicle_and_ends_when_vehicle_type_is_lost"
+  ]
 }

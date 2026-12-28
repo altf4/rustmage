@@ -56,7 +56,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "76f74d9cb85924130d9782390d5f6875c2cd3c220e2a7b57a5c145ea3502731a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::efficient_construction_counts_artifact_spells_and_sram_counts_printed_subtypes"
   ]

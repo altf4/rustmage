@@ -20,6 +20,7 @@ mod aer_existing_counter_kinds_engine;
 mod aer_expertise_engine;
 mod aer_grant_engine;
 mod aer_green_effects_engine;
+mod aer_green_gold_cards;
 mod aer_linked_effect_engine;
 mod aer_loss_engine;
 mod aer_resolution_engine;

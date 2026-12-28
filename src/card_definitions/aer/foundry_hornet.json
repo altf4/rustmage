@@ -96,6 +96,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "a02c25aec9b07997b46ccb08b7d0b4d6c0124c6a4e6423bc229dc8c226dc86a7"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::foundry_hornet_rechecks_counters_and_shrinks_the_opposing_cohort"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::foundry_hornet_rechecks_counters_and_shrinks_the_opposing_cohort"
+  ]
 }

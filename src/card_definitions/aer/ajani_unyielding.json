@@ -111,7 +111,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "d15a4e0695b52f17f5773bdf3535d104f1be3ac988f14dce84a0ceee6546390b"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::unyielding_reveals_only_gets_permanents_exiles_and_grants_its_counter_batch"
   ]

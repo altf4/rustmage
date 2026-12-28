@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
+            step: TriggerStep::BeginCombat,
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },

@@ -81,6 +81,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "0c99f1e1fbbcb1935bc755cdbea6bcc38e3c6a066ba6e5815e3fc280e8fff8a3"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::fatal_push_checks_revolt_and_live_mana_value_on_resolution"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::fatal_push_checks_revolt_and_live_mana_value_on_resolution"
+  ]
 }

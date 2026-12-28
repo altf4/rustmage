@@ -86,6 +86,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "8d49e09b006ae5db360bc533eb36f5a7632b035fa7fa684729a1b4909351ad9a"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::glint_sleeve_siphoner_gains_on_entry_and_attack_and_spends_on_own_upkeep"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::glint_sleeve_siphoner_gains_on_entry_and_attack_and_spends_on_own_upkeep"
+  ]
 }

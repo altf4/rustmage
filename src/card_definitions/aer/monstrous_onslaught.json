@@ -56,7 +56,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "76936c2909a1843f7770f1146ce82cb7b2234fef6a240784417d654c7af9b986"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::onslaught_locks_the_announced_power_and_division_before_responses"
   ]

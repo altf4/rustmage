@@ -66,6 +66,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "0371de2db80c0e210cb2b05748419f019e33c1e91f71bd3a6584c5f6cc628d73"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::release_the_gremlins_creates_x_even_when_a_target_survives"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::release_the_gremlins_creates_x_even_when_a_target_survives"
+  ]
 }

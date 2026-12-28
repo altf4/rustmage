@@ -56,8 +56,8 @@
     "response_sha256": "e4f99e600963b8c4370f12ea7719cade64595d8ad803a22bcd53327a1dcfe1ad",
     "oracle_text_sha256": "ea54fe0252ad36c263e593d1742d993b4a34cc969ad2efd4efcb56b3f7dea932"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
-    "tests/aer_artifacts_cards.rs::artifact_factories_produce_the_exact_objects_and_end_step_animation"
+    "tests/aer_artifacts_cards.rs::artifact_factories_produce_the_exact_objects_and_combat_animation"
   ]
 }

@@ -81,7 +81,7 @@
     "response_sha256": "d9071a0af1228d2952bfb0cb7bc4fc8be2f9e44a117bfe04607f6843961913d0",
     "oracle_text_sha256": "daede07ecf5514721e398186da41c2788b254b949c8c869c4ecd1be3c2ddcf73"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::comrade_rechecks_its_planeswalker_when_combat_trigger_resolves"
   ]

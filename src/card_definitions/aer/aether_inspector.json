@@ -86,7 +86,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "deaab592851cbe9490b1740cc97bf179bbbb0f4666bf235b6d6607bfde72ebbd"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::inspector_and_swooper_pay_energy_for_a_servo_during_attack"
   ]

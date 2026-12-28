@@ -121,6 +121,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "0cbe925e58235b0460222d580f8dbc3394966998a0d1200f09e63f95271bb1a3"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::lightning_runner_spends_the_settled_energy_and_repeats_in_extra_combat"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::lightning_runner_spends_the_settled_energy_and_repeats_in_extra_combat"
+  ]
 }

@@ -96,7 +96,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "7dee8159642c68d904e39fabc83acab6c23bbd471c09d58c1981c41bd5371d8d"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::restoration_pays_white_and_returns_both_chosen_cards"
   ]

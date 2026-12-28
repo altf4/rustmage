@@ -106,7 +106,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "eb37a38b8657eae0fe71e2a19c34dc0096ae89b243d6426af187ca141e5c9e1d"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::plunderer_adds_one_of_each_current_kind_to_a_target"
   ]

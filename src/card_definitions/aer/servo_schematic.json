@@ -51,7 +51,7 @@
     "response_sha256": "d9071a0af1228d2952bfb0cb7bc4fc8be2f9e44a117bfe04607f6843961913d0",
     "oracle_text_sha256": "ccf0057be31c5dadea08265703e292969c8c3a98252eae64ba671797af2c9909"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::schematic_and_trawler_follow_the_actual_graveyard_arrival_and_strict_mana_value"
   ]

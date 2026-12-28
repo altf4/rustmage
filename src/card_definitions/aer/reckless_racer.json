@@ -71,6 +71,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "fe8f9bbd6c32c1f9b267f8e431aabd254924a85f58e769b485e16e76311f9ac7"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::reckless_racer_offers_a_real_discard_on_tap_and_draws_only_if_paid"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::reckless_racer_offers_a_real_discard_on_tap_and_draws_only_if_paid"
+  ]
 }

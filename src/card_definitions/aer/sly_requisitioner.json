@@ -76,6 +76,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "9c25d55d7248605f2aa0af25f31f7d14fb3f396f48d9f90695b53239c3d36d70"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::sly_requisitioner_counts_controlled_artifact_cards_actually_entering_graveyards"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::sly_requisitioner_counts_controlled_artifact_cards_actually_entering_graveyards"
+  ]
 }

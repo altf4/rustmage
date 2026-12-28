@@ -51,7 +51,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "29619e2625fdf9e4d3d1ba44a5802b0f0d93e6902bb3555cc5986dd5ccc8e147"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::dismissal_divides_damage_among_combat_targets"
   ]

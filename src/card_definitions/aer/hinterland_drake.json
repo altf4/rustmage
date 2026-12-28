@@ -76,7 +76,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "de5aae2e952374c6145976b3fa5e6dc40c5981ba17534ebc34f997a41ce8eb87"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::drake_blocks_a_flying_creature_but_not_a_flying_artifact"
   ]

@@ -96,7 +96,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "6c5b47d3a811cc3e61727ceef900f31b89ab3d892fb374a0175488db6150e2b7"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::rampager_accumulates_two_energy_before_staying"
   ]

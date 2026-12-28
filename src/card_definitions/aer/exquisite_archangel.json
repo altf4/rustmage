@@ -106,7 +106,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "f6b0bdacd22c1da8e479d071f72ecc711573a472868f75a1d93220bc817e99ee"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::archangel_replaces_lethal_loss_and_exiles_itself"
   ]

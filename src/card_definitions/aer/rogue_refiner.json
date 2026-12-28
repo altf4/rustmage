@@ -71,7 +71,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "335695bc22ca335795a8ca1830e00ddeb991e39cad57599cb8e1c4538697bd36"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::basker_seer_infusions_and_refiner_use_actual_energy_events"
   ]

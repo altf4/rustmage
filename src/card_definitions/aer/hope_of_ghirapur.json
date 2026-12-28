@@ -131,7 +131,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "c2526d95dac4d8eea7eaeb2e9e223ed3bc29920b819f0ba2a6b2dca69e651419"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::hope_can_lock_only_the_exact_player_it_hit_until_its_controllers_turn"
   ]

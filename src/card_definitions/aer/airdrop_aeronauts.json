@@ -76,7 +76,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "bab4f2899f75cb7a239a6049d5b85fbfdaaf051e6d30189b58ee13208a0223ac"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::revolt_controls_entry_triggers_and_end_step_growth"
   ]

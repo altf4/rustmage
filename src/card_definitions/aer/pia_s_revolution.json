@@ -131,6 +131,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "cc4948589db7d38c4e7b7ba9fc23459d0b4275550111e2f23b1c3995283cb2c6"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::pias_revolution_uses_the_actual_graveyard_owner_and_opponents_choice"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::pias_revolution_uses_the_actual_graveyard_owner_and_opponents_choice"
+  ]
 }

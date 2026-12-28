@@ -101,7 +101,7 @@
     "response_sha256": "d9071a0af1228d2952bfb0cb7bc4fc8be2f9e44a117bfe04607f6843961913d0",
     "oracle_text_sha256": "184ae53be4c5cdd2b948b9be47217dc08530235aa0334b64f651f54c1f515d4c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::ballista_pays_double_x_and_its_last_counter_can_deal_damage_after_it_dies"
   ]

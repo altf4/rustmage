@@ -91,7 +91,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "730c7717d434b38153133aabde60718891d9180f1c1b92a0831781ab6156be04"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::thief_flashes_blocks_and_pays_energy_to_draw"
   ]

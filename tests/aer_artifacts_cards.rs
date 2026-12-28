@@ -90,7 +90,7 @@ fn crew(game: &mut Game, vehicle: CardId, index: u16, crewers: &[CardId]) {
 }
 
 #[test]
-fn artifact_factories_produce_the_exact_objects_and_end_step_animation() {
+fn artifact_factories_produce_the_exact_objects_and_combat_animation() {
     let mut game = scenario(P);
     let gremlin = spawn(&mut game, P, Card(17718), Zone::Battlefield);
     let ragavan = spawn(&mut game, P, Card(17719), Zone::Battlefield);
@@ -116,6 +116,7 @@ fn artifact_factories_produce_the_exact_objects_and_end_step_animation() {
     reach(&mut game, |game| {
         matches!(game.state.pending, Pending::Targets { .. })
     });
+    assert_eq!(game.state.step, Step::BeginCombat);
     reject(
         &mut game,
         Action::ChooseTarget {
@@ -128,9 +129,10 @@ fn artifact_factories_produce_the_exact_objects_and_end_step_animation() {
     assert_eq!(game.object_view(artifact).kinds & 17, 17);
     let next_turn = game.state.turn + 1;
     reach(&mut game, |game| {
-        game.state.turn == next_turn && game.state.step == Step::Main1
+        game.state.turn == next_turn && game.state.step == Step::BeginCombat
     });
     assert_eq!(stats(&game, artifact), (5, 5));
+    assert_eq!(game.state.pending, Pending::Priority);
 }
 
 #[test]
@@ -249,8 +251,9 @@ fn assembler_copies_an_opponents_artifact_with_noncopiable_haste_and_exact_exile
     assert!(game.object_view(token).keywords.contains(Keywords::HASTE));
     assert!(
         !game
-            .copiable_recipe(token)
-            .keywords
+            .copiable_recipe(game.object_ref(token))
+            .definition
+            .keywords()
             .contains(Keywords::HASTE)
     );
     reach(&mut game, |game| {
@@ -464,12 +467,13 @@ fn bestiary_scries_then_draws_only_for_a_paid_creature_cast_trigger() {
     game.begin_step(Step::Upkeep);
     game.prepare_triggers();
     pass_pair(&mut game);
-    assert!(
-        game.legal_actions()
-            .contains(&Action::OrderLibraryBottom { card: unknown })
-    );
-    assert!(game.observe(Q).library_selection.is_none());
-    act(&mut game, Action::OrderLibraryBottom { card: unknown });
+    let bottom = Action::ArrangeLibrary {
+        card: unknown,
+        destination: LibraryDestination::Bottom,
+    };
+    assert!(game.legal_actions().contains(&bottom));
+    assert!(game.observe(Q).library_choice.is_none());
+    act(&mut game, bottom);
     resolve(&mut game);
     assert_eq!(game.state.players[P.index()].library[0], unknown);
     game.state.step = Step::Main1;
@@ -523,7 +527,10 @@ fn dockhand_uses_only_other_untapped_artifacts_and_keeps_its_library_look_privat
     pass_pair(&mut game);
     assert!(game.observe(Q).library_selection.is_none());
     act(&mut game, Action::SelectLibrary { card: hand });
-    act(&mut game, Action::OrderLibraryBottom { card: bottom });
+    act(&mut game, Action::FinishLibrarySelection);
+    if matches!(game.state.pending, Pending::EffectLibrarySelection { .. }) {
+        act(&mut game, Action::OrderLibraryBottom { card: bottom });
+    }
     resolve(&mut game);
     assert_eq!(game.object_view(hand).zone, Zone::Hand);
     assert_eq!(game.state.players[P.index()].library[0], bottom);
@@ -620,12 +627,7 @@ fn schematic_and_trawler_follow_the_actual_graveyard_arrival_and_strict_mana_val
 fn simulacrum_checks_a_controlled_tezzeret_planeswalker_at_resolution() {
     let mut game = scenario(P);
     let simulacrum = put(&mut game, P, "Tezzeret's Simulacrum", Zone::Battlefield);
-    let opposing = put(
-        &mut game,
-        Q,
-        "Tezzeret, Betrayer of Flesh",
-        Zone::Battlefield,
-    );
+    let opposing = put(&mut game, Q, "Tezzeret, Master of Metal", Zone::Battlefield);
     let walker = put(&mut game, P, "Gideon of the Trials", Zone::Battlefield);
     let friendly = put(
         &mut game,
@@ -670,7 +672,7 @@ fn treasure_keeper_reveals_past_land_and_expensive_cards_and_may_cast_the_first_
     let object = game.object_ref(match_card);
     assert!(
         game.legal_actions()
-            .contains(&Action::CastFreeDuringResolution {
+            .contains(&Action::CastRevealedDuringResolution {
                 object,
                 face: CastFace::Normal
             })

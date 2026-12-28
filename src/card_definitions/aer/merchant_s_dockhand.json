@@ -136,7 +136,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "77d207debdd6fa6880fd4122dbf0456a1c4453c989aa119ec0365a3349898772"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::dockhand_uses_only_other_untapped_artifacts_and_keeps_its_library_look_private"
   ]

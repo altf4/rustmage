@@ -91,7 +91,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "c359b2c0f8cc6697805eb4511a994a1bacd1c546a9b2e620708bcdb18670529c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::quicksmith_spy_gives_the_exact_artifact_a_draw_ability"
   ]

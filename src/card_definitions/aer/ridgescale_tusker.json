@@ -66,7 +66,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "fe376dae285a790277dd727a7ffb24e5fffc30df36a1d66c97a27b04a704d405"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::tusker_grants_counters_to_other_creatures_controlled_at_resolution"
   ]

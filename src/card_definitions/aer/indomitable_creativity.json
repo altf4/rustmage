@@ -81,6 +81,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "e4fad2cfe0c412d83145c12b0d55361a0b7e435024585785297f98ef7c448645"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::indomitable_creativity_counts_actual_destructions_and_batches_entries"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::indomitable_creativity_counts_actual_destructions_and_batches_entries"
+  ]
 }

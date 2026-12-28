@@ -81,7 +81,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "81c146faefc1d71d9c756691325803d41f3a6ec05fab7ef1d30e9692488fcb15"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::energy_attack_programs_pay_or_decline_and_keep_their_exact_outcomes"
   ]

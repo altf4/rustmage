@@ -86,6 +86,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "f76a454e428d1bcda54d2b64aa1bd458de45aeb5c09c948da0d0114b4fc718af"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::chandras_revolution_resolves_each_surviving_target_group"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::chandras_revolution_resolves_each_surviving_target_group"
+  ]
 }

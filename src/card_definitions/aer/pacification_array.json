@@ -76,7 +76,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "82779cf14994b0025a246544afeb26615c2477505f60bb68aa76a3818594a951"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::crackdown_and_array_track_nonmana_activations_and_spire_keeps_its_colored_guard"
   ]

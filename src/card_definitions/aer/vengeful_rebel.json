@@ -81,6 +81,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "c2e08c2dac97287fbbc64fc1a05cb10ad08ba0218a269454233f10c6d1276f0b"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::vengeful_rebel_targets_only_an_opposing_creature_after_revolt"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::vengeful_rebel_targets_only_an_opposing_creature_after_revolt"
+  ]
 }

@@ -71,7 +71,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "95c1212b7f2062e70d4fd01f87ca0f2c901a6afe8b3de0e5b989943a96cf97d3"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::guardian_and_stratagem_blink_exact_permanents_under_their_owners"
   ]

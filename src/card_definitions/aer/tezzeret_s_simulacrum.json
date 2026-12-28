@@ -101,7 +101,7 @@
     "response_sha256": "d9071a0af1228d2952bfb0cb7bc4fc8be2f9e44a117bfe04607f6843961913d0",
     "oracle_text_sha256": "af378c9ac474474ca5589192c9235010598342548c50beeaadca749c4a6e9b4e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::simulacrum_checks_a_controlled_tezzeret_planeswalker_at_resolution"
   ]

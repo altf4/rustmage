@@ -81,6 +81,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "d533640e706cc78875b30235890ce1664f1cb0a3db3fde451bc152e5c37d379d"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::kari_zev_creates_an_attacking_ragavan_and_exiles_it_this_combat"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::kari_zev_creates_an_attacking_ragavan_and_exiles_it_this_combat"
+  ]
 }

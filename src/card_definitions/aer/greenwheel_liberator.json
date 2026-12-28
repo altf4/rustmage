@@ -76,7 +76,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "c356bfe4a2b5ca0b205513341e83f8897111e8ac19834894d5c66f0560293340"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::revolt_entries_see_actual_prior_departures_and_rallier_returns_a_permanent"
   ]

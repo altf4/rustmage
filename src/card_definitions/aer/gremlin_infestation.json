@@ -96,6 +96,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "f48c06d5dfc85e05b16dcbe7840e136959886e9a7279ff8546d1e0e6e7e3a3ad"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::gremlin_infestation_tracks_the_artifacts_controller_and_its_departure"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::gremlin_infestation_tracks_the_artifacts_controller_and_its_departure"
+  ]
 }

@@ -71,7 +71,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "29d5d5ce0b277a10982b1fe0cb224b6abeccaf824ec3d0c56944b70955454be3"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::bestiary_scries_then_draws_only_for_a_paid_creature_cast_trigger"
   ]

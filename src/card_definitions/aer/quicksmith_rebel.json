@@ -96,6 +96,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "5da2edcf9e743041a3e220975263f28a04c0289752e85a7f6b253a9c778edc7f"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::quicksmith_rebel_grants_the_artifact_its_own_damage_ability"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::quicksmith_rebel_grants_the_artifact_its_own_damage_ability"
+  ]
 }

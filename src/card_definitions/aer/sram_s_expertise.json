@@ -66,7 +66,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "dc731f2c3f12409b941fb3d1bfa18399b4d8a2971dba511be42f77f27489f4f1"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::srams_expertise_creates_three_servos_before_the_hand_offer"
   ]

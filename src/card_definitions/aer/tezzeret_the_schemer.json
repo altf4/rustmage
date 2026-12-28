@@ -111,7 +111,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "99cfeaf546b89411e6d7c693206d671b39e0862cc2490cbe4106e0875877ef9b"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::schemer_cell_uses_its_printed_mana_and_emblem_animates_each_combat"
   ]

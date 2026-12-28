@@ -66,6 +66,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "9f83c812e3ca5b60d0832ac103ab312fbca96a8920d0d18ab7138423b9a433d9"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::yahennis_expertise_shrinks_the_board_before_its_nested_cast_and_sbas"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::yahennis_expertise_shrinks_the_board_before_its_nested_cast_and_sbas"
+  ]
 }

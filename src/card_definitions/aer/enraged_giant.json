@@ -61,6 +61,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "e66677c220c311599c6c354b4483d79cbe6874d7a2518523abcf110f9380f690"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::enraged_giant_and_freejam_regent_improvise_but_keep_their_colored_costs"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::enraged_giant_and_freejam_regent_improvise_but_keep_their_colored_costs"
+  ]
 }

@@ -86,7 +86,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "0beb3ae72bf366327bd8394545e10eb482f40d75552c9db312cf9421b65aec05"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::baral_reduces_a_spell_and_loots_after_an_actual_counter"
   ]

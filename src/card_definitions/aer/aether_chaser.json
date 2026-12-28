@@ -86,6 +86,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "95836dae9ed9ef6c689261ce3dd05f161d7b89ed308670d6b901aabc0464785f"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::aether_chaser_and_poisoner_can_spend_their_entry_energy_on_attacks"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::aether_chaser_and_poisoner_can_spend_their_entry_energy_on_attacks"
+  ]
 }

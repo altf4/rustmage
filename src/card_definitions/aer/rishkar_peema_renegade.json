@@ -111,7 +111,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "fe06aae95b98973d09fa315382a1c6acb1fce0e475b1460b56a38630f4028d1d"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::rishkar_adds_counters_to_either_seat_and_funds_with_any_owned_creature_counter"
   ]

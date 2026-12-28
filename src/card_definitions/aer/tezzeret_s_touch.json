@@ -106,7 +106,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "7acee92db2841ac69bcc31c44c7cb3b87292db6d18c54c291e295d768cc2da33"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::touch_animates_an_artifact_then_returns_it_after_a_nontargeted_wipe"
   ]

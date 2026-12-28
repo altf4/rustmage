@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 TargetRule::Object {
                     zone: TargetZone::Battlefield,
-                    kinds: PLANESWALKER_KIND,
+                    kinds: PLANESWALKER_KIND as u8,
                     relation: -1,
                     other: false,
                     nonland: false,

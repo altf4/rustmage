@@ -96,7 +96,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "100c7ee1091d0d74dfea8c98d0165743408bd500f55e130826ed069f37eae652"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::harvester_turret_and_walker_commit_exact_energy_and_life_payments"
   ]

@@ -71,7 +71,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "be8d261eb303ea7b7114f310475e65ba8c173f1c2013b723ef8deda754294461"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::crackdown_and_arrest_exile_only_opposing_artifacts_or_creatures"
   ]

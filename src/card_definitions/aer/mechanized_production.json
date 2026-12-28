@@ -116,7 +116,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "fd201c118100ea0fa74a3cb04d1ff5d645b5091184c44d5c8625f9625d8926b3"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::mechanized_production_wins_after_creating_the_eighth_artifact"
   ]

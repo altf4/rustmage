@@ -56,7 +56,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "f0d292d05da1679812cbbd4c9f3afd23a408bce543d181e43ffd28ffd1930941"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::wind_kin_raiders_uses_a_fresh_artifact_for_improvise"
   ]

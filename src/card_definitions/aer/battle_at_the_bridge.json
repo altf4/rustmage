@@ -76,6 +76,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "72c4473c22c12bec4c0a2972719cb59219ee70f475c668e0ac89184d7178cf6c"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::battle_at_the_bridge_improvises_only_generic_x_and_gains_that_much_life"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::battle_at_the_bridge_improvises_only_generic_x_and_gains_that_much_life"
+  ]
 }

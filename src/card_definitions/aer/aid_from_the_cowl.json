@@ -101,7 +101,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "2987a6daa1487fbc4f1119e1e8c65f8505ce33c1e0aba8fe198f7cd9351a88b0"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::cowl_and_hidden_stockpile_use_private_scry_and_public_end_step_revolt"
   ]

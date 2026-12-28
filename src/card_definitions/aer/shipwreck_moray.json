@@ -81,7 +81,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "0c61937ee193066c38a1e05920db37e9026fed9218588a94ac499d03ae2da25d"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::miner_whale_and_moray_commit_their_exact_energy_costs"
   ]

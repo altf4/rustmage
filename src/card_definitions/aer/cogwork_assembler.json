@@ -116,7 +116,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "8b943cb9a10835b5942bf1f627e7dcc9bc3292bc05105f3f30eeb01c10c44e7b"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::assembler_copies_an_opponents_artifact_with_noncopiable_haste_and_exact_exile"
   ]

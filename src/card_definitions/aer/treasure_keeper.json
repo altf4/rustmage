@@ -91,7 +91,7 @@
     "response_sha256": "d9071a0af1228d2952bfb0cb7bc4fc8be2f9e44a117bfe04607f6843961913d0",
     "oracle_text_sha256": "bf4e1d837d7afaab7687e7a1abcdaa94f8fab7a22ed32c3b98e9f0b44cc721d5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::treasure_keeper_reveals_past_land_and_expensive_cards_and_may_cast_the_first_match"
   ]

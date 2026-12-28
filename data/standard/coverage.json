@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "d9253fea41404dd37027cc494b4ad1156f3c33dd2bc13e248dc109cad5d26153",
+  "catalogue_version": "55b6897e3b77dc409c7b249b08a85ec20c15db33247ec5023061144167ba7925",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 16496,
-  "token_definitions": 449,
-  "emblem_definitions": 50,
+  "implemented_total": 16624,
+  "token_definitions": 452,
+  "emblem_definitions": 51,
   "adventure_definitions": 116,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -132150,6 +132150,1030 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/akh/weaver_of_currents.rs",
       "set": "akh"
+    },
+    {
+      "name": "Aethersphere Harvester",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/aethersphere_harvester.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Barricade Breaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/barricade_breaker.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Cogwork Assembler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/cogwork_assembler.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Consulate Dreadnought",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/consulate_dreadnought.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Consulate Turret",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/consulate_turret.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Crackdown Construct",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/crackdown_construct.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Daredevil Dragster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/daredevil_dragster.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Gonti's Aether Heart",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/gonti_s_aether_heart.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Heart of Kiran",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/heart_of_kiran.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Hope of Ghirapur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/hope_of_ghirapur.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Inspiring Statuary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/inspiring_statuary.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Lifecrafter's Bestiary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/lifecrafter_s_bestiary.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Merchant's Dockhand",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/merchant_s_dockhand.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Metallic Mimic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/metallic_mimic.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Pacification Array",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/pacification_array.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Paradox Engine",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/paradox_engine.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Peacewalker Colossus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/peacewalker_colossus.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Planar Bridge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/planar_bridge.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Reservoir Walker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/reservoir_walker.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Scrap Trawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/scrap_trawler.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Servo Schematic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/servo_schematic.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Spire of Industry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/spire_of_industry.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Tezzeret's Simulacrum",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/tezzeret_s_simulacrum.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Treasure Keeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/treasure_keeper.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Untethered Express",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/untethered_express.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Walking Ballista",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/walking_ballista.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Aerial Modification",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/aerial_modification.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Aeronaut Admiral",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/aeronaut_admiral.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Aether Inspector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/aether_inspector.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Aether Swooper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/aether_swooper.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Aethergeode Miner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/aethergeode_miner.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Aethertide Whale",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/aethertide_whale.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Airdrop Aeronauts",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/airdrop_aeronauts.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Baral's Expertise",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/baral_s_expertise.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Baral, Chief of Compliance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/baral_chief_of_compliance.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Call for Unity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/call_for_unity.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Consulate Crackdown",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/consulate_crackdown.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Deadeye Harpooner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/deadeye_harpooner.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Deft Dismissal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/deft_dismissal.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Disallow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/disallow.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Efficient Construction",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/efficient_construction.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Exquisite Archangel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/exquisite_archangel.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Felidar Guardian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/felidar_guardian.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Hinterland Drake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/hinterland_drake.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Illusionist's Stratagem",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/illusionist_s_stratagem.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Mechanized Production",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/mechanized_production.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Quicksmith Spy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/quicksmith_spy.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Restoration Specialist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/restoration_specialist.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Salvage Scuttler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/salvage_scuttler.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Shielded Aether Thief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/shielded_aether_thief.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Shipwreck Moray",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/shipwreck_moray.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Skyship Plunderer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/skyship_plunderer.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Solemn Recruit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/solemn_recruit.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Spire Patrol",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/spire_patrol.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Sram's Expertise",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/sram_s_expertise.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Sram, Senior Edificer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/sram_senior_edificer.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Thopter Arrest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/thopter_arrest.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Trophy Mage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/trophy_mage.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Whir of Invention",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/whir_of_invention.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Wind-Kin Raiders",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/wind_kin_raiders.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Aether Chaser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/aether_chaser.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Aether Poisoner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/aether_poisoner.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Battle at the Bridge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/battle_at_the_bridge.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Chandra's Revolution",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/chandra_s_revolution.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Enraged Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/enraged_giant.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Fatal Push",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/fatal_push.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Foundry Hornet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/foundry_hornet.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Freejam Regent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/freejam_regent.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Gifted Aetherborn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/gifted_aetherborn.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Glint-Sleeve Siphoner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/glint_sleeve_siphoner.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Gonti's Machinations",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/gonti_s_machinations.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Gremlin Infestation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/gremlin_infestation.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Herald of Anguish",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/herald_of_anguish.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Indomitable Creativity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/indomitable_creativity.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Invigorated Rampage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/invigorated_rampage.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Ironclad Revolutionary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/ironclad_revolutionary.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Kari Zev's Expertise",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/kari_zev_s_expertise.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Kari Zev, Skyship Raider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/kari_zev_skyship_raider.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Lightning Runner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/lightning_runner.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Midnight Entourage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/midnight_entourage.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Perilous Predicament",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/perilous_predicament.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Pia's Revolution",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/pia_s_revolution.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Quicksmith Rebel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/quicksmith_rebel.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Ravenous Intruder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/ravenous_intruder.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Reckless Racer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/reckless_racer.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Release the Gremlins",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/release_the_gremlins.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Scrapper Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/scrapper_champion.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Secret Salvage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/secret_salvage.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Siege Modification",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/siege_modification.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Sly Requisitioner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/sly_requisitioner.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Vengeful Rebel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/vengeful_rebel.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Weldfast Engineer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/weldfast_engineer.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Yahenni's Expertise",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/yahenni_s_expertise.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Yahenni, Undying Partisan",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/yahenni_undying_partisan.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Aether Herder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/aether_herder.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Aetherstream Leopard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/aetherstream_leopard.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Aetherwind Basker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/aetherwind_basker.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Aid from the Cowl",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/aid_from_the_cowl.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Ajani Unyielding",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/ajani_unyielding.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Ajani's Aid",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/ajani_s_aid.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Ajani's Comrade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/ajani_s_comrade.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Ajani, Valiant Protector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/ajani_valiant_protector.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Dark Intimations",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/dark_intimations.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Greenbelt Rampager",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/greenbelt_rampager.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Greenwheel Liberator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/greenwheel_liberator.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Hidden Herbalists",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/hidden_herbalists.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Hidden Stockpile",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/hidden_stockpile.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Highspire Infusion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/highspire_infusion.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Lifecraft Awakening",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/lifecraft_awakening.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Maulfist Revolutionary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/maulfist_revolutionary.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Maverick Thopterist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/maverick_thopterist.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Monstrous Onslaught",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/monstrous_onslaught.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Narnam Renegade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/narnam_renegade.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Oath of Ajani",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/oath_of_ajani.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Outland Boar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/outland_boar.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Peema Aether-Seer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/peema_aether_seer.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Renegade Rallier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/renegade_rallier.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Renegade Wheelsmith",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/renegade_wheelsmith.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Ridgescale Tusker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/ridgescale_tusker.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Rishkar's Expertise",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/rishkar_s_expertise.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Rishkar, Peema Renegade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/rishkar_peema_renegade.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Rogue Refiner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/rogue_refiner.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Scrounging Bandar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/scrounging_bandar.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Tezzeret the Schemer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/tezzeret_the_schemer.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Tezzeret's Betrayal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/tezzeret_s_betrayal.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Tezzeret's Touch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/tezzeret_s_touch.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Tezzeret, Master of Metal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/tezzeret_master_of_metal.rs",
+      "set": "aer"
+    },
+    {
+      "name": "Winding Constrictor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/aer/winding_constrictor.rs",
+      "set": "aer"
     }
   ]
 }

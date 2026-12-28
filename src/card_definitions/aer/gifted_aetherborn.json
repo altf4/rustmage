@@ -56,6 +56,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "4c49741d8763174652a2de7824b6ed1622a0bcef386e203a05d8427d3a2fb73a"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::gifted_aetherborn_deathtouch_and_lifelink_use_actual_combat_damage"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::gifted_aetherborn_deathtouch_and_lifelink_use_actual_combat_damage"
+  ]
 }

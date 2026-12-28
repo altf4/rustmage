@@ -96,6 +96,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "aa76235d90f8c92ddf7dc61a702a155daffc9d6e110c99e059b41fcdeb369630"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::perilous_predicament_collects_both_choices_before_one_sacrifice"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::perilous_predicament_collects_both_choices_before_one_sacrifice"
+  ]
 }

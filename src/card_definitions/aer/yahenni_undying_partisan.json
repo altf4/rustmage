@@ -106,6 +106,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "351da2b10e0d3a11ba234ceff5bd7ebe6b28626dd290920cf01b4fb744a084ee"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::yahenni_grows_from_opposing_deaths_and_sacrifices_another_creature_to_survive"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::yahenni_grows_from_opposing_deaths_and_sacrifices_another_creature_to_survive"
+  ]
 }

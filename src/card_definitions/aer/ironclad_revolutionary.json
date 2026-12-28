@@ -96,6 +96,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "f53a65cbe537333fad2f07be8bc30809e70a414ae1f487c83b79e3462e385e22"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::ironclad_revolutionary_artifact_payment_survives_counter_prohibition"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::ironclad_revolutionary_artifact_payment_survives_counter_prohibition"
+  ]
 }

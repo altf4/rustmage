@@ -86,7 +86,7 @@
     "response_sha256": "d9071a0af1228d2952bfb0cb7bc4fc8be2f9e44a117bfe04607f6843961913d0",
     "oracle_text_sha256": "74ad6f800f6b239d13efb94b434515737dbeae00e762c3656e3faa6601d2b9ac"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::valiant_protector_and_aid_prove_search_reveal_loyalty_and_exact_combat_prevention"
   ]

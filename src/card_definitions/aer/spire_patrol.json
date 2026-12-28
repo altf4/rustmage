@@ -76,7 +76,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "b5d2504cebbfe1923ed2a997647ba814ae6446921a28c7dd5e4c15cc5baa3d8b"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::spire_patrol_taps_an_opposing_creature_and_delays_its_untap"
   ]

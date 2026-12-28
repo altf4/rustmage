@@ -71,7 +71,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "9065123f9cd0bcc81337f909b5284b0750f2550e57cb67b7234e2861b1306217"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::expertise_draws_live_power_before_its_optional_exact_free_hand_cast"
   ]

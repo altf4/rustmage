@@ -51,7 +51,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "03579db96faef68d4759f1170d77b07f4c7551d3c15b6d3acc1b0afd32f6c498"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_white_blue_cards.rs::disallow_counters_an_ability_and_leaves_its_source_in_play"
   ]

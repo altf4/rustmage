@@ -81,7 +81,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "f44165548e7c9e1a726be1870372a1222305e4c4520e73ad34a3b8dee21928b2"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::oath_counters_the_live_creature_cohort_and_reduces_only_walker_generic_mana"
   ]

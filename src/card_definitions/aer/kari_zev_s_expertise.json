@@ -91,6 +91,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "e5dec1599394510edf4d6367dcff5d78b72d61de6bee0cac96b11dfee5861b37"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::kari_zevs_expertise_steals_and_untaps_a_vehicle_before_the_free_cast"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::kari_zevs_expertise_steals_and_untaps_a_vehicle_before_the_free_cast"
+  ]
 }

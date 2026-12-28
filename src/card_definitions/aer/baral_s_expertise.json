@@ -76,8 +76,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "d2f5dbc08928db8f3d4e1b8ebd500c25a47662be113bd1ee89db8d359169c874"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
-    "tests/aer_white_blue_cards.rs::barals_expertise_bounces_a_group_and_then_checks_whole_hand_cards"
+    "tests/aer_white_blue_cards.rs::barals_expertise_bounces_a_group_and_checks_the_chosen_spell_face"
   ]
 }

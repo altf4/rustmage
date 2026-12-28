@@ -81,6 +81,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "2881d5c26d46bc60d42bec52afcf29a05c4eed999b2fa96c2dab011eb5a16c1b"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::ravenous_intruder_pays_each_artifact_before_getting_a_temporary_bonus"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::ravenous_intruder_pays_each_artifact_before_getting_a_temporary_bonus"
+  ]
 }

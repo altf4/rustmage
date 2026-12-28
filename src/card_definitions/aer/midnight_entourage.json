@@ -91,6 +91,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "3e7f5070bccdf1937065dec94bff32614e02087b5047ec8d9d5e391d78732d11"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::midnight_entourage_buffs_other_allies_and_observes_simultaneous_deaths"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::midnight_entourage_buffs_other_allies_and_observes_simultaneous_deaths"
+  ]
 }

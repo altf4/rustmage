@@ -101,7 +101,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "a2b1a6c040590f69f3d8cb86a1452cdd94681e2aa0bbc7d2820e36c2a92be26e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::revolutionary_and_constrictor_add_existing_kinds_for_permanent_and_player"
   ]

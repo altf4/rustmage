@@ -106,7 +106,7 @@
     "response_sha256": "d9071a0af1228d2952bfb0cb7bc4fc8be2f9e44a117bfe04607f6843961913d0",
     "oracle_text_sha256": "818184c53bb1008300fe2d0c6b097d2601fbcbe78064a4c4390f0e677ed73bda"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::master_of_metal_reveals_artifact_drains_and_steals_the_live_union"
   ]

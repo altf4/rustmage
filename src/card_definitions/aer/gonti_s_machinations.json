@@ -71,6 +71,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "b4ddb578cf1be740293ca272656b7b6c8d55590aea346a0c71a64a5233e7380d"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::gontis_machinations_counts_only_the_first_loss_then_pays_energy_and_source"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::gontis_machinations_counts_only_the_first_loss_then_pays_energy_and_source"
+  ]
 }

@@ -91,6 +91,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "26d4c660f6db8ca4793fe071fe16245931b6aac7203629c975ff2210b489f1b0"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::herald_of_anguish_spends_artifact_as_a_cost_and_demands_end_step_discard"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::herald_of_anguish_spends_artifact_as_a_cost_and_demands_end_step_discard"
+  ]
 }

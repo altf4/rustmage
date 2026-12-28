@@ -71,7 +71,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "1d805c8843e48a8d776a425e70aa8ed1b2614e6306c59a8338cb4e3d1c393a9b"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::statuary_funds_nonartifacts_and_breaker_improvises_then_must_attack"
   ]

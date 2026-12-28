@@ -61,7 +61,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "c88244196d10d6123fce1c9ac3abbea150b432ffcbf459062dde704f9bfc0f10"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::paradox_untaps_only_friendly_nonlands_and_bridge_searches_directly_to_battlefield"
   ]

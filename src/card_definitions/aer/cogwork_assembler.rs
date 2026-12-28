@@ -31,5 +31,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
     }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Reflexive,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ExileDelayedBattlefieldObjects],
+    }],
     ..CardRules::EMPTY
 };

@@ -86,6 +86,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "fcd111fd451c1f675a0fa7a6b4fa2e66be6df0012d7a5b92eb131234cb2ac518"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::scrapper_champion_spends_energy_even_if_counters_cannot_be_placed"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::scrapper_champion_spends_energy_even_if_counters_cannot_be_placed"
+  ]
 }

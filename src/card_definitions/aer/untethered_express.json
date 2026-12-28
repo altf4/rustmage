@@ -71,7 +71,7 @@
     "response_sha256": "d9071a0af1228d2952bfb0cb7bc4fc8be2f9e44a117bfe04607f6843961913d0",
     "oracle_text_sha256": "359ca6e76eacc4911ed22729e3dc76114f61d307ba4df6a061806df710e38105"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_artifacts_cards.rs::dragster_draws_and_express_grows_after_actual_attack_declarations"
   ]

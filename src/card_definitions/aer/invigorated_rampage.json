@@ -66,6 +66,8 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "fdcebf435449be70625814ca4b75f2ee305fc94e4c427bc73dcb0c66ff1238ff"
   },
-  "complete": false,
-  "rules_tests": "tests/aer_black_red_cards.rs::invigorated_rampage_keeps_the_modes_and_required_targets_distinct"
+  "complete": true,
+  "rules_tests": [
+    "tests/aer_black_red_cards.rs::invigorated_rampage_keeps_the_modes_and_required_targets_distinct"
+  ]
 }

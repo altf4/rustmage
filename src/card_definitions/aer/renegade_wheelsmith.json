@@ -71,7 +71,7 @@
     "response_sha256": "8775693352fa8e47dc8a367c149faabdd2406802fa0eded6da71443585e79f0a",
     "oracle_text_sha256": "49d8ac5be3d8266a886c54321dbb47938811ed5d9ec0b038f4424e71dd7e7caf"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/aer_green_gold_cards.rs::boar_only_allows_larger_blockers_and_wheelsmith_closes_that_block"
   ]
