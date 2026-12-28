@@ -194,13 +194,14 @@ fn public_cast_offer_checks_static_origin_restrictions_once_per_visit() {
             put(
                 &mut game,
                 player.other(),
-                "Glorious Anthem",
+                "Knight of Dusk's Shadow",
                 Zone::Battlefield,
             );
         }
         for _ in 0..revealed {
             put(&mut game, player, "Llanowar Elves", Zone::Library);
         }
+        assert_eq!(game.state.static_sources.len(), providers);
         let trigger = spawn(&mut game, player, source, Zone::Hand);
         cast(&mut game, trigger, None);
         reach_resolution_casts(&mut game, player);
