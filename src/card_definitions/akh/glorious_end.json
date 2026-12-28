@@ -1,0 +1,66 @@
+{
+  "name": "Glorious End",
+  "catalogue_id": 17621,
+  "oracle_id": "e611a3e0-eb0e-466e-a771-51310eeb34cd",
+  "facts_sha256": "b05f51b638f151066ad02f0d9235c87830c16acb489c2ebf2c6e7de8d7f26ef9",
+  "physical_metadata_sha256": "e77a687f05c6414fcb8c2d588bf153a67765afb3232b8f202aca5314c18c8fc4",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GloriousEnd.java",
+  "java_sha256": "454a668dbc9e9b5a824f9c918b875c353e472383fe1e39b9c55574ac0912ef9a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/delayed/AtTheBeginOfNextEndStepDelayedTriggeredAbility.java",
+      "sha256": "9f3272690e0ade9a48526bd13165b3015a71d8bbed9d86a997af960d5f3214a5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateDelayedTriggeredAbilityEffect.java",
+      "sha256": "537fdb546ad334c8e75d07346e68cf02ee4fa38bf830cbbd041ef491234f0661"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/EndTurnEffect.java",
+      "sha256": "2376c4cba56135f44b87bf304764e6392d76db05badcc1df26d2dc3b7d8bbe97"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseGameSourceControllerEffect.java",
+      "sha256": "404bbc96fd8b58a2b995037b0cabce4ff96f247f595fc75b3a176b81556f69e9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "2922b976-7beb-4c68-b39e-1b66d5c6f65e",
+    "set": "akh",
+    "collector_number": "133",
+    "uri": "https://scryfall.com/card/akh/133/glorious-end?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2922b976-7beb-4c68-b39e-1b66d5c6f65e",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
+    "oracle_text_sha256": "6500d994fda8b8761cc458d21394165c0d839d8cdbc6c239e27d544b324e7a66"
+  },
+  "complete": false,
+  "rules_tests": "tests/akh_black_red_cards.rs::glorious_end_skips_the_current_turn_and_loses_at_the_casters_next_end_step"
+}
