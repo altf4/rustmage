@@ -2,6 +2,8 @@ use crate::support::*;
 use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
 
+mod combat;
+
 const P: Player = Player::P0;
 const O: Player = Player::P1;
 
@@ -152,7 +154,7 @@ fn adaptation_names_a_subtype_and_ruse_draws_only_for_a_pirate_it_exiles() {
 fn kopala_taxes_an_opponents_targeting_of_its_own_merfolk() {
     let mut game = scenario(O);
     let kopala = battlefield(&mut game, "Kopala, Warden of Waves");
-    let protected = battlefield(&mut game, "River Sneak");
+    let protected = battlefield(&mut game, "Universal Automaton");
     let other = battlefield(&mut game, "Grizzly Bears");
     let spell = put(&mut game, O, "Shock", Zone::Hand);
     game.state.players[O.index()].mana = [0, 0, 0, 1, 0, 1];
@@ -175,7 +177,7 @@ fn kopala_taxes_an_opponents_targeting_of_its_own_merfolk() {
 
     let mut game = scenario(O);
     battlefield(&mut game, "Kopala, Warden of Waves");
-    let target = battlefield(&mut game, "River Sneak");
+    let target = battlefield(&mut game, "Universal Automaton");
     let shock = put(&mut game, O, "Shock", Zone::Hand);
     game.state.players[O.index()].mana = [0, 0, 0, 1, 0, 2];
     cast(&mut game, shock, Some(Target::Card(target)));
