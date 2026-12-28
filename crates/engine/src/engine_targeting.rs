@@ -1675,7 +1675,7 @@ struct TargetSourceCharacteristics<'a> {
     snapshot: Option<&'a DamageFacts>,
     target_lki: Option<SourceTargetLki>,
     source_details_lki: Option<SourceDetailsLki>,
-    source_combat_opponents: Option<&'a [SourceCombatOpponent]>,
+    source_combat_opponents: Option<&'a SharedVec<SourceCombatOpponent>>,
     attachment: Option<ObjectRef>,
     attachment_event_recipient: Option<ObjectRef>,
     spell: Option<Card>,
@@ -1739,7 +1739,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             source_combat_opponents: item
                 .targeting_lki
                 .as_ref()
-                .and_then(|facts| facts.source_combat_opponents.as_deref()),
+                .and_then(|facts| facts.source_combat_opponents.as_ref()),
             attachment: item.source_attachment,
             attachment_event_recipient: item
                 .attachment_trigger
@@ -4743,16 +4743,16 @@ impl Game {
                         {
                             source_object.controller
                                 == self.state.objects[source.card as usize].controller
-                                && world.kinds(source.card) & PermanentType::Creature.mask() != 0
                                 && (ability_evaluation::blocking_source(self, id, source.card)
                                     || ability_evaluation::blocking_source(self, source.card, id))
+                                && world.kinds(source.card) & PermanentType::Creature.mask() != 0
                         } else {
                             qualification
                                 .and_then(|facts| facts.source_combat_opponents)
                                 .and_then(|opponents| {
                                     let key = linear::identity(Some(reference));
                                     opponents
-                                        .binary_search_by_key(&key, |row| {
+                                        .search_ordered_key(&key, |row| {
                                             linear::identity(Some(row.reference))
                                         })
                                         .ok()

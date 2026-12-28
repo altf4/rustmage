@@ -1642,7 +1642,7 @@ pub(crate) struct SourceDetailsLki {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TargetingLki {
     source_details: Option<SourceDetailsLki>,
-    source_combat_opponents: Option<std::sync::Arc<[SourceCombatOpponent]>>,
+    source_combat_opponents: Option<SharedVec<SourceCombatOpponent>>,
     target_types: legality_work::Rows<(ObjectRef, TargetTypeLki)>,
 }
 
@@ -2173,10 +2173,10 @@ impl SpellView {
             + self.targeting_lki.as_ref().map_or(0, |facts| {
                 std::mem::size_of::<TargetingLki>()
                     + facts.target_types.len() * std::mem::size_of::<(ObjectRef, TargetTypeLki)>()
-                    + facts
-                        .source_combat_opponents
-                        .as_deref()
-                        .map_or(0, std::mem::size_of_val)
+                    + facts.source_combat_opponents.as_ref().map_or(0, |rows| {
+                        std::mem::size_of::<Vec<SourceCombatOpponent>>()
+                            + rows.len() * std::mem::size_of::<SourceCombatOpponent>()
+                    })
             })
             + self.target_controller_lki.as_ref().map_or(0, |v| {
                 std::mem::size_of::<Vec<(ObjectRef, Player)>>()
@@ -14080,7 +14080,7 @@ impl Game {
                 });
             }
             linear::order(&mut rows, |row| linear::identity(Some(row.reference)));
-            std::sync::Arc::<[SourceCombatOpponent]>::from(rows)
+            SharedVec::from(rows)
         });
         for item in state
             .stack
@@ -14115,7 +14115,7 @@ impl Game {
                 {
                     if !combat_opponents.is_empty() {
                         packet.targeting_lki.get_or_insert_default().source_combat_opponents =
-                            Some(std::sync::Arc::clone(&combat_opponents));
+                            Some((*combat_opponents).clone());
                     } else if let Some(facts) = &mut packet.targeting_lki {
                         facts.source_combat_opponents = None;
                     }
