@@ -1,0 +1,71 @@
+{
+  "name": "Desert's Hold",
+  "catalogue_id": 17391,
+  "oracle_id": "a3639381-e401-409e-8f07-0a3bc736c50d",
+  "facts_sha256": "bbd857c99a574248ba5c35e0a779d68bf651672f42f0654cd19b05c6980c2ed1",
+  "physical_metadata_sha256": "a2e33ee058647c37df18dfdf057e9a21b217d64a505d817949c748aa293229ac",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DesertsHold.java",
+  "java_sha256": "5ab1475a51c2155cc28951ad53a71f83759951d7a353de22120fa45db27495db",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/DesertControlledOrGraveyardCondition.java",
+      "sha256": "a9098134c784a3b7fde4151bc4ef7a613247baaf0c35a68779516afba5f3aff2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/AttachEffect.java",
+      "sha256": "c200654822a4b7d2513fdb9ee599db5ce6d6a74cbe382a0a3d3a355acb883c8d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBlockAttackActivateAttachedEffect.java",
+      "sha256": "c032a5502ca6a9eea20ac7fff67b321be72ae71e0ce3c57549905ea9ea181497"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EnchantAbility.java",
+      "sha256": "fe03844cf5cbe656f14eb9982418fd985fed4432daad6d12fe7eb969e84eb7fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "8082298e-05c4-48b3-9367-713f59aafdc6",
+    "set": "hou",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/hou/8/deserts-hold?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8082298e-05c4-48b3-9367-713f59aafdc6",
+    "type_line": "Enchantment — Aura",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "15c80df2de4ff13f22501ff21e2462d01077d7f44ced8896f1d81f16ffbebf38"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/combat_and_timing.rs::desert_cards_qualify_by_its_controller_or_graveyard"
+}

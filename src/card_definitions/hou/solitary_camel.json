@@ -1,0 +1,46 @@
+{
+  "name": "Solitary Camel",
+  "catalogue_id": 17413,
+  "oracle_id": "2eac0c6a-b289-4b75-9571-59869e62d180",
+  "facts_sha256": "11f9888cd8b12de0ca248e0aa41fac423543da5ff9923d401caf5839e51f44a4",
+  "physical_metadata_sha256": "6869047d5aa6372e55e56252e68f8d30ab72e04a8b448647cf7f3abe1abb7ef2",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SolitaryCamel.java",
+  "java_sha256": "59ef3257121644c4de2afd6ba0906cab8e76bbf70ae57823fb36beeee0187161",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/DesertControlledOrGraveyardCondition.java",
+      "sha256": "a9098134c784a3b7fde4151bc4ef7a613247baaf0c35a68779516afba5f3aff2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilitySourceEffect.java",
+      "sha256": "c50de3c643777a7006e318469307c6dcf3cf45ea9786e80ac4a67099495f27c9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "8adb8dbf-c83c-4169-b822-8e32aa36cffa",
+    "set": "hou",
+    "collector_number": "23",
+    "uri": "https://scryfall.com/card/hou/23/solitary-camel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8adb8dbf-c83c-4169-b822-8e32aa36cffa",
+    "type_line": "Creature — Camel",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "3415ce5e9bfe12138e6e14f1b295679b05fff8f2e050ae4ec7667135cd427ebc"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/combat_and_timing.rs::desert_cards_qualify_by_its_controller_or_graveyard"
+}

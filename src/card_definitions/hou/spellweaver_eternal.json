@@ -1,0 +1,36 @@
+{
+  "name": "Spellweaver Eternal",
+  "catalogue_id": 17414,
+  "oracle_id": "71f3d3d3-3f82-43f6-b2a9-d21afbdd7739",
+  "facts_sha256": "005e626b0cb833e211c315ce542d3cd2e69e0d3c31c62d4b6150919c4ed7c7a0",
+  "physical_metadata_sha256": "92b468ea6aa4c1eb9ee1f29076dcedaa02e64243bbbb3f9d021ecac5d7cad1e5",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SpellweaverEternal.java",
+  "java_sha256": "4816539c90c629755b19853c126107bfcbda205295bb5cc5ef7e50d070856fe2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/AfflictAbility.java",
+      "sha256": "9490c600db88d892a0c94bf3e407850487d8da26b15faa9051362a88f66efde9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProwessAbility.java",
+      "sha256": "4841a6c5a32b09d6a63e326d29c8ce04f2fdad3575e1897f202cae110718c8a4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "a6bb7d1a-d606-46a8-a592-648c5d2e7382",
+    "set": "hou",
+    "collector_number": "46",
+    "uri": "https://scryfall.com/card/hou/46/spellweaver-eternal?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a6bb7d1a-d606-46a8-a592-648c5d2e7382",
+    "type_line": "Creature — Zombie Snake Wizard",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "7ce408dec522e634b6b74f2a7c025933c7a3a4d1955654e88a3af200570fb948"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/combat_and_timing.rs::both_afflict_creatures_trigger_once_and_unblocked_eternal_draws"
+}

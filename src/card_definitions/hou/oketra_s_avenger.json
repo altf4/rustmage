@@ -1,0 +1,41 @@
+{
+  "name": "Oketra's Avenger",
+  "catalogue_id": 17405,
+  "oracle_id": "8f064160-3afe-408a-85b4-b335eae8571c",
+  "facts_sha256": "39b05ffa0640c8ec16c29fe78e8191f05d8a619bed5c3c45c0b81c5fc99b37ab",
+  "physical_metadata_sha256": "e8e8ac47b1c97eee228e327558e32853532f5935c883e2c9a3a89b07cf4239e9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OketrasAvenger.java",
+  "java_sha256": "16ff5d89c9f5f15a006d60a0f7ba965a9e766acd645e5a40eb454cb213fa3ab1",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesExertSourceTriggeredAbility.java",
+      "sha256": "c4c4655e70a8c4aa7848c8c9f132230e6b980010ef8a98529ea488f2acaf75dc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventCombatDamageToSourceEffect.java",
+      "sha256": "925c1fafdbf5daa422b6f69768e8f612cde69c3cd1c8bf1f0ed730a9395dd8c3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ExertAbility.java",
+      "sha256": "a379ebd33134a8c726a15fe30faf25365c5802a2b276973e69e713735e75433f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "06a644b4-a2f7-4219-935b-237936b07948",
+    "set": "hou",
+    "collector_number": "17",
+    "uri": "https://scryfall.com/card/hou/17/oketras-avenger?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/06a644b4-a2f7-4219-935b-237936b07948",
+    "type_line": "Creature — Human Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "7df08a0c3668f532fa869bf26a57bb2bf54b1e61875ad1e08f4a65958e55791f"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/combat_and_timing.rs::paid_attack_and_activation_exertions_use_actual_avenger_steward_and_vizier"
+}

@@ -1,0 +1,51 @@
+{
+  "name": "Act of Heroism",
+  "catalogue_id": 17384,
+  "oracle_id": "25edb501-11b5-4617-8a65-2eb4869cccd5",
+  "facts_sha256": "835a0690eef089c16645ec57a8f6469e8b721696f52003b4ff037499b18ecbf5",
+  "physical_metadata_sha256": "4563512a23aab1f444d22de2a6e96995b170ea137ca385b68f307ffc2c2ec64d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/ActOfHeroism.java",
+  "java_sha256": "aee55fa48af7f44142536a69ea55b70a3c90657968fd1ade9fdf066e16b82dcc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapTargetEffect.java",
+      "sha256": "69bec57593db2620ef750768e381badf6843aefaf7584c796037dcdf87f1b973"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CanBlockAdditionalCreatureTargetEffect.java",
+      "sha256": "042470b3375fd4fde97304e08395f67ff126142b50b8e32a50ed7bc78d19f5c3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "bebc06f6-305d-4a5a-9be7-fbc6d8cd9c72",
+    "set": "hou",
+    "collector_number": "1",
+    "uri": "https://scryfall.com/card/hou/1/act-of-heroism?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bebc06f6-305d-4a5a-9be7-fbc6d8cd9c72",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "9a6abac825eaeb130153828492a511eaf00b68d79791632c394c626961007623"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/combat_and_timing.rs::heroism_untaps_and_allows_a_second_distinct_block"
+}

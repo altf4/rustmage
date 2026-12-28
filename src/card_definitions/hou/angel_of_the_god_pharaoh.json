@@ -1,0 +1,41 @@
+{
+  "name": "Angel of the God-Pharaoh",
+  "catalogue_id": 17387,
+  "oracle_id": "701912d5-9995-4ac7-9858-188f78b2b8a3",
+  "facts_sha256": "a564664e21ed4cd95384a1d255bd9ab02852074f87ff03c2d330dd99b36d0ca6",
+  "physical_metadata_sha256": "a3370b6c210a13fb747ee73bcc35c88ace964196b85e32331602d58e4f64849b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AngelOfTheGodPharaoh.java",
+  "java_sha256": "9de4fbc11d0eae346eda239b0060ee0f94ce2991fe5354113f2b31b30b702291",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/hour-devastation-release-notes-2017-06-30",
+  "scryfall_reference": {
+    "scryfall_id": "ad202785-a91f-4dc8-bcc0-eb1bd49f162e",
+    "set": "hou",
+    "collector_number": "4",
+    "uri": "https://scryfall.com/card/hou/4/angel-of-the-god-pharaoh?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ad202785-a91f-4dc8-bcc0-eb1bd49f162e",
+    "type_line": "Creature — Angel",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Ahou+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "e00b4455e5f7a6d542963f49850e85b15549e1b662621628f760cc30e5c51f0b",
+    "oracle_text_sha256": "7e1195670aebaac553524b57ddd94348a0380ae099363a50cbde541d289985bd"
+  },
+  "complete": true,
+  "rules_tests": "tests/hou_white_blue_cards/combat_and_timing.rs::angel_and_imaginary_threats_cycle_at_the_printed_generic_rate"
+}
