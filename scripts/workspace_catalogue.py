@@ -161,6 +161,7 @@ rustmage-card-types = { path = "../engine/card-types", version = "=0.1.0" }
              'back_face, face_parent, physical_identity, token_info, emblem_info,',
              'card_names: include_str!("../../data/card-names.txt"),',
              'land_names: include_str!("../../data/land-card-names.txt"),',
+             'artifact_names: include_str!("../../data/artifact-card-names.txt"),',
              'basic_land_names: ' + json.dumps('\n'.join(land_card_names.derive(root, basic=True))) + ',',
              'interchangeable_names: include_str!("../../data/interchangeable-card-names.tsv"),',
              'outside_names: include_str!("../../data/outside-card-names.tsv"),', '};']
