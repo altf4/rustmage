@@ -115,7 +115,9 @@ fn magmaroth_gains_an_upkeep_counter_and_removes_one_per_noncreature_cast() {
     let shock = put(&mut game, P, "Shock", Zone::Hand);
     cast(&mut game, shock, Some(Target::Player(Q)));
     assert_eq!(game.state.stack.len(), 2);
-    game.counter_spell(Target::Spell(shock));
+    let negate = put(&mut game, Q, "Negate", Zone::Hand);
+    act(&mut game, Action::Pass);
+    cast(&mut game, negate, Some(Target::Spell(shock)));
     settle(&mut game);
     assert_eq!(game.counter_count(source, CounterKind::MinusOne), 0);
     assert_eq!(game.state.players[Q.index()].life, 20);

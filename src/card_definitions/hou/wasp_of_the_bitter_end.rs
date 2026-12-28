@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         cost: AdditionalCost {
                             kind: EffectChoiceKind::Sacrifice,
                             filter: SacrificeFilter {
-                                kinds: 1,
+                                kinds: 0,
                                 other: false,
                                 keywords: Keywords::NONE,
                                 nonland: false,

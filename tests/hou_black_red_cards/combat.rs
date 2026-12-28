@@ -126,9 +126,10 @@ fn horde_grants_indestructible_only_to_an_attacking_zombie() {
 fn ammit_counts_opponent_spells_and_only_player_combat_damage_removes_counters() {
     let mut game = scenario(P);
     let ammit = put(&mut game, P, "Ammit Eternal", Zone::Battlefield);
-    let own = put(&mut game, P, "Opt", Zone::Hand);
+    let own = put(&mut game, P, "Shock", Zone::Hand);
+    let sink = put(&mut game, P, "Colossal Dreadmaw", Zone::Battlefield);
     let theirs = put(&mut game, Q, "Shock", Zone::Hand);
-    cast(&mut game, own, None);
+    cast(&mut game, own, Some(Target::Card(sink)));
     act(&mut game, Action::Pass);
     cast(&mut game, theirs, Some(Target::Player(P)));
     assert_eq!(game.state.stack.len(), 3);
@@ -293,7 +294,7 @@ fn paincaster_exerts_only_for_creature_damage_and_skips_one_untap() {
         act(&mut game, Action::ChooseTarget { target: legal });
         pay(&mut game);
         settle(&mut game);
-        assert_eq!(game.object_view(creature).damage, i32::from(ability));
+        assert_eq!(game.object_view(creature).damage, i128::from(ability));
         assert_eq!(
             game.state.players[Q.index()].life,
             if ability == 0 { 19 } else { 20 }

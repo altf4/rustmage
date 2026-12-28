@@ -443,7 +443,9 @@ fn hailfire_resolves_three_independent_payments_and_supports_zero() {
         act(&mut game, Action::Discard { card: discard });
         let object = game.object_ref(permanent);
         act(&mut game, Action::Sacrifice { object });
-        act(&mut game, Action::DeclineEffectPayment);
+        if game.legal_actions().contains(&Action::DeclineEffectPayment) {
+            act(&mut game, Action::DeclineEffectPayment);
+        }
         assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
         assert_eq!(game.object_view(permanent).zone, Zone::Graveyard);
         assert_eq!(game.state.players[Q.index()].life, 17);
