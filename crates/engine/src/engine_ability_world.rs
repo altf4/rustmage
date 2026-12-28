@@ -2976,6 +2976,14 @@ impl CharacteristicWorld for Game {
     fn attacking(&self, id: CardId) -> bool {
         ability_evaluation::attacker(self, id).is_some()
     }
+    fn controlled_creature_power_at_least(
+        &self,
+        player: Player,
+        exclude: Option<ObjectRef>,
+        minimum: i32,
+    ) -> usize {
+        ability_evaluation::controlled_creature_power_at_least(self, player, exclude, minimum)
+    }
 }
 
 /// A cast proposal moves one exact object before sampling targets or costs.

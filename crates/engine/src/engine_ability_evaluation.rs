@@ -55,6 +55,7 @@ struct Layers {
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     filtered_counts: Vec<FilteredCount>,
     hand_card_counts: Option<[usize; 2]>,
+    controlled_creature_powers: [Option<Rc<ControlledCreaturePowers>>; 2],
     controlled_land_mana_types: [Option<[u8; 3]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     static_cast_restrictions: [Option<cast_permissions::StaticCastRestrictions>; 2],
@@ -159,6 +160,7 @@ pub(super) fn during_visit<T>(
             named_land_effects: None,
             filtered_counts: Vec::new(),
             hand_card_counts: None,
+            controlled_creature_powers: [None, None],
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
             static_cast_restrictions: [None; 2],
@@ -782,6 +784,64 @@ pub(super) fn hand_card_counts<W: CharacteristicWorld + ?Sized>(world: &W) -> [u
     }
     current(world, |layers| layers.hand_card_counts = Some(counts));
     counts
+}
+
+#[derive(Default)]
+struct ControlledCreaturePowers {
+    ordered: Vec<i128>,
+    by_object: linear::IdMap<i128>,
+}
+
+pub(super) fn controlled_creature_power_at_least(
+    game: &Game,
+    player: Player,
+    exclude: Option<ObjectRef>,
+    minimum: i32,
+) -> usize {
+    let minimum = i128::from(minimum);
+    if current(game, |_| ()).is_none() {
+        return game.characteristic_query().controlled_creature_power_count(
+            player,
+            exclude,
+            minimum..,
+        );
+    }
+    let seat = player.index();
+    let powers = current(game, |layers| {
+        layers.controlled_creature_powers[seat].clone()
+    })
+    .flatten()
+    .unwrap_or_else(|| {
+        let query = game.characteristic_query().with_stat_provider_index();
+        let mut powers = ControlledCreaturePowers::default();
+        for (index, object) in game.state.objects.iter().enumerate() {
+            let id = index as CardId;
+            if object.zone != Zone::Battlefield
+                || object.controller != player
+                || query.kinds(id) & 1 == 0
+            {
+                continue;
+            }
+            let power = query.stats(id).power;
+            powers.ordered.push(power);
+            let key = linear::identity(Some(query.object_ref(id)));
+            *powers.by_object.entry(key) = power;
+        }
+        linear::order(&mut powers.ordered, |&power| (power as u128) ^ (1 << 127));
+        let powers = Rc::new(powers);
+        current(game, |layers| {
+            layers.controlled_creature_powers[seat] = Some(Rc::clone(&powers))
+        });
+        powers
+    });
+    let below = powers.ordered.partition_point(|&power| power < minimum);
+    let excludes_source = exclude.is_some_and(|source| {
+        powers
+            .by_object
+            .get(linear::identity(Some(source)))
+            .is_some_and(|&power| power >= minimum)
+    });
+    powers.ordered.len() - below - usize::from(excludes_source)
 }
 
 /// Share a source-independent count across providers in this one world.

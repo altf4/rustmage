@@ -350,21 +350,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             counts.borrow_mut().push((inclusive, count));
             count
         });
-        let id = source.card;
-        let excludes_source = filter.other && (id as usize) < self.game.state.objects.len() && {
-            let object = self.object(id);
-            object.generation == source.generation
-                && Game::count_object_matches(
-                    inclusive,
-                    source,
-                    owner,
-                    id,
-                    object,
-                    &|id| self.subtypes(id),
-                    &|id, _| self.kinds(id),
-                )
-        };
-        count - i128::from(excludes_source)
+        count
+            - i128::from(
+                filter.other
+                    && self
+                        .game
+                        .exact_source_matches_count(self, inclusive, source, owner),
+            )
     }
 
     fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {

@@ -810,12 +810,7 @@ impl Game {
             }
         }
         let p = &self.state.players[player.index()];
-        let hand_count = |owner| {
-            (0..self.state.objects.len())
-                .map(|id| world.object(id as CardId))
-                .filter(|o| o.zone == Zone::Hand && o.owner == owner && o.is_card())
-                .count()
-        };
+        let hand_count = |owner: Player| world.hand_card_counts()[owner.index()];
         let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
         let (value, minimum, maximum) = match guard {
             StepGuard::ControlsCreatureWithStats { power, toughness } => {
