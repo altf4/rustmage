@@ -2920,14 +2920,20 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                         ZoneReplacementRule::RevealShuffleSelf
                             | ZoneReplacementRule::ExileSelfInsteadOfGraveyard
                     )
-                ) || (exile_spells && card.kind_mask() & 12 != 0);
+                ) || (exile_spells && card.kind_mask() & 12 != 0)
+                    || zone_replacements::discard_with_madness(card);
                 (!replaced, card.fixed_mana_value())
             }) else {
                 return false;
             };
+            let destination = if zone_replacements::discard_with_madness(discard.object.card) {
+                Zone::Exile
+            } else {
+                Zone::Graveyard
+            };
             return self.cost_departures(
                 &[self.reference(discard.id)],
-                Zone::Graveyard,
+                destination,
                 &mut |world| accept(world, later, remaining),
             );
         }

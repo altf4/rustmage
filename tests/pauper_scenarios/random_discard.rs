@@ -99,6 +99,7 @@ fn linear_random_discard_preview_does_not_spend_a_lucky_result() {
     for (second, militant, legal) in [
         ("Island", false, true),
         ("Progenitus", false, false),
+        ("Basking Rootwalla", false, false),
         ("Shock", false, true),
         ("Shock", true, false),
     ] {
