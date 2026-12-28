@@ -97,7 +97,5 @@
     "oracle_text_sha256": "1d249e2231ec078afcbf36076ac7698d3ee41240a9b9e83e8559ee9e047c43cf"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/core.rs::doomfall_assigns_each_mode_to_the_correct_chooser"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/core.rs::doomfall_assigns_each_mode_to_the_correct_chooser"
 }

@@ -107,7 +107,5 @@
     "oracle_text_sha256": "fb12f67875056edb881c584de00da049007b73c674ff996bbc8c83a84a1b11dd"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/combat.rs::horde_grants_indestructible_only_to_an_attacking_zombie"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/combat.rs::horde_grants_indestructible_only_to_an_attacking_zombie"
 }

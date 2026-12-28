@@ -147,7 +147,5 @@
     "oracle_text_sha256": "b70fdb08c884c4ff7ce0b12ac2ecd3a26f1cba73e858d10664687b7adf15ab23"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/core.rs::scarabs_follows_the_attached_players_upkeep_and_exact_payer"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/core.rs::scarabs_follows_the_attached_players_upkeep_and_exact_payer"
 }

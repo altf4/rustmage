@@ -117,7 +117,5 @@
     "oracle_text_sha256": "bed9dcfb70e9e52c76f5e8b33032ea5b2f714afbbd6c6269f65b1325c0472da5"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/core.rs::venom_places_counters_then_excludes_only_the_creature_target"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/core.rs::venom_places_counters_then_excludes_only_the_creature_target"
 }

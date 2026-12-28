@@ -112,7 +112,5 @@
     "oracle_text_sha256": "8d7f9b1b165d66eb4a9c5824cfd7fab7a0d3608ec4191403614a600e360c50b2"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/combat.rs::paincaster_exerts_only_for_creature_damage_and_skips_one_untap"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/combat.rs::paincaster_exerts_only_for_creature_damage_and_skips_one_untap"
 }

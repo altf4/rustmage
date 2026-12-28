@@ -1,8 +1,10 @@
 use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
 
+mod choices;
 mod combat;
 mod core;
+mod graveyard;
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;

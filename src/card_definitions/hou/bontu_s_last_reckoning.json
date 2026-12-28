@@ -72,7 +72,5 @@
     "oracle_text_sha256": "82b15ed25d119e8dc3ec0c96aa9623ea854bd119c58f02cccfc173f8d72c05cd"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/core.rs::bontu_sweeps_creatures_and_freezes_later_lands_for_one_untap"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/core.rs::bontu_sweeps_creatures_and_freezes_later_lands_for_one_untap"
 }

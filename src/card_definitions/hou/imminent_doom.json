@@ -117,7 +117,5 @@
     "oracle_text_sha256": "eee3c30ed52d5217b4155e052bebc45651a7035b5f0f624bc7485bb99d251648"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/core.rs::imminent_doom_fixes_the_amount_when_each_spell_is_cast"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/core.rs::imminent_doom_fixes_the_amount_when_each_spell_is_cast"
 }

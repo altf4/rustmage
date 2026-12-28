@@ -87,7 +87,5 @@
     "oracle_text_sha256": "1b869794d1dcc847fc11e86dd48e6e2e523bf11fdf7d181fc94c6a70b4722150"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/core.rs::hailfire_resolves_three_independent_payments_and_supports_zero"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/core.rs::hailfire_resolves_three_independent_payments_and_supports_zero"
 }

@@ -102,7 +102,5 @@
     "oracle_text_sha256": "f78852e78c1436af618a12619038c3e97f1680007e02e6e37da3eb8b80b68e04"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/combat.rs::afflict_bodies_trigger_once_per_attack_even_when_blocked_twice"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/combat.rs::afflict_bodies_trigger_once_per_attack_even_when_blocked_twice"
 }

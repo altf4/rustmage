@@ -97,7 +97,5 @@
     "oracle_text_sha256": "fc3526b27defa837de2984bb29bda20119f3b44a0e44a73a5ec0c6f54438271d"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/core.rs::chandras_defeat_rummages_only_for_chandra_even_when_damage_is_prevented"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/core.rs::chandras_defeat_rummages_only_for_chandra_even_when_damage_is_prevented"
 }

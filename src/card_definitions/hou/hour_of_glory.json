@@ -92,7 +92,5 @@
     "oracle_text_sha256": "620663a7e9d57cf1c1a303860495e31bdd5f5a0f3e366a7cce4eaf2dd760c17c"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/core.rs::hour_of_glory_reveals_only_for_a_legal_god_and_exiles_equal_names"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/core.rs::hour_of_glory_reveals_only_for_a_legal_god_and_exiles_equal_names"
 }

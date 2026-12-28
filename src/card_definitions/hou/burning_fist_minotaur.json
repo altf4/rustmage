@@ -107,7 +107,5 @@
     "oracle_text_sha256": "23d29df17f165eb1f65bfd1815c19bdd0abc6f060f2a737c130f102a61ca7648"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/combat.rs::paid_red_and_black_discard_pumps_expire_after_combat"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/combat.rs::paid_red_and_black_discard_pumps_expire_after_combat"
 }

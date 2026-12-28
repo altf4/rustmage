@@ -97,7 +97,5 @@
     "oracle_text_sha256": "ef333026f787de9147dc21abb9843098577ae2da1b6cd01a99ad969de8548e1f"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/combat.rs::wildfire_casts_a_hand_spell_before_damage_or_triggers_afflict_if_blocked"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/combat.rs::wildfire_casts_a_hand_spell_before_damage_or_triggers_afflict_if_blocked"
 }

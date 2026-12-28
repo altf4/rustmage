@@ -92,7 +92,5 @@
     "oracle_text_sha256": "795f3b281e9c99303b4349e1d37050f0a5f64b74205e14944537457ccd9d7428"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/core.rs::hazoret_casts_an_eligible_exact_exile_and_forbids_next_land_untap"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/core.rs::hazoret_casts_an_eligible_exact_exile_and_forbids_next_land_untap"
 }

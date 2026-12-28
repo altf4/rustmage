@@ -142,7 +142,5 @@
     "oracle_text_sha256": "acbaeee7228b9c74544ce7c8e4dbaf21274fa70f05e379dcc383c5edc5ddb4cb"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/combat.rs::earthshaker_uses_live_source_power_and_eternalized_power_for_its_target"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/combat.rs::earthshaker_uses_live_source_power_and_eternalized_power_for_its_target"
 }

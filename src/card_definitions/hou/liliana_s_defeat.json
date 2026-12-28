@@ -97,7 +97,5 @@
     "oracle_text_sha256": "be5a6f27a3dc42a3168b9844b623ef0b30ab8ed17c85f5e9852716a67148f2ca"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/core.rs::lilianas_defeat_targets_black_and_charges_a_liliana_controller"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/core.rs::lilianas_defeat_targets_black_and_charges_a_liliana_controller"
 }

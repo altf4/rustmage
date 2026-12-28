@@ -82,7 +82,5 @@
     "oracle_text_sha256": "eb3b2a10b7d10a5b9f1226cab104493645a7a07056a292055766f723010a0aee"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/core.rs::chaos_maw_damages_all_other_creatures"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/core.rs::chaos_maw_damages_all_other_creatures"
 }

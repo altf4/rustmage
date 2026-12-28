@@ -102,7 +102,5 @@
     "oracle_text_sha256": "4ff84e6c0e0951f09beda22c19562212b39a42caf37a47d90980c45e20563642"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/combat.rs::dreamstealer_discards_actual_player_damage_and_eternalizes_as_a_black_zombie"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/combat.rs::dreamstealer_discards_actual_player_damage_and_eternalizes_as_a_black_zombie"
 }

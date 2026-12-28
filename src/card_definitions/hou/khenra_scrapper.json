@@ -112,7 +112,5 @@
     "oracle_text_sha256": "e4bdfbb7d6bb0c5c7b260f47df595e1ce474d9273775d2bd632c355e16705ada"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/combat.rs::scrapper_exert_is_optional_and_pumps_through_combat"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/combat.rs::scrapper_exert_is_optional_and_pumps_through_combat"
 }

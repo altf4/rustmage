@@ -97,7 +97,5 @@
     "oracle_text_sha256": "dcd5dc529a9bbaf1329de2b7c4ccceff756a57669833fe354e2c92da6a4d7b8f"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/combat.rs::ammit_counts_opponent_spells_and_only_player_combat_damage_removes_counters"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/combat.rs::ammit_counts_opponent_spells_and_only_player_combat_damage_removes_counters"
 }

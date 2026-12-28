@@ -97,7 +97,5 @@
     "oracle_text_sha256": "3ddbcaf07dc40e34950ce989b4dd89caa042b2509694117f8ca8ab7f278b901a"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/combat.rs::neheb_counts_gross_life_loss_when_each_postcombat_main_trigger_resolves"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/combat.rs::neheb_counts_gross_life_loss_when_each_postcombat_main_trigger_resolves"
 }

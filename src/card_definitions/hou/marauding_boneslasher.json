@@ -82,7 +82,5 @@
     "oracle_text_sha256": "2434632ab9d5fafb67e26013ab2647943c2f539484bded2c962d0b5b26f426b1"
   },
   "complete": true,
-  "rules_tests": [
-    "tests/hou_black_red_cards/combat.rs::boneslasher_needs_another_controlled_zombie_to_block"
-  ]
+  "rules_tests": "tests/hou_black_red_cards/combat.rs::boneslasher_needs_another_controlled_zombie_to_block"
 }
