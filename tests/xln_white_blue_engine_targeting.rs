@@ -438,10 +438,9 @@ fn exact_creature_stack_incidence_does_not_scan_unrelated_artifact_type_provider
             let mut choices = Vec::new();
             Game::take_characteristic_provider_rows();
             Game::take_characteristic_relation_rows();
-            // The complete target visit also pays its fixed stack and source
-            // work. The widest row would still spend over 1,100 units on
-            // repeatedly borrowing the two registries before any other work.
-            let allowance = 256 + 8 * (width + unrelated_forms + 4);
+            // Include fixed stack/source work, one pass over exact target
+            // bindings, and one pass to index the unrelated form rows.
+            let allowance = 64 + 24 * (width + 1) + 4 * unrelated_forms;
             Game::limit_next_legality_check(allowance);
             let complete = branch.check_work(|| {
                 ability_evaluation::during_visit(branch, || {
