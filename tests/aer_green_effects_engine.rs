@@ -392,3 +392,117 @@ fn upkeep_counter_transfer_chooses_a_bounded_live_amount_and_preserves_exact_obj
         amount + 1
     );
 }
+
+const TOUCH: CardRules = CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+        zone: TargetZone::Battlefield,
+        kinds: 16,
+        relation: -1,
+        other: false,
+        nonland: false,
+        tapped: false,
+        min_mana: 0,
+        max_mana: u32::MAX,
+    }))),
+    aura: Some(AuraSpec {
+        kinds: 16,
+        relation: -1,
+        bonus: EquipmentSpec {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        },
+    }),
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Type,
+        fragments: &[StaticAbilityFragment::AttachedCharacteristics(
+            &AttachedCharacteristics {
+                name: None,
+                form: PermanentForm::AddCreature,
+                creature_types: &[],
+                colors: &[],
+                base: Some((5, 5)),
+            },
+        )],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AttachedCreatureDies,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ReturnEventCardToHand],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn attached_artifact_returns_after_leaving_as_a_noncreature_including_a_shared_wipe() {
+    let fixture = Card::from_name("Zoetic Glyph").unwrap();
+    let _rules = fixture_rules::activate(&[(fixture, &TOUCH)]);
+    let caster = Player::P0;
+    let owner = caster.other();
+    let mut game = scenario(caster);
+    let artifact = put(&mut game, owner, "Mind Stone", Zone::Battlefield);
+    let aura = spawn(&mut game, caster, fixture, Zone::Hand);
+    let sugar = put(&mut game, caster, "Sugar Coat", Zone::Hand);
+    let disenchant = put(&mut game, caster, "Disenchant", Zone::Hand);
+    let cleanse = put(&mut game, caster, "Planar Cleansing", Zone::Hand);
+    let exile = put(&mut game, caster, "Cling to Dust", Zone::Hand);
+
+    cast(&mut game, aura, Some(Target::Card(artifact)));
+    settle(&mut game);
+    let live = game.object_view(artifact);
+    assert!(live.is_creature());
+    assert_eq!((live.power, live.toughness), (5, 5));
+    cast(&mut game, sugar, Some(Target::Card(artifact)));
+    settle(&mut game);
+    let live = game.object_view(artifact);
+    assert!(!live.is_creature());
+    assert_ne!(live.kinds & 16, 0);
+    assert_eq!(game.object_view(aura).attached_to, Some(live.reference));
+    assert_eq!(game.object_view(sugar).attached_to, Some(live.reference));
+
+    let mut destroyed = game.clone();
+    cast(&mut destroyed, disenchant, Some(Target::Card(artifact)));
+    pass_pair(&mut destroyed);
+    assert_eq!(destroyed.object_view(artifact).zone, Zone::Graveyard);
+    let arrival = destroyed.object_ref(artifact);
+    let trigger = destroyed
+        .state
+        .stack
+        .last()
+        .expect("the Aura sees the departure");
+    assert!(trigger.targets.is_empty());
+    assert_eq!(
+        trigger
+            .return_link
+            .as_ref()
+            .unwrap()
+            .cards()
+            .next()
+            .unwrap()
+            .object,
+        arrival
+    );
+    let mut departed_again = destroyed.clone();
+    cast(&mut departed_again, exile, Some(Target::Card(artifact)));
+    settle(&mut departed_again);
+    assert_eq!(departed_again.object_view(artifact).zone, Zone::Exile);
+    settle(&mut destroyed);
+    assert_eq!(destroyed.object_view(artifact).zone, Zone::Hand);
+    assert_eq!(destroyed.object_view(artifact).controller, owner);
+
+    let mut detached = game.clone();
+    cast(&mut detached, disenchant, Some(Target::Card(aura)));
+    settle(&mut detached);
+    cast(&mut detached, cleanse, None);
+    settle(&mut detached);
+    assert_eq!(detached.object_view(artifact).zone, Zone::Graveyard);
+
+    cast(&mut game, cleanse, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Hand);
+    assert_eq!(game.object_view(artifact).controller, owner);
+    assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
+}
