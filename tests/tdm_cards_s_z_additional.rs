@@ -1889,7 +1889,10 @@ fn trade_route_envoy_uses_actual_draw_result_and_any_own_creature_counter_else_a
             u64::from(!drew)
         );
         assert_eq!(stats(&g, source), if drew { (4, 3) } else { (5, 4) });
-        assert_eq!(g.state.players[0].attempted_empty_draw, mode == 4);
+        assert_eq!(
+            g.outcome(),
+            (mode == 4).then_some(Outcome::Winner(p.other()))
+        );
     }
 }
 #[test]

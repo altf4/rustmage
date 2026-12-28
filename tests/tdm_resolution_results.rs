@@ -685,7 +685,10 @@ fn failed_draw_uses_fallback_while_opposing_or_noncreature_counters_do_not_quali
         drain(&mut g);
         assert_eq!(g.counter_count(source, CounterKind::PlusOne), 1);
         assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 0);
-        assert_eq!(g.state.players[p.index()].attempted_empty_draw, mode == 0);
+        assert_eq!(
+            g.outcome(),
+            (mode == 0).then_some(Outcome::Winner(p.other()))
+        );
     }
 }
 #[test]
