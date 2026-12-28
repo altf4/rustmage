@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::AttackWithoutDefenderIf(
-            StatValue::NoncreatureSpellsCastThisTurn,
+        fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
+            StepGuard::at_least(StatValue::NoncreatureSpellsCastThisTurn, 1),
         )],
     }],
     ..CardRules::EMPTY

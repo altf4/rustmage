@@ -345,7 +345,6 @@ impl Game {
             StaticAbilityFragment::AttachedForbiddenBlocker(predicates) => {
                 self.forbidden_blocker_matches(attacker, blocker, predicates)
             }
-            StaticAbilityFragment::AttachedCreatureUnblockable => true,
             StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone => alone,
             StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(maximum) => {
                 *power.get_or_init(|| self.stats(attacker).power) <= maximum

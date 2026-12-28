@@ -2231,6 +2231,149 @@ fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
     ))
 }
 
+/// The same classification drives timestamp registration and the actual
+/// layer-six pass. An attachment can only grant to its current bearer.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum LayerSixRecipients {
+    Source,
+    Attached,
+    General,
+}
+
+pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<LayerSixRecipients> {
+    use StaticAbilityFragment::*;
+    Some(match fragment {
+        KeywordGrant(grant) if grant.source_only => LayerSixRecipients::Source,
+        SourcePlusOnePlacedKeywords(..)
+        | SourceConditionalKeywords { .. }
+        | SourceCounterKeywords { .. }
+        | SourceCounterSubtype { .. }
+        | SourceCounterCreature { .. }
+        | SourceAdditionalCreature { .. }
+        | SourceCelebrationCreatureForm { .. }
+        | SourceMaxSpeedActivation(..)
+        | SourceConditionalActivation { .. }
+        | SourceEntryModeActivation { .. }
+        | HarnessedTrigger(..)
+        | SourceConditionalAttackTrigger { .. }
+        | SourceConditionalDeathTrigger { .. }
+        | SourceConditionalWard { .. }
+        | LinkedExileKeywords(_)
+        | SourceConditionalTapMana { .. } => LayerSixRecipients::Source,
+        AttachmentKeywords(..)
+        | AttachmentConditionalBonus { .. }
+        | EnchantedEquipmentGrantsBonus(_)
+        | EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
+        | AttachmentEntryTurnKeywords(..)
+        | AttachmentAttackingKeywords(..)
+        | AdditionalTriggers {
+            scope: crate::cards::AdditionalTriggerScope::EquippedCreatureAndOwnedEmblemDeath,
+            ..
+        }
+        | AttachmentTurnChoiceKeywords { .. }
+        | AttachedLinkedExileKeywords(_)
+        | AttachmentTrigger(..)
+        | AttachmentConditionalTrigger { .. }
+        | AttachmentLookAtLibraryTop
+        | AttachmentActivation { .. }
+        | AttachmentConditionalActivation { .. }
+        | AttachmentManaActivation(_)
+        | AttachmentMana(..)
+        | AttachmentCreatureMana(..)
+        | AttachmentLandMana(..)
+        | AttachmentSacrificeMana(..)
+        | AttachmentToxic(_)
+        | AttachmentProtectionFromSubtype(_) => LayerSixRecipients::Attached,
+        PlusOnePlacedKeywords { .. }
+        | ConditionalWard { .. }
+        | CounterBearingPermanentWard { .. }
+        | ControlledPermanentWard { .. }
+        | OwnTurnSourceAndKindCreatureWard { .. }
+        | ControlledTransformedKeywordsAndWard { .. }
+        | ControlledCreatureTrigger { .. }
+        | OwnedCommanderCreatureTrigger { .. }
+        | ControlledArtifactCreatureTrigger { .. }
+        | OtherEnchantmentStepTrigger(_)
+        | OtherControlledColoredCreatureTapTrigger { .. }
+        | ControlledSubtypeCastTrigger { .. }
+        | GrantLinkedExileCreatureActivationsWithCounter(_)
+        | LandMana { .. }
+        | ControlledPermanentTapMana { .. }
+        | ControlledCounteredCreatureTapMana { .. }
+        | ConditionalControlledPermanentTapMana { .. }
+        | ControlledTokenTapMana { .. }
+        | ControlledSubtypeTapMana { .. }
+        | ControlledKindOrSubtypeTapMana { .. }
+        | ControlledKindAndSubtypeTapMana { .. }
+        | OtherControlledSubtypeTapManaActivation { .. }
+        | OtherControlledLegendaryCreatureTapMana(_)
+        | OtherControlledPermanentTapMana(_)
+        | CounterKeyword(..)
+        | CounterKeywordOther(..)
+        | CounterKeywordOwnTurn(..)
+        | DeathBaronLord
+        | KeywordGrant(..)
+        | ChosenTypeKeywords(..)
+        | ChosenTypeKeywordsWithCitysBlessing(..)
+        | EntryChosenPermanentKeywords(_)
+        | ProtectionFromChosenManaValueParity
+        | ControlledPermanentKeywords { .. }
+        | ControlledPermanentKeywordsOnYourTurn { .. }
+        | ControlledPermanentAllKindsKeywords { .. }
+        | ControlledPermanentAllKindsKeywordsAtSourceCounters { .. }
+        | ControlledOtherCounteredCreatureKeywords(..)
+        | ControlledEquippedCreatureKeywords(_)
+        | ConditionalEquippedCreatureKeywords { .. }
+        | ControlledTappedKeywords { .. }
+        | ControlledUntappedCreatureKeywords { .. }
+        | ControlledOtherTappedLegendaryCreatureKeywords { .. }
+        | OtherControlledLegendaryCreatureKeywords(_)
+        | ControlledMulticoloredCreatureKeywords(_)
+        | OpponentPlayerAttackerKeywords(..)
+        | EnchantedPlayerAttackerKeywords(..)
+        | ChosenPlaneswalkerHexproof
+        | ControlledPlaneswalkerActivation(..)
+        | ControlledArtifactFood(_)
+        | OtherCreaturesFood(_)
+        | ControlledArtifactActivation(_)
+        | ControlledLandActivation(_)
+        | GraveyardArtifactActivation(_)
+        | HandCreatureActivation(_)
+        | ControlledCreatureActivation(_)
+        | ControlledCreatureKeywordActivation { .. }
+        | ControlledCreatureKeywordGrant { .. }
+        | OtherControlledCreatureKeywordGrant { .. }
+        | ControlledSubtypeActivation { .. }
+        | SubtypeActivation { .. }
+        | ControlledNontokenCreatureActivation(_)
+        | ControlledFaceDownCreatureActivation(_)
+        | ControlledPermanentTargetTax { .. }
+        | ControlledPlaneswalkerAttackLimit
+        | ControlledSubtypeKeywords { .. }
+        | ControlledKindAndSubtypeKeywords { .. }
+        | ControlledSubtypeUnionKeywords { .. }
+        | ControlledAttackersWithoutSubtype { .. }
+        | ControlledEquippedSubtypeKeywords { .. }
+        | OtherControlledSubtypeToxic { .. }
+        | OtherControlledSubtypeProtection { .. }
+        | ControlledToxicCreatureKeywords { .. }
+        | GrantRiotToOtherControlledSubtype(_)
+        | ControlledUntappedSubtypeKeywords { .. }
+        | LiveKeywords(..) => LayerSixRecipients::General,
+        _ => return None,
+    })
+}
+
+fn attachment_recipient(attached_to: Option<ObjectRef>) -> std::ops::Range<usize> {
+    match attached_to {
+        Some(object) => {
+            let id = object.card as usize;
+            id..id + 1
+        }
+        None => 0..0,
+    }
+}
+
 // A condition reads the provider in this world, independent of the recipient.
 // Keep the result local to this pass, including for a projected payment.
 fn grant_enabled<W: CharacteristicWorld + ?Sized>(
@@ -2457,12 +2600,6 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::AttachmentEntryTurnKeywords(value) => {
             if !world.attached(source, id) || !world.entered_this_turn(source) {
-                return None;
-            }
-            value
-        }
-        StaticAbilityFragment::AttachedTurnKeywords(value) => {
-            if provider.controller != world.game().state.active || !world.attached(source, id) {
                 return None;
             }
             value
@@ -3633,125 +3770,18 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         } if world.value(condition, id) != 0 => removed.union(keywords),
                         _ => removed,
                     });
-            let provides = origin.fragments.iter().any(|f| {
-                matches!(
-                    f,
-                    StaticAbilityFragment::SourcePlusOnePlacedKeywords(..)
-                        | StaticAbilityFragment::PlusOnePlacedKeywords { .. }
-                        | StaticAbilityFragment::SourceConditionalKeywords { .. }
-                        | StaticAbilityFragment::SourceCounterKeywords { .. }
-                        | StaticAbilityFragment::SourceCounterSubtype { .. }
-                        | StaticAbilityFragment::SourceCounterCreature { .. }
-                        | StaticAbilityFragment::SourceAdditionalCreature { .. }
-                        | StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
-                        | StaticAbilityFragment::AttachmentKeywords(..)
-                        | StaticAbilityFragment::AttachmentConditionalBonus { .. }
-                        | StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
-                        | StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
-                        | StaticAbilityFragment::AttachmentEntryTurnKeywords(..)
-                        | StaticAbilityFragment::AttachmentAttackingKeywords(..)
-                        | StaticAbilityFragment::AdditionalTriggers {
-                            scope: crate::cards::AdditionalTriggerScope::EquippedCreatureAndOwnedEmblemDeath,
-                            ..
-                        }
-                        | StaticAbilityFragment::AttachedTurnKeywords(..)
-                        | StaticAbilityFragment::AttachmentTurnChoiceKeywords { .. }
-                        | StaticAbilityFragment::SourceMaxSpeedActivation(..)
-                        | StaticAbilityFragment::SourceConditionalActivation {..}
-                        | StaticAbilityFragment::SourceEntryModeActivation { .. }
-                        | StaticAbilityFragment::HarnessedTrigger(..)
-                        | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
-                        | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
-                        | StaticAbilityFragment::SourceConditionalWard { .. }
-                        | StaticAbilityFragment::ConditionalWard { .. }
-                        | StaticAbilityFragment::CounterBearingPermanentWard { .. }
-                        | StaticAbilityFragment::ControlledPermanentWard { .. }
-                        | StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
-                        | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
-                        | StaticAbilityFragment::ControlledCreatureTrigger { .. }
-                        | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
-                        | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
-                        | StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
-                        | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
-                        | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
-                        | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
-                        | StaticAbilityFragment::LinkedExileKeywords(_)
-                        | StaticAbilityFragment::AttachedLinkedExileKeywords(_)
-                        | StaticAbilityFragment::AttachmentTrigger(..)
-                        | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
-                        | StaticAbilityFragment::AttachmentLookAtLibraryTop
-                        | StaticAbilityFragment::AttachmentActivation { .. }
-                        | StaticAbilityFragment::AttachmentConditionalActivation { .. }
-                        | StaticAbilityFragment::AttachmentManaActivation(_)
-                        | StaticAbilityFragment::AttachmentMana(..)
-                        | StaticAbilityFragment::AttachmentCreatureMana(..)
-                        | StaticAbilityFragment::AttachmentLandMana(..)
-                        | StaticAbilityFragment::AttachmentSacrificeMana(..)
-                        | StaticAbilityFragment::LandMana { .. }
-                        | StaticAbilityFragment::ControlledPermanentTapMana { .. }
-                        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-                        | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
-                        | StaticAbilityFragment::SourceConditionalTapMana { .. }
-                        | StaticAbilityFragment::ControlledTokenTapMana { .. }
-                        | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                        | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-                        | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
-                        | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
-                        | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
-                        | StaticAbilityFragment::CounterKeyword(..)
-                        | StaticAbilityFragment::CounterKeywordOther(..)
-                        | StaticAbilityFragment::CounterKeywordOwnTurn(..)
-                        | StaticAbilityFragment::DeathBaronLord
-                        | StaticAbilityFragment::KeywordGrant(..)
-                        | StaticAbilityFragment::ChosenTypeKeywords(..)
-                        | StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(..)
-                        | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
-                        | StaticAbilityFragment::ProtectionFromChosenManaValueParity
-                        | StaticAbilityFragment::ControlledPermanentKeywords { .. }
-                        | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { .. }
-                        | StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. }
-                        | StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. }
-                        | StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..)
-                        | StaticAbilityFragment::ControlledEquippedCreatureKeywords(_)
-                        | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
-                        | StaticAbilityFragment::ControlledTappedKeywords { .. } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
-                        | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
-                        | StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
-                        | StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(_)
-                        | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
-                        | StaticAbilityFragment::ChosenPlaneswalkerHexproof
-                        | StaticAbilityFragment::ControlledPlaneswalkerActivation(..)
-                        | StaticAbilityFragment::ControlledArtifactFood(_)
-                        | StaticAbilityFragment::OtherCreaturesFood(_)
-                        | StaticAbilityFragment::ControlledArtifactActivation(_)
-                        | StaticAbilityFragment::ControlledLandActivation(_)
-                        | StaticAbilityFragment::GraveyardArtifactActivation(_)
-                        | StaticAbilityFragment::HandCreatureActivation(_)
-                        | StaticAbilityFragment::ControlledCreatureActivation(_)
-                        | StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
-                        | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
-                        | StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
-                        | StaticAbilityFragment::ControlledSubtypeActivation { .. }
-                        | StaticAbilityFragment::SubtypeActivation { .. }
-                        | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
-                        | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
-                        | StaticAbilityFragment::ControlledPermanentTargetTax { .. }
-                        | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
-                        | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
-                        | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
-                        | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
-                        | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
-                        | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
-                        | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
-                        | StaticAbilityFragment::AttachmentToxic(_)
-                        | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
-                        | StaticAbilityFragment::OtherControlledSubtypeProtection { .. }
-                        | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
-                        | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
-                        | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
-                        | StaticAbilityFragment::LiveKeywords(..)
-                )
-            });
+            let grants = origin
+                .fragments
+                .iter()
+                .filter_map(grant_recipients)
+                .reduce(|a, b| {
+                    if a == b {
+                        a
+                    } else {
+                        LayerSixRecipients::General
+                    }
+                });
+            let provides = grants.is_some();
             let removes_keywords = removed_keywords != Keywords::NONE;
             let inheritance = (include_inheritance && enabled)
                 .then(|| {
@@ -3861,7 +3891,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         )
                     });
                 let mut rows = Vec::new();
-                if provides {
+                if let Some(grants) = grants {
                     // Keep the original fragment numbers and recipient order.
                     // Most groups have no disabled grants and need no table.
                     let mut disabled = None;
@@ -3872,26 +3902,19 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                             })[index] = true;
                         }
                     }
-                    // A group consisting entirely of self grants cannot emit
-                    // rows for any other object. Mixed groups keep the full pass.
-                    let self_only = origin.fragments.iter().all(|fragment| match fragment {
-                        StaticAbilityFragment::KeywordGrant(grant) => grant.source_only,
-                        StaticAbilityFragment::SourceConditionalKeywords { .. } => true,
-                        _ => false,
-                    });
-                    let first = if self_only { i } else { 0 };
-                    let end = if named_only {
-                        first
-                    } else if self_only {
-                        i + 1
-                    } else {
-                        game.state.objects.len()
+                    // Use the one possible recipient for local grants. The
+                    // fragment still checks the exact attachment generation.
+                    let range = match grants {
+                        _ if named_only => 0..0,
+                        LayerSixRecipients::Source => i..i + 1,
+                        LayerSixRecipients::Attached => attachment_recipient(object.attached_to),
+                        LayerSixRecipients::General => 0..game.state.objects.len(),
                     };
                     let named: &[CardId] = if named_only { &recipients } else { &[] };
                     let targets = named
                         .iter()
                         .copied()
-                        .chain((first..end).map(|target| target as CardId));
+                        .chain(range.map(|target| target as CardId));
                     for id in targets {
                         legality_work::charge(1);
                         if removes_named_lands {
@@ -4347,6 +4370,9 @@ pub(super) fn apply_rule_effects<W: CharacteristicWorld + ?Sized>(
                 }
                 let recipients = match fragment {
                     StaticAbilityFragment::StaticRuleGrant(grant) if grant.source_only => i..i + 1,
+                    StaticAbilityFragment::AttachmentRule(_) => {
+                        attachment_recipient(object.attached_to)
+                    }
                     _ => 0..game.state.objects.len(),
                 };
                 for recipient in recipients {

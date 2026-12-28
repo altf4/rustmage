@@ -88,171 +88,59 @@ pub(super) trait CardLayers {
 
 impl CardLayers for Card {
     fn has_layer6_provider(self) -> bool {
+        use StaticAbilityFragment::*;
         self.role().is_some()
             || self.impending_spec().is_some()
-            || self.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
+            || self.static_fragments().any(|fragment| {
+                ability_evaluation::grant_recipients(fragment).is_some()
+                    || matches!(
                         fragment,
-                        StaticAbilityFragment::BorrowGraveyardActivations(..)
-                            | StaticAbilityFragment::BorrowAllGraveyardLandActivations
-                            | StaticAbilityFragment::InheritControlledCreatureActivations
-                            | StaticAbilityFragment::InheritLibraryTopActivations(_)
-                            | StaticAbilityFragment::GrantOtherPlaneswalkersSourceLoyaltyAbilities
-                            | StaticAbilityFragment::InheritOtherPlaneswalkerLoyaltyAbilities
-                            | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
-                            | StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
-                            | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
-                            | StaticAbilityFragment::LinkedExileKeywords(_)
-                        | StaticAbilityFragment::AttachedLinkedExileKeywords(_)
-                            | StaticAbilityFragment::RemoveAttachedAbilities | StaticAbilityFragment::RemoveLiveAbilities(_)
-                            | StaticAbilityFragment::BlankOpposingNamedLands
-                            | StaticAbilityFragment::LandsLoseNonmanaAbilities
-                            | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
-                            | StaticAbilityFragment::RemoveAttachedKeywords(_)
-                            | StaticAbilityFragment::RemoveAttachedKeywordsIf { .. }
-                            | StaticAbilityFragment::ControlAttached
-                            | StaticAbilityFragment::AttachedCharacteristics(..)
-                            | StaticAbilityFragment::AttachedCreatureBase(..)
-                            | StaticAbilityFragment::AttachedChosenColor
-                            | StaticAbilityFragment::AttachmentManaBonus(..)
-                            | StaticAbilityFragment::SourceCounterSubtype { .. }
-                            | StaticAbilityFragment::SourceCounterCreature { .. }
-                            | StaticAbilityFragment::SourceAdditionalCreature { .. }
-                            | StaticAbilityFragment::SourceAdditionalCardTypes(_)
-                            | StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed { .. }
-                            | StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
-                            | StaticAbilityFragment::SourceOffTurnCreature
-                            | StaticAbilityFragment::SourceNoncreatureBelowDevotion { .. }
-                            | StaticAbilityFragment::ControlledCreatureSubtype { .. }
-                            | StaticAbilityFragment::ControlledCreatureWithCounterSubtype { .. }
-                            | StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones
-                            | StaticAbilityFragment::AllCreatureSubtypesAcrossZones
-                            | StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_)
-                            | StaticAbilityFragment::AttachedAllCreatureTypes
-                            | StaticAbilityFragment::SourceTappedCreatureTypes(_) | StaticAbilityFragment::SourceControllerTurnCreatureTypes(_)
-                            | StaticAbilityFragment::SourceGraveyardAllTypes { .. }
-                            | StaticAbilityFragment::SourceConditionalKeywords { .. }
-                            | StaticAbilityFragment::SourceCounterKeywords { .. }
-                            | StaticAbilityFragment::SourcePlusOnePlacedKeywords(..)
-                            | StaticAbilityFragment::PlusOnePlacedKeywords { .. }
-                            | StaticAbilityFragment::ChosenCreatureType
-                            | StaticAbilityFragment::ChosenTypeKeywords(..)
-                            | StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(..)
-                            | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
-                            | StaticAbilityFragment::ProtectionFromChosenManaValueParity
-                            | StaticAbilityFragment::ProtectionExceptChosenManaValue
-                            | StaticAbilityFragment::ChosenBasicLandType
-                            | StaticAbilityFragment::ChosenBasicLandTypeInAddition
-                            | StaticAbilityFragment::ControlledLandsAllBasicTypes
-                            | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
-                            | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
-                            | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
-                            | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
-                            | StaticAbilityFragment::ControlledNonlandAllColors
-                            | StaticAbilityFragment::AttachedSubtype(..)
-                            | StaticAbilityFragment::AttachedLegendary
-                            | StaticAbilityFragment::KeywordGrant(..)
-                            | StaticAbilityFragment::ControlledPermanentKeywords { .. }
-                            | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { .. }
-                            | StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. }
-                            | StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. }
-                            | StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..)
-                            | StaticAbilityFragment::ControlledEquippedCreatureKeywords(_)
-                            | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
-                            | StaticAbilityFragment::ControlledTappedKeywords { .. } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
-                            | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
-                            | StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
-                            | StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(_)
-                            | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
-                            | StaticAbilityFragment::SourceMaxSpeedActivation(..)
-                            | StaticAbilityFragment::SourceConditionalActivation {..}
-                            | StaticAbilityFragment::SourceEntryModeActivation { .. }
-                            | StaticAbilityFragment::ChosenPlaneswalkerHexproof
-                            | StaticAbilityFragment::ControlledPlaneswalkerActivation(..)
-                            | StaticAbilityFragment::ControlledArtifactFood(_)
-                            | StaticAbilityFragment::OtherCreaturesFood(_)
-                            | StaticAbilityFragment::ControlledArtifactActivation(_)
-                            | StaticAbilityFragment::ControlledLandActivation(_)
-                            | StaticAbilityFragment::GraveyardArtifactActivation(_)
-                            | StaticAbilityFragment::HandCreatureActivation(_)
-                            | StaticAbilityFragment::ControlledCreatureActivation(_)
-                        | StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
-                        | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
-                        | StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
-                            | StaticAbilityFragment::ControlledSubtypeActivation { .. }
-                            | StaticAbilityFragment::SubtypeActivation { .. }
-                            | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
-                            | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
-                            | StaticAbilityFragment::ControlledPermanentTargetTax { .. }
-                        | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
-                            | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
-                            | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
-                            | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
-                            | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
-                            | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
-                            | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
-                            | StaticAbilityFragment::AttachmentToxic(_)
-                            | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
-                            | StaticAbilityFragment::OtherControlledSubtypeProtection { .. }
-                            | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
-                            | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
-                            | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
-                            | StaticAbilityFragment::AttachmentKeywords(..)
-                            | StaticAbilityFragment::AttachmentConditionalBonus { .. }
-                            | StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
-                            | StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
-                            | StaticAbilityFragment::AttachmentEntryTurnKeywords(..)
-                            | StaticAbilityFragment::AttachmentAttackingKeywords(..)
-                            | StaticAbilityFragment::AdditionalTriggers {
-                                scope: crate::cards::AdditionalTriggerScope::EquippedCreatureAndOwnedEmblemDeath,
-                                ..
-                            }
-                            | StaticAbilityFragment::AttachedTurnKeywords(..)
-                            | StaticAbilityFragment::AttachmentTurnChoiceKeywords { .. }
-                            | StaticAbilityFragment::HarnessedTrigger(..)
-                            | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
-                            | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
-                            | StaticAbilityFragment::SourceConditionalWard { .. }
-                            | StaticAbilityFragment::ConditionalWard { .. }
-                            | StaticAbilityFragment::CounterBearingPermanentWard { .. }
-                            | StaticAbilityFragment::ControlledPermanentWard { .. }
-                            | StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
-                            | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
-                            | StaticAbilityFragment::ControlledCreatureTrigger { .. }
-                            | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
-                            | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
-                            | StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
-                            | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
-                            | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
-                            | StaticAbilityFragment::AttachmentTrigger(..)
-                            | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
-                            | StaticAbilityFragment::AttachmentLookAtLibraryTop
-                            | StaticAbilityFragment::AttachmentActivation { .. }
-                            | StaticAbilityFragment::AttachmentConditionalActivation { .. }
-                            | StaticAbilityFragment::AttachmentManaActivation(_)
-                            | StaticAbilityFragment::AttachmentMana(..)
-                            | StaticAbilityFragment::AttachmentCreatureMana(..)
-                            | StaticAbilityFragment::AttachmentLandMana(..)
-                            | StaticAbilityFragment::AttachmentSacrificeMana(..)
-                            | StaticAbilityFragment::LandMana { .. }
-                            | StaticAbilityFragment::ControlledPermanentTapMana { .. }
-                            | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-                            | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
-                            | StaticAbilityFragment::SourceConditionalTapMana { .. }
-                            | StaticAbilityFragment::ControlledTokenTapMana { .. }
-                            | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                            | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-                            | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
-                            | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
-                            | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
-                            | StaticAbilityFragment::CounterKeyword(..)
-                            | StaticAbilityFragment::CounterKeywordOther(..)
-                            | StaticAbilityFragment::CounterKeywordOwnTurn(..)
-                            | StaticAbilityFragment::DeathBaronLord
-                            | StaticAbilityFragment::LiveKeywords(..)
+                        BorrowGraveyardActivations(..)
+                            | BorrowAllGraveyardLandActivations
+                            | InheritControlledCreatureActivations
+                            | InheritLibraryTopActivations(_)
+                            | GrantOtherPlaneswalkersSourceLoyaltyAbilities
+                            | InheritOtherPlaneswalkerLoyaltyAbilities
+                            | InheritOpposingCreatureActivationsWithAnyColor
+                            | InheritChosenPermanentNonloyaltyActivationsWithAnyColor
+                            | RemoveAttachedAbilities
+                            | RemoveLiveAbilities(_)
+                            | BlankOpposingNamedLands
+                            | LandsLoseNonmanaAbilities
+                            | LoyaltyPlaneswalkerCreature
+                            | RemoveAttachedKeywords(_)
+                            | RemoveAttachedKeywordsIf { .. }
+                            | ControlAttached
+                            | AttachedCharacteristics(..)
+                            | AttachedCreatureBase(..)
+                            | AttachedChosenColor
+                            | AttachmentManaBonus(..)
+                            | SourceAdditionalCardTypes(_)
+                            | SourceArtifactCreatureWhileControlNamed { .. }
+                            | SourceOffTurnCreature
+                            | SourceNoncreatureBelowDevotion { .. }
+                            | ControlledCreatureSubtype { .. }
+                            | ControlledCreatureWithCounterSubtype { .. }
+                            | ChosenCreatureSubtypeAcrossZones
+                            | AllCreatureSubtypesAcrossZones
+                            | ControlledForeignOwnedCreatureSubtype(_)
+                            | AttachedAllCreatureTypes
+                            | SourceTappedCreatureTypes(_)
+                            | SourceControllerTurnCreatureTypes(_)
+                            | SourceGraveyardAllTypes { .. }
+                            | ChosenCreatureType
+                            | ProtectionExceptChosenManaValue
+                            | ChosenBasicLandType
+                            | ChosenBasicLandTypeInAddition
+                            | ControlledLandsAllBasicTypes
+                            | ControlledNontokenArtifactsAreLands
+                            | ControlledNontokenCreaturesGainLandType(_)
+                            | ControlledNonlandPermanentsAreArtifacts
+                            | NonbasicLandTypeWhileCounter { .. }
+                            | ControlledNonlandAllColors
+                            | AttachedSubtype(..)
+                            | AttachedLegendary
                     )
-                })
             })
     }
 }

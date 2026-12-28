@@ -1847,24 +1847,6 @@ impl<'g> FundingState<'g> {
             .union(ability_world::CharacteristicWorld::counter_subtype_keywords(self, target.id))
             .union(ability_world::CharacteristicWorld::source_conditional_keywords(self, target.id))
             .union(ability_world::CharacteristicWorld::placement_history_keywords(self, target.id));
-        if target.object.zone == Zone::Battlefield && self.kinds(target) & 1 != 0 {
-            let reference = ObjectRef {
-                card: target.id,
-                generation: target.object.generation,
-            };
-            for source in &self.resources {
-                if source.object.zone == Zone::Battlefield
-                    && self.kinds(source) & 1 == 0
-                    && source.object.attached_to == Some(reference)
-                    && let Some(spec) = source.object.card.attachment_bonus()
-                {
-                    keywords = keywords.union(spec.keywords);
-                    if source.object.controller == self.game.state.active {
-                        keywords = keywords.union(source.object.card.attached_turn_keywords());
-                    }
-                }
-            }
-        }
         if target.object.zone == Zone::Battlefield {
             for source in &self.resources {
                 if source.object.zone != Zone::Battlefield
@@ -1881,29 +1863,39 @@ impl<'g> FundingState<'g> {
                     }
                     for fragment in group.fragments {
                         match *fragment {
+                            StaticAbilityFragment::AttachmentKeywords(grant)
+                                if self.attached(self.reference(source.id), target.id) =>
+                            {
+                                keywords = keywords.union(grant);
+                            }
+                            StaticAbilityFragment::AttachmentTurnChoiceKeywords { own_turn, other_turn }
+                                if self.attached(self.reference(source.id), target.id) =>
+                            {
+                                keywords = keywords.union(if source.object.controller == self.active { own_turn } else { other_turn });
+                            }
                             StaticAbilityFragment::KeywordGrant(grant) | StaticAbilityFragment::StaticRuleGrant(grant) => {
-                    let same = target.id == source.id
-                        && target.object.generation == source.object.generation;
-                    if (!grant.source_only || same)
-                        && (!grant.requires_life_gain
-                            || self.life_gained[source.object.controller.index()] > 0)
-                        && grant.matches_characteristics_with(
-                            target.object.card,
-                            target.object.is_token(),
-                            self.kinds(target),
-                            || self.granted_subtypes(target.id),
-                            target.object.controller == source.object.controller,
-                            same,
-                            || target.attacking,
-                            source.object.controller == self.active,
-                        )
-                        && grant
-                            .condition
-                            .is_none_or(|value| self.stat_value(value, source) != 0)
-                    {
-                        keywords = keywords.union(grant.keywords);
-                    }
-                }
+                                let same = target.id == source.id
+                                    && target.object.generation == source.object.generation;
+                                if (!grant.source_only || same)
+                                    && (!grant.requires_life_gain
+                                        || self.life_gained[source.object.controller.index()] > 0)
+                                    && grant.matches_characteristics_with(
+                                        target.object.card,
+                                        target.object.is_token(),
+                                        self.kinds(target),
+                                        || self.granted_subtypes(target.id),
+                                        target.object.controller == source.object.controller,
+                                        same,
+                                        || target.attacking,
+                                        source.object.controller == self.active,
+                                    )
+                                    && grant
+                                        .condition
+                                        .is_none_or(|value| self.stat_value(value, source) != 0)
+                                {
+                                    keywords = keywords.union(grant.keywords);
+                                }
+                            }
                             StaticAbilityFragment::CounterKeyword(kind, grant)
                                 if self.kinds(target) & 1 != 0
                                     && target.object.controller == source.object.controller
@@ -4204,7 +4196,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(_)
                         | StaticAbilityFragment::OnlyBlockedByCreaturesOfSubtype(_)
                         | StaticAbilityFragment::ForbiddenBlocker(_)
-                        | StaticAbilityFragment::AttachedCreatureUnblockable
+                        | StaticAbilityFragment::AttachmentRule(_)
                         | StaticAbilityFragment::CanOnlyBlockOrBeBlockedBySubtype(_)
                         | StaticAbilityFragment::CanBlockOnlyFlying
                         | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }

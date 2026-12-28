@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::AttackWithoutDefenderIf(
-            StatValue::SourceTotalCounters,
+        fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
+            StepGuard::at_least(StatValue::SourceTotalCounters, 1),
         )],
     }],
     activated: &[ActivatedAbility {

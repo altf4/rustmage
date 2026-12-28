@@ -64,9 +64,38 @@ fn attached_combat_restrictions_forbid_attack_and_block_until_the_aura_leaves() 
 }
 
 #[test]
+fn each_attachment_has_only_one_recipient_for_abilities_and_rules() {
+    let player = Player::P0;
+    for size in [40, 256] {
+        let mut game = scenario(player);
+        let mut bearers = Vec::new();
+        for _ in 0..size {
+            let bearer = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+            let equipment = put(&mut game, player, "Rope", Zone::Battlefield);
+            game.state.objects[equipment as usize].attached_to = Some(game.object_ref(bearer));
+            bearers.push(bearer);
+        }
+
+        Game::limit_next_legality_check(200 * game.state.objects.len());
+        let evaluation = game
+            .check_work(|| ability_evaluation::evaluate_abilities(&game))
+            .unwrap_or_else(|| panic!("scanned the board for each of {size} attachments"));
+        for bearer in bearers {
+            assert_eq!(
+                evaluation.result.objects[bearer as usize].keywords,
+                Keywords::REACH.union(Keywords::MAX_ONE_BLOCKER)
+            );
+        }
+    }
+}
+
+#[test]
 fn ability_work_scales_with_the_army() {
     for (name, expected) in [
         ("Garruk's Uprising", Keywords::TRAMPLE),
+        ("Aggressive Mammoth", Keywords::TRAMPLE),
+        ("Khenra Charioteer", Keywords::TRAMPLE),
+        ("Nylea's Forerunner", Keywords::TRAMPLE),
         ("Kaheera, the Orphanguard", Keywords::NONE),
         ("Blade Historian", Keywords::DOUBLE_STRIKE),
         ("Hellspur Posse Boss", Keywords::NONE),

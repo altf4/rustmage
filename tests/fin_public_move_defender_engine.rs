@@ -18,8 +18,8 @@ const DEFENDER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::AttackWithoutDefenderIf(
-            StatValue::SourceTotalCounters,
+        fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
+            StepGuard::at_least(StatValue::SourceTotalCounters, 1),
         )],
     }],
     ..CardRules::EMPTY

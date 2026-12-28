@@ -30,9 +30,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::AttackWithoutDefenderIf(
-                StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter {
+            fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
+                StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         zone: CountZone::Battlefield,
                         relation: 0,
                         kind: 16,
@@ -42,8 +42,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         other: false,
                         cards_only: false,
                     }),
-                    minimum: 3,
-                },
+                    3,
+                ),
             )],
         },
     ],

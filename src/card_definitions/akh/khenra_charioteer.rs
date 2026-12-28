@@ -1,20 +1,14 @@
-// Direct typed rules from the pinned Oracle and XMage sources.
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::OTHER_YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::TRAMPLE,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::TRAMPLE,
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(GRANT)],
+        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
+            kinds: 1,
+            other: true,
+            keywords: Keywords::TRAMPLE,
+        }],
     }],
     ..CardRules::EMPTY
 };

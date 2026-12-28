@@ -374,27 +374,16 @@ impl Game {
     fn source_ignores_defender(&self, player: Player, id: CardId) -> bool {
         use crate::cards::StaticAbilityFragment;
         let card = self.state.objects[id as usize].card;
-        card.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                let applies = match *fragment {
-                    StaticAbilityFragment::AttackWithoutDefenderIfScried => {
-                        self.state.players[player.index()].scried_or_surveilled_this_turn
-                    }
-                    StaticAbilityFragment::AttackWithoutDefenderIf(value) => {
-                        self.stat_value(value, self.object_ref(id), player) != 0
-                    }
-                    StaticAbilityFragment::AttackWithoutDefenderWhen(guard) => self.step_guard(
-                        guard,
-                        player,
-                        self.object_ref(id),
-                        self.state.objects[id as usize].tapped,
-                    ),
-                    _ => false,
-                };
-                applies
-                    && self
-                        .continuous_fragment_available(id, |active| std::ptr::eq(active, fragment))
-            })
+        card.static_fragments().any(|fragment| {
+            let StaticAbilityFragment::AttackWithoutDefenderWhen(guard) = *fragment else {
+                return false;
+            };
+            self.step_guard(
+                guard,
+                player,
+                self.object_ref(id),
+                self.state.objects[id as usize].tapped,
+            ) && self.continuous_fragment_available(id, |active| std::ptr::eq(active, fragment))
         })
     }
 

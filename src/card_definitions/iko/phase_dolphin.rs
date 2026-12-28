@@ -15,18 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::Attacking,
         }),
-        // Cover every signed power with turn restrictions. Losing abilities
-        // later in combat must not allow a blocker.
-        program: &[
-            Instruction::RestrictBlockerPower {
-                group: 0,
-                minimum: 0,
-            },
-            Instruction::ProhibitBlockerPowerAtMost {
-                subject: Subject::Targets,
-                maximum: -1,
-            },
-        ],
+        program: &[Instruction::GrantKeywords {
+            subject: Subject::Targets,
+            keywords: Keywords::CANT_BE_BLOCKED,
+        }],
     }],
     ..CardRules::EMPTY
 };

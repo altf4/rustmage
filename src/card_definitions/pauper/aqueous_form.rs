@@ -8,8 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentKeywords(
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AttachmentRule(
             Keywords::CANT_BE_BLOCKED,
         )],
     }],

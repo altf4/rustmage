@@ -59,9 +59,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachedTurnKeywords(
-                Keywords::FLYING,
-            )],
+            fragments: &[StaticAbilityFragment::AttachmentTurnChoiceKeywords {
+                own_turn: Keywords::FLYING,
+                other_turn: Keywords::NONE,
+            }],
         },
     ],
     ..CardRules::EMPTY

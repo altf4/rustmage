@@ -612,6 +612,56 @@ fn entry_attachments_trigger_and_can_move_to_another_creature() {
 }
 
 #[test]
+fn attached_blocking_rules_survive_the_loss_of_creature_abilities() {
+    for name in [
+        "Cloak of Mists",
+        "Aether Tunnel",
+        "Tricks of the Trade",
+        "Aqueous Form",
+    ] {
+        let mut g = scenario(P);
+        let unit = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+        let blocker = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+        let aura = play(&mut g, name, Some(Target::Card(unit)));
+        play(&mut g, "Witness Protection", Some(Target::Card(unit)));
+        crate::flows::attack(&mut g, unit);
+        assert!(!g.can_block_pair(blocker, unit), "{name}");
+        g.move_object(aura, Zone::Graveyard);
+        assert!(g.can_block_pair(blocker, unit), "{name}");
+    }
+}
+
+#[test]
+fn battlehorns_grant_removable_trample_but_limit_blocks_independently() {
+    let mut g = scenario(P);
+    let unit = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let left = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+    let right = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+    let gear = play(&mut g, "Vorrac Battlehorns", None);
+    activate(&mut g, gear, 0, Some(Target::Card(unit)));
+    assert!(g.keywords(unit).contains(Keywords::TRAMPLE));
+    play(&mut g, "Witness Protection", Some(Target::Card(unit)));
+    assert!(!g.keywords(unit).contains(Keywords::TRAMPLE));
+    crate::flows::attack(&mut g, unit);
+    crate::flows::advance(&mut g, |g| g.state.pending == Pending::Blockers);
+    apply_raw_and_index(
+        &mut g,
+        Action::Block {
+            attacker: unit,
+            blocker: left,
+        },
+    );
+    let second = Action::Block {
+        attacker: unit,
+        blocker: right,
+    };
+    assert!(!g.legal_actions().contains(&second));
+    reject(&mut g, second.clone());
+    g.move_object(gear, Zone::Graveyard);
+    apply_raw_and_index(&mut g, second);
+}
+
+#[test]
 fn attack_and_damage_events_grant_separate_rewards() {
     for name in [
         "Aqueous Form",

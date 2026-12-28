@@ -407,10 +407,6 @@ pub enum StaticAbilityFragment {
     InheritChosenPermanentNonloyaltyActivationsWithAnyColor,
     /// Controlled creatures with this counter gain activated abilities from linked exiled creatures.
     GrantLinkedExileCreatureActivationsWithCounter(CounterKind),
-    /// This creature can attack despite defender after its controller scries or surveils.
-    AttackWithoutDefenderIfScried,
-    /// This exact source can attack despite defender while the live condition holds.
-    AttackWithoutDefenderIf(StatValue),
     /// Check a live battlefield guard for this permanent's defender permission.
     AttackWithoutDefenderWhen(StepGuard),
     /// Controlled creatures may attack despite defender.
@@ -1228,21 +1224,19 @@ pub enum StaticAbilityFragment {
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,
-    /// A restriction on blocking the bearer supplied by the attachment itself.
-    AttachedCreatureUnblockable,
     /// The attached creature cannot be blocked while it is the only attacker.
     AttachedCreatureUnblockableWhileAttackingAlone,
     /// No creature can block the equipped attacker while its current power is at most this amount.
     AttachedCreatureUnblockableWithPowerAtMost(i128),
     /// The bearer can't be blocked by creatures matching all these characteristics.
     AttachedForbiddenBlocker(&'static [TargetPredicate]),
+    /// A rule imposed by the attachment, retained if the bearer loses abilities.
     AttachmentRule(Keywords),
     /// Choose the grant by the attachment controller's turn.
     AttachmentTurnChoiceKeywords {
         own_turn: Keywords,
         other_turn: Keywords,
     },
-    AttachedTurnKeywords(Keywords),
     /// Stable index into the granting definition's immutable trigger array.
     AttachmentTrigger(u16),
     /// Grant the indexed trigger to the attached permanent while this condition holds.

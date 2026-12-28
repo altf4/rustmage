@@ -41,7 +41,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power: 1,
                 toughness: 0,
             }),
-            StaticAbilityFragment::AttachedTurnKeywords(Keywords::FIRST_STRIKE),
+            StaticAbilityFragment::AttachmentTurnChoiceKeywords {
+                own_turn: Keywords::FIRST_STRIKE,
+                other_turn: Keywords::NONE,
+            },
         ],
     }],
     ..CardRules::EMPTY

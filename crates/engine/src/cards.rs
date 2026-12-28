@@ -14071,6 +14071,17 @@ pub enum StepGuard {
         maximum: Option<i128>,
     },
 }
+
+impl StepGuard {
+    pub const fn at_least(value: StatValue, minimum: i128) -> Self {
+        Self::Expression {
+            value,
+            minimum: Some(minimum),
+            maximum: None,
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[allow(dead_code)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -16563,16 +16574,6 @@ impl Card {
     }
 
     #[doc(hidden)]
-    pub fn attached_turn_keywords(self) -> Keywords {
-        self.static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
-            .fold(Keywords::NONE, |keywords, fragment| match *fragment {
-                StaticAbilityFragment::AttachedTurnKeywords(value) => keywords.union(value),
-                _ => keywords,
-            })
-    }
-    #[doc(hidden)]
     pub fn attached_subtype(self) -> Option<&'static str> {
         self.static_fragments()
             .find_map(|fragment| match *fragment {
@@ -17114,10 +17115,6 @@ impl Card {
         generated::flash_surcharge(self)
     }
     #[doc(hidden)]
-    pub fn equipment(self) -> Option<EquipmentSpec> {
-        (self.is_artifact() && self.has_subtype("Equipment")).then(|| self.fixed_attachment_bonus())
-    }
-    #[doc(hidden)]
     pub fn role(self) -> Option<RoleKind> {
         generated::role(self)
     }
@@ -17205,30 +17202,19 @@ impl Card {
     pub fn aura(self) -> Option<AuraSpec> {
         authored::rules(self).and_then(|rules| rules.aura)
     }
-    #[doc(hidden)]
-    pub fn attachment_bonus(self) -> Option<EquipmentSpec> {
-        if self.aura().is_some() {
-            Some(self.fixed_attachment_bonus())
-        } else {
-            self.equipment()
-        }
-    }
-
-    /// Printed, unconditional bonuses for the policy and simple payment
-    /// queries. Actual attachments evaluate these same groups in layer order.
+    /// Unconditional printed bonuses for the policy. Gameplay checks the
+    /// availability and timing of each ability in the actual or projected world.
     #[doc(hidden)]
     pub fn fixed_attachment_bonus(self) -> EquipmentSpec {
         let mut stats = Stats::default();
         let mut keywords = Keywords::NONE;
-        for group in self.static_ability_groups() {
-            for fragment in group.fragments {
-                match *fragment {
-                    StaticAbilityFragment::AttachmentStats(value) => stats += value,
-                    StaticAbilityFragment::AttachmentKeywords(value) => {
-                        keywords = keywords.union(value)
-                    }
-                    _ => {}
+        for fragment in self.static_fragments() {
+            match *fragment {
+                StaticAbilityFragment::AttachmentStats(value) => stats += value,
+                StaticAbilityFragment::AttachmentKeywords(value) => {
+                    keywords = keywords.union(value)
                 }
+                _ => {}
             }
         }
         EquipmentSpec { stats, keywords }

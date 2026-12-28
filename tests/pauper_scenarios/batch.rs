@@ -105,7 +105,16 @@ fn matching_cards_keep_their_typed_rules() {
         assert_eq!(rules.enters, original.enters, "{name}");
         assert_eq!(rules.entry, original.entry, "{name}");
         assert_eq!(card.aura(), model.aura(), "{name}");
-        assert_eq!(card.attachment_bonus(), model.attachment_bonus(), "{name}");
+        assert_eq!(
+            card.is_attachment_source(),
+            model.is_attachment_source(),
+            "{name}"
+        );
+        assert_eq!(
+            card.fixed_attachment_bonus(),
+            model.fixed_attachment_bonus(),
+            "{name}"
+        );
         let (a, b) = (rules.extras, original.extras);
         assert_eq!(a.additional_cost, b.additional_cost, "{name}");
         assert_eq!(a.has_convoke, b.has_convoke, "{name}");

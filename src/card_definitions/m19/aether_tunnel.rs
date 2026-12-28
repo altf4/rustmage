@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[
             StaticAbilityFragment::attachment_stats(1, 0),
-            StaticAbilityFragment::AttachedCreatureUnblockable,
+            StaticAbilityFragment::AttachmentRule(Keywords::CANT_BE_BLOCKED),
         ],
     }],
     ..CardRules::EMPTY

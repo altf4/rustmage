@@ -22,10 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     static_groups: &[StaticAbilityGroup {
         line: 2,
-        first_layer: AbilityLayer::Ability,
+        first_layer: AbilityLayer::Modify,
         fragments: &[
             StaticAbilityFragment::attachment_stats(0, 2),
-            StaticAbilityFragment::AttachmentKeywords(Keywords::MAX_ONE_BLOCKER),
+            StaticAbilityFragment::AttachmentRule(Keywords::MAX_ONE_BLOCKER),
         ],
     }],
     ..CardRules::EMPTY

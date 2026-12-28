@@ -93,6 +93,27 @@ fn meltstriders_resolve_fights_and_limits_the_accepted_blockers_to_one() {
     act(&mut declined, Action::FinishTargets);
     settle(&mut declined);
     assert_eq!(declined.object_view(foe).zone, Zone::Battlefield);
+    let blank = put(&mut declined, player, "Witness Protection", Zone::Hand);
+    cast(&mut declined, blank, Some(Target::Card(creature)));
+    settle(&mut declined);
+    assert_eq!(stats(&declined, creature), (1, 3));
+    attack(&mut declined, &[creature]);
+    advance(&mut declined, |g| g.state.pending == Pending::Blockers);
+    act(
+        &mut declined,
+        Action::Block {
+            attacker: creature,
+            blocker: foe,
+        },
+    );
+    reject(
+        &mut declined,
+        Action::Block {
+            attacker: creature,
+            blocker: other_foes[0],
+        },
+    );
+
     targets(&mut game, Target::Card(foe));
     settle(&mut game);
     assert_eq!(game.object_view(foe).zone, Zone::Graveyard);

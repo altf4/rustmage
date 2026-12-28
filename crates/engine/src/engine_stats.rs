@@ -643,7 +643,6 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::RequireAttacksAgainstAttachedController
                             | crate::cards::StaticAbilityFragment::RequireAnAttackAgainstControllerOrPlaneswalker
                             | crate::cards::StaticAbilityFragment::AttachedCreatureAttacksEachCombat
-                            | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockable
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(_)
                             | crate::cards::StaticAbilityFragment::AttachedForbiddenBlocker(_)

@@ -1,8 +1,8 @@
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::AttackWithoutDefenderIf(
-        StatValue::ArtifactEnteredThisTurn,
+    fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
+        StepGuard::at_least(StatValue::ArtifactEnteredThisTurn, 1),
     )],
 }];
 

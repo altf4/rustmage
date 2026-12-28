@@ -1143,11 +1143,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             StaticAbilityFragment::AttachmentKeywords(value) => {
                                 keywords = keywords.union(value)
                             }
-                            StaticAbilityFragment::AttachedTurnKeywords(value)
-                                if object.controller == self.state.active =>
-                            {
-                                keywords = keywords.union(value)
-                            }
                             StaticAbilityFragment::AttachmentTurnChoiceKeywords {
                                 own_turn,
                                 other_turn,

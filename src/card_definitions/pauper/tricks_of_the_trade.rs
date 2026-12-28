@@ -10,7 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::AttachedCreatureUnblockable],
+            fragments: &[StaticAbilityFragment::AttachmentRule(
+                Keywords::CANT_BE_BLOCKED,
+            )],
         },
     ],
 
