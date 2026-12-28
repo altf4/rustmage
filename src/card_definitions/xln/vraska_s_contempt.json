@@ -1,0 +1,58 @@
+{
+  "name": "Vraska's Contempt",
+  "catalogue_id": 17269,
+  "oracle_id": "38ddbe0b-07ef-4cdf-ad6c-cd8b8ba6d206",
+  "facts_sha256": "202db0973b3132285588abbd6188654d3c6180aa29043dacedc49154533c551e",
+  "physical_metadata_sha256": "b914260cda42bc935a370ab4c9d0ccdd04b76d49d83e0c6aa8884d40cb227bd2",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VraskasContempt.java",
+  "java_sha256": "67e0fac4561d308fbfc626fc709c1a95b74b241de9291875353dcab7bd3b722d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreatureOrPlaneswalker.java",
+      "sha256": "74a515df49ac9de9bab546fb06aa877375286ce8bb4ea19113e77d811177d85f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ixalan-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "bd7550dd-dfc5-43cd-a117-1244ee3086a8",
+    "set": "xln",
+    "collector_number": "129",
+    "uri": null,
+    "card_api": "https://api.scryfall.com/cards/bd7550dd-dfc5-43cd-a117-1244ee3086a8",
+    "type_line": "Instant",
+    "oracle_text_sha256": "fe46c92a6626d586e05618e345eb59d834c0ddc56efe4a453d5c3ea275f087b1",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Axln+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "b9c542c5fc11331ba9f27acf7947d898abfa74d2ed99565d1fd4575898a514a4"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/xln_black_red_cards/damage_and_entries.rs::contempt_exiles_a_planeswalker_and_gains_fixed_life"
+  ]
+}
