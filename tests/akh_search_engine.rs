@@ -490,3 +490,5 @@ fn blanked_creature_providers_do_not_replace_the_search() {
     assert_eq!(game.observe(player).search_choice.unwrap().minimum, 6);
     act(&mut game, Action::ChooseSearch { card: fifth });
 }
+
+mod choices;

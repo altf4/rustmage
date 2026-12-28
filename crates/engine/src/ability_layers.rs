@@ -479,6 +479,7 @@ pub enum StaticAbilityFragment {
     OpponentNamedSpellTax(u32),
     /// An opponent cannot cast a spell sharing a name with a linked exiled card.
     OpponentCannotCastLinkedNames,
+    OpponentCannotCastChosenName,
     /// Restrict names from the specified ability link on this exact source.
     OpponentCannotCastAbilityLinkedNames(u16),
     EnchantedPlayerNamedSpellTax(u32),

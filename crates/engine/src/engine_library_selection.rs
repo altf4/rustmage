@@ -423,6 +423,30 @@ impl Game {
         self.start_library_selection_completion(item, effect, LibrarySelectionCompletion::None)
     }
 
+    pub(super) fn start_top_land_or_creature(
+        &mut self,
+        item: &SpellView,
+        amount: AmountValue,
+    ) -> bool {
+        self.start_library_selection_to(
+            item,
+            LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    look: 1,
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Kinds(1 | 2),
+                    optional: true,
+                    reveal: false,
+                    remainder: LibraryRemainder::Keep,
+                },
+                look: LibraryLook::Fixed(1),
+                destination: LibraryPickDestination::Battlefield,
+                public: false,
+                maximum_mana_value: Some(amount),
+            },
+        )
+    }
+
     fn reveal_through_first_library_creature(
         &mut self,
         player: Player,

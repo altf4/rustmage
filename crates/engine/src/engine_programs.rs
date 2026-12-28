@@ -7441,12 +7441,15 @@ impl Game {
                         self.prepare_permanent(creature);
                     }
                 }
-                Instruction::ChooseCardName { .. } | Instruction::ChooseNonbasicCardName => {
+                Instruction::ChooseCardName { .. }
+                | Instruction::ChooseNonbasicCardName
+                | Instruction::ChooseArtifactCardName => {
                     let kind = match instruction {
                         Instruction::ChooseCardName { nonland: false } => EntryChoiceKind::CardName,
                         Instruction::ChooseCardName { nonland: true } => {
                             EntryChoiceKind::NonlandCardName
                         }
+                        Instruction::ChooseArtifactCardName => EntryChoiceKind::ArtifactCardName,
                         _ => EntryChoiceKind::NonbasicCardName,
                     };
                     self.state.pending = Pending::CardName {
@@ -7456,12 +7459,14 @@ impl Game {
                     return Ok(());
                 }
                 Instruction::ExileTargetNamedCards { .. }
+                | Instruction::ExileAnyNumberTargetNamedCards
                 | Instruction::ExileTargetNamedCardsAndReplaceHand { .. }
                 | Instruction::ExileTargetNamedCardsCreateHandExileTokens(_) => {
                     let (maximum, draw_for_hand, hand_exile_token) = match instruction {
                         Instruction::ExileTargetNamedCards { maximum } => {
                             (Some(maximum), false, None)
                         }
+                        Instruction::ExileAnyNumberTargetNamedCards => (None, false, None),
                         Instruction::ExileTargetNamedCardsAndReplaceHand { maximum } => {
                             (Some(maximum), true, None)
                         }
@@ -11771,6 +11776,9 @@ impl Game {
                 }
                 Instruction::PhaseOutTargetPlayerCreaturesUntilNextTurnEnd => {
                     self.phase_out_target_player_creatures_until_next_turn_end(&item);
+                }
+                Instruction::ReturnDiscardedThisTurnToHand => {
+                    self.return_discarded_this_turn_to_hand(item.controller);
                 }
                 Instruction::ReturnOwnGraveyardKindsToHand(kinds) => {
                     let cards = self
@@ -18688,6 +18696,11 @@ impl Game {
                 }
                 Instruction::EachRevealLibraryToHand { look, kind_groups } => {
                     if self.start_each_library_hand_reveal(&item, look, kind_groups) {
+                        return Ok(());
+                    }
+                }
+                Instruction::SelectTopLandOrCreatureAtMost(amount) => {
+                    if self.start_top_land_or_creature(&item, amount) {
                         return Ok(());
                     }
                 }

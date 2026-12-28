@@ -1510,6 +1510,7 @@ pub enum EntryChoiceKind {
     },
     CardName,
     NonlandCardName,
+    ArtifactCardName,
     NonbasicCardName,
     NonbasicLandCardName,
     CardNameAfterOpponentHand,
@@ -1596,7 +1597,7 @@ impl EntryChoiceKind {
         matches!(
             (self, value),
             (
-                Self::CardNameAfterOpponentHand | Self::CardName,
+                Self::CardNameAfterOpponentHand | Self::CardName | Self::ArtifactCardName,
                 EntryChoiceValue::CardName(_)
             ) | (
                 Self::NoncreatureCardTypeAfterOpponentHand,
@@ -4850,10 +4851,12 @@ pub enum Instruction {
         nonland: bool,
     },
     ChooseNonbasicCardName,
+    ChooseArtifactCardName,
     ExileTargetNamedCards {
         maximum: u16,
     },
     /// Same bounded private search; the searched player draws for actual exiles from their hand.
+    ExileAnyNumberTargetNamedCards,
     ExileTargetNamedCardsAndReplaceHand {
         maximum: u16,
     },
@@ -7460,6 +7463,7 @@ pub enum Instruction {
     ReturnOwnedGraveyardLegendaryPermanents,
     /// Return all physical cards of these kinds from your graveyard to your hand together.
     ReturnOwnGraveyardKindsToHand(u16),
+    ReturnDiscardedThisTurnToHand,
     /// Return exact current graveyard cards of the given kinds put there this turn.
     ReturnOwnGraveyardKindsEnteredThisTurnToHand(u16),
     /// Simultaneously return the controller's nonland permanent cards.
@@ -9020,6 +9024,7 @@ pub enum Instruction {
     SearchRequired(SearchSpec),
     SelectLibrary(LibrarySelectionSpec),
     SelectLibraryTo(LibrarySelectionEffect),
+    SelectTopLandOrCreatureAtMost(AmountValue),
     /// The targeted creature's controller reveals through their first creature
     /// card, puts it onto the battlefield, and shuffles their library.
     DeployFirstCreatureFromTargetControllersLibrary,

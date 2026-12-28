@@ -296,7 +296,9 @@ impl Game {
                     .filter(|&value| kind.matches(value))
                     .any(emit)
             }
-            EntryChoiceKind::CardName | EntryChoiceKind::CardNameAfterOpponentHand => {
+            EntryChoiceKind::CardName
+            | EntryChoiceKind::CardNameAfterOpponentHand
+            | EntryChoiceKind::ArtifactCardName => {
                 crate::CardName::all().any(|name| emit(EntryChoiceValue::CardName(name)))
             }
             EntryChoiceKind::AnyCardType => crate::cards::CardTypeChoice::all()
