@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             object(64),
         ])),
         program: &[
-            Instruction::SacrificeSourceByController,
+            Instruction::SacrificeSource,
             Instruction::Damage(3),
         ],
     }],

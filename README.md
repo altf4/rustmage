@@ -266,9 +266,14 @@ covered 961 of them. The next 3,872 have typed Rust definitions and
 4,833 of 4,854. The [remaining 21 candidates](docs/pauper-remaining.csv)
 need additional engine support.
 
-One combat case remains open. When three or more attackers share a blocker,
-the engine can require too much trample damage to be assigned to that blocker
-because it counts only one later attacker toward lethal damage.
+Two interactions still need engine work.
+
+- When three or more attackers share a blocker, the engine counts only one
+  later attacker toward lethal damage. It can require a trampling attacker
+  to assign too much damage to that blocker.
+- When a player splits a prevention shield across simultaneous hits and a
+  second effect prevents a later hit, the first shield may retain too much
+  prevention.
 
 For cards with draft abilities, [`Draft`](crates/engine/src/draft.rs) takes
 prearranged booster packs and exposes each seat's picks and private views

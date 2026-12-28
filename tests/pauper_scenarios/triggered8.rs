@@ -482,6 +482,15 @@ fn brackwater_leaves_at_the_next_end_step() {
         attack(&mut g, id);
         advance(&mut g, |g| g.state.step == Step::Main2);
         assert!(g.on_battlefield(id));
+        if !unearth {
+            // The attacking player still controls the delayed ability.
+            let mut stolen = g.clone();
+            stolen.change_controller(stolen.object_ref(id), Q);
+            start_step(&mut stolen, Step::End);
+            triggered(&mut stolen, &[]);
+            assert!(stolen.on_battlefield(id));
+            assert_eq!(stolen.object_view(id).controller, Q);
+        }
         start_step(&mut g, Step::End);
         triggered(&mut g, &[]);
         assert_eq!(

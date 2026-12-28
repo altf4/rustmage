@@ -413,13 +413,16 @@ fn attack_bonus_samples_the_battlefield() {
         ("Bag End Porter", (5, 5)),
         ("Rampaging Classmate", (4, 2)),
         ("Timbermaw Larva", (4, 4)),
-        ("Vile Deacon", (5, 5)),
+        ("Vile Deacon", (6, 6)),
     ] {
         let mut g = scenario(P);
         let card = put(&mut g, P, name, Zone::Battlefield);
         let other = put(&mut g, P, "Woodland Changeling", Zone::Battlefield);
         put(&mut g, Q, "Woodland Changeling", Zone::Battlefield);
         put(&mut g, P, "Boomerang, Blade Flinger", Zone::Battlefield);
+        if name == "Vile Deacon" {
+            put(&mut g, Q, "Firdoch Core", Zone::Battlefield);
+        }
         for owner in [P, P, Q] {
             put(&mut g, owner, "Forest", Zone::Battlefield);
         }

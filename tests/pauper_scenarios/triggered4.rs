@@ -378,6 +378,23 @@ fn death_and_departure_events_check_what_left() {
     ] {
         let mut g = scenario(P);
         let id = put(&mut g, P, name, Zone::Battlefield);
+        if name == "Vengeful Dead" {
+            let mut kindred = g.clone();
+            let artifact = put(&mut kindred, Q, "Firdoch Core", Zone::Battlefield);
+            assert!(kindred.has_subtype(artifact, "Zombie"));
+            assert!(!kindred.is_creature(artifact));
+            kindred.move_object(artifact, Zone::Graveyard);
+            resolve(&mut kindred);
+            assert_eq!(kindred.state.players[Q.index()].life, 19);
+            // Its own death is independent of its last creature types.
+            let mut stripped = g.clone();
+            let changeling = put(&mut stripped, P, "Amoeboid Changeling", Zone::Battlefield);
+            super::permanents::activate(&mut stripped, changeling, 1, Some(Target::Card(id)));
+            assert!(!stripped.has_subtype(id, "Zombie"));
+            stripped.move_object(id, Zone::Graveyard);
+            resolve(&mut stripped);
+            assert_eq!(stripped.state.players[Q.index()].life, 19);
+        }
         let victim = put(
             &mut g,
             P,

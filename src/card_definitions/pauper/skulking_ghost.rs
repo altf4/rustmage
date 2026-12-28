@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             spells_only: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeSourceByController],
+        program: &[Instruction::SacrificeSource],
     }],
     ..CardRules::EMPTY
 };

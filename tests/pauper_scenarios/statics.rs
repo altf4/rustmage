@@ -695,6 +695,28 @@ fn dynamic_power_or_toughness_uses_the_right_side_of_the_board() {
             (2, 3),
             (3, 3),
         ),
+        // A noncreature Kindred permanent with changeling counts for its subtypes.
+        (
+            "Krovikan Mist",
+            Keywords::FLYING,
+            "Firdoch Core",
+            (3, 3),
+            (4, 4),
+        ),
+        (
+            "Pestilence Rats",
+            Keywords::NONE,
+            "Firdoch Core",
+            (2, 3),
+            (3, 3),
+        ),
+        (
+            "Swarm of Rats",
+            Keywords::NONE,
+            "Firdoch Core",
+            (2, 1),
+            (3, 1),
+        ),
         ("Swarm of Rats", Keywords::NONE, "Muck Rats", (2, 1), (3, 1)),
         (
             "Traproot Kami",

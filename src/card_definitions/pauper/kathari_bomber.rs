@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 2,
                 tapped: false,
             },
-            Instruction::SacrificeSourceByController,
+            Instruction::SacrificeSource,
         ],
     }],
     activated: &[ActivatedAbility::unearth(ManaCost {

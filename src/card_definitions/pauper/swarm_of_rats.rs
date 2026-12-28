@@ -3,7 +3,7 @@ const DYNAMIC: DynamicStats = DynamicStats {
         value: StatValue::Count(CountFilter {
             zone: CountZone::Battlefield,
             relation: 0,
-            kind: 1,
+            kind: 0,
             exclude: 0,
             subtype: Some("Rat"),
             basic: false,

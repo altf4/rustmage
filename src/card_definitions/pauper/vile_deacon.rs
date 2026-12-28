@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,
                 relation: -1,
-                kind: 1,
+                kind: 0,
                 exclude: 0,
                 subtype: Some("Cleric"),
                 other: false,

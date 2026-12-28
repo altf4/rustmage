@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeSourceByController],
+        program: &[Instruction::SacrificeSource],
     }],
     ..CardRules::EMPTY
 };
