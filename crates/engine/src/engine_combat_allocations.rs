@@ -671,6 +671,14 @@ impl Game {
             }
         }
     }
+    pub(super) fn player_combat_damaged_by(&self, source: ObjectRef, player: Player) -> bool {
+        self.state.combat_rules.as_ref().is_some_and(|rules| {
+            rules
+                .damaged_players
+                .contains(&CombatDamagePlayerView { source, player })
+        })
+    }
+
     pub(super) fn player_combat_damage_this_turn(&self) -> Option<&PlayerCombatDamageView> {
         self.state
             .combat_rules

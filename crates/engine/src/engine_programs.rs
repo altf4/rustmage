@@ -8322,6 +8322,12 @@ impl Game {
                 Instruction::ProhibitNoncreatureCastingThisTurn => {
                     self.state.noncreature_casting_prohibited = true;
                 }
+                Instruction::ProhibitNoncreatureCastingUntilNextTurn(players) => {
+                    let affected = self
+                        .program_players(players, &item)
+                        .fold(0u8, |mask, player| mask | (1 << player.index()));
+                    self.prohibit_noncreature_casts_until_next_turn(item.controller, affected);
+                }
                 Instruction::LimitFurtherControllerSpellsThisTurn(maximum) => {
                     let allowance =
                         &mut self.state.spell_allowance_until_cleanup[item.controller.index()];
@@ -15163,22 +15169,22 @@ impl Game {
                         );
                     }
                 }
-                Instruction::CreateTargetCopiesWithPermanentKeywordsAndDelayedSacrifice {
-                    amount,
-                    keywords,
-                }
-                | Instruction::CreateTargetCopiesWithDeathTriggerAndDelayedSacrifice {
-                    amount,
-                    keywords,
-                    ..
-                } => {
+                Instruction::CreateTargetCopiesWithPermanentKeywordsAndDelayedSacrifice { keywords, .. }
+                | Instruction::CreateTargetCopiesWithDeathTriggerAndDelayedSacrifice { keywords, .. }
+                | Instruction::CreateTargetCopyWithPermanentKeywordsAndCleanup { keywords, .. } => {
+                    use temporary_tokens::TokenCleanup;
                     if let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets) {
-                        let death_trigger = match instruction {
+                        let (amount, death_trigger, cleanup) = match instruction {
+                            Instruction::CreateTargetCopiesWithPermanentKeywordsAndDelayedSacrifice {
+                                amount, ..
+                            } => (amount, None, TokenCleanup::NextEndStepSacrifice),
                             Instruction::CreateTargetCopiesWithDeathTriggerAndDelayedSacrifice {
-                                death_trigger,
-                                ..
-                            } => Some(death_trigger),
-                            _ => None,
+                                amount, death_trigger, ..
+                            } => (amount, Some(death_trigger), TokenCleanup::NextEndStepSacrifice),
+                            Instruction::CreateTargetCopyWithPermanentKeywordsAndCleanup {
+                                cleanup, ..
+                            } => (1, None, cleanup),
+                            _ => unreachable!("target copy instruction"),
                         };
                         self.stage_copy_creation_inner(
                             item.controller,
@@ -15192,7 +15198,7 @@ impl Game {
                                     death_trigger,
                                     post_entry_counters_from_source: None,
                                     attack: temporary_tokens::TokenAttack::None,
-                                    cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                                    cleanup,
                                 },
                             )),
                         );

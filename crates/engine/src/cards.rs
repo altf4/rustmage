@@ -858,6 +858,8 @@ pub enum TargetPredicate {
     /// May also target a player. Compare against the Aura's current or last attachment.
     OtherThanAuraAttachment,
     OtherThanEventPlayer,
+    /// A player dealt actual combat damage by the exact source this turn.
+    PlayerCombatDamagedBySource,
     /// The target's current controller received combat damage from at least three Pirates this turn.
     ControllerCombatDamagedByThreePirates,
     Blocking,
@@ -5885,6 +5887,11 @@ pub enum Instruction {
         amount: u16,
         keywords: Keywords,
     },
+    /// Copy the exact target, then grant noncopiable keywords and register cleanup.
+    CreateTargetCopyWithPermanentKeywordsAndCleanup {
+        keywords: Keywords,
+        cleanup: crate::engine::temporary_tokens::TokenCleanup,
+    },
     /// Copy the target, then grant a separate death ability and keywords to
     /// the resulting tokens. The next end step sacrifices that exact cohort.
     CreateTargetCopiesWithDeathTriggerAndDelayedSacrifice {
@@ -6122,6 +6129,8 @@ pub enum Instruction {
     ProhibitPlaneswalkerLoyaltyThisTurn(PlayerSet),
     /// All players are barred from casting noncreature spells through cleanup.
     ProhibitNoncreatureCastingThisTurn,
+    /// Selected players cannot cast noncreature spells until the controller begins their next turn.
+    ProhibitNoncreatureCastingUntilNextTurn(PlayerSet),
     /// The resolving controller cannot cast any more spells until cleanup.
     ProhibitControllerCastingThisTurn,
     /// Count only spells actually cast after this instruction resolves.
