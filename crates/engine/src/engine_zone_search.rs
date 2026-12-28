@@ -159,7 +159,7 @@ impl Game {
         o.is_card()
             && o.owner == s.player
             && match o.zone {
-                Zone::Library => library,
+                Zone::Library => library && self.library_search_contains(s.player, id),
                 Zone::Graveyard => graveyard,
                 Zone::Exile => s.exile && !self.exiled_face_down(self.object_ref(id)),
                 _ => false,
@@ -287,6 +287,10 @@ impl Game {
         false
     }
     pub(super) fn choose_search_zones(&mut self, library: bool, graveyard: bool) {
+        if library {
+            let player = self.zone_search().or_rollback("zone search").player;
+            self.begin_library_search_window(player, player);
+        }
         self.state
             .linked_choices
             .as_mut()
@@ -300,6 +304,10 @@ impl Game {
         self.zone_search().is_some()
     }
     pub(super) fn open_combined_search_source(&mut self, source: CombinedSearchSource) {
+        if source == CombinedSearchSource::Library {
+            let player = self.zone_search().or_rollback("zone search").player;
+            self.begin_library_search_window(player, player);
+        }
         let s = self
             .state
             .linked_choices
@@ -356,6 +364,7 @@ impl Game {
             .or_rollback("zone search");
         let library = s.zones.or_rollback("zones").0;
         if library {
+            self.clear_library_search_window();
             self.library_searched(s.player);
         }
         if let Some(index) = selected_outside {

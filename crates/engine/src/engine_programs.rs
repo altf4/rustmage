@@ -155,6 +155,7 @@ pub(super) struct Resolution {
     pub selection: Option<Box<super::library_selection::LibrarySelection>>,
     pub return_attachment: Option<Box<super::return_attachment::ReturnAttachment>>,
     pub search: Option<Box<super::search::SearchChoice>>,
+    pub library_search_window: Option<Box<super::search::LibrarySearchWindow>>,
     pub deferred_search_shuffle: bool,
     pub search_result: Option<Box<super::search::SearchResult>>,
     /// The target's controller and name before exile, awaiting any linked entries.
@@ -1844,6 +1845,7 @@ impl Game {
                     | TriggerCondition::Ward
                     | TriggerCondition::SelfTargeted { .. }
                     | TriggerCondition::FirstTargetedByController
+                    | TriggerCondition::FirstTargetedByEitherPlayer
                     | TriggerCondition::CardDrawn { .. }
                     | TriggerCondition::FirstCardDrawnInOwnDrawStep
                     | TriggerCondition::RevealedFirstDraw
@@ -2176,6 +2178,10 @@ impl Game {
                             && CreatureComparisonFacts::from_view(&entered)
                                 .greater_than(CreatureComparisonFacts::from_view(source))
                     }
+                    TriggerCondition::CreatureEntersUnderEnchantedPlayer => {
+                        entered.is_creature()
+                            && source.attached_to_player == Some(entered.controller)
+                    }
                     TriggerCondition::OtherCreatureEntersYou => {
                         yours && !same && entered.is_creature()
                     }
@@ -2271,14 +2277,16 @@ impl Game {
                         source,
                         std::slice::from_ref(&entered.reference),
                     );
-                    if ability.condition.event() == TriggerCondition::OpponentLandEntersAfterAnother
-                        || ability.program.iter().any(|instruction| {
-                            matches!(
-                                instruction,
-                                Instruction::DamagePlayers(PlayerSet::EventPlayer, _)
-                            )
-                        })
-                    {
+                    if matches!(
+                        ability.condition.event(),
+                        TriggerCondition::OpponentLandEntersAfterAnother
+                            | TriggerCondition::CreatureEntersUnderEnchantedPlayer
+                    ) || ability.program.iter().any(|instruction| {
+                        matches!(
+                            instruction,
+                            Instruction::DamagePlayers(PlayerSet::EventPlayer, _)
+                        )
+                    }) {
                         self.state.pending_trigger_mut().event_player = Some(entered.controller);
                     }
                     if matches!(
@@ -4133,12 +4141,16 @@ impl Game {
         changed.len()
     }
 
+    fn can_tap_permanent(&self, id: CardId) -> bool {
+        let object = &self.state.objects[id as usize];
+        object.zone == Zone::Battlefield && !object.tapped
+    }
+
     fn tap_permanent(&mut self, id: CardId) -> bool {
-        let object = &mut self.state.objects[id as usize];
-        if object.zone != Zone::Battlefield || object.tapped {
+        if !self.can_tap_permanent(id) {
             return false;
         }
-        object.tapped = true;
+        self.state.objects[id as usize].tapped = true;
         true
     }
 
@@ -6592,6 +6604,7 @@ impl Game {
             return_attachment: None,
             target_library: None,
             search: None,
+            library_search_window: None,
             deferred_search_shuffle: false,
             search_result: None,
             exile_name_search: None,
@@ -6675,12 +6688,43 @@ impl Game {
         if let Some(draw) = self.optional_draw_request(first, item) {
             return cannot_draw(draw);
         }
-        if let Instruction::PutCounters {
-            subject,
-            kind,
-            amount: 1..,
-        } = first
-        {
+        let life_recipients = match first {
+            Instruction::GainLife(players, 1..) => Some(players),
+            Instruction::GainLifeScaled(players, amount) if self.item_amount(amount, item) > 0 => {
+                Some(players)
+            }
+            _ => None,
+        };
+        if let Some(players) = life_recipients {
+            return !self
+                .program_players(players, item)
+                .any(|player| self.can_gain_life(player));
+        }
+        if first == Instruction::Tap {
+            return !item.targets.iter().copied().any(|target| {
+                self.same_target_object(target)
+                    && matches!(target.target, Target::Card(id) if self.can_tap_permanent(id))
+            });
+        }
+        if first == Instruction::ExileUntilSourceLeaves {
+            return item
+                .source
+                .is_none_or(|source| !self.has_not_left_battlefield(source.object));
+        }
+        let counter_recipient = match first {
+            Instruction::PutCounters {
+                subject,
+                kind,
+                amount: 1..,
+            } => Some((subject, kind)),
+            Instruction::PutCountersScaled {
+                subject,
+                kind,
+                amount,
+            } if self.item_amount(amount, item) > 0 => Some((subject, kind)),
+            _ => None,
+        };
+        if let Some((subject, kind)) = counter_recipient {
             // CR 608.2d still permits targeting these permanents. Decline the
             // optional placement if no exact recipient can receive the counter.
             return self.keyword_subjects(item, subject).into_iter().all(|id| {
@@ -7438,12 +7482,15 @@ impl Game {
                         self.prepare_permanent(creature);
                     }
                 }
-                Instruction::ChooseCardName { .. } | Instruction::ChooseNonbasicCardName => {
+                Instruction::ChooseCardName { .. }
+                | Instruction::ChooseNonbasicCardName
+                | Instruction::ChooseArtifactCardName => {
                     let kind = match instruction {
                         Instruction::ChooseCardName { nonland: false } => EntryChoiceKind::CardName,
                         Instruction::ChooseCardName { nonland: true } => {
                             EntryChoiceKind::NonlandCardName
                         }
+                        Instruction::ChooseArtifactCardName => EntryChoiceKind::ArtifactCardName,
                         _ => EntryChoiceKind::NonbasicCardName,
                     };
                     self.state.pending = Pending::CardName {
@@ -7453,12 +7500,14 @@ impl Game {
                     return Ok(());
                 }
                 Instruction::ExileTargetNamedCards { .. }
+                | Instruction::ExileAnyNumberTargetNamedCards
                 | Instruction::ExileTargetNamedCardsAndReplaceHand { .. }
                 | Instruction::ExileTargetNamedCardsCreateHandExileTokens(_) => {
                     let (maximum, draw_for_hand, hand_exile_token) = match instruction {
                         Instruction::ExileTargetNamedCards { maximum } => {
                             (Some(maximum), false, None)
                         }
+                        Instruction::ExileAnyNumberTargetNamedCards => (None, false, None),
                         Instruction::ExileTargetNamedCardsAndReplaceHand { maximum } => {
                             (Some(maximum), true, None)
                         }
@@ -9008,6 +9057,15 @@ impl Game {
                     Zone::Battlefield,
                     LibraryDestination::NthFromTop(3),
                 ),
+                Instruction::PutStackSourceNthFromTop(n) => {
+                    if !item.is_copy {
+                        self.put_source_at_library_position(
+                            &item,
+                            Zone::Stack,
+                            LibraryDestination::NthFromTop(n),
+                        );
+                    }
+                }
                 Instruction::PutGraveyardSourceNthFromTop(n) => self
                     .put_source_at_library_position(
                         &item,
@@ -9722,6 +9780,9 @@ impl Game {
                             crate::cards::LiveTargetPredicate::Blocking => {
                                 self.state.blocking.contains(&id)
                             }
+                            crate::cards::LiveTargetPredicate::AttackedOrBlockedThisTurn => {
+                                self.permanent_attacked_or_blocked_this_turn(object)
+                            }
                             crate::cards::LiveTargetPredicate::HasCounters => {
                                 self.counter_amounts(id).has_any()
                             }
@@ -10119,7 +10180,7 @@ impl Game {
                 Instruction::MayPayByGainingLife { skip } => {
                     let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
-                    if self.can_pay_by_gaining_life(item.controller) {
+                    if self.can_gain_life(item.controller) {
                         self.state.pending = Pending::EffectOptional {
                             player: item.controller,
                             skip_to,
@@ -10374,6 +10435,17 @@ impl Game {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
+                Instruction::IfRepeatedApproachFromOwnHand { skip } => {
+                    let from_own_hand = !item.is_copy
+                        && item.cast.is_some_and(|cast| {
+                            cast.caster == item.controller && cast.cast_from_own_hand
+                        });
+                    if !from_own_hand
+                        || self.state.players[item.controller.index()].approach_casts < 2
+                    {
+                        self.state.active_resolution_mut().pc += skip;
+                    }
+                }
                 Instruction::IfCastDuringYourMainPhase { skip } => {
                     if item.is_copy
                         || !item.cast.is_some_and(|cast| {
@@ -10607,16 +10679,19 @@ impl Game {
                         &item,
                         CreatureDamageShieldScope::CombatWithoutColor(color),
                     ),
-                Instruction::PreventDamageFromAndToTargetsUntilNextTurn => {
+                Instruction::PreventDamageFromTargetsUntilNextTurn
+                | Instruction::PreventDamageFromAndToTargetsUntilNextTurn => {
                     for &bound in &item.targets {
                         if self.same_target_object(bound)
                             && let Some(object) = bound.object
                             && self.on_battlefield(object.card)
                         {
-                            self.prevent_creature_damage_this_turn(
-                                &item,
-                                CreatureDamageShieldScope::FromOrToPermanentUntilNextTurn(object),
-                            );
+                            let scope = if instruction == Instruction::PreventDamageFromTargetsUntilNextTurn {
+                                CreatureDamageShieldScope::FromPermanentUntilNextTurn(object)
+                            } else {
+                                CreatureDamageShieldScope::FromOrToPermanentUntilNextTurn(object)
+                            };
+                            self.prevent_creature_damage_this_turn(&item, scope);
                         }
                     }
                 }
@@ -10635,6 +10710,9 @@ impl Game {
                 }
                 Instruction::IncreaseDamageToPlayersOrBattlesThisTurn(amount) => {
                     self.increase_damage_to_players_or_battles_this_turn(&item, amount)
+                }
+                Instruction::DoubleControlledDamageThisTurn => {
+                    self.double_controlled_damage_this_turn(&item);
                 }
                 Instruction::IncreaseControlledColorDamageThisTurn { color, amount } => {
                     self.increase_controlled_color_damage_this_turn(&item, color, amount);
@@ -11743,6 +11821,29 @@ impl Game {
                 Instruction::PhaseOutTargetPlayerCreaturesUntilNextTurnEnd => {
                     self.phase_out_target_player_creatures_until_next_turn_end(&item);
                 }
+                Instruction::ReturnDiscardedThisTurnToHand => {
+                    self.return_discarded_this_turn_to_hand(item.controller);
+                }
+                Instruction::ReturnOwnGraveyardCreaturesWithPowerAtMost(maximum) => {
+                    let query = self.characteristic_query();
+                    let cards = self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(id, object)| {
+                            let id = id as CardId;
+                            (object.zone == Zone::Graveyard
+                                && object.owner == item.controller
+                                && object.is_card()
+                                && self.object_kinds(id, object) & 1 != 0
+                                && query.stats(id).power <= i128::from(maximum))
+                                .then_some(id)
+                        })
+                        .collect::<Vec<_>>();
+                    let events = self.move_objects_raw(&cards, Zone::Hand);
+                    self.finish_zone_events(&events, &[]);
+                }
                 Instruction::ReturnOwnGraveyardKindsToHand(kinds) => {
                     let cards = self
                         .state
@@ -11911,11 +12012,7 @@ impl Game {
                             affected[player.index()] = true;
                         }
                     }
-                    self.damage_permanents_matching(&item, amount, |game, id, object| {
-                        affected[object.controller.index()]
-                            && game.is_creature(id)
-                            && game.keywords(id).contains(keyword)
-                    });
+                    self.damage_creatures_with_keyword(&item, affected, keyword, amount);
                 }
                 Instruction::DamageBattlefieldScaled { filters, amount } => {
                     let amount = i128::try_from(self.item_amount(amount, &item))
@@ -13558,6 +13655,14 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::RevealTargetHandDiscardNonlegendaryNonland => {
+                    if self.start_revealed_hand_kind_choice(
+                        &item,
+                        hand_choices::HandChoiceKind::DiscardRevealedNonlegendaryNonland,
+                    ) {
+                        return Ok(());
+                    }
+                }
                 Instruction::RevealHandDiscard { .. }
                 | Instruction::RevealHandDiscardAtMost { .. }
                 | Instruction::RevealHandDiscardAtLeast { .. } => {
@@ -14408,7 +14513,8 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::MaySacrificeOrLoseLife {
+                Instruction::SacrificeOrLoseLife { players, filter, life }
+                | Instruction::MaySacrificeOrLoseLife {
                     players,
                     filter,
                     life,
@@ -14419,7 +14525,11 @@ impl Game {
                     }
                     if self.start_effect_choice(
                         &item,
-                        EffectChoiceKind::SacrificeUnlessLoseLife { affected, life },
+                        EffectChoiceKind::SacrificeUnlessLoseLife {
+                            affected,
+                            life,
+                            required: matches!(instruction, Instruction::SacrificeOrLoseLife { .. }),
+                        },
                         players,
                         filter,
                         1,
@@ -17520,10 +17630,7 @@ impl Game {
                             crate::SearchFilter::Any,
                             "required searches must not require finding a hidden quality"
                         );
-                        spec.maximum.min(
-                            u64::try_from(self.library_card_count(player))
-                                .capacity("library length"),
-                        )
+                        spec.maximum
                     } else {
                         0
                     };
@@ -18665,6 +18772,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::SelectTopLandOrCreatureAtMost(amount) => {
+                    if self.start_top_land_or_creature(&item, amount) {
+                        return Ok(());
+                    }
+                }
                 Instruction::SelectLibraryTo(effect) => {
                     if self.start_library_selection_to(&item, effect) {
                         return Ok(());
@@ -19778,6 +19890,11 @@ impl Game {
                                 .is_some_and(|id| {
                                     self.can_offer_permanent_entry(id, item.controller)
                                 })
+                        }
+                        Instruction::May { skip: 1 }
+                            if resolution.program[resolution.pc] == Instruction::FightAttached =>
+                        {
+                            self.attached_fighters(&item).is_some()
                         }
                         Instruction::May { .. } | Instruction::MayDraw { .. } => !self
                             .optional_instruction_prohibited(
@@ -21128,6 +21245,25 @@ impl Game {
                     {
                         let source = item.source.ok_or("untap grant has an object source")?;
                         self.grant_keyword_effects(&recipients, source.object, keywords);
+                    }
+                }
+                Instruction::UntapPermanentGroupAndGrow {
+                    filters,
+                    power,
+                    toughness,
+                } => {
+                    let recipients = self.battlefield_group(&item, filters);
+                    let cohort: Vec<_> = recipients.iter().map(|&id| self.object_ref(id)).collect();
+                    self.untap_objects(&recipients, untap_rules::UntapCause::Effect);
+                    let growth = Stats {
+                        power: i128::from(power),
+                        toughness: i128::from(toughness),
+                    };
+                    for recipient in cohort {
+                        let id = recipient.card;
+                        if self.on_battlefield(id) && self.object_ref(id) == recipient {
+                            self.state.objects[id as usize].growth += growth;
+                        }
                     }
                 }
                 Instruction::UntapSubtype {

@@ -30,6 +30,10 @@ pub use rustmage_actions::WebSlingingOrigin;
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum PaidCastAlternative {
     Free,
+    CounterLimitedZero {
+        provider: ObjectRef,
+        maximum: u64,
+    },
     Blitz(BlitzSpec),
     Cleave(ManaCost),
     Mutate(ManaCost),
@@ -65,7 +69,7 @@ impl PaidCastAlternative {
             | Self::PrintedGraveyardExile { mana: cost, .. }
             | Self::Treasure(cost)
             | Self::Source { cost, .. } => cost,
-            Self::Free | Self::Evidence { .. } => ManaCost::ZERO,
+            Self::Free | Self::CounterLimitedZero { .. } | Self::Evidence { .. } => ManaCost::ZERO,
         }
     }
 
@@ -88,6 +92,9 @@ impl PaidCastAlternative {
             return;
         }
         announcement.origin_alternative_cost = Some(self.mana_base());
+        if let Self::CounterLimitedZero { provider, .. } = self {
+            announcement.zero_cast_provider = Some(provider);
+        }
         let cast = announcement.item.cast.as_mut().or_rollback("cast record");
         cast.treasure_mana_only = matches!(self, Self::Treasure(_));
         if let Self::Printed(cost) | Self::PrintedGraveyardExile { mana: cost, .. } = self {
@@ -113,6 +120,7 @@ impl PaidCastAlternative {
                 _ => CastMethod::BeamMeUp,
             },
             Self::Source { .. }
+            | Self::CounterLimitedZero { .. }
             | Self::Evidence { .. }
             | Self::Treasure(_)
             | Self::Printed(_)
@@ -167,6 +175,12 @@ impl Game {
 
     pub(super) fn source_cast_alternatives(&self, actor: Player) -> Vec<PaidCastAlternative> {
         let mut alternatives = Vec::new();
+        let used_zero_prices = std::cell::LazyCell::new(|| {
+            self.state
+                .used_free_hand_permissions
+                .as_deref()
+                .map_or_else(linear::IdSet::default, |rows| linear::IdSet::objects(rows))
+        });
         for &id in legality_work::rows(&self.state.static_sources) {
             // Distinct providers are distinct permissions. Only the fixed
             // fragment list of the current card can duplicate a row.
@@ -183,6 +197,14 @@ impl Game {
             {
                 let provider = self.object_ref(id);
                 let row = match *fragment {
+                    StaticAbilityFragment::CounterLimitedZeroCast(counter)
+                        if !used_zero_prices.contains(linear::identity(Some(provider))) =>
+                    {
+                        PaidCastAlternative::CounterLimitedZero {
+                            provider,
+                            maximum: self.counter_amounts(id).get(counter),
+                        }
+                    }
                     StaticAbilityFragment::SpellAlternativeManaCost(cost) => {
                         PaidCastAlternative::Source {
                             provider,
@@ -652,6 +674,7 @@ impl Game {
                 for &choice in legality_work::rows(cast_alternatives) {
                     let provider = match choice {
                         PaidCastAlternative::Evidence { provider, .. }
+                        | PaidCastAlternative::CounterLimitedZero { provider, .. }
                         | PaidCastAlternative::Source { provider, .. } => provider,
                         _ => unreachable!("only source cast permissions are collected here"),
                     };
@@ -660,6 +683,11 @@ impl Game {
                         last = Some(provider);
                     }
                     let choice = match choice {
+                        PaidCastAlternative::CounterLimitedZero { maximum, .. }
+                            if definition.fixed_mana_value() > maximum =>
+                        {
+                            continue;
+                        }
                         PaidCastAlternative::Source {
                             provider,
                             cost,
@@ -789,6 +817,15 @@ impl Game {
                             _ => None,
                         },
                     },
+                    PaidCastAlternative::CounterLimitedZero { provider, .. } => {
+                        Action::AnnounceCounterLimitedZeroCast {
+                            object: self.object_ref(card),
+                            provider,
+                            face,
+                            flash_surcharge,
+                            origin,
+                        }
+                    }
                     PaidCastAlternative::Source { provider, .. } => {
                         Action::AnnounceCastWithManaAlternative {
                             object: self.object_ref(card),

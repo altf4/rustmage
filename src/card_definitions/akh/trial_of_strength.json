@@ -1,0 +1,76 @@
+{
+  "name": "Trial of Strength",
+  "catalogue_id": 17714,
+  "oracle_id": "b272cb56-dcba-479e-9fba-5b31e616a95f",
+  "facts_sha256": "83b652c0b6c21d7f522c6e1b02bbf72d61cf47706b038e5352d932a0ea58ef1b",
+  "physical_metadata_sha256": "674a9525ae9c6310952733999142702b529d31180f761590067660e93f2c26dc",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TrialOfStrength.java",
+  "java_sha256": "93709dd6644f57afaf87b3a52724f888af12aa6a743c4c894520a69a00bfb70a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldControlledTriggeredAbility.java",
+      "sha256": "febb133cfc64c8de3ed6f341e228fd6b1f73c96a43a8fac22d378d279dad6065"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandSourceEffect.java",
+      "sha256": "3af51f033e9d30c6f946feca7948ce7ee423fdd1314a715820d3ae9d98ca7935"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterControlledPermanent.java",
+      "sha256": "c92e4575c58b761ac506eb2bac05cdf956faa0bd4ab56c812dc1fe3f09a431af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/Beast42Token.java",
+      "sha256": "0a905bfec3b88ab6bce4baea85218d151b07dc60125565ebc2e227411758ed7e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "acadb754-4a3b-4633-b784-252c0e1ab650",
+    "set": "akh",
+    "collector_number": "191",
+    "uri": "https://scryfall.com/card/akh/191/trial-of-strength?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/acadb754-4a3b-4633-b784-252c0e1ab650",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=set&page=2&q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
+    "oracle_text_sha256": "4cca20814651c4dc66a9bee1a069207d88f7d760061f9de7eae47344a8205e11"
+  },
+  "complete": true,
+  "rules_tests": "tests/akh_green_gold_cards.rs::trial_of_strength_makes_a_beast_and_returns_when_cartouche_fights"
+}

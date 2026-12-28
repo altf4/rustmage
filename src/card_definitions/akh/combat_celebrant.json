@@ -1,0 +1,76 @@
+{
+  "name": "Combat Celebrant",
+  "catalogue_id": 17608,
+  "oracle_id": "5e15ff93-99a0-4000-918e-4bd2c257188d",
+  "facts_sha256": "0f603e8cdeb6a547db2bdcba14b602f2185dfde16c696b72b4bf433ec84c0993",
+  "physical_metadata_sha256": "a051cc2d2592556159f4e4a7063b85a98a8f012bcafda821e0a1f7be93491c57",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CombatCelebrant.java",
+  "java_sha256": "0f0061d281dc9c022b38a1eb4d89cfec16de7d0589463b9bfa667fddeb992f63",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesExertSourceTriggeredAbility.java",
+      "sha256": "c4c4655e70a8c4aa7848c8c9f132230e6b980010ef8a98529ea488f2acaf75dc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/AdditionalCombatPhaseEffect.java",
+      "sha256": "52f33fcfab80ac5e2027406daace88dec6cd258ea19421a98551e2d34394efd3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapAllControllerEffect.java",
+      "sha256": "664d70dc64894ba9e46838bace1e88036662b3daee12d0914aa7d8e02c975cc4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ExertAbility.java",
+      "sha256": "a379ebd33134a8c726a15fe30faf25365c5802a2b276973e69e713735e75433f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "28b63c3d-2e55-4343-b49a-11fa602ec473",
+    "set": "akh",
+    "collector_number": "125",
+    "uri": "https://scryfall.com/card/akh/125/combat-celebrant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/28b63c3d-2e55-4343-b49a-11fa602ec473",
+    "type_line": "Creature — Human Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
+    "oracle_text_sha256": "b420253b23d38e0fbcb4b22186480f11169387879b853ba0e49eef3c4438812e"
+  },
+  "complete": true,
+  "rules_tests": "tests/akh_black_red_cards.rs::combat_celebrant_untaps_the_other_attacker_and_cannot_exert_twice"
+}

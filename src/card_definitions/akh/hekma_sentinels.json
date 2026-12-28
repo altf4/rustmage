@@ -1,0 +1,68 @@
+{
+  "name": "Hekma Sentinels",
+  "catalogue_id": 17577,
+  "oracle_id": "90ea758d-3783-47a5-bb18-9ff9377113fb",
+  "facts_sha256": "bf670bf32be9da0e7f4e602e51ec8f0b60e45305289eb251dbcc4f38f2ec65d5",
+  "physical_metadata_sha256": "72d0ea13809efaf4693868f58bb24bcca78eecd7709f78345937bd916466c09d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HekmaSentinels.java",
+  "java_sha256": "b29c961f373b6805e4e1a22674e421f9fc0cbd343e2b657ce6276c6966478fcb",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/CycleOrDiscardControllerTriggeredAbility.java",
+      "sha256": "886012b222a1c311077b5493ebf98042d97cdc34dc8d1e03bb280f718e7db9e0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostSourceEffect.java",
+      "sha256": "f70c5d44d10fe7ecc2e640530cdbf486b741ea8f559b5d5aad2c0324776ea950"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "c9b7e690-e5f7-4d6e-b756-22aea959a612",
+    "set": "akh",
+    "collector_number": "56",
+    "uri": "https://scryfall.com/card/akh/56/hekma-sentinels?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c9b7e690-e5f7-4d6e-b756-22aea959a612",
+    "type_line": "Creature — Human Cleric",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
+    "oracle_text_sha256": "f85a68db3244ce88bc81a62b7a0483081cb2d8cc60a3a34319ce4fd0fd5fce01"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/akh_white_blue_cards.rs::curator_haven_sentinels_and_zenith_observe_a_real_cycle"
+  ]
+}

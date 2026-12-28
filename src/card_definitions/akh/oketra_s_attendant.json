@@ -1,0 +1,73 @@
+{
+  "name": "Oketra's Attendant",
+  "catalogue_id": 17583,
+  "oracle_id": "c45d1df1-92a7-4b36-8e27-1f88c3737bf9",
+  "facts_sha256": "82642c2b1271084ae4557e93cbc61cbea480b762a915a6e55e17bdfd43156d86",
+  "physical_metadata_sha256": "5c8b7894f215ca2c04122d420cdd9d8827c5c705e3c09c53db28e145853f6018",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OketrasAttendant.java",
+  "java_sha256": "bdc4484aaaf68663963b2a941e2490fee1b5d180bf3b04c4a40f5a48088c9be0",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EmbalmAbility.java",
+      "sha256": "7b8e17f54df05a428c6b30ff01d785c7ecfd7e2018948bce0067e70d267ea10f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "6074fe64-8a2d-411e-8d33-97b1c60633e4",
+    "set": "akh",
+    "collector_number": "22",
+    "uri": "https://scryfall.com/card/akh/22/oketras-attendant?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6074fe64-8a2d-411e-8d33-97b1c60633e4",
+    "type_line": "Creature — Bird Soldier",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
+    "oracle_text_sha256": "84b0491acefc18e4960210f3c3667187c7b8d55e8076a2d4b7a09b67de9ae23f"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/akh_white_blue_cards.rs::attendants_cycle_and_embalm_and_vizier_copies_with_exact_exceptions"
+  ]
+}

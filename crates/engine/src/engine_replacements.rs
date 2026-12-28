@@ -118,6 +118,16 @@ pub struct DamageDoublerView {
     pub controller: Player,
     pub recipient: Player,
 }
+/// A resolved replacement that doubles damage from the player's sources through cleanup.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct ControlledDamageDoublerView {
+    pub id: u64,
+    pub source: ObjectRef,
+    pub source_card: Card,
+    pub controller: Player,
+}
+
 /// A resolution-created replacement whose recipient can change controller.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -226,6 +236,7 @@ pub enum CreatureDamageShieldScope {
     CombatToControlledSubtype(&'static str),
     ToArtifactCreatures,
     CombatFromOtherCreatures,
+    FromPermanentUntilNextTurn(ObjectRef),
     FromOrToPermanentUntilNextTurn(ObjectRef),
 }
 impl CreatureDamageShieldScope {
@@ -234,7 +245,10 @@ impl CreatureDamageShieldScope {
     }
 
     pub(super) fn lasts_until_next_turn(self) -> bool {
-        matches!(self, Self::FromOrToPermanentUntilNextTurn(_))
+        matches!(
+            self,
+            Self::FromPermanentUntilNextTurn(_) | Self::FromOrToPermanentUntilNextTurn(_)
+        )
     }
 }
 pub use rustmage_actions::DamagePreventionKind;
@@ -283,6 +297,11 @@ pub struct ReplacementChoiceView {
     pub damage: Option<DamageEvent>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub resolved_damage_effects: Vec<DamageDoublerView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub controlled_damage_doublers: Vec<ControlledDamageDoublerView>,
+    /// Exact minus-one counters that already replaced hits in this damage batch.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub damage_replaced_with_minus_counters: Vec<CounterPlacementView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub creature_damage_redirections: Vec<CreatureDamageRedirectionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -572,6 +591,8 @@ pub(super) struct RoleReflexiveCompletion {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum TokenCompletion {
     None,
+    /// The first copy group was created by embalm. Added groups are independent.
+    Embalm,
     /// Internal result of one owner's part of a simultaneous creation event.
     CollectSimultaneous,
     AttackThisCombat(Option<(ObjectRef, Keywords)>),
@@ -758,7 +779,14 @@ impl TokenBatch {
         }
     }
 
+    fn replace_embalmed_group(&mut self) {
+        if matches!(self.completion, TokenCompletion::Embalm) {
+            self.completion = TokenCompletion::None;
+        }
+    }
+
     fn replace_token_recipes(&mut self, token: Card) {
+        self.replace_embalmed_group();
         for group in &mut self.groups {
             group.token = token;
         }
@@ -768,6 +796,9 @@ impl TokenBatch {
     fn replace_matching_token_recipes(&mut self, kinds: u16, token: Card) {
         for index in 0..self.groups.len() {
             if self.group_matches_kinds(index, kinds) {
+                if index == 0 {
+                    self.replace_embalmed_group();
+                }
                 self.groups[index].token = token;
                 if let Some(recipe) = self.recipes.get_mut(index) {
                     *recipe = None;
@@ -831,6 +862,7 @@ enum DamageReplacementId {
 enum DamageReplacement {
     Printed(ReplacementEffectView),
     Resolved(DamageDoublerView),
+    DoubleControlled(ControlledDamageDoublerView),
     Redirect(CreatureDamageRedirectionView),
     Increase(NoncombatDamageIncreaseView),
     IncreaseByColor(ColorDamageIncreaseView),
@@ -842,6 +874,7 @@ impl DamageReplacement {
         match self {
             Self::Printed(effect) => DamageReplacementId::Printed(effect.source, effect.ability),
             Self::Resolved(effect) => DamageReplacementId::Resolved(effect.id),
+            Self::DoubleControlled(effect) => DamageReplacementId::Resolved(effect.id),
             Self::Redirect(effect) => DamageReplacementId::Resolved(effect.id),
             Self::Increase(effect) => DamageReplacementId::Resolved(effect.id),
             Self::IncreaseByColor(effect) => DamageReplacementId::Resolved(effect.id),
@@ -913,6 +946,7 @@ struct DamageBatch {
     from_white_spell: bool,
     heals: legality_work::Rows<ObjectRef>,
     damage_counters: legality_work::Rows<DamageCounterReceipt>,
+    replacement_counter_placements: legality_work::Rows<CounterPlacement>,
     damage_mills: legality_work::Rows<(Player, u128)>,
     prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
     prevented_for_tokens: Option<SharedVec<(u64, u128)>>,
@@ -941,6 +975,7 @@ impl DamageBatch {
             from_white_spell,
             heals: Default::default(),
             damage_counters: Default::default(),
+            replacement_counter_placements: Default::default(),
             damage_mills: Default::default(),
             prevention_triggers: None,
             prevented_for_tokens: None,
@@ -1186,7 +1221,7 @@ enum Work {
     Damage(DamageBatch),
     DamageCounters(legality_work::Rows<DamageCounterReceipt>),
     DamageMills(legality_work::Rows<(Player, u128)>),
-    /// The rest of a simultaneous damage event waits for wither replacements.
+    /// Other simultaneous damage results wait for their counter placements.
     DamageResults {
         events: legality_work::Rows<DamageEvent>,
         remembering: Option<u64>,
@@ -1314,6 +1349,8 @@ impl ReplacementState {
                         b.events.len() * std::mem::size_of::<DamageEvent>()
                             + b.heals.len() * std::mem::size_of::<ObjectRef>()
                             + b.damage_counters.len() * std::mem::size_of::<DamageCounterReceipt>()
+                            + b.replacement_counter_placements.len()
+                                * std::mem::size_of::<CounterPlacement>()
                             + b.damage_mills.len() * std::mem::size_of::<(Player, u128)>()
                             + prevention_trigger_bytes(&b.prevention_triggers)
                             + b.source_receipt_bytes()
@@ -1368,6 +1405,8 @@ impl ReplacementState {
                         b.events.len() * std::mem::size_of::<DamageEvent>()
                             + b.heals.len() * std::mem::size_of::<ObjectRef>()
                             + b.damage_counters.len() * std::mem::size_of::<DamageCounterReceipt>()
+                            + b.replacement_counter_placements.len()
+                                * std::mem::size_of::<CounterPlacement>()
                             + b.damage_mills.len() * std::mem::size_of::<(Player, u128)>()
                             + prevention_trigger_bytes(&b.prevention_triggers)
                             + b.source_receipt_bytes()
@@ -1500,6 +1539,25 @@ pub(super) fn entry_kind_sensitive<W: super::ability_world::CharacteristicWorld 
                 || !roles.permanent_counter_increases.is_empty()
         })
 }
+/// A positive minus-counter entry needs the prospective creature type.
+pub(super) fn minus_counter_entry_kind_sensitive<
+    W: super::ability_world::CharacteristicWorld + ?Sized,
+>(
+    world: &W,
+    controller: Player,
+) -> bool {
+    world.static_source_candidates().into_iter().any(|id| {
+        let provider = world.object(id);
+        provider.zone == Zone::Battlefield
+            && provider.controller == controller
+            && world
+                .recipe(id)
+                .definition
+                .replacement_effects()
+                .contains(&ReplacementSpec::ReduceControlledCreatureMinusOneCounterPlacement)
+    })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn counters_prohibited<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -1647,6 +1705,9 @@ fn counter_applies(spec: ReplacementSpec, p: &CounterPlacement) -> bool {
         ReplacementSpec::SelfCounters { kind, .. } => {
             (ReplacementFilter::Permanent, Some(kind), false)
         }
+        ReplacementSpec::ReduceControlledCreatureMinusOneCounterPlacement => {
+            return p.kind & 1 != 0 && p.amount.minus_one > 0;
+        }
         ReplacementSpec::CountersPlacedByController if p.placed_by == p.controller => {
             (ReplacementFilter::Permanent, None, false)
         }
@@ -1670,6 +1731,13 @@ fn counter_applies(spec: ReplacementSpec, p: &CounterPlacement) -> bool {
 fn modify_counter(spec: ReplacementSpec, p: &mut CounterPlacement) {
     if spec == ReplacementSpec::Compleated {
         p.amount.loyalty = p.amount.loyalty.saturating_sub(u64::from(p.phyrexian_life));
+        return;
+    }
+
+    if spec == ReplacementSpec::ReduceControlledCreatureMinusOneCounterPlacement {
+        p.amount.minus_one = p.amount.minus_one.saturating_sub(1);
+        // A positive remainder was put by a replacement effect (CR 614.16).
+        p.effect = true;
         return;
     }
 
@@ -2378,6 +2446,22 @@ impl Game {
             recipient: event.player,
         });
     }
+    pub(super) fn double_controlled_damage_this_turn(&mut self, item: &SpellView) {
+        let source = item
+            .source
+            .or_rollback("resolved damage replacement source");
+        let roles = self.state.roles.get_or_insert_default();
+        let id = roles.next_acquisition();
+        roles
+            .controlled_damage_doublers
+            .push(ControlledDamageDoublerView {
+                id,
+                source: source.object,
+                source_card: source.card,
+                controller: item.controller,
+            });
+    }
+
     pub(super) fn increase_damage_to_players_or_battles_this_turn(
         &mut self,
         item: &SpellView,
@@ -2537,6 +2621,12 @@ impl Game {
             }
             _ => None,
         });
+        let creature_recipient = std::cell::LazyCell::new(|| match event.target {
+            Target::Card(id) if self.on_battlefield(id) && self.is_creature(id) => {
+                Some(self.state.objects[id as usize].controller)
+            }
+            _ => None,
+        });
         let mut out = Vec::new();
         for &id in legality_work::rows(&self.state.static_sources) {
             if !self.on_battlefield(id) {
@@ -2575,6 +2665,11 @@ impl Game {
                     }
                     ReplacementSpec::MultiplyControlledDamage(_) => {
                         event.source.controller == object.controller
+                    }
+                    ReplacementSpec::ReplaceControlledNoncombatDamageToOpposingCreaturesWithCounters => {
+                        !event.combat
+                            && event.source.controller == object.controller
+                            && *creature_recipient == Some(object.controller.other())
                     }
                     ReplacementSpec::ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(
                         _,
@@ -2750,6 +2845,20 @@ impl Game {
                             && *planeswalker_recipient == Some(object.controller)
                             && self.damage_prevention_allowed(event)
                     }
+                    ReplacementSpec::PreventOpposingDamageToController(amount) => {
+                        amount != 0
+                            && event.source.controller != object.controller
+                            && event.target == Target::Player(object.controller)
+                            && self.damage_prevention_allowed(event)
+                    }
+                    ReplacementSpec::PreventChosenNameDamageToControllerOrPermanent => {
+                        self.damage_recipient_controller(event) == object.controller
+                            && matches!(
+                                ability_world::CharacteristicWorld::entry_value(self, source),
+                                Some(EntryChoiceValue::CardName(name)) if name.matches(event.source.facts.name)
+                            )
+                            && self.damage_prevention_allowed(event)
+                    }
                     ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount) => {
                         amount != 0
                             && event.source.controller != object.controller
@@ -2861,6 +2970,17 @@ impl Game {
                     .then_some(DamageReplacement::Resolved(effect))
                 }));
             }
+            out.extend(
+                roles
+                    .controlled_damage_doublers
+                    .iter()
+                    .copied()
+                    .filter_map(|effect| {
+                        (effect.controller == event.source.controller
+                            && !applied(DamageReplacementId::Resolved(effect.id)))
+                        .then_some(DamageReplacement::DoubleControlled(effect))
+                    }),
+            );
             if !roles.player_or_battle_damage_increases.is_empty()
                 && match event.target {
                     Target::Player(_) => true,
@@ -3169,6 +3289,10 @@ impl Game {
                                         && self.has_subtype(target, subtype)),
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
+                        CreatureDamageShieldScope::FromPermanentUntilNextTurn(object) => (
+                            event.source.reference == object,
+                            DamagePreventionKind::PermanentUntilNextTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::FromOrToPermanentUntilNextTurn(object) => (
                             event.source.reference == object
                                 || matches!(event.target, Target::Card(id) if self.object_ref(id) == object),
@@ -3357,6 +3481,16 @@ impl Game {
             | ReplacementSpec::DoubleOpponentNoncombatDamage
             | ReplacementSpec::ConditionalDoubleControlledNoncombatDamage { .. }
             | ReplacementSpec::DoubleEquippedDamage => Self::double_damage(event),
+            ReplacementSpec::ReplaceControlledNoncombatDamageToOpposingCreaturesWithCounters => {
+                let Target::Card(recipient) = event.target else {
+                    unreachable!("damage-to-counters replacement requires a creature recipient");
+                };
+                if let Some(placement) = self.damage_minus_one_counter_placement(event, recipient) {
+                    batch.replacement_counter_placements.push(placement);
+                }
+                // The damage is replaced even if the placement is prohibited.
+                event.amount = 0;
+            }
             ReplacementSpec::MultiplyControlledDamage(factor) => {
                 event.amount = event
                     .amount
@@ -3501,7 +3635,8 @@ impl Game {
                     &mut batch.prevention_triggers,
                 );
             }
-            ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount)
+            ReplacementSpec::PreventOpposingDamageToController(amount)
+            | ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount)
             | ReplacementSpec::PreventDamageToEquippedCreature(amount)
             | ReplacementSpec::PreventDamageToControlledPlaneswalkers(amount) => {
                 event.amount = (event.amount - i128::from(amount)).max(0);
@@ -3515,7 +3650,8 @@ impl Game {
             | ReplacementSpec::PreventNoncombatDamageToYouOrOtherPermanent
             | ReplacementSpec::PreventDamageToOtherAttackingSubtype(_)
             | ReplacementSpec::PreventAllDamageToSelfDuringOwnTurn
-            | ReplacementSpec::PreventAllDamageToSelf => event.amount = 0,
+            | ReplacementSpec::PreventAllDamageToSelf
+            | ReplacementSpec::PreventChosenNameDamageToControllerOrPermanent => event.amount = 0,
             _ => unreachable!(),
         }
     }
@@ -3628,7 +3764,9 @@ impl Game {
         let before = batch.events[batch.next];
         match choice {
             DamageReplacement::Printed(effect) => self.modify_damage(effect, batch),
-            DamageReplacement::Resolved(_) => Self::double_damage(&mut batch.events[batch.next]),
+            DamageReplacement::Resolved(_) | DamageReplacement::DoubleControlled(_) => {
+                Self::double_damage(&mut batch.events[batch.next]);
+            }
             DamageReplacement::Redirect(effect) => {
                 if effect.player_and_permanents_this_turn {
                     batch.chosen_player_redirection[effect.controller.index()] = Some(effect.id);
@@ -3668,10 +3806,17 @@ impl Game {
         self.apply_damage_replacement(choice, batch);
     }
     pub(super) fn damage_replacement_candidates_exist(&self, events: &[DamageEvent]) -> bool {
-        events.iter().any(|event| {
-            !self.damage_replacements(event, &[], None).is_empty()
-                || !self.damage_preventions(event, &[]).is_empty()
-        })
+        let has_candidates = || {
+            events.iter().any(|event| {
+                !self.damage_replacements(event, &[], None).is_empty()
+                    || !self.damage_preventions(event, &[]).is_empty()
+            })
+        };
+        if events.len() > 1 {
+            ability_evaluation::during_visit(self, has_candidates)
+        } else {
+            has_candidates()
+        }
     }
     pub(super) fn stage_damage_replacements(
         &mut self,
@@ -4362,34 +4507,43 @@ impl Game {
                 if !self.on_battlefield(id) || !self.is_creature(id) {
                     return None;
                 }
-                let object = self.object_ref(id);
-                let o = &self.state.objects[id as usize];
-                let mut placement = CounterPlacement {
-                    placed_by: event.source.controller,
-                    object,
-                    card: o.card,
-                    owner: o.owner,
-                    controller: o.controller,
-                    protector: self.battle_protector(object),
-                    subtypes: self.granted_subtypes(id),
-                    kind: self.current_kinds(id),
-                    power: self.stats(id).power,
-                    amount: Counters::of(
-                        CounterKind::MinusOne,
-                        u64::try_from(event.amount).capacity("wither counter quantity exhausted"),
-                    ),
-                    // Combat is a turn-based action (CR120.2); noncombat damage
-                    // comes from a spell or ability effect (CR614.16).
-                    effect: !event.combat,
-                    entry_index: None,
-                    phyrexian_life: 0,
-                    private: false,
-                };
-                remove_prohibited_counters(self, &mut placement);
-                placement.amount.has_any().then_some(placement)
+                self.damage_minus_one_counter_placement(event, id)
             })
             .collect()
     }
+
+    fn damage_minus_one_counter_placement(
+        &self,
+        event: &DamageEvent,
+        recipient: CardId,
+    ) -> Option<CounterPlacement> {
+        let object = self.object_ref(recipient);
+        let target = &self.state.objects[recipient as usize];
+        let mut placement = CounterPlacement {
+            placed_by: event.source.controller,
+            object,
+            card: target.card,
+            owner: target.owner,
+            controller: target.controller,
+            protector: self.battle_protector(object),
+            subtypes: self.granted_subtypes(recipient),
+            kind: self.current_kinds(recipient),
+            power: self.stats(recipient).power,
+            amount: Counters::of(
+                CounterKind::MinusOne,
+                u64::try_from(event.amount).capacity("damage counter quantity exhausted"),
+            ),
+            // Combat damage is a turn-based action. Noncombat damage and a
+            // replacement that substitutes counters are effects (CR 614.16).
+            effect: !event.combat,
+            entry_index: None,
+            phyrexian_life: 0,
+            private: false,
+        };
+        remove_prohibited_counters(self, &mut placement);
+        placement.amount.has_any().then_some(placement)
+    }
+
     /// The instructed player places the counters. Cost and effect placements
     /// share replacements while retaining their independent cause.
     pub(super) fn blight_counters(
@@ -4950,6 +5104,7 @@ impl Game {
                 let recipe = self
                     .attached_copy_recipe(choice.source)
                     .or_rollback("applicable attached permanent");
+                b.replace_embalmed_group();
                 b.recipes = b
                     .groups
                     .iter_mut()
@@ -5279,11 +5434,15 @@ impl Game {
         }
         if matches!(
             batch.completion,
-            TokenCompletion::None | TokenCompletion::TemporaryCopy(_)
+            TokenCompletion::None | TokenCompletion::TemporaryCopy(_) | TokenCompletion::Embalm
         ) && self.state.replacements.is_none()
             && self.token_replacements(&batch).is_empty()
         {
             self.begin_token_batch(&mut batch);
+            if matches!(batch.completion, TokenCompletion::Embalm) {
+                self.create_replacement_token_entries(&batch);
+                return;
+            }
             let temporary = match &batch.completion {
                 TokenCompletion::TemporaryCopy(item) => Some(item.as_ref()),
                 _ => None,
@@ -5827,11 +5986,23 @@ impl Game {
                                 self.state.objects[reference.card as usize].damage = 0;
                             }
                         }
-                        let events: Vec<_> = batch
-                            .events
-                            .into_iter()
-                            .filter(|event| !self.damage_event_prevented(event))
-                            .collect();
+                        // Replacements and heals may have altered the world.
+                        // Sample mandatory prevention here before writing damage results.
+                        let multiple = batch.events.len() > 1;
+                        let sample = || {
+                            batch
+                                .events
+                                .into_iter()
+                                .filter(|event| {
+                                    event.amount > 0 && !self.damage_event_prevented(event)
+                                })
+                                .collect::<Vec<_>>()
+                        };
+                        let events = if multiple {
+                            ability_evaluation::during_visit(self, sample)
+                        } else {
+                            sample()
+                        };
                         if !batch.damage_mills.is_empty() {
                             state.work.push_front(Work::DamageMills(batch.damage_mills));
                         }
@@ -5856,7 +6027,8 @@ impl Game {
                             }
                         }
                         let results = self.prepare_damage_results(&events, batch.from_white_spell);
-                        let placements = self.wither_damage_counters(&events);
+                        let mut placements = self.wither_damage_counters(&events);
+                        placements.extend(batch.replacement_counter_placements);
                         let player_events = self.toxic_combat_counters(&events);
                         if placements.is_empty() && player_events.events().is_empty() {
                             self.commit_unprevented_damage_batch(
@@ -6007,6 +6179,8 @@ impl Game {
                             .cloned()
                         && (movement.requires_characteristic_preview(self)
                             || entry_kind_sensitive(self)
+                            || (p.amount.minus_one > 0
+                                && minus_counter_entry_kind_sensitive(self, movement.controller))
                             || entry_power_sensitive(
                                 self,
                                 movement.controller,
@@ -7073,6 +7247,8 @@ impl Game {
                 resolved_permanent_counter_effects: Vec::new(),
                 self_counter_effects: Vec::new(),
                 resolved_damage_effects: Vec::new(),
+                controlled_damage_doublers: Vec::new(),
+                damage_replaced_with_minus_counters: Vec::new(),
                 creature_damage_redirections: Vec::new(),
                 noncombat_damage_increases: Vec::new(),
                 color_damage_increases: Vec::new(),
@@ -7103,6 +7279,7 @@ impl Game {
                 let choosing_replacement = damage_event_order.is_empty();
                 let mut effects = Vec::new();
                 let mut resolved_damage_effects = Vec::new();
+                let mut controlled_damage_doublers = Vec::new();
                 let mut creature_damage_redirections = Vec::new();
                 let mut noncombat_damage_increases = Vec::new();
                 let mut color_damage_increases = Vec::new();
@@ -7120,6 +7297,9 @@ impl Game {
                             }
                             DamageReplacement::Resolved(effect) => {
                                 resolved_damage_effects.push(effect)
+                            }
+                            DamageReplacement::DoubleControlled(effect) => {
+                                controlled_damage_doublers.push(effect)
                             }
                             DamageReplacement::Increase(effect) => {
                                 noncombat_damage_increases.push(effect)
@@ -7153,6 +7333,16 @@ impl Game {
                     role_attachments: Vec::new(),
                     effects,
                     resolved_damage_effects,
+                    controlled_damage_doublers,
+                    damage_replaced_with_minus_counters: batch
+                        .replacement_counter_placements
+                        .iter()
+                        .map(|placement| CounterPlacementView {
+                            recipient: CounterRecipient::Permanent(placement.object),
+                            placed_by: placement.placed_by,
+                            amount: u128::from(placement.amount.get(CounterKind::MinusOne)),
+                        })
+                        .collect(),
                     creature_damage_redirections,
                     noncombat_damage_increases,
                     color_damage_increases,
@@ -7202,6 +7392,8 @@ impl Game {
                 let has_self_replacement = !self_counter_effects.is_empty();
                 Some(ReplacementChoiceView {
                     resolved_damage_effects: Vec::new(),
+                    controlled_damage_doublers: Vec::new(),
+                    damage_replaced_with_minus_counters: Vec::new(),
                     creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
                     color_damage_increases: Vec::new(),
@@ -7273,6 +7465,8 @@ impl Game {
                     token_redirections: Vec::new(),
                     resolved_permanent_counter_effects,
                     resolved_damage_effects: Vec::new(),
+                    controlled_damage_doublers: Vec::new(),
+                    damage_replaced_with_minus_counters: Vec::new(),
                     creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
                     color_damage_increases: Vec::new(),
@@ -7316,6 +7510,8 @@ impl Game {
                     resolved_permanent_counter_effects: Vec::new(),
                     self_counter_effects: Vec::new(),
                     resolved_damage_effects: Vec::new(),
+                    controlled_damage_doublers: Vec::new(),
+                    damage_replaced_with_minus_counters: Vec::new(),
                     creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
                     color_damage_increases: Vec::new(),
@@ -7641,9 +7837,11 @@ impl Game {
                 TokenCompletion::RoleAttachMany(recipients) => recipients.get(group_index).copied(),
                 _ => None,
             };
+            let embalmed = group_index == 0 && matches!(batch.completion, TokenCompletion::Embalm);
             for _ in 0..group.amount {
                 let movement = &mut moves[index];
                 index += 1;
+                movement.embalmed = embalmed;
                 if movement.before.card.role().is_some() {
                     movement.attachment = recipient;
                 }

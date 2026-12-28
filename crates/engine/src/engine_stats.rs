@@ -595,6 +595,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ArtifactTokenActivationReduction(_)
                             | crate::cards::StaticAbilityFragment::ControlledActivationReduction { .. }
                             | crate::cards::StaticAbilityFragment::ControllerNonmanaActivationReduction { .. }
+                            | crate::cards::StaticAbilityFragment::GraveyardCreatureActivationReduction(_)
+                            | crate::cards::StaticAbilityFragment::CyclingZeroManaAtHandSize(_)
                             | crate::cards::StaticAbilityFragment::BoastTwiceOnOwnTurn
                             | crate::cards::StaticAbilityFragment::BoastReductionPerControlledSubtype(_)
                             | crate::cards::StaticAbilityFragment::EquipmentAbilityTargetReduction(_)
@@ -643,12 +645,14 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NoncreatureSpellTax(_)
                             | crate::cards::StaticAbilityFragment::SpellTaxPerPriorCast
                             | crate::cards::StaticAbilityFragment::OpponentCannotCastLinkedNames
+                            | crate::cards::StaticAbilityFragment::OpponentCannotCastChosenName
                             | crate::cards::StaticAbilityFragment::OpponentCannotCastAbilityLinkedNames(_)
                             | crate::cards::StaticAbilityFragment::OpponentNamedSpellTax(_)
                             | crate::cards::StaticAbilityFragment::EnchantedPlayerNamedSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OptionalLifeForColoredPermanent(_)
                             | crate::cards::StaticAbilityFragment::OpponentGraveyardOrExileSpellTax(_)
                             | crate::cards::StaticAbilityFragment::ExileCastForZeroOncePerTurn
+                            | crate::cards::StaticAbilityFragment::CounterLimitedZeroCast(_)
                             | crate::cards::StaticAbilityFragment::SpellAlternativeManaCost(_)
                             | crate::cards::StaticAbilityFragment::SubtypeSpellAlternativeManaCost { .. }
                             | crate::cards::StaticAbilityFragment::SpellAlternativeEvidenceCost(_)
@@ -660,6 +664,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GraveyardCardsCannotBeTargeted
                             | crate::cards::StaticAbilityFragment::OpponentLandTargetingProhibited
                             | crate::cards::StaticAbilityFragment::OpponentOwnLibrarySearchProhibited
+                            | crate::cards::StaticAbilityFragment::OpponentLibrarySearchTopFour
                             | crate::cards::StaticAbilityFragment::OpponentCausedDiscardAndSacrificeProhibited
                             | crate::cards::StaticAbilityFragment::OpponentGraveyardLandPlaysProhibited
                             | crate::cards::StaticAbilityFragment::GraveyardPermanentEntryProhibited
@@ -768,6 +773,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CantAttackAlone
                             | crate::cards::StaticAbilityFragment::CantBlockAlone
                             | crate::cards::StaticAbilityFragment::FlyingCombatRestriction
+                            | crate::cards::StaticAbilityFragment::FlyingCannotAttackControllerOrPlaneswalkers
                             | crate::cards::StaticAbilityFragment::AuraEnchantedCantAttackController
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(_)
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(_)
@@ -814,6 +820,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste
                             | crate::cards::StaticAbilityFragment::CantLoseGame
                             | crate::cards::StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
+                            | crate::cards::StaticAbilityFragment::EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(_)
                             | crate::cards::StaticAbilityFragment::CantLoseFromNonpositiveLife
                             | crate::cards::StaticAbilityFragment::OpposingCreatureHexproofAndWardDisabled
                             | crate::cards::StaticAbilityFragment::IgnoreOpposingHexproof

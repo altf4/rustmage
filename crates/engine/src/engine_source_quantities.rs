@@ -159,6 +159,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                 }
             }
             Instruction::UpToTargets(value)
+            | Instruction::SelectTopLandOrCreatureAtMost(value)
             | Instruction::ReduceNextInstantSorceryCostThisTurn(value)
             | Instruction::RememberCount(value)
             | Instruction::DiscoverScaled(value)

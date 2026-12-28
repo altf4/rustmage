@@ -188,15 +188,16 @@ impl Game {
         }
     }
 
-    pub(super) fn can_pay_by_gaining_life(&self, player: Player) -> bool {
+    /// Use the same prohibition and available effects for optional choices and real gains.
+    pub(super) fn can_gain_life(&self, player: Player) -> bool {
         replacements(self, player).is_some()
     }
     pub(super) fn may_exchange_life_totals(&self, first: Player, second: Player) -> bool {
         let first_life = self.state.players[first.index()].life;
         let second_life = self.state.players[second.index()].life;
         match first_life.cmp(&second_life) {
-            std::cmp::Ordering::Less => self.can_pay_by_gaining_life(first),
-            std::cmp::Ordering::Greater => self.can_pay_by_gaining_life(second),
+            std::cmp::Ordering::Less => self.can_gain_life(first),
+            std::cmp::Ordering::Greater => self.can_gain_life(second),
             std::cmp::Ordering::Equal => true,
         }
     }
@@ -252,7 +253,7 @@ impl Game {
         let life = self.state.players[player.index()].life;
         let power = self.stats(source.id).power;
         let gain = if power > life {
-            if !self.can_pay_by_gaining_life(player) {
+            if !self.can_gain_life(player) {
                 return;
             }
             self.plan_life_gain(

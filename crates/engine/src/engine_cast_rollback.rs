@@ -431,6 +431,7 @@ impl Game {
             | Action::AnnounceExileForZero { object, .. }
             | Action::AnnounceGraveyardFace { object, .. }
             | Action::AnnounceFreeWithOrigin { object, .. }
+            | Action::AnnounceCounterLimitedZeroCast { object, .. }
             | Action::AnnounceCastWithManaAlternative { object, .. }
             | Action::AnnouncePrintedManaAndGraveyardExile { object, .. }
             | Action::AnnouncePrintedManaAlternative { object, .. }

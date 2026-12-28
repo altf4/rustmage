@@ -52,6 +52,7 @@ struct AlternatingLibraryPicks {
 pub(super) enum LibrarySelectionCompletion {
     None,
     MayPutLookedTopInGraveyard,
+    MayPutLookedTopLandOrCreature,
     InspectOnly,
     RememberHandCount,
     RevealHandsInTurnOrder,
@@ -96,6 +97,7 @@ impl LibrarySelectionCompletion {
             && matches!(
                 self,
                 Self::MayPutLookedTopInGraveyard
+                    | Self::MayPutLookedTopLandOrCreature
                     | Self::InspectOnly
                     | Self::RememberEnteredCount(_)
             )
@@ -421,6 +423,31 @@ impl Game {
         effect: LibrarySelectionEffect,
     ) -> bool {
         self.start_library_selection_completion(item, effect, LibrarySelectionCompletion::None)
+    }
+
+    pub(super) fn start_top_land_or_creature(
+        &mut self,
+        item: &SpellView,
+        amount: AmountValue,
+    ) -> bool {
+        self.start_library_selection_completion(
+            item,
+            LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    look: 1,
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Kinds(1 | 2),
+                    optional: true,
+                    reveal: false,
+                    remainder: LibraryRemainder::Keep,
+                },
+                look: LibraryLook::Fixed(1),
+                destination: LibraryPickDestination::Battlefield,
+                public: false,
+                maximum_mana_value: Some(amount),
+            },
+            LibrarySelectionCompletion::MayPutLookedTopLandOrCreature,
+        )
     }
 
     fn reveal_through_first_library_creature(
@@ -759,6 +786,7 @@ impl Game {
         match completion {
             LibrarySelectionCompletion::None
             | LibrarySelectionCompletion::MayPutLookedTopInGraveyard
+            | LibrarySelectionCompletion::MayPutLookedTopLandOrCreature
             | LibrarySelectionCompletion::InspectOnly
             | LibrarySelectionCompletion::RevealHandsInTurnOrder => {}
             LibrarySelectionCompletion::BattlefieldFallbackToHand { .. }
@@ -982,8 +1010,11 @@ impl Game {
                         _ => true,
                     }
                     && maximum_mana_value.is_none_or(|max| {
-                        u128::from(self.state.objects[r.card as usize].card.fixed_mana_value())
-                            <= max
+                        (completion == LibrarySelectionCompletion::MayPutLookedTopLandOrCreature
+                            && self.current_kinds(r.card) & 2 != 0)
+                            || u128::from(
+                                self.state.objects[r.card as usize].card.fixed_mana_value(),
+                            ) <= max
                     })
             })
             .collect();

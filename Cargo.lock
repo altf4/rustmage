@@ -71,6 +71,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmage-cards-akh"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
 name = "rustmage-cards-big"
 version = "0.1.0"
 dependencies = [
@@ -531,6 +538,7 @@ version = "0.1.0"
 dependencies = [
  "rustmage-card-types",
  "rustmage-cards-afr",
+ "rustmage-cards-akh",
  "rustmage-cards-big",
  "rustmage-cards-blb",
  "rustmage-cards-bro",

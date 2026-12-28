@@ -1,0 +1,66 @@
+{
+  "name": "Watchful Naga",
+  "catalogue_id": 17715,
+  "oracle_id": "21932be9-cdfb-48d9-87c7-3d62eca98150",
+  "facts_sha256": "7eecbcbdd40adba8d3d60ec8576e280314112dee4205b86ad6713da7a78c67d4",
+  "physical_metadata_sha256": "8ba7de63005fb9a19d96bb068b5c5ef42fa38d0ffb244b92d27a58fa0b5dcfe7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WatchfulNaga.java",
+  "java_sha256": "394f3e6809e81d4fae8008087ba88a77af9b2f3ee715d7aca0535f432a6f3583",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesExertSourceTriggeredAbility.java",
+      "sha256": "c4c4655e70a8c4aa7848c8c9f132230e6b980010ef8a98529ea488f2acaf75dc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ExertAbility.java",
+      "sha256": "a379ebd33134a8c726a15fe30faf25365c5802a2b276973e69e713735e75433f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "b0ae361e-20e2-4388-bd82-ce041f427495",
+    "set": "akh",
+    "collector_number": "193",
+    "uri": "https://scryfall.com/card/akh/193/watchful-naga?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b0ae361e-20e2-4388-bd82-ce041f427495",
+    "type_line": "Creature — Snake Wizard",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=set&page=2&q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "3b14ac6c137894b578b5290df6ec52849b68435dd908e8c083cfdfcb702455ed",
+    "oracle_text_sha256": "ea53c62957b19aadc6b25cb412955b0889894823d82ec4ec9793346aee891c08"
+  },
+  "complete": true,
+  "rules_tests": "tests/akh_green_gold_cards.rs::champion_and_watchful_naga_turn_exert_into_private_deploy_and_draw"
+}

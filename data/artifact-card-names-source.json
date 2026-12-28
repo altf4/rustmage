@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "source": "https://api.scryfall.com/cards/search?q=t%3Aartifact+game%3Apaper&unique=cards&order=name",
+  "facts_snapshot": "data/artifact-card-name-facts.json",
+  "facts_sha256": "5a3d0b111b678302562e7670fefc93d44fdec7732d0e1db65be45f619ea07fdc",
+  "selectable_names_sha256": "8a50062ea0bec42d9fbbed20d2de5ce5f0bf462da47caf8415f2817e6441c7d3",
+  "interchangeable_names_sha256": "1ae09acb7ba69f6cea08dd643c98142e460b551aff16548a6f64fcc0420870e5",
+  "standard_cards_sha256": "8ec8f5bfe381d96fbea5cf233f1d208b0ee5f8042baf611ac35eec9fc684eac6",
+  "name_count": 3871,
+  "packed_sha256": "bf39faa5b0e9a058165020392d1657fb3ec60fce56978325fc37fd641e275305",
+  "rule": "CR201.4a-g. Choose by each Oracle face type, then close over interchangeable names and restrict to selectable names.",
+  "rules_source": "https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.pdf",
+  "derivation": "python3 scripts/artifact_card_names.py"
+}

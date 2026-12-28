@@ -112,9 +112,14 @@ impl Game {
             embalm: true,
             ..CopyExceptions::NONE
         });
-        // The created token is not cast; its entry X is zero, independent of the
-        // X chosen to pay the graveyard activation's mana cost.
-        self.stage_copy_creation(item.controller, recipe, 1);
+        // The created token is not cast; its entry X is independent of the
+        // activation. Carry embalm provenance separately from its copiable values.
+        self.stage_copy_creation_inner(
+            item.controller,
+            recipe,
+            1,
+            replacements::TokenCompletion::Embalm,
+        );
     }
     pub(super) fn create_eternalized_source_copy(&mut self, item: &SpellView) {
         let Some(source) = item.source else { return };

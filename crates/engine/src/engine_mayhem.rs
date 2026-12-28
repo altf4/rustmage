@@ -36,6 +36,25 @@ impl Game {
             })
     }
 
+    pub(super) fn return_discarded_this_turn_to_hand(&mut self, player: Player) {
+        let cards: Vec<_> = self
+            .state
+            .mayhem_discards
+            .iter()
+            .flat_map(|rows| rows.iter())
+            .filter_map(|row| {
+                let object = &self.state.objects[row.card as usize];
+                (object.owner == player
+                    && object.is_card()
+                    && object.zone == Zone::Graveyard
+                    && self.object_ref(row.card) == *row)
+                    .then_some(row.card)
+            })
+            .collect();
+        let events = self.move_objects_raw(&cards, Zone::Hand);
+        self.finish_zone_events(&events, &[]);
+    }
+
     pub(super) fn visit_mayhem_casts(
         &self,
         player: Player,

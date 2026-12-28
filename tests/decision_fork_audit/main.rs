@@ -13,6 +13,15 @@ use rustmage_core::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+mod akh_choices;
+mod akh_combat;
+mod akh_counter_limited_cast;
+mod akh_cycling;
+mod akh_damage;
+mod akh_embalm_copy;
+mod akh_fallback;
+mod akh_opponent_choices;
+mod akh_search;
 mod announcements;
 mod batches;
 mod combat;
@@ -343,6 +352,13 @@ fn rix_citys_blessing_legend_fork() {
 }
 
 #[test]
+fn akh_search_window_forks() {
+    let mut audit = Audit::default();
+    akh_search::exercise(&mut audit);
+    audit.check(&[K::EffectSearch]);
+}
+
+#[test]
 fn hou_aftermath_forks() {
     let mut audit = Audit::default();
     hou_aftermath::exercise(&mut audit);
@@ -393,4 +409,37 @@ fn xln_white_blue_forks() {
     let mut audit = Audit::default();
     xln_white_blue::exercise(&mut audit);
     audit.check(&[K::Targets, K::EffectOptional]);
+}
+
+#[test]
+fn akh_combat_exert_forks() {
+    let mut audit = Audit::default();
+    akh_combat::exercise(&mut audit);
+    audit.check(&[K::AttackExert, K::AttackPayment]);
+}
+
+#[test]
+fn akh_choice_rules_forks() {
+    let mut audit = Audit::default();
+    akh_choices::exercise(&mut audit);
+    audit.check(&[
+        K::CardName,
+        K::EffectChoice,
+        K::EffectLibrarySelection,
+        K::ResolutionCasts,
+    ]);
+}
+
+#[test]
+fn akh_counter_limited_cast_forks() {
+    let mut audit = Audit::default();
+    akh_counter_limited_cast::exercise(&mut audit);
+    audit.check(&[K::Priority, K::PayCosts]);
+}
+
+#[test]
+fn akh_opponent_choice_forks() {
+    let mut audit = Audit::default();
+    akh_opponent_choices::exercise(&mut audit);
+    audit.check(&[K::EffectChoice, K::HandCardChoice]);
 }

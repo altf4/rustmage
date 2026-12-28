@@ -1387,7 +1387,10 @@ impl Game {
                 if self.object_ref(object.card) == object
                     && self.state.objects[object.card as usize].zone == Zone::Exile
                 {
-                    self.move_object(object.card, Zone::Graveyard);
+                    // A declined madness spell reaches the graveyard as the
+                    // continuation of the discard, with a new exact incarnation.
+                    let event = self.move_object(object.card, Zone::Graveyard);
+                    self.record_mayhem_discards(std::slice::from_ref(&event));
                 }
             }
         }

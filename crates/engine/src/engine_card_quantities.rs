@@ -93,6 +93,7 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
                 read_counter_amount(value, kinds);
             }
             Instruction::UpToTargets(value)
+            | Instruction::SelectTopLandOrCreatureAtMost(value)
             | Instruction::RememberCount(value)
             | Instruction::DiscoverScaled(value)
             | Instruction::IfAmountAtLeast { value, .. }

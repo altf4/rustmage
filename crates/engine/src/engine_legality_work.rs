@@ -236,6 +236,7 @@ thread_local! {
     static ENCHANTED_PLAYER_LAYER_ROWS: Cell<usize> = const { Cell::new(0) };
     static LAYER_SIX_DEPENDENCY_ROWS: Cell<usize> = const { Cell::new(0) };
     static ENCHANTED_PLAYER_ENTRY_PREVIEWS: Cell<usize> = const { Cell::new(0) };
+    static FLYING_ATTACK_PROVIDER_ROWS: Cell<usize> = const { Cell::new(0) };
     static SOURCE_CONDITIONAL_KEYWORD_ROWS: Cell<usize> = const { Cell::new(0) };
     static DAMAGE_REDIRECTION_SUFFIX_ROWS: Cell<usize> = const { Cell::new(0) };
     // Separate menu construction, display and a single raw proposal.
@@ -287,6 +288,10 @@ impl Game {
         DAMAGE_REDIRECTION_SUFFIX_ROWS.replace(0)
     }
 
+    pub fn take_flying_attack_provider_rows() -> usize {
+        FLYING_ATTACK_PROVIDER_ROWS.replace(0)
+    }
+
     pub fn take_source_conditional_keyword_rows() -> usize {
         SOURCE_CONDITIONAL_KEYWORD_ROWS.replace(0)
     }
@@ -328,6 +333,11 @@ impl Game {
 pub(super) fn damage_redirection_suffix_rows(_count: usize) {
     #[cfg(feature = "test-support")]
     DAMAGE_REDIRECTION_SUFFIX_ROWS.set(DAMAGE_REDIRECTION_SUFFIX_ROWS.get().saturating_add(_count));
+}
+
+#[cfg(feature = "test-support")]
+pub(super) fn flying_attack_provider_row() {
+    FLYING_ATTACK_PROVIDER_ROWS.set(FLYING_ATTACK_PROVIDER_ROWS.get() + 1);
 }
 
 #[inline]

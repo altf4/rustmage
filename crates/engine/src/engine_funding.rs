@@ -63,7 +63,7 @@ impl FundingGoal {
         self.source
             .as_ref()
             .map_or(0, |(_, index, _, definition, _, route)| {
-                if route.replaces_printed_cost() {
+                if route.waives_printed_mana() {
                     0
                 } else {
                     definition.activation_snow_cost(*index)

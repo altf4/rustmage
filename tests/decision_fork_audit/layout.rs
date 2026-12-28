@@ -70,6 +70,7 @@ check_record!(
     replay [
         zone_changes, damage_sources, damage_to_players, pirate_combat_damage,
         noncombat_damage_received, activated_permanents, cast_names, declared_blockers,
+        zombie_block_opponents,
         plus_one_counter_recipients, plus_one_counters_put_on_controlled_creatures
     ]
 );
@@ -191,7 +192,7 @@ check_record!(
     entries::EntryMove,
     switch [],
     replay [
-        token_creation, establishes_day, entry_emblem, exile_preparation, devour_preparation,
+        token_creation, embalmed, establishes_day, entry_emblem, exile_preparation, devour_preparation,
         riot, copy_preparation, delayed_return_exile, exile_on_exit,
         attach_to_controlled_creature, uses_next_enchantment_creature_counters, choice,
         attachment_copy, gift, before, zone_plan, source_before, meld, craft_materials,
@@ -310,7 +311,7 @@ check_record!(
         extra_land_plays_remaining, extra_land_plays_granted,
         nonland_permanents_entered_this_turn, lands_entered_this_turn,
         mount_or_vehicle_entries_this_turn, spells_cast_this_turn, dilemmas_faced_this_turn,
-        has_cast_spell_this_game, spell_mana_spent_this_turn, instant_sorcery_cast_this_turn,
+        has_cast_spell_this_game, approach_casts, spell_mana_spent_this_turn, instant_sorcery_cast_this_turn,
         multicolored_cast_count, creature_spells_cast_this_turn, equip_activated_this_turn,
         cards_drawn_this_turn, scried_or_surveilled_this_turn, surveilled_this_turn, committed_crime_this_turn,
         loyalty_ability_activated_this_turn, legend_rule_ignored_this_turn,
@@ -335,7 +336,7 @@ check_record!(
         card, copy_kind, owner, controller, zone, generation, phased_out_under,
         phased_out_indirectly, tapped, summoning_sick, flashback, entered_from_cast_spell,
         entered_kicked,
-        cast_marker, damage, damaged_this_turn, dealt_damage_this_turn, targeted_this_turn_by,
+        cast_marker, damage, damaged_this_turn, dealt_damage_this_turn, targeted_this_turn_by, exerted_this_turn,
         dealt_damage_this_incarnation, dealt_combat_damage_this_incarnation,
         deathtouch_since_sba, growth, gained_keywords, counters, used_abilities, loyalty_usage,
         class_level, attached_to, attached_to_player
@@ -359,7 +360,7 @@ check_record!(
         resolved_ability_modifications, ability_removal_sources, characteristic_sources,
         control_change_sources, melded_permanents, merge_departure_orders, merged,
         merge_activations, meld_departure_orders, harnessed, regeneration_shields, source_prevention, damage_life_floors,
-        player_damage_shields, creature_damage_shields, damage_doublers,
+        player_damage_shields, creature_damage_shields, damage_doublers, controlled_damage_doublers,
         creature_damage_redirections, token_doublers, token_redirections, noncombat_damage_increases,
         color_damage_increases,
         player_or_battle_damage_increases, creature_counter_increases, permanent_counter_increases,
@@ -491,10 +492,12 @@ check_record!(
         remembered_copy_recipes,
         sacrificed_power, sacrificed_mana_value, discard_after, optional_wheel, color_sequence,
         discards, selected_discards, milled, discarded_card, discarded_kinds, milled_selection,
-        library, selection, return_attachment, search, deferred_search_shuffle, search_result,
-        exile_name_search, optional_searches, choice
+        library, selection, return_attachment, search, library_search_window,
+        deferred_search_shuffle, search_result, exile_name_search, optional_searches, choice
     ]
 );
+
+check_record!(search::LibrarySearchWindow, switch [], replay [owner, cards]);
 
 check_record!(
     search::SearchChoice,
@@ -517,10 +520,10 @@ check_record!(
     switch [],
     replay [
         behold_required, maximum_timing_x, origin_alternative_cost, spectacle_cost, item, spec, plan, group,
-        trigger, payment, cost, equip_zero_available, exhaust_reuse_authorized,
+        trigger, payment, cost, equip_zero_available, cycling_zero_mana_available, exhaust_reuse_authorized,
         activation_cost_route, total_cost, activation_discount, activation_generic_increase,
         activation_choice, activation_reductions, spell_order_costs, foretold_face,
-        limited_cast_permission, origin_counter_cost, origin_additional_cost, counter_payment,
+        limited_cast_permission, zero_cast_provider, origin_counter_cost, origin_additional_cost, counter_payment,
         attempt_id, pay_window, production, mana_output, additional, additional_life, defiler_selection,
         additional_group_complete, additional_group, creature_counter_cost, forage, casualty,
         conspire, cast_costs, evidence, convoke, harmonizer, harmonize_discount, additional_paid
@@ -596,9 +599,16 @@ check_record!(
 check_record!(
     replacements::DamageBatch,
     switch [],
-    replay [paused, events, remembering, heals, damage_counters, damage_mills, prevention_triggers,
+    replay [paused, events, remembering, heals, damage_counters, replacement_counter_placements,
+        damage_mills, prevention_triggers,
         prevented_for_tokens, whole_event_shields, used_preventions, chosen_player_redirection, redirect_recipients,
         order, next, used, from_white_spell]
+);
+
+check_record!(
+    ControlledDamageDoublerView,
+    switch [],
+    replay [id, source, source_card, controller]
 );
 
 check_record!(

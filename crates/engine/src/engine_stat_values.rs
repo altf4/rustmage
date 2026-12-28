@@ -259,6 +259,29 @@ impl Game {
             && filter.subtype.is_none_or(|s| subtypes(id).has(o.card, s))
             && (!filter.basic || (kinds(id, o) & 2 != 0 && o.card.is_basic_land()))
     }
+    pub(super) fn exact_source_matches_count<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        inclusive: CountFilter,
+        source: ObjectRef,
+        owner: Player,
+    ) -> bool {
+        let id = source.card;
+        (id as usize) < self.state.objects.len() && {
+            let object = world.object(id);
+            object.generation == source.generation
+                && Self::count_object_matches(
+                    inclusive,
+                    source,
+                    owner,
+                    id,
+                    object,
+                    &|id| world.subtypes(id),
+                    &|id, _| world.kinds(id),
+                )
+        }
+    }
+
     pub(super) fn count_filter_in_world<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
@@ -266,14 +289,22 @@ impl Game {
         source: ObjectRef,
         owner: Player,
     ) -> i128 {
-        // An inclusive filter and controller determine the count in a single world visit.
-        let share =
-            !filter.other && matches!(filter.zone, CountZone::Battlefield | CountZone::Graveyard);
+        // Share the inclusive count. An "other" filter removes the exact source
+        // only if it still contributes to the same live filter.
+        let share = matches!(filter.zone, CountZone::Battlefield | CountZone::Graveyard);
+        let inclusive = if share {
+            CountFilter {
+                other: false,
+                ..filter
+            }
+        } else {
+            filter
+        };
         let count = || {
             #[cfg(feature = "test-support")]
-            record_count_walk(filter, self.state.objects.len());
+            record_count_walk(inclusive, self.state.objects.len());
             #[cfg(feature = "test-support")]
-            if share && filter.zone == CountZone::Battlefield && filter.basic {
+            if share && inclusive.zone == CountZone::Battlefield && inclusive.basic {
                 BASIC_LAND_COUNT_ROWS.set(BASIC_LAND_COUNT_ROWS.get() + self.state.objects.len());
             }
             let subtypes = |id| world.subtypes(id);
@@ -285,7 +316,7 @@ impl Game {
                 .filter(|&(id, _)| {
                     let id = id as CardId;
                     Self::count_object_matches(
-                        filter,
+                        inclusive,
                         source,
                         owner,
                         id,
@@ -297,11 +328,16 @@ impl Game {
                 .count()
         };
         let count = if share {
-            ability_evaluation::filtered_count(world, filter, owner, None, count)
+            ability_evaluation::filtered_count(world, inclusive, owner, None, count)
         } else {
             count()
         };
         count as i128
+            - i128::from(
+                share
+                    && filter.other
+                    && self.exact_source_matches_count(world, inclusive, source, owner),
+            )
     }
 
     pub(super) fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
@@ -1813,6 +1849,9 @@ impl Game {
                 self.cycling_cards_in_graveyard(owner)
             }
             AmountValue::ControllerLibrarySize => self.library_card_count(owner) as u128,
+            AmountValue::ControllerTappedCreatures => self
+                .characteristic_query()
+                .controlled_tapped_creatures(owner),
             AmountValue::ControllerHandDeficit(n) => {
                 u128::from(n).saturating_sub(self.hand_count(owner) as u128)
             }

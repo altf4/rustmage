@@ -498,6 +498,31 @@ impl Game {
         enforce_sacrifice_prohibition: bool,
         picks: &EffectPicks<'_>,
     ) -> bool {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::KeepGraveyardCardsThenExileOthers
+                | EffectChoiceKind::ChooseCreatureForOpponentToControl
+        ) {
+            let Some(candidate) = self.state.objects.get(object.card as usize) else {
+                return false;
+            };
+            if self.object_ref(object.card) != object || picks.contains(object) {
+                return false;
+            }
+            return match choice.kind {
+                EffectChoiceKind::KeepGraveyardCardsThenExileOthers => {
+                    candidate.zone == Zone::Graveyard
+                        && candidate.owner == player
+                        && candidate.is_card()
+                }
+                EffectChoiceKind::ChooseCreatureForOpponentToControl => {
+                    candidate.zone == Zone::Battlefield
+                        && candidate.controller == player
+                        && self.is_creature(object.card)
+                }
+                _ => unreachable!(),
+            };
+        }
         if discard_events::is_discard_or_sacrifice(choice.kind)
             && self.resolution_discard_or_sacrifice_prohibited(player)
         {
@@ -985,7 +1010,8 @@ impl Game {
                 && o.is_card()
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
                 && (o.zone != Zone::Library
-                    || !self.resolution_library_search_prohibited(player, owner))
+                    || (self.library_search_contains(owner, object.card)
+                        && !self.resolution_library_search_prohibited(player, owner)))
                 && self.object_ref(object.card) == object
                 && outside_names::matches(o.card, name)
                 && !picks.contains(object);
@@ -995,7 +1021,8 @@ impl Game {
                 && o.is_card()
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
                 && (o.zone != Zone::Library
-                    || !self.resolution_library_search_prohibited(player, owner))
+                    || (self.library_search_contains(owner, object.card)
+                        && !self.resolution_library_search_prohibited(player, owner)))
                 && self.object_ref(object.card) == object
                 && crate::card_names::same_name(o.card.name(), name)
                 && !picks.contains(object);
@@ -3490,6 +3517,17 @@ impl Game {
                     .capacity("graveyard choice count exhausted");
                 continue;
             }
+            if kind == EffectChoiceKind::KeepGraveyardCardsThenExileOthers {
+                assert!(amount > 0, "positive graveyard keep count");
+                if self
+                    .effect_candidates(&choice, player)
+                    .nth(amount as usize)
+                    .is_some()
+                {
+                    choice.required[player.index()] = amount;
+                }
+                continue;
+            }
             let available = if kind == EffectChoiceKind::OrderExiledTypeReplacements {
                 self.exiled_type_candidates(player).count()
             } else {
@@ -4531,7 +4569,47 @@ impl Game {
             .choice
             .take()
             .or_rollback("pending choice");
-        if let EffectChoiceKind::SacrificeUnlessLoseLife { affected, life } = choice.kind {
+        if choice.kind == EffectChoiceKind::KeepGraveyardCardsThenExileOthers {
+            let ids: Vec<_> = self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(|(id, object)| {
+                    let seat = object.owner.index();
+                    (choice.required[seat] != 0
+                        && object.zone == Zone::Graveyard
+                        && object.is_card()
+                        && !choice.selected[seat].contains(&self.object_ref(id as CardId)))
+                    .then_some(id as CardId)
+                })
+                .collect();
+            let events = self.move_objects_raw(&ids, Zone::Exile);
+            self.finish_zone_events(&events, &[]);
+            return false;
+        }
+        if choice.kind == EffectChoiceKind::ChooseCreatureForOpponentToControl {
+            let controller = self.state.active_resolution().item.controller;
+            let transfers: Vec<_> = [Player::P0, Player::P1]
+                .into_iter()
+                .flat_map(|player| {
+                    choice.selected[player.index()]
+                        .iter()
+                        .copied()
+                        .map(move |object| (player, object))
+                })
+                .filter(|&(player, object)| {
+                    self.on_battlefield(object.card)
+                        && self.object_ref(object.card) == object
+                        && self.state.objects[object.card as usize].controller == player
+                        && self.is_creature(object.card)
+                })
+                .map(|(_, object)| (object, controller))
+                .collect();
+            self.record_fixed_control_batch(transfers);
+            return false;
+        }
+        if let EffectChoiceKind::SacrificeUnlessLoseLife { affected, life, .. } = choice.kind {
             let sacrifices: Vec<_> = [self.state.active, self.state.active.other()]
                 .into_iter()
                 .filter_map(|player| {
@@ -5913,7 +5991,10 @@ impl Game {
             .or_rollback("pending choice");
         if matches!(
             choice.kind,
-            EffectChoiceKind::SacrificeUnlessLoseLife { .. }
+            EffectChoiceKind::SacrificeUnlessLoseLife {
+                required: false,
+                ..
+            }
         ) {
             choice.required[player.index()] = 0;
             if !self.advance_effect_choice() {
@@ -6061,6 +6142,7 @@ impl Game {
         };
         let (owner, name, remember_exiles) = *search;
         let item = resolution.item.clone();
+        self.begin_library_search_window(item.controller, owner);
         self.start_effect_choice(
             &item,
             EffectChoiceKind::CoverUpSearch {
@@ -6092,6 +6174,7 @@ impl Game {
             .or_rollback("active resolution")
             .chosen_card_name
             .or_rollback("preceding card-name choice");
+        self.begin_library_search_window(item.controller, owner);
         self.start_effect_choice(
             item,
             EffectChoiceKind::NamedSearch {
@@ -6135,6 +6218,7 @@ impl Game {
             _ => unreachable!(),
         };
         let player = self.state.active_resolution().item.controller;
+        self.clear_library_search_window();
         if owner == player && !self.resolution_library_search_prohibited(player, owner) {
             self.library_searched(player);
         }
@@ -6221,11 +6305,13 @@ impl Game {
                         .objects
                         .iter()
                         .enumerate()
-                        .filter(|(_, object)| {
+                        .filter(|(id, object)| {
                             object.owner == owner
                                 && object.is_card()
                                 && (object.zone == Zone::Hand
-                                    || (!library_prohibited && object.zone == Zone::Library))
+                                    || (!library_prohibited
+                                        && object.zone == Zone::Library
+                                        && self.library_search_contains(owner, *id as CardId)))
                         })
                         .map(|(id, _)| self.object_view(id as CardId))
                         .collect(),
@@ -6279,7 +6365,10 @@ impl Game {
             optional: choice.skip_to.is_some()
                 || matches!(
                     choice.kind,
-                    EffectChoiceKind::SacrificeUnlessLoseLife { .. }
+                    EffectChoiceKind::SacrificeUnlessLoseLife {
+                        required: false,
+                        ..
+                    }
                 )
                 || choice.kind.any_number_selection()
                 || choice.kind.ordered_permanent_choice()

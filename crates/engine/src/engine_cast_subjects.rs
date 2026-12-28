@@ -72,6 +72,8 @@ impl Game {
     }
 
     fn flying_combat_rule(&self, source: CardId) -> bool {
+        #[cfg(feature = "test-support")]
+        legality_work::flying_attack_provider_row();
         self.on_battlefield(source)
             && self.state.objects[source as usize]
                 .card
@@ -156,7 +158,8 @@ impl Game {
         {
             return false;
         }
-        if let Some(player) = self.player_or_planeswalker_defender(defender)
+        let protected_seat = self.player_or_planeswalker_defender(defender);
+        if let Some(player) = protected_seat
             && (self.state.combat_rules.as_ref().is_some_and(|rules| {
                 rules.player_attack_prohibitions[actor.index()] & (1 << player.index()) != 0
             }) || self.aura_protects_defender(attacker, player))
@@ -188,14 +191,16 @@ impl Game {
                 return false;
             }
         }
-        let CombatDefender::Player(player) = defender else {
+        let Some(player) = protected_seat else {
             return true;
         };
-        !self.keywords(attacker).contains(Keywords::FLYING)
-            || !self.state.static_sources.iter().any(|&source| {
-                self.state.objects[source as usize].controller == player
-                    && self.flying_combat_rule(source)
-            })
+        let restrictions = ability_evaluation::flying_attack_restrictions(self);
+        let seats = match defender {
+            CombatDefender::Player(_) => restrictions.players,
+            CombatDefender::Planeswalker(_) => restrictions.planeswalkers,
+            CombatDefender::Battle(_) => return true,
+        };
+        seats & (1 << player.index()) == 0 || !self.keywords(attacker).contains(Keywords::FLYING)
     }
 
     pub(super) fn flying_block_forbidden(&self, blocker: CardId, attacker: CardId) -> bool {

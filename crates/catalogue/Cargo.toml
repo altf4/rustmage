@@ -13,6 +13,7 @@ doctest = false
 [dependencies]
 rustmage-card-types = { path = "../engine/card-types", version = "=0.1.0" }
 rustmage-cards-afr = { path = "../cards/afr", version = "=0.1.0" }
+rustmage-cards-akh = { path = "../cards/akh", version = "=0.1.0" }
 rustmage-cards-big = { path = "../cards/big", version = "=0.1.0" }
 rustmage-cards-blb = { path = "../cards/blb", version = "=0.1.0" }
 rustmage-cards-bro = { path = "../cards/bro", version = "=0.1.0" }

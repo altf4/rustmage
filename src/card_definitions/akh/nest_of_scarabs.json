@@ -1,0 +1,71 @@
+{
+  "name": "Nest of Scarabs",
+  "catalogue_id": 17642,
+  "oracle_id": "1f21cf59-6390-44b4-ab2e-ef290dfd8c85",
+  "facts_sha256": "67f9d6c1d18175d42a6d17545b1bf8f417559450e10b69a5d79dbbc7d8284413",
+  "physical_metadata_sha256": "5d27def8801362e238d4e0a7520be526ecb1e25140107136939b9194552a1991",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NestOfScarabs.java",
+  "java_sha256": "47becd5dac7600b872c666d3174b58e6600cc86b2f380f0000dd878a37929e3b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/PutCounterOnPermanentTriggeredAbility.java",
+      "sha256": "f333016822bde02a6e1be7257787d3031615b525220bf0e7403a392289f4e5d3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/EffectKeyValue.java",
+      "sha256": "f3d92e04fec099ffc04453e48ec3ca41730605fe82cf2b928d3be1ce9760aa1e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "4fbb9e86cbb05606d932a4e961c1bd25ef4b1e92fb7ba9271d2ce53c3311bcd4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/NestOfScarabsBlackInsectToken.java",
+      "sha256": "a399b0f48220e5ee39068f79315acd1338dd78db4a6fbe75c9a3b1025191f94e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "97aa6b45-055a-411e-b2db-b373a4d3826d",
+    "set": "akh",
+    "collector_number": "101",
+    "uri": "https://scryfall.com/card/akh/101/nest-of-scarabs?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/97aa6b45-055a-411e-b2db-b373a4d3826d",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aakh+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "04586a736687e623fa1a39f76869c385d7926773fe0ae4ad2c62c4e5219f6daf",
+    "oracle_text_sha256": "8c8b50914bbcce4b2944ee21b2c40cb0d6569858ddcb123bd9d3013ac4797a79"
+  },
+  "complete": true,
+  "rules_tests": "tests/akh_black_red_cards.rs::black_entry_counters_target_your_creatures_and_report_actual_placement"
+}

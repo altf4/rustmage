@@ -426,13 +426,14 @@ pub mod sagas;
 #[path = "engine_shield_harness.rs"]
 pub mod shield_harness;
 pub use replacements::{
-    ColorDamageIncreaseView, CopiedSagaLoreView, CreatedTokenChoiceView,
-    CreatureCounterIncreaseView, CreatureDamageRedirectionView, CreatureDamageShieldScope,
-    CreatureDamageShieldView, DamageDoublerView, DamageEventOrderView, DamagePreventionKind,
-    DamagePreventionView, DamageSourceCounterView, NoncombatDamageIncreaseView,
-    PermanentCounterIncreaseView, PlayerCounterPlacementView, PlayerOrBattleDamageIncreaseView,
-    ProliferateReplacementView, ReplacementChoiceView, ReplacementEffectView,
-    SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView, TokenRedirectionView,
+    ColorDamageIncreaseView, ControlledDamageDoublerView, CopiedSagaLoreView,
+    CreatedTokenChoiceView, CreatureCounterIncreaseView, CreatureDamageRedirectionView,
+    CreatureDamageShieldScope, CreatureDamageShieldView, DamageDoublerView, DamageEventOrderView,
+    DamagePreventionKind, DamagePreventionView, DamageSourceCounterView,
+    NoncombatDamageIncreaseView, PermanentCounterIncreaseView, PlayerCounterPlacementView,
+    PlayerOrBattleDamageIncreaseView, ProliferateReplacementView, ReplacementChoiceView,
+    ReplacementEffectView, SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView,
+    TokenRedirectionView,
 };
 
 use crate::shared_vec::SharedVec;
@@ -1073,6 +1074,8 @@ struct Object {
     dealt_damage_this_turn: bool,
     // Seats whose spells or abilities have targeted this exact permanent this turn.
     targeted_this_turn_by: u8,
+    /// Committed exert this turn, independent of the current untap obligation.
+    exerted_this_turn: bool,
     // Histories belong to this exact zone incarnation and persist across turns.
     dealt_damage_this_incarnation: bool,
     dealt_combat_damage_this_incarnation: bool,
@@ -1224,6 +1227,8 @@ struct PlayerState {
     dilemmas_faced_this_turn: u64,
     /// Persistent across turns; failed announcements and spell copies do not set it.
     has_cast_spell_this_game: bool,
+    /// Turn-independent count, capped once a second Approach has been cast.
+    approach_casts: u8,
     spell_mana_spent_this_turn: u64,
     instant_sorcery_cast_this_turn: u64,
     multicolored_cast_count: u8,
@@ -4145,11 +4150,16 @@ pub enum ActivationCostRoute {
     FirstEquipZero,
     DiscardCard,
     PhyrexianMultipleLife(u16),
+    ZeroCycling,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ActivationCostRoute {
     fn replaces_printed_cost(self) -> bool {
         matches!(self, Self::FirstEquipZero | Self::DiscardCard)
+    }
+
+    fn waives_printed_mana(self) -> bool {
+        self.replaces_printed_cost() || self == Self::ZeroCycling
     }
 
     fn extra_life(self) -> u16 {
@@ -4795,6 +4805,9 @@ pub struct Observation {
     pub delayed_attack_this_turn: Vec<SpellView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub declared_attack_history: Option<Vec<DeclaredAttackHistoryView>>,
+    /// Live exact creatures that blocked or were blocked by a Zombie this turn.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub zombie_block_opponents_this_turn: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub creature_entry_history: Option<Vec<CreatureEntryHistoryView>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4900,6 +4913,9 @@ pub struct Observation {
     /// Public exact permanents that will skip the indicated player's next untap.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exertions: Option<Vec<ExertionView>>,
+    /// Exact public permanents exerted since the current turn began.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub exerted_this_turn: Vec<ObjectRef>,
     /// Exact permanents that will skip their current controller's next untap.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     /// Sorted by permanent. One entry per remaining controller untap step.
@@ -4957,6 +4973,8 @@ pub struct Observation {
     pub creature_damage_shields: Vec<CreatureDamageShieldView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_doublers: Vec<DamageDoublerView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub controlled_damage_doublers: Vec<ControlledDamageDoublerView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub creature_damage_redirections: Vec<CreatureDamageRedirectionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -5417,6 +5435,7 @@ impl Game {
             spells_cast_this_turn: 0,
             dilemmas_faced_this_turn: 0,
             has_cast_spell_this_game: false,
+            approach_casts: 0,
             spell_mana_spent_this_turn: 0,
             instant_sorcery_cast_this_turn: 0,
             multicolored_cast_count: 0,
@@ -5500,6 +5519,7 @@ impl Game {
                     damaged_this_turn: false,
                     dealt_damage_this_turn: false,
                     targeted_this_turn_by: 0,
+                    exerted_this_turn: false,
                     dealt_damage_this_incarnation: false,
                     dealt_combat_damage_this_incarnation: false,
                     deathtouch_since_sba: false,
@@ -6419,6 +6439,7 @@ impl Game {
             | Action::AnnounceCleave { origin, .. }
             | Action::AnnounceMutate { origin, .. }
             | Action::AnnounceWebSlinging { origin, .. }
+            | Action::AnnounceCounterLimitedZeroCast { origin, .. }
             | Action::AnnounceCastWithManaAlternative { origin, .. }
             | Action::AnnounceCastWithEvidenceAlternative { origin, .. }
             | Action::AnnouncePrintedManaAndGraveyardExile { origin, .. }
@@ -6547,6 +6568,7 @@ impl Game {
             | Action::PlayTaxedExileLand { object }
             | Action::AnnounceExileForZero { object, .. }
             | Action::AnnounceFreeWithOrigin { object, .. }
+            | Action::AnnounceCounterLimitedZeroCast { object, .. }
             | Action::AnnounceCastWithManaAlternative { object, .. }
             | Action::AnnouncePrintedManaAndGraveyardExile { object, .. }
             | Action::AnnouncePrintedManaAlternative { object, .. }
@@ -7381,7 +7403,10 @@ impl Game {
                 }
                 if matches!(
                     choice.kind,
-                    EffectChoiceKind::SacrificeUnlessLoseLife { .. }
+                    EffectChoiceKind::SacrificeUnlessLoseLife {
+                        required: false,
+                        ..
+                    }
                 ) && emit(Action::DeclineEffectPayment)
                 {
                     return true;
@@ -7528,6 +7553,8 @@ impl Game {
                         | EffectChoiceKind::DeployRevealedSearchResult { .. }
                         | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
                         | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
+                        | EffectChoiceKind::KeepGraveyardCardsThenExileOthers
+                        | EffectChoiceKind::ChooseCreatureForOpponentToControl
                         | EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(_)
                         | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
                         | EffectChoiceKind::KeepNonlandThenReturnOthers
@@ -10302,6 +10329,23 @@ impl Game {
                 object.card,
                 face,
                 PaidCastAlternative::Free,
+                flash_surcharge,
+                origin,
+            ),
+            Action::AnnounceCounterLimitedZeroCast {
+                object,
+                provider,
+                face,
+                flash_surcharge,
+                origin,
+            } => self.start_paid_cast_alternative(
+                actor,
+                object.card,
+                face,
+                PaidCastAlternative::CounterLimitedZero {
+                    provider,
+                    maximum: 0,
+                },
                 flash_surcharge,
                 origin,
             ),
@@ -15048,6 +15092,7 @@ impl Game {
         obj.damaged_this_turn = false;
         obj.dealt_damage_this_turn = false;
         obj.targeted_this_turn_by = 0;
+        obj.exerted_this_turn = false;
         obj.dealt_damage_this_incarnation = false;
         obj.dealt_combat_damage_this_incarnation = false;
         obj.deathtouch_since_sba = false;
@@ -15663,6 +15708,7 @@ impl Game {
             obj.damaged_this_turn = false;
             obj.dealt_damage_this_turn = false;
             obj.targeted_this_turn_by = 0;
+            obj.exerted_this_turn = false;
             if obj.controller == self.state.active && obj.zone == Zone::Battlefield {
                 obj.summoning_sick = false;
             }
@@ -15866,6 +15912,7 @@ impl Game {
             roles.damage_life_floors.clear();
             roles.token_doublers.clear();
             roles.token_redirections.clear();
+            roles.controlled_damage_doublers.clear();
             roles.noncombat_damage_increases.clear();
             roles.color_damage_increases = None;
             roles.player_or_battle_damage_increases.clear();
@@ -16172,17 +16219,23 @@ impl Game {
         remembering: Option<u64>,
         from_white_spell: bool,
     ) {
-        // Avoid allocating on the ordinary, unprevented damage path.
-        let dealt = events
-            .iter()
-            .any(|event| self.damage_event_prevented(event))
-            .then(|| {
-                events
-                    .iter()
-                    .copied()
-                    .filter(|event| !self.damage_event_prevented(event))
-                    .collect::<Vec<_>>()
-            });
+        // Share one immutable layer world for prevention and retain the
+        // allocation-free path when nothing is prevented.
+        let sample = || {
+            let mut hits = events.iter();
+            let first_prevented = hits.position(|event| self.damage_event_prevented(event))?;
+            let mut dealt = events[..first_prevented].to_vec();
+            dealt.extend(
+                hits.copied()
+                    .filter(|event| !self.damage_event_prevented(event)),
+            );
+            Some(dealt)
+        };
+        let dealt = if events.len() > 1 {
+            ability_evaluation::during_visit(self, sample)
+        } else {
+            sample()
+        };
         let events = dealt.as_deref().unwrap_or(events);
         let results = self.prepare_damage_results(events, from_white_spell);
         self.commit_unprevented_damage_batch(events, remembering, &results);
@@ -16230,7 +16283,12 @@ impl Game {
         self.controlled_spell_player_or_battle_damage_triggers(events);
         self.creature_toughness_damage_triggers(events);
         self.controlled_creature_damage_to_player_or_planeswalker_triggers(events);
-        let (excess_recipients, excess_damage_controllers) = self.excess_damage_results(events);
+        let excess = || self.excess_damage_results(events);
+        let (excess_recipients, excess_damage_controllers) = if events.len() > 1 {
+            ability_evaluation::during_visit(self, excess)
+        } else {
+            excess()
+        };
         DamageResults {
             gains: gains.into(),
             from_white_spell,
@@ -16530,9 +16588,18 @@ impl Game {
     }
 
     fn lethal_damage_to_creature(&self, recipient: CardId, deathtouch: bool) -> i128 {
+        self.lethal_damage_to_creature_with_stats(recipient, deathtouch, self.stats(recipient))
+    }
+
+    fn lethal_damage_to_creature_with_stats(
+        &self,
+        recipient: CardId,
+        deathtouch: bool,
+        stats: Stats,
+    ) -> i128 {
         let obj = &self.state.objects[recipient as usize];
         let remaining = self
-            .lethal_damage_limit(recipient, self.stats(recipient))
+            .lethal_damage_limit(recipient, stats)
             .max(0)
             .checked_sub(obj.damage)
             .capacity("damage assignment representation exhausted")
@@ -16881,6 +16948,7 @@ impl Game {
         // pass of point lookups in this same slice.
         let rows = s.objects.as_slice();
         let mut hand_counts = [0; 2];
+        let mut exerted_this_turn = Vec::new();
         let mut show_turn_facts = self.turn_facts_public();
         let (query, visible, planeswalker_loyalty_blocked) =
             ability_evaluation::during_visit(self, || {
@@ -16915,8 +16983,13 @@ impl Game {
                         }
                         self.can_view_hideaway(viewer, reference)
                     })
-                    .map(|(i, _)| {
+                    .map(|(i, row)| {
                         let mut object = query.object_view(i as CardId);
+                        if row.exerted_this_turn
+                            && matches!(row.zone, Zone::Battlefield | Zone::PhasedOut)
+                        {
+                            exerted_this_turn.push(object.reference);
+                        }
                         if let Some(top) = object.copy_recipe.and_then(|recipe| recipe.merged_top) {
                             // Expose the visible face. The copy recipe retains the
                             // original ability provider for clients inspecting actions.
@@ -17297,6 +17370,19 @@ impl Game {
                 .declared_attack_history
                 .as_ref()
                 .and_then(|history| history.combat_view()),
+            zombie_block_opponents_this_turn: s
+                .turn_event_history
+                .as_ref()
+                .into_iter()
+                .flat_map(|history| history.zombie_block_opponents.iter().copied())
+                .filter(|object| {
+                    self.object_ref(object.card) == *object
+                        && matches!(
+                            s.objects[object.card as usize].zone,
+                            Zone::Battlefield | Zone::PhasedOut
+                        )
+                })
+                .collect(),
             creature_entry_history: self
                 .state
                 .creature_entry_history
@@ -18198,6 +18284,7 @@ impl Game {
                 .exertions
                 .as_ref()
                 .map(|rows| rows.iter().copied().collect()),
+            exerted_this_turn,
             next_controller_untap_locks: s
                 .roles
                 .as_ref()
@@ -18319,6 +18406,10 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.damage_doublers.to_vec()),
+            controlled_damage_doublers: s
+                .roles
+                .as_ref()
+                .map_or_else(Vec::new, |roles| roles.controlled_damage_doublers.to_vec()),
             noncombat_damage_increases: s
                 .roles
                 .as_ref()
@@ -18505,6 +18596,7 @@ impl Game {
                         index: index as u16,
                         cost,
                         activation_route: (a.equip_zero_available
+                            || a.cycling_zero_mana_available
                             || a.has_equip_discard_alternative()
                             || a.has_phyrexian_activation_cost())
                         .then(|| a.activation_route_for_index(index)),
@@ -19313,6 +19405,10 @@ impl Game {
                                         .map_or(0, std::mem::size_of_val)
                             })
                             .unwrap_or(0)
+                        + resolution
+                            .library_search_window
+                            .as_deref()
+                            .map_or(0, std::mem::size_of_val)
                         + resolution
                             .search_result
                             .as_ref()

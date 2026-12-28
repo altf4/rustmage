@@ -21,12 +21,11 @@ def standard_faces(root):
         yield from card.get('card_faces') or [card]
 
 
-def derive(root=ROOT, *, basic=False):
-    facts = json.loads((root/'data/land-card-name-facts.json').read_text())
+def derive_kind(root, snapshot, required):
+    facts = json.loads((root/'data'/snapshot).read_text())
     if facts['schema'] != 1:
-        raise ValueError('unknown land-name source snapshot version')
+        raise ValueError('unknown card-name source snapshot version: ' + snapshot)
     selectable = set((root/'data/card-names.txt').read_text().splitlines())
-    required = {'Basic', 'Land'} if basic else {'Land'}
     names = {face['name'] for card in facts['cards'] for face in card['faces']
              if required.issubset(face['type_line'].split(' — ')[0].split())}
     names.update(face['name'] for face in standard_faces(root)
@@ -43,6 +42,11 @@ def derive(root=ROOT, *, basic=False):
                 names.update(pair)
         changed = len(names) != before
     return sorted(names & selectable)
+
+
+def derive(root=ROOT, *, basic=False):
+    required = {'Basic', 'Land'} if basic else {'Land'}
+    return derive_kind(root, 'land-card-name-facts.json', required)
 
 
 def check(root=ROOT):

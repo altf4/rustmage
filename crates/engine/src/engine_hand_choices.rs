@@ -31,6 +31,7 @@ pub enum HandChoiceKind {
     RevealSubsetForControlledCast,
     ExileRevealedForControlledCast,
     DiscardRevealed,
+    DiscardRevealedNonlegendaryNonland,
     /// Mandatory one-card choice from a publicly revealed hand, using a positive kind union.
     DiscardRevealedKinds {
         kinds: u16,
@@ -767,6 +768,7 @@ impl Game {
             HandChoiceKind::ExileRevealedExceptKindsUntilSourceLeaves { excluded } => {
                 (None, excluded)
             }
+            HandChoiceKind::DiscardRevealedNonlegendaryNonland => (None, 2),
             _ => unreachable!("revealed hand kind choice"),
         };
         let hand = self.exact_hand(victim);
@@ -776,6 +778,7 @@ impl Game {
             kind,
             HandChoiceKind::DiscardRevealedKinds { .. }
                 | HandChoiceKind::MayDiscardRevealedKinds { .. }
+                | HandChoiceKind::DiscardRevealedNonlegendaryNonland
         ) && self.resolution_discard_or_sacrifice_prohibited(victim)
         {
             return false;
@@ -796,7 +799,10 @@ impl Game {
             .into_iter()
             .filter(|r| {
                 let kinds = self.current_kinds(r.card);
-                kinds & excluded == 0 && included.is_none_or(|required| kinds & required != 0)
+                kinds & excluded == 0
+                    && included.is_none_or(|required| kinds & required != 0)
+                    && (kind != HandChoiceKind::DiscardRevealedNonlegendaryNonland
+                        || !ability_world::CharacteristicWorld::legendary(self, r.card))
             })
             .collect();
         let mut interaction = HandInteraction {
@@ -993,6 +999,11 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                     && Some(o.owner) == interaction.victim
                     && o.is_card()
                     && self.current_kinds(reference.card) & kinds != 0
+            }
+            HandChoiceKind::DiscardRevealedNonlegendaryNonland => {
+                in_hand
+                    && self.current_kinds(reference.card) & 2 == 0
+                    && !ability_world::CharacteristicWorld::legendary(self, reference.card)
             }
             HandChoiceKind::ExileRevealedExceptKindsUntilSourceLeaves { excluded } => {
                 in_hand && self.current_kinds(reference.card) & excluded == 0
@@ -1248,6 +1259,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                 | HandChoiceKind::LookDiscard
                 | HandChoiceKind::DiscardRevealed
                 | HandChoiceKind::DiscardRevealedKinds { .. }
+                | HandChoiceKind::DiscardRevealedNonlegendaryNonland
                 | HandChoiceKind::DiscardRevealedNonlandOrMoveExile => {
                     self.discard_batch_caused(&[object.card], None, Some(interaction.controller))
                 }

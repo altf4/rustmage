@@ -46,6 +46,9 @@ impl Preparation {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct EntryCopyChoiceView {
     pub entrant: ObjectRef,
+    /// On this entry, the token was created by embalm rather than another copy effect.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub embalmed: bool,
     /// Original entrant, even after applying a copy replacement.
     pub card: Card,
     /// Definition offering the native copy choice. Absent for external effects alone.
@@ -100,6 +103,21 @@ pub(super) fn apply_blueprint(movement: &mut entries::EntryMove, mut recipe: Cop
     }
     if options.exceptions != CopyExceptions::NONE {
         recipe = recipe.with_exceptions(options.exceptions);
+    }
+    if movement.embalmed && options.source == EntryCopySource::BattlefieldWithEmbalmExceptions {
+        let creature_or_kindred = PermanentType::Creature.mask()
+            | crate::cards::NoncreatureCardType::Kindred.spell_mask();
+        let can_be_zombie = recipe.kinds() & creature_or_kindred != 0;
+        if !can_be_zombie {
+            // CR 205.3d: copying an animated noncreature cannot add a creature subtype.
+            recipe.color_override = Some(1 << crate::cards::ChoiceColor::White.index());
+            recipe.exceptions.add_colors = 0;
+        }
+        recipe = recipe.with_exceptions(CopyExceptions {
+            embalm: can_be_zombie,
+            without_mana_cost: true,
+            ..CopyExceptions::NONE
+        });
     }
     replace_blueprint(movement, recipe);
 }
@@ -162,6 +180,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
     match source {
         EntryCopySource::Battlefield
         | EntryCopySource::BattlefieldAfterAttacking
+        | EntryCopySource::BattlefieldWithEmbalmExceptions
         | EntryCopySource::BattlefieldWithCounters
         | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
         | EntryCopySource::BattlefieldWithTypeCounters(_)
@@ -201,6 +220,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
                     EntryCopySource::GraveyardLand { .. } => object.card.front_face().is_land(),
                     EntryCopySource::Battlefield
                     | EntryCopySource::BattlefieldAfterAttacking
+                    | EntryCopySource::BattlefieldWithEmbalmExceptions
                     | EntryCopySource::BattlefieldWithCounters
                     | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
                     | EntryCopySource::BattlefieldWithTypeCounters(_)
@@ -235,6 +255,7 @@ pub(super) fn chosen_blueprint<W: ability_world::CharacteristicWorld + ?Sized>(
     match definition.entry_copy_options().source {
         EntryCopySource::Battlefield
         | EntryCopySource::BattlefieldAfterAttacking
+        | EntryCopySource::BattlefieldWithEmbalmExceptions
         | EntryCopySource::BattlefieldAtMostManaSpent => (battlefield_recipe(), None, None),
         EntryCopySource::BattlefieldWithCreatureCopyBonus {
             keywords,
@@ -513,6 +534,7 @@ impl Game {
         let preparation = movement.copy_preparation.as_deref();
         Some(EntryCopyChoiceView {
             entrant: movement.before.reference,
+            embalmed: movement.embalmed,
             card: movement
                 .source_before
                 .as_ref()

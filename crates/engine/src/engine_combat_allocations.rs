@@ -410,11 +410,20 @@ impl Game {
         });
     }
     fn excess_damage_threshold(&self, target: CardId, deathtouch: bool) -> i128 {
-        self.excess_threshold_for_kinds(target, self.current_kinds(target), deathtouch)
+        self.excess_threshold_for_kinds(target, self.current_kinds(target), deathtouch, || {
+            self.stats(target)
+        })
     }
 
-    fn excess_threshold_for_kinds(&self, target: CardId, kinds: u16, deathtouch: bool) -> i128 {
-        let creature = (kinds & 1 != 0).then(|| self.lethal_damage_to_creature(target, deathtouch));
+    fn excess_threshold_for_kinds(
+        &self,
+        target: CardId,
+        kinds: u16,
+        deathtouch: bool,
+        stats: impl FnOnce() -> Stats,
+    ) -> i128 {
+        let creature = (kinds & 1 != 0)
+            .then(|| self.lethal_damage_to_creature_with_stats(target, deathtouch, stats()));
         let loyalty =
             (kinds & 64 != 0).then(|| i128::from(self.counter_count(target, CounterKind::Loyalty)));
         let defense = (kinds & crate::cards::BATTLE_KIND != 0)
@@ -505,6 +514,14 @@ impl Game {
                 )
             })
         });
+        let query = std::cell::LazyCell::new(|| {
+            let query = self.characteristic_query();
+            if events.len() > 1 {
+                query.with_stat_provider_index()
+            } else {
+                query
+            }
+        });
         let mut recipients = Vec::new();
         let mut controllers = 0;
         let mut report = |id, hits: Hits| {
@@ -512,7 +529,10 @@ impl Game {
             if kinds & (1 | 64 | crate::cards::BATTLE_KIND) == 0 {
                 return;
             }
-            let lethal = self.excess_threshold_for_kinds(id, kinds, hits.deathtouch);
+            let stats = std::cell::OnceCell::new();
+            let creature_stats = || *stats.get_or_init(|| query.stats(id));
+            let lethal =
+                self.excess_threshold_for_kinds(id, kinds, hits.deathtouch, creature_stats);
             if hits.total <= lethal {
                 return;
             }
@@ -529,7 +549,12 @@ impl Game {
                     let lethal = if hits.noncombat_deathtouch == hits.deathtouch {
                         lethal
                     } else {
-                        self.excess_threshold_for_kinds(id, kinds, hits.noncombat_deathtouch)
+                        self.excess_threshold_for_kinds(
+                            id,
+                            kinds,
+                            hits.noncombat_deathtouch,
+                            creature_stats,
+                        )
                     };
                     (hits.noncombat - lethal).max(0) as u128
                 };

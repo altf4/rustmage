@@ -119,6 +119,9 @@ pub enum StaticAbilityFragment {
     ExileCastForZeroOncePerTurn,
     /// Optional fixed mana base for spells the controller can already cast.
     SpellAlternativeManaCost(ManaCost),
+    /// Once per exact provider per turn, use zero for a spell whose mana value
+    /// is no greater than the provider's current number of these counters.
+    CounterLimitedZeroCast(CounterKind),
     /// Independently authorized spells of this subtype may use the fixed mana base.
     SubtypeSpellAlternativeManaCost {
         subtype: &'static str,
@@ -248,6 +251,8 @@ pub enum StaticAbilityFragment {
         generic: u32,
         leave_one_mana: bool,
     },
+    /// Reduce activations of creature cards in this controller's graveyard.
+    GraveyardCreatureActivationReduction(u32),
     ControlledLandTapManaBonus(Mana),
     ControlledLandSubtypeTapManaBonus {
         land_type: BasicLandType,
@@ -319,6 +324,8 @@ pub enum StaticAbilityFragment {
     /// Opposing spells and abilities cannot target battlefield lands or graveyard land cards.
     OpponentLandTargetingProhibited,
     OpponentOwnLibrarySearchProhibited,
+    /// Opponents search only the top four cards of any library they search.
+    OpponentLibrarySearchTopFour,
     OpponentCausedDiscardAndSacrificeProhibited,
     /// No opposing player can play a land from any graveyard.
     OpponentGraveyardLandPlaysProhibited,
@@ -472,6 +479,7 @@ pub enum StaticAbilityFragment {
     OpponentNamedSpellTax(u32),
     /// An opponent cannot cast a spell sharing a name with a linked exiled card.
     OpponentCannotCastLinkedNames,
+    OpponentCannotCastChosenName,
     /// Restrict names from the specified ability link on this exact source.
     OpponentCannotCastAbilityLinkedNames(u16),
     EnchantedPlayerNamedSpellTax(u32),
@@ -540,6 +548,10 @@ pub enum StaticAbilityFragment {
     BlockTaxWhileAttacking(u32),
     /// Optional attack cost linked only to this static ability’s own trigger.
     AttackExert {
+        trigger: Option<u16>,
+    },
+    /// Optional attack exert available only before the exact permanent has exerted this turn.
+    AttackExertOncePerTurn {
         trigger: Option<u16>,
     },
     /// This creature may be declared blocking two distinct attackers.
@@ -973,6 +985,8 @@ pub enum StaticAbilityFragment {
     },
     /// The controller does not lose, without restricting other players from winning.
     CantLoseGame,
+    /// An emblem protects its controller while they control a planeswalker of this subtype.
+    EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(&'static str),
     CantLoseGameAndOpponentsCantWin,
     /// The controller does not lose the state-based action for life at or below zero.
     CantLoseFromNonpositiveLife,
@@ -1546,6 +1560,8 @@ pub enum StaticAbilityFragment {
         amount: u32,
         condition: StatValue,
     },
+    /// With at least this many cards in hand, the controller may waive cycling mana.
+    CyclingZeroManaAtHandSize(u16),
     /// Optional replacement of the first equip activation's whole cost.
     FirstEquipZeroCost {
         condition: StatValue,
@@ -1572,6 +1588,8 @@ pub enum StaticAbilityFragment {
     ControlledCreaturesAttackEachCombat,
     /// Flying creatures cannot attack this controller or block their creatures.
     FlyingCombatRestriction,
+    /// Flying creatures cannot attack this controller or their planeswalkers.
+    FlyingCannotAttackControllerOrPlaneswalkers,
     /// Creatures enchanted by an Aura you control cannot attack you or your planeswalkers.
     AuraEnchantedCantAttackController,
     /// The source's evasion ability excludes blockers with an effective subtype.

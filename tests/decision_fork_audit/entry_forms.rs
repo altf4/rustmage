@@ -4,7 +4,7 @@ use EntryChoiceKind as E;
 use EntryChoiceValue as V;
 use rustmage_core::CardName;
 
-// These two name filters normally occur in resolving spells. Exercise them
+// These name filters normally occur in resolving spells. Exercise them
 // through the entry continuation itself using the same typed legal domains.
 const NONBASIC: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -14,6 +14,14 @@ const NONBASIC: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
+const ARTIFACT: CardRules = CardRules {
+    extras: &CardExtras {
+        entry_choice: Some(E::ArtifactCardName),
+        ..CardExtras::EMPTY
+    },
+    ..NONBASIC
+};
+
 const EXCLUDE_GREEN: CardRules = CardRules {
     effect: Effect::Land,
     extras: &CardExtras {
@@ -61,6 +69,7 @@ entry_cases! {
     CardName() => "Pithing Needle",
     NonlandCardName() => "Skyseer's Chariot",
     NonbasicCardName() => "Bear Cub" with NONBASIC,
+    ArtifactCardName() => "Bear Cub" with ARTIFACT,
     CardNameAfterOpponentHand() => "Sorcerous Spyglass",
     NoncreatureCardTypeAfterOpponentHand() => "Arachne, Psionic Weaver",
     NonlandNoncreatureCardType() => "Stenn, Paranoid Partisan",
@@ -122,6 +131,7 @@ fn check(audit: &mut Audit, deal: Deal, name: &str, expected: &str) {
             V::CardName(CardName::from_name("Shock").unwrap())
         }
         E::LandCardName => V::CardName(CardName::from_name("Forest").unwrap()),
+        E::ArtifactCardName => V::CardName(CardName::from_name("Mind Stone").unwrap()),
         E::NoncreatureCardTypeAfterOpponentHand => V::CardType(NoncreatureCardType::Instant),
         E::OtherControlledCreature | E::OptionalNonlandPermanent => {
             V::Object(t.game().object_ref(t.id("Grizzly Bears")))

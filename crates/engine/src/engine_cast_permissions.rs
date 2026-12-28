@@ -3,7 +3,7 @@ use super::*;
 use crate::cards::{CastFilter, StaticAbilityFragment};
 use std::collections::HashSet;
 
-pub(super) type LinkedCastNames = HashSet<&'static str>;
+pub(super) type SourceCastNameBans = HashSet<&'static str>;
 
 #[cfg(feature = "test-support")]
 thread_local! {
@@ -318,16 +318,18 @@ impl Game {
                 .and_then(|recipe| recipe.overrides?.name)
                 .unwrap_or_else(|| definition.name())
         };
-        if self.state.linked_choices.as_ref().is_some_and(|state| {
-            if state.links.is_empty() && state.ability_exile_links.is_empty() {
-                return false;
-            }
-            let prohibited = ability_evaluation::linked_cast_names(self, actor, || {
-                self.linked_cast_names(actor, state)
+        let linked = self
+            .state
+            .linked_choices
+            .as_ref()
+            .filter(|state| !state.links.is_empty() || !state.ability_exile_links.is_empty());
+        if (linked.is_some() || self.state.entry_values.is_some()) && {
+            let prohibited = ability_evaluation::source_cast_name_bans(self, actor, || {
+                self.source_cast_name_bans(actor, linked.map(Box::as_ref))
             });
             !prohibited.is_empty()
                 && linear::name_keys(proposed_name()).any(|key| prohibited.contains(key))
-        }) {
+        } {
             return true;
         }
         if let Some(names) = self
@@ -386,12 +388,38 @@ impl Game {
         }
         restricted || static_restrictions.noncreature_graveyard_or_exile
     }
-    fn linked_cast_names(
+    fn source_cast_name_bans(
         &self,
         actor: Player,
-        state: &linked_choices::ChoiceState,
-    ) -> LinkedCastNames {
-        let mut names = LinkedCastNames::new();
+        linked: Option<&linked_choices::ChoiceState>,
+    ) -> SourceCastNameBans {
+        let mut names = SourceCastNameBans::new();
+        if let Some(rows) = &self.state.entry_values {
+            for row in rows.iter() {
+                let EntryChoiceValue::CardName(name) = row.value else {
+                    continue;
+                };
+                legality_work::relation_reads(1);
+                let id = row.object.card;
+                let source = &self.state.objects[id as usize];
+                if source.zone == Zone::Battlefield
+                    && source.controller != actor
+                    && self.object_ref(id) == row.object
+                    && row.origin == self.copy_ability_origin(row.object)
+                    && self.active_rule_fragment(id, |fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::OpponentCannotCastChosenName
+                        )
+                    })
+                {
+                    names.extend(linear::name_keys(name.as_str()));
+                }
+            }
+        }
+        let Some(state) = linked else {
+            return names;
+        };
         let ordinary_links = state.links.iter().map(|link| (None, link));
         let ability_links = state
             .ability_exile_links
@@ -1712,6 +1740,7 @@ impl Game {
             behold_required: !timing.available(),
             maximum_timing_x: timing.maximum_x(),
             equip_zero_available: false,
+            cycling_zero_mana_available: false,
             exhaust_reuse_authorized: false,
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount: 0,
@@ -1721,6 +1750,7 @@ impl Game {
             activation_reductions: None,
             spell_order_costs: None,
             foretold_face,
+            zero_cast_provider: None,
             limited_cast_permission: linked_exile_paid
                 .map(LimitedCastPermission::LinkedExilePaid)
                 .or_else(|| library_top.map(LimitedCastPermission::LibraryTop))

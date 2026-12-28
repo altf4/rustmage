@@ -1,0 +1,41 @@
+{
+  "name": "@token/akh-insect",
+  "catalogue_id": 17522,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "e613d144bee57f45468b2c4f1f7938158ca05a2fab8264ad5f2366a452e10332",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/NestOfScarabsBlackInsectToken.java",
+  "java_sha256": "a399b0f48220e5ee39068f79315acd1338dd78db4a6fbe75c9a3b1025191f94e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/amonkhet-release-notes-2017-04-14",
+  "scryfall_reference": {
+    "scryfall_id": "242c381e-df58-4365-a68c-add1127a83cc",
+    "set": "takh",
+    "collector_number": "19",
+    "uri": "https://scryfall.com/card/takh/19/insect?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/242c381e-df58-4365-a68c-add1127a83cc",
+    "type_line": "Token Creature — Insect",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atakh+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "f863e6eea6ba28cab1bc2d1d8db134907819d08695e011732f4db368e25d59b3",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "complete": true,
+  "rules_tests": "tests/akh_colorless_cards.rs::fixed_factories_keep_their_exact_copiable_values"
+}

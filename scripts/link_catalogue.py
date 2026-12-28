@@ -2,9 +2,9 @@
 """Assemble pinned metadata and direct Rust modules. Never interpret rules text."""
 import argparse, hashlib, json, re
 try:
-    from . import workspace_catalogue, oracle_facts
+    from . import artifact_card_names, workspace_catalogue, oracle_facts
 except ImportError:
-    import workspace_catalogue
+    import artifact_card_names, workspace_catalogue
     import oracle_facts
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -253,6 +253,7 @@ def render(metadata,records,version):
     report=dict(schema=1,catalogue_version=version,standard_legal_cards=sum(c['standard_legal']for c in coverage),implemented_standard_cards=sum(c['standard_legal']and c['implemented']for c in coverage),implemented_total=sum(c['implemented']for c in coverage),token_definitions=len(metadata['tokens']),emblem_definitions=len(metadata['emblems']),adventure_definitions=sum(c['category']=='adventure'for c in cards),omen_definitions=sum(c['category']=='omen'for c in cards),definition_ownership={s:dict(v)for s,v in sorted(sets.items())},cards=coverage)
     outputs = workspace_catalogue.render(ROOT,metadata,records,version,definition_lines,'\n'.join(lines)+'\n',json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     outputs[ROOT/'data/outside-card-names.tsv']=link_outside_names.render()
+    outputs[ROOT/'data/artifact-card-names.txt'] = artifact_card_names.render(ROOT)
     return outputs
 
 def main():

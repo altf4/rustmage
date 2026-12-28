@@ -810,12 +810,7 @@ impl Game {
             }
         }
         let p = &self.state.players[player.index()];
-        let hand_count = |owner| {
-            (0..self.state.objects.len())
-                .map(|id| world.object(id as CardId))
-                .filter(|o| o.zone == Zone::Hand && o.owner == owner && o.is_card())
-                .count()
-        };
+        let hand_count = |owner: Player| world.hand_card_counts()[owner.index()];
         let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
         let (value, minimum, maximum) = match guard {
             StepGuard::ControlsCreatureWithStats { power, toughness } => {
@@ -911,8 +906,7 @@ impl Game {
                 return self.state.attacked_this_turn.contains(&source);
             }
             StepGuard::SourceAttackedOrBlockedThisTurn => {
-                return self.state.attacked_this_turn.contains(&source)
-                    || self.permanent_blocked_this_turn(source);
+                return self.permanent_attacked_or_blocked_this_turn(source);
             }
             StepGuard::DeclaredAttackSubtypesAll(subtypes) => {
                 return self.declared_attack_subtypes_all(player, subtypes);

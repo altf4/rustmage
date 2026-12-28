@@ -329,6 +329,8 @@ pub(super) struct Announcement {
     pub payment: Option<Mana>,
     pub cost: Option<ManaCost>,
     pub equip_zero_available: bool,
+    /// Whether the cycling mana alternative was available before paying its discard.
+    pub cycling_zero_mana_available: bool,
     /// Starting as-though authorization remains fixed while paying this activation.
     pub exhaust_reuse_authorized: bool,
     pub activation_cost_route: ActivationCostRoute,
@@ -345,6 +347,8 @@ pub(super) struct Announcement {
     pub foretold_face: Option<std::sync::Arc<plot::GrantedForetellCost>>,
     /// The selected independent use becomes spent only when this cast commits.
     pub limited_cast_permission: Option<Box<LimitedCastPermission>>,
+    /// Independent alternate price, committed in addition to any origin use.
+    pub zero_cast_provider: Option<ObjectRef>,
     /// Mandatory nonmana cost belonging to the selected origin permission.
     pub origin_counter_cost: Option<u16>,
     /// Immutable definition supplying mandatory costs for the chosen origin route.
@@ -606,6 +610,7 @@ impl Announcement {
             ActivationCostRoute::FirstEquipZero => return None,
             ActivationCostRoute::DiscardCard => return Some(equip_costs::discard_cost()),
             ActivationCostRoute::Printed
+            | ActivationCostRoute::ZeroCycling
             | ActivationCostRoute::PhyrexianLife
             | ActivationCostRoute::PhyrexianMultipleLife(_) => {}
         }
@@ -1293,6 +1298,11 @@ impl Announcement {
                 ActivationCostRoute::FirstEquipZero,
                 SpellAlternative::None,
             )))
+            .chain(self.cycling_zero_mana_choice().then_some((
+                ManaCost::ZERO,
+                ActivationCostRoute::ZeroCycling,
+                SpellAlternative::None,
+            )))
             .chain(self.has_equip_discard_alternative().then_some((
                 ManaCost::ZERO,
                 ActivationCostRoute::DiscardCard,
@@ -1421,6 +1431,17 @@ impl Announcement {
                 })
             }))
     }
+    fn cycling_zero_mana_choice(&self) -> bool {
+        self.cycling_zero_mana_available
+            && (self.item.x.unwrap_or(0) == 0
+                || match (self.item.kind, self.item.source) {
+                    (StackKind::ActivatedAbility { ability }, Some(source)) => {
+                        source.card.activation_x_symbols(ability) == 0
+                    }
+                    _ => false,
+                })
+    }
+
     pub(super) fn activation_discounts(&self) -> power_up::ActivationDiscounts {
         let reductions = self.activation_reductions.as_deref();
         power_up::ActivationDiscounts {
@@ -1436,7 +1457,7 @@ impl Announcement {
         increase: u32,
     ) -> [Option<ManaCost>; 2] {
         let (x, snow) = match self.item.kind {
-            StackKind::ActivatedAbility { ability } if !choice.route.replaces_printed_cost() => {
+            StackKind::ActivatedAbility { ability } if !choice.route.waives_printed_mana() => {
                 let definition = self.item.source.or_rollback("activation source").card;
                 (
                     u64::from(self.item.x.unwrap_or(0))
@@ -4891,6 +4912,11 @@ impl Game {
                     TargetPredicate::BlockedThisTurn => {
                         self.permanent_blocked_this_turn(world.reference(id))
                     }
+                    TargetPredicate::BlockedOrWasBlockedByZombieThisTurn => {
+                        object.zone == Zone::Battlefield
+                            && world.kinds(id) & 1 != 0
+                            && self.has_zombie_block_opponent_this_turn(world.reference(id))
+                    }
                     TargetPredicate::Nonattacking => {
                         ability_evaluation::attacker(self, id).is_none()
                     }
@@ -5795,6 +5821,7 @@ impl Game {
             behold_required: false,
             maximum_timing_x: None,
             equip_zero_available: false,
+            cycling_zero_mana_available: false,
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount,
@@ -5805,6 +5832,7 @@ impl Game {
             spell_order_costs: None,
             foretold_face: None,
             limited_cast_permission: None,
+            zero_cast_provider: None,
             origin_counter_cost: None,
             origin_additional_cost: None,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
@@ -6043,6 +6071,11 @@ impl Game {
             maximum_timing_x: None,
             equip_zero_available: self.item_first_equip_zero_available(&item)
                 && counters == Counters::default(),
+            cycling_zero_mana_available: !item.is_copy
+                && matches!((item.kind, item.source),
+                    (StackKind::ActivatedAbility { ability }, Some(source))
+                        if source.card.activation(ability).cycling)
+                && ability_evaluation::zero_cycling_mana_available(self, item.controller),
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount,
@@ -6054,6 +6087,7 @@ impl Game {
             spell_order_costs: None,
             foretold_face: None,
             limited_cast_permission: None,
+            zero_cast_provider: None,
             origin_counter_cost,
             origin_additional_cost: None,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
@@ -6486,6 +6520,9 @@ impl Game {
                 return;
             }
         } else {
+            if let Some(provider) = announcement.zero_cast_provider {
+                self.use_free_hand_permission(provider);
+            }
             if let Some(permission) = announcement.limited_cast_permission.take() {
                 match *permission {
                     LimitedCastPermission::FreeHand(source) => {

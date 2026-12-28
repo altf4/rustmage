@@ -520,6 +520,7 @@ impl Game {
         let bit = 1 << item.controller.index();
         let history = &mut self.state.objects[id as usize].targeted_this_turn_by;
         let first_for_controller = *history & bit == 0;
+        let first_this_turn = *history == 0;
         *history |= bit;
         let source = self.object_view(id);
         let ward_suppressed = std::cell::OnceCell::new();
@@ -536,6 +537,7 @@ impl Game {
                 TriggerCondition::SelfEntersOrTargetedByAuraSpell {
                     enchanted_creature: false,
                 } => aura_spell,
+                TriggerCondition::FirstTargetedByEitherPlayer => first_this_turn,
                 TriggerCondition::FirstTargetedByController => {
                     first_for_controller && source.controller == item.controller
                 }
@@ -562,7 +564,11 @@ impl Game {
                             Instruction::DamagePlayers(PlayerSet::RelatedStackController, _)
                         )
                     });
-                if event != TriggerCondition::Ward && !reads_controller {
+                if !matches!(
+                    event,
+                    TriggerCondition::Ward | TriggerCondition::FirstTargetedByEitherPlayer
+                ) && !reads_controller
+                {
                     continue;
                 }
                 packet.related_stack = Some(StackLink {

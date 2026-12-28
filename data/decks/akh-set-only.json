@@ -1,0 +1,842 @@
+{
+  "decks": [
+    {
+      "id": "wu_embalm",
+      "name": "White-blue Embalm",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Irrigated Farmland",
+          "oracle_id": "406eabe2-df62-49e2-bb39-c0227509d875",
+          "count": 4
+        },
+        {
+          "name": "Sacred Cat",
+          "oracle_id": "d85ea576-a794-44bf-b405-1f1c49477409",
+          "count": 4
+        },
+        {
+          "name": "Tah-Crop Skirmisher",
+          "oracle_id": "6fab0fa0-d082-414e-9bcf-edc0fc1f6211",
+          "count": 4
+        },
+        {
+          "name": "Temmet, Vizier of Naktamun",
+          "oracle_id": "e245d5c9-ae3a-4246-bd74-c6fed76b9fad",
+          "count": 4
+        },
+        {
+          "name": "Trueheart Duelist",
+          "oracle_id": "a0185db5-8988-4f63-8f3c-a19b4807a431",
+          "count": 4
+        },
+        {
+          "name": "Aven Initiate",
+          "oracle_id": "c872012d-b598-4076-8385-2e3771c0306f",
+          "count": 4
+        },
+        {
+          "name": "Cartouche of Knowledge",
+          "oracle_id": "488696c2-b0c7-49be-a5a1-e833b6fd8751",
+          "count": 4
+        },
+        {
+          "name": "Vizier of Many Faces",
+          "oracle_id": "55bceb83-bbba-477f-98ce-6e0a80b91080",
+          "count": 3
+        },
+        {
+          "name": "Aven Wind Guide",
+          "oracle_id": "bb813ffa-2615-4177-a7fb-6e0dfb819fc2",
+          "count": 3
+        },
+        {
+          "name": "Angel of Sanctions",
+          "oracle_id": "3c49e98d-d33b-47fa-8b07-b38b367de2c7",
+          "count": 2
+        },
+        {
+          "name": "Dusk // Dawn",
+          "oracle_id": "7bc3f92f-68a2-4934-afc4-89f6d0e8cf98",
+          "count": 2
+        },
+        {
+          "name": "Aven Mindcensor",
+          "oracle_id": "d9517c5d-66d0-4178-96fb-a8c04f311ad8",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "rw_exert",
+      "name": "Red-white Exert and Trials",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 11
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 11
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 2
+        },
+        {
+          "name": "Glorybringer",
+          "oracle_id": "b75c3902-633e-4d24-acde-d7a9cc8f466e",
+          "count": 2
+        },
+        {
+          "name": "Onward // Victory",
+          "oracle_id": "9a52c1ea-35ac-4028-8c1f-b7971c1df886",
+          "count": 2
+        },
+        {
+          "name": "Djeru's Resolve",
+          "oracle_id": "c48ce123-bb07-4221-b3b3-0a458e101ca1",
+          "count": 2
+        },
+        {
+          "name": "Nef-Crop Entangler",
+          "oracle_id": "04dc245b-011f-4207-ab5c-1528037200f5",
+          "count": 4
+        },
+        {
+          "name": "Glory-Bound Initiate",
+          "oracle_id": "b5582be1-6c2f-4052-80da-bf8f1913567b",
+          "count": 4
+        },
+        {
+          "name": "Gust Walker",
+          "oracle_id": "48bf69ec-0030-44ee-9fbd-6c204b64da7d",
+          "count": 4
+        },
+        {
+          "name": "Ahn-Crop Crasher",
+          "oracle_id": "5b3ef91a-5804-43cc-a947-f25f33b7b88c",
+          "count": 4
+        },
+        {
+          "name": "Cartouche of Zeal",
+          "oracle_id": "4fa23be3-a192-45ab-bdf6-646d4be305e1",
+          "count": 4
+        },
+        {
+          "name": "Trial of Zeal",
+          "oracle_id": "0798eb13-83f1-4b7c-b537-83a9da2915a6",
+          "count": 4
+        },
+        {
+          "name": "Combat Celebrant",
+          "oracle_id": "5e15ff93-99a0-4000-918e-4bd2c257188d",
+          "count": 3
+        },
+        {
+          "name": "Devoted Crop-Mate",
+          "oracle_id": "fcde4643-a212-4a9e-94c3-0a0a95841bc6",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "br_cycle",
+      "name": "Black-red Cycling and Discard",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Canyon Slough",
+          "oracle_id": "2031b17c-0536-446f-a9aa-b46fe79b7ea7",
+          "count": 4
+        },
+        {
+          "name": "Flameblade Adept",
+          "oracle_id": "b1c721e6-d0b1-4443-937d-89f7c3a459e6",
+          "count": 4
+        },
+        {
+          "name": "Ruthless Sniper",
+          "oracle_id": "02a506bd-203f-421c-b72e-e2ba77e922aa",
+          "count": 4
+        },
+        {
+          "name": "Horror of the Broken Lands",
+          "oracle_id": "6de20c2c-b8a8-4f12-897b-a2f55d7eed87",
+          "count": 4
+        },
+        {
+          "name": "Desert Cerodon",
+          "oracle_id": "6ad18589-ece4-4809-80f6-6764d2822372",
+          "count": 4
+        },
+        {
+          "name": "Cut // Ribbons",
+          "oracle_id": "98a5bf1a-1088-4339-9a9b-6ee5e4956cf1",
+          "count": 4
+        },
+        {
+          "name": "Faith of the Devoted",
+          "oracle_id": "99af5247-06cf-40b2-9a7c-65ad59b1ddf6",
+          "count": 3
+        },
+        {
+          "name": "Archfiend of Ifnir",
+          "oracle_id": "535e2af0-7b08-4026-b1bf-87626407dd42",
+          "count": 3
+        },
+        {
+          "name": "Merciless Javelineer",
+          "oracle_id": "dd2b59b4-281e-4b51-8998-9b20a846ddbf",
+          "count": 3
+        },
+        {
+          "name": "Sweltering Suns",
+          "oracle_id": "526cd570-046e-402a-986c-f6ece68eec47",
+          "count": 3
+        },
+        {
+          "name": "Deem Worthy",
+          "oracle_id": "008c92bc-3022-4d34-aa04-584576ff8f8e",
+          "count": 2
+        },
+        {
+          "name": "Shadow of the Grave",
+          "oracle_id": "f33d1132-064d-42f1-8814-95d27fde8bf8",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "bg_counters",
+      "name": "Black-green Counter Placement",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Festering Mummy",
+          "oracle_id": "bdf78365-5887-497e-af25-ca0cb731f35a",
+          "count": 4
+        },
+        {
+          "name": "Exemplar of Strength",
+          "oracle_id": "f732873e-0b34-4ccc-8b4c-9f02463ba57b",
+          "count": 4
+        },
+        {
+          "name": "Channeler Initiate",
+          "oracle_id": "a98ea782-1c49-4207-a130-41329087fdf6",
+          "count": 4
+        },
+        {
+          "name": "Hapatra, Vizier of Poisons",
+          "oracle_id": "a8ddea1c-8d80-49c1-a5b4-630d5e51d66e",
+          "count": 4
+        },
+        {
+          "name": "Defiant Greatmaw",
+          "oracle_id": "ee152ffa-9c39-48ed-9aca-e53c8ebb0231",
+          "count": 4
+        },
+        {
+          "name": "Nest of Scarabs",
+          "oracle_id": "1f21cf59-6390-44b4-ab2e-ef290dfd8c85",
+          "count": 3
+        },
+        {
+          "name": "Cartouche of Ambition",
+          "oracle_id": "33fe5484-7cc7-45c7-a349-b15c0454ab08",
+          "count": 3
+        },
+        {
+          "name": "Splendid Agony",
+          "oracle_id": "e9958344-13d5-4f7b-acc8-904e5d99b90e",
+          "count": 3
+        },
+        {
+          "name": "Decimator Beetle",
+          "oracle_id": "c56e6715-80bc-4f9d-86ef-7c31b1ef0a17",
+          "count": 3
+        },
+        {
+          "name": "Soulstinger",
+          "oracle_id": "31505942-52c4-4485-9241-c9592e6839e4",
+          "count": 2
+        },
+        {
+          "name": "Destined // Lead",
+          "oracle_id": "7ebde396-6672-491a-a6ce-1de49b12379b",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "ug_ramp",
+      "name": "Blue-green Artifacts and Ramp",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Pyramid of the Pantheon",
+          "oracle_id": "efc66685-94cf-4d3f-82e0-9967c6ab2e5c",
+          "count": 3
+        },
+        {
+          "name": "Edifice of Authority",
+          "oracle_id": "7c16707e-24da-4a7e-9d24-d3731987f675",
+          "count": 3
+        },
+        {
+          "name": "Spring // Mind",
+          "oracle_id": "6dd7e861-7ae2-49e6-a9ab-8fd761939e22",
+          "count": 3
+        },
+        {
+          "name": "Gift of Paradise",
+          "oracle_id": "43a86d36-9653-4498-a533-8b30b919cdbf",
+          "count": 3
+        },
+        {
+          "name": "Shefet Monitor",
+          "oracle_id": "14f081bb-dd7a-4419-af9b-f75d91e1a6d0",
+          "count": 3
+        },
+        {
+          "name": "Censor",
+          "oracle_id": "3a42558c-7432-4c05-9599-95343eb09be1",
+          "count": 3
+        },
+        {
+          "name": "Vizier of Tumbling Sands",
+          "oracle_id": "699fc7cf-1ad3-4c32-b3e4-49f9a2da4b26",
+          "count": 3
+        },
+        {
+          "name": "Nissa, Steward of Elements",
+          "oracle_id": "fdb96b5c-ecac-4db3-8b9a-24f824149f91",
+          "count": 3
+        },
+        {
+          "name": "Mouth // Feed",
+          "oracle_id": "980f6341-3c13-4405-8550-b838b228f788",
+          "count": 3
+        },
+        {
+          "name": "Bitterblade Warrior",
+          "oracle_id": "55b308b2-6e5b-438e-afee-d9b7d4960322",
+          "count": 3
+        },
+        {
+          "name": "Oracle's Vault",
+          "oracle_id": "220e3298-1663-4731-b50f-247076e1328b",
+          "count": 2
+        },
+        {
+          "name": "New Perspectives",
+          "oracle_id": "e1b8a89a-b308-4fc5-ada7-61de6e21b7f9",
+          "count": 2
+        },
+        {
+          "name": "Sandwurm Convergence",
+          "oracle_id": "429eff2b-635b-43f6-b20f-82e25992c0b9",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "wb_zombie",
+      "name": "White-black Zombies and Named Spells",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Dread Wanderer",
+          "oracle_id": "88154d64-221f-4742-bccb-b1b61a2e8bf0",
+          "count": 4
+        },
+        {
+          "name": "Festering Mummy",
+          "oracle_id": "bdf78365-5887-497e-af25-ca0cb731f35a",
+          "count": 4
+        },
+        {
+          "name": "Wayward Servant",
+          "oracle_id": "2916f041-f080-450f-ae79-dc09076d971a",
+          "count": 4
+        },
+        {
+          "name": "Binding Mummy",
+          "oracle_id": "5adc9d0d-3393-4d91-be85-1f9dd344698b",
+          "count": 4
+        },
+        {
+          "name": "Lord of the Accursed",
+          "oracle_id": "3f372107-6c52-4f1f-8bf0-7b3fa21b2cae",
+          "count": 4
+        },
+        {
+          "name": "Start // Finish",
+          "oracle_id": "4ae2750e-3650-42df-a539-ea4cb72fa136",
+          "count": 3
+        },
+        {
+          "name": "Time to Reflect",
+          "oracle_id": "7ce28a3c-5f93-4434-918e-1e74f9fc71d8",
+          "count": 3
+        },
+        {
+          "name": "Plague Belcher",
+          "oracle_id": "f086a82d-8dbe-4d02-a076-03789704e9d4",
+          "count": 3
+        },
+        {
+          "name": "Throne of the God-Pharaoh",
+          "oracle_id": "ea750169-1f6f-40c2-96e9-55719e103a63",
+          "count": 2
+        },
+        {
+          "name": "Aven Mindcensor",
+          "oracle_id": "d9517c5d-66d0-4178-96fb-a8c04f311ad8",
+          "count": 2
+        },
+        {
+          "name": "Gideon's Intervention",
+          "oracle_id": "02fe8ed4-3c5d-4875-b584-b33b819c47be",
+          "count": 2
+        },
+        {
+          "name": "Dispossess",
+          "oracle_id": "9c2bbab4-97a9-4aad-96ea-31d7ef9e28fe",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "ur_spells",
+      "name": "Blue-red Spellcraft",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Soul-Scar Mage",
+          "oracle_id": "009240f3-b7f8-4cbe-a3e9-974da66fb62c",
+          "count": 4
+        },
+        {
+          "name": "Enigma Drake",
+          "oracle_id": "62007675-8a0d-4211-83b2-0daf3641dedc",
+          "count": 4
+        },
+        {
+          "name": "Magma Spray",
+          "oracle_id": "fe16f1ab-58b4-4452-abe4-cbd9addd348f",
+          "count": 4
+        },
+        {
+          "name": "Censor",
+          "oracle_id": "3a42558c-7432-4c05-9599-95343eb09be1",
+          "count": 4
+        },
+        {
+          "name": "Hieroglyphic Illumination",
+          "oracle_id": "60e358ec-eb11-4a16-a0ae-b7c064a8ea6c",
+          "count": 4
+        },
+        {
+          "name": "As Foretold",
+          "oracle_id": "e4b3e0af-5caa-47c1-b5be-c56a875cbb15",
+          "count": 3
+        },
+        {
+          "name": "Reduce // Rubble",
+          "oracle_id": "cac993d5-28a1-48b6-9c2f-f216cb5f521d",
+          "count": 3
+        },
+        {
+          "name": "Cryptic Serpent",
+          "oracle_id": "0f26c04a-9bf7-4cbd-a95f-73ee4a3b1af1",
+          "count": 3
+        },
+        {
+          "name": "Seeker of Insight",
+          "oracle_id": "a0b2d446-fe90-40f8-8674-7421c425b489",
+          "count": 3
+        },
+        {
+          "name": "Insult // Injury",
+          "oracle_id": "47543892-4d60-4c6b-a6a4-69b9172af01e",
+          "count": 2
+        },
+        {
+          "name": "Sweltering Suns",
+          "oracle_id": "526cd570-046e-402a-986c-f6ece68eec47",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "rg_trial",
+      "name": "Red-green Cartouches and Search",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 9
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 8
+        },
+        {
+          "name": "Sheltered Thicket",
+          "oracle_id": "db8d8643-3d0b-4f20-bf53-f4cd26a0e8df",
+          "count": 4
+        },
+        {
+          "name": "Flameblade Adept",
+          "oracle_id": "b1c721e6-d0b1-4443-937d-89f7c3a459e6",
+          "count": 4
+        },
+        {
+          "name": "Bitterblade Warrior",
+          "oracle_id": "55b308b2-6e5b-438e-afee-d9b7d4960322",
+          "count": 4
+        },
+        {
+          "name": "Hooded Brawler",
+          "oracle_id": "4e40a68a-5e0c-4f4f-9757-02f8139797e2",
+          "count": 4
+        },
+        {
+          "name": "Dissenter's Deliverance",
+          "oracle_id": "1b73639b-2b07-4e82-b990-ca7721074e43",
+          "count": 4
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 3
+        },
+        {
+          "name": "Trial of Strength",
+          "oracle_id": "b272cb56-dcba-479e-9fba-5b31e616a95f",
+          "count": 3
+        },
+        {
+          "name": "Cartouche of Strength",
+          "oracle_id": "cba6563e-96e5-4cd3-bddf-0cf1368f9e15",
+          "count": 3
+        },
+        {
+          "name": "Magma Spray",
+          "oracle_id": "fe16f1ab-58b4-4452-abe4-cbd9addd348f",
+          "count": 3
+        },
+        {
+          "name": "Heaven // Earth",
+          "oracle_id": "03d3fee8-f7de-4152-8c18-6d279cc6c125",
+          "count": 3
+        },
+        {
+          "name": "Shefet Monitor",
+          "oracle_id": "14f081bb-dd7a-4419-af9b-f75d91e1a6d0",
+          "count": 3
+        },
+        {
+          "name": "Glorybringer",
+          "oracle_id": "b75c3902-633e-4d24-acde-d7a9cc8f466e",
+          "count": 3
+        },
+        {
+          "name": "Greater Sandwurm",
+          "oracle_id": "d1dfed64-6e88-44c2-b479-9a2d072e4be7",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "wu_embalm",
+      "p1": "rw_exert",
+      "runs": [
+        {
+          "seed": 20170428,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170428,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170429,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170429,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "bg_counters",
+      "p1": "br_cycle",
+      "runs": [
+        {
+          "seed": 20170501,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170501,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170503,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170503,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ug_ramp",
+      "p1": "wb_zombie",
+      "runs": [
+        {
+          "seed": 20170505,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170505,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170507,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170507,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ur_spells",
+      "p1": "rg_trial",
+      "runs": [
+        {
+          "seed": 20170509,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170509,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170511,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170511,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "wu_embalm",
+      "p1": "bg_counters",
+      "runs": [
+        {
+          "seed": 20170513,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170513,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170515,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170515,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rw_exert",
+      "p1": "br_cycle",
+      "runs": [
+        {
+          "seed": 20170517,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170517,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170519,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170519,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ug_ramp",
+      "p1": "ur_spells",
+      "runs": [
+        {
+          "seed": 20170521,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170521,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170523,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170523,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "wb_zombie",
+      "p1": "rg_trial",
+      "runs": [
+        {
+          "seed": 20170525,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170525,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20170527,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20170527,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

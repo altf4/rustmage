@@ -758,6 +758,8 @@ pub enum LiveTargetPredicate {
     /// Condition sampled when the instruction runs, after targets were rechecked.
     EnchantedOrEnchantment,
     Blocking,
+    /// This exact permanent was declared as an attacker or blocker during this turn.
+    AttackedOrBlockedThisTurn,
     ToughnessAtLeast(i32),
     /// The permanent has at least one of these live card types.
     Kinds(u16),
@@ -893,6 +895,8 @@ pub enum TargetPredicate {
     AttackedThisTurn,
     /// This exact permanent was declared as a blocker earlier this turn.
     BlockedThisTurn,
+    /// This exact creature blocked or was blocked by a creature that was a Zombie then.
+    BlockedOrWasBlockedByZombieThisTurn,
     /// This exact permanent was the source of a committed activated ability this turn.
     ActivatedThisTurn,
     Nonattacking,
@@ -1508,6 +1512,7 @@ pub enum EntryChoiceKind {
     },
     CardName,
     NonlandCardName,
+    ArtifactCardName,
     NonbasicCardName,
     NonbasicLandCardName,
     CardNameAfterOpponentHand,
@@ -1578,6 +1583,9 @@ impl EntryChoiceKind {
         }
         if self == Self::NonlandNoncreatureCardType {
             return matches!(value, EntryChoiceValue::CardType(kind) if kind != NoncreatureCardType::Land);
+        }
+        if self == Self::ArtifactCardName {
+            return matches!(value, EntryChoiceValue::CardName(name) if name.is_artifact());
         }
         if self == Self::NonlandCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if !name.is_land());
@@ -2750,6 +2758,10 @@ pub enum EffectChoiceKind {
     KeepCreaturesByPowerForEachPlayer(i128),
     /// The ability controller saves one creature per player, then the rest are sacrificed.
     KeepOneCreatureForEachPlayerThenSacrifice,
+    /// Each choosing player keeps these exact cards in their graveyard; exile the remainder.
+    KeepGraveyardCardsThenExileOthers,
+    /// Each choosing player chooses a creature for the resolving player to control.
+    ChooseCreatureForOpponentToControl,
     /// Each player keeps one permanent with any of these types before sacrificing the rest.
     KeepOneOfKindsThenSacrificeOthers(u16),
     /// Eligible types for each seat, in artifact, creature, enchantment, planeswalker order.
@@ -2851,10 +2863,12 @@ pub enum EffectChoiceKind {
     /// Choose as many distinct permanents as possible, assigning a different
     /// allowed card type to each one before sacrificing the group.
     SacrificeDistinctCardTypes(u16),
-    /// APNAP optional sacrifices followed by simultaneous loss for nonpayers.
+    /// APNAP sacrifices followed by simultaneous life loss for nonpayers.
     SacrificeUnlessLoseLife {
         affected: [bool; 2],
         life: u16,
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        required: bool,
     },
     RememberedEntrantCounter(CounterKind),
     /// Assign a revealed library search result to the indicated battlefield controller.
@@ -4269,6 +4283,8 @@ pub struct EntryCopySpec {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EntryCopySource {
     Battlefield,
+    /// A battlefield copy keeps the embalm exceptions only for an actual embalmed entrant.
+    BattlefieldWithEmbalmExceptions,
     /// Optional copy of a battlefield blueprint if the entrant's controller attacked this turn.
     BattlefieldAfterAttacking,
     /// Copy a battlefield blueprint and also freeze that donor's current
@@ -4848,10 +4864,12 @@ pub enum Instruction {
         nonland: bool,
     },
     ChooseNonbasicCardName,
+    ChooseArtifactCardName,
     ExileTargetNamedCards {
         maximum: u16,
     },
     /// Same bounded private search; the searched player draws for actual exiles from their hand.
+    ExileAnyNumberTargetNamedCards,
     ExileTargetNamedCardsAndReplaceHand {
         maximum: u16,
     },
@@ -5278,6 +5296,10 @@ pub enum Instruction {
     IfCastFromOwnHand {
         skip: usize,
     },
+    /// Require an actual cast from your own hand and another committed cast of Approach.
+    IfRepeatedApproachFromOwnHand {
+        skip: usize,
+    },
     /// Test whether the resolving spell was actually cast in its caster's own main phase.
     IfCastDuringYourMainPhase {
         skip: usize,
@@ -5337,12 +5359,16 @@ pub enum Instruction {
     RedirectControlledCreatureDamageToRememberedUntilNextTurn,
     RedirectPlayerAndControlledPermanentDamageToRememberedThisTurn,
     RedirectPlayerAndControlledPermanentDamageToEnchantedCreatureThisTurn,
+    /// Prevent damage by each exact targeted permanent until the controller's next turn.
+    PreventDamageFromTargetsUntilNextTurn,
     PreventDamageFromAndToTargetsUntilNextTurn,
     DoubleControlledTokenCreationThisTurn,
     /// The effect's controller receives tokens opponents would create this turn.
     RedirectOpponentsTokenCreationThisTurn,
     /// Until cleanup, increase the controller's noncombat damage by the paid X.
     IncreaseControlledNoncombatDamageThisTurn,
+    /// Double damage from the controller's sources through cleanup.
+    DoubleControlledDamageThisTurn,
     /// Increase damage from the controller's matching sources through cleanup.
     IncreaseControlledColorDamageThisTurn {
         color: ChoiceColor,
@@ -7450,6 +7476,8 @@ pub enum Instruction {
     ReturnOwnedGraveyardLegendaryPermanents,
     /// Return all physical cards of these kinds from your graveyard to your hand together.
     ReturnOwnGraveyardKindsToHand(u16),
+    ReturnOwnGraveyardCreaturesWithPowerAtMost(i32),
+    ReturnDiscardedThisTurnToHand,
     /// Return exact current graveyard cards of the given kinds put there this turn.
     ReturnOwnGraveyardKindsEnteredThisTurnToHand(u16),
     /// Simultaneously return the controller's nonland permanent cards.
@@ -8178,6 +8206,7 @@ pub enum Instruction {
         maximum: u64,
         token: Card,
     },
+    RevealTargetHandDiscardNonlegendaryNonland,
     RevealHandDiscard {
         excluded_kinds: u16,
     },
@@ -8376,6 +8405,11 @@ pub enum Instruction {
         filter: SacrificeFilter,
         kind: CounterKind,
         amount: AmountValue,
+    },
+    SacrificeOrLoseLife {
+        players: PlayerSet,
+        filter: SacrificeFilter,
+        life: u16,
     },
     MaySacrificeOrLoseLife {
         players: PlayerSet,
@@ -9010,6 +9044,7 @@ pub enum Instruction {
     SearchRequired(SearchSpec),
     SelectLibrary(LibrarySelectionSpec),
     SelectLibraryTo(LibrarySelectionEffect),
+    SelectTopLandOrCreatureAtMost(AmountValue),
     /// The targeted creature's controller reveals through their first creature
     /// card, puts it onto the battlefield, and shuffles their library.
     DeployFirstCreatureFromTargetControllersLibrary,
@@ -9329,6 +9364,12 @@ pub enum Instruction {
     UntapPermanentGroupAndGrantKeywords {
         filters: &'static [BattlefieldFilter],
         keywords: Keywords,
+    },
+    /// Untap a frozen battlefield group, then grow its surviving exact objects through cleanup.
+    UntapPermanentGroupAndGrow {
+        filters: &'static [BattlefieldFilter],
+        power: i32,
+        toughness: i32,
     },
     /// Freeze controlled creatures with any kind of counter, then grant through cleanup.
     GrantCounterBearingCreatures(Keywords),
@@ -9943,6 +9984,8 @@ pub enum Instruction {
     OwnerLibraryNthFromTop(u16),
     /// Put the exact live source in its owner’s library below its top two cards.
     PutSourceThirdFromTop,
+    /// Put this exact stack card at the given one-based position or on the bottom.
+    PutStackSourceNthFromTop(u16),
     /// Put this exact graveyard source below the first card of its owner’s library.
     PutGraveyardSourceSecondFromTop,
     /// Move this same graveyard incarnation below the first n - 1 library cards.
@@ -10946,6 +10989,7 @@ pub enum AmountValue {
     Opponents,
     ControllerHandDeficit(u16),
     ControllerLibrarySize,
+    ControllerTappedCreatures,
     ControllerCyclingCardsInGraveyard,
     /// How many more cards the opponent has in hand than this player.
     OpponentHandSizeExcess,
@@ -12066,6 +12110,8 @@ pub enum ReplacementSpec {
     /// Add one of each positive kind, only for the provider controller placing
     /// counters on their own permanent. General providers do not apply entering.
     CountersPlacedByController,
+    /// Reduce each positive minus-one counter placement on the provider's creatures by one.
+    ReduceControlledCreatureMinusOneCounterPlacement,
     /// Multiply one counter kind placed by this provider's controller on an artifact they control.
     ControlledArtifactCountersPlaced {
         kind: CounterKind,
@@ -12092,6 +12138,8 @@ pub enum ReplacementSpec {
         subtypes: &'static [&'static str],
         amount: u16,
     },
+    /// Replace noncombat damage by a controlled source to an opposing creature with counters.
+    ReplaceControlledNoncombatDamageToOpposingCreaturesWithCounters,
     /// Multiply each positive damage event by a source controlled by the provider's controller.
     MultiplyControlledDamage(u16),
     /// Add to damage from a controlled noncreature source to a creature, Battle, or opponent.
@@ -12121,6 +12169,10 @@ pub enum ReplacementSpec {
     PreventSpellDamageToYouOrOtherPermanent,
     PreventNoncombatDamageToYouOrOtherPermanent,
     /// Prevent this much damage from each opposing source to the controller or their permanents.
+    /// Prevent this much damage from each opposing source to the provider's controller.
+    PreventOpposingDamageToController(u32),
+    /// Prevent all damage by sources with the provider's chosen name to its controller or their permanents.
+    PreventChosenNameDamageToControllerOrPermanent,
     PreventOpposingDamageToControllerOrPermanent(u32),
     /// Prevent this much of each damage event to the exact equipped creature.
     PreventDamageToEquippedCreature(u32),
@@ -12277,6 +12329,7 @@ impl ReplacementSpec {
             Self::Counters { .. }
                 | Self::SelfCounters { .. }
                 | Self::CountersPlacedByController
+                | Self::ReduceControlledCreatureMinusOneCounterPlacement
                 | Self::ControlledArtifactCountersPlaced { .. }
                 | Self::ControlledCreatureCountersPlacedByController { .. }
                 | Self::DoubleCountersPlacedByController { .. }
@@ -14255,6 +14308,7 @@ pub enum TriggerCondition {
     Ward,
     /// The first spell or ability its controller has targeted this exact permanent with this turn.
     FirstTargetedByController,
+    FirstTargetedByEitherPlayer,
     SelfTargeted {
         relation: CastRelation,
         spells_only: bool,
@@ -14929,6 +14983,7 @@ pub enum TriggerCondition {
     /// One event for a simultaneous batch containing any tokens under an opponent's control.
     TokensEnterOpponent,
     OtherCreatureEntersYou,
+    CreatureEntersUnderEnchantedPlayer,
     OtherCreatureEntersYouIfGreaterStats,
     /// Another creature you control enters or dies and its power exceeds this permanent's power.
     /// The exact event creature's power is checked again when the ability resolves.
@@ -16441,6 +16496,11 @@ impl Card {
     pub fn spell_cannot_be_copied(self) -> bool {
         authored::rules(self).is_some_and(|r| r.extras.spell_cannot_be_copied)
     }
+    #[doc(hidden)]
+    pub fn records_approach_cast(self) -> bool {
+        authored::extras(self).record_approach_cast
+    }
+
     #[doc(hidden)]
     pub fn records_modified_creatures_at_cast(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.record_modified_creatures_at_cast)

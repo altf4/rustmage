@@ -892,6 +892,7 @@ impl Game {
     pub(super) fn finish_block_declaration(&mut self, actor: Player) {
         let declared = self.selected_blockers();
         self.record_declared_blockers(&declared);
+        self.record_zombie_block_opponents();
         self.state.blocking.extend(declared.iter().copied());
         let first_new_block = self.state.blocks.len();
         self.state.blocks.append(&mut self.state.selected_blocks);

@@ -2061,6 +2061,8 @@ impl Game {
             | EffectChoiceKind::ReturnOwnGraveyardLands
             | EffectChoiceKind::ExileOnePerGraveyardLinked { .. }
             | EffectChoiceKind::ShuffleFromEachGraveyard
+            | EffectChoiceKind::KeepGraveyardCardsThenExileOthers
+            | EffectChoiceKind::ChooseCreatureForOpponentToControl
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
             | EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(_)

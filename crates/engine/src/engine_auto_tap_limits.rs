@@ -224,6 +224,7 @@ impl Game {
                         r.creature_counter_increases.len(),
                         r.permanent_counter_increases.len(),
                         r.damage_doublers.len(),
+                        r.controlled_damage_doublers.len(),
                         r.noncombat_damage_increases.len(),
                         r.player_or_battle_damage_increases.len(),
                     ]

@@ -55,10 +55,12 @@ struct Layers {
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     filtered_counts: Vec<FilteredCount>,
     hand_card_counts: Option<[usize; 2]>,
+    controlled_creature_powers: [Option<Rc<ControlledCreaturePowers>>; 2],
+    zero_cycling_mana: [Option<bool>; 2],
     controlled_land_mana_types: [Option<[u8; 3]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     static_cast_restrictions: [Option<cast_permissions::StaticCastRestrictions>; 2],
-    linked_cast_names: [Option<Rc<cast_permissions::LinkedCastNames>>; 2],
+    source_cast_name_bans: [Option<Rc<cast_permissions::SourceCastNameBans>>; 2],
     legendary_cast_enablers: [Option<bool>; 2],
     controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
     planeswalker_loyalty_blocked: Option<bool>,
@@ -98,11 +100,13 @@ struct Layers {
     ignores_defender: Option<linear::IdSet>,
     cannot_block: Option<linear::IdSet>,
     static_block_rules: Option<Rc<blocking::StaticBlockRules>>,
+    flying_attack_restrictions: Option<FlyingAttackRestrictions>,
     subtype_target_taxes: [Option<Rc<target_costs::SubtypeTargetTaxes>>; 2],
     creature_subtype_sources: Option<Rc<CreatureSubtypeSources>>,
     attacked: Option<linear::IdSet>,
     activated: Option<linear::IdSet>,
     blocked: Option<linear::IdSet>,
+    zombie_block_opponents: Option<linear::IdSet>,
     exile: Option<Rc<linked_choices::ExileIndex>>,
     foretold: Option<Vec<usize>>,
     plotted: Option<Vec<usize>>,
@@ -157,10 +161,12 @@ pub(super) fn during_visit<T>(
             named_land_effects: None,
             filtered_counts: Vec::new(),
             hand_card_counts: None,
+            controlled_creature_powers: [None, None],
+            zero_cycling_mana: [None; 2],
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
             static_cast_restrictions: [None; 2],
-            linked_cast_names: [None, None],
+            source_cast_name_bans: [None, None],
             legendary_cast_enablers: [None; 2],
             controlled_planeswalker_loyalty_twice: [None; 2],
             planeswalker_loyalty_blocked: None,
@@ -200,11 +206,13 @@ pub(super) fn during_visit<T>(
             ignores_defender: None,
             cannot_block: None,
             static_block_rules: None,
+            flying_attack_restrictions: None,
             subtype_target_taxes: [None, None],
             creature_subtype_sources: None,
             attacked: None,
             activated: None,
             blocked: None,
+            zombie_block_opponents: None,
             exile: None,
             foretold: None,
             plotted: None,
@@ -230,6 +238,58 @@ fn current_owner<T>(owner: LayerOwner, use_layers: impl FnOnce(&mut Layers) -> T
             .filter(|view| view.owner == owner)
             .map(use_layers)
     })
+}
+
+#[derive(Clone, Copy, Default)]
+pub(super) struct FlyingAttackRestrictions {
+    pub players: u8,
+    pub planeswalkers: u8,
+}
+
+pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestrictions {
+    if let Some(rules) = current(game, |layers| layers.flying_attack_restrictions).flatten() {
+        return rules;
+    }
+    let player_or_planeswalker = |fragment: &StaticAbilityFragment| {
+        matches!(
+            fragment,
+            StaticAbilityFragment::FlyingCannotAttackControllerOrPlaneswalkers
+        )
+    };
+    let player_only = |fragment: &StaticAbilityFragment| {
+        matches!(fragment, StaticAbilityFragment::FlyingCombatRestriction)
+    };
+    let query = std::cell::LazyCell::new(|| game.characteristic_query());
+    let mut rules = FlyingAttackRestrictions::default();
+    for &id in game.static_sources() {
+        #[cfg(feature = "test-support")]
+        legality_work::flying_attack_provider_row();
+        let object = game.object(id);
+        if object.zone != Zone::Battlefield {
+            continue;
+        }
+        let seat = 1 << object.controller.index();
+        let has_printed_fragment = |matches: fn(&StaticAbilityFragment) -> bool| {
+            game.definition(id)
+                .static_ability_groups()
+                .iter()
+                .any(|group| group.fragments.iter().any(matches))
+                && query.continuous_fragment_available(id, matches)
+        };
+        if rules.planeswalkers & seat == 0 && has_printed_fragment(player_or_planeswalker) {
+            rules.players |= seat;
+            rules.planeswalkers |= seat;
+            if rules.planeswalkers == 0b11 {
+                break;
+            }
+        } else if rules.players & seat == 0 && has_printed_fragment(player_only) {
+            rules.players |= seat;
+        }
+    }
+    current(game, |layers| {
+        layers.flying_attack_restrictions = Some(rules)
+    });
+    rules
 }
 
 pub(super) fn subtype_target_taxes(
@@ -728,6 +788,64 @@ pub(super) fn hand_card_counts<W: CharacteristicWorld + ?Sized>(world: &W) -> [u
     counts
 }
 
+#[derive(Default)]
+struct ControlledCreaturePowers {
+    ordered: Vec<i128>,
+    by_object: linear::IdMap<i128>,
+}
+
+pub(super) fn controlled_creature_power_at_least(
+    game: &Game,
+    player: Player,
+    exclude: Option<ObjectRef>,
+    minimum: i32,
+) -> usize {
+    let minimum = i128::from(minimum);
+    if current(game, |_| ()).is_none() {
+        return game.characteristic_query().controlled_creature_power_count(
+            player,
+            exclude,
+            minimum..,
+        );
+    }
+    let seat = player.index();
+    let powers = current(game, |layers| {
+        layers.controlled_creature_powers[seat].clone()
+    })
+    .flatten()
+    .unwrap_or_else(|| {
+        let query = game.characteristic_query().with_stat_provider_index();
+        let mut powers = ControlledCreaturePowers::default();
+        for (index, object) in game.state.objects.iter().enumerate() {
+            let id = index as CardId;
+            if object.zone != Zone::Battlefield
+                || object.controller != player
+                || query.kinds(id) & 1 == 0
+            {
+                continue;
+            }
+            let power = query.stats(id).power;
+            powers.ordered.push(power);
+            let key = linear::identity(Some(query.object_ref(id)));
+            *powers.by_object.entry(key) = power;
+        }
+        linear::order(&mut powers.ordered, |&power| (power as u128) ^ (1 << 127));
+        let powers = Rc::new(powers);
+        current(game, |layers| {
+            layers.controlled_creature_powers[seat] = Some(Rc::clone(&powers))
+        });
+        powers
+    });
+    let below = powers.ordered.partition_point(|&power| power < minimum);
+    let excludes_source = exclude.is_some_and(|source| {
+        powers
+            .by_object
+            .get(linear::identity(Some(source)))
+            .is_some_and(|&power| power >= minimum)
+    });
+    powers.ordered.len() - below - usize::from(excludes_source)
+}
+
 /// Share a source-independent count across providers in this one world.
 /// The callback reads effective types and names, which may query other layers.
 pub(super) fn filtered_count<W: CharacteristicWorld + ?Sized>(
@@ -895,23 +1013,43 @@ pub(super) fn static_cast_restrictions(
     restrictions
 }
 
-/// Resolve source and exile identities once; each spell tests its own face name.
-pub(super) fn linked_cast_names(
+/// Resolve active named sources and exile identities once; each spell tests its own face name.
+pub(super) fn source_cast_name_bans(
     game: &Game,
     actor: Player,
-    collect: impl FnOnce() -> cast_permissions::LinkedCastNames,
-) -> Rc<cast_permissions::LinkedCastNames> {
+    collect: impl FnOnce() -> cast_permissions::SourceCastNameBans,
+) -> Rc<cast_permissions::SourceCastNameBans> {
     let index = actor.index();
-    if let Some(names) = current(game, |scope| scope.linked_cast_names[index].clone()).flatten() {
+    if let Some(names) = current(game, |scope| scope.source_cast_name_bans[index].clone()).flatten()
+    {
         return names;
     }
     during_visit(game, || {
         let names = Rc::new(collect());
         current(game, |scope| {
-            scope.linked_cast_names[index] = Some(names.clone())
+            scope.source_cast_name_bans[index] = Some(names.clone())
         });
         names
     })
+}
+
+pub(super) fn zero_cycling_mana_available(game: &Game, player: Player) -> bool {
+    let seat = player.index();
+    if let Some(available) = current(game, |layers| layers.zero_cycling_mana[seat]).flatten() {
+        return available;
+    }
+    let hand_size = std::cell::LazyCell::new(|| game.hand_card_counts()[seat]);
+    let available = game.state.static_sources.iter().any(|&id| {
+        game.state.objects[id as usize].controller == player
+            && game.active_rule_fragment(id, |fragment| {
+                matches!(fragment, StaticAbilityFragment::CyclingZeroManaAtHandSize(minimum)
+                    if *hand_size >= usize::from(*minimum))
+            })
+    });
+    current(game, |layers| {
+        layers.zero_cycling_mana[seat] = Some(available)
+    });
+    available
 }
 
 pub(super) fn legendary_cast_enabler(
@@ -1792,6 +1930,20 @@ pub(super) fn blocked(
         || history,
         object,
         |l| &mut l.blocked,
+        |rows| rows.binary_search(&object).is_ok(),
+    )
+}
+
+pub(super) fn zombie_block_opponent(
+    game: &Game,
+    object: ObjectRef,
+    history: &legality_work::Rows<ObjectRef>,
+) -> bool {
+    exact_member(
+        game,
+        || history,
+        object,
+        |layers| &mut layers.zombie_block_opponents,
         |rows| rows.binary_search(&object).is_ok(),
     )
 }

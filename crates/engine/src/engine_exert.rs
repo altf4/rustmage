@@ -62,6 +62,7 @@ impl Game {
             self.on_battlefield(object.card) && self.object_ref(object.card) == object,
             "exert is a cost of the exact live permanent"
         );
+        self.state.objects[object.card as usize].exerted_this_turn = true;
         let rows = self
             .state
             .exertions
@@ -148,12 +149,13 @@ impl Game {
                 matches!(
                     fragment,
                     crate::cards::StaticAbilityFragment::AttackExert { .. }
+                        | crate::cards::StaticAbilityFragment::AttackExertOncePerTurn { .. }
                 )
             })
     }
 
     pub(super) fn begin_attack_exert(&mut self, player: Player) -> bool {
-        use crate::cards::StaticAbilityFragment::AttackExert;
+        use crate::cards::StaticAbilityFragment::{AttackExert, AttackExertOncePerTurn};
         let slots = ability_evaluation::during_visit(self, || {
             let world = self.characteristic_query();
             let mut slots = Vec::new();
@@ -162,6 +164,7 @@ impl Game {
                     continue;
                 }
                 let source = self.object_ref(attack.card);
+                let exerted = self.state.objects[attack.card as usize].exerted_this_turn;
                 for (index, group) in world
                     .object(attack.card)
                     .card
@@ -170,9 +173,12 @@ impl Game {
                     .enumerate()
                 {
                     for &fragment in group.fragments {
-                        if let AttackExert { trigger } = fragment
-                            && world.continuous_group_available(source, index, group)
-                        {
+                        let trigger = match fragment {
+                            AttackExert { trigger } => trigger,
+                            AttackExertOncePerTurn { trigger } if !exerted => trigger,
+                            _ => continue,
+                        };
+                        if world.continuous_group_available(source, index, group) {
                             slots.push(AttackExertSlot {
                                 source: world.object_view(attack.card),
                                 line: group.line,
@@ -214,6 +220,7 @@ impl Game {
             .attack_exert
             .as_mut()
             .or_rollback("optional attack exert");
+        // Announce optional attack costs before committing any exert (CR 508.1g–j).
         exert.slots[exert.next].paid = paid;
         exert.next += 1;
         if exert.next == exert.slots.len() {

@@ -256,6 +256,13 @@ impl Game {
         mut emit: impl FnMut(EntryChoiceValue) -> bool,
     ) -> bool {
         if let Pending::CardName { kind, .. } = self.state.pending {
+            if kind == EntryChoiceKind::ArtifactCardName {
+                if let Some(&Action::ChooseEntryValue { value }) = proposed {
+                    return kind.matches(value) && emit(value);
+                }
+                return crate::CardName::artifacts()
+                    .any(|name| emit(EntryChoiceValue::CardName(name)));
+            }
             return crate::CardName::all()
                 .map(EntryChoiceValue::CardName)
                 .filter(|&value| kind.matches(value))
@@ -295,6 +302,12 @@ impl Game {
                     .map(EntryChoiceValue::CardName)
                     .filter(|&value| kind.matches(value))
                     .any(emit)
+            }
+            EntryChoiceKind::ArtifactCardName => {
+                if let Some(&Action::ChooseEntryValue { value }) = proposed {
+                    return EntryChoiceKind::ArtifactCardName.matches(value) && emit(value);
+                }
+                crate::CardName::artifacts().any(|name| emit(EntryChoiceValue::CardName(name)))
             }
             EntryChoiceKind::CardName | EntryChoiceKind::CardNameAfterOpponentHand => {
                 crate::CardName::all().any(|name| emit(EntryChoiceValue::CardName(name)))

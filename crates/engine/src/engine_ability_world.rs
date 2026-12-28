@@ -315,6 +315,7 @@ pub(super) trait CharacteristicWorld {
         let subject = self.object(source);
         let mut discounts = power_up::ActivationDiscounts::default();
         let mut query = None;
+        let mut graveyard_creature = None;
         for &id in self.static_sources() {
             let provider = self.object(id);
             if provider.zone != Zone::Battlefield
@@ -357,6 +358,16 @@ pub(super) trait CharacteristicWorld {
                         && activation.is_some_and(|ability| ability.mana_production().is_none()) =>
                     {
                         (ActivationReductionAmount::Fixed(generic), leave_one_mana)
+                    }
+                    StaticAbilityFragment::GraveyardCreatureActivationReduction(generic)
+                        if provider.controller == actor
+                            && subject.owner == actor
+                            && subject.zone == Zone::Graveyard
+                            && subject.is_card()
+                            && *graveyard_creature
+                                .get_or_insert_with(|| self.kinds(source) & 1 != 0) =>
+                    {
+                        (ActivationReductionAmount::Fixed(generic), false)
                     }
                     _ => continue,
                 };
@@ -2964,6 +2975,14 @@ impl CharacteristicWorld for Game {
     }
     fn attacking(&self, id: CardId) -> bool {
         ability_evaluation::attacker(self, id).is_some()
+    }
+    fn controlled_creature_power_at_least(
+        &self,
+        player: Player,
+        exclude: Option<ObjectRef>,
+        minimum: i32,
+    ) -> usize {
+        ability_evaluation::controlled_creature_power_at_least(self, player, exclude, minimum)
     }
 }
 

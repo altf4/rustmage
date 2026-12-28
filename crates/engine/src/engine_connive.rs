@@ -210,6 +210,8 @@ impl Game {
             resolved_counter_effects: Vec::new(),
             resolved_permanent_counter_effects: Vec::new(),
             resolved_damage_effects: Vec::new(),
+            controlled_damage_doublers: Vec::new(),
+            damage_replaced_with_minus_counters: Vec::new(),
             creature_damage_redirections: Vec::new(),
             noncombat_damage_increases: Vec::new(),
             color_damage_increases: Vec::new(),
