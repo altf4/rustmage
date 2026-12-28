@@ -11950,11 +11950,7 @@ impl Game {
                             affected[player.index()] = true;
                         }
                     }
-                    self.damage_permanents_matching(&item, amount, |game, id, object| {
-                        affected[object.controller.index()]
-                            && game.is_creature(id)
-                            && game.keywords(id).contains(keyword)
-                    });
+                    self.damage_creatures_with_keyword(&item, affected, keyword, amount);
                 }
                 Instruction::DamageBattlefieldScaled { filters, amount } => {
                     let amount = i128::try_from(self.item_amount(amount, &item))

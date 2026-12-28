@@ -498,12 +498,19 @@ impl Game {
         item: &SpellView,
         filters: &[BattlefieldFilter],
     ) -> Vec<CardId> {
+        let query = std::cell::LazyCell::new(|| self.characteristic_query());
         (0..self.state.objects.len())
             .filter_map(|id| {
                 let id = id as CardId;
                 filters
                     .iter()
-                    .any(|&filter| self.battlefield_filter_matches(filter, item.controller, id))
+                    .any(|&filter| {
+                        if filter.without == Keywords::NONE {
+                            self.battlefield_filter_matches(filter, item.controller, id)
+                        } else {
+                            filter_matches_in_world(&*query, filter, item.controller, id)
+                        }
+                    })
                     .then_some(id)
             })
             .collect()
@@ -956,6 +963,40 @@ impl Game {
         self.apply_damage_batch(&events);
     }
 
+    pub(super) fn damage_creatures_with_keyword(
+        &mut self,
+        item: &SpellView,
+        affected: [bool; 2],
+        keyword: Keywords,
+        amount: i128,
+    ) {
+        if amount <= 0 {
+            return;
+        }
+        let query = self.characteristic_query();
+        let recipients = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.zone == Zone::Battlefield
+                    && affected[object.controller.index()]
+                    && query.kinds(id) & 1 != 0
+                    && query.keywords(id).contains(keyword))
+                .then_some(Target::Card(id))
+            });
+        let events = Self::group_damage_events(
+            self.program_damage_source(item),
+            recipients,
+            amount,
+            std::iter::empty(),
+            0,
+        );
+        self.apply_damage_batch(&events);
+    }
+
     pub(super) fn damage_other_creatures_of_target_controller(
         &mut self,
         item: &SpellView,
@@ -1276,9 +1317,7 @@ pub(super) fn filter_matches_in_world<W: ability_world::CharacteristicWorld + ?S
         && (!filter.nonland || world.kinds(id) & 2 == 0)
         && filter.tapped.is_none_or(|tapped| object.tapped == tapped)
         && (filter.without == Keywords::NONE
-            || !characteristic_query::CharacteristicQuery::in_world(world)
-                .keywords(id)
-                .intersects(filter.without))
+            || !world.effective_keywords(id).intersects(filter.without))
         && filter
             .subtype
             .is_none_or(|subtype| world.subtypes(id).has(world.definition(id), subtype))
