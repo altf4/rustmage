@@ -487,6 +487,7 @@ fn independent_grants(
     objects: &[LayerSixObject],
 ) -> Option<std::vec::IntoIter<usize>> {
     let mut shared_removals = [None; 3];
+    legality_work::layer_six_dependency_rows(effects.len());
     for (index, rows) in effects.iter().filter_map(LayerSixEffect::shared_removal) {
         if let Some(previous) = shared_removals[index]
             && !std::rc::Rc::ptr_eq(previous, rows)
@@ -506,6 +507,7 @@ fn independent_grants(
     let mut acquired = Vec::new();
     let mut conditional_readers = linear::IdMap::<Option<usize>>::default();
     for (i, effect) in effects.iter().enumerate() {
+        legality_work::layer_six_dependency_rows(1);
         if !effect.active(objects)
             || !effect.started_earlier && effect.provider.is_some_and(shared_membership)
         {
@@ -588,6 +590,7 @@ fn independent_grants(
 /// apply in timestamp order, including unconditional ability removal.
 fn earlier_unconditional_effects(effects: &[LayerSixEffect]) -> Option<std::vec::IntoIter<usize>> {
     if !effects.iter().all(|effect| {
+        legality_work::layer_six_dependency_rows(1);
         effect.started_earlier
             && match &effect.action {
                 LayerSixAction::Remove | LayerSixAction::RemoveSubtypeMana => true,
@@ -695,6 +698,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 // Abilities removed before their effect starts cannot supply an effect.
                 // A source's earlier-layer effect or a resolving instruction is exempt.
                 legality_work::product(effects.len(), 2);
+                legality_work::layer_six_dependency_rows(effects.len().saturating_mul(2));
                 for (i, effect) in effects.iter().enumerate() {
                     if pending[i] && !effect.active(&objects) {
                         pending[i] = false;
@@ -740,6 +744,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                         continue;
                     };
                     legality_work::charge(effects.len());
+                    legality_work::layer_six_dependency_rows(effects.len());
                     for (j, other) in effects.iter().enumerate() {
                         if i == j || !pending[j] {
                             continue;

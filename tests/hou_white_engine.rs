@@ -418,6 +418,65 @@ fn splendor_observation_shares_same_seat_creature_membership_and_base_sources() 
 }
 
 #[test]
+fn splendor_dependency_work_scales_with_copies_suppressing_an_active_creature_grant() {
+    let keywords = Keywords::VIGILANCE.union(Keywords::DEATHTOUCH);
+    let counts = [8, 16].map(|copies| {
+        let mut game = scenario(P);
+        let hunter = put(&mut game, P, "Tenacious Hunter", Zone::Hand);
+        let witness = put(&mut game, P.other(), "Hill Giant", Zone::Battlefield);
+        let grind = put(&mut game, P, "Grind // Dust", Zone::Hand);
+        cast(&mut game, hunter, None);
+        settle(&mut game);
+        assert!(!game.keywords(hunter).intersects(keywords));
+        act(
+            &mut game,
+            Action::AnnounceSplit {
+                card: grind,
+                half: SplitHalf::Left,
+                method: CastMethod::Normal,
+                flash_surcharge: false,
+            },
+        );
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(witness),
+            },
+        );
+        act(&mut game, Action::FinishTargets);
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.counter_count(witness, CounterKind::MinusOne), 1);
+        assert!(game.keywords(hunter).contains(keywords));
+
+        for _ in 0..copies {
+            game.state.players[P.index()].mana = [8; 6];
+            let splendor = put(&mut game, P, "Overwhelming Splendor", Zone::Hand);
+            cast(&mut game, splendor, Some(Target::Player(P)));
+            settle(&mut game);
+            assert_eq!(game.object_view(splendor).attached_to_player, Some(P));
+        }
+
+        Game::take_layer_six_dependency_rows();
+        let observation = game.observe(P.other());
+        let rows = Game::take_layer_six_dependency_rows();
+        let hunter = observation
+            .objects
+            .iter()
+            .find(|object| object.id == hunter)
+            .unwrap();
+        assert_eq!((hunter.power, hunter.toughness), (1, 1));
+        assert!(!hunter.keywords.intersects(keywords));
+        rows
+    });
+    assert!(counts[0] > 0, "the observation must evaluate layer six");
+    assert!(
+        counts[1] <= 2 * counts[0] + 16 && counts[1] <= 128,
+        "eight and sixteen Auras used {counts:?} dependency row visits"
+    );
+}
+
+#[test]
 fn grace_batch_reuses_the_absence_of_another_recipient_across_many_hits() {
     let grace = named("Cartouche of Knowledge");
     let _rules = fixture_rules::activate(&[(grace, &GRACE)]);
