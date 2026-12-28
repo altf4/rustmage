@@ -680,8 +680,8 @@ check_record!(
     replay [creature, owner, counters, mana_value, sacrificed, arrival, graveyard_companion, merged_arrivals]
 );
 
-check_record!(exert::AttackExert, switch [], replay [slots, next, last_paid]);
-check_record!(exert::AttackExertSlot, switch [], replay [source, line, trigger, once_per_turn, paid]);
+check_record!(exert::AttackExert, switch [], replay [slots, next]);
+check_record!(exert::AttackExertSlot, switch [], replay [source, line, trigger, paid]);
 
 // The completed targeting and program history reconstruct the optional exclusion.
 check_record!(

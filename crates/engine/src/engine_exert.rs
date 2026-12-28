@@ -115,7 +115,6 @@ pub(super) struct AttackExertSlot {
     source: ObjectView,
     line: u16,
     trigger: Option<u16>,
-    once_per_turn: bool,
     paid: bool,
 }
 
@@ -124,7 +123,6 @@ pub(super) struct AttackExertSlot {
 pub(super) struct AttackExert {
     slots: legality_work::Rows<AttackExertSlot>,
     next: usize,
-    last_paid: Option<ObjectRef>,
 }
 
 impl AttackExert {
@@ -175,9 +173,9 @@ impl Game {
                     .enumerate()
                 {
                     for &fragment in group.fragments {
-                        let (trigger, once_per_turn) = match fragment {
-                            AttackExert { trigger } => (trigger, false),
-                            AttackExertOncePerTurn { trigger } if !exerted => (trigger, true),
+                        let trigger = match fragment {
+                            AttackExert { trigger } => trigger,
+                            AttackExertOncePerTurn { trigger } if !exerted => trigger,
                             _ => continue,
                         };
                         if world.continuous_group_available(source, index, group) {
@@ -185,7 +183,6 @@ impl Game {
                                 source: world.object_view(attack.card),
                                 line: group.line,
                                 trigger,
-                                once_per_turn,
                                 paid: false,
                             });
                         }
@@ -200,7 +197,6 @@ impl Game {
         self.state.attack_exert = Some(Box::new(exert::AttackExert {
             slots: slots.into(),
             next: 0,
-            last_paid: None,
         }));
         self.state.pending = Pending::AttackExert { player };
         true
@@ -224,20 +220,9 @@ impl Game {
             .attack_exert
             .as_mut()
             .or_rollback("optional attack exert");
-        let slot = &mut exert.slots[exert.next];
-        slot.paid = paid;
-        if paid {
-            exert.last_paid = Some(slot.source.reference);
-        }
-        // Choices for one attacker are contiguous. A locked choice rules out
-        // another conditional exert on that object without publishing a paid
-        // cost before declaration or letting it survive an aborted payment.
+        // Announce optional attack costs before committing any exert (CR 508.1g–j).
+        exert.slots[exert.next].paid = paid;
         exert.next += 1;
-        while exert.slots.get(exert.next).is_some_and(|slot| {
-            slot.once_per_turn && exert.last_paid == Some(slot.source.reference)
-        }) {
-            exert.next += 1;
-        }
         if exert.next == exert.slots.len() {
             self.begin_attack_enlist(player);
         }
