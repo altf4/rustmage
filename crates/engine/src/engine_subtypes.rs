@@ -1570,7 +1570,6 @@ impl NamedLandEffects {
             && found.other_removers.is_empty()
             && !found.land_nonmana_candidates
             && found.clear_times.iter().all(|names| names.is_empty())
-            && roles.characteristic_sources.is_empty()
             && roles.animations.is_empty()
             && roles.basic_land_types.is_empty()
             && roles.resolved_ability_modifications.is_empty()
@@ -1578,6 +1577,22 @@ impl NamedLandEffects {
                 .source_linked_effects
                 .iter()
                 .any(|row| row.kind.removes_abilities())
+            // Adding artifact does not move any removal provider into the
+            // creature-only cohort. Other characteristic effects use a preview.
+            && roles.characteristic_sources.iter().all(|source| {
+                characteristic_layers::type_reads(1);
+                let groups = world.definition(source.card).static_ability_groups();
+                legality_work::charge(groups.len());
+                groups.iter().all(|group| {
+                    legality_work::charge(group.fragments.len());
+                    group.fragments.iter().all(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
+                        )
+                    })
+                })
+            })
         {
             // The shared creature-only effects cannot remove these exact
             // noncreature providers, and no other effect can change that
