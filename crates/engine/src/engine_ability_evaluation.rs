@@ -56,6 +56,7 @@ struct Layers {
     filtered_counts: Vec<FilteredCount>,
     hand_card_counts: Option<[usize; 2]>,
     controlled_creature_powers: [Option<Rc<ControlledCreaturePowers>>; 2],
+    zero_cycling_mana: [Option<bool>; 2],
     controlled_land_mana_types: [Option<[u8; 3]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     static_cast_restrictions: [Option<cast_permissions::StaticCastRestrictions>; 2],
@@ -161,6 +162,7 @@ pub(super) fn during_visit<T>(
             filtered_counts: Vec::new(),
             hand_card_counts: None,
             controlled_creature_powers: [None, None],
+            zero_cycling_mana: [None; 2],
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
             static_cast_restrictions: [None; 2],
@@ -1028,6 +1030,25 @@ pub(super) fn source_cast_name_bans(
         });
         names
     })
+}
+
+pub(super) fn zero_cycling_mana_available(game: &Game, player: Player) -> bool {
+    let seat = player.index();
+    if let Some(available) = current(game, |layers| layers.zero_cycling_mana[seat]).flatten() {
+        return available;
+    }
+    let hand_size = std::cell::LazyCell::new(|| game.hand_card_counts()[seat]);
+    let available = game.state.static_sources.iter().any(|&id| {
+        game.state.objects[id as usize].controller == player
+            && game.active_rule_fragment(id, |fragment| {
+                matches!(fragment, StaticAbilityFragment::CyclingZeroManaAtHandSize(minimum)
+                    if *hand_size >= usize::from(*minimum))
+            })
+    });
+    current(game, |layers| {
+        layers.zero_cycling_mana[seat] = Some(available)
+    });
+    available
 }
 
 pub(super) fn legendary_cast_enabler(

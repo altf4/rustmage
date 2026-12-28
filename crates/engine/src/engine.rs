@@ -4158,6 +4158,10 @@ impl ActivationCostRoute {
         matches!(self, Self::FirstEquipZero | Self::DiscardCard)
     }
 
+    fn waives_printed_mana(self) -> bool {
+        self.replaces_printed_cost() || self == Self::ZeroCycling
+    }
+
     fn extra_life(self) -> u16 {
         match self {
             Self::PhyrexianLife => 2,
@@ -18566,6 +18570,7 @@ impl Game {
                         index: index as u16,
                         cost,
                         activation_route: (a.equip_zero_available
+                            || a.cycling_zero_mana_available
                             || a.has_equip_discard_alternative()
                             || a.has_phyrexian_activation_cost())
                         .then(|| a.activation_route_for_index(index)),

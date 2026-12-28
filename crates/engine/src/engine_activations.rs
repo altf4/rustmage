@@ -999,8 +999,10 @@ impl Game {
                         !just_tap && self.item_has_equipment_activation_target_discount(&packet);
                     let target_subtype_tax =
                         !just_tap && self.item_has_activation_subtype_target_tax(&packet);
+                    let zero_cycling_mana = ability.cycling
+                        && ability_evaluation::zero_cycling_mana_available(self, actor);
                     let fundable = || {
-                        if equipment_target_discount || target_subtype_tax {
+                        if equipment_target_discount || target_subtype_tax || zero_cycling_mana {
                             return self.initial_activation_packet_target_fundable(
                                 &packet,
                                 &counter_payment,
@@ -1074,9 +1076,9 @@ impl Game {
                             return true;
                         }
                     }
-                    // A direct action cannot declare which optional whole-cost
-                    // route it pays; expose the explicit announcement instead.
-                    if ability.has_phyrexian_activation_cost()
+                    // A direct action cannot declare an alternative payment route.
+                    if zero_cycling_mana
+                        || ability.has_phyrexian_activation_cost()
                         || object.card.activation_snow_cost(index as u16) != 0
                         || ability.equip_discard_alternative()
                         || ability.equip_pays_life_for_hand()

@@ -329,6 +329,8 @@ pub(super) struct Announcement {
     pub payment: Option<Mana>,
     pub cost: Option<ManaCost>,
     pub equip_zero_available: bool,
+    /// Whether the cycling mana alternative was available before paying its discard.
+    pub cycling_zero_mana_available: bool,
     /// Starting as-though authorization remains fixed while paying this activation.
     pub exhaust_reuse_authorized: bool,
     pub activation_cost_route: ActivationCostRoute,
@@ -1296,6 +1298,11 @@ impl Announcement {
                 ActivationCostRoute::FirstEquipZero,
                 SpellAlternative::None,
             )))
+            .chain(self.cycling_zero_mana_choice().then_some((
+                ManaCost::ZERO,
+                ActivationCostRoute::ZeroCycling,
+                SpellAlternative::None,
+            )))
             .chain(self.has_equip_discard_alternative().then_some((
                 ManaCost::ZERO,
                 ActivationCostRoute::DiscardCard,
@@ -1424,6 +1431,17 @@ impl Announcement {
                 })
             }))
     }
+    fn cycling_zero_mana_choice(&self) -> bool {
+        self.cycling_zero_mana_available
+            && (self.item.x.unwrap_or(0) == 0
+                || match (self.item.kind, self.item.source) {
+                    (StackKind::ActivatedAbility { ability }, Some(source)) => {
+                        source.card.activation_x_symbols(ability) == 0
+                    }
+                    _ => false,
+                })
+    }
+
     pub(super) fn activation_discounts(&self) -> power_up::ActivationDiscounts {
         let reductions = self.activation_reductions.as_deref();
         power_up::ActivationDiscounts {
@@ -1439,7 +1457,7 @@ impl Announcement {
         increase: u32,
     ) -> [Option<ManaCost>; 2] {
         let (x, snow) = match self.item.kind {
-            StackKind::ActivatedAbility { ability } if !choice.route.replaces_printed_cost() => {
+            StackKind::ActivatedAbility { ability } if !choice.route.waives_printed_mana() => {
                 let definition = self.item.source.or_rollback("activation source").card;
                 (
                     u64::from(self.item.x.unwrap_or(0))
@@ -5803,6 +5821,7 @@ impl Game {
             behold_required: false,
             maximum_timing_x: None,
             equip_zero_available: false,
+            cycling_zero_mana_available: false,
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount,
@@ -6052,6 +6071,11 @@ impl Game {
             maximum_timing_x: None,
             equip_zero_available: self.item_first_equip_zero_available(&item)
                 && counters == Counters::default(),
+            cycling_zero_mana_available: !item.is_copy
+                && matches!((item.kind, item.source),
+                    (StackKind::ActivatedAbility { ability }, Some(source))
+                        if source.card.activation(ability).cycling)
+                && ability_evaluation::zero_cycling_mana_available(self, item.controller),
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount,

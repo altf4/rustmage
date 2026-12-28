@@ -1740,6 +1740,7 @@ impl Game {
             behold_required: !timing.available(),
             maximum_timing_x: timing.maximum_x(),
             equip_zero_available: false,
+            cycling_zero_mana_available: false,
             exhaust_reuse_authorized: false,
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount: 0,

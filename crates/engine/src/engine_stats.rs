@@ -596,6 +596,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledActivationReduction { .. }
                             | crate::cards::StaticAbilityFragment::ControllerNonmanaActivationReduction { .. }
                             | crate::cards::StaticAbilityFragment::GraveyardCreatureActivationReduction(_)
+                            | crate::cards::StaticAbilityFragment::CyclingZeroManaAtHandSize(_)
                             | crate::cards::StaticAbilityFragment::BoastTwiceOnOwnTurn
                             | crate::cards::StaticAbilityFragment::BoastReductionPerControlledSubtype(_)
                             | crate::cards::StaticAbilityFragment::EquipmentAbilityTargetReduction(_)

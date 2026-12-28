@@ -520,7 +520,7 @@ check_record!(
     switch [],
     replay [
         behold_required, maximum_timing_x, origin_alternative_cost, spectacle_cost, item, spec, plan, group,
-        trigger, payment, cost, equip_zero_available, exhaust_reuse_authorized,
+        trigger, payment, cost, equip_zero_available, cycling_zero_mana_available, exhaust_reuse_authorized,
         activation_cost_route, total_cost, activation_discount, activation_generic_increase,
         activation_choice, activation_reductions, spell_order_costs, foretold_face,
         limited_cast_permission, zero_cast_provider, origin_counter_cost, origin_additional_cost, counter_payment,
