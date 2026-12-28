@@ -40,9 +40,7 @@ pub struct LifeGainReplacementChoice {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn can_double(card: Card) -> bool {
-    card.static_ability_groups()
-        .iter()
-        .flat_map(|group| group.fragments)
+    card.static_fragments()
         .any(|fragment| matches!(fragment, StaticAbilityFragment::LifeGainDouble))
 }
 
@@ -84,12 +82,7 @@ fn replacements<W: CharacteristicWorld + ?Sized>(
             continue;
         }
         let card = world.definition(id);
-        for (ability, fragment) in card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
-            .enumerate()
-        {
+        for (ability, fragment) in card.static_fragments().enumerate() {
             let available = || {
                 query.continuous_fragment_available(id, |candidate| {
                     std::ptr::eq(candidate, fragment)

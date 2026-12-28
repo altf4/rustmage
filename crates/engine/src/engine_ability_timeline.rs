@@ -162,19 +162,16 @@ impl Game {
         let timestamp = self.static_source_timestamp(source);
         if self.state.objects[id as usize]
             .card
-            .static_ability_groups()
-            .iter()
-            .any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::RemoveAttachedAbilities
-                            | StaticAbilityFragment::RemoveLiveAbilities(_)
-                            | StaticAbilityFragment::BlankOpposingNamedLands
-                            | StaticAbilityFragment::LandsLoseNonmanaAbilities
-                            | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
-                    )
-                })
+            .static_fragments()
+            .any(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::RemoveAttachedAbilities
+                        | StaticAbilityFragment::RemoveLiveAbilities(_)
+                        | StaticAbilityFragment::BlankOpposingNamedLands
+                        | StaticAbilityFragment::LandsLoseNonmanaAbilities
+                        | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
+                )
             })
         {
             self.state
@@ -185,26 +182,23 @@ impl Game {
         }
         if self.state.objects[id as usize]
             .card
-            .static_ability_groups()
-            .iter()
-            .any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::AttachedCharacteristics(..)
-                            | StaticAbilityFragment::AttachedCreatureBase(..)
-                            | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
-                            | StaticAbilityFragment::AttachedChosenColor
-                            | StaticAbilityFragment::ControlledArtifactFood(_)
-                            | StaticAbilityFragment::OtherCreaturesFood(_)
-                            | StaticAbilityFragment::ControlledLandsAllBasicTypes
-                            | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
-                            | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
-                            | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
-                            | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
-                            | StaticAbilityFragment::ControlledNonlandAllColors
-                    )
-                })
+            .static_fragments()
+            .any(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::AttachedCharacteristics(..)
+                        | StaticAbilityFragment::AttachedCreatureBase(..)
+                        | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
+                        | StaticAbilityFragment::AttachedChosenColor
+                        | StaticAbilityFragment::ControlledArtifactFood(_)
+                        | StaticAbilityFragment::OtherCreaturesFood(_)
+                        | StaticAbilityFragment::ControlledLandsAllBasicTypes
+                        | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                        | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
+                        | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
+                        | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
+                        | StaticAbilityFragment::ControlledNonlandAllColors
+                )
             })
         {
             self.state

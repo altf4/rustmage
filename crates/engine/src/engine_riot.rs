@@ -30,11 +30,7 @@ pub(super) struct GrantRecipients {
 
 impl GrantRecipients {
     fn include_definition(&mut self, definition: Card) {
-        for fragment in definition
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
-        {
+        for fragment in definition.static_fragments() {
             match fragment {
                 StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_) => {
                     self.nontokens = true;

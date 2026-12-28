@@ -85,12 +85,7 @@ impl Game {
             if object.zone != Zone::Battlefield || object.controller != actor {
                 continue;
             }
-            for fragment in object
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in object.card.static_fragments() {
                 let StaticAbilityFragment::OptionalLifeForColoredPermanent(color) = *fragment
                 else {
                     continue;

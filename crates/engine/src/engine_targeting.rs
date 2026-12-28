@@ -584,9 +584,7 @@ impl Announcement {
         self.item
             .source?
             .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .find_map(|fragment| match *fragment {
                 StaticAbilityFragment::SelfAlternativeWithPayment { mana, payment, .. }
                     if mana == cost =>
@@ -3725,9 +3723,7 @@ impl Game {
             world
                 .recipe(id)
                 .definition
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
+                .static_fragments()
                 .filter(|fragment| {
                     matches!(
                         fragment,
@@ -3817,18 +3813,13 @@ impl Game {
             return false;
         }
         let filters = || {
-            object
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
-                .filter_map(|f| {
-                    if let crate::cards::StaticAbilityFragment::QualifiedHexproof(filter) = f {
-                        Some(*filter)
-                    } else {
-                        None
-                    }
-                })
+            object.card.static_fragments().filter_map(|f| {
+                if let crate::cards::StaticAbilityFragment::QualifiedHexproof(filter) = f {
+                    Some(*filter)
+                } else {
+                    None
+                }
+            })
         };
         let monocolored = keywords.contains(Keywords::HEXPROOF_MONOCOLORED);
         let multicolored = keywords.contains(Keywords::HEXPROOF_MULTICOLORED);
@@ -4189,9 +4180,8 @@ impl Game {
                 object.zone == Zone::Battlefield
                     && world
                         .definition(provider)
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| group.fragments.iter().any(is_prohibition))
+                        .static_fragments()
+                        .any(is_prohibition)
                     && characteristic_query::CharacteristicQuery::in_world(world)
                         .continuous_fragment_available(provider, is_prohibition)
             })

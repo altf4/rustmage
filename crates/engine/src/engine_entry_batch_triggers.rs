@@ -35,9 +35,7 @@ pub(super) trait EntryProhibition {
 
 impl EntryProhibition for Card {
     fn has_opponent_entry_trigger_prohibition(self) -> bool {
-        self.static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments.iter())
+        self.static_fragments()
             .any(opponent_entry_trigger_prohibition)
     }
 }

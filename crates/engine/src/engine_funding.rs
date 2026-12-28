@@ -1023,9 +1023,8 @@ impl<'g> FundingState<'g> {
                 (object.zone == Zone::Battlefield).then_some(object.card)
             })
             .flat_map(|card| {
-                card.static_ability_groups().iter().flat_map(move |group| {
-                    group.fragments.iter().map(move |fragment| (card, fragment))
-                })
+                card.static_fragments()
+                    .map(move |fragment| (card, fragment))
             })
             .filter_map(|(card, fragment)| match *fragment {
                 crate::cards::StaticAbilityFragment::LandMana { production, .. }
@@ -1379,14 +1378,12 @@ impl<'g> FundingState<'g> {
             if !matches!(object.zone, Zone::Battlefield | Zone::Command) {
                 return false;
             }
-            object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
-                            | StaticAbilityFragment::TransformOnLethalLifeLoss { .. }
-                    )
-                })
+            object.card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
+                        | StaticAbilityFragment::TransformOnLethalLifeLoss { .. }
+                )
             })
         });
         let mut include = legality_work::table(false, game.state.objects.len());
@@ -3455,9 +3452,7 @@ impl<'g> FundingState<'g> {
             }
             for fragment in self
                 .definition(id)
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
+                .static_fragments()
                 .chain(mana_tap_bonus::acquired_tap_mana_triggers(self, id))
                 .chain(copied_triggers::tap_mana_triggers(self, id))
             {
@@ -3551,18 +3546,13 @@ impl<'g> FundingState<'g> {
     // one applies to the next conversion.
     fn possible_activation_reducer(&self) -> bool {
         self.static_sources().iter().any(|&id| {
-            self.definition(id)
-                .static_ability_groups()
-                .iter()
-                .any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        matches!(
-                            fragment,
-                            StaticAbilityFragment::ControlledActivationReduction { .. }
-                                | StaticAbilityFragment::ArtifactTokenActivationReduction(_)
-                        )
-                    })
-                })
+            self.definition(id).static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::ControlledActivationReduction { .. }
+                        | StaticAbilityFragment::ArtifactTokenActivationReduction(_)
+                )
+            })
         })
     }
 
@@ -3615,14 +3605,12 @@ impl<'g> FundingState<'g> {
                 tap_upper = u128::from(
                     object.card.mana_color().is_some()
                         || self.kinds(resource) & 2 != 0
-                        || object.card.static_ability_groups().iter().any(|group| {
-                            group.fragments.iter().any(|fragment| {
-                                matches!(
-                                    fragment,
-                                    StaticAbilityFragment::ChosenBasicLandType
-                                        | StaticAbilityFragment::ChosenBasicLandTypeInAddition
-                                )
-                            })
+                        || object.card.static_fragments().any(|fragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::ChosenBasicLandType
+                                    | StaticAbilityFragment::ChosenBasicLandTypeInAddition
+                            )
                         }),
                 );
                 // Other alternatives can only raise this source's maximum.
@@ -3648,17 +3636,14 @@ impl<'g> FundingState<'g> {
                                 generation: object.generation,
                             })
                     {
-                        for group in provider.card.static_ability_groups() {
-                            for fragment in group.fragments {
-                                if let Some(production) = fragment.attachment_mana() {
-                                    let mut maximum = 0;
-                                    self.production_upper(production).visit(|mana| {
-                                        maximum =
-                                            maximum.max(mana.into_iter().map(u128::from).sum());
-                                        false
-                                    });
-                                    total = total.saturating_add(scale_tap(maximum));
-                                }
+                        for fragment in provider.card.static_fragments() {
+                            if let Some(production) = fragment.attachment_mana() {
+                                let mut maximum = 0;
+                                self.production_upper(production).visit(|mana| {
+                                    maximum = maximum.max(mana.into_iter().map(u128::from).sum());
+                                    false
+                                });
+                                total = total.saturating_add(scale_tap(maximum));
                             }
                         }
                     }
@@ -3853,14 +3838,12 @@ impl<'g> FundingState<'g> {
                         tap_factor,
                     );
                 }
-                if object.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        matches!(
-                            fragment,
-                            crate::cards::StaticAbilityFragment::ChosenBasicLandType
-                                | StaticAbilityFragment::ChosenBasicLandTypeInAddition
-                        )
-                    })
+                if object.card.static_fragments().any(|fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::ChosenBasicLandType
+                            | StaticAbilityFragment::ChosenBasicLandTypeInAddition
+                    )
                 }) {
                     // Conservative upper bound: no legal branch can produce
                     // more than one, but its actual chosen type may be projected.
@@ -3893,11 +3876,9 @@ impl<'g> FundingState<'g> {
                     {
                         continue;
                     }
-                    for group in provider.card.static_ability_groups() {
-                        for fragment in group.fragments {
-                            if let Some(production) = fragment.attachment_mana() {
-                                add(production, tap_factor);
-                            }
+                    for fragment in provider.card.static_fragments() {
+                        if let Some(production) = fragment.attachment_mana() {
+                            add(production, tap_factor);
                         }
                     }
                 }
@@ -4160,8 +4141,7 @@ impl<'g> FundingState<'g> {
         use crate::cards::ReplacementSpec;
         let object = self.object(id);
         !(object.card.borrows_activations()
-            || object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
+            || object.card.static_fragments().any(|fragment| {
                     match fragment {
                         // These groups cannot add mana routes. The
                         // admitted bounds do not depend on changing stats,
@@ -4259,8 +4239,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::AttachmentLandMana(_) => false,
                         _ => true,
                     }
-                })
-            }))
+                }))
     }
 
     fn fixed_taps_cannot_pay(
@@ -4626,9 +4605,7 @@ impl<'g> FundingState<'g> {
                     (matches!(self.purpose, mana_lots::Purpose::Spell(_))
                         && card.has_cast_origin_abilities())
                         || card
-                            .static_ability_groups()
-                            .iter()
-                            .flat_map(|g| g.fragments)
+                            .static_fragments()
                             .any(|fragment| {
                                 matches!(
                                     fragment,
@@ -4966,15 +4943,13 @@ impl<'g> FundingState<'g> {
                 let source = self.object(id);
                 source.zone == Zone::Battlefield
                     && source.controller == goal.actor
-                    && source.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(
-                                fragment,
-                                StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
-                                    | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-                                    | StaticAbilityFragment::SourceConditionalTapMana { .. }
-                            )
-                        })
+                    && source.card.static_fragments().any(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
+                                | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
+                                | StaticAbilityFragment::SourceConditionalTapMana { .. }
+                        )
                     })
             })
         {
@@ -8000,14 +7975,12 @@ impl FundingState<'_> {
                 || object.zone == Zone::Battlefield
                     && (card.borrows_activations()
                         || card.controls_attached()
-                        || card.static_ability_groups().iter().any(|group| {
-                            group.fragments.iter().any(|fragment| {
-                                matches!(
-                                    fragment,
-                                    StaticAbilityFragment::AttachmentSacrificeMana(_)
-                                        | StaticAbilityFragment::AttachmentManaActivation(_)
-                                )
-                            })
+                        || card.static_fragments().any(|fragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::AttachmentSacrificeMana(_)
+                                    | StaticAbilityFragment::AttachmentManaActivation(_)
+                            )
                         }))
             {
                 return false;

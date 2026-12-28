@@ -953,20 +953,18 @@ impl Game {
     // Suppression does not hide a publicly known definition.
     pub(super) fn observes_turn_facts(&self, id: CardId, card: Card) -> bool {
         self.has_trigger(id, trigger_uses_facts)
-            || card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| match fragment {
-                    StaticAbilityFragment::CannotBeBlockedAfterHistoricCast => true,
-                    StaticAbilityFragment::KeywordGrant(grant) => {
-                        grant.condition == Some(StatValue::ArtifactEnteredThisTurn)
-                    }
-                    StaticAbilityFragment::CostReduction(rule) => {
-                        matches!(
-                            rule.filter,
-                            CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked
-                        )
-                    }
-                    _ => false,
-                })
+            || card.static_fragments().any(|fragment| match fragment {
+                StaticAbilityFragment::CannotBeBlockedAfterHistoricCast => true,
+                StaticAbilityFragment::KeywordGrant(grant) => {
+                    grant.condition == Some(StatValue::ArtifactEnteredThisTurn)
+                }
+                StaticAbilityFragment::CostReduction(rule) => {
+                    matches!(
+                        rule.filter,
+                        CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked
+                    )
+                }
+                _ => false,
             })
     }
 

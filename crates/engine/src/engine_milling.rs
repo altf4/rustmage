@@ -184,9 +184,7 @@ impl Game {
             }
             source
                 .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
+                .static_fragments()
                 .fold(count, |count, fragment| match fragment {
                     StaticAbilityFragment::OpponentMillAdditional(additional)
                         if self.active_rule_fragment(id, |candidate| {

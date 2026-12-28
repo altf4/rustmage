@@ -11,13 +11,8 @@ pub(super) fn potential<W: CharacteristicWorld + ?Sized>(world: &W, definition: 
                 && world
                     .object(id)
                     .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|g| {
-                        g.fragments
-                            .iter()
-                            .any(|f| matches!(f, StaticAbilityFragment::SpellImprovise(_)))
-                    })
+                    .static_fragments()
+                    .any(|f| matches!(f, StaticAbilityFragment::SpellImprovise(_)))
         })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -29,8 +24,7 @@ pub(super) fn available<W: CharacteristicWorld + ?Sized>(
     definition.has_improvise() || world.static_sources().iter().any(|&id| {
         let source = world.object(id);
         source.zone == Zone::Battlefield && source.controller == player
-            && source.card.static_ability_groups().iter().any(|g| g.fragments.iter()
-                .any(|f| matches!(f, StaticAbilityFragment::SpellImprovise(filter) if filter.matches(definition))))
+            && source.card.static_fragments().any(|f| matches!(f, StaticAbilityFragment::SpellImprovise(filter) if filter.matches(definition)))
             && world.fragment_available(id, |f| matches!(f, StaticAbilityFragment::SpellImprovise(filter) if filter.matches(definition)))
     })
 }

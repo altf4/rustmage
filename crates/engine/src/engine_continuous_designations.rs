@@ -83,12 +83,7 @@ pub(super) fn acquisitions<W: CharacteristicWorld + ?Sized>(
         {
             continue;
         }
-        for fragment in object
-            .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
-        {
+        for fragment in object.card.static_fragments() {
             match fragment {
                 StaticAbilityFragment::Storied
                     if needs_story[seat]

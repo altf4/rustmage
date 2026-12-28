@@ -229,7 +229,7 @@ impl Game {
                 && !self.state.objects.iter().enumerate().any(|(provider, source)| {
                     let provider = provider as CardId;
                     source.zone == Zone::Battlefield && source.controller == object.controller
-                        && source.card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|f| matches!(f, crate::cards::StaticAbilityFragment::ControlledPlaneswalkersSurviveZeroLoyalty)))
+                        && source.card.static_fragments().any(|f| matches!(f, crate::cards::StaticAbilityFragment::ControlledPlaneswalkersSurviveZeroLoyalty))
                         && self.continuous_fragment_available(provider, |f| matches!(f, crate::cards::StaticAbilityFragment::ControlledPlaneswalkersSurviveZeroLoyalty))
                 }) {
                 batch.deaths.push(id);
@@ -336,13 +336,11 @@ impl Game {
                 let object = &self.state.objects[id as usize];
                 object.zone == Zone::Battlefield
                     && object.controller == player
-                    && object.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(
-                                fragment,
-                                crate::cards::StaticAbilityFragment::StartYourEngines
-                            )
-                        })
+                    && object.card.static_fragments().any(|fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::StartYourEngines
+                        )
                     })
                     && self.continuous_fragment_available(id, |fragment| {
                         matches!(

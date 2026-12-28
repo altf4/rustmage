@@ -114,18 +114,15 @@ impl Game {
             .any(|source| {
                 self.state.objects[source as usize]
                     .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(
-                                fragment,
-                                StaticAbilityFragment::MustBeBlocked
-                                    | StaticAbilityFragment::AttachedAttackerMustBeBlocked
-                                    | StaticAbilityFragment::BlocksEachCombat
-                                    | StaticAbilityFragment::MustBeBlockedByAll
-                            )
-                        })
+                    .static_fragments()
+                    .any(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::MustBeBlocked
+                                | StaticAbilityFragment::AttachedAttackerMustBeBlocked
+                                | StaticAbilityFragment::BlocksEachCombat
+                                | StaticAbilityFragment::MustBeBlockedByAll
+                        )
                     })
             })
     }
@@ -136,9 +133,8 @@ impl Game {
         };
         self.state.objects[id as usize]
             .card
-            .static_ability_groups()
-            .iter()
-            .any(|group| group.fragments.iter().any(applies))
+            .static_fragments()
+            .any(applies)
             && checks.applies(|| {
                 self.characteristic_query()
                     .continuous_fragment_available(id, applies)
@@ -160,11 +156,7 @@ impl Game {
         };
         let object = &self.state.objects[source as usize];
         object.attached_to == Some(recipient)
-            && object
-                .card
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(applies))
+            && object.card.static_fragments().any(applies)
             && checks.applies(|| {
                 let query = self.characteristic_query();
                 query.is_equipment(source)

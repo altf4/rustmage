@@ -106,12 +106,9 @@ impl Game {
                 && aura.attached_to == Some(host)
                 && CharacteristicWorld::recipe(self, source)
                     .definition
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(fragment, StaticAbilityFragment::SacrificeToProtectAttached)
-                        })
+                    .static_fragments()
+                    .any(|fragment| {
+                        matches!(fragment, StaticAbilityFragment::SacrificeToProtectAttached)
                     })
                 && self.continuous_fragment_available(source, |fragment| {
                     matches!(fragment, StaticAbilityFragment::SacrificeToProtectAttached)
@@ -268,15 +265,12 @@ impl Game {
                     && self.state.objects[source as usize].controller == controller
                     && CharacteristicWorld::recipe(&world, source)
                         .definition
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| {
-                            group.fragments.iter().any(|fragment| {
-                                matches!(
-                                    fragment,
-                                    StaticAbilityFragment::SaveOtherPlusOneCreatureFromDestruction
-                                )
-                            })
+                        .static_fragments()
+                        .any(|fragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::SaveOtherPlusOneCreatureFromDestruction
+                            )
                         })
                     && self.continuous_fragment_available(source, |fragment| {
                         matches!(

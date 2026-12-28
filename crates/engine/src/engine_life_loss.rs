@@ -72,9 +72,8 @@ fn cost_prohibition_active<W: CharacteristicWorld + ?Sized>(
         world.object(source).zone == Zone::Battlefield
             && world
                 .definition(source)
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(is_prohibition))
+                .static_fragments()
+                .any(is_prohibition)
             && characteristic_query::CharacteristicQuery::in_world(world)
                 .continuous_fragment_available(source, is_prohibition)
     })
@@ -138,9 +137,7 @@ pub(super) struct LossPlan {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn provides_transform(card: Card) -> bool {
-    card.static_ability_groups()
-        .iter()
-        .flat_map(|g| g.fragments)
+    card.static_fragments()
         .any(|f| matches!(f, StaticAbilityFragment::TransformOnLethalLifeLoss { .. }))
 }
 
@@ -153,12 +150,7 @@ fn effects<W: CharacteristicWorld + ?Sized>(world: &W, player: Player) -> Vec<Li
             continue;
         }
         let card = world.definition(id);
-        for (ability, fragment) in card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|g| g.fragments)
-            .enumerate()
-        {
+        for (ability, fragment) in card.static_fragments().enumerate() {
             let replacement = match *fragment {
                 StaticAbilityFragment::OpponentLifeLossDoubleOnOwnTurn
                     if source.controller != player

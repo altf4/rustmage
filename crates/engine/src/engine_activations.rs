@@ -1689,8 +1689,7 @@ impl Game {
         }
         let controlled_activation_grant = item.attachment_trigger.as_ref().is_some_and(|event| {
             event.granted
-                && source.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
+                && source.card.static_fragments().any(|fragment| {
                         matches!(fragment,
                         crate::cards::StaticAbilityFragment::ControlledPlaneswalkerActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledArtifactFood(index)
@@ -1708,7 +1707,6 @@ impl Game {
                         | crate::cards::StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { ability: index, .. }
                         if *index == ability)
                     })
-                })
         });
         if item.self_granted_activation.is_none()
             && !controlled_activation_grant

@@ -99,8 +99,7 @@ impl Game {
                 let object = &self.state.objects[id as usize];
                 object.zone == Zone::Battlefield
                     && object.controller == actor
-                    && object.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| {
+                    && object.card.static_fragments().any(|fragment| {
                             if let crate::cards::StaticAbilityFragment::FirstEquipZeroCost {
                                 condition,
                             } = fragment
@@ -111,7 +110,6 @@ impl Game {
                                 false
                             }
                         })
-                    })
             })
     }
     /// Keep the ordinary payment-major action order when no new target-side
@@ -208,9 +206,7 @@ impl characteristic_query::CharacteristicQuery<'_> {
         }
         object
             .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|g| g.fragments)
+            .static_fragments()
             .filter_map(|fragment| {
                 if let crate::cards::StaticAbilityFragment::EquipTargetReduction(generic) = fragment
                 {
@@ -235,9 +231,7 @@ impl characteristic_query::CharacteristicQuery<'_> {
         }
         object
             .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .filter_map(|fragment| {
                 let crate::cards::StaticAbilityFragment::EquipmentAbilityTargetReduction(amount) =
                     *fragment

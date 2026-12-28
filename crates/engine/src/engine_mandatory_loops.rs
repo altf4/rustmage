@@ -61,14 +61,12 @@ fn pure_exiler(card: Card) -> bool {
                         ]
                 )
         })
-        && card.static_ability_groups().iter().all(|group| {
-            group.fragments.iter().all(|fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::StartYourEngines
-                        | StaticAbilityFragment::SourceMaxSpeedActivation(_)
-                )
-            })
+        && card.static_fragments().all(|fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::StartYourEngines
+                    | StaticAbilityFragment::SourceMaxSpeedActivation(_)
+            )
         })
 }
 

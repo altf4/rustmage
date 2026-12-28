@@ -11,13 +11,11 @@ pub(super) fn reuse_available<W: CharacteristicWorld + ?Sized>(world: &W, actor:
             let source = world.object(id);
             source.zone == Zone::Battlefield
                 && source.controller == actor
-                && source.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|f| {
-                        matches!(
-                            f,
-                            StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn
-                        )
-                    })
+                && source.card.static_fragments().any(|f| {
+                    matches!(
+                        f,
+                        StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn
+                    )
                 })
                 && world.fragment_available(id, |f| {
                     matches!(
@@ -52,19 +50,15 @@ pub(super) fn generic_discount<W: CharacteristicWorld + ?Sized>(
             world
                 .object(id)
                 .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(move |group| {
-                    group.fragments.iter().filter_map(move |f| {
-                        let StaticAbilityFragment::OtherControlledExhaustGenericReduction(amount) =
-                            *f
-                        else {
-                            return None;
-                        };
-                        world
-                            .fragment_available(id, |candidate| std::ptr::eq(candidate, f))
-                            .then_some(amount)
-                    })
+                .static_fragments()
+                .filter_map(move |f| {
+                    let StaticAbilityFragment::OtherControlledExhaustGenericReduction(amount) = *f
+                    else {
+                        return None;
+                    };
+                    world
+                        .fragment_available(id, |candidate| std::ptr::eq(candidate, f))
+                        .then_some(amount)
                 })
         })
         .fold(0u32, u32::saturating_add)

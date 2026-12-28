@@ -1465,12 +1465,7 @@ impl Game {
         }
         for &id in &self.state.static_sources {
             let source = &self.state.objects[id as usize];
-            for fragment in source
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in source.card.static_fragments() {
                 if matches!(
                     fragment,
                     StaticAbilityFragment::RetainManaColor(_)

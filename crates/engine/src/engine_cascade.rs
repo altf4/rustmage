@@ -115,22 +115,20 @@ impl Game {
             {
                 continue;
             }
-            for group in source.card.static_ability_groups() {
-                for fragment in group.fragments {
-                    if let StaticAbilityFragment::CascadeFromHand { ability } = *fragment {
-                        grants.push((
-                            AttachmentTriggerView {
-                                grantor: source.reference,
-                                granting_card: source.card,
-                                recipient: spell.source.or_rollback("cast spell has source").object,
-                                defender: None,
-                                static_origin: None,
-                                granted: true,
-                                origin: source.copied_grant_origin(),
-                            },
-                            ability,
-                        ));
-                    }
+            for fragment in source.card.static_fragments() {
+                if let StaticAbilityFragment::CascadeFromHand { ability } = *fragment {
+                    grants.push((
+                        AttachmentTriggerView {
+                            grantor: source.reference,
+                            granting_card: source.card,
+                            recipient: spell.source.or_rollback("cast spell has source").object,
+                            defender: None,
+                            static_origin: None,
+                            granted: true,
+                            origin: source.copied_grant_origin(),
+                        },
+                        ability,
+                    ));
                 }
             }
         }

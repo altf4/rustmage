@@ -620,13 +620,7 @@ fn inventory_with_shared<W: CharacteristicWorld + ?Sized>(
                 matches!(f, crate::cards::StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(kind)
                     if world.counter_count(id, *kind) != 0)
             };
-            if !provider
-                .card
-                .static_ability_groups()
-                .iter()
-                .any(|g| g.fragments.iter().any(fragment))
-                || world.kinds(id) & 1 == 0
-            {
+            if !provider.card.static_fragments().any(fragment) || world.kinds(id) & 1 == 0 {
                 continue;
             }
             if check_available {

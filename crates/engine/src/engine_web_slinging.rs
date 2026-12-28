@@ -156,12 +156,7 @@ impl Game {
             if source.zone != Zone::Battlefield || source.controller != actor {
                 continue;
             }
-            for fragment in source
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in source.card.static_fragments() {
                 if matches!(fragment, StaticAbilityFragment::GrantGraveyardBeamMeUp)
                     && self.continuous_fragment_available(id, |found| std::ptr::eq(found, fragment))
                 {
@@ -189,12 +184,7 @@ impl Game {
             if source.zone != Zone::Battlefield || source.controller != actor {
                 continue;
             }
-            for fragment in source
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in source.card.static_fragments() {
                 let provider = self.object_ref(id);
                 let row = match *fragment {
                     StaticAbilityFragment::CounterLimitedZeroCast(counter)
@@ -245,12 +235,7 @@ impl Game {
                 if source.zone != Zone::Battlefield || source.controller != actor {
                     continue;
                 }
-                for fragment in source
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
-                {
+                for fragment in source.card.static_fragments() {
                     let StaticAbilityFragment::ColoredLegendaryWebSlinging(cost) = *fragment else {
                         continue;
                     };
@@ -589,11 +574,7 @@ impl Game {
         {
             intrinsic.extend(spec.costs.iter().copied().map(PaidCastAlternative::Mutate));
         }
-        for fragment in definition
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
-        {
+        for fragment in definition.static_fragments() {
             let choice = match *fragment {
                 StaticAbilityFragment::SelfTreasureManaAlternative(cost) => {
                     PaidCastAlternative::Treasure(cost)

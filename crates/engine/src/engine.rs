@@ -16178,9 +16178,8 @@ impl Game {
                 };
                 self.state.objects[id as usize]
                     .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| group.fragments.iter().any(prohibits))
+                    .static_fragments()
+                    .any(prohibits)
                     && self.continuous_fragment_available(id, prohibits)
             })
     }
@@ -16775,18 +16774,16 @@ impl Game {
             self.on_battlefield(source)
                 && self.state.objects[source as usize].controller == self.state.objects[id as usize].controller
                 && self.is_creature(id)
-                && self.state.objects[source as usize].card.static_ability_groups().iter()
-                    .any(|group| group.fragments.iter().any(|fragment| matches!(fragment,
-                        crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness)))
+                && self.state.objects[source as usize].card.static_fragments().any(|fragment| matches!(fragment,
+                        crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness))
                 && self.continuous_fragment_available(source, |fragment| matches!(fragment,
                     crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness))
         })) && stats.toughness > stats.power
         {
             stats.toughness.max(0)
         } else if stats.power < 0
-            && self.state.objects[id as usize].card.static_ability_groups().iter().any(|group|
-                group.fragments.iter().any(|fragment| matches!(fragment,
-                    crate::cards::StaticAbilityFragment::SourceNegativePowerCombatDamage)))
+            && self.state.objects[id as usize].card.static_fragments().any(|fragment| matches!(fragment,
+                    crate::cards::StaticAbilityFragment::SourceNegativePowerCombatDamage))
             && self.continuous_fragment_available(id, |fragment| matches!(fragment,
                 crate::cards::StaticAbilityFragment::SourceNegativePowerCombatDamage))
         {
@@ -19631,9 +19628,7 @@ impl Game {
             .map(|&id| {
                 self.state.objects[id as usize]
                     .card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|g| g.fragments)
+                    .static_fragments()
                     .filter_map(|f| match f {
                         crate::cards::StaticAbilityFragment::AdditionalLandPlays(n)
                             if self.continuous_fragment_available(id, |x| {

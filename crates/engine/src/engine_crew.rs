@@ -347,9 +347,7 @@ impl Game {
             && self.state.objects[source.card as usize].controller == actor
             && self
                 .definition(source.card)
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
+                .static_fragments()
                 .any(accepts_loyalty)
             && self.fragment_available(source.card, accepts_loyalty)
     }

@@ -486,13 +486,11 @@ thread_local! {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn card_provides_prevention(card: Card) -> bool {
-    card.static_ability_groups().iter().any(|group| {
-        group.fragments.iter().any(|fragment| {
-            matches!(
-                fragment,
-                crate::cards::StaticAbilityFragment::PreventControlledPermanentGraveyardMove
-            )
-        })
+    card.static_fragments().any(|fragment| {
+        matches!(
+            fragment,
+            crate::cards::StaticAbilityFragment::PreventControlledPermanentGraveyardMove
+        )
     })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

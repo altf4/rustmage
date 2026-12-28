@@ -312,18 +312,12 @@ impl Game {
             {
                 continue;
             }
-            if giver
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-                .any(|fragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
-                    )
-                })
-            {
+            if giver.card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
+                )
+            }) {
                 let world = query.get_or_init(|| self.characteristic_query());
                 for index in 0..self.state.objects.len() {
                     let recipient = index as CardId;
@@ -501,9 +495,7 @@ impl Game {
             let card = instance.granting_card;
             let condition = card.triggers().get(index)?.condition;
             if !condition.is_granted() || condition.event() != event
-                || !card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| matches!(*fragment, StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability: slot } if slot == ability))
-                })
+                || !card.static_fragments().any(|fragment| matches!(*fragment, StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability: slot } if slot == ability))
             {
                 return None;
             }

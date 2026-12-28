@@ -1222,12 +1222,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             if object.zone != Zone::Battlefield || object.controller != controller {
                 continue;
             }
-            for fragment in object
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in object.card.static_fragments() {
                 let grant = match *fragment {
                     StaticAbilityFragment::ControlledInstantSorcerySplitSecond => {
                         Keywords::SPLIT_SECOND

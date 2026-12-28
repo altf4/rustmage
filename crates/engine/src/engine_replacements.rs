@@ -1497,7 +1497,7 @@ pub(super) fn global_counters_prohibited<W: super::ability_world::Characteristic
     world.static_sources().iter().any(|&id| {
         let source = world.object(id);
         source.zone == Zone::Battlefield
-            && source.card.static_ability_groups().iter().any(|g| g.fragments.iter().any(|f| matches!(f, StaticAbilityFragment::CounterProhibition(mask) if *mask & kinds != 0)))
+            && source.card.static_fragments().any(|f| matches!(f, StaticAbilityFragment::CounterProhibition(mask) if *mask & kinds != 0))
             && world.fragment_available(id, |f| matches!(f, StaticAbilityFragment::CounterProhibition(mask) if *mask & kinds != 0))
     })
 }
@@ -1514,9 +1514,7 @@ fn prohibited_permanent_counter_kinds<W: super::ability_world::CharacteristicWor
             let source = world.object(id);
             source
                 .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
+                .static_fragments()
                 .filter_map(move |fragment| {
                     let StaticAbilityFragment::PermanentCounterKindProhibition {
                         kinds: mask,
@@ -1628,11 +1626,10 @@ fn attached_counters_prohibited<W: super::ability_world::CharacteristicWorld + ?
         let source = world.object(id);
         source.zone == Zone::Battlefield
             && source.attached_to == Some(object)
-            && source.card.static_ability_groups().iter().any(|g| {
-                g.fragments
-                    .iter()
-                    .any(|f| matches!(f, StaticAbilityFragment::AttachedCounterProhibition))
-            })
+            && source
+                .card
+                .static_fragments()
+                .any(|f| matches!(f, StaticAbilityFragment::AttachedCounterProhibition))
             && world.fragment_available(id, |f| {
                 matches!(f, StaticAbilityFragment::AttachedCounterProhibition)
             })
@@ -2168,8 +2165,7 @@ impl Game {
         }
         self.state.static_sources.iter().any(|&id| {
             let source = &self.state.objects[id as usize];
-            source.zone == Zone::Battlefield && source.card.static_ability_groups().iter().any(|group|
-                group.fragments.iter().any(|fragment| {
+            source.zone == Zone::Battlefield && source.card.static_fragments().any(|fragment| {
                     let crate::cards::StaticAbilityFragment::PlayerCounterProhibition { kind: k, relation } = fragment else { return false; };
                     if *k != kind { return false; }
                     let related = match relation {
@@ -2179,7 +2175,7 @@ impl Game {
                     };
                     related && ability_world::CharacteristicWorld::fragment_available(&world, id,
                         |f| matches!(f, crate::cards::StaticAbilityFragment::PlayerCounterProhibition { kind: candidate, relation: r } if candidate == k && r == relation))
-                }))
+                })
         })
     }
     fn player_counter_replacements(&self, batch: &CounterBatch) -> Vec<ReplacementEffectView> {
@@ -2341,9 +2337,8 @@ impl Game {
         self.on_battlefield(id)
             && self.state.objects[id as usize]
                 .card
-                .static_ability_groups()
-                .iter()
-                .any(|g| g.fragments.iter().any(&predicate))
+                .static_fragments()
+                .any(&predicate)
             && self.continuous_fragment_available(id, predicate)
     }
     pub(super) fn player_has_hexproof<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -2366,11 +2361,7 @@ impl Game {
                     }
                     _ => false,
                 };
-                world
-                    .definition(id)
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| group.fragments.iter().any(grants))
+                world.definition(id).static_fragments().any(grants)
                     && characteristic_query::CharacteristicQuery::in_world(world)
                         .continuous_fragment_available(id, grants)
             })

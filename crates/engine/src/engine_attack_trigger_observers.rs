@@ -254,9 +254,7 @@ impl Game {
         };
         let granted = source
             .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .filter_map(|fragment| match *fragment {
                 StaticAbilityFragment::SourceConditionalAttackTrigger { ability, .. } => {
                     Some(ability)

@@ -675,10 +675,7 @@ impl Game {
                     || provider.zone == Zone::Command && provider.card.is_emblem())
                     && provider
                         .card
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| {
-                            group.fragments.iter().any(|fragment| {
+                        .static_fragments().any(|fragment| {
                                 matches!(
                                     fragment,
                                     crate::cards::StaticAbilityFragment::SourceConditionalWard { .. }
@@ -692,7 +689,6 @@ impl Game {
                                         | crate::cards::StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
                                 )
                             })
-                        })
             });
             let static_grants = if has_static_ward {
                 self.characteristic_query().static_ward_grants(id)

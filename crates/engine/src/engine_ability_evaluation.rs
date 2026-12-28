@@ -270,10 +270,7 @@ pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestriction
         }
         let seat = 1 << object.controller.index();
         let has_printed_fragment = |matches: fn(&StaticAbilityFragment) -> bool| {
-            game.definition(id)
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(matches))
+            game.definition(id).static_fragments().any(matches)
                 && query.continuous_fragment_available(id, matches)
         };
         if rules.planeswalkers & seat == 0 && has_printed_fragment(player_or_planeswalker) {
@@ -1105,11 +1102,7 @@ pub(super) fn planeswalker_loyalty_blocked<W: CharacteristicWorld + ?Sized>(worl
         std::cell::LazyCell::new(|| characteristic_query::CharacteristicQuery::in_world(world));
     let blocked = world.static_sources().iter().any(|&id| {
         world.object(id).zone == Zone::Battlefield
-            && world
-                .definition(id)
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(restriction))
+            && world.definition(id).static_fragments().any(restriction)
             && query.continuous_fragment_available(id, restriction)
     });
     current(world, |layers| {
@@ -1141,11 +1134,7 @@ pub(super) fn enchanted_nonmana_nonloyalty_prohibited<W: CharacteristicWorld + ?
                 if provider.zone == Zone::Battlefield
                     && let Some(player) = provider.attached_to_player
                     && seats & (1 << player.index()) == 0
-                    && world
-                        .definition(id)
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| group.fragments.iter().any(restriction))
+                    && world.definition(id).static_fragments().any(restriction)
                     && query.continuous_fragment_available(id, restriction)
                 {
                     seats |= 1 << player.index();
@@ -1177,11 +1166,7 @@ pub(super) fn graveyard_activations_blocked<W: CharacteristicWorld + ?Sized>(wor
         std::cell::LazyCell::new(|| characteristic_query::CharacteristicQuery::in_world(world));
     let blocked = world.static_sources().iter().any(|&id| {
         world.object(id).zone == Zone::Battlefield
-            && world
-                .definition(id)
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(restriction))
+            && world.definition(id).static_fragments().any(restriction)
             && query.continuous_fragment_available(id, restriction)
     });
     current(world, |layers| {
@@ -1250,13 +1235,11 @@ pub(super) fn stable_mox_amber_colors<W: CharacteristicWorld + ?Sized>(
     let object = world.object(source.card);
     if !object.tapped
         && (animates_on_tap
-            || object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::SourceTappedCreatureTypes(_)
-                    )
-                })
+            || object.card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::SourceTappedCreatureTypes(_)
+                )
             }))
     {
         return None;
@@ -3393,11 +3376,9 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                 let id = link.source.card;
                 world.reference(id) == link.source
                     && world.object(id).zone == Zone::Battlefield
-                    && world.definition(id).static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| {
+                    && world.definition(id).static_fragments().any(|fragment| {
                             matches!(fragment, StaticAbilityFragment::LinkedExileKeywords(_) | StaticAbilityFragment::AttachedLinkedExileKeywords(_))
                         })
-                    })
             })
         })
         || world.game().state.self_granted_abilities.as_ref().is_some_and(|rows| {
@@ -3418,19 +3399,16 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
             let source = world.object(id);
             (source.zone == Zone::Battlefield
                 || source.zone == Zone::Command && source.card.is_emblem())
-                && source.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
+                && source.card.static_fragments().any(|fragment| {
                         (matches!(fragment, StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(_))
                             && world.has_citys_blessing(source.controller)) || matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::ProtectionFromChosenManaValueParity | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
                     })
-                })
         })
         || world.static_sources().iter().any(|&id| {
             let source = world.object(id);
             (source.zone == Zone::Battlefield
                 || source.zone == Zone::Command && source.card.is_emblem())
-                && source.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| matches!(
+                && source.card.static_fragments().any(|fragment| matches!(
                         fragment,
                         StaticAbilityFragment::SourceEntryModeActivation { .. }
                             | StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
@@ -3466,17 +3444,14 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                             && borrowed_activations::has_shared_links(world))
                         || (matches!(fragment, StaticAbilityFragment::SourceCelebrationCreatureForm { .. })
                             && world.celebrating(source.controller)))
-                })
         })
         || world.static_sources().iter().any(|&id| {
             let source = world.object(id);
             source.zone == Zone::Battlefield
                 && source.attached_to.is_some_and(|recipient| world.attacking(recipient.card))
-                && source.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
+                && source.card.static_fragments().any(|fragment| {
                         matches!(fragment, StaticAbilityFragment::AttachmentAttackingKeywords(_))
                     })
-                })
         })
         // External attachment rules must participate even without ability removal.
         // They are deliberately absent from EquipmentSpec's granted abilities.
@@ -3484,8 +3459,7 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
             let source = world.object(id);
             source.zone == Zone::Battlefield
                 && source.attached_to.is_some()
-                && source.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| match fragment {
+                && source.card.static_fragments().any(|fragment| match fragment {
                         StaticAbilityFragment::AttachmentRule(_)
                         | StaticAbilityFragment::AttachmentConditionalActivation { .. }
                         | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
@@ -3497,37 +3471,34 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                         }
                         _ => false,
                     })
-                })
+        }) || world.roles().is_some_and(|r| {
+        r.harnessed.iter().any(|reference| {
+            world.reference(reference.card) == *reference
+                && world.object(reference.card).zone == Zone::Battlefield
+                && world
+                    .object(reference.card)
+                    .card
+                    .static_fragments()
+                    .any(|fragment| matches!(fragment, StaticAbilityFragment::HarnessedTrigger(_)))
+        }) || r.source_linked_effects.iter().any(|row| {
+            matches!(
+                row.kind,
+                SourceLinkedEffectKind::GrantHexproof
+                    | SourceLinkedEffectKind::GrantKeywordsWhileSourceControlled(_)
+            ) && source_linked_effects::active(world, row)
+        }) || r.keyword_effects.iter().any(|row| {
+            (matches!(
+                world.object(row.recipient.card).zone,
+                Zone::Battlefield | Zone::Stack
+            ) || matches!(row.origin, KeywordEffectOrigin::Counter { .. }))
+                && keyword_counters::applies(world, row)
+                && world.reference(row.recipient.card) == row.recipient
+        }) || r.animations.iter().any(|row| {
+            row.keywords != Keywords::NONE
+                && world.object(row.object.card).zone == Zone::Battlefield
+                && world.reference(row.object.card) == row.object
         })
-        || world.roles().is_some_and(|r| {
-            r.harnessed.iter().any(|reference| {
-                world.reference(reference.card) == *reference
-                    && world.object(reference.card).zone == Zone::Battlefield
-                    && world
-                        .object(reference.card)
-                        .card
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| {
-                            group.fragments.iter().any(|fragment| {
-                                matches!(fragment, StaticAbilityFragment::HarnessedTrigger(_))
-                            })
-                        })
-            }) || r.source_linked_effects.iter().any(|row| {
-                matches!(row.kind, SourceLinkedEffectKind::GrantHexproof | SourceLinkedEffectKind::GrantKeywordsWhileSourceControlled(_)) && source_linked_effects::active(world, row)
-            }) || r.keyword_effects.iter().any(|row| {
-                (matches!(
-                    world.object(row.recipient.card).zone,
-                    Zone::Battlefield | Zone::Stack
-                ) || matches!(row.origin, KeywordEffectOrigin::Counter { .. }))
-                    && keyword_counters::applies(world, row)
-                    && world.reference(row.recipient.card) == row.recipient
-            }) || r.animations.iter().any(|row| {
-                row.keywords != Keywords::NONE
-                    && world.object(row.object.card).zone == Zone::Battlefield
-                    && world.reference(row.object.card) == row.object
-            })
-        })
+    })
 }
 
 // Tests count full evaluations to guard the cost of whole-board scans.

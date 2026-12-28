@@ -48,22 +48,20 @@ impl Game {
             {
                 continue;
             }
-            for group in source.card.static_ability_groups() {
-                for fragment in group.fragments {
-                    if let StaticAbilityFragment::GrantInstantSorceryStorm { ability } = *fragment {
-                        grants.push((
-                            AttachmentTriggerView {
-                                grantor: self.object_ref(id),
-                                granting_card: source.card,
-                                recipient: spell.source.or_rollback("cast spell has source").object,
-                                defender: None,
-                                static_origin: None,
-                                granted: true,
-                                origin: self.copied_grant_origin(self.object_ref(id)),
-                            },
-                            ability,
-                        ));
-                    }
+            for fragment in source.card.static_fragments() {
+                if let StaticAbilityFragment::GrantInstantSorceryStorm { ability } = *fragment {
+                    grants.push((
+                        AttachmentTriggerView {
+                            grantor: self.object_ref(id),
+                            granting_card: source.card,
+                            recipient: spell.source.or_rollback("cast spell has source").object,
+                            defender: None,
+                            static_origin: None,
+                            granted: true,
+                            origin: self.copied_grant_origin(self.object_ref(id)),
+                        },
+                        ability,
+                    ));
                 }
             }
         }

@@ -210,12 +210,7 @@ impl Game {
             let mut donated = world
                 .intrinsic_keywords(card.card)
                 .union(world.copied_keywords(card.card));
-            for fragment in world
-                .definition(card.card)
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in world.definition(card.card).static_fragments() {
                 match fragment {
                     StaticAbilityFragment::QualifiedHexproof(filter)
                         if allowed.intersects(Keywords::HEXPROOF_ABILITIES) =>

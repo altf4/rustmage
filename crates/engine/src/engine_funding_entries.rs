@@ -235,38 +235,34 @@ impl EntryProjection {
             self.roles
                 .ability_timestamps
                 .push(AbilitySourceTimestampView { source, timestamp });
-            if card.static_ability_groups().iter().any(|g| {
-                g.fragments.iter().any(|f| {
-                    matches!(
-                        f,
-                        F::RemoveAttachedAbilities
-                            | F::RemoveLiveAbilities(_)
-                            | F::BlankOpposingNamedLands
-                            | F::LandsLoseNonmanaAbilities
-                            | F::LoyaltyPlaneswalkerCreature
-                    )
-                })
+            if card.static_fragments().any(|f| {
+                matches!(
+                    f,
+                    F::RemoveAttachedAbilities
+                        | F::RemoveLiveAbilities(_)
+                        | F::BlankOpposingNamedLands
+                        | F::LandsLoseNonmanaAbilities
+                        | F::LoyaltyPlaneswalkerCreature
+                )
             }) {
                 self.roles.ability_removal_sources.push(source);
             }
-            if card.static_ability_groups().iter().any(|g| {
-                g.fragments.iter().any(|f| {
-                    matches!(
-                        f,
-                        F::AttachedCharacteristics(_)
-                            | F::AttachedCreatureBase(..)
-                            | F::LoyaltyPlaneswalkerCreature
-                            | F::AttachedChosenColor
-                            | F::ControlledArtifactFood(_)
-                            | F::OtherCreaturesFood(_)
-                            | F::ControlledLandsAllBasicTypes
-                            | F::ControlledNontokenArtifactsAreLands
-                            | F::ControlledNontokenCreaturesGainLandType(_)
-                            | F::ControlledNonlandPermanentsAreArtifacts
-                            | F::NonbasicLandTypeWhileCounter { .. }
-                            | F::ControlledNonlandAllColors
-                    )
-                })
+            if card.static_fragments().any(|f| {
+                matches!(
+                    f,
+                    F::AttachedCharacteristics(_)
+                        | F::AttachedCreatureBase(..)
+                        | F::LoyaltyPlaneswalkerCreature
+                        | F::AttachedChosenColor
+                        | F::ControlledArtifactFood(_)
+                        | F::OtherCreaturesFood(_)
+                        | F::ControlledLandsAllBasicTypes
+                        | F::ControlledNontokenArtifactsAreLands
+                        | F::ControlledNontokenCreaturesGainLandType(_)
+                        | F::ControlledNonlandPermanentsAreArtifacts
+                        | F::NonbasicLandTypeWhileCounter { .. }
+                        | F::ControlledNonlandAllColors
+                )
             }) {
                 self.roles.characteristic_sources.push(source);
             }
@@ -413,13 +409,11 @@ impl FundingState<'_> {
                 source.zone == Zone::Battlefield
                     && source.controller == player
                     && self.printed_abilities_available(id)
-                    && source.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(
-                                fragment,
-                                StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
-                            )
-                        })
+                    && source.card.static_fragments().any(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
+                        )
                     })
             });
         if applies {

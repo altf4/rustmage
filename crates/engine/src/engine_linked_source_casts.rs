@@ -544,9 +544,7 @@ impl Game {
             return None;
         }
         let subtypes = definition
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .find_map(|fragment| {
                 let StaticAbilityFragment::LinkedExileFreeCastBySubtypeUnion(types) = fragment else {
                     return None;
@@ -593,9 +591,7 @@ impl Game {
             return None;
         }
         definition
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .find_map(|fragment| {
                 let StaticAbilityFragment::LinkedExileCreatureCounterCasting(amount) = fragment else {
                     return None;
@@ -666,64 +662,58 @@ impl Game {
             });
         }
         let exiled = &self.state.objects[object.card as usize];
-        provider
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
-            .find_map(|fragment| {
-                let permission = match *fragment {
-                    StaticAbilityFragment::LinkedExilePaidCast {
-                        filter,
+        provider.static_fragments().find_map(|fragment| {
+            let permission = match *fragment {
+                StaticAbilityFragment::LinkedExilePaidCast {
+                    filter,
+                    entry_counter,
+                } if exiled.owner == player
+                    && self.proposed_spell_matches(player, object, spell, filter) =>
+                {
+                    LinkedExilePaidCast {
+                        source,
                         entry_counter,
-                    } if exiled.owner == player
-                        && self.proposed_spell_matches(player, object, spell, filter) =>
-                    {
-                        LinkedExilePaidCast {
-                            source,
-                            entry_counter,
-                            grants_flash: false,
-                            spend_any_mana: false,
-                            life_instead_of_mana: false,
-                            free: false,
-                            exile_on_graveyard: false,
-                            usage: None,
-                        }
+                        grants_flash: false,
+                        spend_any_mana: false,
+                        life_instead_of_mana: false,
+                        free: false,
+                        exile_on_graveyard: false,
+                        usage: None,
                     }
-                    StaticAbilityFragment::LinkedExilePaidCastAnyOwner(filter)
-                        if self.proposed_spell_matches(player, object, spell, filter) =>
-                    {
-                        LinkedExilePaidCast {
-                            source,
-                            entry_counter: None,
-                            grants_flash: false,
-                            spend_any_mana: false,
-                            life_instead_of_mana: false,
-                            free: false,
-                            exile_on_graveyard: false,
-                            usage: None,
-                        }
+                }
+                StaticAbilityFragment::LinkedExilePaidCastAnyOwner(filter)
+                    if self.proposed_spell_matches(player, object, spell, filter) =>
+                {
+                    LinkedExilePaidCast {
+                        source,
+                        entry_counter: None,
+                        grants_flash: false,
+                        spend_any_mana: false,
+                        life_instead_of_mana: false,
+                        free: false,
+                        exile_on_graveyard: false,
+                        usage: None,
                     }
-                    StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
-                        if self.state.active == player =>
-                    {
-                        LinkedExilePaidCast {
-                            source,
-                            entry_counter: None,
-                            grants_flash: true,
-                            spend_any_mana: true,
-                            life_instead_of_mana: false,
-                            free: false,
-                            exile_on_graveyard: false,
-                            usage: None,
-                        }
+                }
+                StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
+                    if self.state.active == player =>
+                {
+                    LinkedExilePaidCast {
+                        source,
+                        entry_counter: None,
+                        grants_flash: true,
+                        spend_any_mana: true,
+                        life_instead_of_mana: false,
+                        free: false,
+                        exile_on_graveyard: false,
+                        usage: None,
                     }
-                    _ => return None,
-                };
-                self.continuous_fragment_available(source.card, |found| {
-                    std::ptr::eq(found, fragment)
-                })
+                }
+                _ => return None,
+            };
+            self.continuous_fragment_available(source.card, |found| std::ptr::eq(found, fragment))
                 .then_some(permission)
-            })
+        })
     }
     pub(super) fn visit_linked_source_casts(
         &self,

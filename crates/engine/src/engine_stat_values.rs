@@ -1453,7 +1453,7 @@ impl Game {
                 .filter(|&(id, object)| {
                     object.zone==Zone::Graveyard && object.is_card()
                         && (crate::card_names::same_name(names(id),name) ||
-                            (world.definition(id).static_ability_groups().iter().flat_map(|group| group.fragments)
+                            (world.definition(id).static_fragments()
                                 .any(|fragment| matches!(fragment,crate::cards::StaticAbilityFragment::GraveyardCountsAsForSpell(spell) if crate::card_names::same_name(spell,name)))
                                 && world.printed_abilities_available(id)))
                 }).count() as i128,

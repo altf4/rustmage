@@ -50,12 +50,7 @@ pub(super) fn generic_discount<W: CharacteristicWorld + ?Sized>(world: &W, actor
         if provider.zone != Zone::Battlefield || provider.controller != actor {
             continue;
         }
-        for fragment in world
-            .definition(id)
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
-        {
+        for fragment in world.definition(id).static_fragments() {
             let StaticAbilityFragment::BoastReductionPerControlledSubtype(subtype) = *fragment
             else {
                 continue;

@@ -210,14 +210,12 @@ impl Game {
         }) {
             return true;
         }
-        self.state.objects[attacker as usize].card.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
+        self.state.objects[attacker as usize].card.static_fragments().any(|fragment| {
                 let crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(subtype) = *fragment else { return false; };
                 self.has_subtype(blocker, subtype)
                     && self.continuous_fragment_available(attacker, |fragment| {
                         matches!(fragment, crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(value) if *value == subtype)
                     })
             })
-        })
     }
 }

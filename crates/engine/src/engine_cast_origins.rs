@@ -22,19 +22,16 @@ impl CastOrigins for Card {
     }
 
     fn has_activation_mana_flexibility(self) -> bool {
-        self.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::SpendManaAsAnyColor
-                        | StaticAbilityFragment::SpendAnyColorForCreatureActivations
-                )
-            })
+        self.static_fragments().any(|fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::SpendManaAsAnyColor
+                    | StaticAbilityFragment::SpendAnyColorForCreatureActivations
+            )
         })
     }
     fn has_cast_origin_abilities(self) -> bool {
-        self.static_ability_groups().iter().any(|g| {
-            g.fragments.iter().any(|f| {
+        self.static_fragments().any(|f| {
                 matches!(
                     f,
                     StaticAbilityFragment::HandMiracle { .. }
@@ -97,7 +94,6 @@ impl CastOrigins for Card {
                         | StaticAbilityFragment::ColoredLegendaryWebSlinging(_)
                 )
             })
-        })
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -118,11 +114,7 @@ fn has_fragment_from<W: ability_world::CharacteristicWorld + ?Sized>(
         let matches = |fragment: &StaticAbilityFragment| predicate(id, fragment);
         object.zone == Zone::Battlefield
             && player.is_none_or(|player| object.controller == player)
-            && object
-                .card
-                .static_ability_groups()
-                .iter()
-                .any(|g| g.fragments.iter().any(matches))
+            && object.card.static_fragments().any(matches)
             && world.fragment_available(id, matches)
     })
 }
@@ -138,13 +130,11 @@ pub(super) fn emblem_permanent_graveyard_origin_available<
         object.zone == Zone::Command
             && object.controller == player
             && object.card.is_emblem()
-            && object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
-                    )
-                })
+            && object.card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
+                )
             })
     })
 }
@@ -363,12 +353,7 @@ pub(super) fn add_library_spell_value_cuts<W: ability_world::CharacteristicWorld
         if object.zone != Zone::Battlefield || object.controller != player {
             continue;
         }
-        for fragment in object
-            .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
-        {
+        for fragment in object.card.static_fragments() {
             if let StaticAbilityFragment::CastFromLibraryTop(filter)
             | StaticAbilityFragment::CastFromLibraryTopIf { filter, .. } = fragment
                 && library_cast_guard(world, player, id, fragment)
@@ -543,9 +528,7 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
                     world
                         .recipe(id)
                         .definition
-                        .static_ability_groups()
-                        .iter()
-                        .flat_map(|group| group.fragments)
+                        .static_fragments()
                         .any(|fragment| {
                             matches!(
                                 fragment,
@@ -590,9 +573,7 @@ pub(super) fn linked_class_play_level<W: ability_world::CharacteristicWorld + ?S
     world
         .recipe(source.card)
         .definition
-        .static_ability_groups()
-        .iter()
-        .flat_map(|group| group.fragments)
+        .static_fragments()
         .find_map(|fragment| {
             let StaticAbilityFragment::PlayLinkedExileAnyColorAtClassLevel(minimum) = *fragment
             else {
@@ -676,10 +657,8 @@ impl Game {
             return false;
         }
         if !self.state.players[player.index()].has_cast_spell_this_game
-            && definition.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(fragment, StaticAbilityFragment::SelfFreeFirstSpellThisGame)
-                })
+            && definition.static_fragments().any(|fragment| {
+                matches!(fragment, StaticAbilityFragment::SelfFreeFirstSpellThisGame)
             })
         {
             return true;
@@ -891,11 +870,10 @@ impl Game {
             let object = &self.state.objects[id as usize];
             if object.zone != Zone::Battlefield
                 || object.controller != actor
-                || !object.card.static_ability_groups().iter().any(|g| {
-                    g.fragments
-                        .iter()
-                        .any(|f| matches!(f, StaticAbilityFragment::GraveyardPermanentTypes))
-                })
+                || !object
+                    .card
+                    .static_fragments()
+                    .any(|f| matches!(f, StaticAbilityFragment::GraveyardPermanentTypes))
                 || !self.printed_abilities_available(id)
             {
                 continue;

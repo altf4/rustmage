@@ -272,9 +272,7 @@ impl FundingState<'_> {
                 && aura.attached_to == Some(candidate)
                 && CharacteristicWorld::printed_abilities_available(self, id)
                 && CharacteristicWorld::definition(self, id)
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
+                    .static_fragments()
                     .any(|fragment| {
                         matches!(
                             fragment,
@@ -441,12 +439,7 @@ impl FundingState<'_> {
             if object.zone != Zone::Battlefield || object.controller != self.actor {
                 continue;
             }
-            for fragment in self
-                .definition(id)
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
-            {
+            for fragment in self.definition(id).static_fragments() {
                 match fragment {
                     StaticAbilityFragment::SourceManaActivationAdditionalLife(_) => {
                         pays_life = true
@@ -866,77 +859,73 @@ impl FundingState<'_> {
             if object.zone == Zone::Battlefield
                 && (card.borrows_activations()
                     || card.graveyard_activation_scope().is_some()
-                    || card
-                        .static_ability_groups()
-                        .iter()
-                        .flat_map(|g| g.fragments)
-                        .any(|fragment| {
-                            use crate::cards::StaticAbilityFragment::*;
-                            match *fragment {
-                                Changeling
-                                | AttachmentStats(_)
-                                | AttachmentKeywords(_)
-                                | AttachmentTrigger(_)
-                                | DynamicStats(..)
-                                | NoMaximumHandSize
-                                | BaseStatSetter(..)
-                                | CostReduction(..)
-                                | GrantGraveyardEscape(_)
-                                | TargetCostReduction(..)
-                                | OpponentNoncreatureSpellTax(_)
-                                | OpponentNoncreatureSpellTaxAtManaValue { .. }
-                                | OpponentSpellTaxDuringOwnTurn(_)
-                                | OpponentSpellKindTax { .. }
-                                | NoncreatureSpellTax(_)
-                                | OpponentNamedSpellTax(_)
-                                | EnchantedPlayerNamedSpellTax(_)
-                                | OpponentGraveyardOrExileSpellTax(_)
-                                | SpellCastLimit(_)
-                                | NoncreatureSpellCastLimit(_)
-                                | ControllerOwnTurnSpellCastLimit(_)
-                                | SpellCastLimitExceptCreatureType { .. }
-                                | SpellCostPerTarget { .. }
-                                | OpponentSpellsTargetingSourceGenericCost(_)
-                                | OpposingSpellTaxPerControlledKeywordCreature { .. }
-                                | ControlledPermanentTargetTax { .. }
-                                | OpponentSpellTargetBundleTax { .. }
-                                | OpponentTargetSubtypeBundleTax { .. }
-                                | OpponentNonhandCastProhibited
-                                | ControlledKeywordSpellsUncounterable(_)
-                                | ControlledSpellsTargetingCreatureReduction(_)
-                                | ChosenCardTypeSpellTax(_)
-                                | AdditionalTriggers { .. }
-                                | AttachedChosenColor
-                                | BasicLandTapManaBonus(_)
-                                | ControlledBasicLandManaMultiplier(_)
-                                | ControlledTapManaMultiplier(_)
-                                | ControlledLandTapManaBonus(_)
-                                | ControlledLandSubtypeTapManaBonus { .. }
-                                | ControlledCreatureTapManaBonus(_)
-                                | ControlledLandColorlessTapManaBonus
-                                | ControlledPermanentColorlessTapManaBonus
-                                | ControlledNonlandTapManaBonus
-                                | ControlledLandProducedTypeTapManaBonus
-                                | ControlledArtifactTokenTapManaBonus => false,
-                                ChosenBasicLandType | ChosenBasicLandTypeInAddition if material => {
-                                    false
-                                }
-                                // This replacement changes only damage amounts;
-                                // pure tap/AddMana payments never deal damage.
-                                Replacement(
-                                    _,
-                                    crate::cards::ReplacementSpec::DoubleControlledChosenTypeDamage,
-                                ) => false,
-                                AttachmentMana(production)
-                                | AttachmentManaBonus(production)
-                                | LandMana { production, .. }
-                                | OtherControlledLegendaryCreatureTapMana(production)
-                                | OtherControlledPermanentTapMana(production) => {
-                                    !read_only_output(production)
-                                }
-                                _ => true,
+                    || card.static_fragments().any(|fragment| {
+                        use crate::cards::StaticAbilityFragment::*;
+                        match *fragment {
+                            Changeling
+                            | AttachmentStats(_)
+                            | AttachmentKeywords(_)
+                            | AttachmentTrigger(_)
+                            | DynamicStats(..)
+                            | NoMaximumHandSize
+                            | BaseStatSetter(..)
+                            | CostReduction(..)
+                            | GrantGraveyardEscape(_)
+                            | TargetCostReduction(..)
+                            | OpponentNoncreatureSpellTax(_)
+                            | OpponentNoncreatureSpellTaxAtManaValue { .. }
+                            | OpponentSpellTaxDuringOwnTurn(_)
+                            | OpponentSpellKindTax { .. }
+                            | NoncreatureSpellTax(_)
+                            | OpponentNamedSpellTax(_)
+                            | EnchantedPlayerNamedSpellTax(_)
+                            | OpponentGraveyardOrExileSpellTax(_)
+                            | SpellCastLimit(_)
+                            | NoncreatureSpellCastLimit(_)
+                            | ControllerOwnTurnSpellCastLimit(_)
+                            | SpellCastLimitExceptCreatureType { .. }
+                            | SpellCostPerTarget { .. }
+                            | OpponentSpellsTargetingSourceGenericCost(_)
+                            | OpposingSpellTaxPerControlledKeywordCreature { .. }
+                            | ControlledPermanentTargetTax { .. }
+                            | OpponentSpellTargetBundleTax { .. }
+                            | OpponentTargetSubtypeBundleTax { .. }
+                            | OpponentNonhandCastProhibited
+                            | ControlledKeywordSpellsUncounterable(_)
+                            | ControlledSpellsTargetingCreatureReduction(_)
+                            | ChosenCardTypeSpellTax(_)
+                            | AdditionalTriggers { .. }
+                            | AttachedChosenColor
+                            | BasicLandTapManaBonus(_)
+                            | ControlledBasicLandManaMultiplier(_)
+                            | ControlledTapManaMultiplier(_)
+                            | ControlledLandTapManaBonus(_)
+                            | ControlledLandSubtypeTapManaBonus { .. }
+                            | ControlledCreatureTapManaBonus(_)
+                            | ControlledLandColorlessTapManaBonus
+                            | ControlledPermanentColorlessTapManaBonus
+                            | ControlledNonlandTapManaBonus
+                            | ControlledLandProducedTypeTapManaBonus
+                            | ControlledArtifactTokenTapManaBonus => false,
+                            ChosenBasicLandType | ChosenBasicLandTypeInAddition if material => {
+                                false
                             }
-                        }))
+                            // This replacement changes only damage amounts;
+                            // pure tap/AddMana payments never deal damage.
+                            Replacement(
+                                _,
+                                crate::cards::ReplacementSpec::DoubleControlledChosenTypeDamage,
+                            ) => false,
+                            AttachmentMana(production)
+                            | AttachmentManaBonus(production)
+                            | LandMana { production, .. }
+                            | OtherControlledLegendaryCreatureTapMana(production)
+                            | OtherControlledPermanentTapMana(production) => {
+                                !read_only_output(production)
+                            }
+                            _ => true,
+                        }
+                    }))
             {
                 return false;
             }
@@ -1946,9 +1935,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 && self.reference(source.card) == source
                 && self
                     .definition(source.card)
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
+                    .static_fragments()
                     .any(predicate)
         };
         let live_removal = roles.ability_removal_sources.iter().any(|&source| {
@@ -2001,12 +1988,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             }
             convoke |=
                 convoke::provides_convoke(self.definition(id), spell.card, spell.cast_from_exile);
-            for fragment in source
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
-            {
+            for fragment in source.card.static_fragments() {
                 match fragment {
                     StaticAbilityFragment::SpellDelve(_) => delve = true,
                     StaticAbilityFragment::SpellImprovise(_) => improvise = true,

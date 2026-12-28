@@ -687,13 +687,11 @@ impl Game {
             source.zone == Zone::Battlefield
                 && source.controller == player
                 && self.printed_abilities_available(id)
-                && source.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        matches!(
-                            fragment,
-                            StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
-                        )
-                    })
+                && source.card.static_fragments().any(|fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
+                    )
                 })
         });
         if applies || frozen.is_some() {

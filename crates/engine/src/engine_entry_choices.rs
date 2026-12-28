@@ -629,31 +629,30 @@ impl<W: CharacteristicWorld + ?Sized> super::characteristic_query::Characteristi
             {
                 continue;
             }
-            for group in self.object(source).card.static_ability_groups() {
-                for fragment in group.fragments {
-                    use crate::cards::StaticAbilityFragment::{
-                        ChosenModifier, EntryChosenPermanentBonus,
-                    };
-                    match *fragment {
-                        ChosenModifier(modifier)
-                            if self.continuous_fragment_available(source, |candidate| {
-                                matches!(candidate, ChosenModifier(m) if *m == modifier)
-                            }) =>
-                        {
-                            result += modifier_bonus(self, source, target, modifier);
-                        }
-                        EntryChosenPermanentBonus(stats)
-                            if self.object(target).zone == Zone::Battlefield
-                                && CharacteristicWorld::entry_value(self, row.object)
-                                    == Some(EntryChoiceValue::Object(self.object_ref(target)))
-                                && self.continuous_fragment_available(source, |candidate| {
-                                    std::ptr::eq(candidate, fragment)
-                                }) =>
-                        {
-                            result += stats;
-                        }
-                        _ => {}
+            for fragment in self.object(source).card.static_fragments() {
+                use crate::cards::StaticAbilityFragment::{
+                    ChosenModifier, EntryChosenPermanentBonus,
+                };
+                match *fragment {
+                    ChosenModifier(modifier)
+                        if self.continuous_fragment_available(
+                            source,
+                            |candidate| matches!(candidate, ChosenModifier(m) if *m == modifier),
+                        ) =>
+                    {
+                        result += modifier_bonus(self, source, target, modifier);
                     }
+                    EntryChosenPermanentBonus(stats)
+                        if self.object(target).zone == Zone::Battlefield
+                            && CharacteristicWorld::entry_value(self, row.object)
+                                == Some(EntryChoiceValue::Object(self.object_ref(target)))
+                            && self.continuous_fragment_available(source, |candidate| {
+                                std::ptr::eq(candidate, fragment)
+                            }) =>
+                    {
+                        result += stats;
+                    }
+                    _ => {}
                 }
             }
         }

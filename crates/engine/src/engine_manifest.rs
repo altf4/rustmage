@@ -18,11 +18,7 @@ pub(super) fn face_up_prohibited<W: CharacteristicWorld + ?Sized>(
         let source = world.object(id);
         source.zone == Zone::Battlefield
             && source.attached_to == Some(object)
-            && world
-                .definition(id)
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(prohibits))
+            && world.definition(id).static_fragments().any(prohibits)
             && query
                 .get_or_insert_with(|| characteristic_query::CharacteristicQuery::in_world(world))
                 .continuous_fragment_available(id, prohibits)
@@ -44,9 +40,8 @@ pub(super) fn face_up_prohibited<W: CharacteristicWorld + ?Sized>(
                 && source.controller == active
                 && world
                     .definition(id)
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| group.fragments.iter().any(prevents_opponent))
+                    .static_fragments()
+                    .any(prevents_opponent)
                 && query
                     .get_or_insert_with(|| {
                         characteristic_query::CharacteristicQuery::in_world(world)
@@ -284,11 +279,7 @@ impl Game {
         for &id in self.state.static_sources.iter() {
             let source = &self.state.objects[id as usize];
             if source.zone == Zone::Battlefield
-                && source
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| group.fragments.iter().any(look_rule))
+                && source.card.static_fragments().any(look_rule)
                 && query
                     .get_or_insert_with(|| self.characteristic_query())
                     .continuous_fragment_available(id, look_rule)

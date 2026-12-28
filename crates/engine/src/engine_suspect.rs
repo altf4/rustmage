@@ -30,11 +30,7 @@ impl Game {
             let provider = self.object(source);
             provider.zone == Zone::Battlefield
                 && provider.attached_to == Some(object)
-                && self
-                    .definition(source)
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| group.fragments.iter().any(prohibits))
+                && self.definition(source).static_fragments().any(prohibits)
                 && self.attached(self.object_ref(source), object.card)
                 && query
                     .get_or_insert_with(|| self.characteristic_query())

@@ -17313,12 +17313,10 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn attached_activation_taps(self, index: u16) -> bool {
-        self.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                matches!(fragment, StaticAbilityFragment::AttachmentActivation {
+        self.static_fragments().any(|fragment| {
+            matches!(fragment, StaticAbilityFragment::AttachmentActivation {
                     ability, tap_attachment: true,
                 } if *ability == index)
-            })
         })
     }
     #[doc(hidden)]
@@ -17351,56 +17349,49 @@ impl Card {
     #[doc(hidden)]
     pub fn grants_activation(self, index: u16) -> bool {
         use StaticAbilityFragment as F;
-        self.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                matches!(
-                    *fragment,
-                    F::AttachmentActivation { ability, .. }
-                        | F::AttachmentConditionalActivation { ability, .. }
-                        | F::AttachmentManaActivation(ability)
-                        | F::ControlledPlaneswalkerActivation(ability)
-                        | F::ControlledArtifactFood(ability)
-                        | F::OtherCreaturesFood(ability)
-                        | F::ControlledArtifactActivation(ability)
-                        | F::ControlledLandActivation(ability)
-                        | F::GraveyardArtifactActivation(ability)
-                        | F::HandCreatureActivation(ability)
-                        | F::ControlledCreatureActivation(ability)
-                        | F::ControlledCreatureKeywordActivation { ability, .. }
-                        | F::ControlledSubtypeActivation { ability, .. }
-                        | F::SubtypeActivation { ability, .. }
-                        | F::ControlledNontokenCreatureActivation(ability)
-                        | F::ControlledFaceDownCreatureActivation(ability)
-                        | F::OtherControlledSubtypeTapManaActivation { ability, .. }
-                        | F::SourceMaxSpeedActivation(ability)
-                        | F::SourceConditionalActivation { ability,.. }
-                        | F::SourceEntryModeActivation { ability, .. }
-                        | F::SourceCelebrationCreatureForm { activation: ability, .. }
-                        if ability == index
-                )
-            })
+        self.static_fragments().any(|fragment| {
+            matches!(
+                *fragment,
+                F::AttachmentActivation { ability, .. }
+                    | F::AttachmentConditionalActivation { ability, .. }
+                    | F::AttachmentManaActivation(ability)
+                    | F::ControlledPlaneswalkerActivation(ability)
+                    | F::ControlledArtifactFood(ability)
+                    | F::OtherCreaturesFood(ability)
+                    | F::ControlledArtifactActivation(ability)
+                    | F::ControlledLandActivation(ability)
+                    | F::GraveyardArtifactActivation(ability)
+                    | F::HandCreatureActivation(ability)
+                    | F::ControlledCreatureActivation(ability)
+                    | F::ControlledCreatureKeywordActivation { ability, .. }
+                    | F::ControlledSubtypeActivation { ability, .. }
+                    | F::SubtypeActivation { ability, .. }
+                    | F::ControlledNontokenCreatureActivation(ability)
+                    | F::ControlledFaceDownCreatureActivation(ability)
+                    | F::OtherControlledSubtypeTapManaActivation { ability, .. }
+                    | F::SourceMaxSpeedActivation(ability)
+                    | F::SourceConditionalActivation { ability,.. }
+                    | F::SourceEntryModeActivation { ability, .. }
+                    | F::SourceCelebrationCreatureForm { activation: ability, .. }
+                    if ability == index
+            )
         })
     }
     #[doc(hidden)]
     pub fn granted_mana_template(self, index: Option<u16>) -> bool {
-        self.static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
-            .any(|fragment| {
-                let slot = match *fragment {
-                    StaticAbilityFragment::AttachmentManaActivation(slot) => Some(slot),
-                    _ => fragment
-                        .controlled_subtype_mana_template(self, true)
-                        .map(|(_, slot)| slot),
-                };
-                slot.is_some_and(|slot| index.is_none_or(|index| index == slot))
-            })
+        self.static_fragments().any(|fragment| {
+            let slot = match *fragment {
+                StaticAbilityFragment::AttachmentManaActivation(slot) => Some(slot),
+                _ => fragment
+                    .controlled_subtype_mana_template(self, true)
+                    .map(|(_, slot)| slot),
+            };
+            slot.is_some_and(|slot| index.is_none_or(|index| index == slot))
+        })
     }
     #[doc(hidden)]
     pub fn graveyard_activation_scope(self) -> Option<GraveyardActivationScope> {
-        self.static_ability_groups()
-            .iter()
-            .flat_map(|g| g.fragments)
+        self.static_fragments()
             .find_map(|fragment| GraveyardActivationScope::from_fragment(*fragment))
     }
     #[doc(hidden)]
@@ -17409,19 +17400,16 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn grants_other_walkers_loyalty(self) -> bool {
-        self.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::GrantOtherPlaneswalkersSourceLoyaltyAbilities
-                )
-            })
+        self.static_fragments().any(|fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::GrantOtherPlaneswalkersSourceLoyaltyAbilities
+            )
         })
     }
     #[doc(hidden)]
     pub fn inherits_activations(self) -> bool {
-        self.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
+        self.static_fragments().any(|fragment| {
                 matches!(
                     fragment,
                     StaticAbilityFragment::InheritControlledCreatureActivations
@@ -17431,7 +17419,6 @@ impl Card {
                         | StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
                 )
             })
-        })
     }
     #[doc(hidden)]
     pub fn borrows_exiled_activations(self) -> bool {
@@ -17440,13 +17427,11 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn grants_chosen_linked_creature_abilities(self) -> bool {
-        self.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::GrantChosenLinkedCreatureAbilities
-                )
-            })
+        self.static_fragments().any(|fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::GrantChosenLinkedCreatureAbilities
+            )
         })
     }
     /// Intrinsic land/dork mana is stored separately from printed activation tables.
@@ -17716,22 +17701,20 @@ impl Card {
                         && !self.self_granted_activation_template(index)
                         && !self.legacy_subtype_mana_activation(index)
                 })
-            || self.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        F::ControlledLandTapManaBonus(_)
-                            | F::ControlledLandSubtypeTapManaBonus { .. }
-                            | F::ControlledCreatureTapManaBonus(_)
-                            | F::ControlledLandColorlessTapManaBonus
-                            | F::ControlledPermanentColorlessTapManaBonus
-                            | F::ControlledArtifactTokenTapManaBonus
-                            | F::ControlledNonlandTapManaBonus
-                            | F::ControlledLandProducedTypeTapManaBonus
-                            | F::AttachmentManaBonus(_)
-                            | F::BasicLandTapManaBonus(_)
-                    )
-                })
+            || self.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    F::ControlledLandTapManaBonus(_)
+                        | F::ControlledLandSubtypeTapManaBonus { .. }
+                        | F::ControlledCreatureTapManaBonus(_)
+                        | F::ControlledLandColorlessTapManaBonus
+                        | F::ControlledPermanentColorlessTapManaBonus
+                        | F::ControlledArtifactTokenTapManaBonus
+                        | F::ControlledNonlandTapManaBonus
+                        | F::ControlledLandProducedTypeTapManaBonus
+                        | F::AttachmentManaBonus(_)
+                        | F::BasicLandTapManaBonus(_)
+                )
             })
     }
 

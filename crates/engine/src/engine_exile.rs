@@ -2244,13 +2244,11 @@ pub(super) fn threshold_linked_source_available<W: ability_world::Characteristic
         && object.controller == player
         && world.ability_origin(source.card) == ability_origin
         && activations::graveyard_cards_at_least(world, player, 0, 7)
-        && object.card.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                matches!(
-                    fragment,
-                    crate::cards::StaticAbilityFragment::CastLinkedExileAtThreshold
-                )
-            })
+        && object.card.static_fragments().any(|fragment| {
+            matches!(
+                fragment,
+                crate::cards::StaticAbilityFragment::CastLinkedExileAtThreshold
+            )
         })
         && characteristic_query::CharacteristicQuery::in_world(world).continuous_fragment_available(
             source.card,

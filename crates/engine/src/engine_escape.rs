@@ -64,12 +64,7 @@ impl Game {
             if provider.zone != Zone::Battlefield || provider.controller != actor {
                 continue;
             }
-            for fragment in provider
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
-            {
+            for fragment in provider.card.static_fragments() {
                 if let StaticAbilityFragment::GrantGraveyardEscape(amount) = *fragment
                     && self.continuous_fragment_available(id, |found| std::ptr::eq(found, fragment))
                     && seen.insert(amount)

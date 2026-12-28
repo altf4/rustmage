@@ -241,11 +241,7 @@ impl Game {
             let definition = self
                 .copy_recipe(self.object_ref(id))
                 .map_or(object.card, |recipe| recipe.definition);
-            for fragment in definition
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in definition.static_fragments() {
                 let source = self.object_ref(id);
                 let offer = match *fragment {
                     StaticAbilityFragment::ReplaceDrawWithTopExilePlay(amount) => {

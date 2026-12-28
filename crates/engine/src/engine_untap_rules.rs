@@ -221,16 +221,13 @@ impl Game {
             .any(|&id| {
                 self.state.objects[id as usize]
                     .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(
-                                fragment,
-                                StaticAbilityFragment::AttachedUntap(_)
-                                    | StaticAbilityFragment::SelfUntap(_)
-                            )
-                        })
+                    .static_fragments()
+                    .any(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::AttachedUntap(_)
+                                | StaticAbilityFragment::SelfUntap(_)
+                        )
                     })
             })
     }
@@ -416,11 +413,7 @@ impl Game {
                 (object.zone == Zone::Battlefield
                     && object.controller == active
                     && object.tapped
-                    && object
-                        .card
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| group.fragments.iter().any(may_skip))
+                    && object.card.static_fragments().any(may_skip)
                     && self.continuous_fragment_available(id, may_skip)
                     && self.untap_allowed(id, UntapCause::ControllerStep(active)))
                 .then(|| self.object_ref(id))

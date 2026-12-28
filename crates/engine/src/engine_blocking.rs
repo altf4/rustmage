@@ -199,18 +199,16 @@ impl StaticBlockRules {
             if !*present && game.active_rule_fragment(source, counter_evasion) {
                 *present = true;
             }
-            if object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        SubtypeCannotBeBlockedBySubtype { .. }
-                            | ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(_)
-                            | ControlledCreaturesCannotBeBlockedByPower { .. }
-                            | ControlledSubtypeCannotBeBlockedByKeyword { .. }
-                            | ControlledSubtypesBlockedOnlyByGroup(_)
-                            | ControlledSubtypeCannotBeBlockedBySubtype { .. }
-                    )
-                })
+            if object.card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    SubtypeCannotBeBlockedBySubtype { .. }
+                        | ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(_)
+                        | ControlledCreaturesCannotBeBlockedByPower { .. }
+                        | ControlledSubtypeCannotBeBlockedByKeyword { .. }
+                        | ControlledSubtypesBlockedOnlyByGroup(_)
+                        | ControlledSubtypeCannotBeBlockedBySubtype { .. }
+                )
             }) {
                 rules.pair_sources.push(source);
             }
@@ -233,9 +231,7 @@ impl Game {
         }
         self.state.objects[attacker as usize]
             .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .any(|fragment| {
                 let active = || {
                     self.continuous_fragment_available(attacker, |candidate| {
@@ -394,24 +390,21 @@ impl Game {
             };
             slots = slots.saturating_add(usize::try_from(add).unwrap_or(limit));
         }
-        for group in ability_world::CharacteristicWorld::recipe(self, blocker)
+        for fragment in ability_world::CharacteristicWorld::recipe(self, blocker)
             .definition
-            .static_ability_groups()
+            .static_fragments()
         {
-            for fragment in group.fragments {
-                let extra = match fragment {
-                    StaticAbilityFragment::CanBlockTwoAttackers => Some(1),
-                    StaticAbilityFragment::BlockAdditionalAttackers(n) => *n,
-                    _ => continue,
+            let extra = match fragment {
+                StaticAbilityFragment::CanBlockTwoAttackers => Some(1),
+                StaticAbilityFragment::BlockAdditionalAttackers(n) => *n,
+                _ => continue,
+            };
+            if self.continuous_fragment_available(blocker, |active| std::ptr::eq(active, fragment))
+            {
+                let Some(extra) = extra else {
+                    return limit;
                 };
-                if self
-                    .continuous_fragment_available(blocker, |active| std::ptr::eq(active, fragment))
-                {
-                    let Some(extra) = extra else {
-                        return limit;
-                    };
-                    slots = slots.saturating_add(usize::from(extra));
-                }
+                slots = slots.saturating_add(usize::from(extra));
             }
         }
         slots
@@ -481,9 +474,7 @@ impl Game {
         let keywords = self.keywords(attacker);
         if self.state.objects[attacker as usize]
             .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .any(|fragment| {
                 matches!(
                     fragment,
@@ -558,10 +549,7 @@ impl Game {
             let flying_only = |fragment: &StaticAbilityFragment| {
                 matches!(fragment, StaticAbilityFragment::CanBlockOnlyFlying)
             };
-            if b.card
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(flying_only))
+            if b.card.static_fragments().any(flying_only)
                 && self.continuous_fragment_available(blocker, flying_only)
             {
                 return false;

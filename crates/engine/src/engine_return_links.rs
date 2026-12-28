@@ -358,12 +358,7 @@ impl Game {
             if provider.zone != Zone::Battlefield || provider.controller != recipient.controller {
                 continue;
             }
-            for fragment in provider
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in provider.card.static_fragments() {
                 let (ability, other, nontoken) = match *fragment {
                     StaticAbilityFragment::ControlledCreatureTrigger {
                         ability,

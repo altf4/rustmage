@@ -241,12 +241,9 @@ impl Game {
             self.on_battlefield(id)
                 && self.state.objects[id as usize]
                     .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(fragment, StaticAbilityFragment::PermanentsCantPhaseIn)
-                        })
+                    .static_fragments()
+                    .any(|fragment| {
+                        matches!(fragment, StaticAbilityFragment::PermanentsCantPhaseIn)
                     })
                 && self.continuous_fragment_available(id, |fragment| {
                     matches!(fragment, StaticAbilityFragment::PermanentsCantPhaseIn)

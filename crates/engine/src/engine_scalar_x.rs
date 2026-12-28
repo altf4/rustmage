@@ -375,12 +375,7 @@ impl Game {
             for &id in &self.state.static_sources {
                 let source = &self.state.objects[id as usize];
                 if source.controller != actor {
-                    for fragment in source
-                        .card
-                        .static_ability_groups()
-                        .iter()
-                        .flat_map(|group| group.fragments)
-                    {
+                    for fragment in source.card.static_fragments() {
                         if let crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTaxAtManaValue { minimum, .. } = fragment {
                             add_minimum(*minimum);
                         }
@@ -1313,11 +1308,7 @@ impl Game {
                         let provider = &self.state.objects[source as usize];
                         self.on_battlefield(source)
                             && provider.controller == item.controller
-                            && provider
-                                .card
-                                .static_ability_groups()
-                                .iter()
-                                .any(|group| group.fragments.iter().any(station_with_toughness))
+                            && provider.card.static_fragments().any(station_with_toughness)
                             && self.continuous_fragment_available(source, station_with_toughness)
                     }) {
                     facts.toughness

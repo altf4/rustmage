@@ -9,8 +9,21 @@ impl Game {
             self.on_battlefield(source)
                 && !self.is_creature(source)
                 && self.state.objects[source as usize].attached_to == Some(self.object_ref(id))
-                && self.state.objects[source as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater)))
-                && self.continuous_fragment_available(source, |fragment| matches!(fragment, crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater))
+                && self.state.objects[source as usize]
+                    .card
+                    .static_fragments()
+                    .any(|fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
+                        )
+                    })
+                && self.continuous_fragment_available(source, |fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
+                    )
+                })
         })
     }
     // Reuse sparse event indexes for explicit graveyard observers.
@@ -269,9 +282,11 @@ impl Game {
                     | TriggerCondition::OpponentCreatureTappedByYou { .. }
                     | TriggerCondition::OpponentCreatureTappedOutsideDeclaration
             )
-        }) || card.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| matches!(fragment,
-                crate::cards::StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }))
+        }) || card.static_fragments().any(|fragment| {
+            matches!(
+                fragment,
+                crate::cards::StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
+            )
         }) {
             register(&mut self.state.tap_sources);
         }
@@ -582,10 +597,7 @@ impl Game {
     fn register_remaining_static_sources(&mut self, id: CardId) {
         if self.state.objects[id as usize]
             .card
-            .static_ability_groups()
-            .iter()
-            .any(|group| {
-                group.fragments.iter().any(|fragment| {
+            .static_fragments().any(|fragment| {
                     matches!(
                         fragment,
                         crate::cards::StaticAbilityFragment::ControlledInstantSorcerySplitSecond
@@ -965,7 +977,6 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CostReduction(crate::cards::SpellReduction { source_only: false, .. })
                     )
                 })
-            })
             || matches!(
                 self.state.objects[id as usize].card.zone_replacement(),
                 Some(
@@ -985,14 +996,13 @@ impl Game {
                         | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(_)
                 )
             )
-            || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::FirstEquipZeroCost { .. } | crate::cards::StaticAbilityFragment::EquipTargetReduction(_) | crate::cards::StaticAbilityFragment::CantDrawCards | crate::cards::StaticAbilityFragment::OpponentDrawLimit(_) | crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws | crate::cards::StaticAbilityFragment::WinInsteadOfEmptyLibraryDraw | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopExilePlay(_) | crate::cards::StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopThreeChooseHandRestGraveyard | crate::cards::StaticAbilityFragment::OptionalAdditionalSurveilCards(_) | crate::cards::StaticAbilityFragment::ReplaceCyclingDrawWithSharedTypeCast | crate::cards::StaticAbilityFragment::LinkedExileFreeCastBySubtypeUnion(_) | crate::cards::StaticAbilityFragment::LinkedExileCreatureCounterCasting(_) | crate::cards::StaticAbilityFragment::LinkedExilePaidCast { .. })))
+            || self.state.objects[id as usize].card.static_fragments().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::FirstEquipZeroCost { .. } | crate::cards::StaticAbilityFragment::EquipTargetReduction(_) | crate::cards::StaticAbilityFragment::CantDrawCards | crate::cards::StaticAbilityFragment::OpponentDrawLimit(_) | crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws | crate::cards::StaticAbilityFragment::WinInsteadOfEmptyLibraryDraw | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopExilePlay(_) | crate::cards::StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopThreeChooseHandRestGraveyard | crate::cards::StaticAbilityFragment::OptionalAdditionalSurveilCards(_) | crate::cards::StaticAbilityFragment::ReplaceCyclingDrawWithSharedTypeCast | crate::cards::StaticAbilityFragment::LinkedExileFreeCastBySubtypeUnion(_) | crate::cards::StaticAbilityFragment::LinkedExileCreatureCounterCasting(_) | crate::cards::StaticAbilityFragment::LinkedExilePaidCast { .. }))
             || zone_replacements::card_provides_prevention(self.state.objects[id as usize].card)
             || self.state.objects[id as usize].card.graveyard_activation_scope().is_some()
             || self.state.objects[id as usize].card.inherits_activations()
             || self.state.objects[id as usize].card.grants_other_walkers_loyalty()
-            || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(_) | crate::cards::StaticAbilityFragment::SourceConditionalActivation { .. } | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerActivation(_) | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit | crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit)))
-            || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group|
-                group.fragments.iter().any(|fragment| matches!(fragment,
+            || self.state.objects[id as usize].card.static_fragments().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(_) | crate::cards::StaticAbilityFragment::SourceConditionalActivation { .. } | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerActivation(_) | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit | crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit))
+            || self.state.objects[id as usize].card.static_fragments().any(|fragment| matches!(fragment,
                     crate::cards::StaticAbilityFragment::ControlledAttackWithoutDefender
                     | crate::cards::StaticAbilityFragment::ControlledModifiedAttackWithoutDefender
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness
@@ -1000,7 +1010,7 @@ impl Game {
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughnessWithKeyword(_)
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageAsUnblocked { .. }
                     | crate::cards::StaticAbilityFragment::ControlledStationWithGreaterToughness
-                    | crate::cards::StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_))))
+                    | crate::cards::StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)))
             || copied_triggers::tap_mana_triggers(self, id).next().is_some()
             || self.state.objects[id as usize].card.has_creature_count_free_hand_cast()
             || self.state.objects[id as usize].card.has_free_hand_cast()

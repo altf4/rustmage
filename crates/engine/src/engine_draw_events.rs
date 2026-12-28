@@ -65,7 +65,7 @@ impl Game {
             .filter(|&id| {
                 self.on_battlefield(id)
                     && self.state.objects[id as usize].controller == player
-                    && self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::AdditionalDrawWithAtMostOneCard)))
+                    && self.state.objects[id as usize].card.static_fragments().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::AdditionalDrawWithAtMostOneCard))
                     && self.continuous_fragment_available(id, |fragment| {
                         matches!(fragment, crate::cards::StaticAbilityFragment::AdditionalDrawWithAtMostOneCard)
                     })
@@ -97,10 +97,7 @@ impl Game {
                     };
                     if definition != self.state.objects[id as usize].card {
                         ability_world::CharacteristicWorld::printed_abilities_available(&world, id)
-                            && definition
-                                .static_ability_groups()
-                                .iter()
-                                .any(|group| group.fragments.iter().any(matches))
+                            && definition.static_fragments().any(matches)
                     } else {
                         self.active_rule_fragment(id, matches)
                     }
@@ -136,12 +133,7 @@ impl Game {
         matches: impl Fn(&StaticAbilityFragment) -> bool,
     ) -> bool {
         self.on_battlefield(id)
-            && self
-                .recipe(id)
-                .definition
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(&matches))
+            && self.recipe(id).definition.static_fragments().any(&matches)
             && self.continuous_fragment_available(id, matches)
     }
 

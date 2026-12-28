@@ -95,24 +95,20 @@ pub(super) trait FreeHandCast {
 
 impl FreeHandCast for Card {
     fn has_own_turn_free_hand_cast(self) -> bool {
-        self.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|f| {
-                matches!(
-                    f,
-                    StaticAbilityFragment::OwnTurnFreeHandInstantSorcery
-                        | StaticAbilityFragment::OwnTurnFreeHandOrLibraryTop
-                )
-            })
+        self.static_fragments().any(|f| {
+            matches!(
+                f,
+                StaticAbilityFragment::OwnTurnFreeHandInstantSorcery
+                    | StaticAbilityFragment::OwnTurnFreeHandOrLibraryTop
+            )
         })
     }
     fn has_creature_count_free_hand_cast(self) -> bool {
-        self.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|f| {
-                matches!(
-                    f,
-                    StaticAbilityFragment::FreeHandCastAtMostControlledCreatures
-                )
-            })
+        self.static_fragments().any(|f| {
+            matches!(
+                f,
+                StaticAbilityFragment::FreeHandCastAtMostControlledCreatures
+            )
         })
     }
     fn has_free_hand_cast(self) -> bool {
@@ -707,11 +703,9 @@ impl Game {
                     && crate::cards::CastFilter::Permanent.matches(spell)
                     && cast_origins::emblem_permanent_graveyard_origin_available(self, player))
                 || (kind == GraveyardCastKind::Cast
-                    && object.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| {
+                    && object.card.static_fragments().any(|fragment| {
                         matches!(*fragment, StaticAbilityFragment::SelfGraveyardCastIf(condition)
                             if self.stat_value(condition, self.object_ref(card), player) != 0)
-                    })
                     }))
                 || (matches!(kind, GraveyardCastKind::Cast | GraveyardCastKind::Play)
                     && self.state.active == player
@@ -871,12 +865,7 @@ impl Game {
                 if provider.zone != Zone::Battlefield || provider.controller != player {
                     continue;
                 }
-                for fragment in provider
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
-                {
+                for fragment in provider.card.static_fragments() {
                     let available = || {
                         self.continuous_fragment_available(source, |candidate| {
                             std::ptr::eq(fragment, candidate)

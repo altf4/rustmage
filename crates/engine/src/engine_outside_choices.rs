@@ -355,13 +355,11 @@ impl Game {
                 continue;
             }
             let reference = self.object_ref(id);
-            let has_replacement = object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::ReturnFromGraveyardInsteadOfLearn
-                    )
-                })
+            let has_replacement = object.card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::ReturnFromGraveyardInsteadOfLearn
+                )
             });
             // Layer evaluation has no battlefield group row for a card in a graveyard.
             if has_replacement

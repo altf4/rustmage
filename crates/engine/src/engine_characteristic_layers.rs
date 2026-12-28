@@ -2730,11 +2730,10 @@ fn chosen_aura_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) ->
             if provider.zone != Zone::Battlefield
                 || world.reference(reference.card) != reference
                 || provider.attached_to != Some(world.reference(id))
-                || !provider.card.static_ability_groups().iter().any(|g| {
-                    g.fragments
-                        .iter()
-                        .any(|f| matches!(f, StaticAbilityFragment::AttachedChosenColor))
-                })
+                || !provider
+                    .card
+                    .static_fragments()
+                    .any(|f| matches!(f, StaticAbilityFragment::AttachedChosenColor))
             {
                 return None;
             }
