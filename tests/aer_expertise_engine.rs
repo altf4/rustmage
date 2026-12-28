@@ -146,8 +146,7 @@ fn newly_created_tokens_are_present_at_the_smaller_expertise_offer() {
     ));
     assert_eq!(game.controlled_token_ids(player).count(), 3);
     for face in [CastFace::SplitLeft, CastFace::SplitRight] {
-        let action = free(&game, split, face);
-        reject(&mut game, action);
+        assert!(game.legal_actions().contains(&free(&game, split, face)));
     }
     // The permission now sees a legal way to pay the spell's required artifact sacrifice.
     assert!(
