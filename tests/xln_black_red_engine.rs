@@ -98,3 +98,100 @@ fn rounded_third_samples_each_players_life_when_the_entry_trigger_resolves() {
         }
     }
 }
+
+const RANDOM_SHARED_DISCARD: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::DiscardRandomRememberKinds(PlayerSet::Controller, 2),
+            Instruction::IfDiscardedKinds {
+                kinds: u16::MAX,
+                skip: 1,
+            },
+            Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::PlusOne,
+                amount: 2,
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+struct ResetDiscardPrevention;
+
+impl Drop for ResetDiscardPrevention {
+    fn drop(&mut self) {
+        zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|row| row.set(None));
+    }
+}
+
+#[test]
+fn random_discard_counts_only_types_shared_by_two_actual_cards() {
+    let carrier = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(carrier, &RANDOM_SHARED_DISCARD)]);
+    let p = Player::P0;
+    for (names, shared) in [
+        (["Forest", "Shock", "Grizzly Bears"], false),
+        (["Forest", "Island", "Mountain"], true),
+    ] {
+        let mut game = scenario(p);
+        let source = spawn(&mut game, p, carrier, Zone::Hand);
+        let top = names.map(|name| put(&mut game, p, name, Zone::Library));
+        cast(&mut game, source, None);
+        pass_pair(&mut game);
+        act(&mut game, Action::Pass);
+        let ready = game.snapshot();
+        let actor = game.actor().unwrap();
+        let pass = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == Action::Pass)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(actor, indexed.revision(), pass)
+            .unwrap();
+        act(&mut game, Action::Pass);
+        settle(&mut game);
+        settle(&mut indexed);
+        assert_eq!(game.snapshot(), indexed.snapshot(), "random discard replay");
+        let discarded: Vec<_> = top
+            .into_iter()
+            .filter(|&card| game.object_view(card).zone == Zone::Graveyard)
+            .collect();
+        assert_eq!(discarded.len(), 2);
+        assert_eq!(
+            game.object_view(source).counters.get(CounterKind::PlusOne),
+            if shared { 2 } else { 0 }
+        );
+
+        if shared {
+            indexed.restore(&ready).unwrap();
+            let _clear = ResetDiscardPrevention;
+            let exact = indexed.object_ref(discarded[0]);
+            // Apply the prevention only after the selected cards have entered
+            // the hand, to avoid diverting or preventing an earlier draw.
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|row| {
+                row.set(Some(ObjectRef {
+                    generation: exact.generation + 1,
+                    ..exact
+                }));
+            });
+            act(&mut indexed, Action::Pass);
+            settle(&mut indexed);
+            assert_eq!(indexed.object_view(discarded[0]).zone, Zone::Hand);
+            assert_eq!(indexed.object_view(discarded[1]).zone, Zone::Graveyard);
+            assert_eq!(
+                indexed
+                    .object_view(source)
+                    .counters
+                    .get(CounterKind::PlusOne),
+                0
+            );
+        }
+    }
+}
