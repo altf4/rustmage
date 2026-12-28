@@ -382,10 +382,13 @@ impl Game {
         let opponents = ability_evaluation::during_visit(self, || {
             let query = self.characteristic_query();
             let mut zombies = linear::IdMap::default();
-            let mut is_zombie = |id| {
-                *zombies
-                    .entry(id)
-                    .or_insert_with(|| query.subtypes(id).has(query.definition(id), "Zombie"))
+            let mut is_zombie = |id: CardId| {
+                let key = u128::from(id);
+                zombies.get(key).copied().unwrap_or_else(|| {
+                    let matches = query.subtypes(id).has(query.definition(id), "Zombie");
+                    *zombies.entry(key) = matches;
+                    matches
+                })
             };
             let mut opponents = Vec::new();
             for &(blocker, attacker) in &self.state.selected_blocks {
