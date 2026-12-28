@@ -593,6 +593,8 @@ pub enum TargetRule {
     CreatureOrLegendarySpell,
     /// A spell with at least one player target equal to the choosing player.
     SpellTargetsYou,
+    /// A spell or ability targeting the chooser or a live creature they control.
+    SpellOrAbilityTargetsYouOrControlledCreature,
     SpellTargetsPlayer,
     SpellTargetsCreature,
     SpellTargetsControlledCreature,

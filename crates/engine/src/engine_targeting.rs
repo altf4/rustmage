@@ -38,6 +38,7 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             | TargetRule::LegendarySpell
             | TargetRule::CreatureOrLegendarySpell
             | TargetRule::SpellTargetsYou
+            | TargetRule::SpellOrAbilityTargetsYouOrControlledCreature
             | TargetRule::SpellTargetsCreature
             | TargetRule::SpellTargetsPlayer
             | TargetRule::SpellTargetsControlledCreature
@@ -4932,14 +4933,14 @@ impl Game {
                     )
             }
             Target::Stack(id) => self.stack_candidate(stack_item, |item| {
-                item.id == id && self.stack_target_rule_matches(rule, item, controller)
+                item.id == id && self.stack_target_rule_matches(world, rule, item, controller)
             }),
             Target::Spell(id) => self.stack_candidate(stack_item, |item| {
                 item.kind == StackKind::Spell
                     && item
                         .source
                         .is_some_and(|identity| identity.id == id && identity.object != source)
-                    && self.stack_target_rule_matches(rule, item, controller)
+                    && self.stack_target_rule_matches(world, rule, item, controller)
             }),
             Target::Card(id) => {
                 let Some(obj) = lookup(id) else {
