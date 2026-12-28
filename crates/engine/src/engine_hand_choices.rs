@@ -799,7 +799,10 @@ impl Game {
             .into_iter()
             .filter(|r| {
                 let kinds = self.current_kinds(r.card);
-                kinds & excluded == 0 && included.is_none_or(|required| kinds & required != 0)
+                kinds & excluded == 0
+                    && included.is_none_or(|required| kinds & required != 0)
+                    && (kind != HandChoiceKind::DiscardRevealedNonlegendaryNonland
+                        || !ability_world::CharacteristicWorld::legendary(self, r.card))
             })
             .collect();
         let mut interaction = HandInteraction {
@@ -998,7 +1001,9 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                     && self.current_kinds(reference.card) & kinds != 0
             }
             HandChoiceKind::DiscardRevealedNonlegendaryNonland => {
-                in_hand && self.current_kinds(reference.card) & 2 == 0
+                in_hand
+                    && self.current_kinds(reference.card) & 2 == 0
+                    && !ability_world::CharacteristicWorld::legendary(self, reference.card)
             }
             HandChoiceKind::ExileRevealedExceptKindsUntilSourceLeaves { excluded } => {
                 in_hand && self.current_kinds(reference.card) & excluded == 0

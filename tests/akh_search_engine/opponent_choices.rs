@@ -124,7 +124,19 @@ fn choose_two_cards_to_keep_before_exiling_the_rest() {
 
     let third = put(&mut game, chooser, "Mountain", Zone::Graveyard);
     let fourth = put(&mut game, chooser, "Plains", Zone::Graveyard);
+    put(
+        &mut game,
+        controller,
+        "Ketramose, the New Dawn",
+        Zone::Battlefield,
+    );
     activate_watcher(&mut game, source);
+    // The first trigger observes exiling the Watcher as the activation cost.
+    assert_eq!(
+        game.state.players[controller.index()].cards_drawn_this_turn,
+        1
+    );
+    pass_pair(&mut game);
     let public = game.observe(controller).effect_choice.unwrap();
     assert_eq!(public.required[chooser.index()], 2);
     assert_eq!(game.actor(), Some(chooser));
@@ -145,6 +157,12 @@ fn choose_two_cards_to_keep_before_exiling_the_rest() {
     for card in [second, third] {
         assert_eq!(game.object_view(card).zone, Zone::Exile);
     }
+    assert_eq!(game.state.stack.len(), 1);
+    pass_pair(&mut game);
+    assert_eq!(
+        game.state.players[controller.index()].cards_drawn_this_turn,
+        2
+    );
 }
 
 #[test]
@@ -189,6 +207,19 @@ fn revealed_discard_excludes_both_land_and_legendary_cards() {
     let mut game = scenario(player);
     let legendary = put(&mut game, opponent, "Nicol Bolas, God-Pharaoh", Zone::Hand);
     let land = put(&mut game, opponent, "Forest", Zone::Hand);
+    let mut no_match = game.clone();
+    let test_source = spawn(&mut no_match, player, spell, Zone::Hand);
+    cast(&mut no_match, test_source, Some(Target::Player(opponent)));
+    pass_pair(&mut no_match);
+    let revealed = no_match.observe(player);
+    assert!(revealed.hand_choice.is_none());
+    assert!(
+        revealed
+            .known_hand
+            .contains(&no_match.object_ref(legendary))
+    );
+    assert!(revealed.known_hand.contains(&no_match.object_ref(land)));
+
     let valid = put(&mut game, opponent, "Grizzly Bears", Zone::Hand);
     let source = spawn(&mut game, player, spell, Zone::Hand);
     cast(&mut game, source, Some(Target::Player(opponent)));

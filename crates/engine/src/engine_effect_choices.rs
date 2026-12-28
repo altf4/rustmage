@@ -498,6 +498,31 @@ impl Game {
         enforce_sacrifice_prohibition: bool,
         picks: &EffectPicks<'_>,
     ) -> bool {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::KeepGraveyardCardsThenExileOthers
+                | EffectChoiceKind::ChooseCreatureForOpponentToControl
+        ) {
+            let Some(candidate) = self.state.objects.get(object.card as usize) else {
+                return false;
+            };
+            if self.object_ref(object.card) != object || picks.contains(object) {
+                return false;
+            }
+            return match choice.kind {
+                EffectChoiceKind::KeepGraveyardCardsThenExileOthers => {
+                    candidate.zone == Zone::Graveyard
+                        && candidate.owner == player
+                        && candidate.is_card()
+                }
+                EffectChoiceKind::ChooseCreatureForOpponentToControl => {
+                    candidate.zone == Zone::Battlefield
+                        && candidate.controller == player
+                        && self.is_creature(object.card)
+                }
+                _ => unreachable!(),
+            };
+        }
         if discard_events::is_discard_or_sacrifice(choice.kind)
             && self.resolution_discard_or_sacrifice_prohibited(player)
         {
@@ -3492,6 +3517,17 @@ impl Game {
                     .capacity("graveyard choice count exhausted");
                 continue;
             }
+            if kind == EffectChoiceKind::KeepGraveyardCardsThenExileOthers {
+                assert!(amount > 0, "positive graveyard keep count");
+                if self
+                    .effect_candidates(&choice, player)
+                    .nth(amount as usize)
+                    .is_some()
+                {
+                    choice.required[player.index()] = amount;
+                }
+                continue;
+            }
             let available = if kind == EffectChoiceKind::OrderExiledTypeReplacements {
                 self.exiled_type_candidates(player).count()
             } else {
@@ -4533,6 +4569,46 @@ impl Game {
             .choice
             .take()
             .or_rollback("pending choice");
+        if choice.kind == EffectChoiceKind::KeepGraveyardCardsThenExileOthers {
+            let ids: Vec<_> = self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(|(id, object)| {
+                    let seat = object.owner.index();
+                    (choice.required[seat] != 0
+                        && object.zone == Zone::Graveyard
+                        && object.is_card()
+                        && !choice.selected[seat].contains(&self.object_ref(id as CardId)))
+                    .then_some(id as CardId)
+                })
+                .collect();
+            let events = self.move_objects_raw(&ids, Zone::Exile);
+            self.finish_zone_events(&events, &[]);
+            return false;
+        }
+        if choice.kind == EffectChoiceKind::ChooseCreatureForOpponentToControl {
+            let controller = self.state.active_resolution().item.controller;
+            let transfers: Vec<_> = [Player::P0, Player::P1]
+                .into_iter()
+                .flat_map(|player| {
+                    choice.selected[player.index()]
+                        .iter()
+                        .copied()
+                        .map(move |object| (player, object))
+                })
+                .filter(|&(player, object)| {
+                    self.on_battlefield(object.card)
+                        && self.object_ref(object.card) == object
+                        && self.state.objects[object.card as usize].controller == player
+                        && self.is_creature(object.card)
+                })
+                .map(|(_, object)| (object, controller))
+                .collect();
+            self.record_fixed_control_batch(transfers);
+            return false;
+        }
         if let EffectChoiceKind::SacrificeUnlessLoseLife { affected, life } = choice.kind {
             let sacrifices: Vec<_> = [self.state.active, self.state.active.other()]
                 .into_iter()
