@@ -201,6 +201,7 @@ fn crew_steals_an_opposing_creature_at_sorcery_speed_and_unlocks_it() {
     assert!(!game.object_view(theirs).tapped);
     assert!(game.keywords(theirs).contains(Keywords::HASTE));
     game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
     assert_eq!(game.object_view(theirs).controller, Q);
 }
 
@@ -438,6 +439,7 @@ fn skinshifter_copies_another_nonlegendary_attacker_through_cleanup() {
             .any(|attacker| attacker.card == skin)
     );
     game.begin_step(Step::Cleanup);
+    game.finish_cleanup();
     assert_eq!(stats(&game, skin), (0, 1));
 }
 

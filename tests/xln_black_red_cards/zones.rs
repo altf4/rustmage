@@ -223,7 +223,7 @@ fn grim_call_returns_each_available_subtype_in_its_printed_order() {
     pass_pair(&mut game);
     for id in [pirate, vampire, merfolk] {
         let object = game.object_ref(id);
-        act(&mut game, Action::ChooseEffectObject { object });
+        act(&mut game, Action::SelectGraveyardReturn { object });
         assert_eq!(game.object_view(id).zone, Zone::Hand);
     }
     settle(&mut game);
