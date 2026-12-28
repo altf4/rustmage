@@ -6581,6 +6581,8 @@ pub enum Instruction {
     LoseHalfLife(PlayerSet),
     /// Lose half of each selected player's nonnegative life total, rounded up.
     LoseHalfLifeRoundedUp(PlayerSet),
+    /// Lose one third of each selected player's nonnegative life total, rounded up.
+    LoseThirdLifeRoundedUp(PlayerSet),
     SetControllerLifeToHalfStarting,
     /// Set the selected players' life totals to half starting life with the specified rounding.
     SetPlayersLifeToHalfStarting {

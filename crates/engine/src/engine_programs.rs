@@ -15476,13 +15476,18 @@ impl Game {
                         self.lose_life(player, self.state.players[player.index()].life.max(0) / 2);
                     }
                 }
-                Instruction::LoseHalfLifeRoundedUp(players) => {
+                Instruction::LoseHalfLifeRoundedUp(players)
+                | Instruction::LoseThirdLifeRoundedUp(players) => {
+                    let divisor = if matches!(instruction, Instruction::LoseHalfLifeRoundedUp(_)) {
+                        2
+                    } else {
+                        3
+                    };
                     let mut amounts = [0; 2];
                     for player in self.program_players(players, &item) {
-                        // CR107.1b: negative calculated loss is zero. Avoid
-                        // overflowing at i128::MAX when rounding an odd half up.
+                        // CR107.1b: negative calculated loss is zero.
                         let life = self.state.players[player.index()].life.max(0);
-                        amounts[player.index()] = life / 2 + life % 2;
+                        amounts[player.index()] = life / divisor + i128::from(life % divisor != 0);
                     }
                     self.lose_life_simultaneously(amounts);
                 }

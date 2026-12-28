@@ -58,3 +58,43 @@ fn creature_entry_damage_uses_current_or_latest_exact_entrant_controller() {
         assert_eq!(game.state.players[other.index()].life, 20);
     }
 }
+
+const ROUNDED_THIRD_LIFE: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::LoseThirdLifeRoundedUp(PlayerSet::Each)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn rounded_third_samples_each_players_life_when_the_entry_trigger_resolves() {
+    let carrier = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(carrier, &ROUNDED_THIRD_LIFE)]);
+    for (life, remaining) in [
+        ([20, 10], [13, 6]),
+        ([4, 21], [2, 14]),
+        ([i128::MAX, 2], [i128::MAX - (i128::MAX / 3 + 1), 1]),
+    ] {
+        let p = Player::P0;
+        let mut game = scenario(p);
+        let source = spawn(&mut game, p, carrier, Zone::Hand);
+        cast(&mut game, source, None);
+        pass_pair(&mut game);
+        // Resolve with these totals even though the trigger was created at 20/20.
+        for (state, starting) in game.state.players.iter_mut().zip(life) {
+            state.life = starting;
+        }
+        game.move_object(source, Zone::Graveyard);
+        settle(&mut game);
+        for i in 0..2 {
+            assert_eq!(game.state.players[i].life, remaining[i]);
+            assert_eq!(
+                game.state.players[i].life_lost_this_turn,
+                (life[i] - remaining[i]) as u128
+            );
+        }
+    }
+}
