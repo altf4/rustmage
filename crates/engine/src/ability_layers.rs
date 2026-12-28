@@ -321,6 +321,8 @@ pub enum StaticAbilityFragment {
     /// Opposing spells and abilities cannot target battlefield lands or graveyard land cards.
     OpponentLandTargetingProhibited,
     OpponentOwnLibrarySearchProhibited,
+    /// Opponents search only the top four cards of any library they search.
+    OpponentLibrarySearchTopFour,
     OpponentCausedDiscardAndSacrificeProhibited,
     /// No opposing player can play a land from any graveyard.
     OpponentGraveyardLandPlaysProhibited,
