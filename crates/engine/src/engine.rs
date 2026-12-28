@@ -7403,7 +7403,10 @@ impl Game {
                 }
                 if matches!(
                     choice.kind,
-                    EffectChoiceKind::SacrificeUnlessLoseLife { required: false, .. }
+                    EffectChoiceKind::SacrificeUnlessLoseLife {
+                        required: false,
+                        ..
+                    }
                 ) && emit(Action::DeclineEffectPayment)
                 {
                     return true;
@@ -10339,7 +10342,10 @@ impl Game {
                 actor,
                 object.card,
                 face,
-                PaidCastAlternative::CounterLimitedZero { provider, maximum: 0 },
+                PaidCastAlternative::CounterLimitedZero {
+                    provider,
+                    maximum: 0,
+                },
                 flash_surcharge,
                 origin,
             ),

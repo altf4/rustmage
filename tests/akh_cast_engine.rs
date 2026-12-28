@@ -107,7 +107,6 @@ fn graveyard_discount_pays_for_embalm_and_only_your_creature_activations() {
     assert!(copy.has_subtype("Zombie") && copy.keywords.contains(Keywords::FLYING));
 }
 
-
 const APPROACH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -153,13 +152,14 @@ fn a_countered_approach_still_enables_a_later_cast_from_hand() {
     assert_eq!(game.outcome(), Some(Outcome::Winner(player)));
 }
 
-
 const FORETOLD: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CounterLimitedZeroCast(CounterKind::Time)],
+        fragments: &[StaticAbilityFragment::CounterLimitedZeroCast(
+            CounterKind::Time,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -191,7 +191,11 @@ fn counter_limited_cast_price_uses_the_exact_provider_once_per_turn() {
     let first_action = zero(&game, first_spell, first);
     assert!(game.legal_actions().contains(&first_action));
     act(&mut game, first_action);
-    if game.legal_actions().iter().any(|action| matches!(action, Action::PayCosts { .. })) {
+    if game
+        .legal_actions()
+        .iter()
+        .any(|action| matches!(action, Action::PayCosts { .. }))
+    {
         pay(&mut game);
     }
     settle(&mut game);

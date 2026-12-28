@@ -211,20 +211,23 @@ fn graveyard_recovery_uses_current_power_in_that_zone() {
 }
 
 const CRUEL: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::SacrificeOrLoseLife {
-        players: PlayerSet::Opponent,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 1 | 64,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
-        life: 5,
-    }]),
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::SacrificeOrLoseLife {
+            players: PlayerSet::Opponent,
+            filter: SacrificeFilter {
+                keywords: Keywords::NONE,
+                source_only: false,
+                kinds: 1 | 64,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            life: 5,
+        }],
+    ),
     ..CardRules::EMPTY
 };
 
@@ -295,7 +298,9 @@ fn aura_drains_once_per_creature_entering_under_its_enchanted_player() {
     act(&mut game, Action::Pass);
     act(&mut game, Action::Pass);
     while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
-        choose(&mut game, |action| matches!(action, Action::PutTrigger { .. }));
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
     }
     settle(&mut game);
     assert_eq!(game.state.players[player.index()].life, 22);
@@ -330,7 +335,12 @@ fn scaled_positive_counter_placement_cannot_be_offered_under_solemnity() {
     act(&mut game, Action::Pass);
     act(&mut game, Action::Pass);
     assert_eq!(game.state.pending, Pending::Priority);
-    assert_eq!(game.object_view(creature).counters.get(CounterKind::MinusOne), 0);
+    assert_eq!(
+        game.object_view(creature)
+            .counters
+            .get(CounterKind::MinusOne),
+        0
+    );
 }
 
 #[test]
@@ -443,11 +453,14 @@ fn embalmed_copy_of_a_crewed_vehicle_does_not_gain_a_zombie_subtype() {
     let enemy_rider = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
     let own_rider = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
     let crew = |game: &mut Game, card, rider| {
-        act(game, Action::AnnounceActivate {
-            card,
-            ability: 0,
-            counter_payment: Counters::default(),
-        });
+        act(
+            game,
+            Action::AnnounceActivate {
+                card,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
         let object = game.object_ref(rider);
         act(game, Action::ChooseCrewer { object });
         act(game, Action::FinishCrew);
@@ -464,7 +477,10 @@ fn embalmed_copy_of_a_crewed_vehicle_does_not_gain_a_zombie_subtype() {
     let copy = game.controlled_token_ids(player).next().unwrap();
     assert!(!game.object_view(copy).is_creature());
     assert!(game.object_view(copy).has_subtype("Vehicle"));
-    assert_eq!(game.object_view(copy).colors, 1 << ChoiceColor::White.index());
+    assert_eq!(
+        game.object_view(copy).colors,
+        1 << ChoiceColor::White.index()
+    );
     assert_eq!(game.object_mana_value(copy), 0);
     assert!(!game.object_view(copy).has_subtype("Zombie"));
     crew(&mut game, copy, own_rider);

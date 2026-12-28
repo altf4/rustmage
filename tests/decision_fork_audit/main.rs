@@ -422,7 +422,12 @@ fn akh_combat_exert_forks() {
 fn akh_choice_rules_forks() {
     let mut audit = Audit::default();
     akh_choices::exercise(&mut audit);
-    audit.check(&[K::CardName, K::EffectChoice, K::EffectLibrarySelection, K::ResolutionCasts]);
+    audit.check(&[
+        K::CardName,
+        K::EffectChoice,
+        K::EffectLibrarySelection,
+        K::ResolutionCasts,
+    ]);
 }
 
 #[test]

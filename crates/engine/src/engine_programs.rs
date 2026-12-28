@@ -2281,14 +2281,12 @@ impl Game {
                         ability.condition.event(),
                         TriggerCondition::OpponentLandEntersAfterAnother
                             | TriggerCondition::CreatureEntersUnderEnchantedPlayer
-                    )
-                        || ability.program.iter().any(|instruction| {
-                            matches!(
-                                instruction,
-                                Instruction::DamagePlayers(PlayerSet::EventPlayer, _)
-                            )
-                        })
-                    {
+                    ) || ability.program.iter().any(|instruction| {
+                        matches!(
+                            instruction,
+                            Instruction::DamagePlayers(PlayerSet::EventPlayer, _)
+                        )
+                    }) {
                         self.state.pending_trigger_mut().event_player = Some(entered.controller);
                     }
                     if matches!(
@@ -6687,9 +6685,16 @@ impl Game {
             return cannot_draw(draw);
         }
         let counter_recipient = match first {
-            Instruction::PutCounters { subject, kind, amount: 1.. } => Some((subject, kind)),
-            Instruction::PutCountersScaled { subject, kind, amount }
-                if self.item_amount(amount, item) > 0 => Some((subject, kind)),
+            Instruction::PutCounters {
+                subject,
+                kind,
+                amount: 1..,
+            } => Some((subject, kind)),
+            Instruction::PutCountersScaled {
+                subject,
+                kind,
+                amount,
+            } if self.item_amount(amount, item) > 0 => Some((subject, kind)),
             _ => None,
         };
         if let Some((subject, kind)) = counter_recipient {

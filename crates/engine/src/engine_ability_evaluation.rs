@@ -1020,7 +1020,8 @@ pub(super) fn source_cast_name_bans(
     collect: impl FnOnce() -> cast_permissions::SourceCastNameBans,
 ) -> Rc<cast_permissions::SourceCastNameBans> {
     let index = actor.index();
-    if let Some(names) = current(game, |scope| scope.source_cast_name_bans[index].clone()).flatten() {
+    if let Some(names) = current(game, |scope| scope.source_cast_name_bans[index].clone()).flatten()
+    {
         return names;
     }
     during_visit(game, || {

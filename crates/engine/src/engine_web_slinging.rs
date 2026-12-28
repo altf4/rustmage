@@ -684,7 +684,10 @@ impl Game {
                     }
                     let choice = match choice {
                         PaidCastAlternative::CounterLimitedZero { maximum, .. }
-                            if definition.fixed_mana_value() > maximum => continue,
+                            if definition.fixed_mana_value() > maximum =>
+                        {
+                            continue;
+                        }
                         PaidCastAlternative::Source {
                             provider,
                             cost,

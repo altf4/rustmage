@@ -9,7 +9,9 @@ const PRICE_SOURCE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CounterLimitedZeroCast(CounterKind::Time)],
+        fragments: &[StaticAbilityFragment::CounterLimitedZeroCast(
+            CounterKind::Time,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -29,11 +31,20 @@ pub(super) fn exercise(audit: &mut Audit) {
     };
     trial.act(route(trial.game().object_ref(thopter)));
     assert_eq!(trial.kind(), K::PayCosts);
-    assert!(trial.game().observe(P0).used_free_hand_permissions.is_empty());
+    assert!(
+        trial
+            .game()
+            .observe(P0)
+            .used_free_hand_permissions
+            .is_empty()
+    );
     trial.pay();
     trial.pass();
     assert!(trial.game().on_battlefield(thopter));
-    assert_eq!(trial.game().observe(P0).used_free_hand_permissions, [provider]);
+    assert_eq!(
+        trial.game().observe(P0).used_free_hand_permissions,
+        [provider]
+    );
     let another = trial.game().object_ref(trial.id("Mox Amber"));
     trial.reject(route(another));
     trial.main_phase(3);
