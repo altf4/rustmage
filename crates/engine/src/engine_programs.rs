@@ -10668,7 +10668,22 @@ impl Game {
                         self.prevent_creature_damage_this_turn(&item, scope);
                     }
                 }
-                Instruction::PreventCombatDamageFromRememberedPermanents => (),
+                Instruction::PreventCombatDamageFromRememberedPermanents => {
+                    let remembered = self.state.active_resolution_mut().remembered_objects.take();
+                    for &object in remembered.iter().flat_map(|objects| objects.iter()) {
+                        if self.on_battlefield(object.card)
+                            && self.object_ref(object.card) == object
+                        {
+                            self.prevent_creature_damage_this_turn(
+                                &item,
+                                CreatureDamageShieldScope::FromPermanent {
+                                    object,
+                                    combat_only: true,
+                                },
+                            );
+                        }
+                    }
+                }
                 Instruction::PreventAllCreatureDamageThisTurn => self
                     .prevent_creature_damage_this_turn(
                         &item,
