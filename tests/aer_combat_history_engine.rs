@@ -116,10 +116,15 @@ fn a_departing_source_uses_its_exact_last_velocity_and_draws_without_a_sacrifice
         let attacking = put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
         let blocker = spawn(&mut game, defender, definition, Zone::Battlefield);
         let bounce = put(&mut game, attacker, "Unsummon", Zone::Hand);
+        let land = put(&mut game, attacker, "Island", Zone::Battlefield);
         game.add_counter(blocker, CounterKind::Velocity, count);
         finish_combat(&mut game, attacking, Some(blocker));
         assert_eq!(game.state.stack.len(), 1);
         assert_eq!(velocity(&game, blocker), count);
+        choose(
+            &mut game,
+            |action| matches!(action, Action::TapMana { card, .. } if *card == land),
+        );
         cast(&mut game, bounce, Some(Target::Card(blocker)));
         settle(&mut game);
         assert_eq!(game.object_view(blocker).zone, Zone::Hand);

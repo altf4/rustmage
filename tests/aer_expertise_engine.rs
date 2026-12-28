@@ -101,6 +101,7 @@ fn expertise_checks_both_split_halves_before_offering_a_cast_from_hand() {
     assert_eq!(game.snapshot(), indexed.snapshot());
     indexed.restore(&root).unwrap();
     assert_eq!(indexed.snapshot(), root);
+    pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(returned).zone, Zone::Battlefield);
 }
