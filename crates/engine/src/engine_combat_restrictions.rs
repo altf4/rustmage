@@ -58,6 +58,32 @@ fn attack_tax(fragment: &crate::cards::StaticAbilityFragment) -> Option<(u32, St
 const DEFENDERS: usize = 8;
 const COMBATANTS: usize = 64;
 
+// For a two-attacker witness, one unrestricted route or two different
+// limited slots can pair with any other available route.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FreeAttackRoutes {
+    None,
+    Limited(ObjectRef),
+    Independent,
+}
+impl FreeAttackRoutes {
+    fn union(self, other: Self) -> Self {
+        match (self, other) {
+            (Self::None, routes) | (routes, Self::None) => routes,
+            _ if self == other => self,
+            _ => Self::Independent,
+        }
+    }
+
+    fn can_pair(self, other: Self) -> bool {
+        match (self, other) {
+            (Self::None, _) | (_, Self::None) => false,
+            (Self::Limited(a), Self::Limited(b)) => a != b,
+            _ => true,
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn maximum_attack_matching(edges: &[(usize, Vec<usize>)], slots: usize) -> usize {
     attack_matching_score_and_count(edges, slots).0
@@ -714,7 +740,7 @@ impl Game {
     pub(super) fn attack_declaration_has_company(&self, attacks: &[Attacker]) -> bool {
         !matches!(attacks, [sole] if self.attack_requires_company(sole.card))
     }
-    fn defender_attack_requirements(&self, actor: Player) -> usize {
+    pub(super) fn defender_attack_requirements(&self, actor: Player) -> usize {
         use crate::cards::StaticAbilityFragment;
         let requires_attack = |fragment: &StaticAbilityFragment| {
             matches!(
@@ -1054,7 +1080,9 @@ impl Game {
             }
             let (player_cost, walker_cost) = self.attack_controller_taxes(actor.other());
             let mut companion = None;
-            let mut cost = u32::MAX;
+            let mut best_price = (u32::MAX, true);
+            let prefer_qualifier =
+                defender_requirements != 0 && matches!(defender, CombatDefender::Battle(_));
             for (i, o) in self.state.objects.iter().enumerate() {
                 let other = i as CardId;
                 if other == card
@@ -1069,13 +1097,19 @@ impl Game {
                         CombatDefender::Planeswalker(_) => walker_cost,
                         CombatDefender::Battle(_) => 0,
                     };
-                    if (companion.is_none() || tax < cost) && self.can_attack_defender(other, d) {
+                    let price = (
+                        tax,
+                        prefer_qualifier && matches!(d, CombatDefender::Battle(_)),
+                    );
+                    if (companion.is_none() || price < best_price)
+                        && self.can_attack_defender(other, d)
+                    {
                         companion = Some(Attacker {
                             card: other,
                             defender: Some(d),
                             blocked: false,
                         });
-                        cost = tax;
+                        best_price = price;
                     }
                 }
             }
@@ -1091,10 +1125,11 @@ impl Game {
             && (!taxed || self.attackers_fundable(actor, &chosen))
     }
 
-    // Above the assignment bound, a declaration can still be provisional.
-    // A free attack has a concrete witness; a company attacker additionally
-    // needs one other free route or an attack the player already volunteered.
-    fn can_supply_large_defender_attack(&self, actor: Player, chosen: &[Attacker]) -> bool {
+    // Above the assignment bound, use the same bounded class inventory
+    // as the attack menu. A company attacker needs a jointly legal second
+    // route. Two attackers cannot rely solely on the same limited slot.
+    fn can_supply_large_defender_attack(&self, actor: Player) -> bool {
+        use FreeAttackRoutes::{Independent, Limited, None as NoRoute};
         let (player_cost, walker_cost) = self.attack_controller_taxes(actor.other());
         if player_cost != 0 && walker_cost != 0 {
             return false;
@@ -1102,8 +1137,8 @@ impl Game {
         let player = CombatDefender::Player(actor.other());
         let defenders = std::cell::OnceCell::new();
         let mut extra = 0;
-        let mut qualifying_company = None;
-        let mut companion = chosen.first().map(|attack| attack.card);
+        let mut qualifying = NoRoute;
+        let mut companions = NoRoute;
         for id in self
             .state
             .objects
@@ -1122,34 +1157,56 @@ impl Game {
             if !self.can_declare_attacker(actor, id) {
                 continue;
             }
-            let qualifies = player_cost == 0 && self.can_attack_defender(id, player)
-                || walker_cost == 0
-                    && defenders
-                        .get_or_init(|| self.attack_defenders(actor, None, false))
-                        .1
-                        .iter()
-                        .any(|&target| self.can_attack_defender(id, target));
-            if qualifies && !self.attack_requires_company(id) {
+            let (battles, walkers) = defenders.get_or_init(|| {
+                let (battles, walkers) = self.attack_defenders(actor, None, false);
+                let walkers: Vec<_> = walkers
+                    .into_iter()
+                    .filter_map(|defender| {
+                        let CombatDefender::Planeswalker(reference) = defender else {
+                            return None;
+                        };
+                        Some((
+                            defender,
+                            if self.planeswalker_attack_limited(reference) {
+                                Limited(reference)
+                            } else {
+                                Independent
+                            },
+                        ))
+                    })
+                    .collect();
+                (battles, walkers)
+            });
+            let qualifying_routes = if player_cost == 0 && self.can_attack_defender(id, player) {
+                Independent
+            } else if walker_cost == 0 {
+                walkers
+                    .iter()
+                    .filter_map(|&(defender, route)| {
+                        self.can_attack_defender(id, defender).then_some(route)
+                    })
+                    .fold(NoRoute, FreeAttackRoutes::union)
+            } else {
+                NoRoute
+            };
+            if qualifying_routes != NoRoute && !self.attack_requires_company(id)
+                || qualifying_routes.can_pair(companions)
+            {
                 return true;
             }
-            if qualifies {
-                if companion.is_some_and(|other| other != id) {
-                    return true;
-                }
-                qualifying_company = Some(id);
-            }
-            if qualifies
-                || defenders
-                    .get_or_init(|| self.attack_defenders(actor, None, false))
-                    .0
-                    .iter()
-                    .any(|&target| self.can_attack_defender(id, target))
+            let all_routes = if battles
+                .iter()
+                .any(|&target| self.can_attack_defender(id, target))
             {
-                if qualifying_company.is_some_and(|other| other != id) {
-                    return true;
-                }
-                companion.get_or_insert(id);
+                Independent
+            } else {
+                qualifying_routes
+            };
+            if all_routes.can_pair(qualifying) {
+                return true;
             }
+            companions = companions.union(all_routes);
+            qualifying = qualifying.union(qualifying_routes);
         }
         false
     }
@@ -1173,7 +1230,7 @@ impl Game {
         if !bounded
             && defender_requirements != 0
             && !Self::attacks_player_or_planeswalker(chosen)
-            && self.can_supply_large_defender_attack(actor, chosen)
+            && self.can_supply_large_defender_attack(actor)
         {
             return false;
         }

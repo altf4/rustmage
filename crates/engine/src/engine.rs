@@ -9115,6 +9115,7 @@ impl Game {
                         || !self.attack_declaration_has_company(&s.selected_attackers)
                         || self.has_global_attack_requirement(actor)
                         || self.has_player_attack_requirements(actor)
+                        || self.defender_attack_requirements(actor) != 0
                         || self.has_attack_tax_provider()
                         || self.has_planeswalker_attack_limit_provider())
                     && emit(Action::CancelAttackDeclaration)
