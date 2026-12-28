@@ -3941,6 +3941,7 @@ impl Game {
                                     | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
                                     | crate::cards::StaticAbilityFragment::ControlledAdventureCreatureEntryCounter
                                     | crate::cards::StaticAbilityFragment::OtherControlledNonHumanEntryCounter
+                                    | crate::cards::StaticAbilityFragment::OtherControlledChosenCreatureEntryCounter
                                     | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
                             )
                         })
@@ -3963,6 +3964,11 @@ impl Game {
     }
     fn add_entry_counter_bonuses(&self, moves: &mut [EntryMove]) {
         apply_player_entry_counter_grants(self, moves, |m| self.ghost_entry_preview(m));
+        let mut chosen_counters = [
+            std::collections::BTreeMap::new(),
+            std::collections::BTreeMap::new(),
+        ];
+        let mut chosen_providers = std::collections::BTreeMap::new();
         // Only a live provider unlocks the battlefield count. Ordinary entry
         // batches never acquire an all-object scan from this mechanic.
         for &id in &self.state.static_sources {
@@ -3985,6 +3991,25 @@ impl Game {
                             fragment,
                             |m| self.ghost_entry_preview(m),
                         );
+                    }
+                    if matches!(
+                        fragment,
+                        StaticAbilityFragment::OtherControlledChosenCreatureEntryCounter
+                    ) && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                        && let Some(EntryChoiceValue::CreatureType(chosen)) =
+                            ability_world::CharacteristicWorld::entry_value(
+                                self,
+                                self.object_ref(id),
+                            )
+                    {
+                        let name = chosen.name();
+                        let count = chosen_counters[source.controller.index()]
+                            .entry(name)
+                            .or_insert(0u64);
+                        *count = count
+                            .checked_add(1)
+                            .capacity("entry counter providers exhausted");
+                        chosen_providers.insert(self.object_ref(id), (source.controller, name));
                     }
                     if let StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(kind) =
                         *fragment
@@ -4139,6 +4164,39 @@ impl Game {
                         }
                     }
                 }
+            }
+        }
+        if chosen_providers.is_empty() {
+            return;
+        }
+        // Resolve the entrant's characteristics once, even when multiple
+        // copies picked the same creature type.
+        for movement in moves {
+            if movement.skipped || movement.destination != Zone::Battlefield {
+                continue;
+            }
+            let Some(view) = self.ghost_entry_preview(&movement.replacement_preview()) else {
+                continue;
+            };
+            if !view.is_creature() {
+                continue;
+            }
+            let count = chosen_counters[view.controller.index()]
+                .iter()
+                .filter(|(subtype, _)| view.has_subtype(subtype))
+                .fold(0u64, |total, (_, count)| {
+                    total
+                        .checked_add(*count)
+                        .capacity("entry counters exhausted")
+                });
+            let provider_is_entrant = chosen_providers
+                .get(&movement.before.reference)
+                .is_some_and(|(controller, subtype)| {
+                    view.controller == *controller && view.has_subtype(subtype)
+                });
+            let amount = count.saturating_sub(u64::from(provider_is_entrant));
+            if amount != 0 {
+                movement.counters.add(CounterKind::PlusOne, amount);
             }
         }
     }

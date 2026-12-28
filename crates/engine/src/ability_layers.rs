@@ -782,6 +782,8 @@ pub enum StaticAbilityFragment {
     ControlledAdventureCreatureEntryCounter,
     /// Additional +1/+1 counter for each other non-Human creature.
     OtherControlledNonHumanEntryCounter,
+    /// Each other controlled creature of this provider's chosen type enters with one extra +1/+1 counter.
+    OtherControlledChosenCreatureEntryCounter,
     /// One additional counter on each controlled creature entering as legendary.
     ControlledLegendaryCreatureEntryCounter(CounterKind),
     /// Add a live quantity of counters to other controlled creatures as they enter.
