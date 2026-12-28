@@ -12860,6 +12860,22 @@ impl Game {
                         .collect::<Vec<_>>();
                     self.exile_cards_remember(&ids);
                 }
+                Instruction::ExileTargetCardsRemember => {
+                    let moves = item
+                        .targets
+                        .iter()
+                        .copied()
+                        .filter(|&bound| self.same_target_object(bound))
+                        .filter_map(|bound| bound.object)
+                        .map(|object| self.entry_move(object.card, Zone::Exile, false))
+                        .collect();
+                    self.stage_entries_remembering_objects(moves, Zone::Exile, None);
+                }
+                Instruction::OpponentPartitionsRememberedExilesForBattlefield => {
+                    if self.start_exiled_return_piles(item.controller) {
+                        return Ok(());
+                    }
+                }
                 Instruction::IfTargetHasUnearth { skip } => {
                     if !item.targets.iter().any(|bound| {
                         self.same_target_object(*bound)

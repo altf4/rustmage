@@ -7863,6 +7863,11 @@ pub enum Instruction {
     ExileAllCreaturesRemember,
     /// Remember the exact physical cards actually exiled by this target group.
     ExileTargetsRemember,
+    /// Exile legal target cards in one staged batch and retain actual exile results.
+    ExileTargetCardsRemember,
+    /// Opponent splits the remembered face-up exiles; controller puts one pile
+    /// onto the battlefield under their control and the other into owners' graveyards.
+    OpponentPartitionsRememberedExilesForBattlefield,
     /// Exile exact targets and put this counter on each physical card that arrives.
     ExileTargetCardsWithCounter(CounterKind),
     ExileTargetsReplaceWithSharedTypes,
