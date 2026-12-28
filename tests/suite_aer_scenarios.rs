@@ -7,6 +7,7 @@ mod aer_black_red_effects_engine;
 mod aer_block_engine;
 mod aer_chosen_x_search_engine;
 mod aer_combat_history_engine;
+mod aer_counter_mana_engine;
 mod aer_counter_receipts_engine;
 mod aer_countered_spell_engine;
 mod aer_crew_engine;
