@@ -200,6 +200,15 @@ fn simultaneous_dreamcaller_copies_share_one_effective_pirate_count() {
         pay(&mut game);
         Game::take_controlled_pirate_count_rows();
         pass_pair(&mut game);
+        while matches!(game.state.pending, Pending::Replacement { .. }) {
+            choose(&mut game, |action| {
+                matches!(
+                    action,
+                    Action::ChooseReplacement { .. }
+                        | Action::ChooseResolvedTokenReplacement { .. }
+                )
+            });
+        }
         let rows = Game::take_controlled_pirate_count_rows();
         eprintln!("Dreamcaller Pirate count rows at width {expected}: {rows}");
         let copies: std::collections::BTreeSet<_> = game
