@@ -361,3 +361,189 @@ fn optional_single_discard_still_offers_a_private_choice_and_draws_after_payment
     assert_eq!(game.object_view(top).zone, Zone::Hand);
     assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
 }
+
+const TRAWLER: CardRules = CardRules {
+    effect: Effect::Creature(3, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            kinds: 16,
+            relation: CastRelation::You,
+            destinations: &[Zone::Graveyard],
+            ..DepartureRule::ANY
+        }),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+            base: &TargetRule::Object {
+                zone: TargetZone::Graveyard,
+                kinds: 16,
+                relation: 0,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            },
+            predicate: &TargetPredicate::ManaValueLessThanEvent { other: false },
+        })),
+        program: &[Instruction::ReturnToHand],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn graveyard_target(card: CardId) -> Action {
+    Action::ChooseTarget {
+        target: Target::Card(card),
+    }
+}
+
+fn announced_departure(game: &Game) -> &EventObjectView {
+    game.state
+        .announcing
+        .as_ref()
+        .unwrap()
+        .item
+        .event_object
+        .as_ref()
+        .unwrap()
+}
+
+#[test]
+fn trawler_uses_each_simultaneous_departures_last_type_control_and_mana_value() {
+    let provider = Card::from_name("Filigree Familiar").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &TRAWLER)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, P, provider, Zone::Battlefield);
+    let give_away = put(&mut game, P, "Steel Overseer", Zone::Battlefield);
+    let take = put(&mut game, Q, "Gingerbrute", Zone::Battlefield);
+    let replace = put(&mut game, P, "Iron Apprentice", Zone::Battlefield);
+    let switch = put(&mut game, P, "Switcheroo", Zone::Hand);
+    let aura = put(&mut game, P, "One with the Stars", Zone::Hand);
+    let sweep = put(&mut game, P, "Cleansing Nova", Zone::Hand);
+    let answer = put(&mut game, Q, "Scarab Feast", Zone::Hand);
+    let equal = put(&mut game, P, "Solemn Simulacrum", Zone::Graveyard);
+    let different_kind = put(&mut game, P, "Opt", Zone::Graveyard);
+    let foreign = put(&mut game, Q, "Gingerbrute", Zone::Graveyard);
+    let same_name = spawn(&mut game, P, provider, Zone::Graveyard);
+    for _ in 0..3 {
+        put(&mut game, P, "Plains", Zone::Battlefield);
+    }
+    game.add_counter(replace, CounterKind::Finality, 1);
+
+    announce(
+        &mut game,
+        switch,
+        &[Target::Card(give_away), Target::Card(take)],
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(give_away).controller, Q);
+    assert_eq!(game.object_view(take).controller, P);
+    cast(&mut game, aura, Some(Target::Card(source)));
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(source).kinds,
+        32,
+        "the source retains its trigger as an enchantment"
+    );
+    let source_ref = game.object_ref(source);
+    let take_ref = game.object_ref(take);
+    game.apply_temporary_copy(
+        take_ref,
+        CopyRecipe::new(Card::from_name("Traxos, Scourge of Kroog").unwrap()),
+        CopyDeadline::EndOfTurn,
+    );
+    cast_artifact_sweep(&mut game, sweep);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(replace).zone, Zone::Exile);
+    assert_eq!(game.object_view(take).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(give_away).zone, Zone::Graveyard);
+    assert_eq!(game.state.ordering_triggers.len(), 2);
+    let first = game
+        .state
+        .ordering_triggers
+        .iter()
+        .find(|item| {
+            item.event_object
+                .as_ref()
+                .is_some_and(|event| event.object == take_ref)
+        })
+        .unwrap()
+        .id;
+    act(&mut game, Action::PutTrigger { id: first });
+    assert_eq!(
+        announced_departure(&game).facts,
+        EventObjectFacts::DepartureManaValue(4)
+    );
+    for illegal in [take, equal, different_kind, foreign] {
+        reject(&mut game, graveyard_target(illegal));
+    }
+    act(&mut game, graveyard_target(source));
+
+    assert_eq!(announced_departure(&game).object, source_ref);
+    assert_eq!(
+        announced_departure(&game).facts,
+        EventObjectFacts::DepartureManaValue(3)
+    );
+    reject(&mut game, graveyard_target(source));
+    reject(&mut game, graveyard_target(same_name));
+    act(&mut game, graveyard_target(give_away));
+
+    let mut intervened = game.clone();
+    act(&mut intervened, Action::Pass);
+    cast(&mut intervened, answer, Some(Target::Card(give_away)));
+    settle(&mut intervened);
+    assert_eq!(intervened.object_view(give_away).zone, Zone::Exile);
+    assert_eq!(intervened.object_view(source).zone, Zone::Hand);
+    assert_eq!(intervened.object_view(same_name).zone, Zone::Graveyard);
+
+    settle(&mut game);
+    assert_eq!(game.object_view(give_away).zone, Zone::Hand);
+    assert_eq!(game.object_view(source).zone, Zone::Hand);
+    assert_eq!(game.object_view(same_name).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(take).zone, Zone::Graveyard);
+}
+
+#[test]
+fn trawler_includes_artifact_tokens_and_their_frozen_mana_value() {
+    let provider = Card::from_name("Filigree Familiar").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &TRAWLER)]);
+    let mut game = scenario(P);
+    spawn(&mut game, P, provider, Zone::Battlefield);
+    let zero = spawn(
+        &mut game,
+        P,
+        Card::from_catalogue_id(5487),
+        Zone::Battlefield,
+    );
+    let copy = spawn(
+        &mut game,
+        P,
+        Card::from_catalogue_id(5487),
+        Zone::Battlefield,
+    );
+    let copy_ref = game.object_ref(copy);
+    game.apply_temporary_copy(
+        copy_ref,
+        CopyRecipe::new(Card::from_name("Steel Overseer").unwrap()),
+        CopyDeadline::EndOfTurn,
+    );
+    let land = put(&mut game, P, "Darksteel Citadel", Zone::Graveyard);
+    let first = put(&mut game, P, "Disenchant", Zone::Hand);
+    let second = put(&mut game, P, "Disenchant", Zone::Hand);
+
+    cast(&mut game, first, Some(Target::Card(zero)));
+    pass_pair(&mut game);
+    assert!(!game.on_battlefield(zero));
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert!(game.state.stack.is_empty());
+    assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+
+    cast(&mut game, second, Some(Target::Card(copy)));
+    pass_pair(&mut game);
+    assert_eq!(announced_departure(&game).object, copy_ref);
+    assert_eq!(
+        announced_departure(&game).facts,
+        EventObjectFacts::DepartureManaValue(2)
+    );
+    act(&mut game, graveyard_target(land));
+    settle(&mut game);
+    assert_eq!(game.object_view(land).zone, Zone::Hand);
+}
