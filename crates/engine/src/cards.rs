@@ -7814,6 +7814,9 @@ pub enum Instruction {
     },
     /// Look at that many top cards and offer a free cast with strictly lower mana value.
     CastLibraryTopBelowManaValue(AmountValue),
+    /// Reveal this many cards and offer one spell with at most that mana value.
+    /// Pair with BottomLookedLibraryRandom to move the exact uncast cards.
+    RevealLibraryTopMayCastFreeUpTo(AmountValue),
     /// Privately look at the top card, allow one land play or a free spell
     /// within this inclusive bound, and move the unplayed card to hand.
     LookLibraryTopPlayFreeElseHand(AmountValue),

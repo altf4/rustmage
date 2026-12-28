@@ -12754,6 +12754,12 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::RevealLibraryTopMayCastFreeUpTo(amount) => {
+                    let amount = self.item_amount(amount, &item);
+                    if self.reveal_library_top_may_cast_free_up_to(item.controller, amount) {
+                        return Ok(());
+                    }
+                }
                 Instruction::LookLibraryTopPlayFreeElseHand(maximum) => {
                     let maximum = self.item_amount(maximum, &item);
                     if self.look_library_top_play_free_else_hand(item.controller, maximum) {

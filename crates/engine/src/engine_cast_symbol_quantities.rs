@@ -68,6 +68,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         Instruction::UpToTargets(value)
         | Instruction::DiscoverScaled(value)
         | Instruction::CastLibraryTopBelowManaValue(value)
+        | Instruction::RevealLibraryTopMayCastFreeUpTo(value)
         | Instruction::CastHandPermanentFreeUpTo(value)
         | Instruction::CastHandPermanentFreeAtManaValue(value)
         | Instruction::IfAmountAtLeast { value, .. }

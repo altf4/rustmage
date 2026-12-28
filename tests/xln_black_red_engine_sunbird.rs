@@ -78,3 +78,91 @@ fn random_cast_remainder_bottom_placement_visits_each_library_row_once() {
         );
     }
 }
+
+const REVEAL_ON_CAST: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::CastFromHand(&TriggerCondition::SpellCast {
+            relation: CastRelation::You,
+            filter: CastFilter::Any,
+            ordinal: None,
+        }),
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::RevealLibraryTopMayCastFreeUpTo(AmountValue::CastSpellManaValue),
+            Instruction::BottomLookedLibraryRandom,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn reveal_action(game: &Game, id: CardId, face: CastFace) -> Action {
+    Action::CastRevealedDuringResolution {
+        object: game.object_ref(id),
+        face,
+    }
+}
+
+#[test]
+fn public_library_cast_uses_the_countered_spell_value_and_each_proposed_face() {
+    let source = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &REVEAL_ON_CAST)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        spawn(&mut game, player, source, Zone::Battlefield);
+        let hidden = put(&mut game, player, "Mountain", Zone::Library);
+        let adventure = put(&mut game, player, "Bonecrusher Giant", Zone::Library);
+        let creature = put(&mut game, player, "Fae of Wishes", Zone::Library);
+        let original = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        let counter = put(&mut game, player.other(), "Cancel", Zone::Hand);
+        cast(&mut game, original, None);
+        for _ in 0..4 {
+            if game.state.pending == Pending::Priority {
+                break;
+            }
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        act(&mut game, Action::Pass);
+        cast(&mut game, counter, Some(Target::Spell(original)));
+        reach_resolution_casts(&mut game, player);
+        assert_eq!(game.object_view(original).zone, Zone::Graveyard);
+
+        for viewer in [player, player.other()] {
+            let observation = game.observe(viewer);
+            let revealed = observation.library_cast_look.unwrap();
+            assert!(revealed.public);
+            assert_eq!(
+                revealed.cards.iter().map(|row| row.id).collect::<Vec<_>>(),
+                [creature, adventure],
+            );
+            assert!(observation.objects.iter().all(|row| row.id != hidden));
+        }
+
+        let fae = reveal_action(&game, creature, CastFace::Normal);
+        let stomp = reveal_action(&game, adventure, CastFace::Adventure);
+        for (object, face) in [
+            (hidden, CastFace::Normal),
+            (creature, CastFace::Adventure),
+            (adventure, CastFace::Normal),
+        ] {
+            let action = reveal_action(&game, object, face);
+            reject(&mut game, action);
+        }
+        assert!(game.legal_actions().contains(&stomp));
+        act(&mut game, fae);
+        reach_resolution_casts(&mut game, player);
+        assert_eq!(
+            game.state.stack.last().unwrap().cast.unwrap().origin,
+            Zone::Library,
+        );
+        reject(&mut game, stomp);
+        act(&mut game, Action::FinishResolutionCasts);
+        settle(&mut game);
+        assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+        assert_eq!(game.top_library_card(player), Some(hidden));
+        assert_eq!(game.state.players[player.index()].library[0], adventure);
+        assert!(game.observe(player.other()).library_cast_look.is_none());
+    }
+}
