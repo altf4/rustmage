@@ -106,7 +106,7 @@ const RANDOM_SHARED_DISCARD: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::Draw(PlayerSet::Controller, 3),
-            Instruction::DiscardRandomRememberKinds(PlayerSet::Controller, 2),
+            Instruction::DiscardRandomRememberSharedKinds(PlayerSet::Controller, 2),
             Instruction::IfDiscardedKinds {
                 kinds: u16::MAX,
                 skip: 1,

@@ -20052,7 +20052,8 @@ impl Game {
                 }
                 Instruction::DiscardRandom(set, amount)
                 | Instruction::DiscardRandomRememberCount(set, amount)
-                | Instruction::DiscardRandomRememberKinds(set, amount) => {
+                | Instruction::DiscardRandomRememberKinds(set, amount)
+                | Instruction::DiscardRandomRememberSharedKinds(set, amount) => {
                     let players: Vec<_> = self.program_players(set, &item).collect();
                     let mut selected = Vec::new();
                     for player in players {
@@ -20066,6 +20067,9 @@ impl Game {
                         }
                         Instruction::DiscardRandomRememberKinds(..) => {
                             Some(discard_events::DiscardAfter::RememberKinds)
+                        }
+                        Instruction::DiscardRandomRememberSharedKinds(..) => {
+                            Some(discard_events::DiscardAfter::RememberSharedKinds)
                         }
                         _ => None,
                     };
