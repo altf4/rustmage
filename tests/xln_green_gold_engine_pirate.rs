@@ -11,7 +11,7 @@ const CAPTAIN: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::GrowScaled {
             subject: Subject::Source,
-            amount: AmountValue::Stat(StatValue::OtherAttackingCreatureCount),
+            amount: AmountValue::Stat(StatValue::OtherAttackingSubtypeCount("Pirate")),
             power: 1,
             toughness: 1,
         }],
@@ -29,7 +29,7 @@ fn other_attacking_pirates_are_counted_live_during_the_attack_trigger() {
     let pirate = put(&mut game, player, "Fathom Fleet Boarder", Zone::Battlefield);
     let unrelated = put(&mut game, player, "Hill Giant", Zone::Battlefield);
     put(&mut game, player, "Brazen Freebooter", Zone::Battlefield);
-    let bolt = put(&mut game, player, "Abrade", Zone::Hand);
+    let bolt = put(&mut game, player, "Lightning Strike", Zone::Hand);
 
     game.begin_step(Step::BeginCombat);
     game.give_priority();

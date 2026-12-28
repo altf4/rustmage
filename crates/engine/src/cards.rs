@@ -11171,6 +11171,8 @@ pub enum StatValue {
     AttachedPermanentHasSubtype(&'static str),
     AttachedPermanentHasColor(ChoiceColor),
     OtherAttackingCreatureCount,
+    /// Other creatures of this type currently attacking in this combat.
+    OtherAttackingSubtypeCount(&'static str),
     /// Current controlled creatures with this keyword.
     ControlledCreatureKeywordCount(Keywords),
     /// The same count excluding this exact source incarnation.

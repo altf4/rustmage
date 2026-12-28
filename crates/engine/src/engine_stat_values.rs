@@ -1179,6 +1179,21 @@ impl Game {
                         && world.attacking(*id)
                 })
                 .count() as i128,
+            StatValue::OtherAttackingSubtypeCount(subtype) => {
+                let board = matches!(
+                    world.layer_owner(),
+                    Some(ability_evaluation::LayerOwner::Board(_))
+                );
+                self.state.attackers.iter().filter(|attacker| {
+                    let id = attacker.card;
+                    let object = world.object(id);
+                    object.zone == Zone::Battlefield
+                        && world.reference(id) != source
+                        && (board || world.attacking(id))
+                        && kinds(id, object) & 1 != 0
+                        && subtypes(id).has(world.definition(id), subtype)
+                }).count() as i128
+            }
             StatValue::CreaturesDiedThisTurn => i128::from(world.creatures_died()),
             StatValue::NontokenCreaturesDiedThisTurn => i128::from(world.nontoken_creatures_died()),
             StatValue::LifeGainOccurredThisTurn => i128::from(world.gained_life(owner)),
