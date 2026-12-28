@@ -8,14 +8,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 "Dwarf",
             ])),
             targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardUpToDraw { maximum: 1 }],
+            program: &[Instruction::discard_up_to_draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&[
                 "Equipment",
             ])),
             targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardUpToDraw { maximum: 1 }],
+            program: &[Instruction::discard_up_to_draw(1)],
         },
     ],
     ..CardRules::EMPTY

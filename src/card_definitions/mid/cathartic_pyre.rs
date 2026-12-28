@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Discard up to two cards, then draw that many cards.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardUpToDraw { maximum: 2 }],
+            program: &[Instruction::discard_up_to_draw(2)],
         },
     ]),
     ..CardRules::EMPTY

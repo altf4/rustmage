@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
-            Instruction::DiscardUpToOneDraw,
+            Instruction::discard_up_to_draw(1),
         ],
     }],
     ..CardRules::EMPTY

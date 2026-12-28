@@ -227,11 +227,48 @@ fn move_adventure_and_damage_ally(audit: &mut Audit) {
     assert_eq!(t.game().object_view(t.id("Hill Giant")).damage, 2);
 }
 
+#[test]
+fn one_card_optional_discards_use_the_same_private_choice() {
+    let mut audit = Audit::default();
+    for name in [
+        "Keldon Raider",
+        "Discerning Peddler",
+        "Fissure Wizard",
+        "Viashino Racketeer",
+        "Big Wheel",
+    ] {
+        let hand = [name, "Shock"];
+        let mut trial = Deal::new(&hand).top(&["Island"]).start(&mut audit);
+        trial.resolve(name);
+        trial.pass();
+        assert_eq!(trial.kind(), K::EffectChoice, "{name}");
+        let choice = trial.game().observe(P0).effect_choice.unwrap();
+        assert_eq!(choice.kind, EffectChoiceKind::Discard);
+        assert!(choice.optional);
+        assert_eq!(choice.amount, 1, "{name}");
+        assert!(trial.game().observe(P1).effect_choice.is_none());
+        let card = trial.id("Shock");
+        let before = trial.game().observe(P0).players[0].library_count;
+        assert!(
+            trial
+                .game()
+                .legal_actions()
+                .contains(&Action::DeclineEffectPayment)
+        );
+        trial.act(Action::Discard { card });
+        assert_eq!(trial.game().object_view(card).zone, Zone::Graveyard);
+        assert_eq!(
+            trial.game().observe(P0).players[0].library_count,
+            before - 1
+        );
+    }
+}
+
 fn private_discards(audit: &mut Audit) {
-    const BOTH: CardRules = spell(&[DiscardAnyDraw {
+    const BOTH: CardRules = spell(&[Instruction::DiscardThenDraw {
         players: PlayerSet::Each,
+        count: DiscardCount::Any,
         bonus: 0,
-        required_all: false,
     }]);
     const PAYMENT: CardRules = CardRules {
         effect: Effect::Spell(

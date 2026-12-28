@@ -3,31 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
-                    objects: Some(ResolutionObjectCost {
-                        cost: AdditionalCost {
-                            kind: EffectChoiceKind::Discard,
-                            filter: SacrificeFilter {
-                                keywords: Keywords::NONE,
-                                source_only: false,
-                                kinds: 0,
-                                nonland: false,
-                                other: false,
-                                tokens: None,
-                                artifact_enchantment_or_token: false,
-                                subtype: None,
-                            },
-                        },
-                        count: 1,
-                    }),
-                    ..ResolutionCost::FREE
-                }],
-                skip: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::discard_up_to_draw(1)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

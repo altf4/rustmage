@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesTapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DiscardUpToOneDraw],
+        program: &[Instruction::discard_up_to_draw(1)],
     }],
     ..CardRules::EMPTY
 };

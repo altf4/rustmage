@@ -5,48 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Discard,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        artifact_enchantment_or_token: false,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        subtype: None,
-                    },
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::discard_up_to_draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Discard,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        artifact_enchantment_or_token: false,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        subtype: None,
-                    },
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::discard_up_to_draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

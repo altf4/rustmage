@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::Damage(5),
-            Instruction::DiscardUpToOneDraw,
+            Instruction::discard_up_to_draw(1),
             Instruction::Skip(1),
             Instruction::Damage(5),
         ],

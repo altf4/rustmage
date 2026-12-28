@@ -21,7 +21,7 @@ const RUMMAGE: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DiscardUpToDraw { maximum: 2 },
+            Instruction::discard_up_to_draw(2),
             Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,

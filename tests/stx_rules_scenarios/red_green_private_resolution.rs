@@ -70,9 +70,10 @@ const MASTERY: CardRules = CardRules {
                 paid: true,
                 skip: 1,
             },
-            Instruction::DiscardUpToDrawScaled {
+            Instruction::DiscardThenDraw {
                 players: PlayerSet::Opponent,
-                maximum: AmountValue::Stat(StatValue::OpponentHandSize),
+                count: DiscardCount::UpTo(AmountValue::Stat(StatValue::OpponentHandSize)),
+                bonus: 0,
             },
             Instruction::search(SearchSpec {
                 filter: SearchFilter::Any,

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardUpToDraw { maximum: 2 }],
+            program: &[Instruction::discard_up_to_draw(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

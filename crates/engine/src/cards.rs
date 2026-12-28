@@ -4476,6 +4476,17 @@ impl BackupGrants {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DiscardCount {
+    /// Discard the entire hand without choosing individual cards.
+    Hand,
+    /// The player chooses any number, including zero.
+    Any,
+    /// The player chooses zero through the resolved maximum.
+    UpTo(AmountValue),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instruction {
     /// Put this many +1/+1 counters on the exact source if it has none.
     Adapt(u16),
@@ -6816,24 +6827,14 @@ pub enum Instruction {
         kind: EffectChoiceKind,
         filter: SacrificeFilter,
     },
-    DiscardAnyDraw {
+    /// Each player draws the number they actually discarded, plus any bonus.
+    DiscardThenDraw {
         players: PlayerSet,
+        count: DiscardCount,
         bonus: u16,
-        required_all: bool,
     },
-    DiscardUpToOneDraw,
     /// Choose any number of cards to discard, saving the actual total as MovedCount.
     DiscardAnyRememberCount(PlayerSet),
-    /// Choose zero through `maximum` cards; draw only the actual discard count.
-    DiscardUpToDraw {
-        maximum: u16,
-    },
-    /// Each selected player may discard up to the resolved amount, then draws
-    /// as many cards as they actually discarded.
-    DiscardUpToDrawScaled {
-        players: PlayerSet,
-        maximum: AmountValue,
-    },
     /// Mandatory opponent sacrifice, falling back to discard only if none is legal.
     OpponentSacrificeIfAbleElseDiscard {
         any: &'static [CostMatch],
@@ -10770,6 +10771,14 @@ pub enum Instruction {
 }
 
 impl Instruction {
+    pub const fn discard_up_to_draw(maximum: u16) -> Self {
+        Self::DiscardThenDraw {
+            players: PlayerSet::Controller,
+            count: DiscardCount::UpTo(AmountValue::Fixed(maximum)),
+            bonus: 0,
+        }
+    }
+
     pub const fn create_tokens(token: Card, amount: u16) -> Self {
         Self::CreateTokens {
             players: PlayerSet::Controller,
@@ -10964,7 +10973,10 @@ impl Instruction {
             | Self::DestroyNonlandsAtMostManaValue(value)
             | Self::DestroyTargetsAtMostManaValue(value)
             | Self::DiscardScaled(_, value)
-            | Self::DiscardUpToDrawScaled { maximum: value, .. }
+            | Self::DiscardThenDraw {
+                count: DiscardCount::UpTo(value),
+                ..
+            }
             | Self::DiscoverScaled(value)
             | Self::DistributeCountersAmongPermanentsScaled { total: value, .. }
             | Self::DistributeCountersScaled { total: value, .. }

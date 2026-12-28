@@ -6,10 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::DiscardAnyDraw {
+            program: &[Instruction::DiscardThenDraw {
                 players: PlayerSet::Targeted,
+                count: DiscardCount::Any,
                 bonus: 0,
-                required_all: false,
             }],
         },
         SpellMode {
@@ -55,10 +55,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
             ]),
             program: &[
-                Instruction::DiscardAnyDraw {
+                Instruction::DiscardThenDraw {
                     players: PlayerSet::Targeted,
+                    count: DiscardCount::Any,
                     bonus: 0,
-                    required_all: false,
                 },
                 Instruction::SelectGroup(1),
                 Instruction::DamageScaled(AmountValue::Stat(StatValue::Count(CountFilter {

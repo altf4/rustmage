@@ -15899,21 +15899,8 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::DiscardUpToDraw { maximum } => {
-                    if self.start_discard_any_draw(
-                        &item,
-                        PlayerSet::Controller,
-                        0,
-                        false,
-                        Some(usize::from(maximum)),
-                    ) {
-                        return Ok(());
-                    }
-                }
-                Instruction::DiscardUpToDrawScaled { players, maximum } => {
-                    let maximum =
-                        usize::try_from(self.item_amount(maximum, &item)).unwrap_or(usize::MAX);
-                    if self.start_discard_any_draw(&item, players, 0, false, Some(maximum)) {
+                Instruction::DiscardThenDraw { players, count, bonus } => {
+                    if self.start_discard_then_draw(&item, players, count, bonus) {
                         return Ok(());
                     }
                 }
@@ -15960,23 +15947,8 @@ impl Game {
                         );
                     }
                 }
-                Instruction::DiscardUpToOneDraw => {
-                    if self.start_discard_any_draw(&item, PlayerSet::Controller, 0, false, Some(1))
-                    {
-                        return Ok(());
-                    }
-                }
                 Instruction::DiscardAnyRememberCount(players) => {
                     if self.start_discard_any_remember_count(&item, players) {
-                        return Ok(());
-                    }
-                }
-                Instruction::DiscardAnyDraw {
-                    players,
-                    bonus,
-                    required_all,
-                } => {
-                    if self.start_discard_any_draw(&item, players, bonus, required_all, None) {
                         return Ok(());
                     }
                 }

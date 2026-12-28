@@ -14,10 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Discard your hand, then draw cards equal to the number of cards discarded this way.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardAnyDraw {
+            program: &[Instruction::DiscardThenDraw {
                 players: PlayerSet::Controller,
+                count: DiscardCount::Hand,
                 bonus: 0,
-                required_all: true,
             }],
         },
     ]),

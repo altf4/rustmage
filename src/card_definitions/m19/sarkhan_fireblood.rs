@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(1, TargetPlan::NONE, &[Instruction::DiscardUpToOneDraw]),
+        loyalty(1, TargetPlan::NONE, &[Instruction::discard_up_to_draw(1)]),
         loyalty(
             1,
             TargetPlan::NONE,

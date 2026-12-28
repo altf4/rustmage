@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DayNightChanged,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DiscardUpToDraw { maximum: 2 }],
+        program: &[Instruction::discard_up_to_draw(2)],
     }],
     ..CardRules::EMPTY
 };

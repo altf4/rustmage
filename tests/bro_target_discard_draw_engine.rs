@@ -8,9 +8,10 @@ const DISCARD_DRAW: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: false,
         })),
-        &[Instruction::DiscardUpToDrawScaled {
+        &[Instruction::DiscardThenDraw {
             players: PlayerSet::Targeted,
-            maximum: AmountValue::ChosenX,
+            count: DiscardCount::UpTo(AmountValue::ChosenX),
+            bonus: 0,
         }],
     ),
     extras: &CardExtras {

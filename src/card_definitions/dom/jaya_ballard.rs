@@ -33,11 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             })],
         ),
-        loyalty(
-            1,
-            TargetPlan::NONE,
-            &[Instruction::DiscardUpToDraw { maximum: 3 }],
-        ),
+        loyalty(1, TargetPlan::NONE, &[Instruction::discard_up_to_draw(3)]),
         loyalty(
             -8,
             TargetPlan::NONE,

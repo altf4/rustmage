@@ -1,6 +1,6 @@
 //! Owned non-targeted effect choices and private resolution-cost payments.
 use super::*;
-use crate::cards::TransformationFilter;
+use crate::cards::{DiscardCount, TransformationFilter};
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1811,37 +1811,42 @@ impl Game {
         self.state.active_resolution_mut().choice = Some(Box::new(choice));
         self.advance_effect_choice()
     }
-    pub(super) fn start_discard_any_draw(
+    pub(super) fn start_discard_then_draw(
         &mut self,
         item: &SpellView,
         players: PlayerSet,
+        count: DiscardCount,
         bonus: u16,
-        required_all: bool,
-        limit: Option<usize>,
     ) -> bool {
         let participants = self.discard_participants(players, item);
-        if required_all {
-            let ids: Vec<_> = self
-                .state
-                .objects
-                .iter()
-                .enumerate()
-                .filter(|(_, o)| {
-                    o.zone == Zone::Hand && o.is_card() && participants[o.owner.index()]
-                })
-                .map(|(id, _)| id as CardId)
-                .collect();
-            self.discard_batch_with_after(
-                &ids,
-                None,
-                Some(item.controller),
-                Some(discard_events::DiscardAfter::DrawActual {
-                    players: participants,
-                    bonus,
-                }),
-            );
-            return false;
-        }
+        let limit = match count {
+            DiscardCount::Any => None,
+            DiscardCount::UpTo(value) => {
+                Some(usize::try_from(self.item_amount(value, item)).unwrap_or(usize::MAX))
+            }
+            DiscardCount::Hand => {
+                let ids: Vec<_> = self
+                    .state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, o)| {
+                        o.zone == Zone::Hand && o.is_card() && participants[o.owner.index()]
+                    })
+                    .map(|(id, _)| id as CardId)
+                    .collect();
+                self.discard_batch_with_after(
+                    &ids,
+                    None,
+                    Some(item.controller),
+                    Some(discard_events::DiscardAfter::DrawActual {
+                        players: participants,
+                        bonus,
+                    }),
+                );
+                return false;
+            }
+        };
         self.start_variable_discard(item, participants, Some(bonus), limit)
     }
 
@@ -1879,7 +1884,7 @@ impl Game {
             }),
             kind: EffectChoiceKind::Discard,
             filter: evidence::cost(0).filter,
-            amount: 0,
+            amount: u32::try_from(limit.unwrap_or(0)).unwrap_or(u32::MAX),
             source: item
                 .source
                 .or_rollback("effect choice requires object source")

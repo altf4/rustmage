@@ -1,6 +1,7 @@
-const DISCARD: Instruction = Instruction::DiscardUpToDrawScaled {
+const DISCARD: Instruction = Instruction::DiscardThenDraw {
     players: PlayerSet::Targeted,
-    maximum: AmountValue::ChosenX,
+    count: DiscardCount::UpTo(AmountValue::ChosenX),
+    bonus: 0,
 };
 const DAMAGE: Instruction = Instruction::DamageScaled(AmountValue::ChosenX);
 const BOOST: Instruction = Instruction::GrowScaled {

@@ -2,26 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[
-            Instruction::Damage(6),
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Discard,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                },
-                amount: 1,
-                optional_skip: Some(1),
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::Damage(6), Instruction::discard_up_to_draw(1)],
     ),
     triggers: &[],
     activated: &[],

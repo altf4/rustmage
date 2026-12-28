@@ -1,23 +1,5 @@
 // Direct typed behavior; full Oracle and pinned XMage dependencies reviewed.
-const LOOT: &[Instruction] = &[
-    Instruction::ChooseObjects {
-        kind: EffectChoiceKind::Discard,
-        players: PlayerSet::Controller,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 0,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
-        amount: 1,
-        optional_skip: Some(1),
-    },
-    Instruction::Draw(PlayerSet::Controller, 1),
-];
+const LOOT: &[Instruction] = &[Instruction::discard_up_to_draw(1)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[

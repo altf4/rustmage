@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSubtypeAttacksAlone(&["Samurai", "Warrior"]),
         targets: TargetPlan::NONE,
-        program: &[Instruction::DiscardUpToDraw { maximum: 1 }],
+        program: &[Instruction::discard_up_to_draw(1)],
     }],
     ..CardRules::EMPTY
 };

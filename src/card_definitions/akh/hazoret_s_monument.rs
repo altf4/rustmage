@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DiscardUpToOneDraw],
+        program: &[Instruction::discard_up_to_draw(1)],
     }],
     ..CardRules::EMPTY
 };

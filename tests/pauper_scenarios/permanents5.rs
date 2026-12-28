@@ -303,12 +303,13 @@ fn triggered_payments_may_spend_specified_objects() {
     let fodder = put(&mut g, P, "Island", Zone::Hand);
     let vehicle = put(&mut g, P, "Big Wheel", Zone::Hand);
     cast(&mut g, vehicle, None);
-    crate::flows::checkpoint(&mut g, Action::DeclineResolutionMana);
+    crate::flows::checkpoint(&mut g, Action::DeclineEffectPayment);
     let mut declined = g.clone();
-    act(&mut declined, Action::DeclineResolutionMana);
+    act(&mut declined, Action::DeclineEffectPayment);
     settle(&mut declined);
     assert_eq!(declined.state.players[0].cards_drawn_this_turn, 0);
-    pay_with(&mut g, fodder);
+    apply_raw_and_index(&mut g, Action::Discard { card: fodder });
+    settle(&mut g);
     assert_eq!(g.object_view(fodder).zone, Zone::Graveyard);
     assert_eq!(g.state.players[0].cards_drawn_this_turn, 1);
     let unit = put(&mut g, P, "Bear Cub", Zone::Battlefield);
