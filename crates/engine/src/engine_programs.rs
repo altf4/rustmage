@@ -4141,12 +4141,16 @@ impl Game {
         changed.len()
     }
 
+    fn can_tap_permanent(&self, id: CardId) -> bool {
+        let object = &self.state.objects[id as usize];
+        object.zone == Zone::Battlefield && !object.tapped
+    }
+
     fn tap_permanent(&mut self, id: CardId) -> bool {
-        let object = &mut self.state.objects[id as usize];
-        if object.zone != Zone::Battlefield || object.tapped {
+        if !self.can_tap_permanent(id) {
             return false;
         }
-        object.tapped = true;
+        self.state.objects[id as usize].tapped = true;
         true
     }
 
@@ -6683,6 +6687,29 @@ impl Game {
         };
         if let Some(draw) = self.optional_draw_request(first, item) {
             return cannot_draw(draw);
+        }
+        let life_recipients = match first {
+            Instruction::GainLife(players, 1..) => Some(players),
+            Instruction::GainLifeScaled(players, amount) if self.item_amount(amount, item) > 0 => {
+                Some(players)
+            }
+            _ => None,
+        };
+        if let Some(players) = life_recipients {
+            return !self
+                .program_players(players, item)
+                .any(|player| self.can_gain_life(player));
+        }
+        if first == Instruction::Tap {
+            return !item.targets.iter().copied().any(|target| {
+                self.same_target_object(target)
+                    && matches!(target.target, Target::Card(id) if self.can_tap_permanent(id))
+            });
+        }
+        if first == Instruction::ExileUntilSourceLeaves {
+            return item
+                .source
+                .is_none_or(|source| !self.has_not_left_battlefield(source.object));
         }
         let counter_recipient = match first {
             Instruction::PutCounters {
@@ -10153,7 +10180,7 @@ impl Game {
                 Instruction::MayPayByGainingLife { skip } => {
                     let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
-                    if self.can_pay_by_gaining_life(item.controller) {
+                    if self.can_gain_life(item.controller) {
                         self.state.pending = Pending::EffectOptional {
                             player: item.controller,
                             skip_to,
