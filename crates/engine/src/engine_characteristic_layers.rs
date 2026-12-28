@@ -741,18 +741,10 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     {
         result |= 17;
     }
-    if world.counter_count(id, CounterKind::Loyalty) != 0 {
-        changes.extend(
-            loyalty_creature_effects(world)
-                .iter()
-                .inspect(|_| {
-                    #[cfg(feature = "test-support")]
-                    LOYALTY_TIMELINE_ROWS.set(LOYALTY_TIMELINE_ROWS.get().saturating_add(1));
-                })
-                .map(|&timestamp| (timestamp, CardTypeChange::LoyaltyPlaneswalkerCreature)),
-        );
-    }
     linear::order(&mut changes, |c| u128::from(c.0));
+    if world.counter_count(id, CounterKind::Loyalty) != 0 {
+        insert_loyalty_type_changes(result, &mut changes, &loyalty_creature_effects(world));
+    }
     if !all_kinds {
         return (result, changes);
     }
@@ -851,9 +843,67 @@ fn changed_kinds<W: CharacteristicWorld + ?Sized>(
         .into_iter()
         .fold(initial, |kinds, (_, change)| change.apply(kinds))
 }
+/// One provider turns the object into a creature, removing planeswalker
+/// type. A later provider only becomes relevant after a local type change.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn insert_loyalty_type_changes(
+    mut kinds: u16,
+    changes: &mut Vec<(u64, CardTypeChange)>,
+    providers: &[u64],
+) {
+    if providers.is_empty() {
+        return;
+    }
+    let mut applied = Vec::new();
+    let mut after_local = 0;
+    for &(time, change) in changes.iter() {
+        if kinds & 64 != 0
+            && after_local < time
+            && let Some(provider) = first_loyalty_provider_at_or_after(providers, after_local)
+            && provider < time
+        {
+            applied.push((provider, CardTypeChange::LoyaltyPlaneswalkerCreature));
+            kinds = CardTypeChange::LoyaltyPlaneswalkerCreature.apply(kinds);
+        }
+        kinds = change.apply(kinds);
+        after_local = time;
+    }
+    if kinds & 64 != 0
+        && let Some(provider) = first_loyalty_provider_at_or_after(providers, after_local)
+    {
+        applied.push((provider, CardTypeChange::LoyaltyPlaneswalkerCreature));
+    }
+    if !applied.is_empty() {
+        // At equal timestamps all local effects precede loyalty conversions,
+        // the same stable tie order as adding the providers before sorting.
+        changes.extend(applied);
+        linear::order(changes, |row| u128::from(row.0));
+    }
+}
+
+fn first_loyalty_provider_at_or_after(providers: &[u64], start: u64) -> Option<u64> {
+    let first = *providers.first()?;
+    loyalty_timeline_probe();
+    if first >= start {
+        return Some(first);
+    }
+    let index = providers.partition_point(|&time| {
+        loyalty_timeline_probe();
+        time < start
+    });
+    providers.get(index).copied()
+}
+
+#[inline]
+fn loyalty_timeline_probe() {
+    legality_work::charge(1);
+    #[cfg(feature = "test-support")]
+    LOYALTY_TIMELINE_ROWS.set(LOYALTY_TIMELINE_ROWS.get().saturating_add(1));
+}
+
 fn loyalty_creature_effects<W: CharacteristicWorld + ?Sized>(world: &W) -> Rc<[u64]> {
     ability_evaluation::loyalty_creature_timestamps(world, || {
-        world
+        let mut timestamps: Vec<_> = world
             .roles()
             .into_iter()
             .flat_map(|roles| {
@@ -885,7 +935,10 @@ fn loyalty_creature_effects<W: CharacteristicWorld + ?Sized>(world: &W) -> Rc<[u
                             .or_rollback("continuous type effect needs a timestamp")
                     })
             })
-            .collect()
+            .collect();
+        linear::order(&mut timestamps, |&time| u128::from(time));
+        timestamps.dedup();
+        timestamps
     })
 }
 
@@ -897,26 +950,19 @@ pub(super) fn loyalty_creature_applications<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> impl Iterator<Item = u64> {
     let object = world.object(id);
-    let (initial, changes) = if object.zone == Zone::Battlefield
-        && world
-            .roles()
-            .is_some_and(|roles| !roles.characteristic_sources.is_empty())
+    let (_, changes) = if object.zone == Zone::Battlefield
         && world.counter_count(id, CounterKind::Loyalty) > 0
         && !loyalty_creature_effects(world).is_empty()
     {
+        // Later global additions of land and artifact never change whether
+        // a loyalty conversion was applicable at its layer-four timestamp.
         kind_timeline(world, id, original_kinds(world, id, object), false)
     } else {
         (0, Vec::new())
     };
-    changes
-        .into_iter()
-        .scan(initial, |kinds, (time, change)| {
-            let applies =
-                *kinds & 64 != 0 && matches!(change, CardTypeChange::LoyaltyPlaneswalkerCreature);
-            *kinds = change.apply(*kinds);
-            Some(applies.then_some(time))
-        })
-        .flatten()
+    changes.into_iter().filter_map(|(time, change)| {
+        matches!(change, CardTypeChange::LoyaltyPlaneswalkerCreature).then_some(time)
+    })
 }
 
 /// Latest layer-four provider applying to other creatures. Its effect began

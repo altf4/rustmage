@@ -3193,6 +3193,17 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let mut equipped_bonuses = Vec::new();
     let named_land_recipients =
         std::cell::LazyCell::new(|| subtypes::NamedLandRecipients::collect(world));
+    let loyalty_creature_recipients = std::cell::LazyCell::new(|| {
+        let mut recipients = linear::IdMap::<Vec<CardId>>::default();
+        for id in 0..game.state.objects.len() {
+            legality_work::charge(1);
+            let id = id as CardId;
+            for timestamp in characteristic_layers::loyalty_creature_applications(world, id) {
+                recipients.entry(u128::from(timestamp)).push(id);
+            }
+        }
+        recipients
+    });
     let effective_lands = std::cell::LazyCell::new(|| {
         legality_work::charge(game.state.objects.len());
         legality_work::land_nonmana_rows(game.state.objects.len());
@@ -3523,13 +3534,10 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             {
                 let time = provider_time(source);
                 let recipients: Vec<_> = if removes_loyalty_creature {
-                    (0..game.state.objects.len())
-                        .map(|id| id as CardId)
-                        .filter(|&id| {
-                            characteristic_layers::loyalty_creature_applications(world, id)
-                                .any(|timestamp| timestamp == time)
-                        })
-                        .collect()
+                    loyalty_creature_recipients
+                        .get(u128::from(time))
+                        .cloned()
+                        .unwrap_or_default()
                 } else if let Some(effect) = live_removal {
                     (0..game.state.objects.len())
                         .map(|id| id as CardId)
