@@ -770,6 +770,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CantAttackAlone
                             | crate::cards::StaticAbilityFragment::CantBlockAlone
                             | crate::cards::StaticAbilityFragment::FlyingCombatRestriction
+                            | crate::cards::StaticAbilityFragment::FlyingCannotAttackControllerOrPlaneswalkers
                             | crate::cards::StaticAbilityFragment::AuraEnchantedCantAttackController
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(_)
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(_)

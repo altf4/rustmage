@@ -98,6 +98,7 @@ struct Layers {
     ignores_defender: Option<linear::IdSet>,
     cannot_block: Option<linear::IdSet>,
     static_block_rules: Option<Rc<blocking::StaticBlockRules>>,
+    flying_attack_restrictions: Option<FlyingAttackRestrictions>,
     subtype_target_taxes: [Option<Rc<target_costs::SubtypeTargetTaxes>>; 2],
     creature_subtype_sources: Option<Rc<CreatureSubtypeSources>>,
     attacked: Option<linear::IdSet>,
@@ -200,6 +201,7 @@ pub(super) fn during_visit<T>(
             ignores_defender: None,
             cannot_block: None,
             static_block_rules: None,
+            flying_attack_restrictions: None,
             subtype_target_taxes: [None, None],
             creature_subtype_sources: None,
             attacked: None,
@@ -230,6 +232,56 @@ fn current_owner<T>(owner: LayerOwner, use_layers: impl FnOnce(&mut Layers) -> T
             .filter(|view| view.owner == owner)
             .map(use_layers)
     })
+}
+
+#[derive(Clone, Copy, Default)]
+pub(super) struct FlyingAttackRestrictions {
+    pub players: u8,
+    pub planeswalkers: u8,
+}
+
+pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestrictions {
+    if let Some(rules) = current(game, |layers| layers.flying_attack_restrictions).flatten() {
+        return rules;
+    }
+    let player_or_planeswalker = |fragment: &StaticAbilityFragment| {
+        matches!(
+            fragment,
+            StaticAbilityFragment::FlyingCannotAttackControllerOrPlaneswalkers
+        )
+    };
+    let player_only = |fragment: &StaticAbilityFragment| {
+        matches!(fragment, StaticAbilityFragment::FlyingCombatRestriction)
+    };
+    let query = std::cell::LazyCell::new(|| game.characteristic_query());
+    let mut rules = FlyingAttackRestrictions::default();
+    for &id in game.static_sources() {
+        let object = game.object(id);
+        if object.zone != Zone::Battlefield {
+            continue;
+        }
+        let seat = 1 << object.controller.index();
+        let has_printed_fragment = |matches: fn(&StaticAbilityFragment) -> bool| {
+            game.definition(id)
+                .static_ability_groups()
+                .iter()
+                .any(|group| group.fragments.iter().any(matches))
+                && query.continuous_fragment_available(id, matches)
+        };
+        if rules.planeswalkers & seat == 0 && has_printed_fragment(player_or_planeswalker) {
+            rules.players |= seat;
+            rules.planeswalkers |= seat;
+            if rules.planeswalkers == 0b11 {
+                break;
+            }
+        } else if rules.players & seat == 0 && has_printed_fragment(player_only) {
+            rules.players |= seat;
+        }
+    }
+    current(game, |layers| {
+        layers.flying_attack_restrictions = Some(rules)
+    });
+    rules
 }
 
 pub(super) fn subtype_target_taxes(
