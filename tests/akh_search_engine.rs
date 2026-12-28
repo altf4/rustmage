@@ -197,12 +197,13 @@ fn restricted_zone_search_and_prohibition_keep_the_public_graveyard_available() 
     let [fifth, _, inside, _, _] = mixed_library(&mut game, player);
     let grave = put(&mut game, player, "Hill Giant", Zone::Graveyard);
     let mut prohibited = game.clone();
-    put(
+    let ashiok = put(
         &mut prohibited,
         player.other(),
         "Ashiok, Dream Render",
         Zone::Battlefield,
     );
+    prohibited.add_counter(ashiok, CounterKind::Loyalty, 5);
     let both = Action::ChooseSearchZones {
         library: true,
         graveyard: true,
@@ -212,6 +213,7 @@ fn restricted_zone_search_and_prohibition_keep_the_public_graveyard_available() 
         graveyard: true,
     };
     begin(&mut prohibited, player, spell);
+    assert_eq!(prohibited.object_view(ashiok).zone, Zone::Battlefield);
     reject(&mut prohibited, both.clone());
     let rng = prohibited.state.rng;
     act(&mut prohibited, grave_only);
