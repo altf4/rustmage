@@ -162,3 +162,94 @@ fn damaging_flying_or_ground_creatures_shares_the_live_ability_world() {
         }
     }
 }
+
+const DEFERMENT: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    keywords: Keywords::FLASH,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        program: &[
+            Instruction::IfLiveTarget {
+                predicate: LiveTargetPredicate::Blocking,
+                skip: 2,
+            },
+            Instruction::May { skip: 1 },
+            Instruction::BlinkUntilEndStep { under_owner: true },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn vizier_checks_declared_combat_on_resolution_and_returns_the_exact_card_to_its_owner() {
+    let fixture = Card::from_name("Inspiring Cleric").unwrap();
+    let _rules = fixture_rules::activate(&[(fixture, &DEFERMENT)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let attacker = put(&mut game, opponent, "Fervent Champion", Zone::Battlefield);
+    game.change_controller(game.object_ref(attacker), player);
+    let blocker = put(&mut game, opponent, "Wall of Omens", Zone::Battlefield);
+    let idle = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let blink = put(&mut game, player, "Cloudshift", Zone::Hand);
+    let source = spawn(&mut game, player, fixture, Zone::Hand);
+    let plains = [0, 1, 2, 3].map(|_| put(&mut game, player, "Plains", Zone::Battlefield));
+
+    for _ in 0..12 {
+        if game.state.pending == Pending::Attackers {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(&mut game, Action::Block { blocker, attacker });
+    act(&mut game, Action::FinishBlockers);
+    for _ in 0..12 {
+        if game.state.step == Step::Main2 {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    assert_eq!(game.state.step, Step::Main2);
+
+    for (target, blink_first, qualifies) in [
+        (attacker, false, true),
+        (blocker, false, true),
+        (idle, false, false),
+        (attacker, true, false),
+    ] {
+        let mut branch = game.clone();
+        for card in plains {
+            act(&mut branch, Action::TapMana { card });
+        }
+        if blink_first {
+            let old = branch.object_ref(target);
+            cast(&mut branch, blink, Some(Target::Card(target)));
+            settle(&mut branch);
+            assert_ne!(branch.object_ref(target), old);
+        }
+        cast(&mut branch, source, None);
+        choose_entrant_trigger_target(&mut branch, target);
+        pass_pair(&mut branch);
+        if qualifies {
+            act(&mut branch, Action::ChooseOptional { accept: true });
+            assert_eq!(branch.object_view(target).zone, Zone::Exile);
+            for _ in 0..10 {
+                if branch.on_battlefield(target) {
+                    break;
+                }
+                act(&mut branch, Action::Pass);
+            }
+            assert_eq!(branch.state.step, Step::End);
+            assert!(branch.on_battlefield(target));
+            assert_eq!(branch.object_view(target).controller, opponent);
+        } else {
+            assert_eq!(branch.state.pending, Pending::Priority);
+            assert!(branch.state.stack.is_empty());
+            assert!(branch.on_battlefield(target));
+        }
+    }
+}
