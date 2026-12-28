@@ -680,21 +680,27 @@ fn majestic_myriarch_defines_its_power_and_snapshots_only_its_combat_donors() {
     let mut game = scenario(player);
     let hero = put(&mut game, player, "Majestic Myriarch", Zone::Hand);
     let donor = put(&mut game, player, "Warden of Evos Isle", Zone::Battlefield);
+    put(&mut game, player, "Knight of Grace", Zone::Battlefield);
     put(&mut game, player.other(), "Serra Angel", Zone::Battlefield);
-    assert_eq!(stats(&game, hero), (2, 2));
+    assert_eq!(stats(&game, hero), (4, 4));
     cast(&mut game, hero, None);
     settle(&mut game);
-    assert_eq!(stats(&game, hero), (4, 4));
+    assert_eq!(stats(&game, hero), (6, 6));
     game.begin_step(Step::BeginCombat);
     game.prepare_triggers();
     settle(&mut game);
     assert!(game.keywords(hero).contains(Keywords::FLYING));
     assert!(!game.keywords(hero).contains(Keywords::VIGILANCE));
+    assert!(
+        game.keywords(hero)
+            .contains(Keywords::hexproof_from_color(ChoiceColor::Black))
+    );
+    assert!(!game.keywords(hero).contains(Keywords::HEXPROOF));
     game.state.players[player.index()].mana = [0, 1, 0, 0, 0, 0];
     let bounce = put(&mut game, player, "Unsummon", Zone::Hand);
     cast(&mut game, bounce, Some(Target::Card(donor)));
     settle(&mut game);
-    assert_eq!(stats(&game, hero), (2, 2));
+    assert_eq!(stats(&game, hero), (4, 4));
     assert!(game.keywords(hero).contains(Keywords::FLYING));
 }
 
