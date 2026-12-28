@@ -135,7 +135,9 @@ impl Game {
         {
             return true;
         }
-        self.static_cast_restrictions(actor).noncreature_count
+        let player = &self.state.players[actor.index()];
+        player.spells_cast_this_turn > player.creature_spells_cast_this_turn
+            && self.static_cast_restrictions(actor).noncreature_count
     }
 
     pub(super) fn static_cast_restrictions(&self, actor: Player) -> StaticCastRestrictions {
