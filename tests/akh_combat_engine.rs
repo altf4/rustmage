@@ -808,3 +808,98 @@ fn live_god_guard_work_stays_bounded_when_candidates_and_board_width_double() {
         }
     }
 }
+
+#[test]
+fn untap_then_grow_keeps_creatures_that_were_present_before_the_untap() {
+    const OWN_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter {
+        kinds: 1,
+        relation: 0,
+        nonland: false,
+        tapped: None,
+        without: Keywords::NONE,
+        subtype: None,
+        max_mana: u32::MAX,
+    }];
+    const UNTAP_AND_GROW: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::UntapPermanentGroup(OWN_CREATURES),
+                Instruction::GrowPermanentGroup {
+                    filters: OWN_CREATURES,
+                    power: 1,
+                    toughness: 1,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const BASE: BaseStatSetter = BaseStatSetter {
+        power: Some(2),
+        toughness: Some(2),
+        own_turn: false,
+        condition: None,
+    };
+    const STUN_ANIMATION: CardRules = CardRules {
+        effect: Effect::Permanent,
+        extras: &CardExtras {
+            base_stat_setter: Some(BASE),
+            ..CardExtras::EMPTY
+        },
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Type,
+            fragments: &[
+                StaticAbilityFragment::SourceCounterCreature {
+                    own_turn: false,
+                    kind: CounterKind::Stun,
+                    minimum: 1,
+                    form: SourceCreatureForm::ArtifactCreature,
+                    subtypes: &[],
+                    keywords: Keywords::NONE,
+                },
+                StaticAbilityFragment::BaseStatSetter(0, BASE),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+
+    let spell = Card::from_name("Inspired Charge").unwrap();
+    let artifact = Card::from_name("Mind Stone").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &UNTAP_AND_GROW), (artifact, &STUN_ANIMATION)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = spawn(&mut game, player, spell, Zone::Hand);
+    let present = spawn(&mut game, player, artifact, Zone::Battlefield);
+    let later = spawn(&mut game, player, artifact, Zone::Battlefield);
+    let untapped = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let opponent = put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+
+    game.state.objects[present as usize].tapped = true;
+    game.add_counter(present, CounterKind::Stun, 1);
+    let before = game.object_ref(present);
+    assert!(game.object_view(present).is_creature());
+    assert_eq!(stats(&game, present), (2, 2));
+    assert!(!game.object_view(later).is_creature());
+
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert_eq!(game.object_ref(present), before);
+    assert!(game.object_view(present).tapped);
+    assert_eq!(game.counter_count(present, CounterKind::Stun), 0);
+    assert!(!game.object_view(present).is_creature());
+    assert_eq!(stats(&game, untapped), (3, 3));
+    assert_eq!(stats(&game, opponent), (2, 2));
+
+    game.add_counter(present, CounterKind::Stun, 1);
+    game.add_counter(later, CounterKind::Stun, 1);
+    assert!(game.object_view(present).is_creature());
+    assert!(game.object_view(later).is_creature());
+    assert_eq!(stats(&game, later), (2, 2));
+    assert_eq!(stats(&game, present), (3, 3));
+}
