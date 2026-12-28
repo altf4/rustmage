@@ -242,6 +242,7 @@ thread_local! {
     // Separate menu construction, display and a single raw proposal.
     static CHOICE_CHECKS: Cell<usize> = const { Cell::new(0) };
     static CONTROL_ATTACHMENT_VISITS: Cell<usize> = const { Cell::new(0) };
+    static CONTROL_BATCH_ROWS: Cell<usize> = const { Cell::new(0) };
     static DEPARTURE_OBSERVER_ROWS: Cell<usize> = const { Cell::new(0) };
     static LIBRARY_BOTTOM_SLOT_MOVES: Cell<usize> = const { Cell::new(0) };
 }
@@ -266,6 +267,11 @@ pub(super) fn control_attachment_visits(rows: usize) {
 }
 
 #[cfg(feature = "test-support")]
+pub(super) fn control_batch_rows(rows: usize) {
+    CONTROL_BATCH_ROWS.set(CONTROL_BATCH_ROWS.get().saturating_add(rows));
+}
+
+#[cfg(feature = "test-support")]
 pub(super) fn library_bottom_slot_moves(slots: usize) {
     LIBRARY_BOTTOM_SLOT_MOVES.set(LIBRARY_BOTTOM_SLOT_MOVES.get().saturating_add(slots));
 }
@@ -278,6 +284,10 @@ impl Game {
 
     pub fn take_control_attachment_visits() -> usize {
         CONTROL_ATTACHMENT_VISITS.replace(0)
+    }
+
+    pub fn take_control_batch_rows() -> usize {
+        CONTROL_BATCH_ROWS.replace(0)
     }
 
     pub fn take_library_bottom_slot_moves() -> usize {

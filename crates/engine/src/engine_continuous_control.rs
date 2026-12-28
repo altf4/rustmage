@@ -245,7 +245,11 @@ impl Game {
         }
         let controller = self.state.objects[object.card as usize].controller;
         let state = self.state.controls.get_or_insert_with(Default::default);
-        if !state.bases.iter().any(|row| row.object == object) {
+        if !state.bases.iter().any(|row| {
+            #[cfg(feature = "test-support")]
+            legality_work::control_batch_rows(1);
+            row.object == object
+        }) {
             state.bases.push(ControlBase { object, controller });
         }
     }
@@ -480,10 +484,11 @@ impl Game {
         // Its effect may have expired while its controller cache was frozen.
         state.bases.retain(|row| {
             objects[row.object.card as usize].zone == Zone::PhasedOut
-                || state
-                    .effects
-                    .iter()
-                    .any(|effect| effect.object == row.object)
+                || state.effects.iter().any(|effect| {
+                    #[cfg(feature = "test-support")]
+                    legality_work::control_batch_rows(1);
+                    effect.object == row.object
+                })
                 || targets.contains(&row.object)
                 || linked.contains(&row.object)
         });
@@ -555,6 +560,8 @@ impl Game {
             self.forget_temporary_control(object);
             let state = self.state.controls.as_mut().or_rollback("controls");
             state.effects.retain(|row| {
+                #[cfg(feature = "test-support")]
+                legality_work::control_batch_rows(1);
                 row.object != object
                     || (row.expires_turn.is_none() && row.expires_after_next_turn.is_none())
             });

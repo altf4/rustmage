@@ -11437,21 +11437,28 @@ impl Game {
                 Instruction::GainControlUntilEndOfNextTurn => {
                     self.gain_control_for_turns(&item, zone_effects::ControlTurnDuration::Next)
                 }
-                Instruction::GainControlOfTargetPlayersCreatures => {
+                Instruction::GainControlOfTargetPlayersCreatures
+                | Instruction::GainControlOfTargetPlayersPermanents { .. } => {
+                    let kinds = match instruction {
+                        Instruction::GainControlOfTargetPlayersPermanents { kinds } => kinds,
+                        _ => 1,
+                    };
                     let victim = self.program_players(PlayerSet::Targeted, &item).next();
                     if let Some(victim) = victim {
-                        let cohort = self
-                            .state
-                            .objects
-                            .iter()
-                            .enumerate()
-                            .filter(|(id, o)| {
-                                o.zone == Zone::Battlefield
-                                    && o.controller == victim
-                                    && self.is_creature(*id as CardId)
-                            })
-                            .map(|(id, _)| (self.object_ref(id as CardId), item.controller))
-                            .collect::<Vec<_>>();
+                        let cohort = {
+                            let world = self.characteristic_query();
+                            self.state
+                                .objects
+                                .iter()
+                                .enumerate()
+                                .filter(|(id, object)| {
+                                    object.zone == Zone::Battlefield
+                                        && object.controller == victim
+                                        && world.kinds(*id as CardId) & kinds != 0
+                                })
+                                .map(|(id, _)| (self.object_ref(id as CardId), item.controller))
+                                .collect::<Vec<_>>()
+                        };
                         self.record_fixed_control_batch(cohort);
                     }
                 }

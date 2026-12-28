@@ -7348,6 +7348,10 @@ pub enum Instruction {
     GainControlConditionalVillainManaValue,
     /// Take a fixed cohort of the targeted player's creatures indefinitely.
     GainControlOfTargetPlayersCreatures,
+    /// Gain control of the targeted player's permanents with any matching type.
+    GainControlOfTargetPlayersPermanents {
+        kinds: u16,
+    },
     /// A fixed controller for this exact permanent, with no expiry or source dependence.
     GainControl {
         subject: Subject,
