@@ -1,0 +1,66 @@
+{
+  "name": "Sheltering Light",
+  "catalogue_id": 17353,
+  "oracle_id": "551ac58e-3a27-4ee3-ac91-16873562c0bc",
+  "facts_sha256": "41068c6b0a316be12fa17d4b9150e55092374c69f11d4a8475af42686ce0e641",
+  "physical_metadata_sha256": "bd089018dceb8633b04c0c30d2bfce1143baa53e2ff980aecbd6010dcb29890c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShelteringLight.java",
+  "java_sha256": "5870c4ca1f24a661fc7799479178e2ddbf5b5f46acb147702615371cbb895cac",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilityTargetEffect.java",
+      "sha256": "b4f881a8509a7e1411bf930b060a66a5a8f23f1048fa902da8623848105f4dd1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IndestructibleAbility.java",
+      "sha256": "a15d29ac3de3ff567bc597760c30e431b7f039f605ce7e462ede4e9f55790400"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ixalan-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "b0c945c7-6c31-4c4f-9203-3dc2aef50820",
+    "set": "xln",
+    "collector_number": "35",
+    "uri": null,
+    "card_api": "https://api.scryfall.com/cards/b0c945c7-6c31-4c4f-9203-3dc2aef50820",
+    "type_line": "Instant",
+    "oracle_text_sha256": "0bc37d1da66b31a688b3471f9dc5e1408144bd772dd91727b8a0b5c6d87a5699",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Axln+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "b9c542c5fc11331ba9f27acf7947d898abfa74d2ed99565d1fd4575898a514a4"
+  },
+  "complete": true,
+  "rules_tests": "tests/xln_white_blue_cards/choices.rs::voyage_uses_prebounce_mana_value_and_sheltering_light_keeps_the_target_indestructible"
+}

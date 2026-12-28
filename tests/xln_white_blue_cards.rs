@@ -2,6 +2,7 @@ use crate::support::*;
 use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
 
+mod choices;
 mod combat;
 
 const P: Player = Player::P0;
