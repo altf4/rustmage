@@ -294,3 +294,279 @@ fn struggle_counts_all_lands_and_survive_shuffles_both_graveyards() {
     assert_ne!(game.state.rng.0, random);
     assert_eq!(game.object_view(card).zone, Zone::Exile);
 }
+
+fn activate(game: &mut Game, card: CardId, ability: u16, targets: &[Target]) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+    if matches!(game.state.pending, Pending::ActivationCost { .. }) {
+        choose(game, |action| {
+            matches!(action, Action::ChooseActivationCost { .. })
+        });
+    }
+    for &value in targets {
+        target(game, value);
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+}
+
+#[test]
+fn god_pharaoh_plays_all_four_distinct_loyalty_abilities() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let bolas = put(&mut game, p, "Nicol Bolas, God-Pharaoh", Zone::Hand);
+    let struck = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let allied = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let land = put(&mut game, p.other(), "Forest", Zone::Battlefield);
+    let hidden = put(&mut game, p.other(), "Mountain", Zone::Library);
+    let borrowed = put(&mut game, p.other(), "Grizzly Bears", Zone::Library);
+    let prefix = put(&mut game, p.other(), "Island", Zone::Library);
+    let cards =
+        ["Forest", "Shock", "Island"].map(|name| put(&mut game, p.other(), name, Zone::Hand));
+    cast(&mut game, bolas, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(bolas, CounterKind::Loyalty), 7);
+
+    let mut top = game.clone();
+    activate(&mut top, bolas, 0, &[Target::Player(p.other())]);
+    settle(&mut top);
+    assert_eq!(top.object_view(prefix).zone, Zone::Exile);
+    assert_eq!(top.object_view(hidden).zone, Zone::Library);
+    assert_eq!(top.object_view(borrowed).zone, Zone::Exile);
+    assert_eq!(top.counter_count(bolas, CounterKind::Loyalty), 9);
+    act(
+        &mut top,
+        Action::AnnounceExileFree {
+            card: borrowed,
+            face: CastFace::Normal,
+            flash_surcharge: false,
+        },
+    );
+    pay(&mut top);
+    settle(&mut top);
+    assert_eq!(top.object_view(borrowed).controller, p);
+    assert_eq!(top.object_view(borrowed).zone, Zone::Battlefield);
+
+    let mut exile = game.clone();
+    activate(&mut exile, bolas, 1, &[]);
+    pass_pair(&mut exile);
+    let first = exile.object_ref(cards[0]);
+    let second = exile.object_ref(cards[1]);
+    act(
+        &mut exile,
+        Action::ChooseHandCard {
+            object: Some(first),
+        },
+    );
+    assert_eq!(exile.object_view(cards[0]).zone, Zone::Hand);
+    assert!(exile.observe(p).hand_choice.is_none());
+    act(
+        &mut exile,
+        Action::ChooseHandCard {
+            object: Some(second),
+        },
+    );
+    assert_eq!(exile.object_view(cards[0]).zone, Zone::Exile);
+    assert_eq!(exile.object_view(cards[1]).zone, Zone::Exile);
+    assert_eq!(exile.object_view(cards[2]).zone, Zone::Hand);
+    assert_eq!(exile.counter_count(bolas, CounterKind::Loyalty), 8);
+
+    let mut damage = game.clone();
+    act(
+        &mut damage,
+        Action::AnnounceActivate {
+            card: bolas,
+            ability: 2,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(
+        &mut damage,
+        Action::ChooseTarget {
+            target: Target::Card(allied),
+        },
+    );
+    reject(
+        &mut damage,
+        Action::ChooseTarget {
+            target: Target::Player(p),
+        },
+    );
+    target(&mut damage, Target::Card(struck));
+    if matches!(damage.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut damage);
+    }
+    settle(&mut damage);
+    assert_eq!(damage.object_view(struck).zone, Zone::Graveyard);
+    assert_eq!(damage.counter_count(bolas, CounterKind::Loyalty), 3);
+
+    game.add_counter(bolas, CounterKind::Loyalty, 6);
+    activate(&mut game, bolas, 3, &[]);
+    settle(&mut game);
+    assert_eq!(game.object_view(struck).zone, Zone::Exile);
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(allied).zone, Zone::Battlefield);
+    assert_eq!(game.counter_count(bolas, CounterKind::Loyalty), 1);
+}
+
+#[test]
+fn deceiver_uses_opponents_choice_destroy_and_seven_card_ultimate() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let bolas = put(&mut game, p, "Nicol Bolas, the Deceiver", Zone::Hand);
+    let land = put(&mut game, p.other(), "Forest", Zone::Battlefield);
+    let card = put(&mut game, p.other(), "Island", Zone::Hand);
+    let victim = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    cast(&mut game, bolas, None);
+    settle(&mut game);
+    let mut plus = game.clone();
+    activate(&mut plus, bolas, 0, &[]);
+    pass_pair(&mut plus);
+    assert_eq!(plus.actor(), Some(p.other()));
+    assert_eq!(plus.counter_count(bolas, CounterKind::Loyalty), 8);
+    let land = plus.object_ref(land);
+    let permanent = plus.object_ref(victim);
+    reject(&mut plus, Action::Sacrifice { object: land });
+    let mut sacrifices = plus.clone();
+    act(&mut sacrifices, Action::Sacrifice { object: permanent });
+    assert_eq!(sacrifices.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(sacrifices.state.players[p.other().index()].life, 20);
+    let mut discards = plus.clone();
+    act(&mut discards, Action::Discard { card });
+    assert_eq!(discards.object_view(card).zone, Zone::Graveyard);
+    assert_eq!(discards.state.players[p.other().index()].life, 20);
+    act(&mut plus, Action::DeclineEffectPayment);
+    assert_eq!(plus.state.players[p.other().index()].life, 17);
+    assert_eq!(plus.object_view(victim).zone, Zone::Battlefield);
+
+    let mut minus = game.clone();
+    activate(&mut minus, bolas, 1, &[Target::Card(victim)]);
+    settle(&mut minus);
+    assert_eq!(minus.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(minus.state.players[p.index()].cards_drawn_this_turn, 1);
+
+    game.add_counter(bolas, CounterKind::Loyalty, 7);
+    activate(&mut game, bolas, 2, &[]);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 7);
+    assert_eq!(game.state.players[p.other().index()].life, 13);
+}
+
+#[test]
+fn locust_god_loots_makes_hasty_fliers_and_returns_the_exact_dead_card() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let god = put(&mut game, p, "The Locust God", Zone::Hand);
+    let dismissal = put(&mut game, p, "Murder", Zone::Hand);
+    let drawn = put(&mut game, p, "Forest", Zone::Library);
+    cast(&mut game, god, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, god), (4, 4));
+    assert!(game.keywords(god).contains(Keywords::FLYING));
+    activate(&mut game, god, 0, &[]);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(drawn).zone, Zone::Hand);
+    act(&mut game, Action::Discard { card: drawn });
+    settle(&mut game);
+    let insect = game.controlled_token_ids(p).next().unwrap();
+    let view = game.object_view(insect);
+    assert!(view.has_subtype("Insect"));
+    assert_eq!(view.colors, (1 << 1) | (1 << 3));
+    assert_eq!(stats(&game, insect), (1, 1));
+    assert!(
+        view.keywords
+            .contains(Keywords::FLYING.union(Keywords::HASTE))
+    );
+
+    game.change_controller(game.object_ref(god), p.other());
+    cast(&mut game, dismissal, Some(Target::Card(god)));
+    settle(&mut game);
+    assert_eq!(game.object_view(god).zone, Zone::Graveyard);
+    let grave = game.object_ref(god);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.object_view(god).zone, Zone::Hand);
+    assert_eq!(game.object_view(god).owner, p);
+    assert_ne!(game.object_ref(god), grave);
+}
+
+#[test]
+fn scarab_god_samples_zombies_copies_a_creature_and_returns_at_end_step() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let god = put(&mut game, p, "The Scarab God", Zone::Hand);
+    let zombie = put(&mut game, p, "Walking Corpse", Zone::Battlefield);
+    let angel = put(&mut game, p.other(), "Serra Angel", Zone::Graveyard);
+    let land = put(&mut game, p.other(), "Forest", Zone::Graveyard);
+    let dismissal = put(&mut game, p, "Murder", Zone::Hand);
+    cast(&mut game, god, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, god), (5, 5));
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: god,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(land),
+        },
+    );
+    target(&mut game, Target::Card(angel));
+    pay(&mut game);
+    settle(&mut game);
+    let copy = game.controlled_token_ids(p).next().unwrap();
+    let copied = game.object_view(copy);
+    assert_eq!(game.object_view(angel).zone, Zone::Exile);
+    assert_eq!(stats(&game, copy), (4, 4));
+    assert_eq!(game.object_mana_value(copy), 5);
+    assert!(copied.has_subtype("Zombie"));
+    assert!(!copied.has_subtype("Angel"));
+    assert_eq!(copied.colors, 1 << 2);
+    assert!(
+        copied
+            .keywords
+            .contains(Keywords::FLYING.union(Keywords::VIGILANCE))
+    );
+    assert!(game.on_battlefield(zombie));
+
+    game.begin_step(Step::Upkeep);
+    game.prepare_triggers();
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 18);
+    assert!(game.observe(p.other()).library_choice.is_none());
+    for _ in 0..2 {
+        choose(&mut game, |action| {
+            matches!(
+                action,
+                Action::ArrangeLibrary {
+                    destination: LibraryDestination::Bottom,
+                    ..
+                }
+            )
+        });
+    }
+    game.state.players[p.index()].mana = [0, 0, 2, 0, 0, 1];
+    cast(&mut game, dismissal, Some(Target::Card(god)));
+    settle(&mut game);
+    assert_eq!(game.object_view(god).zone, Zone::Graveyard);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.object_view(god).zone, Zone::Hand);
+}
