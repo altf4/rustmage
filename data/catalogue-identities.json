@@ -2,7 +2,7 @@
   "schema": 1,
   "baseline_revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
   "source_catalogue_sha256": "fc523880211a2f576ec8f37f6eab5a392cb02bfc8ca2bb488ebb352922e26914",
-  "physical_count": 16045,
+  "physical_count": 16063,
   "token_base": 5236,
   "emblem_base": 5333,
   "colors": [
@@ -17207,6 +17207,31 @@
     8,
     2,
     4,
+    0,
+    2,
+    4,
+    16,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0
   ],
   "aliases": [
@@ -19649,6 +19674,18 @@
     [
       "@token/woe-mouse",
       5568
+    ],
+    [
+      "@token/xln-jace-illusion",
+      17202
+    ],
+    [
+      "@token/xln-pirate-menace",
+      17203
+    ],
+    [
+      "@token/xln-plant-defender",
+      17204
     ],
     [
       "@token/znr-angel-warrior",
@@ -30827,6 +30864,18 @@
       11508
     ],
     [
+      "Conqueror's Foothold",
+      17206
+    ],
+    [
+      "Conqueror's Galleon",
+      17205
+    ],
+    [
+      "Conqueror's Galleon // Conqueror's Foothold",
+      17205
+    ],
+    [
       "Conquest Mission",
       5761
     ],
@@ -35015,6 +35064,14 @@
       1144
     ],
     [
+      "Dowsing Dagger",
+      17207
+    ],
+    [
+      "Dowsing Dagger // Lost Vale",
+      17207
+    ],
+    [
       "Dowsing Device",
       1145
     ],
@@ -35237,6 +35294,10 @@
     [
       "Dragonsguard Elite",
       8821
+    ],
+    [
+      "Dragonskull Summit",
+      17209
     ],
     [
       "Dragonspark Reactor",
@@ -35731,6 +35792,10 @@
       10554
     ],
     [
+      "Drowned Catacomb",
+      17210
+    ],
+    [
       "Drowned Diner",
       5646
     ],
@@ -35945,6 +36010,10 @@
     [
       "Dusk Imp",
       12537
+    ],
+    [
+      "Dusk Legion Dreadnought",
+      17211
     ],
     [
       "Dusk Legion Duelist",
@@ -36561,6 +36630,10 @@
     [
       "Ekundu Griffin",
       12542
+    ],
+    [
+      "Elaborate Firecannon",
+      17212
     ],
     [
       "Elas il-Kor, Sadistic Pilgrim",
@@ -39373,6 +39446,10 @@
     [
       "Fell",
       1488
+    ],
+    [
+      "Fell Flagship",
+      17213
     ],
     [
       "Fell Gravship",
@@ -43077,6 +43154,10 @@
     [
       "Glacial Floodplain",
       9250
+    ],
+    [
+      "Glacial Fortress",
+      17214
     ],
     [
       "Glacial Grasp",
@@ -54231,6 +54312,10 @@
       8694
     ],
     [
+      "Lost Vale",
+      17208
+    ],
+    [
       "Lost in Space",
       2564
     ],
@@ -62411,6 +62496,10 @@
       14277
     ],
     [
+      "Pillar of Origins",
+      17215
+    ],
+    [
       "Pillardrop Rescuer",
       8719
     ],
@@ -63327,6 +63416,14 @@
       8346
     ],
     [
+      "Primal Amulet",
+      17216
+    ],
+    [
+      "Primal Amulet // Primal Wellspring",
+      17216
+    ],
+    [
       "Primal Boost",
       16456
     ],
@@ -63361,6 +63458,10 @@
     [
       "Primal Visitation",
       13669
+    ],
+    [
+      "Primal Wellspring",
+      17217
     ],
     [
       "Primal Witchstalker",
@@ -67679,6 +67780,10 @@
       11380
     ],
     [
+      "Rootbound Crag",
+      17218
+    ],
+    [
       "Rootbreaker Wurm",
       12646
     ],
@@ -70487,6 +70592,10 @@
       12658
     ],
     [
+      "Sentinel Totem",
+      17219
+    ],
+    [
       "Sentinel of Lost Lore",
       3787
     ],
@@ -70857,6 +70966,10 @@
     [
       "Shadowcloak Vampire",
       13946
+    ],
+    [
+      "Shadowed Caravel",
+      17220
     ],
     [
       "Shadowfeed",
@@ -72867,6 +72980,10 @@
       3916
     ],
     [
+      "Sleek Schooner",
+      17221
+    ],
+    [
       "Sleep",
       11776
     ],
@@ -74541,6 +74658,10 @@
     [
       "Spirebluff Canal",
       4054
+    ],
+    [
+      "Spires of Orazca",
+      17224
     ],
     [
       "Spireside Infiltrator",
@@ -76669,6 +76790,10 @@
     [
       "Sunpearl Kirin",
       4243
+    ],
+    [
+      "Sunpetal Grove",
+      17222
     ],
     [
       "Sunrise Cavalier",
@@ -78813,6 +78938,14 @@
     [
       "That's Mine",
       5216
+    ],
+    [
+      "Thaumatic Compass",
+      17223
+    ],
+    [
+      "Thaumatic Compass // Spires of Orazca",
+      17223
     ],
     [
       "Thaumaton Torpedo",
@@ -82667,6 +82800,10 @@
       4757
     ],
     [
+      "Unclaimed Territory",
+      17225
+    ],
+    [
       "Uncle Iroh",
       4758
     ],
@@ -83781,6 +83918,10 @@
     [
       "Vanquisher's Axe",
       7207
+    ],
+    [
+      "Vanquisher's Banner",
+      17226
     ],
     [
       "Vantress Gargoyle",
@@ -91030,6 +91171,24 @@
       "factory_identity": "@token/pauper-sound-the-call",
       "name": "Wolf Token",
       "subtypes": "Wolf",
+      "colors": 16
+    },
+    {
+      "factory_identity": "@token/xln-jace-illusion",
+      "name": "Illusion Token",
+      "subtypes": "Illusion",
+      "colors": 2
+    },
+    {
+      "factory_identity": "@token/xln-pirate-menace",
+      "name": "Pirate Token",
+      "subtypes": "Pirate",
+      "colors": 4
+    },
+    {
+      "factory_identity": "@token/xln-plant-defender",
+      "name": "Plant Token",
+      "subtypes": "Plant",
       "colors": 16
     }
   ],
@@ -584961,6 +585120,797 @@
         0
       ],
       "generic": 1,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17202,
+      "module": "card_17202",
+      "path": "xln/token_jace_illusion.rs",
+      "set": "xln",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/xln-jace-illusion",
+      "mana_cost": "",
+      "type_line": "Creature — Illusion",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17203,
+      "module": "card_17203",
+      "path": "xln/token_pirate_menace.rs",
+      "set": "xln",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/xln-pirate-menace",
+      "mana_cost": "",
+      "type_line": "Creature — Pirate",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Menace"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17204,
+      "module": "card_17204",
+      "path": "xln/token_plant_defender.rs",
+      "set": "xln",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/xln-plant-defender",
+      "mana_cost": "",
+      "type_line": "Creature — Plant",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Defender"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17205,
+      "module": "card_17205",
+      "path": "xln/conqueror_s_galleon_conqueror_s_foothold.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "88b18901-50cd-461c-b1bc-be900210be8e",
+      "facts_sha256": "a7007b1c27bf16effde911530926491cb51026e7fdcebdb52203b62c22f180bd",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Conqueror's Galleon // Conqueror's Foothold",
+      "mana_cost": "",
+      "type_line": "Artifact — Vehicle // Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Transform",
+        "Crew"
+      ],
+      "kind": 18,
+      "legendary": false,
+      "basic": false,
+      "front_face": {
+        "name": "Conqueror's Galleon",
+        "mana_cost": "{4}",
+        "type_line": "Artifact — Vehicle",
+        "colored": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "generic": 4,
+        "oracle_keywords": [
+          "Transform",
+          "Crew"
+        ],
+        "kind": 16,
+        "legendary": false,
+        "basic": false
+      },
+      "back_face": 17206
+    },
+    {
+      "index": 17206,
+      "module": "card_17206",
+      "path": "xln/conqueror_s_foothold.rs",
+      "set": "xln",
+      "category": "back_face",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Conqueror's Foothold",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false,
+      "face_parent": 17205
+    },
+    {
+      "index": 17207,
+      "module": "card_17207",
+      "path": "xln/dowsing_dagger_lost_vale.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "df34a6ad-ae1c-4470-8c9e-49815bba1973",
+      "facts_sha256": "793390a0a3c7647bbc6e18d2240df3e5deb0a651fece517b989841d0d62a3a3f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dowsing Dagger // Lost Vale",
+      "mana_cost": "",
+      "type_line": "Artifact — Equipment // Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Transform",
+        "Equip"
+      ],
+      "kind": 18,
+      "legendary": false,
+      "basic": false,
+      "front_face": {
+        "name": "Dowsing Dagger",
+        "mana_cost": "{2}",
+        "type_line": "Artifact — Equipment",
+        "colored": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "generic": 2,
+        "oracle_keywords": [
+          "Transform",
+          "Equip"
+        ],
+        "kind": 16,
+        "legendary": false,
+        "basic": false
+      },
+      "back_face": 17208
+    },
+    {
+      "index": 17208,
+      "module": "card_17208",
+      "path": "xln/lost_vale.rs",
+      "set": "xln",
+      "category": "back_face",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Lost Vale",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false,
+      "face_parent": 17207
+    },
+    {
+      "index": 17209,
+      "module": "card_17209",
+      "path": "xln/dragonskull_summit.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "63398c02-6fb1-481d-9d9f-81063532fbc0",
+      "facts_sha256": "a97535932fa18f24f42d9012773932f544397428a5e4814a236a97a38509425f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dragonskull Summit",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17210,
+      "module": "card_17210",
+      "path": "xln/drowned_catacomb.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "819fc966-434e-470f-91e9-a38df974ad17",
+      "facts_sha256": "7a2ee0ebae2d183f8af5d0c0be67a58629ac5c2b7d4ba40cd320cc446ebca19d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Drowned Catacomb",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17211,
+      "module": "card_17211",
+      "path": "xln/dusk_legion_dreadnought.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "7278f382-8249-4981-9d87-47cef7dc13dd",
+      "facts_sha256": "06338eafaf60c5d03cdba86befbeed76ed5ef609c0a769351879025664c5fd8c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dusk Legion Dreadnought",
+      "mana_cost": "{5}",
+      "type_line": "Artifact — Vehicle",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Vigilance",
+        "Crew"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17212,
+      "module": "card_17212",
+      "path": "xln/elaborate_firecannon.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "6e61ae7b-f2e8-421c-870b-a48c08d07503",
+      "facts_sha256": "d5c99f4dc6339613f07f5c91c774443d0e456b3f739f2ac4b934a30fadf6c2f4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Elaborate Firecannon",
+      "mana_cost": "{2}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17213,
+      "module": "card_17213",
+      "path": "xln/fell_flagship.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "e5afa88a-8bde-47fe-a890-3759f807360f",
+      "facts_sha256": "a8984ccba81dc0bab52028f04ab5b12435ca34480a7acb0875d5272b79de3de8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Fell Flagship",
+      "mana_cost": "{3}",
+      "type_line": "Artifact — Vehicle",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Crew"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17214,
+      "module": "card_17214",
+      "path": "xln/glacial_fortress.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "027dd013-baa7-4111-b3c9-f4d1414e9c45",
+      "facts_sha256": "53fb66056ed745c41a6ee018ae00236eacff3417fdd96a2c92a01094dfccc108",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Glacial Fortress",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17215,
+      "module": "card_17215",
+      "path": "xln/pillar_of_origins.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "9e62f30d-3130-416e-b459-48b5f71f8be9",
+      "facts_sha256": "7ead672192fe43ece0791326201f7c135c183369288ca98cf2741bf5b8a38975",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Pillar of Origins",
+      "mana_cost": "{2}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17216,
+      "module": "card_17216",
+      "path": "xln/primal_amulet_primal_wellspring.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "8e4d0da0-c7d8-4a20-9bfd-02c1331a7a49",
+      "facts_sha256": "b3027fb63c9ca0bc177c2af8bcd8da4f9a18da320dded6d399505e7d49570ba4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Primal Amulet // Primal Wellspring",
+      "mana_cost": "",
+      "type_line": "Artifact // Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Transform"
+      ],
+      "kind": 18,
+      "legendary": false,
+      "basic": false,
+      "front_face": {
+        "name": "Primal Amulet",
+        "mana_cost": "{4}",
+        "type_line": "Artifact",
+        "colored": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "generic": 4,
+        "oracle_keywords": [
+          "Transform"
+        ],
+        "kind": 16,
+        "legendary": false,
+        "basic": false
+      },
+      "back_face": 17217
+    },
+    {
+      "index": 17217,
+      "module": "card_17217",
+      "path": "xln/primal_wellspring.rs",
+      "set": "xln",
+      "category": "back_face",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Primal Wellspring",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false,
+      "face_parent": 17216
+    },
+    {
+      "index": 17218,
+      "module": "card_17218",
+      "path": "xln/rootbound_crag.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "9516c4c1-d72d-434f-97e1-6a862434a169",
+      "facts_sha256": "08ae10fa455cb80af2d43ae6a89b95d2e4816bcd87c1a80779b7333014c0736d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Rootbound Crag",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17219,
+      "module": "card_17219",
+      "path": "xln/sentinel_totem.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "5432bd43-e92c-464b-9ad2-3515f3042799",
+      "facts_sha256": "f07a2676c1d6c1293b64a9a65c7656c236322e05540c1529ec6328a9e628e6bf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sentinel Totem",
+      "mana_cost": "{1}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Scry"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17220,
+      "module": "card_17220",
+      "path": "xln/shadowed_caravel.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "7986fcb6-bafb-4bbc-9f2f-fd9e2a5fcad1",
+      "facts_sha256": "187870ac767ad35a372bdec9cefe0e6aa0b15a6c238a0493b7cdc2de3c1654d9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Shadowed Caravel",
+      "mana_cost": "{2}",
+      "type_line": "Artifact — Vehicle",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Crew",
+        "Explore"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17221,
+      "module": "card_17221",
+      "path": "xln/sleek_schooner.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "3284010f-aeb2-493e-9252-3b953a192a94",
+      "facts_sha256": "a08b9916a79dcf124272786540977ed9be53c87b334a6dfc117162d5745cdcce",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sleek Schooner",
+      "mana_cost": "{3}",
+      "type_line": "Artifact — Vehicle",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Crew"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17222,
+      "module": "card_17222",
+      "path": "xln/sunpetal_grove.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "402ec768-76fb-474e-ae74-babc90d833c4",
+      "facts_sha256": "decc2ace8d94e2049df0cfc4af3ed48af645905d1829c89d7c4178c761923977",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sunpetal Grove",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17223,
+      "module": "card_17223",
+      "path": "xln/thaumatic_compass_spires_of_orazca.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "f9085e55-2833-41b7-9100-a35dc04dee93",
+      "facts_sha256": "a8471d24c29e37b93e7b229e59b19ad413f239140160600ec3bda2d1187f3951",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Thaumatic Compass // Spires of Orazca",
+      "mana_cost": "",
+      "type_line": "Artifact // Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Transform"
+      ],
+      "kind": 18,
+      "legendary": false,
+      "basic": false,
+      "front_face": {
+        "name": "Thaumatic Compass",
+        "mana_cost": "{2}",
+        "type_line": "Artifact",
+        "colored": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "generic": 2,
+        "oracle_keywords": [
+          "Transform"
+        ],
+        "kind": 16,
+        "legendary": false,
+        "basic": false
+      },
+      "back_face": 17224
+    },
+    {
+      "index": 17224,
+      "module": "card_17224",
+      "path": "xln/spires_of_orazca.rs",
+      "set": "xln",
+      "category": "back_face",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Spires of Orazca",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false,
+      "face_parent": 17223
+    },
+    {
+      "index": 17225,
+      "module": "card_17225",
+      "path": "xln/unclaimed_territory.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "584b15f2-6ae9-413a-8b8d-9244dbea4878",
+      "facts_sha256": "260d95fcff9cc8444b7ca4f199ac0f45e8089144fa5839d14cd906675730c388",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Unclaimed Territory",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 17226,
+      "module": "card_17226",
+      "path": "xln/vanquisher_s_banner.rs",
+      "set": "xln",
+      "category": "physical",
+      "oracle_id": "8cf38025-5821-45a0-9483-266353b7e82d",
+      "facts_sha256": "017bbe310c8b7bbbbe743255172cec292a2d1c3f6c08710d3cf6f2d27dbe3959",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Vanquisher's Banner",
+      "mana_cost": "{5}",
+      "type_line": "Artifact",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
       "oracle_keywords": [],
       "kind": 16,
       "legendary": false,

@@ -4,6 +4,7 @@ use rustmage as _;
 mod support;
 
 mod xln_artifact_engine;
+mod xln_artifacts_cards;
 mod xln_artifact_engine_combat;
 mod xln_black_red_engine;
 mod xln_black_red_engine_library_life;

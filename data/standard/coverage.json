@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "catalogue_version": "4e1b9b00110799ebd028f1227badfa14a547079288308c974db18da300ed6a05",
+  "catalogue_version": "eab73a9f472a6b118fb32deafa50e0ed644d1e4fe9c8f992a44046b9a8b71be2",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 16050,
-  "token_definitions": 438,
+  "implemented_total": 16068,
+  "token_definitions": 441,
   "emblem_definitions": 49,
   "adventure_definitions": 116,
   "omen_definitions": 13,
@@ -128582,6 +128582,150 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/pauper/chromatic_sphere.rs",
       "set": "jmp"
+    },
+    {
+      "name": "Conqueror's Galleon // Conqueror's Foothold",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/conqueror_s_galleon_conqueror_s_foothold.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Dowsing Dagger // Lost Vale",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/dowsing_dagger_lost_vale.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Dragonskull Summit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/dragonskull_summit.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Drowned Catacomb",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/drowned_catacomb.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Dusk Legion Dreadnought",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/dusk_legion_dreadnought.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Elaborate Firecannon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/elaborate_firecannon.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Fell Flagship",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/fell_flagship.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Glacial Fortress",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/glacial_fortress.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Pillar of Origins",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/pillar_of_origins.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Primal Amulet // Primal Wellspring",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/primal_amulet_primal_wellspring.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Rootbound Crag",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/rootbound_crag.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Sentinel Totem",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/sentinel_totem.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Shadowed Caravel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/shadowed_caravel.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Sleek Schooner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/sleek_schooner.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Sunpetal Grove",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/sunpetal_grove.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Thaumatic Compass // Spires of Orazca",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/thaumatic_compass_spires_of_orazca.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Unclaimed Territory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/unclaimed_territory.rs",
+      "set": "xln"
+    },
+    {
+      "name": "Vanquisher's Banner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/xln/vanquisher_s_banner.rs",
+      "set": "xln"
     }
   ]
 }
