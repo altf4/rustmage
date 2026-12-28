@@ -817,6 +817,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste
                             | crate::cards::StaticAbilityFragment::CantLoseGame
                             | crate::cards::StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
+                            | crate::cards::StaticAbilityFragment::EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(_)
                             | crate::cards::StaticAbilityFragment::CantLoseFromNonpositiveLife
                             | crate::cards::StaticAbilityFragment::OpposingCreatureHexproofAndWardDisabled
                             | crate::cards::StaticAbilityFragment::IgnoreOpposingHexproof

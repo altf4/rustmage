@@ -12298,6 +12298,7 @@ impl ReplacementSpec {
             Self::Counters { .. }
                 | Self::SelfCounters { .. }
                 | Self::CountersPlacedByController
+                | Self::ReduceControlledCreatureMinusOneCounterPlacement
                 | Self::ControlledArtifactCountersPlaced { .. }
                 | Self::ControlledCreatureCountersPlacedByController { .. }
                 | Self::DoubleCountersPlacedByController { .. }

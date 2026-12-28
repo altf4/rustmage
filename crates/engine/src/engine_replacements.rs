@@ -236,6 +236,7 @@ pub enum CreatureDamageShieldScope {
     CombatToControlledSubtype(&'static str),
     ToArtifactCreatures,
     CombatFromOtherCreatures,
+    FromPermanentUntilNextTurn(ObjectRef),
     FromOrToPermanentUntilNextTurn(ObjectRef),
 }
 impl CreatureDamageShieldScope {
@@ -244,7 +245,10 @@ impl CreatureDamageShieldScope {
     }
 
     pub(super) fn lasts_until_next_turn(self) -> bool {
-        matches!(self, Self::FromOrToPermanentUntilNextTurn(_))
+        matches!(
+            self,
+            Self::FromPermanentUntilNextTurn(_) | Self::FromOrToPermanentUntilNextTurn(_)
+        )
     }
 }
 pub use rustmage_actions::DamagePreventionKind;
@@ -1523,6 +1527,25 @@ pub(super) fn entry_kind_sensitive<W: super::ability_world::CharacteristicWorld 
                 || !roles.permanent_counter_increases.is_empty()
         })
 }
+/// A positive minus-counter entry needs the prospective creature type.
+pub(super) fn minus_counter_entry_kind_sensitive<
+    W: super::ability_world::CharacteristicWorld + ?Sized,
+>(
+    world: &W,
+    controller: Player,
+) -> bool {
+    world.static_source_candidates().into_iter().any(|id| {
+        let provider = world.object(id);
+        provider.zone == Zone::Battlefield
+            && provider.controller == controller
+            && world
+                .recipe(id)
+                .definition
+                .replacement_effects()
+                .contains(&ReplacementSpec::ReduceControlledCreatureMinusOneCounterPlacement)
+    })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn counters_prohibited<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -1670,6 +1693,9 @@ fn counter_applies(spec: ReplacementSpec, p: &CounterPlacement) -> bool {
         ReplacementSpec::SelfCounters { kind, .. } => {
             (ReplacementFilter::Permanent, Some(kind), false)
         }
+        ReplacementSpec::ReduceControlledCreatureMinusOneCounterPlacement => {
+            return p.kind & 1 != 0 && p.amount.minus_one > 0;
+        }
         ReplacementSpec::CountersPlacedByController if p.placed_by == p.controller => {
             (ReplacementFilter::Permanent, None, false)
         }
@@ -1693,6 +1719,13 @@ fn counter_applies(spec: ReplacementSpec, p: &CounterPlacement) -> bool {
 fn modify_counter(spec: ReplacementSpec, p: &mut CounterPlacement) {
     if spec == ReplacementSpec::Compleated {
         p.amount.loyalty = p.amount.loyalty.saturating_sub(u64::from(p.phyrexian_life));
+        return;
+    }
+
+    if spec == ReplacementSpec::ReduceControlledCreatureMinusOneCounterPlacement {
+        p.amount.minus_one = p.amount.minus_one.saturating_sub(1);
+        // A positive remainder was put by a replacement effect (CR 614.16).
+        p.effect = true;
         return;
     }
 
@@ -2800,6 +2833,20 @@ impl Game {
                             && *planeswalker_recipient == Some(object.controller)
                             && self.damage_prevention_allowed(event)
                     }
+                    ReplacementSpec::PreventOpposingDamageToController(amount) => {
+                        amount != 0
+                            && event.source.controller != object.controller
+                            && event.target == Target::Player(object.controller)
+                            && self.damage_prevention_allowed(event)
+                    }
+                    ReplacementSpec::PreventChosenNameDamageToControllerOrPermanent => {
+                        self.damage_recipient_controller(event) == object.controller
+                            && matches!(
+                                ability_world::CharacteristicWorld::entry_value(self, source),
+                                Some(EntryChoiceValue::CardName(name)) if name.matches(event.source.facts.name)
+                            )
+                            && self.damage_prevention_allowed(event)
+                    }
                     ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount) => {
                         amount != 0
                             && event.source.controller != object.controller
@@ -3230,6 +3277,10 @@ impl Game {
                                         && self.has_subtype(target, subtype)),
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
+                        CreatureDamageShieldScope::FromPermanentUntilNextTurn(object) => (
+                            event.source.reference == object,
+                            DamagePreventionKind::PermanentUntilNextTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::FromOrToPermanentUntilNextTurn(object) => (
                             event.source.reference == object
                                 || matches!(event.target, Target::Card(id) if self.object_ref(id) == object),
@@ -3572,7 +3623,8 @@ impl Game {
                     &mut batch.prevention_triggers,
                 );
             }
-            ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount)
+            ReplacementSpec::PreventOpposingDamageToController(amount)
+            | ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount)
             | ReplacementSpec::PreventDamageToEquippedCreature(amount)
             | ReplacementSpec::PreventDamageToControlledPlaneswalkers(amount) => {
                 event.amount = (event.amount - i128::from(amount)).max(0);
@@ -3586,7 +3638,8 @@ impl Game {
             | ReplacementSpec::PreventNoncombatDamageToYouOrOtherPermanent
             | ReplacementSpec::PreventDamageToOtherAttackingSubtype(_)
             | ReplacementSpec::PreventAllDamageToSelfDuringOwnTurn
-            | ReplacementSpec::PreventAllDamageToSelf => event.amount = 0,
+            | ReplacementSpec::PreventAllDamageToSelf
+            | ReplacementSpec::PreventChosenNameDamageToControllerOrPermanent => event.amount = 0,
             _ => unreachable!(),
         }
     }
@@ -6090,6 +6143,8 @@ impl Game {
                             .cloned()
                         && (movement.requires_characteristic_preview(self)
                             || entry_kind_sensitive(self)
+                            || (p.amount.minus_one > 0
+                                && minus_counter_entry_kind_sensitive(self, movement.controller))
                             || entry_power_sensitive(
                                 self,
                                 movement.controller,

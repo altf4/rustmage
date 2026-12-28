@@ -3279,7 +3279,9 @@ impl Game {
                     continue;
                 }
                 let type_sensitive = m.requires_characteristic_preview(self)
-                    || replacements::entry_kind_sensitive(self);
+                    || replacements::entry_kind_sensitive(self)
+                    || (m.counters.minus_one > 0
+                        && replacements::minus_counter_entry_kind_sensitive(self, m.controller));
                 let preview = if type_sensitive
                     || replacements::entry_power_sensitive(self, m.controller, m.before.card)
                 {

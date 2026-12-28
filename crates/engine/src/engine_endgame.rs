@@ -13,28 +13,51 @@ impl Game {
     }
 
     fn opponents_cant_win(&self, player: Player) -> bool {
-        self.state.static_sources.iter().any(|&id| {
-            self.state.objects[id as usize].controller == player
-                && self.active_rule_fragment(id, |fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
-                    )
-                })
-        }) || {
-            let query = self.characteristic_query();
-            self.state
-                .objects
-                .iter()
-                .enumerate()
-                .any(|(index, object)| {
-                    object.zone == Zone::Battlefield
-                        && object.controller == player
-                        && query
-                            .keywords(index as CardId)
-                            .contains(Keywords::CANT_LOSE_GAME_AND_OPPONENTS_CANT_WIN)
-                })
+        let mut emblem_subtypes = std::collections::BTreeSet::new();
+        for &id in &self.state.static_sources {
+            let source = &self.state.objects[id as usize];
+            if source.controller != player {
+                continue;
+            }
+            if source.zone == Zone::Command && source.card.is_emblem() {
+                for group in source.card.static_ability_groups() {
+                    for fragment in group.fragments {
+                        if let StaticAbilityFragment::EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(subtype) = *fragment {
+                            emblem_subtypes.insert(subtype);
+                        }
+                    }
+                }
+            } else if self.active_rule_fragment(id, |fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
+                )
+            }) {
+                return true;
+            }
         }
+
+        let query = self.characteristic_query();
+        self.state
+            .objects
+            .iter()
+            .enumerate()
+            .any(|(index, object)| {
+                let id = index as CardId;
+                object.zone == Zone::Battlefield
+                    && object.controller == player
+                    && (query
+                        .keywords(id)
+                        .contains(Keywords::CANT_LOSE_GAME_AND_OPPONENTS_CANT_WIN)
+                        || (!emblem_subtypes.is_empty()
+                            && ability_world::CharacteristicWorld::kinds(&query, id)
+                                & crate::cards::PLANESWALKER_KIND
+                                != 0
+                            && emblem_subtypes.iter().any(|subtype| {
+                                ability_world::CharacteristicWorld::subtypes(&query, id)
+                                    .has(object.card, subtype)
+                            })))
+            })
     }
     pub(super) fn allowed_game_losses(&self, mut lost: [bool; 2]) -> [bool; 2] {
         for player in [Player::P0, Player::P1] {

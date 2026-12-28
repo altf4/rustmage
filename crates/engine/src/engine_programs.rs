@@ -10622,17 +10622,19 @@ impl Game {
                         &item,
                         CreatureDamageShieldScope::CombatWithoutColor(color),
                     ),
-                Instruction::PreventDamageFromTargetsUntilNextTurn => {}
-                Instruction::PreventDamageFromAndToTargetsUntilNextTurn => {
+                Instruction::PreventDamageFromTargetsUntilNextTurn
+                | Instruction::PreventDamageFromAndToTargetsUntilNextTurn => {
                     for &bound in &item.targets {
                         if self.same_target_object(bound)
                             && let Some(object) = bound.object
                             && self.on_battlefield(object.card)
                         {
-                            self.prevent_creature_damage_this_turn(
-                                &item,
-                                CreatureDamageShieldScope::FromOrToPermanentUntilNextTurn(object),
-                            );
+                            let scope = if instruction == Instruction::PreventDamageFromTargetsUntilNextTurn {
+                                CreatureDamageShieldScope::FromPermanentUntilNextTurn(object)
+                            } else {
+                                CreatureDamageShieldScope::FromOrToPermanentUntilNextTurn(object)
+                            };
+                            self.prevent_creature_damage_this_turn(&item, scope);
                         }
                     }
                 }
