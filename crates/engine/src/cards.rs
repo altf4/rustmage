@@ -2863,10 +2863,12 @@ pub enum EffectChoiceKind {
     /// Choose as many distinct permanents as possible, assigning a different
     /// allowed card type to each one before sacrificing the group.
     SacrificeDistinctCardTypes(u16),
-    /// APNAP optional sacrifices followed by simultaneous loss for nonpayers.
+    /// APNAP sacrifices followed by simultaneous life loss for nonpayers.
     SacrificeUnlessLoseLife {
         affected: [bool; 2],
         life: u16,
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        required: bool,
     },
     RememberedEntrantCounter(CounterKind),
     /// Assign a revealed library search result to the indicated battlefield controller.

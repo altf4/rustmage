@@ -7403,7 +7403,7 @@ impl Game {
                 }
                 if matches!(
                     choice.kind,
-                    EffectChoiceKind::SacrificeUnlessLoseLife { .. }
+                    EffectChoiceKind::SacrificeUnlessLoseLife { required: false, .. }
                 ) && emit(Action::DeclineEffectPayment)
                 {
                     return true;

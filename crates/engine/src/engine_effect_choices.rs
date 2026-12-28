@@ -4609,7 +4609,7 @@ impl Game {
             self.record_fixed_control_batch(transfers);
             return false;
         }
-        if let EffectChoiceKind::SacrificeUnlessLoseLife { affected, life } = choice.kind {
+        if let EffectChoiceKind::SacrificeUnlessLoseLife { affected, life, .. } = choice.kind {
             let sacrifices: Vec<_> = [self.state.active, self.state.active.other()]
                 .into_iter()
                 .filter_map(|player| {
@@ -5991,7 +5991,7 @@ impl Game {
             .or_rollback("pending choice");
         if matches!(
             choice.kind,
-            EffectChoiceKind::SacrificeUnlessLoseLife { .. }
+            EffectChoiceKind::SacrificeUnlessLoseLife { required: false, .. }
         ) {
             choice.required[player.index()] = 0;
             if !self.advance_effect_choice() {
@@ -6362,7 +6362,7 @@ impl Game {
             optional: choice.skip_to.is_some()
                 || matches!(
                     choice.kind,
-                    EffectChoiceKind::SacrificeUnlessLoseLife { .. }
+                    EffectChoiceKind::SacrificeUnlessLoseLife { required: false, .. }
                 )
                 || choice.kind.any_number_selection()
                 || choice.kind.ordered_permanent_choice()

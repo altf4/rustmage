@@ -14485,7 +14485,11 @@ impl Game {
                     }
                     if self.start_effect_choice(
                         &item,
-                        EffectChoiceKind::SacrificeUnlessLoseLife { affected, life },
+                        EffectChoiceKind::SacrificeUnlessLoseLife {
+                            affected,
+                            life,
+                            required: matches!(instruction, Instruction::SacrificeOrLoseLife { .. }),
+                        },
                         players,
                         filter,
                         1,
