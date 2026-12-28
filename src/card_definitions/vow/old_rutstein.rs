@@ -6,7 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
-                Instruction::CreateTokensScaled {
+                Instruction::CreateTokens {
+                    players: PlayerSet::Controller,
                     token: Card::from_catalogue_id(5302),
                     amount: AmountValue::MilledCardKinds {
                         any: 2,
@@ -14,7 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     tapped: false,
                 },
-                Instruction::CreateTokensScaled {
+                Instruction::CreateTokens {
+                    players: PlayerSet::Controller,
                     token: Card::from_catalogue_id(5249),
                     amount: AmountValue::MilledCardKinds {
                         any: 1,
@@ -22,7 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     tapped: false,
                 },
-                Instruction::CreateTokensScaled {
+                Instruction::CreateTokens {
+                    players: PlayerSet::Controller,
                     token: Card::from_catalogue_id(5346),
                     amount: AmountValue::MilledCardKinds {
                         any: 0,
@@ -41,7 +44,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
-                Instruction::CreateTokensScaled {
+                Instruction::CreateTokens {
+                    players: PlayerSet::Controller,
                     token: Card::from_catalogue_id(5302),
                     amount: AmountValue::MilledCardKinds {
                         any: 2,
@@ -49,7 +53,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     tapped: false,
                 },
-                Instruction::CreateTokensScaled {
+                Instruction::CreateTokens {
+                    players: PlayerSet::Controller,
                     token: Card::from_catalogue_id(5249),
                     amount: AmountValue::MilledCardKinds {
                         any: 1,
@@ -57,7 +62,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     tapped: false,
                 },
-                Instruction::CreateTokensScaled {
+                Instruction::CreateTokens {
+                    players: PlayerSet::Controller,
                     token: Card::from_catalogue_id(5346),
                     amount: AmountValue::MilledCardKinds {
                         any: 0,

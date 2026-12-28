@@ -43,11 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..TAP.cost
             },
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5272),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::from_catalogue_id(5272), 1)],
             ..TAP
         },
     ],

@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::PhaseOutAll(1 | 16),
-                Instruction::CreateTokens {
-                    token: Card(6017),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(6017), 1),
             ],
         },
         TriggeredAbility {

@@ -180,7 +180,8 @@ const COUNTER_FOR_VALUE: CardRules = CardRules {
         &[
             Instruction::RememberCount(AmountValue::TargetSpellManaValue(0)),
             Instruction::Counter,
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: TREASURE,
                 amount: AmountValue::RememberedCount,
                 tapped: false,

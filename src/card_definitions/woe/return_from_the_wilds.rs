@@ -2,17 +2,9 @@
 const SEARCH: Instruction =
     Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true));
 
-const HUMAN: Instruction = Instruction::CreateTokens {
-    token: Card::from_catalogue_id(5254),
-    amount: 1,
-    tapped: false,
-};
+const HUMAN: Instruction = Instruction::create_tokens(Card::from_catalogue_id(5254), 1);
 
-const FOOD: Instruction = Instruction::CreateTokens {
-    token: Card::from_catalogue_id(5246),
-    amount: 1,
-    tapped: false,
-};
+const FOOD: Instruction = Instruction::create_tokens(Card::from_catalogue_id(5246), 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

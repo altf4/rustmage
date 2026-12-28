@@ -32,7 +32,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     symbols: 2,
                     minimum: 0,
                 },
-                Instruction::CreateTokensScaled {
+                Instruction::CreateTokens {
+                    players: PlayerSet::Controller,
                     token: Card::from_catalogue_id(5302),
                     amount: AmountValue::ChosenX,
                     tapped: false,

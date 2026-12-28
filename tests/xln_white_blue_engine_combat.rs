@@ -78,11 +78,7 @@ const NONTOKEN_ATTACK: CardRules = CardRules {
             CreatureType::printed("Vampire"),
         ),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
-            token: VAMPIRE_TOKEN,
-            amount: AmountValue::Fixed(1),
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(VAMPIRE_TOKEN, 1)],
     }],
     ..CardRules::EMPTY
 };

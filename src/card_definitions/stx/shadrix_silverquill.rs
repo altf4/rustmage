@@ -8,10 +8,10 @@ const PLAYERS: TargetPlan = TargetPlan::Groups(&[
         constraint: TargetGroupConstraint::OtherThanGroup(0),
     }),
 ]);
-const INKLING: Instruction = Instruction::CreateTokensFor {
+const INKLING: Instruction = Instruction::CreateTokens {
     players: PlayerSet::Targeted,
     token: Card::from_catalogue_id(8984),
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     tapped: false,
 };
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 1);

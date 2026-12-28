@@ -240,7 +240,8 @@ fn token_and_growth_amounts_count_opponents_of_the_resolver() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::CreateTokensScaled {
+                Instruction::CreateTokens {
+                    players: PlayerSet::Controller,
                     token: FOOD,
                     amount: AmountValue::Opponents,
                     tapped: false,

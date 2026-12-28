@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::ReturnToHand,
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5296),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5296), 1),
             Instruction::Skip(1),
             Instruction::ReturnToHand,
         ],

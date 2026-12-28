@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: GNOME,
-            amount: 2,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(GNOME, 2)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

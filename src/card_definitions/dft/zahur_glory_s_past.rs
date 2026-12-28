@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5258),
-            amount: 1,
-            tapped: true,
-        }],
+        program: &[Instruction::create_tapped_tokens(Card(5258), 1)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

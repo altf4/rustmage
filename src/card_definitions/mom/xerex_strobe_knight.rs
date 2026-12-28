@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(6073),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card::from_catalogue_id(6073), 1)],
         guard: ActivationGuard::StatAtLeast {
             value: StatValue::SpellsCastThisTurn,
             minimum: 2,

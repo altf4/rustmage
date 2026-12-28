@@ -47,11 +47,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             exhaust: false,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(7494),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(7494), 1)],
         },
         ActivatedAbility {
             cost: ActivationCost {

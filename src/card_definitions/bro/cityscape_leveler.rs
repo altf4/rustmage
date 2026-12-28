@@ -19,10 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::Destroy,
-            Instruction::CreateTokensFor {
+            Instruction::CreateTokens {
                 players: PlayerSet::TargetController,
                 token: Card::from_catalogue_id(6972),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: true,
             },
         ],

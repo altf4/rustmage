@@ -8,20 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Create a Citizen token",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(7240),
-                    amount: 1,
-                    tapped: false,
-                }],
+                program: &[Instruction::create_tokens(Card::from_catalogue_id(7240), 1)],
             },
             SpellMode {
                 text: "Create a Treasure token",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(5302),
-                    amount: 1,
-                    tapped: false,
-                }],
+                program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
             },
         ])],
     }],

@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(9845),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(9845), 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
@@ -34,11 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5256),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5256), 1)],
         },
     ],
     activated: &[ActivatedAbility {

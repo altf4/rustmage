@@ -586,11 +586,7 @@ const OBSERVE_TAP: CardRules = CardRules {
             event: &TriggerCondition::SelfBecomesTapped,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::DrakeToken,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card::DrakeToken, 1)],
     }],
     ..CardRules::EMPTY
 };

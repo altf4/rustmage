@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokens {
-                token: Card::SosSpiritToken,
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::SosSpiritToken, 2),
             Instruction::IfCastFromNonHand { skip: 1 },
             Instruction::PutPermanentCountersScaled {
                 filters: &[BattlefieldFilter {

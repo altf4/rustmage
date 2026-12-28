@@ -12,17 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::CreatureDied,
                 skip: 2,
             },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(8684),
-                amount: 2,
-                tapped: true,
-            },
+            Instruction::create_tapped_tokens(Card::from_catalogue_id(8684), 2),
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(8684),
-                amount: 1,
-                tapped: true,
-            },
+            Instruction::create_tapped_tokens(Card::from_catalogue_id(8684), 1),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

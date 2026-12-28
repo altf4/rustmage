@@ -27,11 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exhaust: false,
             cycling: false,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5412),
-                amount: 2,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::from_catalogue_id(5412), 2)],
         },
     ],
     extras: &CardExtras {

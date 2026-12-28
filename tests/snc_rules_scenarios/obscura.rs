@@ -19,11 +19,7 @@ const CAST_TRIGGER: CardRules = CardRules {
                 kind: CounterKind::Soul,
                 amount: 1,
             },
-            Instruction::CreateTokens {
-                token: SPIRIT,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(SPIRIT, 1),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

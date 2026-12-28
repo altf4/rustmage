@@ -155,11 +155,7 @@ const CREATE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokens {
-                token: DRAGON,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(DRAGON, 1),
             Instruction::GainLife(PlayerSet::Controller, 1),
         ],
     ),

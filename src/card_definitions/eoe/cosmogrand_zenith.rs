@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Create two 1/1 white Human Soldier creature tokens.",
                 targets: TargetPlan::Single(TargetSpec::NONE),
-                program: &[Instruction::CreateTokens {
-                    token: Card(5241),
-                    amount: 2,
-                    tapped: false,
-                }],
+                program: &[Instruction::create_tokens(Card(5241), 2)],
             },
             SpellMode {
                 text: "Put a +1/+1 counter on each creature you control.",

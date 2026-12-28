@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksPlayerWithMostLife,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5575),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::from_catalogue_id(5575), 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::When {

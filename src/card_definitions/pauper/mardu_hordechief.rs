@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Attacked,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(15994),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card(15994), 1)],
     }],
     ..CardRules::EMPTY
 };

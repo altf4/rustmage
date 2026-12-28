@@ -28,11 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
                 amount: 1,
             },
-            Instruction::CreateTokens {
-                token: Card::MshTigerGodToken,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::MshTigerGodToken, 1),
         ],
         sorcery: false,
         once_per_turn: false,

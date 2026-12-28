@@ -34,11 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Any),
             program: &[
                 Instruction::DamageScaled(AmountValue::ReflexiveSacrificedPower),
-                Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(5302),
-                    amount: 3,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card::from_catalogue_id(5302), 3),
             ],
         },
     ],

@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             CastFilter::Creature,
         ])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: GNOME_SOLDIER,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(GNOME_SOLDIER, 1)],
     }],
     ..CardRules::EMPTY
 };

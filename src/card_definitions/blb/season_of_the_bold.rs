@@ -1,9 +1,5 @@
 // The 16 legal multiplicities of the printed pawprint modes.
-const TREASURE: Instruction = Instruction::CreateTokens {
-    token: Card(5302),
-    amount: 1,
-    tapped: true,
-};
+const TREASURE: Instruction = Instruction::create_tapped_tokens(Card(5302), 1);
 const PLAY: Instruction = Instruction::ExileTopPlay {
     amount: 2,
     next_turn: true,

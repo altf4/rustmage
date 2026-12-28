@@ -38,14 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[
-        ability(
-            1,
-            &[Instruction::CreateTokens {
-                token: Card(5467),
-                amount: 1,
-                tapped: false,
-            }],
-        ),
+        ability(1, &[Instruction::create_tokens(Card(5467), 1)]),
         ability(
             -3,
             &[

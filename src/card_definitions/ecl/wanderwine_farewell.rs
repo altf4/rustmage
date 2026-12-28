@@ -34,7 +34,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card(5247),
                 amount: AmountValue::MovedCount,
                 tapped: false,

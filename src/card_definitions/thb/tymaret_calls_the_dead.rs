@@ -16,11 +16,7 @@ const MILL_AND_EXILE: &[Instruction] = &[
         amount: 1,
         optional_skip: Some(1),
     },
-    Instruction::CreateTokens {
-        token: Card::from_catalogue_id(5258),
-        amount: 1,
-        tapped: false,
-    },
+    Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
 ];
 const ZOMBIES: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
     zone: CountZone::Battlefield,

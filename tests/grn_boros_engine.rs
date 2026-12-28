@@ -43,14 +43,7 @@ const MIXED_TOKENS: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const FIXED_CREATURE_TOKENS: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: SPIRIT,
-            amount: 1,
-            tapped: false,
-        }],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::create_tokens(SPIRIT, 1)]),
     ..CardRules::EMPTY
 };
 

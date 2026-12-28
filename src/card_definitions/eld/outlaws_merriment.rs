@@ -11,29 +11,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "3/1 Human Warrior with trample and haste",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(10647),
-                    amount: 1,
-                    tapped: false,
-                }],
+                program: &[Instruction::create_tokens(
+                    Card::from_catalogue_id(10647),
+                    1,
+                )],
             },
             SpellMode {
                 text: "2/1 Human Cleric with lifelink and haste",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(10645),
-                    amount: 1,
-                    tapped: false,
-                }],
+                program: &[Instruction::create_tokens(
+                    Card::from_catalogue_id(10645),
+                    1,
+                )],
             },
             SpellMode {
                 text: "1/2 Human Rogue with haste that deals 1 damage to any target when it enters",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(10646),
-                    amount: 1,
-                    tapped: false,
-                }],
+                program: &[Instruction::create_tokens(
+                    Card::from_catalogue_id(10646),
+                    1,
+                )],
             },
         ])],
     }],

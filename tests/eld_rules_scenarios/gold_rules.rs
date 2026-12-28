@@ -755,11 +755,7 @@ fn nontoken_creature_entry_filters_the_observer_itself_and_each_other_entrant() 
     const MAKE_TOKEN: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5414),
-                amount: 1,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(Card::from_catalogue_id(5414), 1)],
         ),
         ..CardRules::EMPTY
     };

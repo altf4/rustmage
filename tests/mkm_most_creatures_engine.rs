@@ -10,10 +10,10 @@ const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokensFor {
+            Instruction::CreateTokens {
                 players: PlayerSet::MostCreatures,
                 token: CLUE,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: false,
             },
             Instruction::MoveBattlefield {

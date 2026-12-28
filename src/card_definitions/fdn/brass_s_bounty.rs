@@ -2,7 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
-        &[Instruction::CreateTokensScaled {
+        &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card(5302),
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,

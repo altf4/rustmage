@@ -6,10 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::CreateTokensFor {
+            program: &[Instruction::CreateTokens {
                 players: PlayerSet::Targeted,
                 token: Card::MshLeviathanToken,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: false,
             }],
         },
@@ -53,10 +53,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ]),
             program: &[
-                Instruction::CreateTokensFor {
+                Instruction::CreateTokens {
                     players: PlayerSet::Targeted,
                     token: Card::MshLeviathanToken,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     tapped: false,
                 },
                 Instruction::SelectGroup(1),

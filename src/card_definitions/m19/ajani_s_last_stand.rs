@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::MayIfSourceOnBattlefield { skip: 2 },
                 Instruction::SacrificeSourceOrSkip { skip: 1 },
-                Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(11892),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card::from_catalogue_id(11892), 1),
             ],
         },
         TriggeredAbility {
@@ -42,11 +38,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::SelfDiscardedByOpponentEffect,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(11892),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(
+                Card::from_catalogue_id(11892),
+                1,
+            )],
         },
     ],
     ..CardRules::EMPTY

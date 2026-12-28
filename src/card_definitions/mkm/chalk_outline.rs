@@ -4,16 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::CardsLeaveGraveyardKinds(1),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateTokens {
-                token: Card(5329),
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::CreateTokens {
-                token: Card(5296),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5329), 1),
+            Instruction::create_tokens(Card(5296), 1),
         ],
     }],
     ..CardRules::EMPTY

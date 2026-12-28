@@ -25,11 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(7491),
-            amount: 2,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card::from_catalogue_id(7491), 2)],
         origin: ActivationOrigin::Hand,
         guard: ActivationGuard::Always,
         sorcery: false,

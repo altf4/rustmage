@@ -30,7 +30,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card(5325),
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Graveyard,

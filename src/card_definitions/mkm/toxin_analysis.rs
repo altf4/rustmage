@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::LIFELINK.union(Keywords::DEATHTOUCH),
             },
-            Instruction::CreateTokens {
-                token: Card(5296),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5296), 1),
         ],
     ),
     triggers: &[],

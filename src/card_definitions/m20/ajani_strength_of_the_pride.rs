@@ -56,11 +56,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
 
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5462),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::from_catalogue_id(5462), 1)],
             ..LOYALTY
         },
         ActivatedAbility {

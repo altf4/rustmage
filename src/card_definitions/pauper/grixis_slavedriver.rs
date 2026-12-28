@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfLeaves,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5258),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card(5258), 1)],
     }],
     activated: &[ActivatedAbility::unearth(ManaCost {
         generic: 3,

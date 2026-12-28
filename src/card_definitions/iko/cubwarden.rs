@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfMutates,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5252),
-            amount: 2,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card::from_catalogue_id(5252), 2)],
     }],
     ..CardRules::EMPTY
 };

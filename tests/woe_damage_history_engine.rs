@@ -18,7 +18,8 @@ const RECIPIENT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCreatureDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: RAT,
             amount: AmountValue::SourceDamageReceivedThisTurn,
             tapped: false,

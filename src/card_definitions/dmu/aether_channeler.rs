@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Create a 1/1 white Bird creature token with flying.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(5237),
-                    amount: 1,
-                    tapped: false,
-                }],
+                program: &[Instruction::create_tokens(Card::from_catalogue_id(5237), 1)],
             },
             SpellMode {
                 text: "Return another target nonland permanent to its owner's hand.",

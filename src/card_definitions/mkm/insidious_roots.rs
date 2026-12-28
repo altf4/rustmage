@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::CardsLeaveGraveyardKinds(1),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateTokens {
-                token: Card(5682),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5682), 1),
             Instruction::ChangeControlledPermanentGroupCounters {
                 filters: &[ControlledPermanentFilter {
                     subtype: Some("Plant"),

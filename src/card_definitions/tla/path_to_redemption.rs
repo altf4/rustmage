@@ -29,11 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ExileAttached,
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5272),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5272), 1),
         ],
     }],
     extras: &CardExtras {

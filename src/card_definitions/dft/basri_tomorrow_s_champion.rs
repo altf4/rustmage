@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ExertCost,
-                Instruction::CreateTokens {
-                    token: Card(5252),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(5252), 1),
             ],
             sorcery: false,
             once_per_turn: false,

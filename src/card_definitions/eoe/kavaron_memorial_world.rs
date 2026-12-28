@@ -74,11 +74,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[
-                Instruction::CreateTokens {
-                    token: Card(5309),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(5309), 1),
                 Instruction::ModifyCreatures {
                     creatures: CreatureSet::YOURS,
                     power: 1,

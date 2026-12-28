@@ -1,10 +1,6 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 
-const CREATE_KNIGHTS: &[Instruction] = &[Instruction::CreateTokens {
-    token: Card(5236),
-    amount: 3,
-    tapped: false,
-}];
+const CREATE_KNIGHTS: &[Instruction] = &[Instruction::create_tokens(Card(5236), 3)];
 
 const fn knights(number: u16) -> TriggeredAbility {
     TriggeredAbility {

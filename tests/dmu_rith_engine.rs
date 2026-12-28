@@ -52,11 +52,7 @@ const OBSERVER: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: DRAGON,
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(DRAGON, 1)],
         },
     ],
     ..CardRules::EMPTY

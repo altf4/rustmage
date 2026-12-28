@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5286),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5286), 1),
             Instruction::Draw(PlayerSet::Controller, 1),
         ],
         cycling: false,

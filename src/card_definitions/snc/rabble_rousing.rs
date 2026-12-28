@@ -27,7 +27,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::CreateTokensScaled {
+                Instruction::CreateTokens {
+                    players: PlayerSet::Controller,
                     token: Card::from_catalogue_id(7240),
                     amount: AmountValue::DeclaredAttackerCount,
                     tapped: false,

@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersUntapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: DWARF,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(DWARF, 1)],
     }],
     ..CardRules::EMPTY
 };

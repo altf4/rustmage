@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 threshold: 4,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5685),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5685), 2),
         ],
     }],
     activated: &[ActivatedAbility {

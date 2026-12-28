@@ -2,11 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card(5706),
-            amount: 2,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card(5706), 2)],
     ),
     extras: &CardExtras {
         flashback_cost: Some(ManaCost {

@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
-            token: ZOMBIE,
-            amount: AmountValue::Fixed(2),
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(ZOMBIE, 2)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -39,11 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::ExileAllTargets,
-            Instruction::CreateTokensScaled {
-                token: ZOMBIE,
-                amount: AmountValue::Fixed(1),
-                tapped: false,
-            },
+            Instruction::create_tokens(ZOMBIE, 1),
             Instruction::Skip(1),
             Instruction::ExileAllTargets,
         ],

@@ -44,11 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::PhyrexianActivationCost(ChoiceColor::White),
-            Instruction::CreateTokens {
-                token: Card(6677),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(6677), 1),
         ],
         sorcery: false,
         once_per_turn: false,

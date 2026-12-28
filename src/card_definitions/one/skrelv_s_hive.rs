@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::LoseLife(PlayerSet::Controller, 1),
-            Instruction::CreateTokens {
-                token: Card(6677),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(6677), 1),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

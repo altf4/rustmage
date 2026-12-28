@@ -285,11 +285,7 @@ const EXTRA_COUNTER: CardRules = CardRules {
 const MAKE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5302),
-            amount: 1,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
     ),
     ..CardRules::EMPTY
 };
@@ -628,11 +624,7 @@ const RING: CardRules = CardRules {
                 skip: 2,
             },
             Instruction::RemoveAllSourceCounters(CounterKind::Night),
-            Instruction::CreateTokens {
-                token: RING_TOKEN,
-                amount: 8,
-                tapped: false,
-            },
+            Instruction::create_tokens(RING_TOKEN, 8),
         ],
     }],
     ..CardRules::EMPTY

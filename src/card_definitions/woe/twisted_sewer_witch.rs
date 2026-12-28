@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
-            Instruction::CreateTokens {
-                token: Card(5323),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5323), 1),
             Instruction::CreateRolesMatching {
                 token: Card(5248),
                 filter: CreatureFilter {

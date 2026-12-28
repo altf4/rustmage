@@ -46,11 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -7,
             TargetPlan::NONE,
-            &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5288),
-                amount: 4,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(Card::from_catalogue_id(5288), 4)],
         ),
     ],
     ..CardRules::EMPTY

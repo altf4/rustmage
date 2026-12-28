@@ -587,11 +587,7 @@ const EXACT_SEARCH: CardRules = CardRules {
                 AmountValue::SourceCounterQuantity(CounterKind::Harmony),
             ),
             Instruction::IfSearchedCardLegendary { skip: 1 },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5302),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
             Instruction::ShuffleAfterSearches,
         ],
         cycling: false,

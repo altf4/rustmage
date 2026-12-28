@@ -8,7 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card(5258),
             amount: AmountValue::DiscardEventAmount,
             tapped: true,

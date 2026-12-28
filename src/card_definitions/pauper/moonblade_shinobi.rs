@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SourceCombatDamageToPlayer,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(15995),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card(15995), 1)],
     }],
     activated: &[ActivatedAbility::ninjutsu(ManaCost {
         generic: 2,

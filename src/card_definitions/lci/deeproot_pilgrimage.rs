@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             nontoken: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: MERFOLK,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(MERFOLK, 1)],
     }],
     ..CardRules::EMPTY
 };

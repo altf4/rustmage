@@ -40,11 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         untap_cost(
             printed_nonzero!(1),
             1,
-            &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(7240),
-                amount: 1,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(Card::from_catalogue_id(7240), 1)],
         ),
         untap_cost(
             printed_nonzero!(2),

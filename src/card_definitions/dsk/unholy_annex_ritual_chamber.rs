@@ -38,11 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5671),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5671), 1)],
         },
     ],
     extras: &CardExtras {

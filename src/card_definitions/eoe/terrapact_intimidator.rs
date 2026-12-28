@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 player: PlayerSet::Targeted,
                 skip: 2,
             },
-            Instruction::CreateTokens {
-                token: Card(5238),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5238), 2),
             Instruction::Skip(1),
             Instruction::PutCounters {
                 subject: Subject::Source,

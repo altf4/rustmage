@@ -237,11 +237,7 @@ fn connive(audit: &mut Audit) {
 }
 
 fn tokens(audit: &mut Audit) {
-    const CREATE: CardRules = spell(&[CreateTokens {
-        token: Card::DrakeToken,
-        amount: 1,
-        tapped: false,
-    }]);
+    const CREATE: CardRules = spell(&[Instruction::create_tokens(Card::DrakeToken, 1)]);
     let double = provider!(ReplacementSpec::DoubleTokens { effects_only: true });
     let mut t = pair(audit, double, &CREATE);
     t.resolve("Opt");

@@ -8,7 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: TREASURE,
             amount: AmountValue::SourcePower,
             tapped: true,

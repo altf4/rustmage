@@ -1,7 +1,7 @@
-const TREASURE: Instruction = Instruction::CreateTokensFor {
+const TREASURE: Instruction = Instruction::CreateTokens {
     players: PlayerSet::Each,
     token: Card::from_catalogue_id(5302),
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     tapped: false,
 };
 const SACRIFICE: Instruction = Instruction::ChooseObjects {

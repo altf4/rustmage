@@ -29,11 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(7497),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::from_catalogue_id(7497), 1)],
             guard: ActivationGuard::StatAtLeast {
                 value: StatValue::ControlledAttackingModifiedCreatures,
                 minimum: 1,

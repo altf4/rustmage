@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 exile: false,
                 unpaid_skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card(5238),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5238), 1),
         ],
     ),
     triggers: &[],

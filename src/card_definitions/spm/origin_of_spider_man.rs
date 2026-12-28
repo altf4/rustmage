@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5544),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5544), 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },

@@ -78,11 +78,7 @@ const FIRST_DAY: CardRules = CardRules {
 const TWO_TOKENS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::DrakeToken,
-            amount: 2,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card::DrakeToken, 2)],
     ),
     ..CardRules::EMPTY
 };

@@ -3,7 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card(6972),
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,

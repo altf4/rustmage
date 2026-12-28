@@ -22,11 +22,7 @@ const TRAVELER: CardRules = CardRules {
 const LANDS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(6969),
-            amount: 2,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(6969), 2)],
     ),
     ..CardRules::EMPTY
 };

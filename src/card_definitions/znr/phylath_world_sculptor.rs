@@ -15,7 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensScaled {
+            program: &[Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(5682),
                 amount: AmountValue::Stat(CONTROLLED_BASICS),
                 tapped: false,

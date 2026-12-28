@@ -1,6 +1,6 @@
 //! Terminal restrictions granted to a bearer use its effective abilities and controller.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const GRANTED: Keywords = Keywords::CANT_LOSE_GAME_AND_OPPONENTS_CANT_WIN;

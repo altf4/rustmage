@@ -9,10 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensFor {
+        program: &[Instruction::CreateTokens {
             players: PlayerSet::DamagedPlayer,
             token: Card::from_catalogue_id(9600),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             tapped: false,
         }],
     }],

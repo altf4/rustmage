@@ -3,10 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensFor {
+        program: &[Instruction::CreateTokens {
             players: PlayerSet::Each,
             token: Card(5302),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             tapped: false,
         }],
     }],

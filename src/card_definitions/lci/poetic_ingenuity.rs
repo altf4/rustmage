@@ -5,7 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ControlledSubtypeAttackDeclaration("Dinosaur"),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensScaled {
+            program: &[Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(5302),
                 amount: AmountValue::DeclaredAttackerCount,
                 tapped: false,
@@ -18,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5570),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::from_catalogue_id(5570), 1)],
         },
     ],
     ..CardRules::EMPTY

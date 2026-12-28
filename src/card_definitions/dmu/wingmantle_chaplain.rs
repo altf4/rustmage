@@ -7,7 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensScaled {
+            program: &[Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: BIRD,
                 amount: AmountValue::ControlledCreatureKeywordCount(Keywords::DEFENDER),
                 tapped: false,
@@ -18,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 EntryPredicate::CreatureWithKeyword(Keywords::DEFENDER),
             ),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: BIRD,
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(BIRD, 1)],
         },
     ],
     ..CardRules::EMPTY

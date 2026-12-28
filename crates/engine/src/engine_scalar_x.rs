@@ -1640,7 +1640,10 @@ impl Game {
                         && self.has_subtype(reference.card, subtype)
                 })
                 .count() as u128,
-            AmountValue::Divided { .. } | AmountValue::Multiple { .. } | AmountValue::Sum(_) => {
+            AmountValue::Divided { .. }
+            | AmountValue::Reduced { .. }
+            | AmountValue::Multiple { .. }
+            | AmountValue::Sum(_) => {
                 unreachable!()
             }
             other => item.source.map_or(0, |source| {

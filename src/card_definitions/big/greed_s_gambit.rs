@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::Draw(PlayerSet::Controller, 3),
                 Instruction::GainLife(PlayerSet::Controller, 6),
-                Instruction::CreateTokens {
-                    token: Card(5344),
-                    amount: 3,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(5344), 3),
             ],
         },
         TriggeredAbility {

@@ -345,14 +345,14 @@ fn a_public_random_trigger_survives_reconstruction_with_new_future_randomness() 
 }
 
 fn order_deaths_after_a_registered_sweep(audit: &mut Audit) {
-    const SWEEP: Instruction = GrowCreatures {
-        filter: CreatureFilter {
+    const SWEEP: Instruction = Instruction::grow_creatures(
+        CreatureSet::Matching(&[CreatureFilter {
             other: true,
             ..CreatureFilter::ANY
-        },
-        power: -1,
-        toughness: -1,
-    };
+        }]),
+        -1,
+        -1,
+    );
     const SOURCE: CardRules = CardRules {
         effect: Effect::Creature(4, 4),
         triggers: &[

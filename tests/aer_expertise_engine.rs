@@ -120,11 +120,7 @@ fn newly_created_tokens_are_present_at_the_smaller_expertise_offer() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::CreateTokens {
-                    token: Card(5487),
-                    amount: 3,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(5487), 3),
                 Instruction::CastHandFreeUpTo(AmountValue::Fixed(3)),
             ],
         ),

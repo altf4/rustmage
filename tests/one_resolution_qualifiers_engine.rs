@@ -13,11 +13,7 @@ const DESTROY: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: TOKEN,
-                amount: 3,
-                tapped: false,
-            },
+            Instruction::create_tokens(TOKEN, 3),
         ],
     ),
     ..CardRules::EMPTY

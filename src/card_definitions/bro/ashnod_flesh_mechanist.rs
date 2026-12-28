@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: Some(1),
             },
-            Instruction::CreateTokens {
-                token: Card(6972),
-                amount: 1,
-                tapped: true,
-            },
+            Instruction::create_tapped_tokens(Card(6972), 1),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -50,11 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(6974),
-            amount: 1,
-            tapped: true,
-        }],
+        program: &[Instruction::create_tapped_tokens(Card(6974), 1)],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cycling: false,

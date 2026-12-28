@@ -18,7 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card(6008),
             amount: AmountValue::Stat(StatValue::DilemmasFacedThisTurn),
             tapped: false,

@@ -48,7 +48,8 @@ const COUNT_END_STEP: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: INSECT,
             amount: AmountValue::PlusOneCountersPutOnControlledCreaturesThisTurn,
             tapped: false,
@@ -121,11 +122,7 @@ const TARGET_OBSERVER: CardRules = CardRules {
             CounterKind::PlusOne,
         ),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: INSECT,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(INSECT, 1)],
     }],
     ..CardRules::EMPTY
 };

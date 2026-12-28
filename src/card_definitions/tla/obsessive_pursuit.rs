@@ -1,11 +1,7 @@
 // Direct typed behavior from all printed clauses and the complete pinned XMage class.
 const CLUE: &[Instruction] = &[
     Instruction::LoseLife(PlayerSet::Controller, 1),
-    Instruction::CreateTokens {
-        token: Card(5296),
-        amount: 1,
-        tapped: false,
-    },
+    Instruction::create_tokens(Card(5296), 1),
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

@@ -24,10 +24,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: true,
             }),
-            program: &[Instruction::CreateTokensFor {
+            program: &[Instruction::CreateTokens {
                 players: PlayerSet::Targeted,
                 token: Card(5302),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: true,
             }],
         },

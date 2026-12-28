@@ -34,11 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::LoseLife(PlayerSet::Targeted, 2),
             Instruction::SelectGroup(1),
             Instruction::Damage(2),
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5414),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5414), 1),
         ],
         sorcery: false,
         once_per_turn: false,

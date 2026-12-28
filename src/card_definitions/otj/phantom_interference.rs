@@ -1,9 +1,5 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
-const SPIRIT: Instruction = Instruction::CreateTokens {
-    token: Card(5618),
-    amount: 1,
-    tapped: false,
-};
+const SPIRIT: Instruction = Instruction::create_tokens(Card(5618), 1);
 const COUNTER: Instruction = Instruction::CounterUnlessPay {
     cost: generic(2),
     subject: CounterSubject::Targets,

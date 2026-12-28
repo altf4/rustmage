@@ -28,11 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
                 amount: 2,
             },
-            Instruction::CreateTokens {
-                token: Card::MshRobotVillainToken,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::MshRobotVillainToken, 1),
         ],
         sorcery: false,
         once_per_turn: false,

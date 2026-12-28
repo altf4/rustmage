@@ -93,7 +93,8 @@ const MAKE_TOKENS: CardRules = CardRules {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::CreateTokensScaled {
+            program: &[Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::DrakeToken,
                 amount: AmountValue::SourceTotalCounters,
                 tapped: false,

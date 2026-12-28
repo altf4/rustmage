@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             CreatureType::printed("Vampire"),
         ),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
-            token: VAMPIRE,
-            amount: AmountValue::Fixed(1),
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(VAMPIRE, 1)],
     }],
     ..CardRules::EMPTY
 };

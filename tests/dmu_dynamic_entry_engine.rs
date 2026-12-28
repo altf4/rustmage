@@ -65,11 +65,7 @@ const RULIK: CardRules = CardRules {
             skip: 1,
         },
         Instruction::Skip(1),
-        Instruction::CreateTokens {
-            token: GOBLIN,
-            amount: 1,
-            tapped: false,
-        },
+        Instruction::create_tokens(GOBLIN, 1),
     ])],
     ..ATTACKER
 };

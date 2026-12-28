@@ -20,11 +20,7 @@ const CLUE: Card = Card::from_catalogue_id(5296);
 const CREATE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: CLUE,
-            amount: 2,
-            tapped: true,
-        }],
+        &[Instruction::create_tapped_tokens(CLUE, 2)],
     ),
     ..CardRules::EMPTY
 };

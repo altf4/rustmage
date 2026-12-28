@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Call for Aid — Create three 1/1 white Soldier creature tokens.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5318),
-                amount: 3,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::from_catalogue_id(5318), 3)],
         },
     ]),
     ..CardRules::EMPTY

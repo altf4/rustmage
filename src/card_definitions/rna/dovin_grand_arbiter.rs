@@ -48,11 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             -1,
             TargetPlan::NONE,
             &[
-                Instruction::CreateTokens {
-                    token: Card(5266),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(5266), 1),
                 Instruction::GainLife(PlayerSet::Controller, 1),
             ],
         ),

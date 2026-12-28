@@ -4,7 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SourceDealtDamage,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card::from_catalogue_id(5346),
             amount: AmountValue::DamageEventAmount,
             tapped: false,

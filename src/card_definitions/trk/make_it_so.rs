@@ -27,11 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create an Officer and draw two cards.",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(6008),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card::from_catalogue_id(6008), 1),
                 Instruction::Draw(PlayerSet::Controller, 2),
             ],
         },

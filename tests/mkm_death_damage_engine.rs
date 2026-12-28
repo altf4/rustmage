@@ -62,11 +62,7 @@ const DAMAGE_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDamagedAtLeast(3),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: CLUE,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(CLUE, 1)],
     }],
     ..CardRules::EMPTY
 };

@@ -1,8 +1,4 @@
-const SPIRIT: Instruction = Instruction::CreateTokens {
-    token: Card::from_catalogue_id(5472),
-    amount: 1,
-    tapped: false,
-};
+const SPIRIT: Instruction = Instruction::create_tokens(Card::from_catalogue_id(5472), 1);
 const RALLY: Instruction = Instruction::ModifyCreatures {
     creatures: CreatureSet::YOURS,
     power: 1,

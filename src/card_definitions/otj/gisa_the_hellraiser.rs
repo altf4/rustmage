@@ -26,11 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: ZOMBIE_ROGUE,
-                amount: 2,
-                tapped: true,
-            }],
+            program: &[Instruction::create_tapped_tokens(ZOMBIE_ROGUE, 2)],
         },
     ],
     static_groups: &[StaticAbilityGroup {

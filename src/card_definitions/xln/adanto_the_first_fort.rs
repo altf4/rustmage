@@ -33,11 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::CreateTokens {
-                token: VAMPIRE,
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(VAMPIRE, 1)],
             ..ABILITY
         },
     ],

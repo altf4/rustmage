@@ -20,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::GainLife(PlayerSet::Controller, 2),
-                Instruction::CreateTokens {
-                    token: Card(6972),
-                    amount: 1,
-                    tapped: true,
-                },
+                Instruction::create_tapped_tokens(Card(6972), 1),
             ],
         },
     ],

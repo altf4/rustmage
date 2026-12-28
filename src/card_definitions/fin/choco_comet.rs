@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
             Instruction::DamageScaled(AmountValue::ChosenX),
-            Instruction::CreateTokens {
-                token: Card(5269),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5269), 1),
         ],
     ),
     triggers: &[],

@@ -19,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 9,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5324),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5324), 1),
             Instruction::IfDieResult {
                 minimum: 10,
                 maximum: 20,

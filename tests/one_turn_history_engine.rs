@@ -35,11 +35,11 @@ const PAYOFF: CardRules = CardRules {
 const TWO_FOOD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card(5246), // Food
-            amount: 2,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(
+            // Food
+            Card(5246),
+            2,
+        )],
     ),
     ..CardRules::EMPTY
 };

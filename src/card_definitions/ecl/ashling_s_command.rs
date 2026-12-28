@@ -92,10 +92,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::CreateTokensFor {
+                Instruction::CreateTokens {
                     players: PlayerSet::Targeted,
                     token: Card(5302),
-                    amount: 2,
+                    amount: AmountValue::Fixed(2),
                     tapped: false,
                 },
             ],
@@ -134,10 +134,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(0),
                 Instruction::Draw(PlayerSet::Targeted, 2),
                 Instruction::SelectGroup(1),
-                Instruction::CreateTokensFor {
+                Instruction::CreateTokens {
                     players: PlayerSet::Targeted,
                     token: Card(5302),
-                    amount: 2,
+                    amount: AmountValue::Fixed(2),
                     tapped: false,
                 },
             ],
@@ -159,10 +159,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 2,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::CreateTokensFor {
+                Instruction::CreateTokens {
                     players: PlayerSet::Targeted,
                     token: Card(5302),
-                    amount: 2,
+                    amount: AmountValue::Fixed(2),
                     tapped: false,
                 },
             ],

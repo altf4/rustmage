@@ -44,7 +44,8 @@ const COST: AdditionalCost = AdditionalCost {
 const TOKEN_COST: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokensScaled {
+        &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card::DrakeToken,
             amount: AmountValue::SacrificeCostPower,
             tapped: false,

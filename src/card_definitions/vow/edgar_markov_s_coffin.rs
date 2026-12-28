@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(7808),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(7808), 1),
             Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Bloodline,

@@ -10,7 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             counters: DepartureCounters::Kind(CounterKind::PlusOne),
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card(5278),
             amount: AmountValue::DepartureCounterCount(CounterKind::PlusOne),
             tapped: false,
@@ -51,11 +52,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::Exile,
-            Instruction::CreateTokens {
-                token: Card(5278),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5278), 1),
         ],
         sorcery: false,
         once_per_turn: false,

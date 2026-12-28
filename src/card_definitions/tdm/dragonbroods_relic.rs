@@ -46,11 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             // Root-provisioned immutable append-only token identity.
-            program: &[Instruction::CreateTokens {
-                token: Card(5488),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5488), 1)],
             sorcery: true,
             once_per_turn: false,
         },

@@ -23,11 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ReturnToHand,
             Instruction::SelectGroup(1),
             Instruction::Damage(4),
-            Instruction::CreateTokens {
-                token: Card(5486),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5486), 2),
             Instruction::Draw(PlayerSet::Controller, 2),
             Instruction::GainLife(PlayerSet::Controller, 4),
         ],

@@ -43,11 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(6008),
-                amount: 3,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(6008), 3)],
         },
     ],
     activated: &[ActivatedAbility {

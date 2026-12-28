@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::CreateTokens {
-            token: Card(5238),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card(5238), 1)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -32,11 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
             Instruction::Draw(PlayerSet::Controller, 2),
-            Instruction::CreateTokens {
-                token: Card(5309),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5309), 1),
         ],
         sorcery: false,
         once_per_turn: false,

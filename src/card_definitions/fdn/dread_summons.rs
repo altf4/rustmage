@@ -4,7 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::NONE),
         &[
             Instruction::Mill(PlayerSet::Each, MillAmount::ChosenX),
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card(5258),
                 amount: AmountValue::MilledCreatures,
                 tapped: true,

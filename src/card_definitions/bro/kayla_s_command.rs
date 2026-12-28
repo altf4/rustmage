@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a Construct and Strengthen a creature",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::CreateTokens {
-                    token: Card(6970),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(6970), 1),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::RememberPermanents {
                         require_battlefield_source: false,
@@ -38,11 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a Construct and Find a basic Plains",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::CreateTokens {
-                    token: Card(6970),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(6970), 1),
                 Instruction::search(SearchSpec::reveal_to_hand(
                     SearchFilter::AllOf(&[
                         SearchFilter::BasicLand,
@@ -56,11 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a Construct and Gain life and scry",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::CreateTokens {
-                    token: Card(6970),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(6970), 1),
                 Instruction::GainLife(PlayerSet::Controller, 2),
                 Instruction::Scry(2),
             ],

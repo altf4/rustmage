@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::ReturnToBattlefield,
-            Instruction::CreateTokens {
-                token: Card(6972),
-                amount: 1,
-                tapped: true,
-            },
+            Instruction::create_tapped_tokens(Card(6972), 1),
         ],
     ),
 

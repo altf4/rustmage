@@ -19,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateTokens {
-                token: Card(5531),
-                amount: 1,
-                tapped: true,
-            },
+            Instruction::create_tapped_tokens(Card(5531), 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(WIZARDS),
                 minimum: 4,

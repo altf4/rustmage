@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::OncePerTurn(&TriggerCondition::CardsLeaveGraveyard),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(6011),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::from_catalogue_id(6011), 1)],
         },
     ],
     ..CardRules::EMPTY

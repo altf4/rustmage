@@ -111,11 +111,7 @@ const MORNINGSTAR: CardRules = CardRules {
         program: &[
             ROLL,
             band(1, 9),
-            Instruction::CreateTokens {
-                token: GOBLIN,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(GOBLIN, 1),
             band(10, 20),
             Instruction::JobSelect { token: GOBLIN },
         ],

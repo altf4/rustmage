@@ -44,11 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     destination: MilledDestination::Hand,
                 }),
-                Instruction::CreateTokens {
-                    token: Card(6009),
-                    amount: 1,
-                    tapped: true,
-                },
+                Instruction::create_tapped_tokens(Card(6009), 1),
             ],
         },
     ],

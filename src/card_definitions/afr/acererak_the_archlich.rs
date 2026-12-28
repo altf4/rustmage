@@ -41,11 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     optional_skip: Some(1),
                 },
                 Instruction::Skip(1),
-                Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(5258),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
             ],
         },
     ],

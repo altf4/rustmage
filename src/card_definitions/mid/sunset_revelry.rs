@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::OpponentControlsMoreCreatures,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card(5254),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5254), 2),
             Instruction::If {
                 guard: StepGuard::OpponentHasMoreCardsInHand,
                 skip: 1,

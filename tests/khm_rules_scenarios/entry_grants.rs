@@ -227,11 +227,7 @@ const TROLL: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::DrakeToken,
-            amount: 1,
-            tapped: true,
-        }],
+        program: &[Instruction::create_tapped_tokens(Card::DrakeToken, 1)],
     }],
     extras: &CardExtras {
         self_granted_activation_templates: &[0],

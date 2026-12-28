@@ -3,11 +3,7 @@ const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Create a Treasure token.",
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: TREASURE,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(TREASURE, 1)],
     },
     SpellMode {
         text: "Target creature can't block this turn.",

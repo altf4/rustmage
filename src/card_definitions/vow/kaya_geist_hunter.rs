@@ -66,7 +66,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ExileGraveyardRememberCount(PlayerSet::Each),
-                Instruction::CreateTokensScaled {
+                Instruction::CreateTokens {
+                    players: PlayerSet::Controller,
                     token: Card::from_catalogue_id(5342),
                     amount: AmountValue::MovedCount,
                     tapped: false,

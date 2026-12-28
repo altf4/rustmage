@@ -81,7 +81,8 @@ const BOUNCE: CardRules = spell(
     CREATURE,
     &[
         Instruction::ReturnToHandCounted,
-        Instruction::CreateTokensScaled {
+        Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: GOBLIN,
             amount: AmountValue::MovedCount,
             tapped: false,
@@ -92,10 +93,10 @@ const CRIB: CardRules = spell(
     CREATURE,
     &[
         Instruction::Exile,
-        Instruction::CreateTokensFor {
+        Instruction::CreateTokens {
             players: PlayerSet::TargetController,
             token: GOBLIN,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             tapped: false,
         },
     ],
@@ -111,7 +112,8 @@ const COUNTER_ALL: CardRules = spell(
     TargetPlan::NONE,
     &[
         Instruction::CounterOpponentsCounted,
-        Instruction::CreateTokensScaled {
+        Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: GOBLIN,
             amount: AmountValue::MovedCount,
             tapped: false,

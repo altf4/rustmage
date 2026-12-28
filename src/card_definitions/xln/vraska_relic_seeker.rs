@@ -30,22 +30,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             2,
             TargetPlan::NONE,
-            &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(17203),
-                amount: 1,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(
+                Card::from_catalogue_id(17203),
+                1,
+            )],
         ),
         loyalty(
             -3,
             one(object(1 | 16 | 32)),
             &[
                 Instruction::Destroy,
-                Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(5302),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
             ],
         ),
         loyalty(

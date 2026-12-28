@@ -49,11 +49,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Eerie,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5672), // White 3/1 flying Spirit Token
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(
+                // White 3/1 flying Spirit Token
+                Card::from_catalogue_id(5672),
+                1,
+            )],
         },
     ],
     ..CardRules::EMPTY

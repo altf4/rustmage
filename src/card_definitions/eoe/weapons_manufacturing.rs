@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenArtifact),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5538),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card(5538), 1)],
     }],
     ..CardRules::EMPTY
 };

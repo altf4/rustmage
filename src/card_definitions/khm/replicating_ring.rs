@@ -37,11 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 2,
             },
             Instruction::RemoveAllSourceCounters(CounterKind::Night),
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(9304),
-                amount: 8,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(9304), 8),
         ],
     }],
     ..CardRules::EMPTY

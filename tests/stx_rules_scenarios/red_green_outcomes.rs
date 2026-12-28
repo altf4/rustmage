@@ -64,7 +64,8 @@ const STUDIES: CardRules = CardRules {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(4),
             },
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::DrakeToken,
                 amount: AmountValue::MilledCardKinds {
                     any: 2,

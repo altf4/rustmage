@@ -45,11 +45,7 @@ const BALL: CardRules = CardRules {
                 skip: 2,
             },
             Instruction::SacrificeSource,
-            Instruction::CreateTokens {
-                token: TREASURE,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(TREASURE, 1),
         ],
     }],
     ..CardRules::EMPTY

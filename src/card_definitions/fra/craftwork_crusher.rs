@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 targets: DAMAGE_TARGET,
                 program: &[
                     Instruction::Damage(4),
-                    Instruction::CreateTokens {
-                        token: Card(5298),
-                        amount: 1,
-                        tapped: false,
-                    },
+                    Instruction::create_tokens(Card(5298), 1),
                 ],
             },
             SpellMode {
@@ -41,11 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Create a Cadet; draw a card.",
                 targets: TargetPlan::NONE,
                 program: &[
-                    Instruction::CreateTokens {
-                        token: Card(5298),
-                        amount: 1,
-                        tapped: false,
-                    },
+                    Instruction::create_tokens(Card(5298), 1),
                     Instruction::Draw(PlayerSet::Controller, 1),
                 ],
             },

@@ -23,11 +23,7 @@ const DEATH: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card::DrakeToken,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::DrakeToken, 1),
         ],
     }],
     ..CardRules::EMPTY

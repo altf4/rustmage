@@ -29,11 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(CREATURE_OR_SPACECRAFT)),
         &[
             Instruction::ReturnToBattlefield,
-            Instruction::CreateTokens {
-                token: Card(5238),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5238), 1),
         ],
     ),
     extras: &CardExtras {

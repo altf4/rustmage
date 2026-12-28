@@ -20,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 land: true,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5479),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5479), 1),
             Instruction::IfExiledLibraryCard {
                 land: false,
                 skip: 1,

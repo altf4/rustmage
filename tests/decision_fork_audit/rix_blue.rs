@@ -29,10 +29,10 @@ fn fixed_mana_plus_x(audit: &mut Audit) {
 
 fn token_redirection(audit: &mut Audit) {
     const REDIRECT: CardRules = spell(&[Instruction::RedirectOpponentsTokenCreationThisTurn]);
-    const CREATE: CardRules = spell(&[Instruction::CreateTokensFor {
+    const CREATE: CardRules = spell(&[Instruction::CreateTokens {
         players: PlayerSet::Opponent,
         token: Card::from_catalogue_id(5296),
-        amount: 1,
+        amount: AmountValue::Fixed(1),
         tapped: false,
     }]);
     let mut t = Deal::new(&["Opt", "Shock", "Consider"])

@@ -21,7 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card::from_catalogue_id(5244),
             amount: AmountValue::Stat(StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES),
             tapped: false,

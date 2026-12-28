@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ControlledAuraAttachesToControlledCreature,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5241),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5241), 1)],
         },
     ],
     ..CardRules::EMPTY

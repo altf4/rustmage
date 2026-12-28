@@ -19,12 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::ExileGraveyardRememberCount(PlayerSet::Targeted),
                 Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
-                Instruction::CreateTokensFor {
-                    players: PlayerSet::Controller,
-                    token: Card::from_catalogue_id(5414),
-                    amount: 2,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card::from_catalogue_id(5414), 2),
             ],
         },
         SpellMode {
@@ -48,12 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::search(SearchSpec::to_battlefield(SearchFilter::Land, 2, true)),
-                Instruction::CreateTokensFor {
-                    players: PlayerSet::Controller,
-                    token: Card::from_catalogue_id(5414),
-                    amount: 2,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card::from_catalogue_id(5414), 2),
             ],
         },
         SpellMode {
@@ -73,12 +63,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create Bears, then Put counters on creatures",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::CreateTokensFor {
-                    players: PlayerSet::Controller,
-                    token: Card::from_catalogue_id(5414),
-                    amount: 2,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card::from_catalogue_id(5414), 2),
                 Instruction::PutCreatureCounters {
                     creatures: CreatureSet::YOURS,
                     kind: CounterKind::PlusOne,

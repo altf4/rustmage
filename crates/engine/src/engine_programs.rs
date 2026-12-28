@@ -4037,11 +4037,7 @@ impl Game {
                                         | Instruction::ProhibitAttacksOnControllerOrPlaneswalkersThisTurn(
                                             PlayerSet::CastingPlayer
                                         )
-                                        | Instruction::CreateTokensFor {
-                                            players: PlayerSet::CastingPlayer,
-                                            ..
-                                        }
-                                        | Instruction::CreateTokensForScaled {
+                                        | Instruction::CreateTokens {
                                             players: PlayerSet::CastingPlayer,
                                             ..
                                         }
@@ -6479,11 +6475,7 @@ impl Game {
                         players: PlayerSet::TargetController,
                         ..
                     }
-                    | Instruction::CreateTokensFor {
-                        players: PlayerSet::TargetController,
-                        ..
-                    }
-                    | Instruction::CreateTokensForScaled {
+                    | Instruction::CreateTokens {
                         players: PlayerSet::TargetController,
                         ..
                     }
@@ -19331,14 +19323,6 @@ impl Game {
                 Instruction::ExileDelayedBattlefieldObjects => {
                     self.exile_delayed_battlefield_objects(&item)
                 }
-                Instruction::CreateTokensScaled {
-                    token,
-                    amount,
-                    tapped,
-                } => {
-                    let amount = self.item_amount(amount, &item);
-                    self.create_tokens(item.controller, token, amount, tapped);
-                }
                 Instruction::CreateTokensScaledRememberEntrants {
                     token,
                     amount,
@@ -19681,40 +19665,26 @@ impl Game {
                         ),
                     );
                 }
-                Instruction::CreateTokensFor {
+                Instruction::CreateTokens {
                     players,
                     token,
+                    amount,
                     tapped,
-                    ..
-                }
-                | Instruction::CreateTokensForScaled {
-                    players,
-                    token,
-                    tapped,
-                    ..
                 } => {
-                    let amount = match instruction {
-                        Instruction::CreateTokensFor { amount, .. } => u128::from(amount),
-                        Instruction::CreateTokensForScaled {
-                            amount, subtract, ..
-                        } => self
-                            .item_amount(amount, &item)
-                            .saturating_sub(u128::from(subtract)),
-                        _ => unreachable!(),
+                    let amount = match amount {
+                        AmountValue::Fixed(n) => u128::from(n),
+                        value => self.item_amount(value, &item),
                     };
-                    let players: Vec<_> = self.program_players(players, &item).collect();
-                    if let [player] = players.as_slice() {
-                        self.create_tokens(*player, token, amount, tapped);
-                    } else {
+                    let mut recipients = self.program_players(players, &item);
+                    let Some(first) = recipients.next() else { continue };
+                    if let Some(second) = recipients.next() {
                         self.stage_simultaneous_token_creation(
-                            &players,
-                            TokenGroupView {
-                                token,
-                                amount,
-                                tapped,
-                            },
+                            &[first, second],
+                            TokenGroupView { token, amount, tapped },
                             None,
                         );
+                    } else {
+                        self.create_tokens(first, token, amount, tapped);
                     }
                 }
                 Instruction::CreateEquipmentForSource { token, amount } => {
@@ -19773,13 +19743,6 @@ impl Game {
                 }
                 Instruction::CreateTokenBatch(groups) => {
                     self.stage_fixed_token_batch(item.controller, groups);
-                }
-                Instruction::CreateTokens {
-                    token,
-                    amount,
-                    tapped,
-                } => {
-                    self.create_tokens(item.controller, token, u128::from(amount), tapped);
                 }
                 Instruction::ExileAndBorrowActivatedAbilities => {
                     self.exile_and_borrow_activated_abilities(&item)

@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(9596),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card(9596), 1)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

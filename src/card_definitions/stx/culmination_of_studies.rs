@@ -6,7 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 players: PlayerSet::Controller,
                 amount: AmountValue::ChosenX,
             },
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(5302),
                 amount: AmountValue::MilledCardKinds {
                     any: 2,

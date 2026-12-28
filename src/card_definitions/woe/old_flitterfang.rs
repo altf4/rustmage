@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::CreatureDied,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5246),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card::from_catalogue_id(5246), 1)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

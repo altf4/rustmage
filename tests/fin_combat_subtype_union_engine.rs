@@ -26,11 +26,7 @@ const SOURCE: CardRules = CardRules {
             program: &[
                 Instruction::ExileTopMayCastPaidFrom(PlayerSet::DamagedPlayer),
                 Instruction::IfOfferedCastCommitted { skip: 1 },
-                Instruction::CreateTokens {
-                    token: Card(5302),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(5302), 1),
             ],
         },
         TriggeredAbility {

@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::CreateTokens {
-                token: Card(5271),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5271), 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {

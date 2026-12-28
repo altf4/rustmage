@@ -28,11 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(15992),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card(15992), 1)],
     }],
     extras: &CardExtras {
         scaling_modifiers: &[BOOST],

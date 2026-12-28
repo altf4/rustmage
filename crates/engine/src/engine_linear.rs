@@ -114,13 +114,16 @@ pub(super) fn amount(value: super::AmountValue, read: impl Fn(super::AmountValue
     number(
         value,
         |v| match v {
-            Divided { value, .. } | Multiple { value, .. } => Formula::Unary(*value),
+            Divided { value, .. } | Reduced { value, .. } | Multiple { value, .. } => {
+                Formula::Unary(*value)
+            }
             Sum(terms) => Formula::Sum(terms),
             _ => Formula::Literal,
         },
         read,
         |op, n| match op {
             Divided { divisor, .. } => n / u128::from(divisor.get()),
+            Reduced { by, .. } => n.saturating_sub(u128::from(by)),
             Multiple { factor, .. } => n
                 .checked_mul(u128::from(factor))
                 .capacity("effect amount representation exhausted"),

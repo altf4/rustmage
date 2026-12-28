@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Draw(PlayerSet::Controller, 2),
             Instruction::Discard(PlayerSet::Controller, 1),
-            Instruction::CreateTokens {
-                token: Card(6972),
-                amount: 1,
-                tapped: true,
-            },
+            Instruction::create_tapped_tokens(Card(6972), 1),
         ],
     ),
 

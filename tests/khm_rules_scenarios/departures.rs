@@ -72,11 +72,7 @@ const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5472),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5472), 1),
             Instruction::SacrificeOtherCreaturesRememberGraveyard,
         ],
     ),

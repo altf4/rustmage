@@ -8,11 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::ChosenX,
                 keywords: TEMPORARY,
             },
-            Instruction::CreateTokensForScaled {
+            Instruction::CreateTokens {
                 players: PlayerSet::Opponent,
                 token: Card(7493),
-                amount: AmountValue::ChosenX,
-                subtract: 1,
+                amount: AmountValue::Reduced {
+                    value: &AmountValue::ChosenX,
+                    by: 1,
+                },
                 tapped: false,
             },
         ],

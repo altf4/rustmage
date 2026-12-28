@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Creature),
         &[
             Instruction::OwnerLibrary,
-            Instruction::CreateTokens {
-                token: Card(8111),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(8111), 1),
         ],
     ),
     ..CardRules::EMPTY

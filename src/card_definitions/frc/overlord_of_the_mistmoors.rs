@@ -5,11 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersOrAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5673), // White flying Insect Token
-                amount: 2,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(
+                // White flying Insect Token
+                Card::from_catalogue_id(5673),
+                2,
+            )],
         },
     ],
     extras: &CardExtras {

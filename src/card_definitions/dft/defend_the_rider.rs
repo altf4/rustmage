@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Create a 1/1 colorless Pilot creature token with “This token saddles Mounts and crews Vehicles as though its power were 2 greater.”",
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5422),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5422), 1)],
         },
     ]),
     ..CardRules::EMPTY

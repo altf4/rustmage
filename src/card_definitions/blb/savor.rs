@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power: -2,
                 toughness: -2,
             },
-            Instruction::CreateTokens {
-                token: Card(5246),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5246), 1),
         ],
     ),
     triggers: &[],

@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 EntryPredicate::ArtifactManaValueAtLeast(3),
             ),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5345),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5345), 1)],
         },
     ],
     ..CardRules::EMPTY

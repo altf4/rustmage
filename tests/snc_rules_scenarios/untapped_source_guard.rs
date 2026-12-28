@@ -43,11 +43,7 @@ const WATCHER: CardRules = CardRules {
                 skip: 2,
             },
             Instruction::TapSource,
-            Instruction::CreateTokens {
-                token: SPIRIT,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(SPIRIT, 1),
         ],
     }],
     ..CardRules::EMPTY

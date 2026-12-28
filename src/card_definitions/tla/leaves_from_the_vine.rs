@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-                Instruction::CreateTokens {
-                    token: Card(5246),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(5246), 1),
             ],
         },
         TriggeredAbility {

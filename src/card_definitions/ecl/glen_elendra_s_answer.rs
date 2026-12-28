@@ -4,7 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::CounterOpponentsCounted,
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card(5291),
                 amount: AmountValue::MovedCount,
                 tapped: false,

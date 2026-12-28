@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Create a 1/1 black Rat creature token with \"This token can't block.\"",
                 targets: TargetPlan::Single(TargetSpec::NONE),
-                program: &[Instruction::CreateTokens {
-                    token: Card(5323),
-                    amount: 1,
-                    tapped: false,
-                }],
+                program: &[Instruction::create_tokens(Card(5323), 1)],
             },
             SpellMode {
                 text: "You may sacrifice another creature. If you do, scry 2, then draw a card.",

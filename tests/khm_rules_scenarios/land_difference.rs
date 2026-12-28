@@ -9,7 +9,8 @@ const CREATE: CardRules = CardRules {
         one(TargetRule::Player {
             opponent_only: true,
         }),
-        &[Instruction::CreateTokensScaled {
+        &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card::DrakeToken,
             amount: AmountValue::ControllerLandSurplusOverTarget,
             tapped: false,

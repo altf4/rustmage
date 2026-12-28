@@ -26,10 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Each opponent creates five 2/2 black Zombie creature tokens.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokensFor {
+                program: &[Instruction::CreateTokens {
                     players: PlayerSet::Opponent,
                     token: Card::from_catalogue_id(5258),
-                    amount: 5,
+                    amount: AmountValue::Fixed(5),
                     tapped: false,
                 }],
             },

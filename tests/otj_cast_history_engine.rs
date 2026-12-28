@@ -400,11 +400,7 @@ const KITHKIN_TOKEN: Card = Card::from_catalogue_id(5306);
 const KITHKIN_FACTORY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: KITHKIN_TOKEN,
-            amount: 1,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(KITHKIN_TOKEN, 1)],
     ),
     ..CardRules::EMPTY
 };

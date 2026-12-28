@@ -23,11 +23,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Draw(PlayerSet::Controller, 1),
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5294), // Glimmer Token
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(
+                // Glimmer Token
+                Card::from_catalogue_id(5294),
+                1,
+            ),
         ],
     }],
     ..CardRules::EMPTY

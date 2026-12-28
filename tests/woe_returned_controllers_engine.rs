@@ -19,7 +19,8 @@ const SWEEPER: CardRules = CardRules {
                 subtype: None,
                 max_mana: u32::MAX,
             }]),
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: TOKEN,
                 amount: AmountValue::Multiple {
                     value: &AmountValue::MovedCount,

@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Draw(PlayerSet::Controller, 2),
             Instruction::LoseLife(PlayerSet::Controller, 2),
-            Instruction::CreateTokens {
-                token: Card(5531),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5531), 1),
             Instruction::GrowPermanentGroup {
                 filters: WIZARDS,
                 power: 1,

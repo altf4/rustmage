@@ -65,11 +65,7 @@ const DAMAGE_CALLBACK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5302),
-            amount: 1,
-            tapped: true,
-        }],
+        program: &[Instruction::create_tapped_tokens(Card(5302), 1)],
     }],
     ..CardRules::EMPTY
 };

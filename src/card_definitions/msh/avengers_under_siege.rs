@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5312),
-                amount: 2,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5312), 2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
@@ -32,7 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensScaled {
+            program: &[Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card(5302),
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

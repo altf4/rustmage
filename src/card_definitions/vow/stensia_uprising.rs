@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(7804),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card::from_catalogue_id(7804), 1),
                 Instruction::If {
                     guard: StepGuard::Expression {
                         value: StatValue::Count(CountFilter {

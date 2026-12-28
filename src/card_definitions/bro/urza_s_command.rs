@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::grow_creatures(CreatureSet::OPPONENTS, -2, 0),
-                Instruction::CreateTokens {
-                    token: Card(6972),
-                    amount: 1,
-                    tapped: true,
-                },
+                Instruction::create_tapped_tokens(Card(6972), 1),
             ],
         },
         SpellMode {
@@ -17,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::grow_creatures(CreatureSet::OPPONENTS, -2, 0),
-                Instruction::CreateTokens {
-                    token: Card(5345),
-                    amount: 1,
-                    tapped: true,
-                },
+                Instruction::create_tapped_tokens(Card(5345), 1),
             ],
         },
         SpellMode {
@@ -37,27 +29,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a Powerstone and Create a Construct",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::CreateTokens {
-                    token: Card(6972),
-                    amount: 1,
-                    tapped: true,
-                },
-                Instruction::CreateTokens {
-                    token: Card(5345),
-                    amount: 1,
-                    tapped: true,
-                },
+                Instruction::create_tapped_tokens(Card(6972), 1),
+                Instruction::create_tapped_tokens(Card(5345), 1),
             ],
         },
         SpellMode {
             text: "Create a Powerstone and Scry and draw",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::CreateTokens {
-                    token: Card(6972),
-                    amount: 1,
-                    tapped: true,
-                },
+                Instruction::create_tapped_tokens(Card(6972), 1),
                 Instruction::Scry(1),
                 Instruction::Draw(PlayerSet::Controller, 1),
             ],
@@ -66,11 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a Construct and Scry and draw",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::CreateTokens {
-                    token: Card(5345),
-                    amount: 1,
-                    tapped: true,
-                },
+                Instruction::create_tapped_tokens(Card(5345), 1),
                 Instruction::Scry(1),
                 Instruction::Draw(PlayerSet::Controller, 1),
             ],

@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::LoseLife(PlayerSet::Targeted, 2),
             Instruction::GainLife(PlayerSet::Controller, 2),
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5346),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5346), 2),
         ],
     ),
     ..CardRules::EMPTY

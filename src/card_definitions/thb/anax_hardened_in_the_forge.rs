@@ -12,17 +12,9 @@ const SATYRS: &[Instruction] = &[
         minimum: 4,
         skip: 2,
     },
-    Instruction::CreateTokens {
-        token: Card::from_catalogue_id(10350),
-        amount: 2,
-        tapped: false,
-    },
+    Instruction::create_tokens(Card::from_catalogue_id(10350), 2),
     Instruction::Skip(1),
-    Instruction::CreateTokens {
-        token: Card::from_catalogue_id(10350),
-        amount: 1,
-        tapped: false,
-    },
+    Instruction::create_tokens(Card::from_catalogue_id(10350), 1),
 ];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

@@ -1,9 +1,5 @@
 const DRAKE: Card = Card::from_catalogue_id(5339);
-const CREATE_DRAKE: &[Instruction] = &[Instruction::CreateTokens {
-    token: DRAKE,
-    amount: 1,
-    tapped: false,
-}];
+const CREATE_DRAKE: &[Instruction] = &[Instruction::create_tokens(DRAKE, 1)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

@@ -18,11 +18,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttackPlayerExcludingSubtype("Toy"),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5669), // Toy Token
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(
+            // Toy Token
+            Card::from_catalogue_id(5669),
+            1,
+        )],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

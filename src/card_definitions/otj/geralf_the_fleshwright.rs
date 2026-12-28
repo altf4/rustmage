@@ -20,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: ZOMBIE_ROGUE,
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(ZOMBIE_ROGUE, 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&["Zombie"])),

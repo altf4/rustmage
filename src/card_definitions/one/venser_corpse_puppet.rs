@@ -31,11 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         },
                         skip: 1,
                     },
-                    Instruction::CreateTokens {
-                        token: Card(6683),
-                        amount: 1,
-                        tapped: false,
-                    },
+                    Instruction::create_tokens(Card(6683), 1),
                 ],
             },
             SpellMode {

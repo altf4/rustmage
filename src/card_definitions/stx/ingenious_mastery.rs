@@ -12,10 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 4,
             },
             Instruction::Draw(PlayerSet::Controller, 3),
-            Instruction::CreateTokensFor {
+            Instruction::CreateTokens {
                 players: PlayerSet::Opponent,
                 token: Card::from_catalogue_id(5302),
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 tapped: false,
             },
             Instruction::ScryForPlayer {

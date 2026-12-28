@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Create a 2/2 black Zombie creature token.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5258),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::from_catalogue_id(5258), 1)],
         },
         SpellMode {
             text: "Destroy target nonartifact, nonblack creature. It can't be regenerated.",

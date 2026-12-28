@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokens {
-                token: Card(5312),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5312), 1),
             Instruction::grow_creatures(CreatureSet::YOURS, 1, 0),
         ],
     ),

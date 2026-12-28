@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::Soul,
                 amount: 1,
             },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5618),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5618), 1),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

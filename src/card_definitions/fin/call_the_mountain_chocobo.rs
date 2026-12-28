@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SearchFilter::Subtype("Mountain"),
                 1,
             )),
-            Instruction::CreateTokens {
-                token: Card(5269),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5269), 1),
         ],
     ),
     triggers: &[],

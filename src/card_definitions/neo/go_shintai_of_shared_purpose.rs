@@ -24,7 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 cost: generic(1),
                 skip: 1,
             },
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(7492),
                 amount: AmountValue::Stat(SHRINES),
                 tapped: false,

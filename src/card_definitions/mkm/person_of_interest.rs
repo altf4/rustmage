@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Suspect {
                 subject: Subject::Source,
             },
-            Instruction::CreateTokens {
-                token: Card(5329),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5329), 1),
         ],
     }],
     activated: &[],

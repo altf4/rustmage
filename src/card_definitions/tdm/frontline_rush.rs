@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Create two 1/1 red Goblin creature tokens.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::CreateTokens {
-                token: Card(5324),
-                amount: 2,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5324), 2)],
         },
         SpellMode {
             text: "Target creature gets +X/+X until end of turn, where X is the number of creatures you control.",

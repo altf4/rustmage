@@ -37,11 +37,7 @@ const TOP_OFFER: CardRules = CardRules {
         &[
             Instruction::ExileTopMayCastPaidFrom(PlayerSet::Opponent),
             Instruction::IfOfferedCastCommitted { skip: 1 },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5302),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
         ],
     ),
     ..CardRules::EMPTY

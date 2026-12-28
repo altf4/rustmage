@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Draw(PlayerSet::Controller, 1),
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: Card(5254),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5254), 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Invitation),
                 minimum: 3,

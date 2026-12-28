@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::Subtype("Food"), 1)),
             Instruction::IfSearchPutInHand { skip: 1 },
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: Card(5246),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5246), 1),
         ],
     }],
     ..CardRules::EMPTY

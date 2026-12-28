@@ -12,11 +12,7 @@ const TRAMPLE: Instruction = Instruction::GrantKeywords {
     subject: Subject::Source,
     keywords: Keywords::TRAMPLE,
 };
-const BIRD: Instruction = Instruction::CreateTokens {
-    token: Card(5616),
-    amount: 1,
-    tapped: false,
-};
+const BIRD: Instruction = Instruction::create_tokens(Card(5616), 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

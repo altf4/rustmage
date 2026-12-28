@@ -34,7 +34,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card::MshBlueMerfolkToken,
             amount: AmountValue::CastSpellManaSymbols(ChoiceColor::Blue),
             tapped: false,

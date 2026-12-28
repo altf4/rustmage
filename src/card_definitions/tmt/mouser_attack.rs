@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Create a 1/1 colorless Robot artifact creature token.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::CreateTokens {
-                token: Card(5277),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5277), 1)],
         },
         SpellMode {
             text: "Target creature gets +3/+0 and gains first strike until end of turn.",

@@ -6,7 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfCastFromGraveyard { skip: 2 },
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: HORROR,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Graveyard,
@@ -21,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: true,
             },
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: HORROR,
-                amount: 2,
-                tapped: true,
-            },
+            Instruction::create_tapped_tokens(HORROR, 2),
         ],
     ),
     extras: &CardExtras {

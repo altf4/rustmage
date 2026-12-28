@@ -19,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Create two Phyrexian Mites",
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(6677),
-                amount: 2,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(6677), 2)],
         },
     ]),
     ..CardRules::EMPTY

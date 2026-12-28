@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::DamagedCreatureDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5258),
-                amount: 1,
-                tapped: true,
-            },
+            Instruction::create_tapped_tokens(Card::from_catalogue_id(5258), 1),
             Instruction::ExileEventGraveyardCard,
         ],
     }],

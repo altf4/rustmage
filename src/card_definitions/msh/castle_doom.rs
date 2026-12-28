@@ -94,11 +94,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::MshDoombotToken,
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::MshDoombotToken, 1)],
             sorcery: true,
             once_per_turn: false,
         },

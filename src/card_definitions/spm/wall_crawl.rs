@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateTokens {
-                token: Card(5544),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5544), 1),
             Instruction::GainLifeScaled(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(SPIDERS)),

@@ -330,7 +330,8 @@ const COUNT_CREW: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card(5302),
             amount: AmountValue::CrewContributorCount,
             tapped: false,

@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
             },
-            Instruction::CreateTokens {
-                token: Card(5302),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5302), 1),
         ],
     ),
     ..CardRules::EMPTY

@@ -65,11 +65,7 @@ const DAMAGED_EXILE: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card(5296),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5296), 1),
         ],
     ),
     ..CardRules::EMPTY

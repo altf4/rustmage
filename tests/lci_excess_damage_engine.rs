@@ -12,11 +12,7 @@ const EXCESS: TriggeredAbility = TriggeredAbility {
         relation: CastRelation::Opponent,
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::CreateTokens {
-        token: TREASURE,
-        amount: 1,
-        tapped: false,
-    }],
+    program: &[Instruction::create_tokens(TREASURE, 1)],
 };
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,

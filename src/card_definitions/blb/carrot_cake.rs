@@ -1,9 +1,5 @@
 const RABBIT_AND_SCRY: &[Instruction] = &[
-    Instruction::CreateTokens {
-        token: Card(5285),
-        amount: 1,
-        tapped: false,
-    },
+    Instruction::create_tokens(Card(5285), 1),
     Instruction::Scry(1),
 ];
 

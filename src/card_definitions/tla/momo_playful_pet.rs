@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Create a Food token.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(5246),
-                    amount: 1,
-                    tapped: false,
-                }],
+                program: &[Instruction::create_tokens(Card::from_catalogue_id(5246), 1)],
             },
             SpellMode {
                 text: "Put a +1/+1 counter on target creature you control.",

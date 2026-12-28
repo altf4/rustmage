@@ -69,7 +69,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.first(K::LibraryGraveyardSearch);
     }
     {
-        const SEARCH: CardRules = spell(&[Search(SearchSpec {
+        const SEARCH: CardRules = spell(&[Instruction::search(SearchSpec {
             filter: SearchFilter::Creature,
             maximum: 1,
             destination: SearchDestination::HandOrGraveyard,
@@ -89,7 +89,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     }
     {
         // A distributed search changes actor and exposes just the chosen cards.
-        const SPLIT: CardRules = spell(&[Search(SearchSpec {
+        const SPLIT: CardRules = spell(&[Instruction::search(SearchSpec {
             filter: SearchFilter::Creature,
             maximum: 2,
             destination: SearchDestination::OpponentChosenHandRestGraveyard,
@@ -121,7 +121,7 @@ fn controlled_search(audit: &mut Audit) {
         ..CardRules::EMPTY
     };
     const TUTOR: CardRules = CardRules {
-        activated: &[ability(&[Search(SearchSpec {
+        activated: &[ability(&[Instruction::search(SearchSpec {
             filter: SearchFilter::Any,
             maximum: 1,
             destination: SearchDestination::Hand,

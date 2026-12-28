@@ -1,10 +1,6 @@
 // Complete printed obligations from pinned Oracle and XMage sources.
 const CHAPTER: &[Instruction] = &[
-    Instruction::CreateTokens {
-        token: Card(5302),
-        amount: 1,
-        tapped: false,
-    },
+    Instruction::create_tokens(Card(5302), 1),
     Instruction::IfAmountAtLeast {
         value: AmountValue::Stat(StatValue::Count(CountFilter {
             zone: CountZone::Battlefield,
@@ -20,11 +16,7 @@ const CHAPTER: &[Instruction] = &[
         skip: 2,
     },
     Instruction::SacrificeSourceOrSkip { skip: 1 },
-    Instruction::CreateTokens {
-        token: Card(5416),
-        amount: 1,
-        tapped: false,
-    },
+    Instruction::create_tokens(Card(5416), 1),
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

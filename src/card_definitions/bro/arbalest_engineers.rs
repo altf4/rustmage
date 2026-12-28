@@ -27,12 +27,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Create a tapped Powerstone",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokensFor {
-                    players: PlayerSet::Controller,
-                    token: Card::from_catalogue_id(6972),
-                    amount: 1,
-                    tapped: true,
-                }],
+                program: &[Instruction::create_tapped_tokens(
+                    Card::from_catalogue_id(6972),
+                    1,
+                )],
             },
         ])],
     }],

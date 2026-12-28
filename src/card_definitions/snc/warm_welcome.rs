@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: false,
                 maximum_mana_value: None,
             }),
-            Instruction::CreateTokens {
-                token: Card(7240),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(7240), 1),
         ],
     ),
     ..CardRules::EMPTY

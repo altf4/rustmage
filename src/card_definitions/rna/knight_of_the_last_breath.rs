@@ -23,11 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: SPIRIT,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(SPIRIT, 1)],
         sorcery: false,
         exhaust: false,
         cycling: false,
@@ -36,11 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: SPIRIT,
-            amount: 3,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(SPIRIT, 3)],
     }],
     ..CardRules::EMPTY
 };

@@ -54,11 +54,7 @@ const CRESCENDO: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: RAT,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(RAT, 1)],
     }],
     ..CardRules::EMPTY
 };

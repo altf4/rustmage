@@ -31,11 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[
                 Instruction::May { skip: 1 },
-                Instruction::CreateTokens {
-                    token: Card(5334),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(5334), 1),
             ],
         },
     ],

@@ -2412,7 +2412,7 @@ impl Game {
                         | Instruction::DamagePlayersScaled(_, amount)
                         | Instruction::DrawScaled(_, amount)
                         | Instruction::GrowScaled { amount, .. }
-                        | Instruction::CreateTokensScaled { amount, .. }
+                        | Instruction::CreateTokens { amount, .. }
                         | Instruction::CreateTokensScaledRememberEntrants { amount, .. } => {
                             amount.any_leaf(|leaf| leaf == AmountValue::SacrificeCostPower)
                         }

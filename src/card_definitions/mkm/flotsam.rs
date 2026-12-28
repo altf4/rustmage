@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5296),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5296), 1),
         ],
     ),
     extras: &CardExtras {

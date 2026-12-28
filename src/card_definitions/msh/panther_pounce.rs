@@ -8,10 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::Creature),
         ]),
         &[
-            Instruction::CreateTokensFor {
+            Instruction::CreateTokens {
                 players: PlayerSet::Targeted,
                 token: Card(5296),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: false,
             },
             Instruction::SelectGroup(1),

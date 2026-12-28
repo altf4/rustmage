@@ -30,11 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Creature),
             program: &[
                 Instruction::Damage(2),
-                Instruction::CreateTokens {
-                    token: Card(6009),
-                    amount: 1,
-                    tapped: true,
-                },
+                Instruction::create_tapped_tokens(Card(6009), 1),
             ],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,

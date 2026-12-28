@@ -144,11 +144,7 @@ const DETECTIVE: Card = Card::from_catalogue_id(5329);
 const CREATE_PAIR: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: DETECTIVE,
-            amount: 2,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(DETECTIVE, 2)],
     ),
     ..CardRules::EMPTY
 };

@@ -10,11 +10,8 @@ const MENACE_TRAMPLE: Instruction = Instruction::grant_creatures(
     Keywords::MENACE.union(Keywords::TRAMPLE),
 );
 const WEAKEN: Instruction = Instruction::grow_creatures(CreatureSet::OPPONENTS, -1, -1);
-const POWERSTONES: Instruction = Instruction::CreateTokens {
-    token: Card::from_catalogue_id(6972),
-    amount: 2,
-    tapped: true,
-};
+const POWERSTONES: Instruction =
+    Instruction::create_tapped_tokens(Card::from_catalogue_id(6972), 2);
 const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Discard two; Deal 3 damage; Destroy an artifact or planeswalker",

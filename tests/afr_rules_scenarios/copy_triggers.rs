@@ -221,11 +221,7 @@ fn the_two_books_check_gross_life_lost_and_gained_separately_at_the_controllers_
         triggers: &[book_trigger(
             StatValue::GrossLifeLostThisTurn,
             2,
-            &[Instruction::CreateTokens {
-                token: ZOMBIE,
-                amount: 1,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(ZOMBIE, 1)],
         )],
         ..CardRules::EMPTY
     };
@@ -234,11 +230,7 @@ fn the_two_books_check_gross_life_lost_and_gained_separately_at_the_controllers_
         triggers: &[book_trigger(
             StatValue::LifeGainedThisTurn,
             3,
-            &[Instruction::CreateTokens {
-                token: ANGEL,
-                amount: 1,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(ANGEL, 1)],
         )],
         ..CardRules::EMPTY
     };

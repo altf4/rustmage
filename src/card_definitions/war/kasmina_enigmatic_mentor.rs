@@ -32,11 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         program: &[
-            Instruction::CreateTokens {
-                token: WIZARD,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(WIZARD, 1),
             Instruction::Draw(PlayerSet::Controller, 1),
             Instruction::Discard(PlayerSet::Controller, 1),
         ],

@@ -4,11 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfTurnedFaceUp,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5256),
-            amount: 2,
-            tapped: true,
-        }],
+        program: &[Instruction::create_tapped_tokens(
+            Card::from_catalogue_id(5256),
+            2,
+        )],
     }],
     extras: &CardExtras {
         disguise: Some(DisguiseSpec {

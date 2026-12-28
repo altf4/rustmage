@@ -3,10 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(object(1 | 64)),
         &[
             Instruction::ExileAllTargets,
-            Instruction::CreateTokensFor {
+            Instruction::CreateTokens {
                 players: PlayerSet::TargetController,
                 token: Card(9835),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: false,
             },
         ],

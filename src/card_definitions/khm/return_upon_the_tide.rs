@@ -17,11 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &["Elf"],
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5310),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5310), 2),
         ],
     ),
     extras: &CardExtras {

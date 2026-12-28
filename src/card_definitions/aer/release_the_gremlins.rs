@@ -9,7 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::TargetsExactlyX,
             Instruction::Destroy,
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(17718),
                 amount: AmountValue::ChosenX,
                 tapped: false,

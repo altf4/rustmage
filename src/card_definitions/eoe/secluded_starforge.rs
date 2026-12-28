@@ -56,11 +56,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::CreateTokens {
-                token: Card(5309),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5309), 1)],
             ..BASE_MANA
         },
     ],

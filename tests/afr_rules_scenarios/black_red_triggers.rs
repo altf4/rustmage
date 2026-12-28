@@ -84,11 +84,7 @@ const WIGHT: CardRules = CardRules {
         condition: TriggerCondition::DamagedCreatureDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateTokens {
-                token: ZOMBIE,
-                amount: 1,
-                tapped: true,
-            },
+            Instruction::create_tapped_tokens(ZOMBIE, 1),
             Instruction::ExileEventGraveyardCard,
         ],
     }],

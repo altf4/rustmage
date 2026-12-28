@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: ILLUSION,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(ILLUSION, 1)],
     }],
     static_groups: &[STATIC],
     extras: &CardExtras {

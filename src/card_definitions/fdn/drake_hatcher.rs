@@ -52,11 +52,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: false,
             remove: Some((Some(CounterKind::Incubation), 3)),
         },
-        program: &[Instruction::CreateTokens {
-            token: Card::DrakeToken,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card::DrakeToken, 1)],
         sorcery: false,
     }],
     ..CardRules::EMPTY

@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5246),
-            amount: 2,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card(5246), 2)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,

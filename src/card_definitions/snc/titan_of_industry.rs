@@ -12,11 +12,7 @@ const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
     opponent_only: false,
 });
 const GAIN: Instruction = Instruction::GainLife(PlayerSet::Targeted, 5);
-const RHINO: Instruction = Instruction::CreateTokens {
-    token: Card(7239),
-    amount: 1,
-    tapped: false,
-};
+const RHINO: Instruction = Instruction::create_tokens(Card(7239), 1);
 const SHIELD: Instruction = Instruction::DistributeCountersAmongPermanentsScaled {
     total: AmountValue::Fixed(1),
     kind: CounterKind::Shield,

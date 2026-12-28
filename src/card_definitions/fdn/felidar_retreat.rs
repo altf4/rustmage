@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Create a 2/2 white Cat Beast creature token.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokens {
-                    token: Card(5337),
-                    amount: 1,
-                    tapped: false,
-                }],
+                program: &[Instruction::create_tokens(Card(5337), 1)],
             },
             SpellMode {
                 text: "Put a +1/+1 counter on each creature you control. Those creatures gain vigilance until end of turn.",

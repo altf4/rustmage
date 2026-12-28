@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         &[
             Instruction::Discard(PlayerSet::Targeted, 2),
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(8111),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(8111), 1),
         ],
     ),
     ..CardRules::EMPTY

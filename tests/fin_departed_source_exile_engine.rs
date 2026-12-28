@@ -11,11 +11,7 @@ const DIES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ExileDepartedSource,
-            Instruction::CreateTokens {
-                token: TREASURE,
-                amount: 10,
-                tapped: true,
-            },
+            Instruction::create_tapped_tokens(TREASURE, 10),
         ],
     }],
     ..CardRules::EMPTY

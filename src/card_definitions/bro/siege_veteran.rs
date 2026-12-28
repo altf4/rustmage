@@ -33,11 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(6973),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(6973), 1)],
         },
     ],
     ..CardRules::EMPTY

@@ -1,8 +1,4 @@
-const CREATE_GOLEM: &[Instruction] = &[Instruction::CreateTokens {
-    token: Card(6682),
-    amount: 1,
-    tapped: false,
-}];
+const CREATE_GOLEM: &[Instruction] = &[Instruction::create_tokens(Card(6682), 1)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),

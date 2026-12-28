@@ -1,11 +1,7 @@
 //! Live loyalty restrictions and exact simultaneous artifact exile.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::{
-    cards::authored::{CardExtras, CardRules},
-    cards::*,
-    engine::*,
-};
+use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 
 const SUN: CardRules = CardRules {
     effect: Effect::Permanent,

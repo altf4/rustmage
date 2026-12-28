@@ -1,8 +1,4 @@
-const OTTER: &[Instruction] = &[Instruction::CreateTokens {
-    token: Card(5467),
-    amount: 1,
-    tapped: false,
-}];
+const OTTER: &[Instruction] = &[Instruction::create_tokens(Card(5467), 1)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

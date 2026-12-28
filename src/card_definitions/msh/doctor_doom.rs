@@ -34,11 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::MshDoombotToken,
-                amount: 2,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::MshDoombotToken, 2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {

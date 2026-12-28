@@ -13,11 +13,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     const TOKENS: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::CreateTokens {
-                token: Card::DrakeToken,
-                amount: 6,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(Card::DrakeToken, 6)],
         ),
         ..CardRules::EMPTY
     };

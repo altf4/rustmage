@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
             Instruction::LoseLife(PlayerSet::Opponent, 2),
             Instruction::IfThisAbilityResolutionNumber { number: 3, skip: 1 },
-            Instruction::CreateTokens {
-                token: Card(5578),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5578), 1),
         ],
     }],
     ..CardRules::EMPTY

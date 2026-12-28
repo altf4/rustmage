@@ -27,11 +27,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(9302),
-            amount: 1,
-            tapped: true,
-        }],
+        program: &[Instruction::create_tapped_tokens(
+            Card::from_catalogue_id(9302),
+            1,
+        )],
     }],
     extras: &CardExtras {
         self_granted_activation_templates: &[0],

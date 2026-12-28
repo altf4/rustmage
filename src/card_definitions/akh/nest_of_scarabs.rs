@@ -16,7 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card::from_catalogue_id(17522),
             amount: AmountValue::CounterPlacementAmount,
             tapped: false,

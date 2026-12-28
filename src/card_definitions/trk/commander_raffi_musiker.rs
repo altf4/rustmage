@@ -31,11 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Investigate. You lose 2 life.",
                 targets: TargetPlan::NONE,
                 program: &[
-                    Instruction::CreateTokens {
-                        token: Card(5296),
-                        amount: 1,
-                        tapped: false,
-                    },
+                    Instruction::create_tokens(Card(5296), 1),
                     Instruction::LoseLife(PlayerSet::Controller, 2),
                 ],
             },

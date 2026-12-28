@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
         &[
-            Instruction::CreateTokens {
-                token: Card(5328),
-                amount: 4,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5328), 4),
             Instruction::PutCreatureCounters {
                 creatures: CreatureSet::YOURS,
                 kind: CounterKind::PlusOne,

@@ -4,10 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Creature),
         &[
             Instruction::Exile,
-            Instruction::CreateTokensFor {
+            Instruction::CreateTokens {
                 players: PlayerSet::TargetController,
                 token: Card(5493),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: false,
             },
         ],

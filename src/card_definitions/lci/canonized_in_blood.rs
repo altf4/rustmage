@@ -32,11 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: VAMPIRE_DEMON,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(VAMPIRE_DEMON, 1)],
         sorcery: false,
         once_per_turn: false,
     }],

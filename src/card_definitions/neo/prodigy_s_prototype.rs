@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSubtypeAttackDeclaration("Vehicle"),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(7491),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card(7491), 1)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

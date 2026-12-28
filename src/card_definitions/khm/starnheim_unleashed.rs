@@ -3,17 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfSpellWasForetold { skip: 2 },
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(9294),
                 amount: AmountValue::ChosenX,
                 tapped: false,
             },
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(9294),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(9294), 1),
         ],
     ),
     extras: &CardExtras {

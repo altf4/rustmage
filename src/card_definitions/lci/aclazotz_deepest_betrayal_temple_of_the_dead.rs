@@ -31,11 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kinds: 2,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: BAT,
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(BAT, 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,

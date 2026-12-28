@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Take the Elevator — Create three 1/1 colorless Hero creature tokens.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5328),
-                amount: 3,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5328), 3)],
         },
         SpellMode {
             text: "Take 59 Flights of Stairs — Tap up to three target creatures. Put a stun counter on one of them.",

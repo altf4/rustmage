@@ -26,11 +26,7 @@ const ANTHEM: StaticModifier = StaticModifier {
         toughness: 1,
     },
 };
-const KNIGHT: &[Instruction] = &[Instruction::CreateTokens {
-    token: Card::from_catalogue_id(5259),
-    amount: 1,
-    tapped: false,
-}];
+const KNIGHT: &[Instruction] = &[Instruction::create_tokens(Card::from_catalogue_id(5259), 1)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

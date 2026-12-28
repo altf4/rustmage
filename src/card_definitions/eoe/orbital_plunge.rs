@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::DamageForExcess(AmountValue::Fixed(6)),
             Instruction::IfNoExcessDamage { skip: 1 },
-            Instruction::CreateTokens {
-                token: Card(5238),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5238), 1),
         ],
     ),
     ..CardRules::EMPTY

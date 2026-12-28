@@ -29,11 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Investigate twice.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokens {
-                    token: Card(5296),
-                    amount: 2,
-                    tapped: false,
-                }],
+                program: &[Instruction::create_tokens(Card(5296), 2)],
             },
         ])],
     }],

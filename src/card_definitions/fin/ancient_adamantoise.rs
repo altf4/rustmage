@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ExileDepartedSource,
-                Instruction::CreateTokens {
-                    token: Card(5302),
-                    amount: 10,
-                    tapped: true,
-                },
+                Instruction::create_tapped_tokens(Card(5302), 10),
             ],
         },
     ],

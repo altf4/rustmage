@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             include_source: true,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::CreateTokens {
-            token: Card(5278),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card(5278), 1)],
     }],
     activated: &[],
     enters: Counters {

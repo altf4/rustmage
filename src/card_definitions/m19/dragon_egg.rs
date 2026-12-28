@@ -5,11 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(11894),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(
+            Card::from_catalogue_id(11894),
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

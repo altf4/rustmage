@@ -23,11 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::SacrificeSource,
-                Instruction::CreateTokens {
-                    token: Card(5388),
-                    amount: 3,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(5388), 3),
             ],
         },
     ],

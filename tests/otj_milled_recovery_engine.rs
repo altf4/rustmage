@@ -27,11 +27,7 @@ const NATURALIST: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: TREASURE,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(TREASURE, 1),
         ],
     }],
     ..CardRules::EMPTY

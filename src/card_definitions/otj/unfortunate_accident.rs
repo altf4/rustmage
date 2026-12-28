@@ -1,8 +1,4 @@
-const CREATE: Instruction = Instruction::CreateTokens {
-    token: Card(5612),
-    amount: 1,
-    tapped: false,
-};
+const CREATE: Instruction = Instruction::create_tokens(Card(5612), 1);
 const DESTROY: ManaCost = ManaCost {
     colored: [0, 0, 1, 0, 0, 0],
     generic: 2,

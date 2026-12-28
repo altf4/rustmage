@@ -1,7 +1,7 @@
 //! Target-conditional prices on the spell's caster and on an exact grant.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const DISCOUNT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {

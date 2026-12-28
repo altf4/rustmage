@@ -9345,20 +9345,6 @@ pub enum Instruction {
     /// Deal a live amount of damage to the exact event object without targeting.
     DamageToEventObjectScaled(AmountValue),
     DamagePlayersScaled(PlayerSet, AmountValue),
-    /// Each specified player creates a batch using the same sampled amount, less the stated offset.
-    CreateTokensForScaled {
-        players: PlayerSet,
-        token: Card,
-        amount: AmountValue,
-        subtract: u16,
-        tapped: bool,
-    },
-    CreateTokensFor {
-        players: PlayerSet,
-        token: Card,
-        amount: u16,
-        tapped: bool,
-    },
     UntapSource,
     RemoveFromCombat(Subject),
     /// Untap the exact non-targeted object captured by an event packet.
@@ -10372,11 +10358,6 @@ pub enum Instruction {
     CreateTokensForChosenCreatureType {
         token: Card,
     },
-    CreateTokensScaled {
-        token: Card,
-        amount: AmountValue,
-        tapped: bool,
-    },
     /// Remember the exact entrants of one replacement-aware token event.
     CreateTokensScaledRememberEntrants {
         token: Card,
@@ -10544,9 +10525,11 @@ pub enum Instruction {
     },
     /// Create heterogeneous fixed token groups as a single replacement event.
     CreateTokenBatch(&'static [crate::engine::replacements::TokenGroupView]),
+    /// Sample the count once before any selected player's replacements.
     CreateTokens {
+        players: PlayerSet,
         token: Card,
-        amount: u16,
+        amount: AmountValue,
         tapped: bool,
     },
     DrawPowerOfTwoChosenX(PlayerSet),
@@ -10787,6 +10770,24 @@ pub enum Instruction {
 }
 
 impl Instruction {
+    pub const fn create_tokens(token: Card, amount: u16) -> Self {
+        Self::CreateTokens {
+            players: PlayerSet::Controller,
+            token,
+            amount: AmountValue::Fixed(amount),
+            tapped: false,
+        }
+    }
+
+    pub const fn create_tapped_tokens(token: Card, amount: u16) -> Self {
+        Self::CreateTokens {
+            players: PlayerSet::Controller,
+            token,
+            amount: AmountValue::Fixed(amount),
+            tapped: true,
+        }
+    }
+
     /// Search your library. A hidden quality permits finding fewer cards.
     pub const fn search(spec: SearchSpec) -> Self {
         Self::SearchFor {
@@ -11309,6 +11310,11 @@ pub enum AmountValue {
         value: &'static AmountValue,
         factor: u16,
     },
+    /// A nonnegative quantity such as X minus one.
+    Reduced {
+        value: &'static AmountValue,
+        by: u16,
+    },
     Divided {
         value: &'static AmountValue,
         divisor: std::num::NonZeroU16,
@@ -11328,9 +11334,9 @@ impl AmountValue {
         std::iter::from_fn(move || {
             loop {
                 match current.take().or_else(|| others.pop())? {
-                    Self::Multiple { value, .. } | Self::Divided { value, .. } => {
-                        current = Some(*value)
-                    }
+                    Self::Multiple { value, .. }
+                    | Self::Reduced { value, .. }
+                    | Self::Divided { value, .. } => current = Some(*value),
                     Self::Sum(terms) => others.extend(terms.iter().rev().copied()),
                     leaf => return Some(leaf),
                 }

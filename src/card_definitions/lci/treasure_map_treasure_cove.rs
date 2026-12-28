@@ -26,11 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::RemoveAllSourceCounters(CounterKind::Landmark),
             Instruction::TransformSource,
-            Instruction::CreateTokens {
-                token: Card(5302),
-                amount: 3,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5302), 3),
         ],
         sorcery: false,
         once_per_turn: false,

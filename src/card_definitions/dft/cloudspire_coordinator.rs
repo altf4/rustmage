@@ -16,7 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card(5422),
             amount: AmountValue::Stat(StatValue::MountOrVehicleEntriesThisTurn),
             tapped: false,

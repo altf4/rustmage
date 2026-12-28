@@ -3,7 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(object(18)),
         &[
             Instruction::DestroyCounted { kinds: 16 },
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(5302),
                 amount: AmountValue::MovedCount,
                 tapped: false,

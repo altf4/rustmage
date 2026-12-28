@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
             },
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: INSECT,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(INSECT, 1),
         ],
     }],
     ..CardRules::EMPTY

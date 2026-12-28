@@ -20,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Create a 4/4 white and blue Elemental creature token.",
                     targets: TargetPlan::NONE,
-                    program: &[Instruction::CreateTokens {
-                        token: Card(5547),
-                        amount: 1,
-                        tapped: false,
-                    }],
+                    program: &[Instruction::create_tokens(Card(5547), 1)],
                 },
                 SpellMode {
                     text: "Put a +1/+1 counter on each creature you control.",

@@ -6,10 +6,10 @@ const ARTIFACT: TargetSpec = TargetSpec::one(object(16));
 const DAMAGE: Instruction = Instruction::Damage(2);
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 2);
 const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, 2);
-const TREASURE: Instruction = Instruction::CreateTokensFor {
+const TREASURE: Instruction = Instruction::CreateTokens {
     players: PlayerSet::Targeted,
     token: Card::from_catalogue_id(5302),
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     tapped: false,
 };
 const SECOND: Instruction = Instruction::SelectGroup(1);

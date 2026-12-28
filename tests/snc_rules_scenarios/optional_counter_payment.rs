@@ -21,11 +21,7 @@ const WARDEN: CardRules = CardRules {
                 skip: 2,
             },
             Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::CreateTokens {
-                token: SPIRIT,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(SPIRIT, 1),
         ],
     }],
     ..CardRules::EMPTY

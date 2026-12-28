@@ -18,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEntersOrAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5323),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5323), 2),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::Count(RATS),

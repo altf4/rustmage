@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SourceCombatDamageToPlayer,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateTokens {
-                token: Card(5324),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5324), 2),
             Instruction::SacrificeSource,
         ],
     }],

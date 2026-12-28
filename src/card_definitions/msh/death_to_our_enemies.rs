@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::CreateTokens {
-                    token: Card(5302),
-                    amount: 1,
-                    tapped: true,
-                },
+                Instruction::create_tapped_tokens(Card(5302), 1),
                 Instruction::PutCounters {
                     subject: Subject::Source,
                     kind: CounterKind::Plan,

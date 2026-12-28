@@ -104,11 +104,7 @@ const EXILE_CARD_CHECK_KIND: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::ExileAllTargets,
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5255),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5255), 1),
             Instruction::Skip(1),
             Instruction::ExileAllTargets,
         ],

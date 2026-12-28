@@ -1,7 +1,7 @@
 //! Hand abilities that return an unblocked attacker and choose a new defender on entry.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const PRICE: ManaCost = ManaCost {

@@ -5,20 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfCast,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(13274),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(13274), 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfCycled,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(13274),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(13274), 1)],
         },
     ],
     activated: &[ActivatedAbility {

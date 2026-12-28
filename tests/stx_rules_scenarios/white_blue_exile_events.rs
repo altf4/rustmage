@@ -54,11 +54,7 @@ const COUNTER_EXILE: CardRules = CardRules {
 const TOKEN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5324),
-            amount: 1,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5324), 1)],
     ),
     ..CardRules::EMPTY
 };

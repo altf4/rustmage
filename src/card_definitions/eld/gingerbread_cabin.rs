@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersUntapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: FOOD,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(FOOD, 1)],
     }],
     ..CardRules::EMPTY
 };

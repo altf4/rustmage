@@ -2,12 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokensFor {
-            players: PlayerSet::Controller,
-            token: Card::from_catalogue_id(11680),
-            amount: 3,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(
+            Card::from_catalogue_id(11680),
+            3,
+        )],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(11572)),

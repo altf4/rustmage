@@ -17,11 +17,7 @@ const RECRUIT: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: SOLDIER,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(SOLDIER, 1)],
     }],
     ..CardRules::EMPTY
 };

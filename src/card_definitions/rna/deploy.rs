@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokens {
-                token: Card(5266),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5266), 2),
             Instruction::GainLifeScaled(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(CountFilter {

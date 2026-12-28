@@ -6,10 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Player {
             opponent_only: true,
         }),
-        program: &[Instruction::CreateTokensFor {
+        program: &[Instruction::CreateTokens {
             players: PlayerSet::Each,
             token: Card::from_catalogue_id(6972),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             tapped: true,
         }],
     }],

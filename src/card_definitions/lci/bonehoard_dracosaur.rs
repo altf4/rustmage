@@ -21,20 +21,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 land: true,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: DINOSAUR,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(DINOSAUR, 1),
             Instruction::IfExiledLibraryCard {
                 land: false,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: TREASURE,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(TREASURE, 1),
         ],
     }],
     ..CardRules::EMPTY

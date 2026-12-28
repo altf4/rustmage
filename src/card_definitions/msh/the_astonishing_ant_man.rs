@@ -37,7 +37,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SourceCounterCost {
                 kind: CounterKind::PlusOne,
             },
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card(5249),
                 amount: AmountValue::PaidSourceCounterQuantity(CounterKind::PlusOne),
                 tapped: false,

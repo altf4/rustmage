@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::EachPlayerSacrificesCreatures(3),
-            Instruction::CreateTokens {
-                token: Card(5246),
-                amount: 3,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5246), 3),
         ],
     ),
     ..CardRules::EMPTY

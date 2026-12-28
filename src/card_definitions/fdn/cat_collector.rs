@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::CreateTokens {
-                token: Card(5246),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5246), 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::LifeGained {
@@ -17,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 own_turn: true,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::CreateTokens {
-                token: Card(5261),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5261), 1)],
         },
     ],
     activated: &[],

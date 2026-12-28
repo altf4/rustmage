@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Create three Treasure tokens",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(5302),
-                    amount: 3,
-                    tapped: false,
-                }],
+                program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 3)],
             },
         ])],
     }],

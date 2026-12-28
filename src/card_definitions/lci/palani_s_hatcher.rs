@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5571),
-                amount: 2,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::from_catalogue_id(5571), 2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {
@@ -67,11 +63,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                     optional_skip: None,
                 },
-                Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(5327),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card::from_catalogue_id(5327), 1),
             ],
         },
     ],

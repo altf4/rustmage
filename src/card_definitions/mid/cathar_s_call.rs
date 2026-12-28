@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5254),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card(5254), 1)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

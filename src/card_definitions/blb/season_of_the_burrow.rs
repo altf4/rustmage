@@ -1,8 +1,4 @@
-const RABBIT: Instruction = Instruction::CreateTokens {
-    token: Card(5285),
-    amount: 1,
-    tapped: false,
-};
+const RABBIT: Instruction = Instruction::create_tokens(Card(5285), 1);
 const DRAW: Instruction = Instruction::Draw(PlayerSet::TargetController, 1);
 const RESTORE: Instruction =
     Instruction::ReturnToBattlefieldWithCounters(&[(CounterKind::Indestructible, 1)]);

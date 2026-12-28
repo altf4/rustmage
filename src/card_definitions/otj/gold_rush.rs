@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 1,
         }),
         &[
-            Instruction::CreateTokens {
-                token: TREASURE,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(TREASURE, 1),
             Instruction::GrowScaled {
                 subject: Subject::Targets,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {

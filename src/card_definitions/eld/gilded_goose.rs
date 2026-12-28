@@ -1,8 +1,4 @@
-const FOOD: Instruction = Instruction::CreateTokens {
-    token: Card::from_catalogue_id(5246),
-    amount: 1,
-    tapped: false,
-};
+const FOOD: Instruction = Instruction::create_tokens(Card::from_catalogue_id(5246), 1);
 const MAKE_FOOD: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     guard: ActivationGuard::Always,

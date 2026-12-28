@@ -4,20 +4,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensFor {
+            program: &[Instruction::CreateTokens {
                 players: PlayerSet::Opponent,
                 token: Card::from_catalogue_id(7495),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: false,
             }],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensFor {
+            program: &[Instruction::CreateTokens {
                 players: PlayerSet::Opponent,
                 token: Card::from_catalogue_id(7495),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: false,
             }],
         },

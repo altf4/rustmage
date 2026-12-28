@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 counters: AmountValue::Fixed(1),
             },
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: Card(5467),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5467), 1),
         ],
     ),
     extras: &CardExtras {

@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: MOUSE,
-            amount: 2,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(MOUSE, 2)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost::ZERO,

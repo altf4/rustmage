@@ -737,11 +737,7 @@ impl Game {
                 Instruction::ExileDeathCounterTotalUntilNextEnd
                     | Instruction::PutEventCountersOnTargets
                     | Instruction::PutEventCounters { .. }
-                    | Instruction::CreateTokensScaled {
-                        amount: AmountValue::DepartureCounterCount(_),
-                        ..
-                    }
-                    | Instruction::CreateTokensForScaled {
+                    | Instruction::CreateTokens {
                         amount: AmountValue::DepartureCounterCount(_),
                         ..
                     }

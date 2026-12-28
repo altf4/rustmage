@@ -1981,7 +1981,10 @@ impl Game {
             }
             AmountValue::OpponentLifeLossShortfall(threshold) => u128::from(threshold)
                 .saturating_sub(self.state.players[owner.other().index()].life_lost_this_turn),
-            AmountValue::Divided { .. } | AmountValue::Multiple { .. } | AmountValue::Sum(_) => {
+            AmountValue::Divided { .. }
+            | AmountValue::Reduced { .. }
+            | AmountValue::Multiple { .. }
+            | AmountValue::Sum(_) => {
                 unreachable!()
             }
         })

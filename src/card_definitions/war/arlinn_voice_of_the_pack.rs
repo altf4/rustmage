@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[loyalty(
         -2,
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5412),
-            amount: 1,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5412), 1)],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 0,

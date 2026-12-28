@@ -255,11 +255,7 @@ fn simultaneous_mana_cost_taps_trigger_once_for_only_controlled_nontoken_merfolk
                 nontoken: true,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: MERFOLK,
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(MERFOLK, 1)],
         }],
         ..CardRules::EMPTY
     };

@@ -270,26 +270,10 @@ const SYNTHETIC_FACTORIES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5531),
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5532),
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5533),
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5534),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5531), 1),
+            Instruction::create_tokens(Card::from_catalogue_id(5532), 1),
+            Instruction::create_tokens(Card::from_catalogue_id(5533), 1),
+            Instruction::create_tokens(Card::from_catalogue_id(5534), 1),
             Instruction::CreateEmblem(Card::from_catalogue_id(5535)),
         ],
     ),

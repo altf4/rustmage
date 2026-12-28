@@ -1,8 +1,4 @@
-const CITIZEN: Instruction = Instruction::CreateTokens {
-    token: Card::from_catalogue_id(11161),
-    amount: 1,
-    tapped: false,
-};
+const CITIZEN: Instruction = Instruction::create_tokens(Card::from_catalogue_id(11161), 1);
 const RETURN_TARGET: TargetSpec = TargetSpec::one(TargetRule::Filtered {
     base: &TargetRule::Object {
         zone: TargetZone::Graveyard,

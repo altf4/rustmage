@@ -28,11 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..WHITE.cost
             },
-            program: &[Instruction::CreateTokens {
-                token: HUMAN,
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(HUMAN, 1)],
             ..WHITE
         },
     ],

@@ -2,11 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5258),
-            amount: 3,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5258), 3)],
     ),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
@@ -29,11 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5258),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card::from_catalogue_id(5258), 1)],
     }],
     ..CardRules::EMPTY
 };

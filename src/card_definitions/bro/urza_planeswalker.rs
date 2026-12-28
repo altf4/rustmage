@@ -48,12 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensFor {
-                players: PlayerSet::Controller,
-                token: Card::from_catalogue_id(6973),
-                amount: 2,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::from_catalogue_id(6973), 2)],
             sorcery: true,
             once_per_turn: false,
         },

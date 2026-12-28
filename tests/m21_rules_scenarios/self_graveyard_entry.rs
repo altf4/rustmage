@@ -17,11 +17,7 @@ const ENTRANT: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ExileBattlefieldSourceOrSkip(1),
-            Instruction::CreateTokens {
-                token: DEMON,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(DEMON, 1),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

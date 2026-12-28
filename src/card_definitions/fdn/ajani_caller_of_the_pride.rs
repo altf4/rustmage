@@ -82,7 +82,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-8),
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::CreateTokensScaled {
+            program: &[Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card(5332),
                 amount: AmountValue::Stat(StatValue::ControllerLife),
                 tapped: false,

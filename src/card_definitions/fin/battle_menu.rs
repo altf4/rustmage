@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Attack — Create a 2/2 white Knight creature token.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::CreateTokens {
-                token: Card(5236),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5236), 1)],
         },
         SpellMode {
             text: "Ability — Target creature gets +0/+4 until end of turn.",

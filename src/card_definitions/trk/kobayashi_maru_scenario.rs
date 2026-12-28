@@ -35,11 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Transport — Create two 1/1 red Officer creature tokens.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokens {
-                    token: Card(6008),
-                    amount: 2,
-                    tapped: false,
-                }],
+                program: &[Instruction::create_tokens(Card(6008), 2)],
             },
             SpellMode {
                 text: "Abandon Ship — You lose the game.",

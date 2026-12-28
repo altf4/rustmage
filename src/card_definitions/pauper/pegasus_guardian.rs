@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::PermanentLeftBattlefieldThisTurn,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(16565),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card(16565), 1)],
     }],
     extras: &CardExtras {
         adventure_identity: Some("Pegasus Guardian // Rescue the Foal"),

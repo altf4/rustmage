@@ -78,11 +78,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-2),
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::KaitoNinjaToken,
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card::KaitoNinjaToken, 1)],
             sorcery: true,
             once_per_turn: false,
         },

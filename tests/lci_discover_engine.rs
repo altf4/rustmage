@@ -236,7 +236,8 @@ const DISCOVER_WITH_TREASURE: CardRules = spell(
     TargetPlan::NONE,
     &[
         Instruction::Discover(10),
-        Instruction::CreateTokensScaled {
+        Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: TREASURE,
             amount: AmountValue::DiscoverManaValueShortfall,
             tapped: true,

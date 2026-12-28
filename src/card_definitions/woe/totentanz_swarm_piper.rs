@@ -1,8 +1,4 @@
-const CREATE_RAT: &[Instruction] = &[Instruction::CreateTokens {
-    token: Card(5323),
-    amount: 1,
-    tapped: false,
-}];
+const CREATE_RAT: &[Instruction] = &[Instruction::create_tokens(Card(5323), 1)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),

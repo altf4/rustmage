@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Spell),
         &[
             Instruction::IfKicked { skip: 1 },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5318),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5318), 1),
             Instruction::CounterUnlessPayScaled {
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

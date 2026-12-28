@@ -3,7 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::Discover(10),
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card(5302),
                 amount: AmountValue::DiscoverManaValueShortfall,
                 tapped: true,

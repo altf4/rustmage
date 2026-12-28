@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_each_turn: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5241),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card::from_catalogue_id(5241), 1)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,

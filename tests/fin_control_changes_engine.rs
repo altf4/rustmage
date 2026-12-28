@@ -10,11 +10,7 @@ const WATCH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OpponentTakesPermanent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: TREASURE,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(TREASURE, 1)],
     }],
     ..CardRules::EMPTY
 };
@@ -97,7 +93,8 @@ const PASS_CONTROL: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::DrawScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: TREASURE,
                 amount: AmountValue::DamageEventAmount,
                 tapped: true,

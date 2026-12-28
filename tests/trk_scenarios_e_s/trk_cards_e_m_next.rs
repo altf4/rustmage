@@ -498,11 +498,7 @@ fn genesis_device_searches_basic_or_planet_then_trades_sacrificed_lands_for_land
 const CREATE_TWO_TREASURES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5302),
-            amount: 2,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5302), 2)],
     ),
     ..CardRules::EMPTY
 };

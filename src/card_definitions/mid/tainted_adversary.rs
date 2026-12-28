@@ -22,7 +22,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::ChosenX,
                 },
-                Instruction::CreateTokensScaled {
+                Instruction::CreateTokens {
+                    players: PlayerSet::Controller,
                     token: Card(8111),
                     amount: AmountValue::Sum(&[AmountValue::ChosenX, AmountValue::ChosenX]),
                     tapped: false,

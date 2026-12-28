@@ -56,11 +56,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(7492),
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(7492), 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,

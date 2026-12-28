@@ -11,11 +11,7 @@ const MONK: Card = Card(5709);
 const BOULDER: Card = Card(5710);
 
 const fn create(token: Card) -> Instruction {
-    Instruction::CreateTokens {
-        token,
-        amount: 1,
-        tapped: false,
-    }
+    Instruction::create_tokens(token, 1)
 }
 
 const FACTORIES: CardRules = CardRules {

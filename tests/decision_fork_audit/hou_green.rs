@@ -7,25 +7,17 @@ pub(super) fn exercise(audit: &mut Audit) {
 }
 
 fn mixed_named_search(audit: &mut Audit) {
+    const SEARCH: CardRules = spell(&[Instruction::SearchLibraryGraveyardDifferentNames(
+        SearchSpec::reveal_to_hand(
+            SearchFilter::AnyOf(&[
+                SearchFilter::Name("Hill Giant"),
+                SearchFilter::Name("Llanowar Elves"),
+            ]),
+            2,
+        ),
+    )]);
     let mut trial = Deal::new(&["Faithless Looting", "Divination", "Hill Giant"])
-        .rules(
-            "Divination",
-            &CardRules {
-                effect: Effect::Spell(
-                    TargetPlan::NONE,
-                    &[Instruction::SearchLibraryGraveyardDifferentNames(
-                        SearchSpec::reveal_to_hand(
-                            SearchFilter::AnyOf(&[
-                                SearchFilter::Name("Hill Giant"),
-                                SearchFilter::Name("Llanowar Elves"),
-                            ]),
-                            2,
-                        ),
-                    )],
-                ),
-                ..CardRules::EMPTY
-            },
-        )
+        .rules("Divination", &SEARCH)
         .top(&["Island", "Island", "Llanowar Elves"])
         .start(audit);
     let giant = trial.id("Hill Giant");

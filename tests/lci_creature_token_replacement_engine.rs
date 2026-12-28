@@ -65,14 +65,7 @@ const MIXED: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const SINGLE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: SPIRIT,
-            amount: 1,
-            tapped: false,
-        }],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::create_tokens(SPIRIT, 1)]),
     ..CardRules::EMPTY
 };
 const ARTIFACT_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {

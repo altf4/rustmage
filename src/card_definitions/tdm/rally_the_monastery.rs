@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Create two Monks",
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5486),
-                amount: 2,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(Card(5486), 2)],
         },
         SpellMode {
             text: "Pump up to two creatures",

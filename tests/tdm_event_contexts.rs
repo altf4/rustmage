@@ -105,11 +105,7 @@ const CEREMONY: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::DestroyEntering,
-            Instruction::CreateTokens {
-                token: ZOMBIE,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(ZOMBIE, 1),
         ],
     }],
     ..CardRules::EMPTY
