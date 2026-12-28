@@ -12,6 +12,7 @@ use std::rc::Rc;
 #[cfg(feature = "test-support")]
 thread_local! {
     static TYPE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static LOYALTY_TIMELINE_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static LOYALTY_KIND_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CHARACTERISTIC_RELATION_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CHARACTERISTIC_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -37,6 +38,10 @@ pub(super) fn animation_reads(_n: usize) {
 impl Game {
     pub fn take_animation_reads() -> usize {
         ANIMATION_READS.replace(0)
+    }
+
+    pub fn take_loyalty_timeline_rows() -> usize {
+        LOYALTY_TIMELINE_ROWS.replace(0)
     }
 
     pub fn take_loyalty_kind_provider_rows() -> usize {
@@ -740,6 +745,10 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
         changes.extend(
             loyalty_creature_effects(world)
                 .iter()
+                .inspect(|_| {
+                    #[cfg(feature = "test-support")]
+                    LOYALTY_TIMELINE_ROWS.set(LOYALTY_TIMELINE_ROWS.get().saturating_add(1));
+                })
                 .map(|&timestamp| (timestamp, CardTypeChange::LoyaltyPlaneswalkerCreature)),
         );
     }

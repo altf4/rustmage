@@ -518,9 +518,9 @@ fn exact_planeswalker_stack_incidence_reads_loyalty_type_providers_once() {
         announce(&mut game, spell, &targets);
 
         let counter_targets = |game: &Game| {
-            let source = game.activation_packet(defender, guard, 0);
             let mut choices = Vec::new();
             ability_evaluation::during_visit(game, || {
+                let source = game.activation_packet(defender, guard, 0);
                 game.visit_item_targets(
                     &source,
                     TargetRule::SpellOrAbilityTargetsYouOrControlledCreature,
@@ -880,4 +880,67 @@ fn latest_effective_universal_subtype_source_respects_lignify_and_entry_modes() 
     }
     assert!(game.object_view(creature).has_subtype("Treefolk"));
     assert!(!game.object_view(creature).has_subtype("Merfolk"));
+}
+
+#[test]
+fn multiple_active_sparks_have_at_most_one_application_in_each_local_type_interval() {
+    let definition = Card::from_name("Cerulean Drake").unwrap();
+    let convert = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (definition, &STORMTAMER_RULES),
+        (Card::Shock, &WIDE_PERMANENT_TARGETS),
+        (convert, &WIDE_TYPE_FORMS),
+    ]);
+    let caster = Player::P0;
+    let defender = caster.other();
+    for (providers, walkers) in [(8, 8), (8, 24), (24, 24)] {
+        let mut game = scenario(caster);
+        let guard = spawn(&mut game, defender, definition, Zone::Battlefield);
+        put(&mut game, defender, "Mirror Box", Zone::Battlefield);
+        for _ in 0..providers {
+            put(&mut game, caster, "Spark Rupture", Zone::Battlefield);
+        }
+        let mut targets: Vec<_> = (0..walkers + 1)
+            .map(|_| {
+                let walker = put(
+                    &mut game,
+                    defender,
+                    "Chandra, Novice Pyromancer",
+                    Zone::Battlefield,
+                );
+                game.add_counter(walker, CounterKind::Loyalty, 4);
+                Target::Card(walker)
+            })
+            .collect();
+        let conversion = spawn(&mut game, caster, convert, Zone::Hand);
+        announce(&mut game, conversion, &targets[..walkers]);
+        settle(&mut game);
+        let Target::Card(witness) = targets.pop().unwrap() else {
+            unreachable!()
+        };
+        assert!(game.is_creature(witness));
+        targets.push(Target::Card(witness));
+        let spell = spawn(&mut game, caster, Card::Shock, Zone::Hand);
+        announce(&mut game, spell, &targets);
+
+        Game::take_loyalty_timeline_rows();
+        let mut choices = Vec::new();
+        ability_evaluation::during_visit(&game, || {
+            let source = game.activation_packet(defender, guard, 0);
+            game.visit_item_targets(
+                &source,
+                TargetRule::SpellOrAbilityTargetsYouOrControlledCreature,
+                |target| {
+                    choices.push(target);
+                    false
+                },
+            );
+        });
+        assert_eq!(choices, [Target::Spell(spell)]);
+        let rows = Game::take_loyalty_timeline_rows();
+        assert!(
+            rows <= 5 * (providers + walkers),
+            "{providers} active Sparks and {walkers} loyalty-bearing targets visited {rows} timeline rows",
+        );
+    }
 }
