@@ -1775,6 +1775,7 @@ impl Game {
             | AmountValue::TargetPermanentStat { .. }
             | AmountValue::TargetPermanentManaValue(_)
             | AmountValue::TargetCardManaValue(_)
+            | AmountValue::TargetSpellManaValue(_)
             | AmountValue::TargetCardsTotalManaValue(_)
             | AmountValue::TargetDamagedThisTurn(_)
             | AmountValue::TargetNoncombatDamagedThisTurn(_)

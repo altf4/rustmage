@@ -1010,6 +1010,16 @@ impl Game {
                     .then(|| u128::from(self.object_mana_value(id)))
                 })
                 .unwrap_or(0),
+            AmountValue::TargetSpellManaValue(group) => item
+                .targets
+                .iter()
+                .find(|bound| {
+                    bound.group == group
+                        && matches!(bound.target, Target::Spell(_) | Target::Stack(_))
+                })
+                .and_then(|bound| self.bound_stack_item(bound))
+                .filter(|target| target.kind == StackKind::Spell)
+                .map_or(0, |target| u128::from(target.mana_value())),
             AmountValue::TargetCardsTotalManaValue(group) => item
                 .targets
                 .iter()

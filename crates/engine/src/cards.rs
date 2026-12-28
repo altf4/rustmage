@@ -10839,6 +10839,8 @@ pub enum AmountValue {
     },
     /// Current mana value of the exact, surviving card target in this group.
     TargetCardManaValue(u16),
+    /// Mana value of the exact stack spell bound in a single-target group.
+    TargetSpellManaValue(u16),
     /// Sum the current mana values of this group's surviving exact card targets.
     TargetCardsTotalManaValue(u16),
     /// Successful library-to-graveyard transitions for the surviving target this turn.

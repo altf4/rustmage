@@ -172,3 +172,78 @@ fn graveyard_restriction_blocks_printed_and_granted_activations_but_preserves_tr
         }
     }
 }
+
+const TREASURE: Card = Card::from_catalogue_id(5302);
+const COUNTER_FOR_VALUE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        &[
+            Instruction::RememberCount(AmountValue::TargetSpellManaValue(0)),
+            Instruction::Counter,
+            Instruction::CreateTokensScaled {
+                token: TREASURE,
+                amount: AmountValue::RememberedCount,
+                tapped: false,
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn treasure_count(game: &Game, player: Player) -> usize {
+    game.observe(player)
+        .objects
+        .iter()
+        .filter(|row| {
+            row.zone == Zone::Battlefield && row.controller == player && row.card == TREASURE
+        })
+        .count()
+}
+
+#[test]
+fn target_spell_mana_value_is_sampled_from_the_exact_packet_before_countering() {
+    let swindle = Card::from_name("Cancel").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(Card::Shock, &COPY_SPELL), (swindle, &COUNTER_FOR_VALUE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let original = put(&mut game, player, "Dread Summons", Zone::Hand);
+    let copier = spawn(&mut game, player, Card::Shock, Zone::Hand);
+    let first_counter = spawn(&mut game, player, swindle, Zone::Hand);
+    let second_counter = spawn(&mut game, player, swindle, Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: original });
+    act(&mut game, Action::ChooseX { value: 2 });
+    pay(&mut game);
+    assert_eq!(game.state.stack.last().unwrap().mana_value(), 4);
+    cast(&mut game, copier, Some(Target::Spell(original)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    let copy_id = copy.id;
+
+    cast(&mut game, first_counter, Some(Target::Stack(copy_id)));
+    let mut uncounterable = game.clone();
+    let mut stale = game.clone();
+    uncounterable.mark_spell_uncounterable(copy_id);
+    assert!(stale.counter_stack_item(copy_id, false));
+
+    act(&mut uncounterable, Action::Pass);
+    act(&mut uncounterable, Action::Pass);
+    assert_eq!(uncounterable.state.stack.last().unwrap().id, copy_id);
+    assert_eq!(treasure_count(&uncounterable, player), 4);
+
+    act(&mut stale, Action::Pass);
+    act(&mut stale, Action::Pass);
+    assert_eq!(treasure_count(&stale, player), 0);
+
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(game.object_view(original).zone, Zone::Stack);
+    assert_eq!(treasure_count(&game, player), 4);
+    cast(&mut game, second_counter, Some(Target::Spell(original)));
+    settle(&mut game);
+    assert_eq!(game.object_view(original).zone, Zone::Graveyard);
+    assert_eq!(treasure_count(&game, player), 8);
+}
