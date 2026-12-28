@@ -429,7 +429,12 @@ const TOUCH: CardRules = CardRules {
         )],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            kinds: 16,
+            subject: DepartureSubject::AttachedToSource,
+            destinations: &[Zone::Graveyard],
+            ..DepartureRule::ANY
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::ReturnEventCardToHand],
     }],
