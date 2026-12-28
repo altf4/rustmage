@@ -23,7 +23,7 @@ const ADMIRAL: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             },
-            predicate: TargetPredicate::Permanent,
+            predicate: &TargetPredicate::Permanent,
         })),
         program: &[Instruction::GainControl {
             subject: Subject::Targets,
