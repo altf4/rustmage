@@ -542,6 +542,32 @@ fn targeted_permanent_prevention_blocks_outgoing_damage() {
     settle(&mut game);
     deal_test_damage(&mut game, dealer, Target::Player(player), 3, true);
     assert_eq!(game.observe(player).players[player.index()].life, 20);
+
+    let other_source = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    deal_test_damage(&mut game, other_source, Target::Card(dealer), 2, true);
+    assert_eq!(game.object_view(dealer).damage, 2);
+
+    for active in [player.other(), player] {
+        let turn = game.state.turn;
+        for _ in 0..32 {
+            if game.state.turn != turn {
+                break;
+            }
+            choose(&mut game, |action| {
+                matches!(
+                    action,
+                    Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+                )
+            });
+        }
+        assert_eq!(game.state.active, active);
+        assert_ne!(game.state.turn, turn);
+        deal_test_damage(&mut game, dealer, Target::Player(player), 3, true);
+        assert_eq!(
+            game.observe(player).players[player.index()].life,
+            if active == player { 17 } else { 20 }
+        );
+    }
 }
 
 #[test]
@@ -562,4 +588,219 @@ fn gideon_emblem_checks_live_control_for_loss_and_opponent_win() {
     assert_eq!(game.state_based_game_losses(), [false, false]);
     game.try_win_game(opponent);
     assert!(game.outcome().is_none());
+
+    game.state.players[player.index()].life = 20;
+    let remove = put(&mut game, player, "Hero's Downfall", Zone::Hand);
+    cast(&mut game, remove, Some(Target::Card(gideon)));
+    settle(&mut game);
+    assert_eq!(game.object_view(gideon).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(other_gideon).zone, Zone::Battlefield);
+    game.state.players[player.index()].life = 0;
+    assert_eq!(game.state_based_game_losses(), [true, false]);
+    game.try_win_game(opponent);
+    assert_eq!(game.outcome(), Some(Outcome::Winner(opponent)));
+}
+
+#[test]
+fn vizier_counter_order_changes_entry_result_and_restores_the_pending_entrant() {
+    const ENTERS: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        enters: InitialCounters {
+            minus_one: 1,
+            plus_one: 0,
+            loyalty: 0,
+            stun: 0,
+            lore: 0,
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &VIZIER), (Card::HillGiant, &ENTERS)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let vizier = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let doubler = put(&mut game, player, "Doubling Season", Zone::Battlefield);
+    let entrant = put(&mut game, player, "Hill Giant", Zone::Hand);
+    cast(&mut game, entrant, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let reduce = Action::ChooseReplacement {
+        source: game.object_ref(vizier),
+        ability: 0,
+    };
+    let double = Action::ChooseReplacement {
+        source: game.object_ref(doubler),
+        ability: 1,
+    };
+    let menu = game.observe(player).replacement_choice.unwrap();
+    assert_eq!(menu.object.unwrap().card, entrant);
+    assert_eq!(menu.counters.unwrap().minus_one, 1);
+    let position = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == double)
+        .unwrap();
+    let snapshot = game.snapshot();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(player, game.revision(), position)
+        .unwrap();
+    act(&mut game, double);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(entrant).zone, Zone::Battlefield);
+    assert_eq!(game.counter_count(entrant, CounterKind::MinusOne), 1);
+    indexed.restore(&snapshot).unwrap();
+    act(&mut indexed, reduce);
+    assert_eq!(indexed.object_view(entrant).zone, Zone::Battlefield);
+    assert_eq!(indexed.counter_count(entrant, CounterKind::MinusOne), 0);
+}
+
+#[test]
+fn entering_vizier_cannot_replace_sibling_counters_in_the_same_batch() {
+    const ENTERS: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        enters: InitialCounters {
+            minus_one: 1,
+            plus_one: 0,
+            loyalty: 0,
+            stun: 0,
+            lore: 0,
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &VIZIER), (Card::HillGiant, &ENTERS)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let vizier = put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
+    let entrant = put(&mut game, player, "Hill Giant", Zone::Graveyard);
+    let raise = put(&mut game, player, "Rise of the Dark Realms", Zone::Hand);
+    cast(&mut game, raise, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(vizier).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(entrant).zone, Zone::Battlefield);
+    assert_eq!(game.counter_count(entrant, CounterKind::MinusOne), 1);
+}
+
+#[test]
+fn vizier_allows_paid_blight_when_the_cost_placement_is_reduced_to_zero() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &VIZIER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    put(&mut game, player, "Doubling Season", Zone::Battlefield);
+    let slinger = put(&mut game, player, "Sting-Slinger", Zone::Battlefield);
+    game.state.players[player.index()].mana = [0, 0, 0, 1, 0, 1];
+    let witness = game.object_ref(slinger);
+
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: slinger,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    for _ in 0..8 {
+        if game.state.announcing.is_none() {
+            break;
+        }
+        match game.state.pending {
+            Pending::CastCosts { .. } => {
+                let row = game
+                    .state
+                    .announcing
+                    .as_ref()
+                    .unwrap()
+                    .cast_costs
+                    .as_ref()
+                    .unwrap()
+                    .clauses
+                    .iter()
+                    .position(|row| !row.paid)
+                    .unwrap();
+                act(&mut game, Action::ChooseCastCost { clause: row as u16 });
+            }
+            Pending::AdditionalCost { .. } => {
+                act(&mut game, Action::ChooseAdditionalCost { object: witness });
+            }
+            Pending::PayCosts { .. } => {
+                if game.legal_actions().contains(&Action::BeginOrderedCosts) {
+                    act(&mut game, Action::BeginOrderedCosts);
+                } else {
+                    pay(&mut game);
+                }
+            }
+            ref pending => panic!("unexpected paid blight action {pending:?}"),
+        }
+    }
+    assert!(game.state.announcing.is_none());
+    assert!(game.object_view(slinger).tapped);
+    assert_eq!(game.counter_count(slinger, CounterKind::MinusOne), 0);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    settle(&mut game);
+    assert_eq!(
+        game.observe(player).players[player.other().index()].life,
+        18
+    );
+}
+
+#[test]
+fn hekma_respects_recipient_controller_and_unpreventable_damage() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Solemnity").unwrap(), &HEKMA)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Solemnity", Zone::Battlefield);
+    let ally = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let enemy = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    deal_test_damage(&mut game, ally, Target::Player(player), 2, true);
+    deal_test_damage(&mut game, enemy, Target::Card(ally), 2, true);
+    deal_test_damage(&mut game, enemy, Target::Player(player), 2, false);
+    assert_eq!(game.observe(player).players[player.index()].life, 16);
+    assert_eq!(game.object_view(ally).damage, 2);
+}
+
+#[test]
+fn intervention_matches_last_known_damager_name_and_only_current_own_permanents() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Solemnity").unwrap(), &INTERVENTION)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let effect = put(&mut game, player, "Solemnity", Zone::Hand);
+    cast(&mut game, effect, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::CardName(
+                rustmage::CardName::from_name("Mogg Fanatic").unwrap(),
+            ),
+        },
+    );
+    settle(&mut game);
+    let ally = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let enemy = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    for (target, expected_damage) in [(ally, 0), (enemy, 1)] {
+        let source = put(&mut game, player, "Mogg Fanatic", Zone::Battlefield);
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: source,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        }
+        assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+        settle(&mut game);
+        assert_eq!(game.object_view(target).damage, expected_damage);
+    }
 }

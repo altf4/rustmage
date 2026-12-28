@@ -88,3 +88,50 @@ fn akh_damage_replacement_continues_through_counter_replacement() {
     drop(t);
     audit.check(&[K::Replacement]);
 }
+
+#[test]
+fn akh_negative_entry_counters_keep_the_entrant_through_replacement_choice() {
+    const REDUCE: ReplacementSpec =
+        ReplacementSpec::ReduceControlledCreatureMinusOneCounterPlacement;
+    const VIZIER: CardRules = opener_with_replacement!(REDUCE);
+    const DOUBLE: CardRules = opener_with_replacement!(COUNTER_DOUBLE);
+    const ENTRANT: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        enters: InitialCounters {
+            minus_one: 1,
+            plus_one: 0,
+            loyalty: 0,
+            stun: 0,
+            lore: 0,
+        },
+        ..CardRules::EMPTY
+    };
+
+    let mut audit = Audit::default();
+    let mut t = Deal::new(&["Grizzly Bears", "Doubling Season", "Hill Giant"])
+        .rules("Grizzly Bears", &VIZIER)
+        .rules("Doubling Season", &DOUBLE)
+        .rules("Hill Giant", &ENTRANT)
+        .start(&mut audit);
+
+    let entrant = t.id("Hill Giant");
+    t.cast("Hill Giant", None);
+    t.pass();
+    assert_eq!(t.kind(), K::Replacement);
+    assert_eq!(t.game().actor(), Some(P0));
+    let initial = t.game().observe(P0).replacement_choice.unwrap();
+    assert_eq!(initial.object.unwrap().card, entrant);
+    assert_eq!(initial.counters.unwrap().minus_one, 1);
+    assert_eq!(initial.effects.len(), 2);
+    let reducer = t.game().object_ref(t.id("Grizzly Bears"));
+    t.act(Action::ChooseReplacement {
+        source: reducer,
+        ability: 0,
+    });
+
+    assert_eq!(t.kind(), K::Priority);
+    assert_eq!(t.game().object_view(entrant).zone, Zone::Battlefield);
+    assert_eq!(t.game().counter_count(entrant, CounterKind::MinusOne), 0);
+    drop(t);
+    audit.check(&[K::Replacement]);
+}
