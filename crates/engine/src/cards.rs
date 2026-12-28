@@ -7135,6 +7135,10 @@ pub enum Instruction {
         subtype: &'static str,
         minimum: u16,
     },
+    /// Win if any one effective name belongs to this many controlled artifacts.
+    WinIfSameNamedArtifacts {
+        minimum: u16,
+    },
     EndTurn,
     /// Definition-only modal trigger header; selected before targets, never executed.
     Modal(&'static [SpellMode]),

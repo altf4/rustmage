@@ -213,6 +213,36 @@ impl Game {
             self.state.pending = Pending::Terminal;
         }
     }
+    pub(super) fn has_same_named_artifacts(&self, player: Player, minimum: u16) -> bool {
+        if minimum == 0 {
+            return true;
+        }
+        use ability_world::CharacteristicWorld;
+        let world = self.characteristic_query();
+        let mut counts = std::collections::BTreeMap::<&str, u16>::new();
+        for (id, object) in self.state.objects.iter().enumerate() {
+            legality_work::relation_reads(1);
+            let id = id as CardId;
+            if object.zone != Zone::Battlefield
+                || object.controller != player
+                || world.kinds(id) & 16 == 0
+            {
+                continue;
+            }
+            let name = world.name(id);
+            if !name.is_empty() {
+                let count = counts
+                    .entry(crate::card_names::comparison_key(name))
+                    .or_default();
+                *count += 1;
+                if *count == minimum {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
     pub(super) fn distinct_subtype_names(&self, player: Player, subtype: &str) -> usize {
         let mut names = std::collections::BTreeSet::new();
         for (id, object) in self.state.objects.iter().enumerate() {

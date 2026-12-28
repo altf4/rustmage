@@ -20868,6 +20868,15 @@ impl Game {
                         }
                     }
                 }
+                Instruction::WinIfSameNamedArtifacts { minimum } => {
+                    if self.has_same_named_artifacts(item.controller, minimum) {
+                        self.try_win_game(item.controller);
+                        if self.state.outcome.is_some() {
+                            self.state.resolving = None;
+                            return Ok(());
+                        }
+                    }
+                }
                 Instruction::WinIfDistinctSubtypeNames { subtype, minimum } => {
                     if self.distinct_subtype_names(item.controller, subtype) >= usize::from(minimum)
                     {
