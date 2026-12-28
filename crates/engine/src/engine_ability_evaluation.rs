@@ -54,6 +54,7 @@ struct Layers {
     hand_card_counts: Option<[usize; 2]>,
     controlled_land_mana_types: [Option<[u8; 3]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
+    static_cast_restrictions: [Option<cast_permissions::StaticCastRestrictions>; 2],
     legendary_cast_enablers: [Option<bool>; 2],
     controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
     planeswalker_loyalty_blocked: Option<bool>,
@@ -144,6 +145,7 @@ pub(super) fn during_visit<T>(
             hand_card_counts: None,
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
+            static_cast_restrictions: [None; 2],
             legendary_cast_enablers: [None; 2],
             controlled_planeswalker_loyalty_twice: [None; 2],
             planeswalker_loyalty_blocked: None,
@@ -476,6 +478,25 @@ pub(super) fn noncreature_cast_limit(
         scope.noncreature_cast_limits[actor.index()] = Some(limit)
     });
     limit
+}
+
+/// All candidates in one visit see the same source availability and cast history.
+pub(super) fn static_cast_restrictions(
+    game: &Game,
+    actor: Player,
+    collect: impl FnOnce() -> cast_permissions::StaticCastRestrictions,
+) -> cast_permissions::StaticCastRestrictions {
+    let index = actor.index();
+    if let Some(restrictions) =
+        current(game, |scope| scope.static_cast_restrictions[index]).flatten()
+    {
+        return restrictions;
+    }
+    let restrictions = collect();
+    current(game, |scope| {
+        scope.static_cast_restrictions[index] = Some(restrictions)
+    });
+    restrictions
 }
 
 pub(super) fn legendary_cast_enabler(
