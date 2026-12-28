@@ -11,7 +11,13 @@ pub(super) fn pass_pair(g: &mut Game) {
     act(g, Action::Pass);
 }
 
-pub(super) fn pay_activation(g: &mut Game, id: CardId, slot: u16, payment: Mana, target: Option<Target>) {
+pub(super) fn pay_activation(
+    g: &mut Game,
+    id: CardId,
+    slot: u16,
+    payment: Mana,
+    target: Option<Target>,
+) {
     g.state.players[P.index()].mana = payment;
     announce_activation(g, id, slot);
     if let Some(choice) = g
