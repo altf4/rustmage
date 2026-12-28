@@ -1582,6 +1582,9 @@ impl EntryChoiceKind {
         if self == Self::NonlandNoncreatureCardType {
             return matches!(value, EntryChoiceValue::CardType(kind) if kind != NoncreatureCardType::Land);
         }
+        if self == Self::ArtifactCardName {
+            return matches!(value, EntryChoiceValue::CardName(name) if name.is_artifact());
+        }
         if self == Self::NonlandCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if !name.is_land());
         }
@@ -1597,7 +1600,7 @@ impl EntryChoiceKind {
         matches!(
             (self, value),
             (
-                Self::CardNameAfterOpponentHand | Self::CardName | Self::ArtifactCardName,
+                Self::CardNameAfterOpponentHand | Self::CardName,
                 EntryChoiceValue::CardName(_)
             ) | (
                 Self::NoncreatureCardTypeAfterOpponentHand,

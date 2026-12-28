@@ -52,6 +52,7 @@ struct AlternatingLibraryPicks {
 pub(super) enum LibrarySelectionCompletion {
     None,
     MayPutLookedTopInGraveyard,
+    MayPutLookedTopLandOrCreature,
     InspectOnly,
     RememberHandCount,
     RevealHandsInTurnOrder,
@@ -96,6 +97,7 @@ impl LibrarySelectionCompletion {
             && matches!(
                 self,
                 Self::MayPutLookedTopInGraveyard
+                    | Self::MayPutLookedTopLandOrCreature
                     | Self::InspectOnly
                     | Self::RememberEnteredCount(_)
             )
@@ -428,7 +430,7 @@ impl Game {
         item: &SpellView,
         amount: AmountValue,
     ) -> bool {
-        self.start_library_selection_to(
+        self.start_library_selection_completion(
             item,
             LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
@@ -444,6 +446,7 @@ impl Game {
                 public: false,
                 maximum_mana_value: Some(amount),
             },
+            LibrarySelectionCompletion::MayPutLookedTopLandOrCreature,
         )
     }
 
@@ -783,6 +786,7 @@ impl Game {
         match completion {
             LibrarySelectionCompletion::None
             | LibrarySelectionCompletion::MayPutLookedTopInGraveyard
+            | LibrarySelectionCompletion::MayPutLookedTopLandOrCreature
             | LibrarySelectionCompletion::InspectOnly
             | LibrarySelectionCompletion::RevealHandsInTurnOrder => {}
             LibrarySelectionCompletion::BattlefieldFallbackToHand { .. }
@@ -1006,8 +1010,11 @@ impl Game {
                         _ => true,
                     }
                     && maximum_mana_value.is_none_or(|max| {
-                        u128::from(self.state.objects[r.card as usize].card.fixed_mana_value())
-                            <= max
+                        (completion == LibrarySelectionCompletion::MayPutLookedTopLandOrCreature
+                            && self.current_kinds(r.card) & 2 != 0)
+                            || u128::from(
+                                self.state.objects[r.card as usize].card.fixed_mana_value(),
+                            ) <= max
                     })
             })
             .collect();
