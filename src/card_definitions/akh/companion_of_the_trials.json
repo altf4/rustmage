@@ -93,6 +93,6 @@
   },
   "complete": false,
   "rules_tests": [
-    "tests/akh_white_blue_cards.rs::gideon_creates_an_emblem_and_allows_companion_to_untap"
+    "tests/akh_white_blue_cards.rs::gideon_defends_animates_and_allows_companion_to_untap"
   ]
 }

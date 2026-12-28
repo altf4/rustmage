@@ -78,6 +78,6 @@
   },
   "complete": false,
   "rules_tests": [
-    "tests/akh_white_blue_cards.rs::gideons_resolve_buffs_only_its_creatures_and_can_search_its_graveyard"
+    "tests/akh_white_blue_cards.rs::gideons_resolve_buffs_its_creatures_and_finds_martial_paragon"
   ]
 }

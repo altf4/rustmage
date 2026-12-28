@@ -462,12 +462,12 @@ fn take_loyalty(game: &mut Game, card: CardId, ability: u16, target: Option<Targ
     settle(game);
 }
 
-fn play_embalm(game: &mut Game, source: CardId) {
+fn play_embalm(game: &mut Game, source: CardId, ability: u16) {
     act(
         game,
         Action::AnnounceActivate {
             card: source,
-            ability: 0,
+            ability,
             counter_payment: Counters::default(),
         },
     );
@@ -668,7 +668,7 @@ fn gods_draw_return_a_land_and_create_a_vigilant_warrior() {
 }
 
 #[test]
-fn gideon_creates_an_emblem_and_allows_companion_to_untap() {
+fn gideon_defends_animates_and_allows_companion_to_untap() {
     let mut game = scenario(P);
     let companion = play(&mut game, P, "Companion of the Trials", None);
     let target = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
@@ -681,6 +681,21 @@ fn gideon_creates_an_emblem_and_allows_companion_to_untap() {
     reject(&mut game, announce);
     let gideon = play(&mut game, P, "Gideon of the Trials", None);
     assert_eq!(game.counter_count(gideon, CounterKind::Loyalty), 3);
+    let mut prevent = game.clone();
+    take_loyalty(&mut prevent, gideon, 0, Some(Target::Card(target)));
+    assert_eq!(prevent.counter_count(gideon, CounterKind::Loyalty), 4);
+
+    let mut animate = game.clone();
+    take_loyalty(&mut animate, gideon, 1, None);
+    assert_eq!(stats(&animate, gideon), (4, 4));
+    assert!(animate.object_view(gideon).has_subtype("Human"));
+    assert!(animate.keywords(gideon).contains(Keywords::INDESTRUCTIBLE));
+    let damage = put(&mut animate, P, "Shock", Zone::Hand);
+    cast(&mut animate, damage, Some(Target::Card(gideon)));
+    settle(&mut animate);
+    assert_eq!(animate.counter_count(gideon, CounterKind::Loyalty), 3);
+    assert_eq!(animate.object_view(gideon).damage, 0);
+
     take_loyalty(&mut game, gideon, 2, None);
     assert!(
         game.observe(P)
@@ -723,11 +738,12 @@ fn intervention_names_a_card_and_protects_its_controllers_permanents() {
 }
 
 #[test]
-fn gideons_resolve_buffs_only_its_creatures_and_can_search_its_graveyard() {
+fn gideons_resolve_buffs_its_creatures_and_finds_martial_paragon() {
     let mut game = scenario(P);
     let own = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
     let opponent = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
-    let absent = put(&mut game, P, "Serra Angel", Zone::Graveyard);
+    let wrong = put(&mut game, P, "Serra Angel", Zone::Graveyard);
+    let paragon = put(&mut game, P, "Gideon, Martial Paragon", Zone::Graveyard);
     let source = put(&mut game, P, "Gideon's Resolve", Zone::Hand);
     cast(&mut game, source, None);
     pass_pair(&mut game);
@@ -739,10 +755,10 @@ fn gideons_resolve_buffs_only_its_creatures_and_can_search_its_graveyard() {
             graveyard: true,
         },
     );
-    reject(&mut game, Action::ChooseSearchGraveyard { card: absent });
-    if game.legal_actions().contains(&Action::FinishSearch) {
-        act(&mut game, Action::FinishSearch);
-    }
+    reject(&mut game, Action::ChooseSearch { card: wrong });
+    act(&mut game, Action::ChooseSearch { card: paragon });
+    act(&mut game, Action::FinishSearch);
+    assert_eq!(game.object_view(paragon).zone, Zone::Hand);
     assert_eq!(stats(&game, own), (3, 3));
     assert_eq!(stats(&game, opponent), (2, 2));
 }
@@ -766,7 +782,7 @@ fn attendants_cycle_and_embalm_and_vizier_copies_with_exact_exceptions() {
     settle(&mut game);
     assert_eq!(game.object_view(attendant).zone, Zone::Graveyard);
     assert_eq!(game.hand_count(P), 1);
-    play_embalm(&mut game, attendant);
+    play_embalm(&mut game, attendant, 1);
     settle(&mut game);
     let bird = game.controlled_token_ids(P).next().unwrap();
     assert!(game.object_view(bird).has_subtype("Zombie"));
@@ -783,7 +799,7 @@ fn attendants_cycle_and_embalm_and_vizier_copies_with_exact_exceptions() {
     assert_eq!(game.object_view(source).name, "Grizzly Bears");
     assert!(!game.object_view(source).has_subtype("Zombie"));
     play(&mut game, P, "Murder", Some(Target::Card(source)));
-    play_embalm(&mut game, source);
+    play_embalm(&mut game, source, 0);
     act(&mut game, Action::ChooseEntryCopy { object: selected });
     settle(&mut game);
     let copy = game.controlled_token_ids(P).next().unwrap();
@@ -955,4 +971,40 @@ fn vizier_of_deferment_blinks_a_combatant_until_the_end_step() {
     settle(&mut game);
     assert_eq!(game.object_view(attacker).zone, Zone::Battlefield);
     assert_ne!(game.object_ref(attacker), original);
+}
+
+#[test]
+fn martial_paragon_untaps_and_grows_its_creatures_animates_and_taps_enemies() {
+    let mut game = scenario(P);
+    let own = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let untapped = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+    game.state.objects[own as usize].tapped = true;
+    let gideon = play(&mut game, P, "Gideon, Martial Paragon", None);
+    assert_eq!(game.counter_count(gideon, CounterKind::Loyalty), 5);
+
+    let mut plus = game.clone();
+    take_loyalty(&mut plus, gideon, 0, None);
+    assert_eq!(plus.counter_count(gideon, CounterKind::Loyalty), 7);
+    assert!(!plus.object_view(own).tapped);
+    assert_eq!(stats(&plus, own), (3, 3));
+    assert_eq!(stats(&plus, untapped), (3, 3));
+    assert_eq!(stats(&plus, enemy), (2, 2));
+
+    let mut animate = game.clone();
+    take_loyalty(&mut animate, gideon, 1, None);
+    assert_eq!(stats(&animate, gideon), (5, 5));
+    assert!(animate.object_view(gideon).has_subtype("Soldier"));
+    assert!(animate.keywords(gideon).contains(Keywords::INDESTRUCTIBLE));
+    play(&mut animate, P, "Shock", Some(Target::Card(gideon)));
+    assert_eq!(animate.counter_count(gideon, CounterKind::Loyalty), 5);
+    assert_eq!(animate.object_view(gideon).damage, 0);
+
+    game.add_counter(gideon, CounterKind::Loyalty, 6);
+    take_loyalty(&mut game, gideon, 2, None);
+    assert_eq!(game.counter_count(gideon, CounterKind::Loyalty), 1);
+    assert_eq!(stats(&game, own), (4, 4));
+    assert_eq!(stats(&game, untapped), (4, 4));
+    assert_eq!(stats(&game, enemy), (2, 2));
+    assert!(game.object_view(enemy).tapped);
 }
