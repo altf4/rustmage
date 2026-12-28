@@ -727,6 +727,7 @@ fn black_entry_counters_target_your_creatures_and_report_actual_placement() {
                 Card::from_catalogue_id(5258),
                 Zone::Battlefield,
             );
+            let zombie_ref = game.object_ref(zombie);
             let enemy = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
             let before = life(&game, Q);
             cast(&mut game, body, None);
@@ -744,24 +745,25 @@ fn black_entry_counters_target_your_creatures_and_report_actual_placement() {
             pass_pair(&mut game);
             order_triggers(&mut game);
             settle(&mut game);
-            let tokens: Vec<_> = game.controlled_token_ids(P).collect();
-            assert_eq!(tokens.len(), if prohibited { 0 } else { amount });
-            for token in tokens {
-                assert!(game.object_view(token).has_subtype("Insect"));
-                assert_eq!(stats(&game, token), (1, 1));
+            let insects: Vec<_> = game
+                .controlled_token_ids(P)
+                .filter(|&token| game.object_view(token).has_subtype("Insect"))
+                .collect();
+            assert_eq!(insects.len(), if prohibited { 0 } else { amount });
+            for insect in insects {
+                assert_eq!(stats(&game, insect), (1, 1));
             }
-            assert_eq!(
-                life(&game, Q),
-                before - i128::from(name == "Plague Belcher" && !prohibited)
-            );
-            assert_eq!(
-                game.object_view(zombie).zone,
-                if name == "Plague Belcher" && !prohibited {
-                    Zone::Graveyard
-                } else {
-                    Zone::Battlefield
-                }
-            );
+            let zombie_died = name == "Plague Belcher" && !prohibited;
+            assert_eq!(life(&game, Q), before - i128::from(zombie_died));
+            let same_zombie_remains =
+                game.on_battlefield(zombie) && game.object_ref(zombie) == zombie_ref;
+            assert_eq!(same_zombie_remains, !zombie_died);
+            if same_zombie_remains {
+                assert_eq!(
+                    game.counter_count(zombie, CounterKind::MinusOne),
+                    u64::from(!prohibited)
+                );
+            }
             if name == "Baleful Ammit" {
                 assert!(game.object_view(body).keywords.contains(Keywords::LIFELINK));
             } else {
