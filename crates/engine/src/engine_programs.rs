@@ -2178,7 +2178,10 @@ impl Game {
                             && CreatureComparisonFacts::from_view(&entered)
                                 .greater_than(CreatureComparisonFacts::from_view(source))
                     }
-                    TriggerCondition::CreatureEntersUnderEnchantedPlayer => false,
+                    TriggerCondition::CreatureEntersUnderEnchantedPlayer => {
+                        entered.is_creature()
+                            && source.attached_to_player == Some(entered.controller)
+                    }
                     TriggerCondition::OtherCreatureEntersYou => {
                         yours && !same && entered.is_creature()
                     }
@@ -2274,7 +2277,11 @@ impl Game {
                         source,
                         std::slice::from_ref(&entered.reference),
                     );
-                    if ability.condition.event() == TriggerCondition::OpponentLandEntersAfterAnother
+                    if matches!(
+                        ability.condition.event(),
+                        TriggerCondition::OpponentLandEntersAfterAnother
+                            | TriggerCondition::CreatureEntersUnderEnchantedPlayer
+                    )
                         || ability.program.iter().any(|instruction| {
                             matches!(
                                 instruction,
@@ -6679,12 +6686,13 @@ impl Game {
         if let Some(draw) = self.optional_draw_request(first, item) {
             return cannot_draw(draw);
         }
-        if let Instruction::PutCounters {
-            subject,
-            kind,
-            amount: 1..,
-        } = first
-        {
+        let counter_recipient = match first {
+            Instruction::PutCounters { subject, kind, amount: 1.. } => Some((subject, kind)),
+            Instruction::PutCountersScaled { subject, kind, amount }
+                if self.item_amount(amount, item) > 0 => Some((subject, kind)),
+            _ => None,
+        };
+        if let Some((subject, kind)) = counter_recipient {
             // CR 608.2d still permits targeting these permanents. Decline the
             // optional placement if no exact recipient can receive the counter.
             return self.keyword_subjects(item, subject).into_iter().all(|id| {
