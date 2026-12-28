@@ -21,7 +21,7 @@ const PINGER: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
         targets: one(TargetRule::Creature),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
         sorcery: false,
         cycling: false,
         exhaust: false,

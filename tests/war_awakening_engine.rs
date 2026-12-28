@@ -20,11 +20,7 @@ const AWAKEN: CardRules = CardRules {
             max_mana: u32::MAX,
         }),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 9,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 9),
             Instruction::AnimateTargetsAsNamedLegendary {
                 name: "Vitu-Ghazi",
                 spec: AnimationSpec {

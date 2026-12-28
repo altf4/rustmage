@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     optional_skip: Some(1),
                 },
                 Instruction::Skip(1),
-                Instruction::LoseLife(PlayerSet::Opponent, 3),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
             ],
             cycling: false,
             exhaust: false,
@@ -41,10 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Creature),
-            program: &[
-                Instruction::Destroy,
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::Destroy, Instruction::draw(1)],
             cycling: false,
             exhaust: false,
             sorcery: true,
@@ -59,8 +56,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::DamagePlayers(PlayerSet::Opponent, 7),
-                Instruction::Draw(PlayerSet::Controller, 7),
+                Instruction::damage_players(PlayerSet::Opponent, 7),
+                Instruction::draw(7),
             ],
             cycling: false,
             exhaust: false,

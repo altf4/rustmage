@@ -30,7 +30,7 @@ const PROVIDER: CardRules = CardRules {
     activated: &[
         ActivatedAbility {
             cost: loyalty(2),
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
             ..ACT
         },
         ActivatedAbility {
@@ -39,7 +39,7 @@ const PROVIDER: CardRules = CardRules {
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,
                 },
-                Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
             ],
             ..ACT
         },
@@ -80,7 +80,7 @@ const GRANT: CardRules = CardRules {
     },
     activated: &[ActivatedAbility {
         cost: loyalty(1),
-        program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+        program: &[Instruction::gain_life(5)],
         ..ACT
     }],
     ..CardRules::EMPTY
@@ -97,10 +97,7 @@ const RECOLOR: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const FOUND: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 3)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(3)]),
     ..CardRules::EMPTY
 };
 fn named(name: &str) -> Card {

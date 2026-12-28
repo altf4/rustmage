@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::TRAMPLE,
             },
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Stat(StatValue::Sum(&[
                     StatValue::Fixed(1),
@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power: 1,
                 toughness: 0,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

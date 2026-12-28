@@ -22,7 +22,7 @@ const RULES: CardRules = CardRules {
                 minimum: 1,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEvokedEnters,

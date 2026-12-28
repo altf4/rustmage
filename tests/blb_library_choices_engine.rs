@@ -22,7 +22,7 @@ const PRIVATE_SELECTION: CardRules = CardRules {
                     remainder: LibraryRemainder::Graveyard,
                 },
             )),
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {

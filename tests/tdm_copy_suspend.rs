@@ -88,7 +88,7 @@ const MODAL: CardRules = CardRules {
         SpellMode {
             text: "Draw a card",
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ]),
     ..CardRules::EMPTY
@@ -114,7 +114,7 @@ const SCALED_COUNTERS: CardRules = CardRules {
                     cards_only: true,
                 })),
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY

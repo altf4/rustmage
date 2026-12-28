@@ -22,10 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ReturnSpellToHand,
             Instruction::ReturnToHand,
             Instruction::SelectGroup(1),
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::create_tokens(Card(5486), 2),
-            Instruction::Draw(PlayerSet::Controller, 2),
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::draw(2),
+            Instruction::gain_life(4),
         ],
     ),
     ..CardRules::EMPTY

@@ -14,11 +14,7 @@ const CAST_TRIGGER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Soul,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Soul, 1),
             Instruction::create_tokens(SPIRIT, 1),
         ],
     }],

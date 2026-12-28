@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Creature),
         program: &[
             Instruction::RevealHandSourceCost,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Prey,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::Prey, 1),
         ],
         sorcery: false,
         once_per_turn: false,

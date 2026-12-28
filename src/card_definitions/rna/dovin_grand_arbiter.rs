@@ -28,11 +28,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Loyalty,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Loyalty,
+            1,
+        )],
     }],
     activated: &[
         loyalty(
@@ -49,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetPlan::NONE,
             &[
                 Instruction::create_tokens(Card(5266), 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         ),
         loyalty(

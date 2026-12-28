@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Stingerquill Charm deals 3 damage to any target.",
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
         SpellMode {
             text: "Target creature gains first strike and deathtouch until end of turn.",

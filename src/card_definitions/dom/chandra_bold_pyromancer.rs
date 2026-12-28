@@ -28,13 +28,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             &[
                 Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 2, 0, 0])),
-                Instruction::Damage(2),
+                Instruction::damage(2),
             ],
         ),
         loyalty(
             -3,
             one(object(1 | PLANESWALKER_KIND as u8)),
-            &[Instruction::Damage(3)],
+            &[Instruction::damage(3)],
         ),
         loyalty(
             -7,

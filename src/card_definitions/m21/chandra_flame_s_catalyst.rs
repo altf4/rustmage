@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 3)],
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 3)],
             ..LOYALTY
         },
         ActivatedAbility {
@@ -56,7 +56,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             program: &[
                 Instruction::DiscardHand(PlayerSet::Controller),
-                Instruction::Draw(PlayerSet::Controller, 7),
+                Instruction::draw(7),
                 Instruction::GrantFreeHandCastThisTurn,
             ],
             ..LOYALTY

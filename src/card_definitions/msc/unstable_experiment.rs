@@ -21,12 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ]),
         &[
-            Instruction::Draw(PlayerSet::Targeted, 1),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::SelectGroup(1),
-            Instruction::Connive {
-                subject: Subject::Targets,
-                amount: 1,
-            },
+            Instruction::connive(Subject::Targets, 1),
         ],
     ),
     triggers: &[],

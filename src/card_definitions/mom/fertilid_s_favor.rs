@@ -18,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),
             },
             Instruction::SelectGroup(1),
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
         ],
     ),
     ..CardRules::EMPTY

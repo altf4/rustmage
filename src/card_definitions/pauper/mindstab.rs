@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Player {
             opponent_only: false,
         }),
-        &[Instruction::Discard(PlayerSet::Targeted, 3)],
+        &[Instruction::Discard(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(3),
+        )],
     ),
     extras: &CardExtras {
         suspend: Some(SuspendCost {

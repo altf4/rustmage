@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        program: &[Instruction::Surveil(1)],
+        program: &[Instruction::surveil(1)],
     }],
     ..CardRules::EMPTY
 };

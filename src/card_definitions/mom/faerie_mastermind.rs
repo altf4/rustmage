@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: Some(2),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Each, 1)],
+        program: &[Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(1))],
         sorcery: false,
         once_per_turn: false,
     }],

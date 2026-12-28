@@ -32,14 +32,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 controller: PlayerSet::DamagedPlayer,
                 skip: 3,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::DamageEventAmount),
             Instruction::CreateTokens {
                 players: PlayerSet::Controller,
                 token: Card(5302),
                 amount: AmountValue::DamageEventAmount,
                 tapped: true,
             },
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::DamageEventAmount),
         ],
     }],
     ..CardRules::EMPTY

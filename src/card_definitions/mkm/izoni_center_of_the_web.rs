@@ -29,9 +29,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Surveil(2),
-            Instruction::Draw(PlayerSet::Controller, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::surveil(2),
+            Instruction::draw(2),
+            Instruction::gain_life(2),
         ],
         sorcery: false,
         once_per_turn: false,

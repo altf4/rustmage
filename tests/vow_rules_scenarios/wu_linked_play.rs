@@ -10,7 +10,7 @@ const FRONT: CardRules = CardRules {
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileFromHandLinkedFaceDownLook,
                 players: PlayerSet::Controller,

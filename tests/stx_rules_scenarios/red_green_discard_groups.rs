@@ -20,7 +20,7 @@ const BOTTOM: CardRules = CardRules {
                 amount: 1,
                 optional_skip: Some(1),
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -39,7 +39,7 @@ const EXILE: CardRules = CardRules {
                 amount: 1,
                 optional_skip: None,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::RememberedExileManaValue),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedExileManaValue),
         ],
     ),
     ..CardRules::EMPTY
@@ -63,10 +63,7 @@ const WITNESS: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DISCARD: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Discard(PlayerSet::Controller, 3)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::discard(3)]),
     ..CardRules::EMPTY
 };
 const DISCARD_DRAW: CardRules = CardRules {
@@ -77,15 +74,13 @@ const DISCARD_DRAW: CardRules = CardRules {
                 kinds: 12,
                 ability: 0,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::DamageScaled(
-            AmountValue::DiscardedCardManaValue,
-        )],
+        program: &[Instruction::Damage(AmountValue::DiscardedCardManaValue)],
     }],
     ..CardRules::EMPTY
 };

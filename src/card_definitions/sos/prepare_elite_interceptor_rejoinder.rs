@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(2),
             Instruction::May { skip: 1 },
             Instruction::Untap,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {

@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: true,
         }),
         program: &[
-            Instruction::Discard(PlayerSet::Targeted, 1),
+            Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::LoseLife(PlayerSet::Targeted, 3),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(3)),
         ],
         sorcery: false,
         cycling: false,

@@ -87,8 +87,8 @@ const INSTALL: CardRules = CardRules {
         callback(
             TargetPlan::NONE,
             &[
-                Instruction::LoseLife(PlayerSet::Opponent, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
+                Instruction::gain_life(1),
             ],
         ),
         callback(
@@ -224,12 +224,12 @@ const BLUEPRINT: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 9)],
+            program: &[Instruction::gain_life(9)],
         },
     ],
     ..CardRules::EMPTY
@@ -1005,7 +1005,7 @@ const SMALL_ENTRANT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreaturePowerAtMost(2)),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

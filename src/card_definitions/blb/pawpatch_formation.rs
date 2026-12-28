@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Draw a card. Create a Food token.",
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::create_tokens(Card(5246), 1),
             ],
         },

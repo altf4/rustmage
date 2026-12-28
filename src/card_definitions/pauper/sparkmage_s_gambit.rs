@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 2,
         }),
         &[
-            Instruction::Damage(1),
+            Instruction::damage(1),
             Instruction::PreventTargetsBlockingThisTurn,
         ],
     ),

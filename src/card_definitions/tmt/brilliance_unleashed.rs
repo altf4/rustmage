@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            program: &[Instruction::Damage(5)],
+            program: &[Instruction::damage(5)],
         },
         SpellMode {
             text: "Return target artifact card from your graveyard; a noncreature card returns as a 3/3 Robot with flying.",
@@ -55,7 +55,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::Damage(5),
+                Instruction::damage(5),
                 Instruction::SelectGroup(1),
                 Instruction::ReturnArtifactAsRobot,
             ],

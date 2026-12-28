@@ -31,7 +31,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Opponent, 2)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(2),
+            )],
         },
     ],
     extras: &CardExtras {

@@ -7,11 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OwnedCommanderEntersOrAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Page,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Page,
+            1,
+        )],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         cycling: false,
         exhaust: false,
         once_per_turn: false,

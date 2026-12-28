@@ -16,7 +16,7 @@ const BODY: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
         exhaust: false,
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
@@ -65,7 +65,7 @@ const OPTIONAL: CardRules = CardRules {
                 amount: 1,
                 optional_skip: Some(1),
             },
-            Instruction::GainLife(PlayerSet::Controller, 7),
+            Instruction::gain_life(7),
         ],
     ),
     ..CardRules::EMPTY
@@ -81,7 +81,7 @@ const FORCED: CardRules = CardRules {
                 amount: 1,
                 optional_skip: None,
             },
-            Instruction::GainLife(PlayerSet::Controller, 7),
+            Instruction::gain_life(7),
         ],
     ),
     ..CardRules::EMPTY
@@ -308,7 +308,7 @@ fn blight_x_full_u32_is_an_owned_scalar_and_not_a_mana_component() {
     const LIFE_X: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::GainLifeScaled(
+            &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::ChosenX,
             )],

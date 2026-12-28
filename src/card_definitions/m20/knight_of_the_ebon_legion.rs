@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 3,
-                toughness: 3,
-            },
+            Instruction::grow(Subject::Source, 3, 3),
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::DEATHTOUCH,
@@ -36,11 +32,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

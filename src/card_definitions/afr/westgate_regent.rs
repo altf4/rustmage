@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one_or_more: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersScaled {
+            program: &[Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::DamageEventAmount,

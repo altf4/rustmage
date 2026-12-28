@@ -35,11 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         spend(
             2,
             TargetPlan::NONE,
-            &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 2,
-                toughness: 2,
-            }],
+            &[Instruction::grow(Subject::Source, 2, 2)],
         ),
         spend(3, one(object(16 | 32)), &[Instruction::Destroy]),
     ],

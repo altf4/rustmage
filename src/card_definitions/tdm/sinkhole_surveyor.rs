@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::lose_life(1),
             Instruction::Endure {
                 amount: 1,
                 token: Card(5243),

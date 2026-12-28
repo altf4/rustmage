@@ -20,12 +20,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::Tap,
             Instruction::RememberCount(AmountValue::NonbasicLandsYouControl),
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::Stun,
                 amount: AmountValue::RememberedCount,
             },
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     }],
     ..CardRules::EMPTY

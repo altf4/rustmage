@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Surveil(2)],
+            program: &[Instruction::surveil(2)],
             sorcery: false,
             once_per_turn: false,
         },

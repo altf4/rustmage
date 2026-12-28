@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                     optional_skip: Some(1),
                 },
-                Instruction::PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Source,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::SacrificedPower,

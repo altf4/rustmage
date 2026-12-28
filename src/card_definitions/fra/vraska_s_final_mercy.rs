@@ -13,16 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             }),
-            program: &[
-                Instruction::LoseLife(PlayerSet::Controller, 2),
-                Instruction::Destroy,
-            ],
+            program: &[Instruction::lose_life(2), Instruction::Destroy],
         },
         SpellMode {
             text: "You lose 2 life. Empower Jace 6.",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::LoseLife(PlayerSet::Controller, 2),
+                Instruction::lose_life(2),
                 Instruction::EnsureJaceToken,
                 Instruction::EmpowerJace(6),
             ],

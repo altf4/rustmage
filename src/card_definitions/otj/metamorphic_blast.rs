@@ -14,7 +14,7 @@ const WHITE: Instruction = Instruction::SetColors {
     colors: ColorValue::Fixed(1),
     duration: AnimationDuration::EndOfTurn,
 };
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 2);
+const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

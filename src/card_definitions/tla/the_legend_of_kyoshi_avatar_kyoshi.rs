@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DrawScaled(
+            program: &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
             )],
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::RememberCount(AmountValue::Stat(StatValue::ControllerHandSize)),
                 Instruction::AnimateEarthbendTargets,
-                Instruction::PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Targets,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::RememberedCount,

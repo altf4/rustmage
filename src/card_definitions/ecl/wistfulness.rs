@@ -25,10 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 2,
             },
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::Discard(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::draw(2), Instruction::discard(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEvokedEnters,

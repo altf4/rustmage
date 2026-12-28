@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::Damage(5)],
+        program: &[Instruction::damage(5)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::SpeedBelow(4), 2)],
+        program: &[Instruction::damage_players(PlayerSet::SpeedBelow(4), 2)],
         sorcery: false,
         once_per_turn: false,
     }],

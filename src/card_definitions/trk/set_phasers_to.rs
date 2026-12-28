@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Creature),
             program: &[
                 Instruction::Tap,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Stun,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             ],
         },
         SpellMode {
@@ -19,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Creature,
                 predicate: &TargetPredicate::Attacking,
             }),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
     ]),
     ..CardRules::EMPTY

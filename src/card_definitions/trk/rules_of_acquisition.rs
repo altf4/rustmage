@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subject: Subject::Targets,
                     controller: PlayerSet::Controller,
                 },
-                Instruction::Draw(PlayerSet::Opponent, 3),
+                Instruction::Draw(PlayerSet::Opponent, AmountValue::Fixed(3)),
             ],
         },
         SpellMode {
@@ -48,7 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 3),
+                Instruction::draw(3),
             ],
         },
     ]),

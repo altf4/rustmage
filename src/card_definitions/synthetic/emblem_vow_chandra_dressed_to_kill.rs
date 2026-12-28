@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::DamageScaled(AmountValue::ManaSpent)],
+        program: &[Instruction::Damage(AmountValue::ManaSpent)],
     }],
     ..CardRules::EMPTY
 };

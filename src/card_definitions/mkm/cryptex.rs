@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     mask: 31,
                     amount: 1,
                 }),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Unlock,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::Unlock, 1),
             ],
         },
         ActivatedAbility {
@@ -44,10 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sorcery: false,
             once_per_turn: false,
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Surveil(3),
-                Instruction::Draw(PlayerSet::Controller, 3),
-            ],
+            program: &[Instruction::surveil(3), Instruction::draw(3)],
         },
     ],
     ..CardRules::EMPTY

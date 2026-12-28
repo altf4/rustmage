@@ -5,11 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Attached,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Attached,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {

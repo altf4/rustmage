@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: false,
         })),
-        &[Instruction::DiscardScaled(
+        &[Instruction::Discard(
             PlayerSet::Targeted,
             AmountValue::ColorsSpent,
         )],

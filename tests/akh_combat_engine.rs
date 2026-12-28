@@ -385,10 +385,7 @@ const ACTIVATED_CELEBRANT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ExertCost,
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::ExertCost, Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
     }],

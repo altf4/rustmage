@@ -13,7 +13,7 @@ const LISTENER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SpellCastUsingSourceMana(CastFilter::Permanent),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -225,7 +225,7 @@ const MANA_OBSERVER: CardRules = CardRules {
             &TriggerCondition::ManaAbilityResolved,
         )),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::ManaAbilityOutput,

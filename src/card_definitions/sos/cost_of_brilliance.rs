@@ -12,14 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ]),
         &[
-            Instruction::Draw(PlayerSet::Targeted, 2),
-            Instruction::LoseLife(PlayerSet::Targeted, 2),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::SelectGroup(1),
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
         ],
     ),
     triggers: &[],

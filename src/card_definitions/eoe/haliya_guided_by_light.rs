@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 include_source: true,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 3,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         },
     ],

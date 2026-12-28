@@ -22,7 +22,7 @@ const ON_WOLF: CardRules = CardRules {
             max: 1,
         }),
         program: &[
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
             Instruction::FightEventCreatureWithTarget(0),
         ],
     }],

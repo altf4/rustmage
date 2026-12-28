@@ -6,13 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ])),
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 1, 0),
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY

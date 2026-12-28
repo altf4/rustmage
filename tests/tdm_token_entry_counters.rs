@@ -131,7 +131,7 @@ const OBSERVER: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
     }],
     ..CardRules::EMPTY
 };
@@ -140,7 +140,7 @@ const CREATE: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::create_tokens(DRAGON, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -175,13 +175,13 @@ const REFLEXIVE: CardRules = CardRules {
                 amount: 2,
                 ability: 0,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+        program: &[Instruction::gain_life(5)],
     }],
     ..CardRules::EMPTY
 };
@@ -1239,7 +1239,7 @@ fn mobilize_defender_choice_and_immediate_defenders_wait_for_entry_then_keep_exa
                     token: DRAGON,
                     amount: AmountValue::Fixed(2),
                 },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         }],
         ..CardRules::EMPTY

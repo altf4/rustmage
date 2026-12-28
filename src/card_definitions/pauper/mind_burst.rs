@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Player {
             opponent_only: false,
         }),
-        &[Instruction::DiscardScaled(
+        &[Instruction::Discard(
             PlayerSet::Targeted,
             AmountValue::Sum(&[
                 AmountValue::Fixed(1),

@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
             },
-            Instruction::Scry(1),
+            Instruction::scry(1),
         ],
     ),
 

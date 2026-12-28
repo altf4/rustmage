@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: true,
             }),
-            program: &[Instruction::Draw(PlayerSet::Each, 2)],
+            program: &[Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(2))],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
@@ -20,11 +20,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 2,
                 rule: TargetRule::Creature,
             }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
     ],
     extras: &CardExtras {

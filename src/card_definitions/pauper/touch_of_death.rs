@@ -7,8 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             object(64),
         ])),
         &[
-            Instruction::Damage(1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::damage(1),
+            Instruction::gain_life(1),
             Instruction::ScheduleStep {
                 step: TriggerStep::Upkeep,
                 relation: CastRelation::Any,
@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

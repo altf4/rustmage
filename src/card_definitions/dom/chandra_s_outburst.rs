@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             object(PLANESWALKER_KIND as u8),
         ])),
         &[
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::SearchRequiredLibraryAndOrGraveyardToHand(SearchFilter::Name(
                 "Chandra, Bold Pyromancer",
             )),

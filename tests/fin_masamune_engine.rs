@@ -34,7 +34,7 @@ const CREATURE_DEATH: TriggeredAbility = TriggeredAbility {
         subtype: None,
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
 };
 const BEARER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

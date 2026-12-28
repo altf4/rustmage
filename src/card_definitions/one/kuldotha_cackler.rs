@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::Stat(StatValue::ControlledPermanentsWithCounter(CounterKind::Oil)),
             power: 1,

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfDies,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::DeathEventPower,
         )],

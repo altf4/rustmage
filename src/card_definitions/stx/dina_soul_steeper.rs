@@ -6,7 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(1),
+        )],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
@@ -22,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::SacrificeCostPower,
             power: 1,

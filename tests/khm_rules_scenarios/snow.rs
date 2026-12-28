@@ -15,7 +15,7 @@ const RETAINED_SNOW_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::AddRetainedManaScaled {
                 color: 5,
                 amount: AmountValue::SnowManaSpent,
@@ -446,7 +446,7 @@ const SNOW_ACTIVATION: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

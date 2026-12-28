@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfBargained { skip: 2 },
             Instruction::Destroy,
             Instruction::Skip(1),
-            Instruction::Damage(3),
+            Instruction::damage(3),
         ],
     ),
     triggers: &[],

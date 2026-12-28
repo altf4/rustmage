@@ -33,7 +33,7 @@ const EMBLEM: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledPermanentBecomesTapped { kinds: 16 },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

@@ -13,7 +13,10 @@ const CURSE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 1)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::EventPlayer,
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -40,7 +43,7 @@ const TRIGGER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };

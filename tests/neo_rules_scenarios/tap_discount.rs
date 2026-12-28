@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 const TAP_DISCOUNT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::Damage(10)],
+        &[Instruction::damage(10)],
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {

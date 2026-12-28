@@ -16,16 +16,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         targets: one(TargetRule::Creature),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 2, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
             },
-            Instruction::Scry(1),
+            Instruction::scry(1),
         ],
         sorcery: true,
         once_per_turn: false,

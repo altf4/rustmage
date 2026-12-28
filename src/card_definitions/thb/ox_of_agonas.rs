@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::DiscardHandRememberCount(PlayerSet::Controller),
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
         ],
     }],
     extras: &CardExtras {

@@ -49,16 +49,17 @@ fn pure_exiler(card: Card) -> bool {
                     .is_none_or(|cost| cost.kind == EffectChoiceKind::DiscardLegendary)
                 && matches!(
                     ability.program,
-                    [Instruction::Draw(PlayerSet::Controller, 1)]
-                        | [Instruction::PutCounters {
-                            subject: Subject::Targets,
-                            kind: CounterKind::PlusOne,
-                            amount: 1
-                        }]
-                        | [
-                            Instruction::LinkedExileToGraveyardTokens { .. },
-                            Instruction::SacrificeSource
-                        ]
+                    [Instruction::Draw(
+                        PlayerSet::Controller,
+                        AmountValue::Fixed(1)
+                    )] | [Instruction::PutCounters {
+                        subject: Subject::Targets,
+                        kind: CounterKind::PlusOne,
+                        amount: AmountValue::Fixed(1)
+                    }] | [
+                        Instruction::LinkedExileToGraveyardTokens { .. },
+                        Instruction::SacrificeSource
+                    ]
                 )
         })
         && card.static_fragments().all(|fragment| {

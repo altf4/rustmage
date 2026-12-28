@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: -1,
-            },
+            Instruction::grow(Subject::Targets, 1, -1),
             Instruction::DelayTargetEvent {
                 event: DelayedTargetEvent::GraveyardUnderControllerOnce,
                 ability: 0,
@@ -17,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+        program: &[Instruction::draw(2)],
     }],
     ..CardRules::EMPTY
 };

@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 player_group: 0,
                 cards_group: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     triggers: &[TriggeredAbility {

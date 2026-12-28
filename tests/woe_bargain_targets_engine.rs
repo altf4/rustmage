@@ -12,7 +12,7 @@ const BARGAIN: CardRules = CardRules {
         &[
             Instruction::IfBargained { skip: 1 },
             Instruction::Tap,
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     extras: &CardExtras {

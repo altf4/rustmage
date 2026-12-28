@@ -6,10 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
-            Instruction::Discard(PlayerSet::Opponent, 1),
-            Instruction::LoseLife(PlayerSet::Opponent, 2),
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
+            Instruction::draw(1),
+            Instruction::gain_life(2),
         ],
     }],
     extras: &CardExtras {

@@ -13,7 +13,7 @@ const END_STEPS: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::AdditionalEndStepIfFirst,
             Instruction::AdditionalEndStepIfFirst,
         ],
@@ -33,7 +33,7 @@ const DELAYED_GAIN: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+        program: &[Instruction::gain_life(5)],
     }],
     ..CardRules::EMPTY
 };

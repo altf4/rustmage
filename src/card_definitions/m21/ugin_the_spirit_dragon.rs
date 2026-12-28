@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
             ..LOYALTY
         },
         ActivatedAbility {
@@ -45,8 +45,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[
-                Instruction::GainLife(PlayerSet::Controller, 7),
-                Instruction::Draw(PlayerSet::Controller, 7),
+                Instruction::gain_life(7),
+                Instruction::draw(7),
                 Instruction::DeployFilteredHandPermanents {
                     maximum: 7,
                     filter: SearchFilter::Any,

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exclude_source_kinds: 65,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -34,11 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::MENACE,

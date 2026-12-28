@@ -32,7 +32,7 @@ const SURVEIL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SurveilScaled(AmountValue::Stat(StatValue::Count(CountFilter {
+            Instruction::Surveil(AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,
                 kind: 16,
@@ -42,7 +42,7 @@ const SURVEIL: CardRules = CardRules {
                 other: false,
                 cards_only: false,
             }))),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -161,7 +161,7 @@ const LAND_OR_SPELL: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SpellCastOrLandPlayed,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {
@@ -347,7 +347,7 @@ fn filtered_returns_match_current_creature_colors_and_count_each_creature_once()
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::GainLifeScaled(
+                Instruction::GainLife(
                     PlayerSet::Controller,
                     AmountValue::Stat(StatValue::CountWithColors {
                         filter: CountFilter {

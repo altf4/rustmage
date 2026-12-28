@@ -1,7 +1,9 @@
 //! Frozen TDM-only games. Policy sees only its actor observation; private reads
 //! below belong exclusively to outcome verification and labelled telemetry.
 use rustmage::*;
-use rustmage_core::cards::{ActivationOrigin, CastFilter, Instruction, TriggerCondition};
+use rustmage_core::cards::{
+    ActivationOrigin, AmountValue, CastFilter, Instruction, TriggerCondition,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -1112,6 +1114,7 @@ impl Tracker {
             matches!(
                 i,
                 Instruction::Grow {
+                    amount: AmountValue::Fixed(1),
                     power: 1,
                     toughness: 1,
                     ..

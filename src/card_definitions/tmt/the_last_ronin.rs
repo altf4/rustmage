@@ -49,11 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::DelayedCreatureAttacksAlone,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Entering,
-                    kind: CounterKind::PlusOne,
-                    amount: 3,
-                },
+                Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 3),
                 Instruction::GrantKeywords {
                     subject: Subject::Entering,
                     keywords: Keywords::TRAMPLE

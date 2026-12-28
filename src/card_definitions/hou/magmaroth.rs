@@ -8,11 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::MinusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::MinusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {

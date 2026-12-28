@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::CastSpellManaValue,
             power: 1,

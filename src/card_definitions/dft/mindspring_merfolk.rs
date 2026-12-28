@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ActivationX,
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),
             Instruction::PutCreatureCounters {
                 creatures: CreatureSet::Matching(&[CreatureFilter {
                     subtype: Some("Merfolk"),

@@ -11,7 +11,7 @@ const ABILITY: ActivatedAbility = ActivatedAbility {
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::Damage(3)]),
+    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::damage(3)]),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
         guard: ActivationGuard::StatAtLeast {

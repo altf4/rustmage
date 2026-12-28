@@ -15,11 +15,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 tapped: false,
             },
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::MilledCardsOfColor(ChoiceColor::Blue),
             ),
-            Instruction::DamagePlayersScaled(
+            Instruction::DamagePlayers(
                 PlayerSet::Opponent,
                 AmountValue::MilledCardsOfColor(ChoiceColor::Red),
             ),

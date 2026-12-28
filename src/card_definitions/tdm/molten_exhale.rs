@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        &[Instruction::Damage(4)],
+        &[Instruction::damage(4)],
     ),
     extras: &CardExtras {
         behold_cast: Some(BeholdCastSpec {

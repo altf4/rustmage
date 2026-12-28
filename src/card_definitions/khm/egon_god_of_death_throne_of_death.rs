@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::ExileGraveyardCardsThenSkip { amount: 2, skip: 2 },
             Instruction::SacrificeSource,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY

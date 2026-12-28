@@ -25,7 +25,7 @@ const SACRIFICE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -106,7 +106,7 @@ const FRONT: CardRules = CardRules {
             enchanted_creature: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -118,7 +118,7 @@ const BACK: CardRules = CardRules {
             enchanted_creature: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

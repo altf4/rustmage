@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::Fixed(1),
@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Creature),
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Targets,
             amount: AmountValue::SourceLastKnownPower,
             power: -1,

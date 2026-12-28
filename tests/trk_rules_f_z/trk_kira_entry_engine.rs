@@ -21,17 +21,17 @@ const ENTRANT: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesTapped,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         },
     ],
     ..CardRules::EMPTY
@@ -42,7 +42,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherCreatureEntersYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 8)],
+        program: &[Instruction::gain_life(8)],
     }],
     ..CardRules::EMPTY
 };

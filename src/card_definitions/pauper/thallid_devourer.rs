@@ -8,11 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Spore,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Spore,
+            1,
+        )],
     }],
 
     activated: &[
@@ -41,11 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 2,
-            }],
+            program: &[Instruction::grow(Subject::Source, 1, 2)],
             sorcery: false,
             cycling: false,
             exhaust: false,

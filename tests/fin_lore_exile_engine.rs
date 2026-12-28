@@ -25,22 +25,22 @@ const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Crea
 const LORE: CardRules = CardRules {
     effect: Effect::Spell(
         CREATURE,
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Lore,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Lore,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
 const PLUS_ONE: CardRules = CardRules {
     effect: Effect::Spell(
         CREATURE,
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };

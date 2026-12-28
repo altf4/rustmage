@@ -11,11 +11,7 @@ const EXILE_COPY: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
                 players: PlayerSet::Controller,

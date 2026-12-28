@@ -16,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 2,
         }),
-        program: &[
-            Instruction::Exile,
-            Instruction::GainLife(PlayerSet::Controller, 3),
-        ],
+        program: &[Instruction::Exile, Instruction::gain_life(3)],
     }],
     activated: &[],
     enters: Counters {

@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ]),
         &[
-            Instruction::Discard(PlayerSet::Targeted, 2),
+            Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::SelectGroup(1),
             Instruction::CreateRole {
                 token: Card(5248),

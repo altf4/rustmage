@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(65)), &[Instruction::Damage(4)]),
+    effect: Effect::Spell(one(object(65)), &[Instruction::damage(4)]),
     extras: &CardExtras {
         foretell_cost: Some(ManaCost {
             generic: 0,

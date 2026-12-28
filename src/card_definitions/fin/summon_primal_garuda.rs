@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: 4294967295,
             })),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
@@ -28,11 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: u32::MAX,
             })),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 1,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Targets, 1, 0),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::FLYING,
@@ -52,11 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: u32::MAX,
             })),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 1,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Targets, 1, 0),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::FLYING,

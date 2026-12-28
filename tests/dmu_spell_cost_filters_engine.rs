@@ -90,10 +90,7 @@ const MIXED_ACTIVATIONS: CardRules = CardRules {
                 0, 0, 0, 0, 1, 0,
             ]))],
         ),
-        activation(
-            ActivationCost::ZERO,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
+        activation(ActivationCost::ZERO, &[Instruction::gain_life(1)]),
     ],
     ..CardRules::EMPTY
 };

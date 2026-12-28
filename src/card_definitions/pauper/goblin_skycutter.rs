@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Keyword(Keywords::FLYING),
         }),
         program: &[
-            Instruction::Damage(2),
+            Instruction::damage(2),
             Instruction::RemoveKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,

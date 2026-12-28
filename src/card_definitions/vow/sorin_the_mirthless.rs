@@ -56,10 +56,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            program: &[
-                Instruction::Damage(13),
-                Instruction::GainLife(PlayerSet::Controller, 13),
-            ],
+            program: &[Instruction::damage(13), Instruction::gain_life(13)],
             sorcery: true,
             once_per_turn: false,
             exhaust: false,

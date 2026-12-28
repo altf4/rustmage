@@ -62,11 +62,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 3,
-                    toughness: 3,
-                },
+                Instruction::grow(Subject::Targets, 3, 3),
             ],
         },
         SpellMode {
@@ -127,11 +123,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     tapped: false,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 3,
-                    toughness: 3,
-                },
+                Instruction::grow(Subject::Targets, 3, 3),
             ],
         },
         SpellMode {
@@ -185,11 +177,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 3,
-                    toughness: 3,
-                },
+                Instruction::grow(Subject::Targets, 3, 3),
                 Instruction::SelectGroup(1),
                 Instruction::Fight {
                     source: 1,

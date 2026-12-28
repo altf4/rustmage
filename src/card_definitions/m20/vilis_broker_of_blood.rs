@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::LifeEventAmount,
         )],
@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Creature),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -1,
-            toughness: -1,
-        }],
+        program: &[Instruction::grow(Subject::Targets, -1, -1)],
         sorcery: false,
         once_per_turn: false,
         cycling: false,

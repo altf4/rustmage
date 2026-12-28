@@ -30,7 +30,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cycling: false,
         exhaust: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Opponent, 10)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(10),
+        )],
         sorcery: false,
         once_per_turn: false,
     }],

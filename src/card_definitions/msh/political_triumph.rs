@@ -9,12 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Scry(1),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Plan,
-                    amount: 1,
-                },
+                Instruction::scry(1),
+                Instruction::put_counters(Subject::Source, CounterKind::Plan, 1),
             ],
         },
         TriggeredAbility {
@@ -25,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::SacrificeSource,
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::PutCreatureCounters {
                     creatures: CreatureSet::YOURS,
                     kind: CounterKind::PlusOne,

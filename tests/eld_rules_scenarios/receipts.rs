@@ -29,7 +29,7 @@ fn threshold_remembers_live_toughness_at_payment_even_after_the_object_returns()
                     minimum: 4,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
             cycling: false,
             exhaust: false,

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 2,
             },
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersManaSpent {
@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::Land, 1)),
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
             ],
         },
         TriggeredAbility {

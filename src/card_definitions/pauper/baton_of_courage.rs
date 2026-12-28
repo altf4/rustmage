@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: one(TargetRule::Creature),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 1,
-            toughness: 1,
-        }],
+        program: &[Instruction::grow(Subject::Targets, 1, 1)],
         sorcery: false,
         cycling: false,
         exhaust: false,

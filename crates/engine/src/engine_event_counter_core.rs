@@ -720,7 +720,7 @@ impl Game {
                     if ability.program.iter().any(|instruction| {
                         matches!(
                             instruction,
-                            Instruction::PutCountersScaled {
+                            Instruction::PutCounters {
                                 amount: AmountValue::CreatureCombatDamageAmount,
                                 ..
                             }

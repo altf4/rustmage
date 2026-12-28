@@ -28,7 +28,7 @@ const INSTANT_OBSERVER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -167,7 +167,7 @@ fn opening_reveals_are_public_and_schedule_separate_private_scries_for_each_seat
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(3)],
+            program: &[Instruction::scry(3)],
         }],
         extras: &CardExtras {
             opening_hand_upkeep_trigger: Some(0),
@@ -527,10 +527,7 @@ const CREATURE_SPELLS_ONLY: CardRules = CardRules {
 };
 
 const DOUBLE_X: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     extras: &CardExtras {
         x_symbols: 2,
         ..CardExtras::EMPTY
@@ -807,20 +804,14 @@ const OPPOSING_COST_INCREASES: CardRules = CardRules {
 const ACTIVATIONS_WITHOUT_MANA: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
-        test_activation(
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
+        test_activation(TargetPlan::NONE, &[Instruction::gain_life(1)]),
         ActivatedAbility {
             origin: ActivationOrigin::Hand,
             cost: ActivationCost {
                 discard: true,
                 ..ActivationCost::ZERO
             },
-            ..test_activation(
-                TargetPlan::NONE,
-                &[Instruction::GainLife(PlayerSet::Controller, 1)],
-            )
+            ..test_activation(TargetPlan::NONE, &[Instruction::gain_life(1)])
         },
     ],
     ..CardRules::EMPTY
@@ -1481,7 +1472,7 @@ const SHUFFLE_TARGET_GRAVEYARD: CardRules = CardRules {
         })),
         &[
             Instruction::ShuffleGraveyardIntoLibraryFor(PlayerSet::Targeted),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

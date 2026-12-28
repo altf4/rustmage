@@ -12,7 +12,7 @@ const COUNTER_DAMAGE: CardRules = CardRules {
         SPELL_TARGET,
         &[
             Instruction::Counter,
-            Instruction::DamagePlayers(PlayerSet::TargetController, 2),
+            Instruction::damage_players(PlayerSet::TargetController, 2),
         ],
     ),
     ..CardRules::EMPTY
@@ -308,11 +308,7 @@ const SWITCH_RULES: CardRules = CardRules {
 const POWER_GROWTH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 2,
-            toughness: 0,
-        }],
+        &[Instruction::grow(Subject::Targets, 2, 0)],
     ),
     ..CardRules::EMPTY
 };

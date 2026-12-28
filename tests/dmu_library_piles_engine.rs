@@ -19,7 +19,7 @@ const SOURCE: CardRules = CardRules {
             Instruction::OpponentPartitionsRevealedLibraryPiles(AmountValue::Stat(
                 StatValue::ControllerDomain,
             )),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY

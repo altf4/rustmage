@@ -50,7 +50,7 @@ const THREE: ActivatedAbility = ability(
         mana_component: true,
         ..ActivationCost::ZERO
     },
-    &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    &[Instruction::gain_life(1)],
 );
 const CREATURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

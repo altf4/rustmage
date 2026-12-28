@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::NONE),
         &[
             Instruction::DiscardHand(PlayerSet::Controller),
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::CardTypes(CountFilter {
                     zone: CountZone::Graveyard,

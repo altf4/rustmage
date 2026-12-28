@@ -119,10 +119,7 @@ fn graveyard_permission_is_per_source_with_x_cap_and_no_land_play() {
 }
 
 const COMPOSITION: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
@@ -244,15 +241,12 @@ const FLASH_REWARD: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const CONDITIONAL: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     extras: &CardExtras {
         self_cast_timing: Some(SelfCastTiming::FlashWhileControlKeyword(Keywords::FLASH)),
         additional_cost: Some(AdditionalCost {

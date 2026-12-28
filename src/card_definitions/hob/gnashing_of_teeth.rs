@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Target creature gets -5/-5 until end of turn. If that creature would die this turn, exile it instead.",
             targets: one(TargetRule::Creature),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: -5,
-                    toughness: -5,
-                },
+                Instruction::grow(Subject::Targets, -5, -5),
                 Instruction::ExileIfDiesThisTurn,
             ],
         },

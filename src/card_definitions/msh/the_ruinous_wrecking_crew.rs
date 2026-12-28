@@ -19,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Rummage",
                     targets: TargetPlan::NONE,
-                    program: &[
-                        Instruction::Discard(PlayerSet::Controller, 1),
-                        Instruction::Draw(PlayerSet::Controller, 1),
-                    ],
+                    program: &[Instruction::discard(1), Instruction::draw(1)],
                 },
                 SpellMode {
                     text: "Lose 2 life",
@@ -31,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     })]),
                     program: &[
                         Instruction::SelectGroup(0),
-                        Instruction::LoseLife(PlayerSet::Targeted, 2),
+                        Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                     ],
                 },
                 SpellMode {
@@ -40,10 +37,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         opponent_only: true,
                     })]),
                     program: &[
-                        Instruction::Discard(PlayerSet::Controller, 1),
-                        Instruction::Draw(PlayerSet::Controller, 1),
+                        Instruction::discard(1),
+                        Instruction::draw(1),
                         Instruction::SelectGroup(0),
-                        Instruction::LoseLife(PlayerSet::Targeted, 2),
+                        Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                     ],
                 },
                 SpellMode {
@@ -79,8 +76,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         predicate: &TargetPredicate::Token,
                     })]),
                     program: &[
-                        Instruction::Discard(PlayerSet::Controller, 1),
-                        Instruction::Draw(PlayerSet::Controller, 1),
+                        Instruction::discard(1),
+                        Instruction::draw(1),
                         Instruction::SelectGroup(0),
                         Instruction::Destroy,
                     ],
@@ -107,7 +104,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ]),
                     program: &[
                         Instruction::SelectGroup(0),
-                        Instruction::LoseLife(PlayerSet::Targeted, 2),
+                        Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                         Instruction::SelectGroup(1),
                         Instruction::Destroy,
                     ],
@@ -133,10 +130,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         }),
                     ]),
                     program: &[
-                        Instruction::Discard(PlayerSet::Controller, 1),
-                        Instruction::Draw(PlayerSet::Controller, 1),
+                        Instruction::discard(1),
+                        Instruction::draw(1),
                         Instruction::SelectGroup(0),
-                        Instruction::LoseLife(PlayerSet::Targeted, 2),
+                        Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                         Instruction::SelectGroup(1),
                         Instruction::Destroy,
                     ],
@@ -156,8 +153,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     text: "Rummage + Each player sacrifices",
                     targets: TargetPlan::NONE,
                     program: &[
-                        Instruction::Discard(PlayerSet::Controller, 1),
-                        Instruction::Draw(PlayerSet::Controller, 1),
+                        Instruction::discard(1),
+                        Instruction::draw(1),
                         Instruction::ChooseObjects {
                             kind: EffectChoiceKind::Sacrifice,
                             players: PlayerSet::Each,
@@ -174,7 +171,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     })]),
                     program: &[
                         Instruction::SelectGroup(0),
-                        Instruction::LoseLife(PlayerSet::Targeted, 2),
+                        Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                         Instruction::ChooseObjects {
                             kind: EffectChoiceKind::Sacrifice,
                             players: PlayerSet::Each,
@@ -190,10 +187,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         opponent_only: true,
                     })]),
                     program: &[
-                        Instruction::Discard(PlayerSet::Controller, 1),
-                        Instruction::Draw(PlayerSet::Controller, 1),
+                        Instruction::discard(1),
+                        Instruction::draw(1),
                         Instruction::SelectGroup(0),
-                        Instruction::LoseLife(PlayerSet::Targeted, 2),
+                        Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                         Instruction::ChooseObjects {
                             kind: EffectChoiceKind::Sacrifice,
                             players: PlayerSet::Each,
@@ -246,8 +243,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         predicate: &TargetPredicate::Token,
                     })]),
                     program: &[
-                        Instruction::Discard(PlayerSet::Controller, 1),
-                        Instruction::Draw(PlayerSet::Controller, 1),
+                        Instruction::discard(1),
+                        Instruction::draw(1),
                         Instruction::SelectGroup(0),
                         Instruction::Destroy,
                         Instruction::ChooseObjects {
@@ -281,7 +278,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ]),
                     program: &[
                         Instruction::SelectGroup(0),
-                        Instruction::LoseLife(PlayerSet::Targeted, 2),
+                        Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                         Instruction::SelectGroup(1),
                         Instruction::Destroy,
                         Instruction::ChooseObjects {
@@ -314,10 +311,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         }),
                     ]),
                     program: &[
-                        Instruction::Discard(PlayerSet::Controller, 1),
-                        Instruction::Draw(PlayerSet::Controller, 1),
+                        Instruction::discard(1),
+                        Instruction::draw(1),
                         Instruction::SelectGroup(0),
-                        Instruction::LoseLife(PlayerSet::Targeted, 2),
+                        Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                         Instruction::SelectGroup(1),
                         Instruction::Destroy,
                         Instruction::ChooseObjects {

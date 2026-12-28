@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfAttacks,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::Stat(StatValue::ControllerHandSize),
             power: 1,

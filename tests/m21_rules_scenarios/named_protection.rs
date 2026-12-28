@@ -36,7 +36,7 @@ const TARGETED_HIT: ActivatedAbility = ActivatedAbility {
     targets: one(TargetRule::Player {
         opponent_only: false,
     }),
-    program: &[Instruction::Damage(2)],
+    program: &[Instruction::damage(2)],
     cycling: false,
     exhaust: false,
     sorcery: false,
@@ -44,7 +44,7 @@ const TARGETED_HIT: ActivatedAbility = ActivatedAbility {
 };
 const UNTARGETED_HIT: ActivatedAbility = ActivatedAbility {
     targets: TargetPlan::NONE,
-    program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 2)],
+    program: &[Instruction::damage_players(PlayerSet::Opponent, 2)],
     ..TARGETED_HIT
 };
 const DEALER: CardRules = CardRules {

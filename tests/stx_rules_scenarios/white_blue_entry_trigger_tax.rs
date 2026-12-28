@@ -24,7 +24,7 @@ const LANDFALL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LandEntersYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -33,7 +33,7 @@ const ENTER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     enters: InitialCounters {
         plus_one: 2,
@@ -62,11 +62,7 @@ const FIRST_DAY: CardRules = CardRules {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Entering,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Entering,
                 keywords: Keywords::HASTE,

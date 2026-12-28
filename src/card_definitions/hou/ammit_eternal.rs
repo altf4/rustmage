@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesBlocked,
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 3)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::EventPlayer,
+                AmountValue::Fixed(3),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
@@ -13,11 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::MinusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::MinusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SourceCombatDamageToPlayer,

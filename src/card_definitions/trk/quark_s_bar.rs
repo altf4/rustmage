@@ -9,12 +9,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "This land deals 1 damage to each opponent.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
+                program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
             },
             SpellMode {
                 text: "Surveil 1.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Surveil(1)],
+                program: &[Instruction::surveil(1)],
             },
         ])],
     }],

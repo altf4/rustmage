@@ -20,11 +20,7 @@ const LAND: TargetSpec = TargetSpec::one(TargetRule::Object {
 });
 const EARTHBEND: &[Instruction] = &[
     Instruction::AnimateEarthbendTargets,
-    Instruction::PutCounters {
-        subject: Subject::Targets,
-        kind: CounterKind::PlusOne,
-        amount: 3,
-    },
+    Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
     Instruction::RegisterEarthbendReturn,
 ];
 const MODE_CAP: CardRules = CardRules {

@@ -78,7 +78,7 @@ const COLLECT_THREE: CardRules = CardRules {
                 threshold: 3,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -92,7 +92,7 @@ const COLLECT_ZERO: CardRules = CardRules {
                 threshold: 0,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..COLLECT_THREE
@@ -361,10 +361,7 @@ const EVIDENCE_ALTERNATIVE: CardRules = CardRules {
 const OPTIONAL_EVIDENCE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::IfEvidence { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::IfEvidence { skip: 1 }, Instruction::draw(1)],
     ),
     extras: &CardExtras {
         collect_evidence: Some((6, 0)),
@@ -378,7 +375,7 @@ const EVIDENCE_WATCHER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::EvidenceCollected,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -743,11 +740,7 @@ const CRYPTEX_MANA: CardRules = CardRules {
                 mask: 31,
                 amount: 1,
             }),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Unlock,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Unlock, 1),
         ],
         sorcery: false,
         once_per_turn: false,

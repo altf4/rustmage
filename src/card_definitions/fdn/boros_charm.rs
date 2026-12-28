@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     max_mana: 4294967295,
                 },
             ]))),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
         SpellMode {
             text: "Permanents you control gain indestructible until end of turn.",

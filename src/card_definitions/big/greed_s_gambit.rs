@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 3),
-                Instruction::GainLife(PlayerSet::Controller, 6),
+                Instruction::draw(3),
+                Instruction::gain_life(6),
                 Instruction::create_tokens(Card(5344), 3),
             ],
         },
@@ -18,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Discard(PlayerSet::Controller, 1),
-                Instruction::LoseLife(PlayerSet::Controller, 2),
+                Instruction::discard(1),
+                Instruction::lose_life(2),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Sacrifice,
                     players: PlayerSet::Controller,
@@ -33,8 +33,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfLeaves,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Discard(PlayerSet::Controller, 3),
-                Instruction::LoseLife(PlayerSet::Controller, 6),
+                Instruction::discard(3),
+                Instruction::lose_life(6),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Sacrifice,
                     players: PlayerSet::Controller,

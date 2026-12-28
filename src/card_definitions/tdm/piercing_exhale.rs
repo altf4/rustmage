@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 beheld: true,
                 skip: 1,
             },
-            Instruction::Surveil(2),
+            Instruction::surveil(2),
         ],
     ),
     extras: &CardExtras {

@@ -54,7 +54,7 @@ const TARGETED: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::ActivationX,
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::ChosenX,
@@ -68,7 +68,7 @@ const GAIN_LIFE: CardRules = CardRules {
     activated: &[activated(
         ActivationCost::ZERO,
         TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     )],
     ..CardRules::EMPTY
 };
@@ -304,7 +304,7 @@ const EXHAUST: CardRules = CardRules {
             TargetPlan::NONE,
             &[
                 Instruction::ActivationCannotBeCopied,
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         )
     }],

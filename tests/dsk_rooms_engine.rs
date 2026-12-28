@@ -41,12 +41,12 @@ const ROOM_RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+            program: &[Instruction::draw(2)],
         },
     ],
     static_groups: &[StaticAbilityGroup {
@@ -79,7 +79,7 @@ const EERIE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Eerie,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -322,7 +322,7 @@ const DEPARTURE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -426,7 +426,7 @@ const LIMITED_TRIGGERS: CardRules = CardRules {
             condition: TriggerCondition::OncePerTurn(&EACH_END),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
                 Instruction::Reflexive { ability: 2 },
                 Instruction::ScheduleStep {
                     step: TriggerStep::Upkeep,
@@ -438,17 +438,17 @@ const LIMITED_TRIGGERS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::OncePerIncarnation(&EACH_END),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 8)],
+            program: &[Instruction::gain_life(8)],
         },
     ],
     ..CardRules::EMPTY
@@ -1753,7 +1753,7 @@ fn an_open_attack_door_groups_only_qualifying_attackers_against_a_player() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::AttackPlayerExcludingSubtype("Toy"),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         extras: &CardExtras {
             room: Some(&RoomSpec {

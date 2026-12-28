@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDamaged,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersScaled {
+            program: &[Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::DamageReceivedAmount,
@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         },
     ],

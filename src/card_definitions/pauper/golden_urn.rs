@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Charge,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Charge, 1),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -25,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::SourceCounterQuantity(CounterKind::Charge),
         )],

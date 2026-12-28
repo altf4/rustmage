@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::DistinctControlledCreaturePowers,
@@ -15,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

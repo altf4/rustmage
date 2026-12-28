@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        &[Instruction::DamageScaled(AmountValue::Sum(&[
+        &[Instruction::Damage(AmountValue::Sum(&[
             AmountValue::Fixed(2),
             AmountValue::Stat(StatValue::CountUnion(&[
                 CountFilter {

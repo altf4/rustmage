@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::Draw(PlayerSet::Each, 1)],
+            program: &[Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(1))],
         },
         TriggeredAbility {
             condition: TriggerCondition::CardDrawn {
@@ -17,7 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::LoseLife(PlayerSet::DrawingPlayer, 1)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::DrawingPlayer,
+                AmountValue::Fixed(1),
+            )],
         },
     ],
     activated: &[],

@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::creature_you_control(),
             predicate: &TargetPredicate::OtherThanSource,
         }),
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Targets,
             amount: AmountValue::Stat(StatValue::ControllerDomain),
             power: 1,

@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "You draw a card and lose 1 life.",
                 targets: TargetPlan::NONE,
-                program: &[
-                    Instruction::Draw(PlayerSet::Controller, 1),
-                    Instruction::LoseLife(PlayerSet::Controller, 1),
-                ],
+                program: &[Instruction::draw(1), Instruction::lose_life(1)],
             },
             SpellMode {
                 text: "Destroy target enchantment.",

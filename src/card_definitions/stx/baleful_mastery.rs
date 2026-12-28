@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 paid: true,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Opponent, 1),
+            Instruction::Draw(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::Exile,
         ],
     ),

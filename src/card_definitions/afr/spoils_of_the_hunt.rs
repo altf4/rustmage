@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ]),
         &[
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::TreasureManaSpent,
                 power: 1,

@@ -97,7 +97,7 @@ const WITHER_OBSERVER: CardRules = CardRules {
             maximum: 0,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -259,7 +259,7 @@ fn opposing_damage_triggers_per_dealer_and_recipient_with_frozen_payment_actor()
                     skip: 1,
                 },
                 Instruction::Skip(1),
-                Instruction::LoseLife(PlayerSet::EventPlayer, 1),
+                Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
             ],
         }],
         ..CardRules::EMPTY
@@ -1287,11 +1287,7 @@ fn self_target_acquisition_binds_the_controlled_creature_of_the_required_subtype
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureSubtypeTargeted("Bear"),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Entering,
-                power: 0,
-                toughness: 2,
-            }],
+            program: &[Instruction::grow(Subject::Entering, 0, 2)],
         }],
         ..CardRules::EMPTY
     };
@@ -1360,7 +1356,7 @@ fn madness_payment_receipt_triggers_on_entry_only_for_the_alternate_cast() {
             TriggeredAbility {
                 condition: TriggerCondition::SelfEntersMadnessPaid,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
         ],
         ..CardRules::EMPTY

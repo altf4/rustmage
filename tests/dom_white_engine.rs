@@ -433,7 +433,7 @@ const CAPPED_PREVENTION: CardRules = CardRules {
                 group: 0,
                 amount: 3,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY
@@ -442,7 +442,7 @@ const REPEATED_DAMAGE: CardRules = CardRules {
     effect: Effect::Creature(3, 6),
     activated: &[ActivatedAbility {
         targets: ANY_TARGET,
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
         cost: ActivationCost::ZERO,
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

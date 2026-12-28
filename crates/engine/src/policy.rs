@@ -79,7 +79,6 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 Instruction::DoubleCounters => Some(true),
                 Instruction::GrantKeywords { .. } => Some(true),
                 Instruction::Connive { .. }
-                | Instruction::ConniveScaled { .. }
                 | Instruction::CreateCopyToken { .. }
                 | Instruction::CreateTappedCopyToken { .. }
                 | Instruction::CreateCopyTokensScaled { .. }
@@ -88,9 +87,6 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 | Instruction::CreateCopyTokenUntilNextEndStep { .. }
                 | Instruction::CreateCounteredCopyToken { .. } => Some(true),
                 Instruction::Grow {
-                    power, toughness, ..
-                }
-                | Instruction::GrowScaled {
                     power, toughness, ..
                 } => Some(*power >= 0 && *toughness >= 0),
                 Instruction::Untap
@@ -107,7 +103,6 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 | Instruction::AttachSource
                 | Instruction::EquipPlaneswalker => Some(true),
                 Instruction::Draw(PlayerSet::Targeted, _)
-                | Instruction::DrawScaled(PlayerSet::Targeted, _)
                 | Instruction::GainLife(PlayerSet::Targeted, _) => Some(true),
                 Instruction::ReturnToHand => Some(match target {
                     Target::Card(id) => observation

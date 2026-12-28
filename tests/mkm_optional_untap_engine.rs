@@ -74,7 +74,7 @@ const CALENDAR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OwnUntapStepUntaps,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Time,
             amount: AmountValue::UntapStepCount,

@@ -6,17 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         &[
             Instruction::GiveGift,
-            Instruction::Draw(PlayerSet::Targeted, 2),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::IfGift {
                 promised: true,
                 skip: 2,
             },
             Instruction::SelectGroup(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 2, 0),
         ],
     ),
     triggers: &[],

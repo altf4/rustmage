@@ -6,13 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 2,
         }),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 2, 1),
             Instruction::IfTeamwork { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {

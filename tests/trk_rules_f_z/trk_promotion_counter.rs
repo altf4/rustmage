@@ -9,11 +9,11 @@ use rustmage_core::{cards::*, engine::*};
 const PROMOTE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Promotion,
-            amount: 3,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Promotion,
+            3,
+        )],
     ),
     ..CardRules::EMPTY
 };

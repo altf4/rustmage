@@ -5,12 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::OpponentHighestPowerCreatureDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::draw(1),
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     ..CardRules::EMPTY

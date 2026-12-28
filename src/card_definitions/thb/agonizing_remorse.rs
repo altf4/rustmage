@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::ExileRevealedNonlandOrAnyGraveyardCard,
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::lose_life(1),
         ],
     ),
     ..CardRules::EMPTY

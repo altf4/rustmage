@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::ExileGraveyardRememberCount(PlayerSet::Targeted),
-                Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
                 Instruction::search(SearchSpec::to_battlefield(SearchFilter::Land, 2, true)),
             ],
         },
@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::ExileGraveyardRememberCount(PlayerSet::Targeted),
-                Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
                 Instruction::create_tokens(Card::from_catalogue_id(5414), 2),
             ],
         },
@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::ExileGraveyardRememberCount(PlayerSet::Targeted),
-                Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
                 Instruction::PutCreatureCounters {
                     creatures: CreatureSet::YOURS,
                     kind: CounterKind::PlusOne,

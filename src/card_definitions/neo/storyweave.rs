@@ -3,11 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Put two +1/+1 counters on target creature you control.",
             targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                2,
+            )],
         },
         SpellMode {
             text: "Put two lore counters on target Saga you control.",
@@ -25,11 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::Subtype("Saga"),
             }),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Lore,
-                    amount: 2,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Lore, 2),
                 Instruction::NextEnchantmentCreatureEntryCounters(2),
             ],
         },

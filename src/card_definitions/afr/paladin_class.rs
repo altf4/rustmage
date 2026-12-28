@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Attacking,
         }),
         program: &[
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::TargetPermanentStat {
                     group: 0,

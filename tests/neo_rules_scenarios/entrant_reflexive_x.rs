@@ -19,7 +19,7 @@ const REMNANT: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersScaled {
+            program: &[Instruction::PutCounters {
                 subject: Subject::Entering,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::ChosenX,

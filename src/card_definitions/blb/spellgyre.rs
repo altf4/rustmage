@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Surveil 2, then draw two cards.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[
-                Instruction::Surveil(2),
-                Instruction::Draw(PlayerSet::Controller, 2),
-            ],
+            program: &[Instruction::surveil(2), Instruction::draw(2)],
         },
     ]),
     triggers: &[],

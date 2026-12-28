@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::Keyword(Keywords::FLYING),
         }),
-        program: &[Instruction::DamageScaled(AmountValue::SourceLastKnownPower)],
+        program: &[Instruction::Damage(AmountValue::SourceLastKnownPower)],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

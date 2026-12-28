@@ -45,11 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         program: &[
             Instruction::ReturnTargets(ReturnSpec::OWNER),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
         sorcery: true,
         once_per_turn: false,

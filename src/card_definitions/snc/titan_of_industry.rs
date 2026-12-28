@@ -11,7 +11,7 @@ const ARTIFACT_OR_ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::Object {
 const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
     opponent_only: false,
 });
-const GAIN: Instruction = Instruction::GainLife(PlayerSet::Targeted, 5);
+const GAIN: Instruction = Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(5));
 const RHINO: Instruction = Instruction::create_tokens(Card(7239), 1);
 const SHIELD: Instruction = Instruction::DistributeCountersAmongPermanentsScaled {
     total: AmountValue::Fixed(1),

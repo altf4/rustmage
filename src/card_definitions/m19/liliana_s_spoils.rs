@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: true,
         }),
         &[
-            Instruction::Discard(PlayerSet::Targeted, 1),
+            Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(5),
                 LibrarySelectionSpec {

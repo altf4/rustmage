@@ -47,7 +47,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         targets: one(TargetRule::Creature),
         program: &[
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Fixed(1),
                 power: 3,

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 4,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -34,11 +34,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 2,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            2,
+        )],
         sorcery: false,
         once_per_turn: false,
     }],

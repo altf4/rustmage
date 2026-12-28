@@ -7,7 +7,7 @@ const DARKNESS: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::SourceDealtDamage,
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
+        Instruction::LoseLife(PlayerSet::Controller, AmountValue::DamageEventAmount),
         Instruction::If {
             guard: StepGuard::Expression {
                 value: StatValue::ControllerLifeAtMostHalfStarting,

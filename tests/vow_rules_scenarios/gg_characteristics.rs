@@ -8,7 +8,7 @@ const HUNTER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::GreatestFilteredCreatureToughness(OTHER),
         )],
@@ -30,7 +30,7 @@ const OTHER_KEYWORDS: CardRules = CardRules {
 const COUNT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::DistinctControlledCreatureKeywordFamilies(&[
                 Keywords::FLYING,
@@ -46,16 +46,12 @@ const THRESHOLD: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::ToughnessAtLeast(5),
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -65,7 +61,7 @@ const MILL_RESULT: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::MilledCardKinds {
                     any: 2,
@@ -80,7 +76,7 @@ const MILL_RESULT: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     ..CardRules::EMPTY

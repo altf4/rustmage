@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::LoseLifeScaled(
+        &[Instruction::LoseLife(
             PlayerSet::Opponent,
             AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,

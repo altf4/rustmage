@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 paid: true,
                 skip: 4,
             },
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
             Instruction::CreateTokens {
                 players: PlayerSet::Opponent,
                 token: Card::from_catalogue_id(5302),
@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 2,
             },
             Instruction::Skip(1),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),
     static_groups: &[StaticAbilityGroup {

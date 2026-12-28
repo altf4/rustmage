@@ -76,7 +76,7 @@ const ENTRY_WITNESS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherSubtypeEntersYou("Angel"),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -403,7 +403,7 @@ const TOKEN_BATCH_WITNESS: CardRules = CardRules {
             other: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -591,7 +591,7 @@ const FROST_CHAPTERS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(3)],
+            program: &[Instruction::scry(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
@@ -605,10 +605,7 @@ const FROST_CHAPTERS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::Discard(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::draw(2), Instruction::discard(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -616,11 +613,11 @@ const FROST_CHAPTERS: CardRules = CardRules {
 const ADD_LORE: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(32)),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Lore,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Lore,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -636,10 +633,7 @@ const DUPLICATE_SPELL: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const GAIN_ONE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     ..CardRules::EMPTY
 };
 
@@ -837,11 +831,11 @@ const FALL_COUNTER: TriggeredAbility = TriggeredAbility {
         min: 0,
         max: 1,
     }),
-    program: &[Instruction::PutCounters {
-        subject: Subject::Targets,
-        kind: CounterKind::PlusOne,
-        amount: 1,
-    }],
+    program: &[Instruction::put_counters(
+        Subject::Targets,
+        CounterKind::PlusOne,
+        1,
+    )],
 };
 const FALL_EXILE: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Chapter { number: 3 },
@@ -898,11 +892,7 @@ fn the_chapter_controller_breaks_ties_for_the_targeted_opponents_current_signed_
     const PUMP: CardRules = CardRules {
         effect: Effect::Spell(
             one(TargetRule::Creature),
-            &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 0,
-            }],
+            &[Instruction::grow(Subject::Targets, 3, 0)],
         ),
         ..CardRules::EMPTY
     };

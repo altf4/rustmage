@@ -91,7 +91,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         }],
         ..ORDINARY
     };
-    const DRAW: CardRules = spell(&[Instruction::Draw(PlayerSet::Controller, 4)]);
+    const DRAW: CardRules = spell(&[Instruction::draw(4)]);
     let mut t = Deal::new(&["Opt", "Grizzly Bears"])
         .rules("Opt", &DRAW)
         .rules("Grizzly Bears", &UNTAP)
@@ -307,7 +307,7 @@ fn capped_chosen_source(audit: &mut Audit) {
                     group: 0,
                     amount: 3,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::gain_life(3),
             ],
         ),
         ..CardRules::EMPTY

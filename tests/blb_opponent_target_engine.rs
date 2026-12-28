@@ -13,11 +13,11 @@ const OBSERVER: CardRules = CardRules {
             base: &TargetRule::creature_you_control(),
             excluded: None,
         })),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

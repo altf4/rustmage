@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::Surveil(1),
+            Instruction::surveil(1),
         ],
     ),
     triggers: &[],

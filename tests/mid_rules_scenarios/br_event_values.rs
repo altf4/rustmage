@@ -16,7 +16,7 @@ const WATCH: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -29,9 +29,9 @@ const BRANCH_ON_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
-            Instruction::DamageRememberPlayers(2),
+            Instruction::DamageRememberPlayers(AmountValue::Fixed(2)),
             Instruction::IfDealtDamageToPlayer { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY

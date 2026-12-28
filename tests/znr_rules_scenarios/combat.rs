@@ -358,12 +358,12 @@ const ATTACK_OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksWithOtherSubtype("Warrior"),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AttackPlayerWithEquippedCreatures,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
     ],
     ..WARRIOR
@@ -383,7 +383,7 @@ const BLOCKER_DAMAGE: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::BlockedThisTurn,
         }),
-        &[Instruction::Damage(4)],
+        &[Instruction::damage(4)],
     ),
     ..CardRules::EMPTY
 };

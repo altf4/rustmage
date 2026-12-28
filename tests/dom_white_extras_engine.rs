@@ -13,11 +13,11 @@ const GREATER_CHAPTERS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: GREATEST_CREATURE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

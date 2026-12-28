@@ -7,14 +7,14 @@ const LOOT: ActivatedAbility = ActivatedAbility {
     },
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::Draw(PlayerSet::Controller, 1),
+        Instruction::draw(1),
         Instruction::DiscardRememberKinds(PlayerSet::Controller, 1),
         Instruction::IfDiscardedKinds {
             kinds: 4 | 8,
             skip: 2,
         },
-        Instruction::LoseLife(PlayerSet::Opponent, 1),
-        Instruction::GainLife(PlayerSet::Controller, 1),
+        Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
+        Instruction::gain_life(1),
     ],
     cycling: false,
     exhaust: false,

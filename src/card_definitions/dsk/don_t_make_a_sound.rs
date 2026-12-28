@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 exile: false,
                 unpaid_skip: 1,
             },
-            Instruction::Surveil(2),
+            Instruction::surveil(2),
         ],
     ),
     triggers: &[],

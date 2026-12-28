@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDamaged,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::DamageReceivedAmount,

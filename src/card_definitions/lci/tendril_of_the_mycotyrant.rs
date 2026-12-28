@@ -25,11 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::WithoutKinds(1),
         }),
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 7,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 7),
             Instruction::AnimateNoncreatureTargets(AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Additional(&["Fungus"]),

@@ -18,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::GainedLife,
                 skip: 1,
             },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -4,
-                toughness: -4,
-            },
+            Instruction::grow(Subject::Targets, -4, -4),
         ],
     }],
     activated: &[],

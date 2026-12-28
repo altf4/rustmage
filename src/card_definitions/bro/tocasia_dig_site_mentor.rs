@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Surveil(1)],
+            program: &[Instruction::surveil(1)],
             sorcery: false,
             once_per_turn: false,
         },

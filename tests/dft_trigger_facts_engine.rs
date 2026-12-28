@@ -29,7 +29,7 @@ const JOCKEY: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::CastingPlayer, 4)],
+        program: &[Instruction::damage_players(PlayerSet::CastingPlayer, 4)],
     }],
     ..CardRules::EMPTY
 };
@@ -44,7 +44,7 @@ const MARCH: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -57,7 +57,7 @@ const LEGACY_TURN: CardRules = CardRules {
             ordinal: None,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -73,7 +73,7 @@ const FEARLESS: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -120,11 +120,7 @@ const GRIM: CardRules = CardRules {
     activated: &[ability(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 1, 0),
             Instruction::DelayTargetEvent {
                 event: DelayedTargetEvent::DiesOnce,
                 ability: 0,
@@ -134,7 +130,7 @@ const GRIM: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Surveil(1)],
+        program: &[Instruction::surveil(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -150,7 +146,7 @@ const HOWLER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

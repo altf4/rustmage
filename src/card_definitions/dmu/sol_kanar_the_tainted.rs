@@ -11,14 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Draw a card.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                program: &[Instruction::draw(1)],
             },
             SpellMode {
                 text: "Each opponent loses 2 life and you gain 2 life.",
                 targets: TargetPlan::NONE,
                 program: &[
-                    Instruction::LoseLife(PlayerSet::Opponent, 2),
-                    Instruction::GainLife(PlayerSet::Controller, 2),
+                    Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
+                    Instruction::gain_life(2),
                 ],
             },
             SpellMode {
@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     min: 0,
                     max: 1,
                 }),
-                program: &[Instruction::Damage(3)],
+                program: &[Instruction::damage(3)],
             },
             SpellMode {
                 text: "Exile this creature, then return it under an opponent's control.",

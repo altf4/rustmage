@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ExileDepartedSource,
-            Instruction::GainLife(PlayerSet::Controller, 2),
-        ],
+        program: &[Instruction::ExileDepartedSource, Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };

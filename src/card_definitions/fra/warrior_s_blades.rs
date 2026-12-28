@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Any),
-        program: &[
-            Instruction::Damage(3),
-            Instruction::GainLife(PlayerSet::Controller, 3),
-        ],
+        program: &[Instruction::damage(3), Instruction::gain_life(3)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

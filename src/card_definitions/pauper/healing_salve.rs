@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::GainLife(PlayerSet::Targeted, 3)],
+            program: &[Instruction::GainLife(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(3),
+            )],
         },
         SpellMode {
             text: "Prevent the next 3 damage that would be dealt to any target this turn.",

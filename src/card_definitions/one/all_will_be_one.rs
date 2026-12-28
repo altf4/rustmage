@@ -19,9 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CountersPlacedOnRecipientByYou,
         targets: one(OPPOSING_DAMAGE_TARGET),
-        program: &[Instruction::DamageScaled(
-            AmountValue::CounterPlacementAmount,
-        )],
+        program: &[Instruction::Damage(AmountValue::CounterPlacementAmount)],
     }],
     ..CardRules::EMPTY
 };

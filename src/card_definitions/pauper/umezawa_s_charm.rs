@@ -3,25 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Target creature gets +2/+2 until end of turn.",
             targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            }],
+            program: &[Instruction::grow(Subject::Targets, 2, 2)],
         },
         SpellMode {
             text: "Target creature gets -1/-1 until end of turn.",
             targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: -1,
-                toughness: -1,
-            }],
+            program: &[Instruction::grow(Subject::Targets, -1, -1)],
         },
         SpellMode {
             text: "You gain 2 life.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ]),
     ..CardRules::EMPTY

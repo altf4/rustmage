@@ -2,8 +2,8 @@ const JECHT_BEAM: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Chapter { number: 1 },
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::Discard(PlayerSet::Opponent, 1),
-        Instruction::Draw(PlayerSet::Controller, 1),
+        Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+        Instruction::draw(1),
     ],
 };
 

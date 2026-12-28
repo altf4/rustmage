@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Player {
             opponent_only: false,
         }),
-        &[Instruction::Draw(PlayerSet::Targeted, 2)],
+        &[Instruction::Draw(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(2),
+        )],
     ),
     extras: &CardExtras {
         flashback_additional: Some(AdditionalCost {

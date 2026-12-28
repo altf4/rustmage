@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedCreatureDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 3)],
+        program: &[Instruction::damage_players(PlayerSet::EventPlayer, 3)],
     }],
     ..CardRules::EMPTY
 };

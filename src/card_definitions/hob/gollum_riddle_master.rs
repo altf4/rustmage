@@ -12,24 +12,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Put a +1/+1 counter on Gollum.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                }],
+                program: &[Instruction::put_counters(
+                    Subject::Source,
+                    CounterKind::PlusOne,
+                    1,
+                )],
             },
             SpellMode {
                 text: "Each opponent loses 2 life and you gain 2 life.",
                 targets: TargetPlan::NONE,
                 program: &[
-                    Instruction::LoseLife(PlayerSet::Opponent, 2),
-                    Instruction::GainLife(PlayerSet::Controller, 2),
+                    Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
+                    Instruction::gain_life(2),
                 ],
             },
             SpellMode {
                 text: "Draw a card.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                program: &[Instruction::draw(1)],
             },
         ])],
     }],

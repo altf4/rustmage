@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Ki,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Ki, 1),
         ],
     }],
     activated: &[ActivatedAbility {

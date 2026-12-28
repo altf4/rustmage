@@ -10,11 +10,8 @@ fn passes(g: &mut Game) {
     act(g, Action::Pass);
 }
 
-const ADD: Instruction = Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
+const ADD: Instruction =
+    const { Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1) };
 const COLOR_ENTRY: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
@@ -121,9 +118,9 @@ const OFFER: CardRules = CardRules {
                 amount: 2,
                 optional_skip: Some(2),
             },
-            Instruction::GainLife(PlayerSet::Controller, 5),
+            Instruction::gain_life(5),
             Instruction::Skip(1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -323,7 +320,7 @@ const DAMAGE: CardRules = CardRules {
             one_or_more: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -339,7 +336,7 @@ const GROUP: CardRules = CardRules {
                 subtype: "Human",
                 keywords: Keywords::TRAMPLE,
             },
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::GreatestCreaturePowerWithoutSubtype {
                     filter: CONTROLLED,
@@ -623,9 +620,9 @@ const ROLL_ON_ENTRY: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::ModalRandom(&[
-            random_mode("One", &[Instruction::GainLife(PlayerSet::Controller, 1)]),
-            random_mode("Two", &[Instruction::GainLife(PlayerSet::Controller, 2)]),
-            random_mode("Three", &[Instruction::GainLife(PlayerSet::Controller, 3)]),
+            random_mode("One", &[Instruction::gain_life(1)]),
+            random_mode("Two", &[Instruction::gain_life(2)]),
+            random_mode("Three", &[Instruction::gain_life(3)]),
         ])],
     }],
     ..CardRules::EMPTY
@@ -695,7 +692,7 @@ const RANDOM_WITH_TARGET: CardRules = CardRules {
                 targets: one(TargetRule::Spell),
                 program: &[Instruction::Counter],
             },
-            random_mode("One", &[Instruction::GainLife(PlayerSet::Controller, 1)]),
+            random_mode("One", &[Instruction::gain_life(1)]),
         ])],
     }],
     ..CardRules::EMPTY
@@ -721,12 +718,8 @@ fn nontoken_creature_entry_filters_the_observer_itself_and_each_other_entrant() 
         condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenCreature),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Entering,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
+            Instruction::draw(1),
         ],
     };
     const ARTIFACT: CardRules = CardRules {

@@ -37,7 +37,7 @@ const SOURCE: CardRules = CardRules {
             CastFilter::Creature,
         ])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::CastSpellManaValue,
         )],
@@ -65,7 +65,7 @@ const CREATURE_RECEIPT: TriggeredAbility = TriggeredAbility {
         },
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
 };
 const RALLY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -462,7 +462,7 @@ const CAVE_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::CaveManaSpent,
         )],
@@ -591,7 +591,7 @@ const PAID_ABILITY: CardRules = CardRules {
             generic: 1,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         ..producer(false, false)
     }],
     ..CardRules::EMPTY

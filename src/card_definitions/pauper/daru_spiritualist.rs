@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureSubtypeTargeted("Cleric"),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Entering,
-            power: 0,
-            toughness: 2,
-        }],
+        program: &[Instruction::grow(Subject::Entering, 0, 2)],
     }],
     ..CardRules::EMPTY
 };

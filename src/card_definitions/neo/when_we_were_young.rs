@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 2,
         }),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
             Instruction::IfResolvedStatAtLeast {
                 value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

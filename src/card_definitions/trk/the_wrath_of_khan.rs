@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: one(OPPOSING_CREATURE),
             program: &[
-                Instruction::Damage(4),
+                Instruction::damage(4),
                 Instruction::ScheduleStepWithTargetThisTurn {
                     step: TriggerStep::BeginCombat,
                     relation: CastRelation::Any,
@@ -41,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         },
         TriggeredAbility {

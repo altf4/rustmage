@@ -30,11 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: PlayerCounterKind::Energy,
                 amount: 1,
             }),
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Source, 1, 1),
         ],
         cycling: false,
         exhaust: false,

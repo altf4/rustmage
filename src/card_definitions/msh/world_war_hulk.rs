@@ -20,11 +20,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: one(OWN_CREATURE),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 3,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                3,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

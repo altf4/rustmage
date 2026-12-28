@@ -7,16 +7,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 own_turn: false,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                2,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDiscarded,
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
     ],
     activated: &[],

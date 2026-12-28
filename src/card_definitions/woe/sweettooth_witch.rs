@@ -31,7 +31,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: false,
         })),
-        program: &[Instruction::LoseLife(PlayerSet::Targeted, 2)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(2),
+        )],
         sorcery: false,
         once_per_turn: false,
     }],

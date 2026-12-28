@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: 1 | PLANESWALKER_KIND,
             excluded: 0,
         }),
-        &[Instruction::CounterExile, Instruction::Scry(1)],
+        &[Instruction::CounterExile, Instruction::scry(1)],
     ),
     ..CardRules::EMPTY
 };

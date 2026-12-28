@@ -51,11 +51,11 @@ const DECLARATION_CALLBACKS: CardRules = CardRules {
             token: SOLDIER,
             amount: AmountValue::DeclaredAttackerCount,
         }]),
-        delayed(&[Instruction::PutCounters {
-            subject: Subject::Entering,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }]),
+        delayed(&[Instruction::put_counters(
+            Subject::Entering,
+            CounterKind::PlusOne,
+            1,
+        )]),
     ],
     ..CardRules::EMPTY
 };
@@ -190,7 +190,7 @@ fn declaration_qualifies_flying_and_self_membership_only_when_attackers_commit()
                 minimum: 2,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -199,11 +199,11 @@ fn declaration_qualifies_flying_and_self_membership_only_when_attackers_commit()
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfAttacksWithAtLeastOtherCreatures(2),
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
         }],
         ..CardRules::EMPTY
     };
@@ -264,7 +264,7 @@ fn low_power_callback_samples_the_completed_damage_and_expires_at_cleanup() {
             }],
             ..INSTALL
         }],
-        triggers: &[delayed(&[Instruction::Draw(PlayerSet::Controller, 1)])],
+        triggers: &[delayed(&[Instruction::draw(1)])],
         ..CardRules::EMPTY
     };
     let definition = Card::from_name("Impact Tremors").unwrap();

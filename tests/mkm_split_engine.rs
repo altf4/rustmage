@@ -27,16 +27,16 @@ const LEFT_RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: false,
         })),
-        &[Instruction::Draw(PlayerSet::Targeted, 1)],
+        &[Instruction::Draw(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(1),
+        )],
     ),
     extras: HALF_EXTRAS,
     ..CardRules::EMPTY
 };
 const RIGHT_RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 2)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(2)]),
     extras: HALF_EXTRAS,
     ..CardRules::EMPTY
 };

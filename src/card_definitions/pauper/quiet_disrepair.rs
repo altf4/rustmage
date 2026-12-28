@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "You gain 2 life.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+                program: &[Instruction::gain_life(2)],
             },
         ])],
     }],

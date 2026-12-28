@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::Subtype("Human"),
         })),
-        &[
-            Instruction::Damage(3),
-            Instruction::GainLife(PlayerSet::Controller, 3),
-        ],
+        &[Instruction::damage(3), Instruction::gain_life(3)],
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
@@ -17,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             x_symbols: 0,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[
-                Instruction::Damage(3),
-                Instruction::GainLife(PlayerSet::Controller, 3),
-            ],
+            program: &[Instruction::damage(3), Instruction::gain_life(3)],
         }),
         ..CardExtras::EMPTY
     },

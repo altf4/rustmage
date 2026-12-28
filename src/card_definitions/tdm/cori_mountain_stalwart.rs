@@ -9,8 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
-            Instruction::DamagePlayers(PlayerSet::Opponent, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::damage_players(PlayerSet::Opponent, 2),
+            Instruction::gain_life(2),
         ],
     }],
     activated: &[],

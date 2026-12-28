@@ -46,21 +46,9 @@ const ADD_TO_BOTH: CardRules = CardRules {
             max: 2,
         }),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 0,
-            },
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Charge,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 0),
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
+            Instruction::put_counters(Subject::Targets, CounterKind::Charge, 1),
         ],
     ),
     ..CardRules::EMPTY

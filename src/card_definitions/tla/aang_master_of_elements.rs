@@ -44,14 +44,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::MayTransformSource { skip: 5 },
             Instruction::TransformSource,
-            Instruction::GainLife(PlayerSet::Controller, 4),
-            Instruction::Draw(PlayerSet::Controller, 4),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 4,
-            },
-            Instruction::DamagePlayers(PlayerSet::Opponent, 4),
+            Instruction::gain_life(4),
+            Instruction::draw(4),
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 4),
+            Instruction::damage_players(PlayerSet::Opponent, 4),
         ],
     }],
     ..CardRules::EMPTY

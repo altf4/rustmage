@@ -16,7 +16,7 @@ const GREATEST_DEATHS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OpponentHighestPowerCreatureDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -47,7 +47,7 @@ fn simultaneous_opposing_deaths_use_pre_event_power_and_preserve_ties() {
 const GRAVE_POWER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::GreatestCreatureCardPowerInGraveyard,
         )],
@@ -90,7 +90,7 @@ const LARGE_CREATURES: CardRules = CardRules {
             EntryPredicate::CreatureManaValueAtLeast(4),
         ),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -120,12 +120,8 @@ const SOLO_COUNTERS: CardRules = CardRules {
         condition: TriggerCondition::ControlledCreatureAttacksAlone,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Entering,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
-            Instruction::SurveilScaled(AmountValue::EventObjectTotalCounters),
+            Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
+            Instruction::Surveil(AmountValue::EventObjectTotalCounters),
         ],
     }],
     ..CardRules::EMPTY

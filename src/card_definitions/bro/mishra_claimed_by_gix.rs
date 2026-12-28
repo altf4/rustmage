@@ -14,11 +14,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLifeScaled(
+            Instruction::LoseLife(
                 PlayerSet::Opponent,
                 AmountValue::Stat(StatValue::AllAttackingCreatures),
             ),
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::AllAttackingCreatures),
             ),

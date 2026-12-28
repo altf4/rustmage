@@ -10,11 +10,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::FirstStrike,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::FirstStrike,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {

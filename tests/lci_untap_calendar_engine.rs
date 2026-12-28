@@ -11,7 +11,7 @@ const CALENDAR: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::OwnUntapStepUntaps,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersScaled {
+            program: &[Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Time,
                 amount: AmountValue::UntapStepCount,
@@ -25,7 +25,7 @@ const CALENDAR: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::SacrificeAbilitySource,
-                Instruction::LoseLife(PlayerSet::Opponent, 1000),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1000)),
             ],
         },
     ],
@@ -77,7 +77,7 @@ const UPKEEP: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

@@ -34,11 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Harmony,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Harmony, 1),
         ],
     }],
     ..CardRules::EMPTY

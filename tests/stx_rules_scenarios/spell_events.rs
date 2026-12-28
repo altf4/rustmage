@@ -8,7 +8,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Book,
             amount: AmountValue::CastOrCopySpellManaValue,

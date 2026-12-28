@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             program: &[
                 Instruction::AnimateEarthbendTargets,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
                 Instruction::RegisterEarthbendReturn,
             ],
         },
@@ -42,10 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::MayOncePerTurn { skip: 2 },
                 Instruction::RecordOncePerTurn,
-                Instruction::GainLifeScaled(
-                    PlayerSet::Controller,
-                    AmountValue::CounterPlacementAmount,
-                ),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::CounterPlacementAmount),
             ],
         },
     ],

@@ -15,7 +15,7 @@ const LURKER: CardRules = CardRules {
                 amount: 1,
                 optional_skip: Some(1),
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY

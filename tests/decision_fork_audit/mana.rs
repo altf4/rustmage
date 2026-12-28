@@ -79,7 +79,7 @@ fn waiting_trigger(audit: &mut Audit) {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfBecomesTapped,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..opener(1, 1)
     };
@@ -128,7 +128,7 @@ fn variable_cost(audit: &mut Audit) {
             x_symbols: 1,
             ..CardExtras::EMPTY
         },
-        ..spell(&[Instruction::GainLifeScaled(
+        ..spell(&[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::ChosenX,
         )])

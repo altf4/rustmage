@@ -19,14 +19,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(LAND_NAMES),
                 minimum: 5,
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::discard(1),
         ],
     }],
     activated: &[ActivatedAbility {

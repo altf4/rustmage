@@ -26,11 +26,7 @@ const LEGENDARY_FIGHT: CardRules = CardRules {
             Instruction::SelectGroup(1),
             Instruction::IfTargetLegendary { group: 0, skip: 2 },
             Instruction::SelectGroup(0),
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::Fight {
                 source: 0,
                 recipient: 1,

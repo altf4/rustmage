@@ -7,19 +7,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 opponent_only: false,
             })),
             program: &[
-                Instruction::Draw(PlayerSet::Targeted, 2),
-                Instruction::LoseLife(PlayerSet::Targeted, 2),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
             ],
         },
         SpellMode {
             text: "Target creature gets +2/+2 and gains lifelink until end of turn.",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 2,
-                    toughness: 2,
-                },
+                Instruction::grow(Subject::Targets, 2, 2),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::LIFELINK,

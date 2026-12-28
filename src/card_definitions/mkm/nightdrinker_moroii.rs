@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::lose_life(3)],
     }],
     extras: &CardExtras {
         disguise_cost: Some(ManaCost {

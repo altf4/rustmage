@@ -43,7 +43,7 @@ const COUNTS_THEN_DRAWS: CardRules = CardRules {
                 guard: BLESSING,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -75,7 +75,7 @@ const FRAGILE_ASCENDER: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..ASCENDING_CREATURE
 };
@@ -88,7 +88,7 @@ const GUARDED_LAND: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..ABILITY
     }],
     ..CardRules::EMPTY

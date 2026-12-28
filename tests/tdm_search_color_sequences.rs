@@ -32,14 +32,14 @@ const GLACIAL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::MayDiscardNonlandReflexive(0),
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::Damage(3)],
+        program: &[Instruction::damage(3)],
     }],
     extras: &CardExtras {
         harmonize_cost: Some(ManaCost {
@@ -906,7 +906,7 @@ fn one_multicolor_dragon_receives_one_simultaneous_five_counter_batch_without_wi
             TriggeredAbility {
                 condition: TriggerCondition::ControlledCreatureCountersPlaced { first_only: false },
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
             TriggeredAbility {
                 condition: TriggerCondition::CounterBatchPlacedByYou {
@@ -923,7 +923,7 @@ fn one_multicolor_dragon_receives_one_simultaneous_five_counter_batch_without_wi
                     },
                 },
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+                program: &[Instruction::gain_life(4)],
             },
         ],
         ..CardRules::EMPTY

@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             }),
             program: &[
-                Instruction::PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Targets,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::SourcePower,
@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::ControlledPermanentWithSubtypeDies("Mutant"),
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DrawScaled(
+            program: &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::DeathEventPower,
             )],

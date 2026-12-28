@@ -21,10 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "You draw a card and gain 3 life.",
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::GainLife(PlayerSet::Controller, 3),
-            ],
+            program: &[Instruction::draw(1), Instruction::gain_life(3)],
         },
         SpellMode {
             text: "Put a +1/+1 counter on target creature you control. Then it fights target creature an opponent controls.",

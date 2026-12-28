@@ -16,7 +16,7 @@ const GUARDS: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {
@@ -29,7 +29,7 @@ const GUARDS: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ],
     activated: &[ActivatedAbility {
@@ -43,7 +43,7 @@ const GUARDS: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLifeScaled(
+        program: &[Instruction::LoseLife(
             PlayerSet::Opponent,
             AmountValue::SacrificedToughness,
         )],

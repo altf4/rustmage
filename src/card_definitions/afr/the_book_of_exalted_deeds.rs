@@ -28,11 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Subtype("Angel"),
         }),
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Enlightened,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::Enlightened, 1),
             Instruction::GrantKeywordsForIncarnation {
                 subject: Subject::Targets,
                 keywords: Keywords::CANT_LOSE_GAME_AND_OPPONENTS_CANT_WIN,

@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             program: &[
                 Instruction::Tap,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Stun,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             ],
         },
         TriggeredAbility {
@@ -37,17 +33,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             program: &[
                 Instruction::Tap,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Stun,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::DrawScaled(
+            program: &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::TappedCount(CountFilter {
                     zone: CountZone::Battlefield,

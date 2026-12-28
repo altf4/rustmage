@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     extras: &CardExtras {

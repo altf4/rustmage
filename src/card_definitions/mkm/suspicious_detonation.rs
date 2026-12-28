@@ -13,7 +13,7 @@ const REDUCTION: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Damage(4)],
+        &[Instruction::damage(4)],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,

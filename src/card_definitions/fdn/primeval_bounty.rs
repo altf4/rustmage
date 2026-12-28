@@ -27,16 +27,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 3,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                3,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::LandEntersYou,
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
     ],
     activated: &[],

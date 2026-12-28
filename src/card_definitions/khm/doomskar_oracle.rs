@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: Some(2),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     extras: &CardExtras {
         foretell_cost: Some(ManaCost {

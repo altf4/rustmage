@@ -22,8 +22,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ])),
             program: &[
-                Instruction::DamageScaled(SACRIFICED),
-                Instruction::GainLifeScaled(PlayerSet::Controller, SACRIFICED),
+                Instruction::Damage(SACRIFICED),
+                Instruction::GainLife(PlayerSet::Controller, SACRIFICED),
             ],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,

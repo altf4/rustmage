@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             minimum: 5,
         },
         targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 3,
-            toughness: 3,
-        }],
+        program: &[Instruction::grow(Subject::Targets, 3, 3)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

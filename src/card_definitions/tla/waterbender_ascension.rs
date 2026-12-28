@@ -13,17 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Quest,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Quest, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Quest),
                 minimum: 4,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     activated: &[ActivatedAbility {

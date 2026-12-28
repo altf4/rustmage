@@ -15,7 +15,7 @@ const LITHOFORM: CardRules = CardRules {
                 filter: CONTROLLED_LANDS,
                 amount: AmountValue::ChosenX,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::AdditionalLandPlaysScaled(AmountValue::ChosenX),
             Instruction::ControlledLandsEnterTappedUntilCleanup,
         ],
@@ -66,7 +66,7 @@ const BLIGHT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     activated: &[
         COLORLESS_TAP,

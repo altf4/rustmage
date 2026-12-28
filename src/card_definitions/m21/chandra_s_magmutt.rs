@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: u32::MAX,
             },
         ])),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         sorcery: false,

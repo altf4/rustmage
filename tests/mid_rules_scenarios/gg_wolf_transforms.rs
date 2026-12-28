@@ -8,7 +8,7 @@ const DRAW: CardRules = CardRules {
             "Wolf", "Werewolf",
         ]),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

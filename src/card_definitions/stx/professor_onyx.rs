@@ -8,8 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
+            Instruction::gain_life(2),
         ],
     }],
     activated: &[
@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::LoseLife(PlayerSet::Controller, 1),
+                Instruction::lose_life(1),
                 Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                     LibraryLook::Fixed(3),
                     LibrarySelectionSpec {

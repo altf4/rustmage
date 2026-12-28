@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Player {
             opponent_only: true,
         }),
-        &[
-            Instruction::LookTargetHand,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::LookTargetHand, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };

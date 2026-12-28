@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesBlocked,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 3)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::EventPlayer,
+            AmountValue::Fixed(3),
+        )],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

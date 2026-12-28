@@ -1,14 +1,7 @@
 const FIXER_COST: Mana = [0, 0, 0, 1, 1, 0];
-const PUT_COUNTER: Instruction = Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
-const TEMPORARY_GROWTH: Instruction = Instruction::Grow {
-    subject: Subject::Source,
-    power: 1,
-    toughness: 1,
-};
+const PUT_COUNTER: Instruction =
+    Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1);
+const TEMPORARY_GROWTH: Instruction = Instruction::grow(Subject::Source, 1, 1);
 
 const BASE_ABILITY: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,

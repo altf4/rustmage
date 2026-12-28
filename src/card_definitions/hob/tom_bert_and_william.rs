@@ -14,8 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::SacrificeCostPower),
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::SacrificeCostPower),
+            Instruction::discard(1),
         ],
         sorcery: false,
         once_per_turn: false,

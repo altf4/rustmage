@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 attacking: true,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureDiesAttackState {
@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 attacking: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         },
     ],
     ..CardRules::EMPTY

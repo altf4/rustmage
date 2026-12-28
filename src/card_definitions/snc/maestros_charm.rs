@@ -18,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Each opponent loses 3 life and you gain 3 life",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 3),
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
+                Instruction::gain_life(3),
             ],
         },
         SpellMode {
@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             }),
-            program: &[Instruction::Damage(5)],
+            program: &[Instruction::damage(5)],
         },
     ]),
     ..CardRules::EMPTY

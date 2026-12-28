@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::RevealTargetHandMayDiscardNonland { skip_if_chosen: 1 },
             Instruction::Skip(1),
-            Instruction::Draw(PlayerSet::Targeted, 1),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),
         ],
     }],
     ..CardRules::EMPTY

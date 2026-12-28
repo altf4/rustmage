@@ -26,11 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Bore,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::Bore, 1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::SourceCounterQuantity(CounterKind::Bore),
                     minimum: 3,

@@ -30,7 +30,7 @@ macro_rules! hand_cases {
                     triggers: &[TriggeredAbility {
                         condition: TriggerCondition::Reflexive,
                         targets: TargetPlan::NONE,
-                        program: &[GainLife(PlayerSet::Controller, 1)],
+                        program: &[Instruction::gain_life(1)],
                     }],
                     ..opener(2, 2)
                 };

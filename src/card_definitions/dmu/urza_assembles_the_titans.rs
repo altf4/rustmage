@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Scry(4),
+                Instruction::scry(4),
                 Instruction::MayIfLibraryNotEmpty { skip: 1 },
                 Instruction::RevealTopMoveIf(LibrarySelectionFilter::Kinds(64)),
             ],

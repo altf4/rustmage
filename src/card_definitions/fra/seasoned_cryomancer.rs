@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
+                Instruction::draw(2),
                 Instruction::DiscardTwoNonlandReflexive(1),
             ],
         },
@@ -20,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::UpToTargets(AmountValue::ReflexiveTargetLimit),
                 Instruction::Tap,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Stun,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             ],
         },
     ],
@@ -50,7 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+        program: &[Instruction::draw(2)],
     }],
     ..CardRules::EMPTY
 };

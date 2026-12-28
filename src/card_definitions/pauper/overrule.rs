@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::ChosenX,
                 exile: false,
             },
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {

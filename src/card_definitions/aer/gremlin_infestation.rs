@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::RememberAttachedController { skip: 1 },
-                Instruction::DamagePlayers(PlayerSet::EventPlayer, 2),
+                Instruction::damage_players(PlayerSet::EventPlayer, 2),
             ],
         },
         TriggeredAbility {

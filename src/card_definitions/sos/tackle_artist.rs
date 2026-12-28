@@ -17,21 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: Some(4),
                 skip: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::IfManaSpent {
                 minimum: Some(5),
                 maximum: None,
                 skip: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
         ],
     }],
     activated: &[],

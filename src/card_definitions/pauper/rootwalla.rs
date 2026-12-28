@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 2,
-            toughness: 2,
-        }],
+        program: &[Instruction::grow(Subject::Source, 2, 2)],
         targets: TargetPlan::NONE,
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,

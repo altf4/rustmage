@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         program: &[
             Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2)),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     }],
     activated: &[],

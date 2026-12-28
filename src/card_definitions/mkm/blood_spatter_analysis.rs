@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureDiesBatch {
@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Bloodstain,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::Bloodstain, 1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::Stat(StatValue::SourceCounters(CounterKind::Bloodstain)),
                     minimum: 5,

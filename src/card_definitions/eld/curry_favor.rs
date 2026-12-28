@@ -13,8 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GainLifeScaled(PlayerSet::Controller, KNIGHTS),
-            Instruction::LoseLifeScaled(PlayerSet::Opponent, KNIGHTS),
+            Instruction::GainLife(PlayerSet::Controller, KNIGHTS),
+            Instruction::LoseLife(PlayerSet::Opponent, KNIGHTS),
         ],
     ),
     extras: &CardExtras {

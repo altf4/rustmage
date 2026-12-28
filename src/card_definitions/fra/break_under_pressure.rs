@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: None,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     ..CardRules::EMPTY

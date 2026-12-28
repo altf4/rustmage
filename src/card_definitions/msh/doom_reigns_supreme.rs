@@ -6,13 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SubtypeEntersYou("Villain"),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Plan,
-                    amount: 1,
-                },
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
+                Instruction::gain_life(1),
+                Instruction::put_counters(Subject::Source, CounterKind::Plan, 1),
             ],
         },
         TriggeredAbility {

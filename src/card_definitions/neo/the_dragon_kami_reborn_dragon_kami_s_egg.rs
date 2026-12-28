@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
                 Instruction::SelectLibrary(LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
                         count: LibrarySelectionCount::Fixed(1),
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
                 Instruction::SelectLibrary(LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
                         count: LibrarySelectionCount::Fixed(1),

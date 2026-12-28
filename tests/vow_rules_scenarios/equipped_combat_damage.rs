@@ -64,7 +64,7 @@ fn a_conditional_grant_checks_its_provider_at_damage_time() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::SourceDealtCombatDamage),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         }],
         static_groups: &[StaticAbilityGroup {
             line: 0,

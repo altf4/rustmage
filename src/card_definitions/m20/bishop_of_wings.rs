@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&["Angel"])),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         },
         TriggeredAbility {
             condition: TriggerCondition::ControlledPermanentWithSubtypeDies("Angel"),

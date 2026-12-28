@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: SacrificeFilter::LAND,
                 amount: AmountValue::Fixed(1),
             },
-            Instruction::DamagePlayers(PlayerSet::Controller, 1),
+            Instruction::damage_players(PlayerSet::Controller, 1),
         ],
     }],
     ..CardRules::EMPTY

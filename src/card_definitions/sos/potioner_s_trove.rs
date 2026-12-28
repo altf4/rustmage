@@ -46,7 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
             sorcery: false,
             once_per_turn: false,
         },

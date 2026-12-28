@@ -49,11 +49,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::SourceNoncreature,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Charge,
+            1,
+        )],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -64,7 +64,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Charge,
             amount: AmountValue::TappedCostCreaturePower,

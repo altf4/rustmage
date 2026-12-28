@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::WithoutColors(4),
         }),
-        &[
-            Instruction::Damage(3),
-            Instruction::GainLife(PlayerSet::Controller, 3),
-        ],
+        &[Instruction::damage(3), Instruction::gain_life(3)],
     ),
     ..CardRules::EMPTY
 };

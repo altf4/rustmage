@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Subtype("Giant"),
         }),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::TRAMPLE,

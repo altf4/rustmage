@@ -46,11 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(ATTACKING_TOKEN)),
         program: &[
             Instruction::IfTargetHasRevealedCreatureType { skip: 2 },
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 3,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::DEATHTOUCH,

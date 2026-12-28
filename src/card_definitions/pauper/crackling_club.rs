@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: one(TargetRule::Creature),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
         sorcery: false,
         cycling: false,
         exhaust: false,

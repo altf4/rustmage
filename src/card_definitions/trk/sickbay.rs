@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CreatureEntersYou,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {
@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             }),
-            program: &[Instruction::PutCountersScaled {
+            program: &[Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Sum(&[AmountValue::Fixed(1), AmountValue::LifeGainedThisTurn]),

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::NONE),
         &[
             Instruction::create_tokens(Card(5331), 1),
-            Instruction::Surveil(2),
+            Instruction::surveil(2),
         ],
     ),
     triggers: &[],

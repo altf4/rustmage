@@ -28,8 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::create_tokens(Card(6012), 2),
-            Instruction::Draw(PlayerSet::Controller, 2),
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::draw(2),
+            Instruction::discard(1),
         ],
     ),
     static_groups: GROUPS,

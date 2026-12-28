@@ -10,7 +10,7 @@ const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
             Instruction::CreateTokensScaledRememberEntrants {
                 token: TOKEN,
                 amount: AmountValue::ChosenX,

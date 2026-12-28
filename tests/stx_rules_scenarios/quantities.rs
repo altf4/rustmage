@@ -106,7 +106,7 @@ const EMPTY_OR_SEVEN: CardRules = CardRules {
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::HandSizeEither(0, 7),
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..RETURN
     }],
     ..CardRules::EMPTY

@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::Draw(PlayerSet::Controller, 3),
-            Instruction::ReduceMaximumHandSize(3),
-        ],
+        &[Instruction::draw(3), Instruction::ReduceMaximumHandSize(3)],
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
@@ -14,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             x_symbols: 0,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 3)],
+            program: &[Instruction::draw(3)],
         }),
         ..CardExtras::EMPTY
     },

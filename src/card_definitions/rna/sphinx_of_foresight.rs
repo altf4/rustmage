@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(3)],
+            program: &[Instruction::scry(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(1)],
+            program: &[Instruction::scry(1)],
         },
     ],
     extras: &CardExtras {

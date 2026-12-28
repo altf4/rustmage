@@ -12,7 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Player {
             opponent_only: false,
         }),
-        program: &[Instruction::GainLife(PlayerSet::Targeted, 1)],
+        program: &[Instruction::GainLife(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(1),
+        )],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::MinusOne,
-                amount: 3,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::MinusOne, 3),
             Instruction::SacrificeDiscardOrLoseLifeFor {
                 player: PlayerSet::TargetController,
                 life: 3,

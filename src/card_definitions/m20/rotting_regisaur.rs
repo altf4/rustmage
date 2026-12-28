@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Discard(PlayerSet::Controller, 1)],
+        program: &[Instruction::discard(1)],
     }],
     ..CardRules::EMPTY
 };

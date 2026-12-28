@@ -40,7 +40,10 @@ const PREVENT_OPPONENT_GAIN: CardRules = CardRules {
 const GAIN_ON_BOTH_SIDES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Each, 2)],
+        &[Instruction::GainLife(
+            PlayerSet::Each,
+            AmountValue::Fixed(2),
+        )],
     ),
     ..CardRules::EMPTY
 };

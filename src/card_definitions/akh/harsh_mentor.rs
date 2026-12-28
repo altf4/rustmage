@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: 1 | 2 | 16,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 2)],
+        program: &[Instruction::damage_players(PlayerSet::EventPlayer, 2)],
     }],
     ..CardRules::EMPTY
 };

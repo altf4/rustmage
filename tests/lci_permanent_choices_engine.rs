@@ -107,7 +107,7 @@ const PAYMENT: CardRules = CardRules {
                 optional_skip: Some(1),
             },
             Instruction::Skip(1),
-            Instruction::DamagePlayers(PlayerSet::Opponent, 3),
+            Instruction::damage_players(PlayerSet::Opponent, 3),
         ],
     ),
     ..CardRules::EMPTY
@@ -126,7 +126,7 @@ const SEARCH: CardRules = CardRules {
         })),
         &[
             Instruction::DestroyLandThenControllerMaySearch,
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY

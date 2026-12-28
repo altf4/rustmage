@@ -51,7 +51,7 @@ const LIBRARY_GRAVEYARD: CardRules = CardRules {
 };
 
 const SURVEIL: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Surveil(6)]),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::surveil(6)]),
     ..CardRules::EMPTY
 };
 

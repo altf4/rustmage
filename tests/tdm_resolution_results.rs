@@ -48,11 +48,7 @@ const AINOK: CardRules = CardRules {
                 filter: MilledFilter::Land,
                 skip: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     ..CardRules::EMPTY
@@ -142,11 +138,7 @@ const ENVOY: CardRules = CardRules {
             },
             Instruction::DrawRemembered(AmountValue::Fixed(1)),
             Instruction::IfNoRememberedDraws { skip: 1 },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     ..CardRules::EMPTY
@@ -157,8 +149,8 @@ const SHRIEKER: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         program: &[
-            Instruction::DamageRememberPlayers(2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::DamageRememberPlayers(AmountValue::Fixed(2)),
+            Instruction::gain_life(2),
             Instruction::DiscardDamagedPlayers(1),
         ],
     }],

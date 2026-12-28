@@ -32,11 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
                 Instruction::create_tokens(Card(5318), 1),
             ],
             ..ABILITY

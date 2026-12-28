@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(4)],
+        program: &[Instruction::damage(4)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(4)],
+        program: &[Instruction::damage(4)],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

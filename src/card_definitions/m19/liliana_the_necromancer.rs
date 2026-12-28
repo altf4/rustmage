@@ -32,7 +32,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one(TargetRule::Player {
                 opponent_only: false,
             }),
-            &[Instruction::LoseLife(PlayerSet::Targeted, 2)],
+            &[Instruction::LoseLife(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(2),
+            )],
         ),
         loyalty(
             -1,

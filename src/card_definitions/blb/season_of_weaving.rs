@@ -1,4 +1,4 @@
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Controller, 1);
+const DRAW: Instruction = Instruction::draw(1);
 const CHOOSE: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::RememberPermanents {
         require_battlefield_source: false,

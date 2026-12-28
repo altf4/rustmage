@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 3),
+                Instruction::draw(3),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::HandToTop,
                     players: PlayerSet::Controller,
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ShuffleDepartedSourceIntoOwnerLibrary,
-                Instruction::Scry(2),
+                Instruction::scry(2),
             ],
         },
     ],

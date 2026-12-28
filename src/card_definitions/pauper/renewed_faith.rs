@@ -1,15 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 6)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(6)]),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 2),
-        ],
+        program: &[Instruction::May { skip: 1 }, Instruction::gain_life(2)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -22,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Hand,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         cycling: true,
         exhaust: false,

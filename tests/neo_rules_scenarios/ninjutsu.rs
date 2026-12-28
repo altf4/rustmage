@@ -20,7 +20,7 @@ const GRANTOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::NinjutsuActivated),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };

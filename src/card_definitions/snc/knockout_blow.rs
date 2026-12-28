@@ -12,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::AttackingOrBlocking,
         }),
-        &[
-            Instruction::Damage(4),
-            Instruction::GainLife(PlayerSet::Controller, 2),
-        ],
+        &[Instruction::damage(4), Instruction::gain_life(2)],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,

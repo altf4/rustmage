@@ -2,8 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
         &[
-            Instruction::DamageScaled(AmountValue::SacrificeCostPower),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::Damage(AmountValue::SacrificeCostPower),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {

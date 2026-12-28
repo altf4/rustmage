@@ -3,12 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Creature),
         &[
             Instruction::Tap,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Stun,
-                amount: 3,
-            },
-            Instruction::Scry(1),
+            Instruction::put_counters(Subject::Targets, CounterKind::Stun, 3),
+            Instruction::scry(1),
         ],
     ),
     ..CardRules::EMPTY

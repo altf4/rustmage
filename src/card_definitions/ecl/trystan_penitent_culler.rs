@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                     optional_skip: Some(1),
                 },
-                Instruction::LoseLife(PlayerSet::Opponent, 2),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
             ],
         },
         TriggeredAbility {

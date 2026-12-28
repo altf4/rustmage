@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card(5298), 1),
-            Instruction::Surveil(1),
+            Instruction::surveil(1),
         ],
         sorcery: true,
         once_per_turn: false,

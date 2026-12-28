@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfExploits,
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Scry(1),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::scry(1), Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

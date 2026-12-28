@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
         &[
-            Instruction::Damage(3),
+            Instruction::damage(3),
             Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(5),
                 LibrarySelectionSpec {

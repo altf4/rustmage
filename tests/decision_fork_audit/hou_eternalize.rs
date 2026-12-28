@@ -1,7 +1,7 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
-    const DISCARD: CardRules = spell(&[Instruction::Discard(PlayerSet::Controller, 2)]);
+    const DISCARD: CardRules = spell(&[const { Instruction::discard(2) }]);
     const MAKE: CardRules = spell(&[
         Instruction::ChooseObjects {
             kind: EffectChoiceKind::ExileGraveyardCreatureForZombieCopy,

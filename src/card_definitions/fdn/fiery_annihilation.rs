@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ]),
         &[
-            Instruction::Damage(5),
+            Instruction::damage(5),
             Instruction::SelectGroup(1),
             Instruction::Exile,
             Instruction::SelectGroup(0),

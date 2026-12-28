@@ -13,8 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         &[
             Instruction::Exile,
-            Instruction::DamagePlayers(PlayerSet::Opponent, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::damage_players(PlayerSet::Opponent, 1),
+            Instruction::gain_life(1),
         ],
     ),
     triggers: &[],

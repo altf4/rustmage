@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 keywords: Keywords::FIRST_STRIKE,
             },
-            Instruction::Scry(1),
+            Instruction::scry(1),
         ],
     }],
     activated: &[ActivatedAbility {

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             object(64),
         ])),
-        &[Instruction::Damage(4)],
+        &[Instruction::damage(4)],
     ),
     extras: &CardExtras {
         flashback_cost: Some(ManaCost {

@@ -193,7 +193,7 @@ const REVEAL_AFTER_DAMAGE: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: false,
         })),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -217,10 +217,7 @@ const REVEAL_AFTER_DAMAGE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const RESPONSE_DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 

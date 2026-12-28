@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::DamageUnpreventable(5),
             Instruction::Skip(1),
-            Instruction::Damage(4),
+            Instruction::damage(4),
         ],
     ),
     ..CardRules::EMPTY

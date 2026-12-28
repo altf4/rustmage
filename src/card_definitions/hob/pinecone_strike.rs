@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Pinecone Strike deals 3 damage to target creature. If that creature would die this turn, exile it instead.",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Damage(3), Instruction::ExileIfDiesThisTurn],
+            program: &[Instruction::damage(3), Instruction::ExileIfDiesThisTurn],
         },
         SpellMode {
             text: "Destroy target artifact token.",
@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
             ]),
             program: &[
-                Instruction::Damage(3),
+                Instruction::damage(3),
                 Instruction::ExileIfDiesThisTurn,
                 Instruction::SelectGroup(1),
                 Instruction::Destroy,

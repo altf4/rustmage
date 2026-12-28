@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Draw cards equal to the greatest power among non-Human creatures you control.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::DrawScaled(
+            program: &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::GreatestCreaturePowerWithoutSubtype {
                     filter: CreatureFilter::YOURS,

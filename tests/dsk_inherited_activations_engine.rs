@@ -16,11 +16,11 @@ const COUNTER: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
     targets: TargetPlan::NONE,
-    program: &[Instruction::PutCounters {
-        subject: Subject::Source,
-        kind: CounterKind::PlusOne,
-        amount: 1,
-    }],
+    program: &[Instruction::put_counters(
+        Subject::Source,
+        CounterKind::PlusOne,
+        1,
+    )],
     cycling: false,
     exhaust: false,
     sorcery: false,
@@ -84,7 +84,7 @@ const AURA_ACTIVATIONS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::AttachedCreatureBecomesTapped,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..AURA

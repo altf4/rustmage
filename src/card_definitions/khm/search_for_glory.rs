@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ]),
                 1,
             )),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::SnowManaSpent),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::SnowManaSpent),
         ],
     ),
     extras: &CardExtras {

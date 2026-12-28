@@ -26,11 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -3,
-            toughness: -1,
-        }],
+        program: &[Instruction::grow(Subject::Targets, -3, -1)],
         sorcery: false,
         once_per_turn: false,
     }],

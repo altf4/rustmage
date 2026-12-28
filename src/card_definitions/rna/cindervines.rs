@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::CastingPlayer, 1)],
+        program: &[Instruction::damage_players(PlayerSet::CastingPlayer, 1)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::Destroy,
-            Instruction::DamagePlayers(PlayerSet::TargetController, 2),
+            Instruction::damage_players(PlayerSet::TargetController, 2),
         ],
         sorcery: false,
         once_per_turn: false,

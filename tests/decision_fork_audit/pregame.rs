@@ -38,7 +38,7 @@ fn opening_reveal(audit: &mut Audit) {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(3)],
+            program: &[Instruction::scry(3)],
         }],
         extras: &CardExtras {
             opening_hand_upkeep_trigger: Some(0),

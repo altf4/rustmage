@@ -12,7 +12,7 @@ const HIDDEN_HAND: CardRules = CardRules {
             })),
             program: &[
                 Instruction::ExileTargetHandFaceDownLinked,
-                Instruction::DrawScaled(PlayerSet::Targeted, AmountValue::MovedCount),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::MovedCount),
             ],
         },
         TriggeredAbility {
@@ -192,7 +192,7 @@ const TWO_LINKS: CardRules = CardRules {
                     minimum: 2,
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         ),
         link_activation(

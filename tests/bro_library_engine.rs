@@ -15,7 +15,7 @@ const RECOVER: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -25,7 +25,7 @@ const SCRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ScryScaled(AmountValue::SourcePower)],
+        program: &[Instruction::Scry(AmountValue::SourcePower)],
     }],
     ..CardRules::EMPTY
 };

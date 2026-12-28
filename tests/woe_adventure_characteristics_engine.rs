@@ -59,7 +59,7 @@ const ADVENTURE_HASTE: CardRules = CardRules {
 const GRAVEYARD_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayersScaled(
+        &[Instruction::DamagePlayers(
             PlayerSet::Opponent,
             AmountValue::Sum(&[
                 AmountValue::Fixed(2),

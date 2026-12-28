@@ -3,9 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Any),
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::Damage(5),
+            Instruction::damage(5),
             Instruction::Skip(1),
-            Instruction::Damage(3),
+            Instruction::damage(3),
         ],
     ),
     extras: &CardExtras {

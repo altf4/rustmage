@@ -30,7 +30,7 @@ const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
 const TWO_CLAUSES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[CREATURE, CREATURE]),
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -41,7 +41,7 @@ const OPTIONAL: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::create_tokens(Card(5266), 2),
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

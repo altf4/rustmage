@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         }),
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Surveil(2)],
+        program: &[Instruction::surveil(2)],
     }],
     activated: &[],
     enters: Counters {

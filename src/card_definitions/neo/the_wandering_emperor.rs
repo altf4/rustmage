@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             }),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::FIRST_STRIKE,
@@ -68,10 +64,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             }),
-            program: &[
-                Instruction::Exile,
-                Instruction::GainLife(PlayerSet::Controller, 2),
-            ],
+            program: &[Instruction::Exile, Instruction::gain_life(2)],
             origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::Always,
             sorcery: true,

@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 opponent_only: false,
             },
         ])),
-        program: &[Instruction::Damage(3)],
+        program: &[Instruction::damage(3)],
     }],
     ..CardRules::EMPTY
 };

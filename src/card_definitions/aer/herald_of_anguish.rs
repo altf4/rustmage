@@ -13,7 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Discard(PlayerSet::Opponent, 1)],
+        program: &[Instruction::Discard(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(1),
+        )],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
@@ -26,11 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Creature),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -2,
-            toughness: -2,
-        }],
+        program: &[Instruction::grow(Subject::Targets, -2, -2)],
         cycling: false,
         sorcery: false,
         once_per_turn: false,

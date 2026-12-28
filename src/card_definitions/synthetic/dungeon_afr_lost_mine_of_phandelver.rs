@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(1)],
+            program: &[Instruction::scry(1)],
         },
         // Goblin Lair
         TriggeredAbility {
@@ -57,19 +57,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
             targets: one(TargetRule::Creature),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         // Dark Pool
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
+                Instruction::gain_life(1),
             ],
         },
         // Fungi Cavern
@@ -85,7 +85,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

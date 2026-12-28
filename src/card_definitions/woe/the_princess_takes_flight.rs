@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: one(TargetRule::creature_you_control()),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 2,
-                    toughness: 2,
-                },
+                Instruction::grow(Subject::Targets, 2, 2),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::FLYING,

@@ -35,7 +35,7 @@ const IVY_WITH_TARGET_WATCH: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureTargetedBySpell,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..IVY
@@ -76,7 +76,7 @@ const CHOSEN_TWICE: CardRules = CardRules {
         SpellMode {
             text: "Two target occurrences",
             targets: TargetPlan::Groups(&[CREATURE, CREATURE]),
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ]),
     extras: &CardExtras {
@@ -103,7 +103,7 @@ const BOUNDED: CardRules = CardRules {
             amount: AmountValue::ChosenX,
             maximum: None,
         })),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     extras: &CardExtras {
         x_symbols: 1,

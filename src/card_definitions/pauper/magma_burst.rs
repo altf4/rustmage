@@ -2,10 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
         &[
-            Instruction::Damage(3),
+            Instruction::damage(3),
             Instruction::IfKicked { skip: 2 },
             Instruction::SelectGroup(1),
-            Instruction::Damage(3),
+            Instruction::damage(3),
         ],
     ),
     extras: &CardExtras {

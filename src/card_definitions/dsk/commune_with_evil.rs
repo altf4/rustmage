@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::Graveyard,
                 },
             )),
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     triggers: &[],

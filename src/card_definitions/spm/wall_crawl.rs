@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card(5544), 1),
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(SPIDERS)),
             ),

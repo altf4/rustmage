@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Scry(2)],
+        program: &[Instruction::scry(2)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -26,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[
-            Instruction::GainLife(PlayerSet::Controller, 3),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::gain_life(3), Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,
     }],

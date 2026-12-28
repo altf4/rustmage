@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersIfCastByController,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 5)],
+            program: &[Instruction::draw(5)],
         },
         TriggeredAbility {
             condition: TriggerCondition::LifeGained {
@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 own_turn: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DrawScaled(
+            program: &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::LifeEventAmount,
             )],
@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::DiscardScaled(PlayerSet::Controller, AmountValue::LifeEventAmount),
+                Instruction::Discard(PlayerSet::Controller, AmountValue::LifeEventAmount),
                 Instruction::If {
                     guard: StepGuard::Threshold {
                         value: StepValue::Hand,

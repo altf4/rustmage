@@ -13,9 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 2,
             },
-            Instruction::GainLife(PlayerSet::Controller, 10),
+            Instruction::gain_life(10),
             Instruction::Skip(1),
-            Instruction::GainLife(PlayerSet::Controller, 5),
+            Instruction::gain_life(5),
         ],
     ),
     ..CardRules::EMPTY

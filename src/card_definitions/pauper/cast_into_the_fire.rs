@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 0,
                 max: 2,
             }),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
         },
         SpellMode {
             text: "Exile target artifact.",

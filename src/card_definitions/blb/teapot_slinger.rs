@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Expend(4),
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 2)],
+        program: &[Instruction::damage_players(PlayerSet::Opponent, 2)],
     }],
     ..CardRules::EMPTY
 };

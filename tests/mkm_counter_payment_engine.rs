@@ -39,11 +39,7 @@ const LOCK: CardRules = CardRules {
                 kind: CounterKind::Stun,
                 amount: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Stun,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Stun, 1),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -110,7 +106,7 @@ fn repeated_target_counter_choices_resolve_separately_on_the_surviving_targets()
                 Instruction::Tap,
                 PLACE_ONE,
                 PLACE_ONE,
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         ),
         ..CardRules::EMPTY

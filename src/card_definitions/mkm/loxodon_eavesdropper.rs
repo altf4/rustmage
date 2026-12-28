@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Source,
-                    power: 1,
-                    toughness: 1,
-                },
+                Instruction::grow(Subject::Source, 1, 1),
                 Instruction::GrantKeywords {
                     subject: Subject::Source,
                     keywords: Keywords::VIGILANCE,

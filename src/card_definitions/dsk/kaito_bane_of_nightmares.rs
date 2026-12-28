@@ -73,12 +73,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cost: loyalty(0),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Surveil(2),
+                Instruction::surveil(2),
                 Instruction::If {
                     guard: StepGuard::OpponentLostLife,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
             sorcery: true,
             once_per_turn: false,
@@ -92,11 +92,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Creature),
             program: &[
                 Instruction::Tap,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Stun,
-                    amount: 2,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
             ],
             sorcery: true,
             once_per_turn: false,

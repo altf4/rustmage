@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 2,
             },
             Instruction::UntapSource,
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Source, 1, 1),
         ],
     }],
     extras: &CardExtras {

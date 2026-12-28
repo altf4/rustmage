@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Surveil(1)],
+        program: &[Instruction::surveil(1)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

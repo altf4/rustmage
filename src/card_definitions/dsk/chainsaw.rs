@@ -22,18 +22,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 0,
                 max: 1,
             }),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureDiesBatch {
                 filter: CreatureFilter::ANY,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Rev,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::Rev,
+                1,
+            )],
         },
     ],
     activated: &[ActivatedAbility {

@@ -16,11 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedDealtCombatDamage,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Charge,
+            1,
+        )],
     }],
     activated: &[
         ActivatedAbility {
@@ -93,11 +93,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Put a +1/+1 counter on equipped creature.",
                     targets: TargetPlan::NONE,
-                    program: &[Instruction::PutCounters {
-                        subject: Subject::Attached,
-                        kind: CounterKind::PlusOne,
-                        amount: 1,
-                    }],
+                    program: &[Instruction::put_counters(
+                        Subject::Attached,
+                        CounterKind::PlusOne,
+                        1,
+                    )],
                 },
             ])],
             sorcery: false,

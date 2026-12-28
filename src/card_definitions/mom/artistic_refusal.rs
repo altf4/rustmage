@@ -1,8 +1,5 @@
 const COUNTER_TARGET: TargetPlan = one(TargetRule::Spell);
-const DRAW_DISCARD: &[Instruction] = &[
-    Instruction::Draw(PlayerSet::Controller, 2),
-    Instruction::Discard(PlayerSet::Controller, 1),
-];
+const DRAW_DISCARD: &[Instruction] = &[Instruction::draw(2), Instruction::discard(1)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
@@ -21,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: COUNTER_TARGET,
             program: &[
                 Instruction::Counter,
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::Discard(PlayerSet::Controller, 1),
+                Instruction::draw(2),
+                Instruction::discard(1),
             ],
         },
     ]),

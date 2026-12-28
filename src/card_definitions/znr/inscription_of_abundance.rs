@@ -19,7 +19,7 @@ const COUNTERS: Instruction = Instruction::PutCountersOnTargetGroup {
     kind: CounterKind::PlusOne,
     amount: 2,
 };
-const LIFE: Instruction = Instruction::GainLifeScaled(
+const LIFE: Instruction = Instruction::GainLife(
     PlayerSet::Targeted,
     AmountValue::TargetPlayerGreatestCreaturePower,
 );

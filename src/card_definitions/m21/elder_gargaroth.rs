@@ -7,12 +7,12 @@ const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Gain three life",
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     },
     SpellMode {
         text: "Draw one card",
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     },
 ];
 

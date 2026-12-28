@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     optional_skip: Some(1),
                 },
                 Instruction::Skip(1),
-                Instruction::Discard(PlayerSet::Opponent, 2),
+                Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(2)),
             ],
         },
         TriggeredAbility {
@@ -54,7 +54,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Opponent, 2)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(2),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::When {
@@ -71,7 +74,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     guard: SMALL_HAND,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         },
     ],

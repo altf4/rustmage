@@ -9,14 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Target creature gets +4/+0 and gains trample until end of turn",
             targets: one(TargetRule::Creature),
-            program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 4,
-                    toughness: 0,
-                },
-                TRAMPLE,
-            ],
+            program: &[Instruction::grow(Subject::Targets, 4, 0), TRAMPLE],
         },
         SpellMode {
             text: "Two target creatures each get +2/+0 and gain trample until end of turn",
@@ -25,14 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 2,
                 max: 2,
             }),
-            program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 2,
-                    toughness: 0,
-                },
-                TRAMPLE,
-            ],
+            program: &[Instruction::grow(Subject::Targets, 2, 0), TRAMPLE],
         },
     ]),
     ..CardRules::EMPTY

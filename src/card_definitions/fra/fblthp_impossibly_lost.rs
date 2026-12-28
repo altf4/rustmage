@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
             Instruction::WinIfLibraryEmpty,
             Instruction::ShuffleSourceIntoOwnerLibrary,
         ],

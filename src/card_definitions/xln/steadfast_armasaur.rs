@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::CombatOpponentOfSource,
         })),
-        program: &[Instruction::DamageScaled(AmountValue::SourceToughness)],
+        program: &[Instruction::Damage(AmountValue::SourceToughness)],
         cycling: false,
         sorcery: false,
         exhaust: false,

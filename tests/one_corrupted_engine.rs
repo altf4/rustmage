@@ -37,7 +37,7 @@ const CREATURE: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -54,7 +54,7 @@ const CREATURE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -88,10 +88,7 @@ const AURA: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const FLASHBACK: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     extras: &CardExtras {
         flashback_cost: Some(ManaCost {
             colored: [0, 1, 0, 0, 0, 0],
@@ -118,8 +115,8 @@ const DISCOUNT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::OpponentPoisonAtLeast(3), 3),
+            Instruction::draw(1),
+            Instruction::LoseLife(PlayerSet::OpponentPoisonAtLeast(3), AmountValue::Fixed(3)),
         ],
     ),
     static_groups: DISCOUNT_GROUP,

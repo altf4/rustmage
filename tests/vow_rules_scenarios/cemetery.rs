@@ -48,7 +48,10 @@ const PROVIDER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(CastRelation::Any),
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 2)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::EventPlayer,
+                AmountValue::Fixed(2),
+            )],
         },
     ],
     ..CardRules::EMPTY
@@ -166,7 +169,7 @@ const OTHER_GRAVE: CardRules = CardRules {
                 SpellMode {
                     text: "Give a creature -X/-X.",
                     targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-                    program: &[Instruction::GrowScaled {
+                    program: &[Instruction::Grow {
                         subject: Subject::Targets,
                         amount: AmountValue::ReflexiveTargetLimit,
                         power: -1,

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: SacrificeFilter::ANY,
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
     }],
     ..CardRules::EMPTY
 };

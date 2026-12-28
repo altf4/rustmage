@@ -38,10 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 value: StatValue::HasCitysBlessing,
                 minimum: 1,
             },
-            program: &[
-                Instruction::GainLife(PlayerSet::Controller, 3),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::gain_life(3), Instruction::draw(1)],
             ..ABILITY
         },
     ],

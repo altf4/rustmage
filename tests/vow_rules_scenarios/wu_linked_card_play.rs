@@ -13,7 +13,7 @@ const FRONT: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayers(PlayerSet::Controller, 2),
+            Instruction::damage_players(PlayerSet::Controller, 2),
             Instruction::ExileTopLibraryRememberLinked {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),

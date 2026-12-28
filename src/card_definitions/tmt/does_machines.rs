@@ -7,8 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::Discard(PlayerSet::Controller, 2),
+                Instruction::draw(2),
+                Instruction::discard(2),
             ],
         },
         TriggeredAbility {
@@ -49,11 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: u32::MAX,
             }),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 3,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
                 Instruction::AnimateNoncreatureTargets(AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Robot"]),

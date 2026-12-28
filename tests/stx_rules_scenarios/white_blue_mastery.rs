@@ -17,13 +17,13 @@ const SPELL: CardRules = CardRules {
                 paid: true,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
             Instruction::IfPrintedManaAlternative {
                 cost: TWO_BLUE,
                 paid: false,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     static_groups: &[StaticAbilityGroup {
@@ -368,10 +368,7 @@ fn a_printed_mana_and_tap_alternative_reserves_only_its_eligible_group() {
 #[test]
 fn alternative_materials_still_require_the_guard_and_cost_modifiers() {
     const MATERIAL: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,

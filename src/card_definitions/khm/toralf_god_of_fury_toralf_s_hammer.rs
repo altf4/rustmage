@@ -11,9 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Any,
             excluded: None,
         }),
-        program: &[Instruction::DamageScaled(
-            AmountValue::ExcessDamageEventAmount,
-        )],
+        program: &[Instruction::Damage(AmountValue::ExcessDamageEventAmount)],
     }],
     ..CardRules::EMPTY
 };

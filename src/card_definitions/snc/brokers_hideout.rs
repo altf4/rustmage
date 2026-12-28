@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     1,
                     true,
                 )),
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         },
     ],

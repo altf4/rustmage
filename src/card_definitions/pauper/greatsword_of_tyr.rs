@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 1,
         }),
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Attached,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Attached, CounterKind::PlusOne, 1),
             Instruction::Tap,
         ],
     }],

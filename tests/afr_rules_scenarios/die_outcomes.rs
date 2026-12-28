@@ -37,7 +37,7 @@ const DECK: CardRules = CardRules {
                 maximum: 19,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
             Instruction::IfDieResult {
                 minimum: 20,
                 maximum: 20,
@@ -103,7 +103,7 @@ const DAMAGE_EMBLEM: CardRules = CardRules {
             event: &TriggerCondition::ControlledCreatureCombatDamageOpponentCohort,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLifeScaled(
+        program: &[Instruction::LoseLife(
             PlayerSet::EventPlayer,
             AmountValue::OpponentLifeLossShortfall(8),
         )],

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Creature,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),
             }),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
         SpellMode {
             text: "Take Down deals 1 damage to each creature with flying.",

@@ -136,11 +136,7 @@ const MILLED_PICK: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     ..CardRules::EMPTY

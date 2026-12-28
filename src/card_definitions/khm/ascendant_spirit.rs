@@ -47,11 +47,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subtype: "Warrior",
                     skip: 3,
                 },
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Flying,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::Flying, 1),
                 Instruction::SetCreatureTypes {
                     subject: Subject::Source,
                     types: &["Spirit", "Warrior", "Angel"],
@@ -80,11 +76,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subtype: "Angel",
                     skip: 2,
                 },
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
                 Instruction::GrantSourcePermanentTrigger(0),
             ],
         },
@@ -97,7 +89,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

@@ -5,11 +5,11 @@ const FALL_COUNTER: TriggeredAbility = TriggeredAbility {
         min: 0,
         max: 1,
     }),
-    program: &[Instruction::PutCounters {
-        subject: Subject::Targets,
-        kind: CounterKind::PlusOne,
-        amount: 1,
-    }],
+    program: &[Instruction::put_counters(
+        Subject::Targets,
+        CounterKind::PlusOne,
+        1,
+    )],
 };
 const FALL_EXILE: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Chapter { number: 3 },

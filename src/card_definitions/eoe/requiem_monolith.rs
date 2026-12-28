@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDamaged),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::DamageReceivedAmount),
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::DamageReceivedAmount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::DamageReceivedAmount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::DamageReceivedAmount),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::GrantUntilEndTurn { ability: 0 },
             Instruction::MayTargetController { skip: 1 },
-            Instruction::Damage(1),
+            Instruction::damage(1),
         ],
         sorcery: true,
         once_per_turn: false,

@@ -28,7 +28,7 @@ const ADDITIONAL: CardExtras = CardExtras {
     ..CardExtras::EMPTY
 };
 const SPELL: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Damage(5)]),
+    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::damage(5)]),
     extras: &ADDITIONAL,
     ..CardRules::EMPTY
 };
@@ -464,9 +464,9 @@ const COUNT_PAYMENT: CardRules = CardRules {
                 minimum: 1,
                 skip: 2,
             },
-            Instruction::Damage(3),
+            Instruction::damage(3),
             Instruction::Skip(1),
-            Instruction::Damage(1),
+            Instruction::damage(1),
         ],
     ),
     extras: &CardExtras {

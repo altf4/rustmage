@@ -36,7 +36,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             additional: None,
         },
-        program: &[Instruction::Discard(PlayerSet::Opponent, 1)],
+        program: &[Instruction::Discard(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };

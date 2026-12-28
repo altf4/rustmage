@@ -17,8 +17,8 @@ const DRAIN: TriggeredAbility = TriggeredAbility {
         opponent_only: true,
     })),
     program: &[
-        Instruction::LoseLife(PlayerSet::Targeted, 1),
-        Instruction::GainLife(PlayerSet::Controller, 1),
+        Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
+        Instruction::gain_life(1),
         Instruction::IfThisAbilityResolutionNumber { number: 4, skip: 1 },
         Instruction::TransformSource,
     ],
@@ -55,7 +55,7 @@ const BACK_RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfTransforms,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     extras: &CardExtras {
         as_transform: Some(AsTransformEffect::CreateEmblem(EMBLEM)),
@@ -73,8 +73,8 @@ const EMBLEM_RULES: CardRules = CardRules {
             subtype: None,
         },
         program: &[
-            Instruction::LoseLife(PlayerSet::Targeted, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
+            Instruction::gain_life(1),
         ],
         ..DRAIN
     }],

@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::Untap,
                 Instruction::SelectGroup(1),
-                Instruction::Draw(PlayerSet::Targeted, 2),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
             ],
         },
         SpellMode {
@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::create_tokens(Card::from_catalogue_id(6008), 1),
-                Instruction::Draw(PlayerSet::Controller, 2),
+                Instruction::draw(2),
             ],
         },
     ]),

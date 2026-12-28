@@ -13,17 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::IfTargetAttackingBattle { skip: 2 },
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 1),
         ],
     }],
     ..CardRules::EMPTY

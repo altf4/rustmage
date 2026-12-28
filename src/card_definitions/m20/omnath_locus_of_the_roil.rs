@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::Any),
-            program: &[Instruction::DamageScaled(AmountValue::Stat(
-                StatValue::Count(CountFilter {
+            program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
+                CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
                     kind: 0,
@@ -14,8 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     basic: false,
                     other: false,
                     cards_only: false,
-                }),
-            ))],
+                },
+            )))],
         },
         TriggeredAbility {
             condition: TriggerCondition::LandEntersYou,
@@ -33,11 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::Subtype("Elemental"),
             }),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::If {
                     guard: StepGuard::Expression {
                         value: StatValue::Count(CountFilter {
@@ -55,7 +51,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         },
     ],

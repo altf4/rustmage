@@ -35,11 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             }),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Ghostform,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Ghostform, 1),
                 Instruction::GrantTargetPermanentTrigger(0),
             ],
             sorcery: true,

@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfBecomesPlotted,
         targets: one(TargetRule::Creature),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 3, 2),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::TRAMPLE,

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
                 Instruction::may_recover_milled(MilledFilter::Permanent),
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::gain_life(3),
             ],
         },
         SpellMode {

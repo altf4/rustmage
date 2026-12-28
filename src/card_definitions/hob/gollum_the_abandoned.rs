@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::Exile,
-            Instruction::LoseLife(PlayerSet::Opponent, 2),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
         ],
     }],
     activated: &[ActivatedAbility {

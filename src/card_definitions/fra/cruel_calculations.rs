@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Player {
             opponent_only: false,
         }),
-        &[Instruction::DrawScaled(
+        &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::TargetPlayerLibraryToGraveyardThisTurn,
         )],

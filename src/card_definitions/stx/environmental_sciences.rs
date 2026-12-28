@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 1)),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     ..CardRules::EMPTY

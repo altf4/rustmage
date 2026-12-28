@@ -37,10 +37,7 @@ const EXILE_CAST: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const SIMPLE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     ..CardRules::EMPTY
 };
 const SEARCH: CardRules = CardRules {

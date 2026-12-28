@@ -15,7 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };

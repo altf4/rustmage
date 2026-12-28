@@ -20,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 3,
                 skip: 2,
             },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 1, 0),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::INDESTRUCTIBLE,

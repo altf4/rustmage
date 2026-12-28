@@ -30,11 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Creature),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -5,
-            toughness: -5,
-        }],
+        program: &[Instruction::grow(Subject::Targets, -5, -5)],
         sorcery: false,
         once_per_turn: false,
     }],

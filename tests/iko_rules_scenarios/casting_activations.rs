@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 const ONE: Mana = [0, 0, 0, 0, 0, 1];
 const GREEN: Mana = [0, 0, 0, 0, 1, 0];
 const BLACK: Mana = [0, 0, 1, 0, 0, 0];
-const DRAW: &[Instruction] = &[Instruction::Draw(PlayerSet::Controller, 1)];
+const DRAW: &[Instruction] = &[Instruction::draw(1)];
 
 const REDUCER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DrawScaled(
+            program: &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 "Shrine",
             ])),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

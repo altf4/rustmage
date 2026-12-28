@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Put a +1/+1 counter on target creature. It gains vigilance until end of turn.",
                 targets: one(TargetRule::Creature),
                 program: &[
-                    Instruction::PutCounters {
-                        subject: Subject::Targets,
-                        kind: CounterKind::PlusOne,
-                        amount: 1,
-                    },
+                    Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                     Instruction::GrantKeywords {
                         subject: Subject::Targets,
                         keywords: Keywords::VIGILANCE,
@@ -30,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         minimum: 1,
                         skip: 1,
                     },
-                    Instruction::Draw(PlayerSet::Controller, 1),
+                    Instruction::draw(1),
                 ],
             },
         ])],

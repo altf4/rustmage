@@ -22,7 +22,7 @@ const LEAVE_OBSERVER: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -36,7 +36,7 @@ const GRAVEYARD_COHORT_OBSERVER: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..LEAVE_OBSERVER
 };
@@ -49,11 +49,11 @@ const ENTER_OBSERVER: CardRules = CardRules {
             other: false,
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -66,7 +66,7 @@ const OTHER_SUBTYPE_OBSERVER: CardRules = CardRules {
             other: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

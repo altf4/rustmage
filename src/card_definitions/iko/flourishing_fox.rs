@@ -5,11 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_each_turn: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

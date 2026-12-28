@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::AddMana(ManaProduction::any_color(1)),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Nest,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::Nest, 1),
             ],
             sorcery: false,
             once_per_turn: false,

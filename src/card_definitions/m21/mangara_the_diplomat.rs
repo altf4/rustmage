@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(2),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: Some(2),
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

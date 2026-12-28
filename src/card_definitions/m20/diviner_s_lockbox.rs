@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ChooseCardName { nonland: false },
             Instruction::RevealTopIfChosenName { skip: 2 },
             Instruction::SacrificeSource,
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
         ],
         sorcery: true,
         once_per_turn: false,

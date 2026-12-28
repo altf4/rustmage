@@ -23,7 +23,7 @@ const PING: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-    program: &[Instruction::Damage(2)],
+    program: &[Instruction::damage(2)],
     sorcery: false,
     once_per_turn: false,
 };
@@ -34,7 +34,7 @@ const DEALER: CardRules = CardRules {
         ActivatedAbility {
             program: &[
                 Instruction::DamageCannotBePreventedThisTurn,
-                Instruction::Damage(2),
+                Instruction::damage(2),
             ],
             ..PING
         },
@@ -46,7 +46,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSpellDamagesSoleCreatureTarget,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayersScaled(
+        program: &[Instruction::DamagePlayers(
             PlayerSet::Opponent,
             AmountValue::DamageEventAmount,
         )],
@@ -60,7 +60,7 @@ const DOUBLE_TARGETS: CardRules = CardRules {
             min: 2,
             max: 2,
         }),
-        &[Instruction::Damage(2)],
+        &[Instruction::damage(2)],
     ),
     ..CardRules::EMPTY
 };
@@ -70,7 +70,7 @@ const REPEATED_TARGET: CardRules = CardRules {
             TargetSpec::one(TargetRule::Creature),
             TargetSpec::one(TargetRule::Creature),
         ]),
-        &[Instruction::Damage(2)],
+        &[Instruction::damage(2)],
     ),
     ..CardRules::EMPTY
 };

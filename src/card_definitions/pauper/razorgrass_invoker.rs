@@ -24,16 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 1,
         }),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 3,
-                toughness: 3,
-            },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 3,
-            },
+            Instruction::grow(Subject::Source, 3, 3),
+            Instruction::grow(Subject::Targets, 3, 3),
         ],
         once_per_turn: false,
         sorcery: false,

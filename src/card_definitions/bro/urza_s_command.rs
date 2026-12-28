@@ -21,8 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::grow_creatures(CreatureSet::OPPONENTS, -2, 0),
-                Instruction::Scry(1),
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::scry(1),
+                Instruction::draw(1),
             ],
         },
         SpellMode {
@@ -38,8 +38,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::create_tapped_tokens(Card(6972), 1),
-                Instruction::Scry(1),
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::scry(1),
+                Instruction::draw(1),
             ],
         },
         SpellMode {
@@ -47,8 +47,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::create_tapped_tokens(Card(5345), 1),
-                Instruction::Scry(1),
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::scry(1),
+                Instruction::draw(1),
             ],
         },
     ]),

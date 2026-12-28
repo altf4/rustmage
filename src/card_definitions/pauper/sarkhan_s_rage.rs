@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
         &[
-            Instruction::Damage(5),
+            Instruction::damage(5),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::Count(CountFilter {
@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::DamagePlayers(PlayerSet::Controller, 2),
+            Instruction::damage_players(PlayerSet::Controller, 2),
         ],
     ),
     ..CardRules::EMPTY

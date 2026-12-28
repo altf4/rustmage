@@ -35,7 +35,7 @@ const COPY_AURA: CardRules = CardRules {
                 skip: 2,
             },
             Instruction::UntapSource,
-            Instruction::Scry(2),
+            Instruction::scry(2),
         ],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

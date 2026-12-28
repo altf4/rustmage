@@ -16,15 +16,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Izzet Charm deals 2 damage to target creature.",
             targets: one(TargetRule::Creature),
-            program: &[Instruction::Damage(2)],
+            program: &[Instruction::damage(2)],
         },
         SpellMode {
             text: "Draw two cards, then discard two cards.",
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::Discard(PlayerSet::Controller, 2),
-            ],
+            program: &[Instruction::draw(2), Instruction::discard(2)],
         },
     ]),
     ..CardRules::EMPTY

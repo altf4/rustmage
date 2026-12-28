@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(AdditionalCost::sacrifice(OTHER_ARTIFACT_OR_CREATURE)),
                 ..TAP.cost
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             sorcery: true,
             ..TAP
         },

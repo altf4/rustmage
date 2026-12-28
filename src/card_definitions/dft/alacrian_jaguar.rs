@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWhileSaddled,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 2,
-            toughness: 2,
-        }],
+        program: &[Instruction::grow(Subject::Source, 2, 2)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

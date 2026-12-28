@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
+        program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         sorcery: false,
         once_per_turn: false,
         cycling: false,

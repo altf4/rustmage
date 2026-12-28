@@ -19,12 +19,12 @@ const DAY_SOURCE: CardRules = CardRules {
                 event: &TriggerCondition::SelfEnters,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::DayNightChanged,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ],
     ..CardRules::EMPTY
@@ -37,7 +37,7 @@ const GRAVE_OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::DayNightChanged,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };

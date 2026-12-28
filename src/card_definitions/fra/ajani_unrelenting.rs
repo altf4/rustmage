@@ -56,7 +56,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             -2,
             &[
                 Instruction::DiscardHand(PlayerSet::Controller),
-                Instruction::DrawScaled(
+                Instruction::Draw(
                     PlayerSet::Controller,
                     AmountValue::Stat(StatValue::Count(OWN_CREATURES)),
                 ),

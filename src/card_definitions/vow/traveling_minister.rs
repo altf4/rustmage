@@ -10,12 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         targets: one(TargetRule::Creature),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::grow(Subject::Targets, 1, 0),
+            Instruction::gain_life(1),
         ],
         cycling: false,
         exhaust: false,

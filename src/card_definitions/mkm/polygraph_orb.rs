@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::Graveyard,
                 },
             )),
-            Instruction::LoseLife(PlayerSet::Controller, 2),
+            Instruction::lose_life(2),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 optional_skip: Some(1),
             },
             Instruction::Skip(1),
-            Instruction::LoseLife(PlayerSet::Opponent, 3),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
         ],
         sorcery: false,
         once_per_turn: false,

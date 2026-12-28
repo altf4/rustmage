@@ -16,7 +16,7 @@ const CHOICES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCastKicked,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -34,14 +34,8 @@ const fn observer(filter: CastFilter, program: &'static [Instruction]) -> Trigge
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        observer(
-            CastFilter::Kicked,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
-        observer(
-            CastFilter::FirstKicked,
-            &[Instruction::GainLife(PlayerSet::Controller, 10)],
-        ),
+        observer(CastFilter::Kicked, &[Instruction::gain_life(1)]),
+        observer(CastFilter::FirstKicked, &[Instruction::gain_life(10)]),
     ],
     ..CardRules::EMPTY
 };
@@ -397,9 +391,9 @@ const fn targeted_mode(text: &'static str, program: &'static [Instruction]) -> S
         program,
     }
 }
-const FIRST: Instruction = Instruction::GainLife(PlayerSet::Controller, 1);
-const SECOND: Instruction = Instruction::GainLife(PlayerSet::Controller, 2);
-const THIRD: Instruction = Instruction::GainLife(PlayerSet::Controller, 4);
+const FIRST: Instruction = Instruction::gain_life(1);
+const SECOND: Instruction = Instruction::gain_life(2);
+const THIRD: Instruction = Instruction::gain_life(4);
 const INSCRIPTION: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {

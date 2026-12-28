@@ -85,7 +85,7 @@ const BOOK: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -95,7 +95,7 @@ const EYE: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {
@@ -104,7 +104,7 @@ const EYE: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
     ],
     ..CardRules::EMPTY
@@ -118,7 +118,7 @@ const HAND: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+        program: &[Instruction::gain_life(5)],
     }],
     ..CardRules::EMPTY
 };
@@ -135,7 +135,7 @@ const IMPOSTOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
     }],
     ..CardRules::EMPTY
 };
@@ -229,17 +229,11 @@ fn the_two_books_check_gross_life_lost_and_gained_separately_at_the_controllers_
         ..CardRules::EMPTY
     };
     const LOSE: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::LoseLife(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::lose_life(1)]),
         ..CardRules::EMPTY
     };
     const GAIN: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[

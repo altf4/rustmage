@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 1,
         }),
         program: &[
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Source,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Graveyard,

@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 0,
                     optional_skip: None,
                 },
-                Instruction::DrawScaled(
+                Instruction::Draw(
                     PlayerSet::Controller,
                     AmountValue::Sum(&[AmountValue::MovedCount, AmountValue::Fixed(1)]),
                 ),

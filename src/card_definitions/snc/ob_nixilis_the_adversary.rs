@@ -45,7 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
             ],
             ..LOYALTY
         },
@@ -66,8 +66,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 opponent_only: false,
             }),
             program: &[
-                Instruction::Draw(PlayerSet::Targeted, 7),
-                Instruction::LoseLife(PlayerSet::Targeted, 7),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(7)),
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(7)),
             ],
             ..LOYALTY
         },

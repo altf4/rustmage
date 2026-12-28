@@ -10,7 +10,7 @@ const COUNT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::OtherControlledPermanentsManaValueAtLeast(3),
         )],
@@ -123,7 +123,7 @@ const CHOOSE_SMALLER: CardRules = CardRules {
                 guard: StepGuard::ControlsGreatestCreaturePower,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::Skip(2),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::RememberPermanents {

@@ -17,11 +17,7 @@ const fn species(base: &'static TargetRule, human: bool) -> TargetSpec {
         },
     })
 }
-const BOOST: Instruction = Instruction::Grow {
-    subject: Subject::Targets,
-    power: 1,
-    toughness: 1,
-};
+const BOOST: Instruction = Instruction::grow(Subject::Targets, 1, 1);
 const SHIELD: Instruction = Instruction::GrantKeywords {
     subject: Subject::Targets,
     keywords: Keywords::INDESTRUCTIBLE,
@@ -159,10 +155,10 @@ const GROUPS: CardRules = CardRules {
             TargetSpec::one(TargetRule::Any),
         ]),
         &[
-            Instruction::GainLife(PlayerSet::Targeted, 5),
+            Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(5)),
             Instruction::SelectGroup(1),
-            Instruction::Damage(5),
-            Instruction::Draw(PlayerSet::Controller, 5),
+            Instruction::damage(5),
+            Instruction::draw(5),
         ],
     ),
     ..CardRules::EMPTY

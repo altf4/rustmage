@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedCreatureDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Surveil(2)],
+        program: &[Instruction::surveil(2)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

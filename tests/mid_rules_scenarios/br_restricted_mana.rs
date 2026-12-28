@@ -32,7 +32,7 @@ const DRAW: ActivatedAbility = ActivatedAbility {
         mana_component: true,
         ..ActivationCost::ZERO
     },
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
     ..ACT
 };
 const fn tagged(restriction: ManaRestriction) -> ManaQuality {

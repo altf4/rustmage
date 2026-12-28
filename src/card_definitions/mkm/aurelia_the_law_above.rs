@@ -7,14 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::PlayerAttacksWithAtLeast(3),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::PlayerAttacksWithAtLeast(5),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::DamagePlayers(PlayerSet::Opponent, 3),
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::damage_players(PlayerSet::Opponent, 3),
+                Instruction::gain_life(3),
             ],
         },
     ],

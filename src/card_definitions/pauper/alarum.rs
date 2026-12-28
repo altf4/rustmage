@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::Untap,
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 3,
-            },
+            Instruction::grow(Subject::Targets, 1, 3),
         ],
     ),
     ..CardRules::EMPTY

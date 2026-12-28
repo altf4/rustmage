@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Surveil(1)],
+        program: &[Instruction::surveil(1)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -51,7 +51,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::LAND)),
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
         ..ABILITY
     }],
     ..CardRules::EMPTY

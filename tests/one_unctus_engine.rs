@@ -9,10 +9,7 @@ const BLUE: u8 = 2;
 const LOOT: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Granted(&TriggerCondition::SelfBecomesTapped),
     targets: TargetPlan::NONE,
-    program: &[
-        Instruction::Draw(PlayerSet::Controller, 1),
-        Instruction::Discard(PlayerSet::Controller, 1),
-    ],
+    program: &[Instruction::draw(1), Instruction::discard(1)],
 };
 const UNC: CardRules = CardRules {
     effect: Effect::Creature(2, 4),

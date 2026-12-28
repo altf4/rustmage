@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: true,
         })),
-        program: &[Instruction::DamageScaled(AmountValue::ChosenX)],
+        program: &[Instruction::Damage(AmountValue::ChosenX)],
     }],
     activated: &[],
     enters: Counters {

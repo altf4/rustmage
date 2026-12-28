@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(5)],
+        program: &[Instruction::damage(5)],
     }],
     ..CardRules::EMPTY
 };

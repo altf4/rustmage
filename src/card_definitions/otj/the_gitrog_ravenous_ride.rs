@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ChooseSaddleRiders(SaddleRiderEffect::SacrificeOneForPower),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::SacrificedPower),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::SacrificedPower),
             Instruction::PutHandLands {
                 maximum: AmountValue::SacrificedPower,
                 tapped: true,

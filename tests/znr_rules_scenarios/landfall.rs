@@ -74,7 +74,7 @@ const LAND_MULTIPLIER: CardRules = CardRules {
 const LANDFALL: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::LandEntersYou,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
 };
 const WATCHER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -87,12 +87,12 @@ const MULTIPLE_EVENTS: CardRules = CardRules {
         LANDFALL,
         TriggeredAbility {
             condition: TriggerCondition::CreatureEntersYou,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
             ..LANDFALL
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCastOrLandPlayedBy(CastRelation::You),
-            program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+            program: &[Instruction::gain_life(5)],
             ..LANDFALL
         },
     ],
@@ -123,7 +123,7 @@ const ETB_LAND: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 10)],
+        program: &[Instruction::gain_life(10)],
     }],
     ..CardRules::EMPTY
 };

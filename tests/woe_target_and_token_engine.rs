@@ -24,7 +24,7 @@ const fn filtered(predicate: &'static TargetPredicate) -> TargetPlan {
 const UNIQUE: CardRules = CardRules {
     effect: Effect::Spell(
         filtered(&TargetPredicate::NoOtherControlledSameName { tokens_only: false }),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -38,7 +38,7 @@ const NO_TOKEN_NAMESAKE: CardRules = CardRules {
             },
             predicate: &TargetPredicate::NoOtherControlledSameName { tokens_only: true },
         })),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -57,14 +57,14 @@ const COPY: CardRules = CardRules {
 const NEED_AURA: CardRules = CardRules {
     effect: Effect::Spell(
         filtered(&TargetPredicate::Enchanted),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
 
 const DESTROY_AND_DRAW: &[Instruction] = &[
     Instruction::DestroyThenRememberControlledOrToken,
-    Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+    Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
 ];
 const DESTROY: CardRules = CardRules {
     effect: Effect::Spell(CREATURE, DESTROY_AND_DRAW),

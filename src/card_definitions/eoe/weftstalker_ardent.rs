@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             include_source: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
+        program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
     }],
     extras: &CardExtras {
         warp_cost: Some(ManaCost {

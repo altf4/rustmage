@@ -29,7 +29,7 @@ const SPLITTER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+            program: &[Instruction::gain_life(5)],
         },
     ],
     ..CardRules::EMPTY

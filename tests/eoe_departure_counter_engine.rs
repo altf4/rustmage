@@ -36,12 +36,8 @@ const DEATH_OR_EXILE: CardRules = CardRules {
             }),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+                Instruction::gain_life(1),
             ],
         },
         TriggeredAbility {
@@ -91,7 +87,7 @@ const OPTIONAL_COUNTER_DRAW: CardRules = CardRules {
         program: &[
             Instruction::MayOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::CounterPlacementAmount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::CounterPlacementAmount),
         ],
     }],
     ..CardRules::EMPTY
@@ -316,7 +312,7 @@ const NONTOKEN_ARTIFACT_ENTRIES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenArtifact),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -374,7 +370,7 @@ fn token_departure_observer_reads_pre_move_control_even_during_a_sweep() {
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };

@@ -63,11 +63,7 @@ const SIZED_TOKEN_SOURCE: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Charge,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Charge, 1),
             Instruction::CreateSizedTokenThenCleanup {
                 token: SIZED_TOKEN,
                 power: AmountValue::SourceCounterQuantity(CounterKind::Charge),

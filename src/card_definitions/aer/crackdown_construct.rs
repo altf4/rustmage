@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: 1 | 16,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::Fixed(1),
             power: 1,

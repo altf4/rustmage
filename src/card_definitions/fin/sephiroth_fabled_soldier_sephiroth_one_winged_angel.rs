@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                     optional_skip: Some(1),
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         },
         TriggeredAbility {
@@ -27,8 +27,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 opponent_only: true,
             })),
             program: &[
-                Instruction::LoseLife(PlayerSet::Targeted, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
+                Instruction::gain_life(1),
                 Instruction::IfThisAbilityResolutionNumber { number: 4, skip: 1 },
                 Instruction::TransformSource,
             ],

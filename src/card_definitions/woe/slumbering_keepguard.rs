@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::EnchantmentEntersYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Scry(1)],
+        program: &[Instruction::scry(1)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,

@@ -12,8 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         &[
             Instruction::IfKicked { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::DamageScaled(AmountValue::Stat(StatValue::ControllerHandSize)),
+            Instruction::draw(1),
+            Instruction::Damage(AmountValue::Stat(StatValue::ControllerHandSize)),
         ],
     ),
     extras: &CardExtras {

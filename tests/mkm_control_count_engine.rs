@@ -32,7 +32,7 @@ const CONTROL_BATCH: CardRules = CardRules {
                 subject: Subject::Targets,
                 controller: PlayerSet::Targeted,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY
@@ -42,7 +42,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OpponentTakesPermanent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -120,7 +120,7 @@ fn exact_activation_history_includes_mana_and_excludes_reentry() {
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
     };

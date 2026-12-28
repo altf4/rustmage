@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(object(19)),
         &[
             Instruction::Destroy,
-            Instruction::DamagePlayers(PlayerSet::Controller, 3),
+            Instruction::damage_players(PlayerSet::Controller, 3),
         ],
     ),
     ..CardRules::EMPTY

@@ -40,13 +40,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::DayNightChanged,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::MayDrawForPlayer {
                 player: PlayerSet::Controller,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::draw(1),
+            Instruction::discard(1),
         ],
     }],
     ..CardRules::EMPTY

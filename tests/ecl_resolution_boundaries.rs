@@ -584,7 +584,7 @@ fn opposing_creature_counter_ban_blocks_only_matching_activation_cost() {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
     };

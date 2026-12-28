@@ -33,12 +33,12 @@ const RULES: CardRules = CardRules {
                 paid: false,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::IfSpectaclePaid {
                 paid: true,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     }],
     ..CardRules::EMPTY
@@ -58,7 +58,7 @@ const DEARER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfSpectacleEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..RULES
 };
@@ -465,7 +465,7 @@ const FONT: CardRules = CardRules {
             relation: CastRelation::You,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Blood,
             amount: AmountValue::LifeEventAmount,
@@ -710,7 +710,7 @@ const SHAMAN: CardRules = CardRules {
             kinds: 1 | 2 | 16,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 1)],
+        program: &[Instruction::damage_players(PlayerSet::EventPlayer, 1)],
     }],
     ..CardRules::EMPTY
 };
@@ -719,7 +719,7 @@ const LIFE_ABILITY: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     cost: ActivationCost::ZERO,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    program: &[Instruction::gain_life(3)],
     cycling: false,
     exhaust: false,
     sorcery: false,
@@ -875,11 +875,11 @@ const HAUNT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CardEntersGraveyard(CastRelation::Opponent),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -1238,7 +1238,7 @@ const BLOCKED_COMBATANT: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesBlockedByCreature,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -1445,7 +1445,7 @@ const CAPTIVE_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -1602,7 +1602,7 @@ const GRAVEYARD_BATCH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureCardsEnterAnyGraveyard,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };

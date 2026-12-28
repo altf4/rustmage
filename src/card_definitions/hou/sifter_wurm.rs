@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Scry(3), Instruction::RevealTopGainManaValue],
+        program: &[Instruction::scry(3), Instruction::RevealTopGainManaValue],
     }],
     ..CardRules::EMPTY
 };

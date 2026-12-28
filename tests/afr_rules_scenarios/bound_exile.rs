@@ -31,13 +31,13 @@ const ARCHFIEND: CardRules = CardRules {
                 colored: [0, 0, 3, 0, 0, 0],
                 ..ABILITY.cost
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 7)],
+            program: &[Instruction::draw(7)],
             ..ABILITY
         },
         ActivatedAbility {
             program: &[
                 Instruction::ReturnLinkedExileToHandRememberCount,
-                Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+                Instruction::LoseLife(PlayerSet::Controller, AmountValue::MovedCount),
             ],
             ..ABILITY
         },

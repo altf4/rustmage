@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Scry(2),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::scry(2), Instruction::draw(1)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
@@ -20,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Scry(2)],
+        program: &[Instruction::scry(2)],
         sorcery: false,
         cycling: false,
         exhaust: false,

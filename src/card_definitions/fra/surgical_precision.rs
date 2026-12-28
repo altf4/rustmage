@@ -7,18 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Creature,
                 predicate: &TargetPredicate::ToughnessAtLeast(4),
             })),
-            program: &[
-                Instruction::Destroy,
-                Instruction::GainLife(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::Destroy, Instruction::gain_life(1)],
         },
         SpellMode {
             text: "You draw a card and gain 2 life.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::GainLife(PlayerSet::Controller, 2),
-            ],
+            program: &[Instruction::draw(1), Instruction::gain_life(2)],
         },
     ]),
     ..CardRules::EMPTY

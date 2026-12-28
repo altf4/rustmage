@@ -10,7 +10,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreaturesEnterYouWithoutManaSpent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -166,7 +166,7 @@ fn convoke_receipts_drive_entry_counters_and_keep_exact_trigger_recipients() {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ConvokingCreatures),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::ConvokingCreatures),
                 Instruction::PutCountersOnConvokers(CounterKind::Flying),
             ],
         }],

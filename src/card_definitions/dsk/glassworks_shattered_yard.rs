@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             }),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {
@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         },
     ],
     extras: &CardExtras {

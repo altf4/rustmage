@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        program: &[Instruction::Damage(6)],
+        program: &[Instruction::damage(6)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,
     }],

@@ -3,11 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::DiscardHandRememberCount(PlayerSet::Controller),
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Sum(&[AmountValue::MovedCount, AmountValue::Fixed(1)]),
             ),
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::ControllerHandSize),
             ),

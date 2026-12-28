@@ -21,13 +21,13 @@ const BEND_OBSERVER: CardRules = CardRules {
         condition: TriggerCondition::BendsYou,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::ElementsBentThisTurn),
                 minimum: 4,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -37,11 +37,7 @@ const EARTH: CardRules = CardRules {
         TargetPlan::Groups(&[LAND, LAND]),
         &[
             Instruction::AnimateEarthbendTargets,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::RegisterEarthbendReturn,
             Instruction::SelectGroup(1),
             Instruction::AnimateEarthbendTargets,
@@ -67,11 +63,7 @@ const ASCENSION: CardRules = CardRules {
         condition: TriggerCondition::OwnAttackerAbilityTriggered,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Quest,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Quest, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Quest),
                 minimum: 4,
@@ -88,7 +80,7 @@ const TARGETED_ATTACK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -98,12 +90,12 @@ const EACH_ATTACKER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesTapped,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -113,7 +105,7 @@ const ENEMY_ATTACK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreaturesAttackYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

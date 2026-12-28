@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             }),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            }],
+            program: &[Instruction::grow(Subject::Targets, 2, 2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
@@ -44,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Creature),
-            program: &[Instruction::DamageScaled(
+            program: &[Instruction::Damage(
                 AmountValue::GreatestCreatureCardPowerInGraveyard,
             )],
         },

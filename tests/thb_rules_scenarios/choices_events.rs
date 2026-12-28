@@ -11,7 +11,7 @@ const DISCARD: CardRules = CardRules {
         &[
             Instruction::DiscardRememberKinds(PlayerSet::Opponent, 1),
             Instruction::UnlessDiscardedNonland { skip: 1 },
-            Instruction::LoseLife(PlayerSet::Opponent, 3),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
         ],
     ),
     ..CardRules::EMPTY
@@ -48,7 +48,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CardsEnterYourGraveyardFromLibrary,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

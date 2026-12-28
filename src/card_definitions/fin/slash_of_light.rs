@@ -2,30 +2,28 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::DamageScaled(AmountValue::Stat(
-            StatValue::Sum(&[
-                StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
-                StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: Some("Equipment"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
-            ]),
-        ))],
+        &[Instruction::Damage(AmountValue::Stat(StatValue::Sum(&[
+            StatValue::Count(CountFilter {
+                zone: CountZone::Battlefield,
+                relation: 0,
+                kind: 1,
+                exclude: 0,
+                subtype: None,
+                basic: false,
+                other: false,
+                cards_only: false,
+            }),
+            StatValue::Count(CountFilter {
+                zone: CountZone::Battlefield,
+                relation: 0,
+                kind: 0,
+                exclude: 0,
+                subtype: Some("Equipment"),
+                basic: false,
+                other: false,
+                cards_only: false,
+            }),
+        ])))],
     ),
     triggers: &[],
     activated: &[],

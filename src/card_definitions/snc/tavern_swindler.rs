@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfCoinFlipWon { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 6),
+            Instruction::gain_life(6),
         ],
         sorcery: false,
         once_per_turn: false,

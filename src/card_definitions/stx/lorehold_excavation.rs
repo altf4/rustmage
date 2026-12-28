@@ -17,9 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
                 skip: 2,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::Skip(1),
-            Instruction::DamagePlayers(PlayerSet::Opponent, 1),
+            Instruction::damage_players(PlayerSet::Opponent, 1),
         ],
     }],
     activated: &[ActivatedAbility {

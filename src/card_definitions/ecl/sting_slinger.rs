@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 2)],
+        program: &[Instruction::damage_players(PlayerSet::Opponent, 2)],
         sorcery: false,
         once_per_turn: false,
     }],

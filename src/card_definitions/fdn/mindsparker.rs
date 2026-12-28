@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::CastingPlayer, 2)],
+        program: &[Instruction::damage_players(PlayerSet::CastingPlayer, 2)],
     }],
     ..CardRules::EMPTY
 };

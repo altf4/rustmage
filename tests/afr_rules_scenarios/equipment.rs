@@ -76,7 +76,7 @@ const ATTACK_GRANT: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -159,8 +159,8 @@ fn an_equipment_attack_trigger_remembers_the_defending_player_after_its_source_l
             condition: TriggerCondition::EquippedAttacksAlone,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::LoseLife(PlayerSet::EventPlayer, 2),
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(2)),
+                Instruction::gain_life(2),
             ],
         }],
         ..CardRules::EMPTY

@@ -66,7 +66,7 @@ const COYOTE: CardRules = CardRules {
 const DAMAGE_SOURCE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
-        ability(ActivationCost::ZERO, CREATURE, &[Instruction::Damage(2)]),
+        ability(ActivationCost::ZERO, CREATURE, &[Instruction::damage(2)]),
         ability(
             ActivationCost::ZERO,
             TargetPlan::NONE,

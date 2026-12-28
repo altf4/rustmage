@@ -25,11 +25,7 @@ const DEMON_RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::UpToTargets(AmountValue::ReflexiveTargetLimit),
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: -2,
-                    toughness: -2,
-                },
+                Instruction::grow(Subject::Targets, -2, -2),
             ],
         },
     ],
@@ -49,7 +45,7 @@ const FILTERED_DISCARD: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Creature),
-            program: &[Instruction::DamageScaled(AmountValue::Multiple {
+            program: &[Instruction::Damage(AmountValue::Multiple {
                 value: &AmountValue::ReflexiveTargetLimit,
                 factor: 2,
             })],

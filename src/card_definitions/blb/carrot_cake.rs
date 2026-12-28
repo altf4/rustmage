@@ -1,6 +1,6 @@
 const RABBIT_AND_SCRY: &[Instruction] = &[
     Instruction::create_tokens(Card(5285), 1),
-    Instruction::Scry(1),
+    Instruction::scry(1),
 ];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };

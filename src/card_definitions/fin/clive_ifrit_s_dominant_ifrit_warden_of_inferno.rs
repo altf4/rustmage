@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::MayDraw { skip: 2 },
             Instruction::DiscardHand(PlayerSet::Controller),
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Devotion(ChoiceColor::Red),
             ),

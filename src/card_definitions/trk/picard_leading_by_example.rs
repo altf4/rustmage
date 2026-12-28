@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::OtherThanSource,
         }),
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Targets,
             amount: AmountValue::SourcePower,
             power: 1,

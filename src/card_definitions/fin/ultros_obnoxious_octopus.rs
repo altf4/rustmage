@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             program: &[
                 Instruction::Tap,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Stun,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             ],
         },
         TriggeredAbility {
@@ -42,11 +38,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 8,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                8,
+            )],
         },
     ],
     activated: &[],

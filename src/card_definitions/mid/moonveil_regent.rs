@@ -12,14 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::May { skip: 2 },
                 Instruction::DiscardHandRememberCount(PlayerSet::Controller),
-                Instruction::DrawScaled(PlayerSet::Controller, AmountValue::SpellColors),
+                Instruction::Draw(PlayerSet::Controller, AmountValue::SpellColors),
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            program: &[Instruction::DamageScaled(AmountValue::Stat(
-                StatValue::Colors(CountFilter {
+            program: &[Instruction::Damage(AmountValue::Stat(StatValue::Colors(
+                CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
                     kind: 0,
@@ -28,8 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     basic: false,
                     other: false,
                     cards_only: false,
-                }),
-            ))],
+                },
+            )))],
         },
     ],
     ..CardRules::EMPTY

@@ -4,10 +4,7 @@ const PLUS_ONE: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[
-        Instruction::Draw(PlayerSet::Controller, 1),
-        Instruction::Discard(PlayerSet::Controller, 1),
-    ],
+    program: &[Instruction::draw(1), Instruction::discard(1)],
     origin: ActivationOrigin::Battlefield,
     guard: ActivationGuard::Always,
     sorcery: true,
@@ -27,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             targets: one(TargetRule::Creature),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 2,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Targets, 2, 0),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::FIRST_STRIKE.union(Keywords::TRAMPLE),
@@ -59,7 +52,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: one(TargetRule::Any),
-        program: &[Instruction::DamageScaled(AmountValue::Stat(
+        program: &[Instruction::Damage(AmountValue::Stat(
             StatValue::ControllerHandSize,
         ))],
     }],

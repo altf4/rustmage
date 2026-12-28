@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::draw(1), Instruction::discard(1)],
     }],
     extras: &CardExtras {
         zone_replacement: Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard),

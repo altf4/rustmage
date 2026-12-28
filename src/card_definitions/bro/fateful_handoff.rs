@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         target(1 | 16, 0),
         &[
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::TargetPermanentManaValue(0),
             ),

@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::ExileTopMayCastPaid,
                 Instruction::IfOfferedCastCommitted { skip: 1 },
-                Instruction::DamagePlayers(PlayerSet::Opponent, 2),
+                Instruction::damage_players(PlayerSet::Opponent, 2),
             ],
             sorcery: true,
             once_per_turn: false,
@@ -57,7 +57,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             cost: loyalty(-3),
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
             sorcery: true,
             once_per_turn: false,
         },

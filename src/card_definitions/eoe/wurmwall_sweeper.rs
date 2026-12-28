@@ -7,7 +7,7 @@ const STATION: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::PutCountersScaled {
+    program: &[Instruction::PutCounters {
         subject: Subject::Source,
         kind: CounterKind::Charge,
         amount: AmountValue::TappedCostCreaturePower,
@@ -50,7 +50,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Surveil(2)],
+        program: &[Instruction::surveil(2)],
     }],
     ..CardRules::EMPTY
 };

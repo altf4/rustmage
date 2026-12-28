@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: None,
             },
-            Instruction::Discard(PlayerSet::Opponent, 1),
+            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 1 | 64 },
                 players: PlayerSet::Controller,
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: None,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     triggers: &[TriggeredAbility {

@@ -8,11 +8,11 @@ const SECOND_CAST: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCastOrdinal(2),
         targets: one(TargetRule::Creature),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -24,7 +24,7 @@ const ENTERING_TOUGHNESS: CardRules = CardRules {
             "Angel", "Cleric",
         ])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::EnteringCreatureToughness,
         )],
@@ -37,7 +37,7 @@ const DEATH_POWER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDiesWithPowerAtLeast(3),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -266,11 +266,7 @@ const GHOSTFORM_GRANT: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Ghostform,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::Ghostform, 1),
             Instruction::GrantTargetPermanentTrigger(0),
         ],
     ),
@@ -285,7 +281,7 @@ const GHOSTFORM_GRANT: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ReturnEventCardToHand,
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY

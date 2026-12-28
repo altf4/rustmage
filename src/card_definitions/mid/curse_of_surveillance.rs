@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Targeted,
             AmountValue::EventPlayerStat(StatValue::AttachedToPlayerWithSubtype("Curse")),
         )],

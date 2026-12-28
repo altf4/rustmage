@@ -5,12 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfKicked,
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(2)],
+            program: &[Instruction::damage(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfKickedAtLeast(2),
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(2)],
+            program: &[Instruction::damage(2)],
         },
     ],
     extras: &CardExtras {

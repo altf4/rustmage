@@ -50,7 +50,7 @@ const ON_EXILE: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };

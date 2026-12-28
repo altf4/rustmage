@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(1)],
+            program: &[Instruction::scry(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         },
     ],

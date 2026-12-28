@@ -10,9 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::DamageScaled(
-            AmountValue::SubtypeEntriesThisTurn("Goblin"),
-        )],
+        program: &[Instruction::Damage(AmountValue::SubtypeEntriesThisTurn(
+            "Goblin",
+        ))],
         sorcery: false,
         once_per_turn: false,
         cycling: false,

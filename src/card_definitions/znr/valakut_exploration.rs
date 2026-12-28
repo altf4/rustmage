@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ReturnLinkedExileToGraveyardRememberCount,
-                Instruction::DamagePlayersScaled(PlayerSet::Opponent, AmountValue::MovedCount),
+                Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::MovedCount),
             ],
         },
     ],

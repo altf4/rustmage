@@ -6,18 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfBecomesTapped,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Promotion,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Promotion, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::SourceCounters(CounterKind::Promotion)),
                 minimum: 3,
                 skip: 2,
             },
             Instruction::RemoveAllSourceCounters(CounterKind::Promotion),
-            Instruction::DamagePlayers(PlayerSet::Opponent, 2),
+            Instruction::damage_players(PlayerSet::Opponent, 2),
         ],
     }],
     ..CardRules::EMPTY

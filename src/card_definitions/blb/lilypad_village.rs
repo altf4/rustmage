@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..TAP.cost
             },
-            program: &[Instruction::Surveil(2)],
+            program: &[Instruction::surveil(2)],
             ..TAP
         },
     ],

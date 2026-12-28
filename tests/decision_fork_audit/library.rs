@@ -190,7 +190,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.first(K::RevealedDiscard);
     }
     {
-        const DRAW: CardRules = spell(&[Draw(PlayerSet::Controller, 1)]);
+        const DRAW: CardRules = spell(&[const { Instruction::draw(1) }]);
         for top in ["Shock", "Island"] {
             let mut t = Deal::new(&["Lorehold, the Historian", "Opt"])
                 .rules("Opt", &DRAW)
@@ -279,7 +279,7 @@ fn replace_empty_draw(audit: &mut Audit) {
         }],
         ..opener(2, 2)
     };
-    const DRAW_SIX: CardRules = spell(&[Draw(PlayerSet::Controller, 6)]);
+    const DRAW_SIX: CardRules = spell(&[Instruction::draw(6)]);
     let mut t = Deal::new(&["Divination", "Hill Giant", "Bear Cub"])
         .rules("Hill Giant", &WIN)
         .rules("Bear Cub", &SKIP)
@@ -307,7 +307,7 @@ fn reveal_first_draw_and_cast(audit: &mut Audit) {
         }],
         ..opener(2, 2)
     };
-    const DRAW_TWO: CardRules = spell(&[Draw(PlayerSet::Controller, 2)]);
+    const DRAW_TWO: CardRules = spell(&[Instruction::draw(2)]);
     let mut t = Deal::new(&["Quick Study", "Hill Giant"])
         .rules("Quick Study", &DRAW_TWO)
         .rules("Hill Giant", &PROVIDER)

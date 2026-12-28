@@ -38,8 +38,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         }),
-        program: &[Instruction::DamageScaled(AmountValue::Stat(
-            StatValue::Count(CountFilter {
+        program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
+            CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,
                 kind: 16,
@@ -48,8 +48,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 basic: false,
                 other: false,
                 cards_only: false,
-            }),
-        ))],
+            },
+        )))],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -64,7 +64,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Charge,
             amount: AmountValue::TappedCostCreaturePower,

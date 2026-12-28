@@ -26,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subtype: Some("Vampire"),
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::may_pay_life(2, 1),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::may_pay_life(2, 1), Instruction::draw(1)],
     }],
     static_groups: STATIC_GROUPS,
     ..CardRules::EMPTY

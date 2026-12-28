@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::TargetsExactlyX,
             Instruction::Tap,
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {

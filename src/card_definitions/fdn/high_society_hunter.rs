@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                     optional_skip: Some(1),
                 },
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             ],
         },
         TriggeredAbility {
@@ -27,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: None,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     activated: &[],

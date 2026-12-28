@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 promised: false,
                 skip: 1,
             },
-            Instruction::LoseLife(PlayerSet::Controller, 2),
+            Instruction::lose_life(2),
         ],
     ),
     triggers: &[],

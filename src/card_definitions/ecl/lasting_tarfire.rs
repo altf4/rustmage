@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::PutCounterOnCreatureThisTurn,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 2)],
+        program: &[Instruction::damage_players(PlayerSet::Opponent, 2)],
     }],
     ..CardRules::EMPTY
 };

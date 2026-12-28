@@ -112,7 +112,7 @@ const GRAVEYARD_DEPARTURE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CardsLeaveGraveyard,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -357,7 +357,7 @@ fn capped_graveyard_return_enters_as_one_nonland_permanent_batch() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::OtherCreatureEntersYou,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };

@@ -21,21 +21,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 3,
             },
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Source, 2, 2),
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::INDESTRUCTIBLE,
             },
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Source, 1, 1),
         ],
     }],
     ..CardRules::EMPTY

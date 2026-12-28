@@ -12,11 +12,11 @@ const MODIFIED_TARGET: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::Modified,
         })),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -24,7 +24,7 @@ const MODIFIED_TARGET: CardRules = CardRules {
 const COUNT_MODIFIED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::ControlledModifiedCreatures),
         )],
@@ -42,7 +42,7 @@ const MODIFIED_DEPARTURE: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "You gain 6 life.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 6)],
+            program: &[Instruction::gain_life(6)],
         },
         SpellMode {
             text: "Prevent the next 6 damage that would be dealt to target creature this turn.",

@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::If {
                     guard: StepGuard::Expression {
                         value: DEMONS,
@@ -29,10 +29,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     skip: 3,
                 },
-                Instruction::LoseLife(PlayerSet::Opponent, 2),
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
+                Instruction::gain_life(2),
                 Instruction::Skip(1),
-                Instruction::LoseLife(PlayerSet::Controller, 2),
+                Instruction::lose_life(2),
             ],
         },
         TriggeredAbility {

@@ -3,18 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::ChosenX,
                 power: -1,
                 toughness: -1,
             },
             Instruction::IfCastWithControlledSubtype { skip: 1 },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -3,
-                toughness: -3,
-            },
+            Instruction::grow(Subject::Targets, -3, -3),
         ],
     ),
     extras: &CardExtras {

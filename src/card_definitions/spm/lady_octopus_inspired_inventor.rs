@@ -1,8 +1,8 @@
-const INGENUITY: &[Instruction] = &[Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::Ingenuity,
-    amount: 1,
-}];
+const INGENUITY: &[Instruction] = &[Instruction::put_counters(
+    Subject::Source,
+    CounterKind::Ingenuity,
+    1,
+)];
 
 const fn draw_trigger(ordinal: u64) -> TriggeredAbility {
     TriggeredAbility {

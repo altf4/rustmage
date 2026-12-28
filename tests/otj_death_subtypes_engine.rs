@@ -12,8 +12,8 @@ const DRAIN: CardRules = CardRules {
         condition: TriggerCondition::ControlledPermanentWithSubtypeDiesAny(OUTLAWS),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -35,7 +35,7 @@ const LEGENDARY_DEATH: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: true,
         })),
-        program: &[Instruction::DamageScaled(AmountValue::DeathEventPower)],
+        program: &[Instruction::Damage(AmountValue::DeathEventPower)],
     }],
     ..CardRules::EMPTY
 };

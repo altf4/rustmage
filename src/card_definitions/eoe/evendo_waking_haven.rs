@@ -7,7 +7,7 @@ const STATION: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::PutCountersScaled {
+    program: &[Instruction::PutCounters {
         subject: Subject::Source,
         kind: CounterKind::Charge,
         amount: AmountValue::TappedCostCreaturePower,

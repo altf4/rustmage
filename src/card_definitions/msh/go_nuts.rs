@@ -4,11 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Put a +1/+1 counter on target creature.",
             targets: one(TargetRule::Creature),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         SpellMode {
             text: "Target creature you control fights target creature an opponent controls.",
@@ -65,11 +65,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
             ]),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::Fight {
                     source: 1,
                     recipient: 2,

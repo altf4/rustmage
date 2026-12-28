@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ShuffleSourceIntoOwnerLibrary,
-            Instruction::Draw(PlayerSet::SourceOwner, 3),
+            Instruction::Draw(PlayerSet::SourceOwner, AmountValue::Fixed(3)),
         ],
         exhaust: false,
         cycling: false,

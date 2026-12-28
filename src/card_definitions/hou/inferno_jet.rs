@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             object(PLANESWALKER_KIND as u8),
         ])),
-        &[Instruction::Damage(6)],
+        &[Instruction::damage(6)],
     ),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         once_per_turn: false,
         sorcery: false,
         cycling: true,

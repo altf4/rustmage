@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::ControlledPermanentsWithCounter(CounterKind::Oil),
@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY

@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Expend(4),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 1,
-            }],
+            program: &[Instruction::grow(Subject::Source, 1, 1)],
         },
     ],
     ..CardRules::EMPTY

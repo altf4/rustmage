@@ -42,7 +42,7 @@ const ENTRANT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::TreasureManaSpent(&TriggerCondition::SelfEnters),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::TreasureManaSpent,
         )],
@@ -209,7 +209,7 @@ fn paid_growth_applies_to_the_first_creature_before_it_deals_damage() {
                 TargetSpec::one(TargetRule::Creature),
             ]),
             &[
-                Instruction::GrowScaled {
+                Instruction::Grow {
                     subject: Subject::Targets,
                     amount: AmountValue::TreasureManaSpent,
                     power: 1,
@@ -261,7 +261,7 @@ fn activated_ability_spends_treasure_and_the_copy_uses_zero_units() {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::TreasureManaSpent,
             )],
@@ -312,7 +312,7 @@ const PACK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWithTotalPowerAtLeast(6),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

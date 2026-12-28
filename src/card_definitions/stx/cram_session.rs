@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::GainLife(PlayerSet::Controller, 4),
-            Instruction::Learn,
-        ],
+        &[Instruction::gain_life(4), Instruction::Learn],
     ),
     extras: &CardExtras {
         cost_alternatives: &[ManaCost {

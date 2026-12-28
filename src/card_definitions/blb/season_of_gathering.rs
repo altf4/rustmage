@@ -20,7 +20,7 @@ const DESTROY: Instruction = Instruction::DestroyAllOfChosenPermanentType(&[
     rustmage_core::PermanentType::Artifact,
     rustmage_core::PermanentType::Enchantment,
 ]);
-const DRAW: Instruction = Instruction::DrawScaled(
+const DRAW: Instruction = Instruction::Draw(
     PlayerSet::Controller,
     AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
 );

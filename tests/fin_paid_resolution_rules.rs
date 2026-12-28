@@ -26,7 +26,7 @@ const GRAVE_OFFER: CardRules = CardRules {
                 spend_any_mana: true,
                 exile_on_graveyard: true,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -81,7 +81,7 @@ const WATCHES_CASTS: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

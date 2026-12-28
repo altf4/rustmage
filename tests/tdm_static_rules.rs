@@ -12,7 +12,7 @@ const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Crea
 const MANA: &[Instruction] = &[Instruction::AddMana(ManaProduction::Fixed([
     0, 0, 0, 0, 0, 1,
 ]))];
-const LIFE: &[Instruction] = &[Instruction::GainLife(PlayerSet::Controller, 3)];
+const LIFE: &[Instruction] = &[Instruction::gain_life(3)];
 const fn ability(
     cost: ActivationCost,
     origin: ActivationOrigin,
@@ -120,7 +120,7 @@ const EQUIPMENT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const BOLT: CardRules = CardRules {
-    effect: Effect::Spell(CREATURE, &[Instruction::Damage(1)]),
+    effect: Effect::Spell(CREATURE, &[Instruction::damage(1)]),
     ..CardRules::EMPTY
 };
 const BLANK: CardRules = CardRules {
@@ -553,7 +553,7 @@ fn hexproof_checks_selected_omen_face_and_resolved_ability_source_lki() {
         effect: Effect::Creature(2, 2),
         activated: &[ActivatedAbility {
             targets: CREATURE,
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
             ..ability(
                 ActivationCost::ZERO,
                 ActivationOrigin::Battlefield,

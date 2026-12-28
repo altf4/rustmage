@@ -22,10 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[
-            Instruction::BottomLibrary,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::BottomLibrary, Instruction::draw(1)],
         sorcery: false,
         cycling: false,
         exhaust: false,

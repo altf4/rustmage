@@ -16,7 +16,7 @@ fn fixed_mana_plus_x(audit: &mut Audit) {
             },
             skip: 1,
         },
-        Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
+        Instruction::GainLife(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
     ]);
     let mut t = Deal::new(&["Opt"]).rules("Opt", &PAY).start(audit);
     t.resolve("Opt");

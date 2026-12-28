@@ -6,11 +6,11 @@ const TAP: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::PutCounters {
-        subject: Subject::Source,
-        kind: CounterKind::Oil,
-        amount: 1,
-    }],
+    program: &[Instruction::put_counters(
+        Subject::Source,
+        CounterKind::Oil,
+        1,
+    )],
     cycling: false,
     exhaust: false,
     sorcery: false,
@@ -40,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..TAP.cost
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             ..TAP
         },
     ],

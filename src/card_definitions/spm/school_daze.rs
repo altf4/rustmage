@@ -4,15 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Do Homework — Draw three cards.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::Draw(PlayerSet::Controller, 3)],
+            program: &[Instruction::draw(3)],
         },
         SpellMode {
             text: "Fight Crime — Counter target spell. Draw a card.",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
-            program: &[
-                Instruction::Counter,
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::Counter, Instruction::draw(1)],
         },
     ]),
     triggers: &[],

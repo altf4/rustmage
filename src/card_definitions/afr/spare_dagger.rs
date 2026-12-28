@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
         },
     ],
     activated: &[ActivatedAbility {

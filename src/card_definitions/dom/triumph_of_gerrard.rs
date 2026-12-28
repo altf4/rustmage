@@ -2,11 +2,11 @@ const GREATEST: TargetPlan = one(TargetRule::Filtered {
     base: &TargetRule::creature_you_control(),
     predicate: &TargetPredicate::GreatestPowerYouControl,
 });
-const COUNTER: &[Instruction] = &[Instruction::PutCounters {
-    subject: Subject::Targets,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-}];
+const COUNTER: &[Instruction] = &[Instruction::put_counters(
+    Subject::Targets,
+    CounterKind::PlusOne,
+    1,
+)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[

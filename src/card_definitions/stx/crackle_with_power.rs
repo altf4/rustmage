@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        &[Instruction::DamageScaled(AmountValue::Multiple {
+        &[Instruction::Damage(AmountValue::Multiple {
             value: &AmountValue::ChosenX,
             factor: 5,
         })],

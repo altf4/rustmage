@@ -17,7 +17,7 @@ const FIRST_CASTS: CardRules = CardRules {
         })),
         program: &[
             Instruction::MayDraw { skip: 2 },
-            Instruction::Draw(PlayerSet::Targeted, 1),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::COPY_SPELL,
         ],
     }],

@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Player {
                             opponent_only: false,
                         })]),
-                        program: &[Instruction::SelectGroup(0), Instruction::Damage(2)],
+                        program: &[Instruction::SelectGroup(0), Instruction::damage(2)],
                     },
                     SpellMode {
                         text: "Net + Explosive",
@@ -54,16 +54,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                                 keywords: Keywords::CANT_BLOCK,
                             },
                             Instruction::SelectGroup(1),
-                            Instruction::Damage(2),
+                            Instruction::damage(2),
                         ],
                     },
                     SpellMode {
                         text: "Boomerang",
                         targets: TargetPlan::NONE,
-                        program: &[
-                            Instruction::Discard(PlayerSet::Controller, 1),
-                            Instruction::Draw(PlayerSet::Controller, 1),
-                        ],
+                        program: &[Instruction::discard(1), Instruction::draw(1)],
                     },
                     SpellMode {
                         text: "Net + Boomerang",
@@ -74,8 +71,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                                 subject: Subject::Targets,
                                 keywords: Keywords::CANT_BLOCK,
                             },
-                            Instruction::Discard(PlayerSet::Controller, 1),
-                            Instruction::Draw(PlayerSet::Controller, 1),
+                            Instruction::discard(1),
+                            Instruction::draw(1),
                         ],
                     },
                     SpellMode {
@@ -85,9 +82,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         })]),
                         program: &[
                             Instruction::SelectGroup(0),
-                            Instruction::Damage(2),
-                            Instruction::Discard(PlayerSet::Controller, 1),
-                            Instruction::Draw(PlayerSet::Controller, 1),
+                            Instruction::damage(2),
+                            Instruction::discard(1),
+                            Instruction::draw(1),
                         ],
                     },
                     SpellMode {
@@ -105,9 +102,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                                 keywords: Keywords::CANT_BLOCK,
                             },
                             Instruction::SelectGroup(1),
-                            Instruction::Damage(2),
-                            Instruction::Discard(PlayerSet::Controller, 1),
-                            Instruction::Draw(PlayerSet::Controller, 1),
+                            Instruction::damage(2),
+                            Instruction::discard(1),
+                            Instruction::draw(1),
                         ],
                     },
                 ],

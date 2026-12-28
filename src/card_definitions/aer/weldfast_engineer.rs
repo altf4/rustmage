@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::creature_you_control(),
             predicate: &TargetPredicate::Kinds(16),
         }),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 2,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow(Subject::Targets, 2, 0)],
     }],
     ..CardRules::EMPTY
 };

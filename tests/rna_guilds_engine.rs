@@ -652,7 +652,7 @@ const UNIQUE_NAME_PROVIDER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::NontokenCreatureEntersYouWithoutSameName,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -781,7 +781,7 @@ const COUNTER_COLLECTOR: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::RemoveControlledCreatureCounters(CounterKind::PlusOne),
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Multiple {
@@ -1259,7 +1259,7 @@ const TARGET_GREATEST_POWER: CardRules = CardRules {
         }),
         &[
             Instruction::SacrificeGreatestPowerFor(PlayerSet::Targeted),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::SacrificedPower),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::SacrificedPower),
         ],
     ),
     ..CardRules::EMPTY
@@ -1382,7 +1382,7 @@ const COUNT_PLACED_COUNTERS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureCounterPlaced(CounterKind::PlusOne),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Growth,
             amount: AmountValue::CounterPlacementAmount,
@@ -1526,7 +1526,7 @@ const LAND_NONMANA_GRANT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -1798,7 +1798,7 @@ const COUNTERED_COMPANY: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -1951,8 +1951,8 @@ const SAMPLE_TARGET_EXILE: CardRules = CardRules {
                 group: 0,
                 value: OWNED_EXILE_STAT,
             }),
-            Instruction::DamageScaled(AmountValue::MovedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::Damage(AmountValue::MovedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
         sorcery: true,
         once_per_turn: false,

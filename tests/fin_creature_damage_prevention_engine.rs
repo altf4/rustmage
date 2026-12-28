@@ -28,7 +28,7 @@ const UNPREVENTABLE: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
             Instruction::DamageCannotBePreventedThisTurn,
-            Instruction::Damage(2),
+            Instruction::damage(2),
         ],
     ),
     ..CardRules::EMPTY

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Targets,
             amount: AmountValue::LifeGainedThisTurn,
             power: -1,

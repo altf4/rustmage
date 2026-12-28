@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::Tap,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Stun,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             ],
         },
         TriggeredAbility {
@@ -27,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 &TriggerCondition::OpponentCreatureTappedByYou { one_or_more: true },
             ),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

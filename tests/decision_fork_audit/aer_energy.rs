@@ -13,7 +13,7 @@ const OPTIONAL_PAYMENT: CardRules = spell(&[
         },
         skip: 1,
     },
-    Instruction::GainLife(PlayerSet::Controller, 3),
+    Instruction::gain_life(3),
 ]);
 
 pub(super) fn exercise(audit: &mut Audit) {

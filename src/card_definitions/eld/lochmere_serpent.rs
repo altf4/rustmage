@@ -40,10 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(sacrifice_land("Swamp")),
                 ..ActivationCost::ZERO
             },
-            program: &[
-                Instruction::GainLife(PlayerSet::Controller, 1),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::gain_life(1), Instruction::draw(1)],
             ..ISLAND
         },
         ActivatedAbility {

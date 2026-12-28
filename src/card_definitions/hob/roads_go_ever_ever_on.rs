@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     tapped: false,
                     reveal: false,
                 }),
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
             ],
         },
         TriggeredAbility {
@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-            program: &[Instruction::GrowScaled {
+            program: &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

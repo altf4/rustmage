@@ -1,4 +1,4 @@
-const HIT: &[Instruction] = &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)];
+const HIT: &[Instruction] = &[Instruction::damage_players(PlayerSet::Opponent, 1)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::DamageRememberCreatures(4),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::DamageDealtThisWay),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::DamageDealtThisWay),
             Instruction::SelectGroup(1),
             Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4)),
             Instruction::EnsureArmy {

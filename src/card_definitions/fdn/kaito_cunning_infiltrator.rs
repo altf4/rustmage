@@ -16,11 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Loyalty,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Loyalty,
+            1,
+        )],
     }],
     activated: &[
         ActivatedAbility {
@@ -52,8 +52,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subject: Subject::Targets,
                     keywords: Keywords::CANT_BE_BLOCKED,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::Discard(PlayerSet::Controller, 1),
+                Instruction::draw(1),
+                Instruction::discard(1),
             ],
             sorcery: true,
             once_per_turn: false,

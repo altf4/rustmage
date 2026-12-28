@@ -6,7 +6,7 @@ use rustmage_core::engine::*;
 
 const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
 const GROUPS: TargetPlan = TargetPlan::Groups(&[CREATURE, CREATURE]);
-const DRAW: &[Instruction] = &[Instruction::Draw(PlayerSet::Controller, 1)];
+const DRAW: &[Instruction] = &[Instruction::draw(1)];
 const SUBTYPE_TAX: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[StaticAbilityGroup {

@@ -12,8 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::SacrificedToughness),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::SacrificedToughness),
+            Instruction::draw(1),
         ],
         cycling: false,
         exhaust: false,

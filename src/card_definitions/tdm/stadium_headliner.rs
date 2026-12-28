@@ -29,8 +29,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::DamageScaled(AmountValue::Stat(
-            StatValue::Count(CountFilter {
+        program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
+            CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,
                 kind: 1,
@@ -39,8 +39,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 basic: false,
                 other: false,
                 cards_only: false,
-            }),
-        ))],
+            },
+        )))],
         sorcery: false,
         once_per_turn: false,
     }],

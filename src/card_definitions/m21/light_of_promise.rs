@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::LifeEventAmount,

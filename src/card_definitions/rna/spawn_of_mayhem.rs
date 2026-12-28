@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayers(PlayerSet::Each, 1),
+            Instruction::damage_players(PlayerSet::Each, 1),
             Instruction::If {
                 guard: StepGuard::Threshold {
                     value: StepValue::Life,
@@ -26,11 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     ..CardRules::EMPTY

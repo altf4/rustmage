@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::Exile,
-            Instruction::Draw(PlayerSet::TargetController, 1),
+            Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(1)),
         ],
     ),
     ..CardRules::EMPTY

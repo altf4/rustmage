@@ -12,7 +12,7 @@ const DESERTS: StatValue = StatValue::Count(CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
-        &[Instruction::GrowScaled {
+        &[Instruction::Grow {
             subject: Subject::Targets,
             amount: AmountValue::Stat(StatValue::Sum(&[StatValue::Fixed(2), DESERTS])),
             power: -1,

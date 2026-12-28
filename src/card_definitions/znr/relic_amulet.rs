@@ -7,11 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Charge,
+            1,
+        )],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::AllSourceCounterCost {
                 kind: CounterKind::Charge,
             },
-            Instruction::DamageScaled(AmountValue::PaidSourceCounterQuantity(CounterKind::Charge)),
+            Instruction::Damage(AmountValue::PaidSourceCounterQuantity(CounterKind::Charge)),
         ],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

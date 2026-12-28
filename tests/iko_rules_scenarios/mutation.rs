@@ -25,7 +25,7 @@ const MUTATOR: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfMutates,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::SourceMutations,
             )],
@@ -33,7 +33,7 @@ const MUTATOR: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+            program: &[Instruction::gain_life(5)],
         },
     ],
     ..CardRules::EMPTY
@@ -337,7 +337,7 @@ const GROUND: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::SourceMutations,
         )],
@@ -1157,12 +1157,12 @@ const WATCH_MUTATE: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureMutates,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
     ],
     ..CardRules::EMPTY

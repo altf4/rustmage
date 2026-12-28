@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: true,
         }),
         &[
-            Instruction::LoseLifeScaled(
-                PlayerSet::Targeted,
-                AmountValue::TargetPlayerCreatureCount,
-            ),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::TargetPlayerCreatureCount),
             Instruction::MoveBattlefield {
                 filters: &[BattlefieldFilter {
                     kinds: 1,

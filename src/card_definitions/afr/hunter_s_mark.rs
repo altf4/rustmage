@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ]),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 1),
             Instruction::power_damage(&[0], 1),
         ],
     ),

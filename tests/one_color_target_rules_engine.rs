@@ -453,7 +453,7 @@ const PLAYER_OR_PERMANENT: TargetRule = TargetRule::Union(&[
 const AIMED_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(PLAYER_OR_PERMANENT)),
-        &[Instruction::Damage(1)],
+        &[Instruction::damage(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -464,17 +464,14 @@ const DEATH_TRIGGER: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: true,
         })),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
     }],
     ..CardRules::EMPTY
 };
 const COUNTER_AND_DRAW: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
-        &[
-            Instruction::Counter,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::Counter, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };

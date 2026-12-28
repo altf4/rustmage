@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: u32::MAX,
         }),
         &[
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::SacrificedToughness),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::SacrificedToughness),
             Instruction::Destroy,
         ],
     ),

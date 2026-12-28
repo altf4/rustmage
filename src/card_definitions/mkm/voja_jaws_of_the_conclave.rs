@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: CounterKind::PlusOne,
                     amount: subtype_count("Elf"),
                 },
-                Instruction::DrawScaled(PlayerSet::Controller, subtype_count("Wolf")),
+                Instruction::Draw(PlayerSet::Controller, subtype_count("Wolf")),
             ],
         },
     ],

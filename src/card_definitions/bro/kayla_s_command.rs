@@ -40,8 +40,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::create_tokens(Card(6970), 1),
-                Instruction::GainLife(PlayerSet::Controller, 2),
-                Instruction::Scry(2),
+                Instruction::gain_life(2),
+                Instruction::scry(2),
             ],
         },
         SpellMode {
@@ -89,8 +89,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::GrantRememberedCreatures(Keywords::DOUBLE_STRIKE),
-                Instruction::GainLife(PlayerSet::Controller, 2),
-                Instruction::Scry(2),
+                Instruction::gain_life(2),
+                Instruction::scry(2),
             ],
         },
         SpellMode {
@@ -104,8 +104,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ]),
                     1,
                 )),
-                Instruction::GainLife(PlayerSet::Controller, 2),
-                Instruction::Scry(2),
+                Instruction::gain_life(2),
+                Instruction::scry(2),
             ],
         },
     ]),

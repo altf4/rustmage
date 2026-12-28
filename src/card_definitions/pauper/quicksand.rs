@@ -32,11 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
             }),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: -1,
-                toughness: -2,
-            }],
+            program: &[Instruction::grow(Subject::Targets, -1, -2)],
             sorcery: false,
             once_per_turn: false,
             exhaust: false,

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayers(PlayerSet::Opponent, 1),
+            Instruction::damage_players(PlayerSet::Opponent, 1),
             Instruction::create_tokens(Card::from_catalogue_id(5346), 1),
         ],
     }],

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Destroy,
             Instruction::IfSpellWasForetold { skip: 1 },
-            Instruction::Scry(2),
+            Instruction::scry(2),
         ],
     ),
     extras: &CardExtras {

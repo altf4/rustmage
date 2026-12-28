@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 object(PLANESWALKER_KIND as u8),
             ])),
-            program: &[Instruction::Damage(2)],
+            program: &[Instruction::damage(2)],
         },
     ],
     ..CardRules::EMPTY

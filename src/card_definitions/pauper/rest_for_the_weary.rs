@@ -12,9 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 2,
             },
-            Instruction::GainLife(PlayerSet::Targeted, 8),
+            Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(8)),
             Instruction::Skip(1),
-            Instruction::GainLife(PlayerSet::Targeted, 4),
+            Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(4)),
         ],
     ),
     ..CardRules::EMPTY

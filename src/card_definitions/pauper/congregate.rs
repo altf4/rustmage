@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Player {
             opponent_only: false,
         }),
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Targeted,
             AmountValue::Sum(&[
                 AmountValue::Stat(StatValue::Count(CountFilter {

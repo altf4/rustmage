@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 5,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow(Subject::Source, 5, 0)],
     }],
     ..CardRules::EMPTY
 };

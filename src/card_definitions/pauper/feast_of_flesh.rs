@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::DamageScaled(AmountValue::Sum(&[
+            Instruction::Damage(AmountValue::Sum(&[
                 AmountValue::Fixed(1),
                 AmountValue::Stat(StatValue::NamedCount {
                     filter: CountFilter {
@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     name: "Feast of Flesh",
                 }),
             ])),
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Sum(&[
                     AmountValue::Fixed(1),

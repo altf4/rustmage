@@ -35,10 +35,7 @@ const EXILE_MANA_AND_CRAFT_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfExiledWhileCrafting,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::gain_life(1), Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -89,7 +86,7 @@ const MATERIAL_READERS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::CraftMaterialManaValue,
         )],
@@ -305,7 +302,7 @@ fn crafted_creature_returns_tapped_against_a_separately_chosen_defender() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         }],
         ..CardRules::EMPTY
     };

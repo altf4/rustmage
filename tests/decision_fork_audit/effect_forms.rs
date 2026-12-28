@@ -138,7 +138,7 @@ fn order_graveyard_targets(audit: &mut Audit) {
                 min: 0,
                 max: usize::MAX,
             }),
-            &[PutOwnGraveyardTargetsOnTop, Draw(PlayerSet::Controller, 1)],
+            &[PutOwnGraveyardTargetsOnTop, Instruction::draw(1)],
         ),
         ..CardRules::EMPTY
     };
@@ -443,7 +443,7 @@ fn divide_and_pay(audit: &mut Audit) {
             bearer_kinds: 1,
             skip: 1,
         },
-        GainLife(PlayerSet::Controller, 1),
+        Instruction::gain_life(1),
     ]);
     let mut t = Deal::new(&[
         "Opt",
@@ -509,7 +509,7 @@ fn sacrifice_before_reflexive_target(audit: &mut Audit) {
             TriggeredAbility {
                 condition: TriggerCondition::Reflexive,
                 targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-                program: &[Damage(2)],
+                program: &[Instruction::damage(2)],
             },
         ],
         ..CardRules::EMPTY
@@ -673,7 +673,7 @@ fn targeted_greatest_power_sacrifice(audit: &mut Audit) {
             }),
             &[
                 SacrificeGreatestPowerFor(PlayerSet::Targeted),
-                GainLifeScaled(PlayerSet::Controller, AmountValue::SacrificedPower),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::SacrificedPower),
             ],
         ),
         ..CardRules::EMPTY
@@ -769,7 +769,7 @@ fn choose_a_hand_card_or_permanent_to_exile(audit: &mut Audit) {
             },
             sorcery: true,
             ..ability(&[
-                Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 ChooseObjects {
                     kind: EffectChoiceKind::ExileFromHandOrControlledPermanent,
                     players: PlayerSet::Opponent,

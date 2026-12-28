@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 1,
         }),
         &[
-            Instruction::Damage(3),
+            Instruction::damage(3),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::BottomHand,
                 players: PlayerSet::Controller,
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: Some(1),
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

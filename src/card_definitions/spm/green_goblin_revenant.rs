@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
-            Instruction::Discard(PlayerSet::Controller, 1),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::CardsDiscardedThisTurn),
+            Instruction::discard(1),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::CardsDiscardedThisTurn),
         ],
     }],
     activated: &[],

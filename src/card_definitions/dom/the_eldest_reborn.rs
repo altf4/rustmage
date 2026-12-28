@@ -18,7 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Discard(PlayerSet::Opponent, 1)],
+            program: &[Instruction::Discard(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(1),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

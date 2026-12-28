@@ -9,10 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::MayDraw { skip: 2 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::draw(1),
+            Instruction::discard(1),
         ],
     }],
     activated: &[ActivatedAbility {

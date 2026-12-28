@@ -6,11 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
 
     ..CardRules::EMPTY

@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::May { skip: 2 },
-                Instruction::Grow {
-                    subject: Subject::Source,
-                    power: 4,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Source, 4, 0),
                 Instruction::ScheduleStep {
                     step: TriggerStep::End,
                     relation: CastRelation::Any,

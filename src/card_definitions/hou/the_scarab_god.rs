@@ -48,8 +48,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     other: false,
                     cards_only: false,
                 }))),
-                Instruction::LoseLifeScaled(PlayerSet::Opponent, AmountValue::RememberedCount),
-                Instruction::ScryScaled(AmountValue::RememberedCount),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::RememberedCount),
+                Instruction::Scry(AmountValue::RememberedCount),
             ],
         },
         TriggeredAbility {

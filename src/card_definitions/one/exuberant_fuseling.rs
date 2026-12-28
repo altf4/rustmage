@@ -6,11 +6,11 @@ const OIL_GROWTH: ScalingModifier = ScalingModifier {
         toughness: 0,
     },
 };
-const OIL: &[Instruction] = &[Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::Oil,
-    amount: 1,
-}];
+const OIL: &[Instruction] = &[Instruction::put_counters(
+    Subject::Source,
+    CounterKind::Oil,
+    1,
+)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 1),

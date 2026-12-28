@@ -42,23 +42,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
             [0, 0, 0, 0, 1, 0],
             one(TargetRule::Creature),
-            &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         ),
         ability(
             2,
             [1, 0, 0, 0, 0, 0],
             PLAYER,
-            &[Instruction::GainLife(PlayerSet::Targeted, 5)],
+            &[Instruction::GainLife(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(5),
+            )],
         ),
         ability(
             3,
             [0, 1, 0, 0, 0, 0],
             PLAYER,
-            &[Instruction::Draw(PlayerSet::Targeted, 1)],
+            &[Instruction::Draw(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(1),
+            )],
         ),
         ability(
             4,

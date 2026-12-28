@@ -3,11 +3,7 @@ const EXILE: Instruction = Instruction::ExileTopPlay {
     amount: 1,
     next_turn: true,
 };
-const COUNTER: Instruction = Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
+const COUNTER: Instruction = Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1);
 const TRAMPLE: Instruction = Instruction::GrantKeywords {
     subject: Subject::Source,
     keywords: Keywords::TRAMPLE,

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Creature),
         &[
             Instruction::Exile,
-            Instruction::GainLife(PlayerSet::Each, 3),
+            Instruction::GainLife(PlayerSet::Each, AmountValue::Fixed(3)),
         ],
     ),
     activated: &[ActivatedAbility {

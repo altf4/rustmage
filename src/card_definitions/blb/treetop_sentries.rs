@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[
-            Instruction::Forage { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::Forage { skip: 1 }, Instruction::draw(1)],
     }],
     activated: &[],
     enters: Counters {

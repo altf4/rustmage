@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             zone: TargetZone::Battlefield,
             kinds: 1 | 64,
         }),
-        program: &[Instruction::DamageScaled(AmountValue::DamageEventAmount)],
+        program: &[Instruction::Damage(AmountValue::DamageEventAmount)],
     }],
     ..CardRules::EMPTY
 };

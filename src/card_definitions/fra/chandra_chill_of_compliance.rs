@@ -72,7 +72,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: CounterKind::Loyalty,
                 },
                 Instruction::Tap,
-                Instruction::PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Targets,
                     kind: CounterKind::Stun,
                     amount: AmountValue::ChosenX,

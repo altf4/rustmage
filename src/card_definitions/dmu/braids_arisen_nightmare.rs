@@ -16,8 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::OpponentMaySacrificeMatchingCardType { skip_if_paid: 2 },
-            Instruction::LoseLife(PlayerSet::Opponent, 2),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY

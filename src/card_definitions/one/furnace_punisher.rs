@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::DamagePlayers(PlayerSet::Active, 2),
+            Instruction::damage_players(PlayerSet::Active, 2),
         ],
     }],
     ..CardRules::EMPTY

@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
         &[
-            Instruction::Surveil(2),
+            Instruction::surveil(2),
             Instruction::CounterUnlessPayCosts {
                 subject: CounterSubject::Targets,
                 costs: &[ResolutionCost {

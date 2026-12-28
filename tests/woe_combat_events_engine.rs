@@ -25,11 +25,7 @@ const RAT_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSubtypeBecomesBlocked("Rat"),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Entering,
-            power: 2,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow(Subject::Entering, 2, 0)],
     }],
     ..CardRules::EMPTY
 };

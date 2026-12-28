@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::MilledGraveyardCardKinds(2),
             ),

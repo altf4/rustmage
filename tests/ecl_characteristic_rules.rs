@@ -53,7 +53,7 @@ const ENTER_TAP: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrBecomesTapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -349,7 +349,7 @@ const OWN_COLORS: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DAMAGE: CardRules = CardRules {
-    effect: Effect::Spell(CREATURE, &[Instruction::Damage(2)]),
+    effect: Effect::Spell(CREATURE, &[Instruction::damage(2)]),
     ..CardRules::EMPTY
 };
 const TAPPED_PROVIDER: CardRules = CardRules {

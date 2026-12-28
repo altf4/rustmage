@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::draw(1), Instruction::lose_life(1)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -19,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::draw(1), Instruction::lose_life(1)],
         sorcery: false,
         cycling: false,
         exhaust: false,

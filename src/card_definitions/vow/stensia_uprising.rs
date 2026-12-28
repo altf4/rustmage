@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            program: &[Instruction::Damage(7)],
+            program: &[Instruction::damage(7)],
         },
     ],
     ..CardRules::EMPTY

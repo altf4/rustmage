@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: true,
             }),
-            program: &[
-                Instruction::Damage(1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::damage(1), Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::PlayerDamaged {
@@ -24,11 +21,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one_or_more: true,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
     ],
     ..CardRules::EMPTY

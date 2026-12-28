@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::Keyword(Keywords::FLYING),
         }),
-        &[Instruction::Damage(7)],
+        &[Instruction::damage(7)],
     ),
     ..CardRules::EMPTY
 };

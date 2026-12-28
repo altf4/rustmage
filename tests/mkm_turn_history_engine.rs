@@ -35,7 +35,7 @@ const OPPOSING_COLOR_ENTRY: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -140,10 +140,7 @@ fn opponent_cast_color_history_uses_only_the_chosen_completed_spell_face() {
     );
 }
 const REDUCED_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
@@ -157,7 +154,7 @@ const ACTIVATION: ActivatedAbility = ActivatedAbility {
     cost: ActivationCost::ZERO,
     guard: ActivationGuard::Always,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
     exhaust: false,
     cycling: false,
     sorcery: false,
@@ -256,7 +253,7 @@ const COMBAT_UPKEEP: CardRules = CardRules {
             guard: StepGuard::NoCombatDamageSinceLastOwnTurn,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };

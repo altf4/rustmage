@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::create_tokens(Card(5302), 1),
         ],
         sorcery: false,

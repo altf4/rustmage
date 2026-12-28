@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Any),
         &[
             Instruction::RememberCount(AmountValue::ControllerCyclingCardsInGraveyard),
-            Instruction::DamageScaled(AmountValue::RememberedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Damage(AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     ),
     ..CardRules::EMPTY

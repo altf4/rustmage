@@ -15,17 +15,13 @@ const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
 const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::Player {
     opponent_only: true,
 });
-const GROW: Instruction = Instruction::Grow {
-    subject: Subject::Targets,
-    power: 3,
-    toughness: 3,
-};
+const GROW: Instruction = Instruction::grow(Subject::Targets, 3, 3);
 const FLY: Instruction = Instruction::GrantKeywords {
     subject: Subject::Targets,
     keywords: Keywords::FLYING,
 };
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 1);
-const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, 1);
+const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1));
+const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1));
 const SACRIFICE: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::Sacrifice,
     players: PlayerSet::Targeted,

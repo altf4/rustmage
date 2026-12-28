@@ -228,7 +228,7 @@ const DEFENDING_DAMAGE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksDefendingPlayer,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayersScaled(
+        program: &[Instruction::DamagePlayers(
             PlayerSet::EventPlayer,
             AmountValue::EquippedCreaturesYouControl,
         )],
@@ -357,7 +357,7 @@ const POWER_DECLARATION_OBSERVER: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::DeclaredAttackerCount,
         )],
@@ -399,11 +399,7 @@ const BIRD_OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::LandEntersYou,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow(Subject::Source, 1, 0)],
         },
     ],
     ..CardRules::EMPTY

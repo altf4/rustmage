@@ -76,7 +76,7 @@ fn combat_target_after_exact_source_departure(audit: &mut Audit) {
                 base: &TargetRule::Creature,
                 predicate: &TargetPredicate::CombatOpponentOfSource,
             })),
-            program: &[Instruction::DamageScaled(AmountValue::SourceToughness)],
+            program: &[Instruction::Damage(AmountValue::SourceToughness)],
             cycling: false,
             sorcery: false,
             exhaust: false,

@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::May { skip: 1 }, Instruction::gain_life(1)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

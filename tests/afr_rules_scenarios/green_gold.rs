@@ -58,7 +58,7 @@ const DRIZZT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureDiesWithPowerGreaterThanSource,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::DeathPowerAboveSource,
@@ -418,7 +418,7 @@ fn actual_graveyard_exiles_are_counted_separately_for_counters_and_life() {
             program: &[
                 Instruction::UpToTargets(AmountValue::DamageEventAmount),
                 Instruction::ExileTargetsRemember,
-                Instruction::PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Source,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::MilledCardKinds {
@@ -426,7 +426,7 @@ fn actual_graveyard_exiles_are_counted_separately_for_counters_and_life() {
                         excluded: 0,
                     },
                 },
-                Instruction::GainLifeScaled(
+                Instruction::GainLife(
                     PlayerSet::Controller,
                     AmountValue::MilledCardKinds {
                         any: 0,

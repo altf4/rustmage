@@ -10,9 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 2,
             },
-            Instruction::Damage(6),
+            Instruction::damage(6),
             Instruction::Skip(1),
-            Instruction::Damage(2),
+            Instruction::damage(2),
         ],
     ),
     ..CardRules::EMPTY

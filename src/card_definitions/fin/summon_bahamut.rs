@@ -30,12 +30,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+            program: &[Instruction::draw(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 4 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayersScaled(
+            program: &[Instruction::DamagePlayers(
                 PlayerSet::Opponent,
                 AmountValue::Stat(StatValue::TotalManaValue(CountFilter {
                     zone: CountZone::Battlefield,

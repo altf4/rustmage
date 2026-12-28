@@ -12,15 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "You gain 2 life.",
                 targets: TargetPlan::Single(TargetSpec::NONE),
-                program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+                program: &[Instruction::gain_life(2)],
             },
             SpellMode {
                 text: "You draw a card and you lose 1 life.",
                 targets: TargetPlan::Single(TargetSpec::NONE),
-                program: &[
-                    Instruction::Draw(PlayerSet::Controller, 1),
-                    Instruction::LoseLife(PlayerSet::Controller, 1),
-                ],
+                program: &[Instruction::draw(1), Instruction::lose_life(1)],
             },
         ])],
     }],

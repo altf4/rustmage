@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Creature),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
             cycling: false,
             exhaust: false,
             once_per_turn: false,

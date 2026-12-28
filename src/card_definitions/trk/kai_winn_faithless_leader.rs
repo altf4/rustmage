@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OpponentCastsOrActivatesChosenName,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 3)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::EventPlayer,
+            AmountValue::Fixed(3),
+        )],
     }],
     ..CardRules::EMPTY
 };

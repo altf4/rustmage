@@ -13,11 +13,7 @@ const SHRINK: TriggeredAbility = TriggeredAbility {
         min_mana: 0,
         max_mana: u32::MAX,
     }),
-    program: &[Instruction::Grow {
-        subject: Subject::Targets,
-        power: -1,
-        toughness: -1,
-    }],
+    program: &[Instruction::grow(Subject::Targets, -1, -1)],
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

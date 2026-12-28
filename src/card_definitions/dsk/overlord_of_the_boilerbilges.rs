@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersOrAttacks,
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
         ImpendingSpec::END_STEP,
     ],

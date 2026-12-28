@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        &[Instruction::ReturnToHand, Instruction::Surveil(1)],
+        &[Instruction::ReturnToHand, Instruction::surveil(1)],
     ),
     triggers: &[],
     activated: &[],

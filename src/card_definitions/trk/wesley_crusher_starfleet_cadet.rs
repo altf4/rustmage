@@ -29,8 +29,8 @@ const UNBLOCK: Instruction = Instruction::GrantKeywords {
     subject: Subject::Targets,
     keywords: Keywords::CANT_BE_BLOCKED,
 };
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 2);
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, 2);
+const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2));
+const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLASH,

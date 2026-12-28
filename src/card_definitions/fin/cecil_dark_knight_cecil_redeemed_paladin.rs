@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SourceDealtDamage,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::DamageEventAmount),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::ControllerLifeAtMostHalfStarting,

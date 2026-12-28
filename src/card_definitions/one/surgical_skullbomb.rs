@@ -8,7 +8,7 @@ const DRAW: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
     cycling: false,
     exhaust: false,
     sorcery: false,
@@ -25,10 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..DRAW.cost
             },
             targets: one(TargetRule::Creature),
-            program: &[
-                Instruction::ReturnToHand,
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::ReturnToHand, Instruction::draw(1)],
             sorcery: true,
             ..DRAW
         },

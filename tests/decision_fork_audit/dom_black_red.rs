@@ -20,7 +20,7 @@ fn life_loss_mixed_exile(audit: &mut Audit) {
         }],
         ..CardRules::EMPTY
     };
-    const LOSS: CardRules = spell(&[Instruction::LoseLife(PlayerSet::Controller, 3)]);
+    const LOSS: CardRules = spell(&[Instruction::lose_life(3)]);
     let mut t = Deal::new(&["Hill Giant", "Opt", "Shock", "Murder"])
         .rules("Hill Giant", &OBSERVER)
         .rules("Opt", &LOSS)

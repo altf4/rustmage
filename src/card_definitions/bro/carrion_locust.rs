@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::ExileGraveTargets,
-            Instruction::LoseLife(PlayerSet::Opponent, 1),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::Skip(1),
             Instruction::ExileGraveTargets,
         ],

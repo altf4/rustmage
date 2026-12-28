@@ -10,7 +10,7 @@ const TAP_BEARER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesTapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -33,12 +33,12 @@ const DILEMMA: CardRules = CardRules {
         SpellMode {
             text: "Gain a life.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         SpellMode {
             text: "Gain two life.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ]),
     ..CardRules::EMPTY
@@ -726,11 +726,11 @@ const ONE_CHARGE: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Charge,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };

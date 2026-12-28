@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 1,
-            toughness: 1,
-        }],
+        program: &[Instruction::grow(Subject::Targets, 1, 1)],
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
             base: &ATTACKING,
             predicate: &TargetPredicate::Subtype("Vampire"),

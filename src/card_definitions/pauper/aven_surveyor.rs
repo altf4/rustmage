@@ -8,11 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Put a +1/+1 counter on this creature.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                }],
+                program: &[Instruction::put_counters(
+                    Subject::Source,
+                    CounterKind::PlusOne,
+                    1,
+                )],
             },
             SpellMode {
                 text: "Return target creature to its owner's hand.",

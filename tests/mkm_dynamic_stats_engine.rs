@@ -152,7 +152,7 @@ const ENTRANT_THRESHOLD: CardRules = CardRules {
                 minimum: 3,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::Skip(1),
             Instruction::PutCountersOnEventPermanent {
                 kind: CounterKind::PlusOne,

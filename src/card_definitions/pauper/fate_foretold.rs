@@ -5,12 +5,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AttachedCreatureDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::EventPlayer, 1)],
+            program: &[Instruction::Draw(
+                PlayerSet::EventPlayer,
+                AmountValue::Fixed(1),
+            )],
         },
     ],
 

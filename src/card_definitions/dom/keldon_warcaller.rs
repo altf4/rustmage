@@ -15,11 +15,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::Subtype("Saga"),
         }),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Lore,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Lore,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

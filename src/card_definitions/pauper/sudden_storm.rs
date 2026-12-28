@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Tap,
             Instruction::PreventNextControllerUntap(Subject::Targets),
-            Instruction::Scry(1),
+            Instruction::scry(1),
         ],
     ),
     ..CardRules::EMPTY

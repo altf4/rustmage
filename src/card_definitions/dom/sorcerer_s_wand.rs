@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     skip: 1,
                 },
                 Instruction::RememberCount(AmountValue::Fixed(2)),
-                Instruction::DamageScaled(AmountValue::MovedCount),
+                Instruction::Damage(AmountValue::MovedCount),
             ],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,

@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             sorcery: true,
-            program: &[Instruction::PutCountersScaled {
+            program: &[Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Loyalty,
                 amount: AmountValue::Stat(CREATURES),
@@ -47,7 +47,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             sorcery: true,
             targets: one(TargetRule::Creature),
-            program: &[Instruction::GrowScaled {
+            program: &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Stat(CREATURES),
                 power: 1,

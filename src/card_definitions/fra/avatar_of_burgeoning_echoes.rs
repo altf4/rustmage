@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: Some(-10),
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Targets,
             kind: CounterKind::PlusOne,
             amount: AmountValue::Stat(StatValue::Count(CountFilter {

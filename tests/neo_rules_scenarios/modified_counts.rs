@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 const AS_CAST: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::ModifiedCreaturesAtCast,
         )],
@@ -71,7 +71,7 @@ const COUNT_OTHERS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::OtherControlledModifiedCreatures),
         )],
@@ -88,7 +88,7 @@ const COUNT_OTHERS: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         cycling: false,
         exhaust: false,
         sorcery: false,

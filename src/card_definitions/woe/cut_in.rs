@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ]),
         &[
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::SelectGroup(1),
             Instruction::CreateRole {
                 token: Card(5275),

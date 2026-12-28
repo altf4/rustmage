@@ -6,18 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Outlaw,
                 skip: 2,
             },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -4,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, -4, 0),
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -1,
-                toughness: 0,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::grow(Subject::Targets, -1, 0),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

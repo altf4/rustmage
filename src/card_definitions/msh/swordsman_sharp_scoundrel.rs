@@ -32,10 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ControlledEquippedCreatureAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Connive {
-                subject: Subject::Entering,
-                amount: 1,
-            }],
+            program: &[Instruction::connive(Subject::Entering, 1)],
         },
     ],
     ..CardRules::EMPTY

@@ -12,11 +12,7 @@ const OFFER: TriggeredAbility = TriggeredAbility {
             amount: 1,
             optional_skip: Some(1),
         },
-        Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 2,
-        },
+        Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
     ],
 };
 

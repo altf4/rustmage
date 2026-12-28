@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
                 counters: AmountValue::SourceCounterQuantity(CounterKind::Invasion),
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Invasion,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Invasion, 1),
         ],
     }],
     ..CardRules::EMPTY

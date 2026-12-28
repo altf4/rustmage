@@ -96,7 +96,7 @@ const COUNTER_DRAW: CardRules = spell(
     TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
     &[
         Instruction::Counter,
-        Instruction::Draw(PlayerSet::TargetController, 1),
+        Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(1)),
     ],
 );
 const COUNTER_ALL: CardRules = spell(
@@ -124,7 +124,7 @@ const WATCH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -715,11 +715,11 @@ fn counter_history_records_the_recipient_as_a_creature_at_the_event() {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Charge,
+            1,
+        )],
     );
     const OBSERVER: CardRules = CardRules {
         effect: Effect::Permanent,
@@ -730,7 +730,7 @@ fn counter_history_records_the_recipient_as_a_creature_at_the_event() {
                 guard: StepGuard::PutCounterOnCreatureThisTurn,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };

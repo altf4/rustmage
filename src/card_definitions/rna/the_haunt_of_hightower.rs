@@ -6,16 +6,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksDefendingPlayer,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Discard(PlayerSet::EventPlayer, 1)],
+            program: &[Instruction::Discard(
+                PlayerSet::EventPlayer,
+                AmountValue::Fixed(1),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::CardEntersGraveyard(CastRelation::Opponent),
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
     ],
     ..CardRules::EMPTY

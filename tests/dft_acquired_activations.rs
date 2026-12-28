@@ -18,16 +18,16 @@ const fn activation(exhaust: bool, once: bool, amount: u16) -> ActivatedAbility 
         once_per_turn: once,
     }
 }
-const ONE: &[Instruction] = &[Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-}];
-const TWO: &[Instruction] = &[Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 2,
-}];
+const ONE: &[Instruction] = &[Instruction::put_counters(
+    Subject::Source,
+    CounterKind::PlusOne,
+    1,
+)];
+const TWO: &[Instruction] = &[Instruction::put_counters(
+    Subject::Source,
+    CounterKind::PlusOne,
+    2,
+)];
 const PRINTED_ONCE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[activation(false, true, 1)],
@@ -300,11 +300,7 @@ fn temporary_target_activation_keeps_the_donor_slot_and_uses_the_recipients_cont
                 },
                 targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
                 program: &[
-                    Instruction::PutCounters {
-                        subject: Subject::Targets,
-                        kind: CounterKind::Charge,
-                        amount: 1,
-                    },
+                    Instruction::put_counters(Subject::Targets, CounterKind::Charge, 1),
                     Instruction::IfSubject {
                         subject: Subject::Targets,
                         filter: CreatureFilter {

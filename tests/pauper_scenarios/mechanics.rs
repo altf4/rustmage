@@ -5,10 +5,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 2)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(2)]),
     ..CardRules::EMPTY
 };
 
@@ -166,7 +163,7 @@ fn creature_tokens_trigger_per_object_but_treasures_do_not() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureToken),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };

@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::DamageScaled(AmountValue::Stat(
-            StatValue::Count(CountFilter {
+        program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
+            CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,
                 kind: 0,
@@ -13,8 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 basic: false,
                 other: false,
                 cards_only: false,
-            }),
-        ))],
+            },
+        )))],
     }],
     activated: &[],
     enters: Counters {

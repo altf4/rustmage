@@ -6,14 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Discard(PlayerSet::Opponent, 1),
-                Instruction::LoseLife(PlayerSet::Opponent, 2),
+                Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(2)],
+            program: &[Instruction::scry(2)],
         },
     ],
     activated: &[ActivatedAbility {

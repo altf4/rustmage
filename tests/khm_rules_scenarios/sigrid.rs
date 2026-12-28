@@ -37,7 +37,7 @@ const fn ability(targets: TargetPlan, program: &'static [Instruction]) -> Activa
     }
 }
 const PING: &[ActivatedAbility] = &[
-    ability(one(TargetRule::Creature), &[Instruction::Damage(2)]),
+    ability(one(TargetRule::Creature), &[Instruction::damage(2)]),
     ability(
         TargetPlan::NONE,
         &[Instruction::DamageCreaturesExceptControlledTokens(2)],
@@ -380,11 +380,7 @@ fn a_source_that_gains_god_after_payment_uses_its_predeparture_type_even_when_it
                     types: &["God"],
                     additional: true,
                 },
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 3,
-                    toughness: 3,
-                },
+                Instruction::grow(Subject::Targets, 3, 3),
             ],
         ),
         ..CardRules::EMPTY

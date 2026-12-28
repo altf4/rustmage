@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            program: &[Instruction::DamageScaled(AmountValue::Stat(CREATURES))],
+            program: &[Instruction::Damage(AmountValue::Stat(CREATURES))],
         },
         SpellMode {
             text: "Creatures you control get +1/+1 and gain trample until end of turn",

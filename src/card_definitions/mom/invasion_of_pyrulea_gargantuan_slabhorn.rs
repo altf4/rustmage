@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Scry(3),
+            Instruction::scry(3),
             Instruction::RevealTopDrawIf(LibrarySelectionFilter::AnyOf(&[
                 LibrarySelectionFilter::Kinds(2),
                 LibrarySelectionFilter::DoubleFaced,

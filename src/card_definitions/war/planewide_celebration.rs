@@ -13,7 +13,7 @@ const RETURN_TARGET: TargetSpec = TargetSpec::one(TargetRule::Filtered {
     predicate: &TargetPredicate::Permanent,
 });
 const PROLIFERATE: Instruction = Instruction::Proliferate(AmountValue::Fixed(1));
-const GAIN_LIFE: Instruction = Instruction::GainLife(PlayerSet::Controller, 4);
+const GAIN_LIFE: Instruction = Instruction::gain_life(4);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

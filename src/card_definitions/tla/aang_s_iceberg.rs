@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::WaterbendCost(3),
             Instruction::SacrificeSourceOrSkip { skip: 1 },
-            Instruction::Scry(2),
+            Instruction::scry(2),
         ],
         sorcery: false,
         once_per_turn: false,

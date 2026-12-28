@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Surveil 2, then draw a card.",
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Surveil(2),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::surveil(2), Instruction::draw(1)],
         },
         SpellMode {
             text: "Deal 1 damage to each of one or two targets.",
@@ -16,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 1,
                 max: 2,
             }),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
         },
         SpellMode {
             text: "Return target nonland permanent to its owner's hand.",

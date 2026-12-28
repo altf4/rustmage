@@ -28,11 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             }),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 3,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
                 Instruction::AnimateNoncreatureTargets(AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Mutant"]),
@@ -63,7 +59,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 15)],
+        program: &[Instruction::gain_life(15)],
         sorcery: false,
         once_per_turn: false,
     }],

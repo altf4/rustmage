@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::PhyrexianActivationCost(ChoiceColor::Red),
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Source, 1, 0),
         ],
         once_per_turn: false,
         sorcery: false,

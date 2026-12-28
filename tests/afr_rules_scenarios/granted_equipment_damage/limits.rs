@@ -11,13 +11,13 @@ const HIT: TriggerCondition = TriggerCondition::Granted(&TriggerCondition::Playe
 const BENEFIT: TriggeredAbility = TriggeredAbility {
     condition: HIT,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
 };
 const BEARER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {
         cost: ActivationCost::ZERO,
-        program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
+        program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         ..GRANT
     }],
     ..CardRules::EMPTY
@@ -67,7 +67,7 @@ const OPTIONAL_PLAYER: CardRules = CardRules {
         program: &[
             Instruction::MayOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
         ..BENEFIT
     }],
@@ -78,7 +78,7 @@ const OPTIONAL_ABILITY: CardRules = CardRules {
         program: &[
             Instruction::MayOncePerAbilityEachTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
         ..BENEFIT
     }],

@@ -46,10 +46,7 @@ const GRANT_ANY: CardRules = CardRules {
     ..GRANT
 };
 const DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 const MIXED: CardRules = CardRules {
@@ -90,7 +87,7 @@ const EXILE_BLOCK: CardRules = CardRules {
 const X_LIFE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::ChosenX,
         )],

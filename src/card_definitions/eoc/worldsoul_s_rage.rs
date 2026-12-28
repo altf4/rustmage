@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
-            Instruction::DamageScaled(AmountValue::ChosenX),
+            Instruction::Damage(AmountValue::ChosenX),
             Instruction::PutLandCards {
                 maximum: AmountValue::ChosenX,
                 tapped: true,

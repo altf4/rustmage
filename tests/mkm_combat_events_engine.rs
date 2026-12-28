@@ -39,8 +39,8 @@ const DEFENDER_OBSERVER: CardRules = CardRules {
         condition: TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(2),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLife(PlayerSet::EventPlayer, 3),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(3)),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -143,11 +143,11 @@ fn attack_companion_requires_another_declared_creature_token() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfAttacksWithCreatureToken,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
         }],
         ..CardRules::EMPTY
     };
@@ -332,7 +332,7 @@ fn battle_attack_history_and_trigger_survive_defender_departure_for_the_same_att
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfAttacksBattle,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         }],
         static_groups: &[StaticAbilityGroup {
             line: 1,
@@ -426,13 +426,9 @@ fn battle_attack_resolution_checks_live_defender_without_losing_attacking_target
             })),
             program: &[
                 Instruction::IfTargetAttackingBattle { skip: 2 },
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Charge,
-                    amount: 2,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Charge, 2),
                 Instruction::Skip(1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         }],
         ..CardRules::EMPTY
@@ -506,7 +502,7 @@ fn printed_and_granted_combat_damage_to_player_or_battle_keep_exact_events() {
     const DAMAGE: TriggeredAbility = TriggeredAbility {
         condition: TriggerCondition::SourceCombatDamagePlayerOrBattle,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::DamageEventAmount,
         )],
@@ -658,7 +654,7 @@ fn attached_combat_damage_filters_recipients_and_retains_the_exact_bearer() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::DamageEventAmount,
             )],
@@ -747,7 +743,7 @@ fn actual_damaged_player_binds_planeswalker_controller_or_battle_protector() {
             targets: TargetPlan::Single(TargetSpec::one(
                 TargetRule::DamagedPlayerPlaneswalkerOrProtectedBattle,
             )),
-            program: &[Instruction::DamageScaled(AmountValue::DamageEventAmount)],
+            program: &[Instruction::Damage(AmountValue::DamageEventAmount)],
         }],
         ..CardRules::EMPTY
     };
@@ -826,7 +822,7 @@ const COHORT_OBSERVER: CardRules = CardRules {
         condition: TriggerCondition::ControlledCombatDamageCohort("Dragon"),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::DamageEventAmount),
             Instruction::MayReturnCombatDamageContributor,
         ],
     }],
@@ -1090,11 +1086,7 @@ fn becomes_blocked_by_creature_dispatches_to_each_exact_blocker() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfBecomesBlockedByCreature,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Entering,
-                power: -2,
-                toughness: 1,
-            }],
+            program: &[Instruction::grow(Subject::Entering, -2, 1)],
         }],
         ..CardRules::EMPTY
     };
@@ -1163,8 +1155,8 @@ fn blocker_controller_is_current_or_last_known_for_each_exact_blocker() {
             condition: TriggerCondition::SelfBecomesBlockedByCreature,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::LoseLife(PlayerSet::EventObjectController, 2),
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::LoseLife(PlayerSet::EventObjectController, AmountValue::Fixed(2)),
+                Instruction::gain_life(2),
             ],
         }],
         ..CardRules::EMPTY
@@ -1329,11 +1321,7 @@ const BACKUP_DONOR: CardRules = CardRules {
             condition: TriggerCondition::Backup,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::GrantBackupAbilities(BackupGrants {
                     keywords: Keywords::FLYING,
                     triggers: &[1],
@@ -1344,7 +1332,7 @@ const BACKUP_DONOR: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesTapped,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     activated: &[ActivatedAbility {
@@ -1358,10 +1346,7 @@ const BACKUP_DONOR: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::TapSource,
-            Instruction::GainLife(PlayerSet::Controller, 2),
-        ],
+        program: &[Instruction::TapSource, Instruction::gain_life(2)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -1876,7 +1861,7 @@ fn artifact_and_color_blocker_filters_are_separate_and_only_regeneration_is_bypa
             TriggeredAbility {
                 condition: TriggerCondition::SelfBecomesBlockedByArtifactCreature,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
             TriggeredAbility {
                 condition: TriggerCondition::SelfBecomesBlockedByCreatureWithColor(
@@ -1938,7 +1923,7 @@ fn event_aura_destruction_checks_the_exact_bearer_and_subtype_damage_uses_a_unio
                     any_subtype: &["Goblin", "Orc"],
                 },
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
         ],
         ..CardRules::EMPTY

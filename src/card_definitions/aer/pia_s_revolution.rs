@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 player: PlayerSet::Targeted,
                 skip: 2,
             },
-            Instruction::Damage(3),
+            Instruction::damage(3),
             Instruction::Skip(1),
             Instruction::ReturnEventCardToHand,
         ],

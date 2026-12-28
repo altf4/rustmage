@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(CREATURE),
         &[
             Instruction::ReturnToHand,
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
             Instruction::IfKicked { skip: 2 },
             Instruction::SelectGroup(1),
             Instruction::ReturnToHand,

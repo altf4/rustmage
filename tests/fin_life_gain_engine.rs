@@ -25,17 +25,14 @@ const PROHIBIT: CardRules = CardRules {
 const GAIN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::GainLife(PlayerSet::Controller, 3),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::gain_life(3), Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
 const BATCH_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayers(PlayerSet::Each, 2)],
+        &[Instruction::damage_players(PlayerSet::Each, 2)],
     ),
     keywords: Keywords::LIFELINK,
     ..CardRules::EMPTY

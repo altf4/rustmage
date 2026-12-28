@@ -23,10 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 0,
                 max: 1,
             }),
-            program: &[
-                Instruction::Exile,
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::Exile, Instruction::draw(1)],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             exhaust: false,

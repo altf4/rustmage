@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::DamageScaled(AmountValue::ChosenX)],
+            program: &[Instruction::Damage(AmountValue::ChosenX)],
         },
     ],
     ..CardRules::EMPTY

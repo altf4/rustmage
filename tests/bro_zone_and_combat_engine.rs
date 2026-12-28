@@ -24,7 +24,7 @@ const EXILE_GRAVE: CardRules = CardRules {
         }),
         &[
             Instruction::ExileGraveyardRememberCount(PlayerSet::Targeted),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     ),
     ..CardRules::EMPTY

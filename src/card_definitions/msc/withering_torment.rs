@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        &[
-            Instruction::Destroy,
-            Instruction::LoseLife(PlayerSet::Controller, 2),
-        ],
+        &[Instruction::Destroy, Instruction::lose_life(2)],
     ),
     triggers: &[],
     activated: &[],

@@ -25,7 +25,10 @@ const SINGLE: CardRules = CardRules {
 const LOSS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::LoseLife(PlayerSet::Opponent, 8)],
+        &[Instruction::LoseLife(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(8),
+        )],
     ),
     ..CardRules::EMPTY
 };

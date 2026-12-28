@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 2)],
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 2)],
             ..ABILITY
         },
         ActivatedAbility {

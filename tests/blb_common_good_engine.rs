@@ -26,7 +26,7 @@ const COMMON_GOOD: CardRules = CardRules {
                 amount: AmountValue::ChosenX,
             },
             Instruction::GrantControlledTokenKeywordsUntilNextTurn(Keywords::INDESTRUCTIBLE),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::TokensYouControl),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::TokensYouControl),
         ],
     ),
     extras: &CardExtras {

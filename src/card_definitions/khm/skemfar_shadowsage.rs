@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Opponent loses life",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::LoseLifeScaled(
+                program: &[Instruction::LoseLife(
                     PlayerSet::Opponent,
                     AmountValue::Stat(StatValue::LargestControlledCreatureTypeGroup),
                 )],
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Gain life",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLifeScaled(
+                program: &[Instruction::GainLife(
                     PlayerSet::Controller,
                     AmountValue::Stat(StatValue::LargestControlledCreatureTypeGroup),
                 )],

@@ -27,11 +27,7 @@ const BOOST_PARTICIPANT: CardRules = CardRules {
         condition: PARTICIPANT,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Grow {
-                subject: Subject::Entering,
-                power: 2,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Entering, 2, 0),
             Instruction::GrantKeywords {
                 subject: Subject::Entering,
                 keywords: Keywords::TRAMPLE,
@@ -87,11 +83,11 @@ const SELF_SADDLE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfSaddledFirst,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

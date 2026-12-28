@@ -88,7 +88,7 @@ fn an_optional_opponent_scry_starts_after_the_controllers_private_scry() {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Scry(2),
+                Instruction::scry(2),
                 Instruction::MayForPlayer {
                     player: PlayerSet::Opponent,
                     skip: 1,
@@ -158,7 +158,10 @@ fn first_multicolored_cast_is_tracked_per_caster_before_an_observer_enters() {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::OtherThanCastingPlayer, 1)],
+            program: &[Instruction::Draw(
+                PlayerSet::OtherThanCastingPlayer,
+                AmountValue::Fixed(1),
+            )],
         }],
         ..CardRules::EMPTY
     };

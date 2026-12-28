@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Discard(PlayerSet::Controller, 1),
-                Instruction::Draw(PlayerSet::Controller, 2),
-            ],
+            program: &[Instruction::discard(1), Instruction::draw(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
@@ -37,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::DiscardHand(PlayerSet::Controller),
-                Instruction::Draw(PlayerSet::Controller, 2),
+                Instruction::draw(2),
             ],
         },
     ],

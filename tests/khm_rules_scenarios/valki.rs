@@ -548,11 +548,11 @@ fn the_last_loyalty_cost_can_exile_the_walker_itself_and_colorless_still_require
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Loyalty,
-                amount: 3,
-            }],
+            &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Loyalty,
+                3,
+            )],
         ),
         ..CardRules::EMPTY
     };

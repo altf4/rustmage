@@ -4,16 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Eerie,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 2,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow(Subject::Source, 2, 0)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::Any),
-            program: &[Instruction::DamageScaled(AmountValue::SourcePower)],
+            program: &[Instruction::Damage(AmountValue::SourcePower)],
         },
     ],
     ..CardRules::EMPTY

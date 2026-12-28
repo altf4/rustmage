@@ -6,12 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 2,
         }),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 2,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::grow(Subject::Targets, 1, 2),
+            Instruction::gain_life(2),
         ],
     ),
     ..CardRules::EMPTY

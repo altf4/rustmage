@@ -24,12 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
             },
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Soul,
-                    amount: 1,
-                },
+                Instruction::draw(1),
+                Instruction::put_counters(Subject::Source, CounterKind::Soul, 1),
             ],
             sorcery: true,
         },
@@ -54,7 +50,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 sacrifice: true,
                 remove: None,
             },
-            program: &[Instruction::LoseLifeScaled(
+            program: &[Instruction::LoseLife(
                 PlayerSet::Opponent,
                 AmountValue::SourceCounterQuantity(CounterKind::Soul),
             )],

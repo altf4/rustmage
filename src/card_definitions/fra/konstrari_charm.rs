@@ -7,17 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Creature,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),
             }),
-            program: &[Instruction::Damage(6)],
+            program: &[Instruction::damage(6)],
         },
         SpellMode {
             text: "Put two +1/+1 counters on target creature. It gains trample until end of turn.",
             targets: one(TargetRule::Creature),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::TRAMPLE,

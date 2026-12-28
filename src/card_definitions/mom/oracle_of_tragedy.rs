@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Draw and then discard",
                 targets: TargetPlan::NONE,
-                program: &[
-                    Instruction::Draw(PlayerSet::Controller, 1),
-                    Instruction::Discard(PlayerSet::Controller, 1),
-                ],
+                program: &[Instruction::draw(1), Instruction::discard(1)],
             },
             SpellMode {
                 text: "Shuffle up to four cards of mana value at least three from your graveyard into your library",

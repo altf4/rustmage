@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: one(TargetRule::Any),
-        program: &[Instruction::May { skip: 1 }, Instruction::Damage(1)],
+        program: &[Instruction::May { skip: 1 }, Instruction::damage(1)],
     }],
     ..CardRules::EMPTY
 };

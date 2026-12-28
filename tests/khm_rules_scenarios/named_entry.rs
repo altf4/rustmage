@@ -8,7 +8,7 @@ const BEAR_ENTRY: TriggeredAbility = TriggeredAbility {
         "Grizzly Bears",
     )),
     targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
 };
 const BEAR_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

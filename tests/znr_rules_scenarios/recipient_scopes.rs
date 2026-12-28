@@ -53,16 +53,12 @@ const WATCH_DEATH: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::IfEventObjectSubtype {
                 subtype: "Cleric",
                 skip: 2,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::ExileEventGraveyardCard,
         ],
     }],

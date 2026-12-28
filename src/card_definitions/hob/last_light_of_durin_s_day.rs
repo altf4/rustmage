@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SubtypeEntersYou("Mountain"),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Quest,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Quest, 1),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::SourceCounters(CounterKind::Quest),

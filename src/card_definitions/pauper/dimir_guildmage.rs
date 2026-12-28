@@ -26,7 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::Draw(PlayerSet::Targeted, 1)],
+            program: &[Instruction::Draw(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(1),
+            )],
             once_per_turn: false,
             sorcery: true,
             cycling: false,
@@ -44,7 +47,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::Discard(PlayerSet::Targeted, 1)],
+            program: &[Instruction::Discard(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(1),
+            )],
             once_per_turn: false,
             sorcery: true,
             cycling: false,

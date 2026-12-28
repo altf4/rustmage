@@ -13,8 +13,8 @@ const COPY: Instruction = Instruction::CreateCopyToken {
     subject: Subject::Targets,
     amount: 1,
 };
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Controller, 2);
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Controller, 1);
+const DRAW: Instruction = Instruction::draw(2);
+const DISCARD: Instruction = Instruction::discard(1);
 const fn mode(
     text: &'static str,
     targets: TargetPlan,

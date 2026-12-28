@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::Damage(1)]),
+    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::damage(1)]),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
         guard: ActivationGuard::Always,
@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         cycling: true,
         exhaust: false,

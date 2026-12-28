@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::Graveyard,
                 },
             )),
-            Instruction::DamagePlayers(PlayerSet::Controller, 2),
+            Instruction::damage_players(PlayerSet::Controller, 2),
         ],
     ),
     ..CardRules::EMPTY

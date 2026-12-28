@@ -13,7 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfBecomesBlocked),
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 1)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::EventPlayer,
+            AmountValue::Fixed(1),
+        )],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

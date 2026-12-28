@@ -1,5 +1,5 @@
 const RABBIT: Instruction = Instruction::create_tokens(Card(5285), 1);
-const DRAW: Instruction = Instruction::Draw(PlayerSet::TargetController, 1);
+const DRAW: Instruction = Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(1));
 const RESTORE: Instruction =
     Instruction::ReturnToBattlefieldWithCounters(&[(CounterKind::Indestructible, 1)]);
 const NONLAND: TargetSpec = TargetSpec::one(TargetRule::Object {

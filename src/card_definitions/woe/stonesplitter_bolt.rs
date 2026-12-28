@@ -12,12 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         &[
             Instruction::IfBargained { skip: 2 },
-            Instruction::DamageScaled(AmountValue::Multiple {
+            Instruction::Damage(AmountValue::Multiple {
                 value: &AmountValue::ChosenX,
                 factor: 2,
             }),
             Instruction::Skip(1),
-            Instruction::DamageScaled(AmountValue::ChosenX),
+            Instruction::Damage(AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {

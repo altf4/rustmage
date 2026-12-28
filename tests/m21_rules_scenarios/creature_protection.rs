@@ -16,7 +16,7 @@ const TARGETED_DAMAGE: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
     targets: one(TargetRule::Creature),
-    program: &[Instruction::Damage(1)],
+    program: &[Instruction::damage(1)],
     cycling: false,
     exhaust: false,
     sorcery: false,

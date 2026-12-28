@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             object(64),
         ])),
         &[
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::Count(CountFilter {
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

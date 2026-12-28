@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle {
             relation: 1,
         })),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -3,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow(Subject::Targets, -3, 0)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -32,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,
     }],

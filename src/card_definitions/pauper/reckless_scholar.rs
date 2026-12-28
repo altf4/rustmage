@@ -11,8 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
         }),
         program: &[
-            Instruction::Draw(PlayerSet::Targeted, 1),
-            Instruction::Discard(PlayerSet::Targeted, 1),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),
+            Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
         ],
         once_per_turn: false,
         sorcery: false,

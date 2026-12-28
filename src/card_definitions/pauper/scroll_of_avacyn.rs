@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 5),
+            Instruction::gain_life(5),
         ],
         sorcery: false,
         cycling: false,

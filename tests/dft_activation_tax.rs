@@ -11,11 +11,11 @@ use rustmage_core::engine::*;
 
 const TWO: Mana = [0, 0, 0, 0, 0, 2];
 const BLUE: Mana = [0, 3, 0, 0, 0, 0];
-const COUNTER: &[Instruction] = &[Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-}];
+const COUNTER: &[Instruction] = &[Instruction::put_counters(
+    Subject::Source,
+    CounterKind::PlusOne,
+    1,
+)];
 const fn ability(cost: ActivationCost, program: &'static [Instruction]) -> ActivatedAbility {
     ActivatedAbility {
         exhaust: false,
@@ -213,7 +213,7 @@ fn x_is_added_with_the_increase_before_a_counter_based_reduction_saturates() {
             ActivationCost::ZERO,
             &[
                 Instruction::ActivationX,
-                Instruction::PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Source,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::ChosenX,
@@ -253,10 +253,7 @@ fn hand_and_graveyard_activations_use_owner_authority_and_their_own_source_name(
                 discard: true,
                 ..ActivationCost::ZERO
             },
-            ..ability(
-                ActivationCost::ZERO,
-                &[Instruction::Draw(PlayerSet::Controller, 1)],
-            )
+            ..ability(ActivationCost::ZERO, &[Instruction::draw(1)])
         }],
         ..SOURCE
     };
@@ -267,10 +264,7 @@ fn hand_and_graveyard_activations_use_owner_authority_and_their_own_source_name(
                 exile_self: true,
                 ..ActivationCost::ZERO
             },
-            ..ability(
-                ActivationCost::ZERO,
-                &[Instruction::Draw(PlayerSet::Controller, 1)],
-            )
+            ..ability(ActivationCost::ZERO, &[Instruction::draw(1)])
         }],
         ..SOURCE
     };
@@ -680,11 +674,11 @@ fn tax_total_locks_after_the_last_target_before_mana_removes_its_provider() {
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
             ..ability(
                 ActivationCost::ZERO,
-                &[Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                }],
+                &[Instruction::put_counters(
+                    Subject::Targets,
+                    CounterKind::PlusOne,
+                    1,
+                )],
             )
         }],
         ..PLAIN
@@ -774,7 +768,7 @@ fn a_split_source_in_hand_matches_either_structured_rules_name() {
                     discard: true,
                     ..ActivationCost::ZERO
                 },
-                &[Instruction::Draw(PlayerSet::Controller, 1)],
+                &[Instruction::draw(1)],
             )
         }],
         ..CardRules::EMPTY

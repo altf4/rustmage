@@ -355,7 +355,7 @@ const GREATNESS: CardRules = CardRules {
         program: &[
             Instruction::CastHandPermanentFreeAtManaValue(GREATEST_OTHER),
             Instruction::IfOfferedCastCommitted { skip: 1 },
-            Instruction::Scry(1),
+            Instruction::scry(1),
         ],
     }],
     ..CardRules::EMPTY

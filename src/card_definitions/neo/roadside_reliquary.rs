@@ -47,7 +47,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::IfResolvedStatAtLeast {
                     value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
                         zone: CountZone::Battlefield,
@@ -62,7 +62,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         },
     ],

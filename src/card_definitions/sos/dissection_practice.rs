@@ -17,20 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ]),
         &[
-            Instruction::LoseLife(PlayerSet::Targeted, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
+            Instruction::gain_life(1),
             Instruction::SelectGroup(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 1),
             Instruction::SelectGroup(2),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -1,
-                toughness: -1,
-            },
+            Instruction::grow(Subject::Targets, -1, -1),
         ],
     ),
     ..CardRules::EMPTY

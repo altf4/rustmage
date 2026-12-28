@@ -34,11 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::Subtype("Elf"),
         })),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 2,
-            toughness: 2,
-        }],
+        program: &[Instruction::grow(Subject::Targets, 2, 2)],
         sorcery: false,
         once_per_turn: false,
     }],

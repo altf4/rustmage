@@ -295,7 +295,7 @@ const PRIVATE_SUBTYPE_REVEAL: CardRules = CardRules {
                 base: &TargetRule::Any,
                 predicate: &TargetPredicate::OtherThanSource,
             })),
-            program: &[Instruction::DamageScaled(AmountValue::Sum(&[
+            program: &[Instruction::Damage(AmountValue::Sum(&[
                 AmountValue::Fixed(2),
                 AmountValue::ReflexiveSubjectCount,
             ]))],
@@ -647,7 +647,7 @@ const DISCARD_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::ControllerHandSize),
                 minimum: 2,
@@ -839,9 +839,9 @@ fn live_target_colors_branch_on_current_creature_or_planeswalker_characteristics
                     predicate: LiveTargetPredicate::Colors(BLUE | GREEN),
                     skip: 2,
                 },
-                Instruction::Damage(3),
+                Instruction::damage(3),
                 Instruction::Skip(1),
-                Instruction::Damage(1),
+                Instruction::damage(1),
             ],
         ),
         ..CardRules::EMPTY
@@ -901,11 +901,7 @@ fn live_battle_protector_branches_on_the_ability_controller_and_current_protecto
                     amount: 3,
                 },
                 Instruction::Skip(1),
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Defense,
-                    amount: 2,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Defense, 2),
             ],
             sorcery: true,
             once_per_turn: false,
@@ -1044,7 +1040,7 @@ fn private_hand_bottom_counts_actual_moves_before_the_draw() {
                     amount: 0,
                     optional_skip: None,
                 },
-                Instruction::DrawScaled(
+                Instruction::Draw(
                     PlayerSet::Controller,
                     AmountValue::Sum(&[AmountValue::MovedCount, AmountValue::Fixed(1)]),
                 ),

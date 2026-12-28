@@ -9,10 +9,7 @@ const REDUCTION: TargetSpellReduction = TargetSpellReduction {
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        one(TARGET),
-        &[Instruction::DamageScaled(AmountValue::ChosenX)],
-    ),
+    effect: Effect::Spell(one(TARGET), &[Instruction::Damage(AmountValue::ChosenX)]),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

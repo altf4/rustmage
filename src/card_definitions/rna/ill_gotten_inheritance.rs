@@ -9,8 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayers(PlayerSet::Opponent, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::damage_players(PlayerSet::Opponent, 1),
+            Instruction::gain_life(1),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -26,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Player {
             opponent_only: true,
         }),
-        program: &[
-            Instruction::Damage(4),
-            Instruction::GainLife(PlayerSet::Controller, 4),
-        ],
+        program: &[Instruction::damage(4), Instruction::gain_life(4)],
         cycling: false,
         exhaust: false,
         sorcery: false,

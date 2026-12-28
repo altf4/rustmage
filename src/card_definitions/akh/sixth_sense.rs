@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         }),
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::May { skip: 1 }, Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

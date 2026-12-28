@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::Blocking,
         }),
-        &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 7,
-            toughness: 7,
-        }],
+        &[Instruction::grow(Subject::Targets, 7, 7)],
     ),
     ..CardRules::EMPTY
 };

@@ -33,7 +33,7 @@ const MAYHEM_REWARD: &[Instruction] = &[
         paid: true,
         skip: 1,
     },
-    Instruction::GainLife(PlayerSet::Controller, 3),
+    Instruction::gain_life(3),
 ];
 const HYBRID: CardRules = CardRules {
     effect: Effect::Spell(TargetPlan::NONE, MAYHEM_REWARD),
@@ -58,7 +58,7 @@ const X_WITH_ADDITIONAL_COST: CardRules = CardRules {
                 paid: true,
                 skip: 1,
             },
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {
@@ -78,7 +78,7 @@ const MAYHEM_LAND: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersFromGraveyard,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::lose_life(2)],
     }],
     extras: &CardExtras {
         mayhem_land: true,
@@ -91,7 +91,7 @@ const CAST_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCastFromYourGraveyard,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };

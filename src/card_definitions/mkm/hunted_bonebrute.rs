@@ -17,7 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Opponent, 3)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(3),
+            )],
         },
     ],
     extras: &CardExtras {

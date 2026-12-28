@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Chaos Charm deals 1 damage to target creature.",
             targets: one(TargetRule::Creature),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
         },
         SpellMode {
             text: "Target creature gains haste until end of turn.",

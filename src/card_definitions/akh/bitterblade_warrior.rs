@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::AttackExerted,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Source, 1, 0),
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::DEATHTOUCH,

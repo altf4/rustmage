@@ -11,14 +11,14 @@ const OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::OpponentCreatureTappedByYou { one_or_more: false },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::OncePerTurn(
                 &TriggerCondition::OpponentCreatureTappedByYou { one_or_more: true },
             ),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

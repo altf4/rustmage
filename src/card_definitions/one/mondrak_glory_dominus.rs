@@ -30,11 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::PhyrexianActivationCost(ChoiceColor::White),
             Instruction::PhyrexianActivationCost(ChoiceColor::White),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Indestructible,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Indestructible, 1),
         ],
         sorcery: false,
         once_per_turn: false,

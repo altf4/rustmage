@@ -43,7 +43,7 @@ const SPEED_RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfAttacks,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -378,7 +378,7 @@ fn more_lands_condition_is_strict_and_uses_each_players_current_lands() {
 const SPEED_DAMAGE_RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayers(PlayerSet::SpeedBelow(4), 2)],
+        &[Instruction::damage_players(PlayerSet::SpeedBelow(4), 2)],
     ),
     ..CardRules::EMPTY
 };

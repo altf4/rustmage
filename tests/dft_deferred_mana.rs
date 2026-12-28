@@ -200,11 +200,11 @@ fn filter_choice_at_priority_determines_which_tap_ability_is_available_afterward
                     tap: true,
                     ..ActivationCost::ZERO
                 },
-                program: &[Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                }],
+                program: &[Instruction::put_counters(
+                    Subject::Source,
+                    CounterKind::PlusOne,
+                    1,
+                )],
                 ..ABILITY
             },
             ActivatedAbility {

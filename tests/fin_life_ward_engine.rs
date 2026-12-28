@@ -158,11 +158,11 @@ const TARGET_ABILITY: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -317,8 +317,8 @@ const OPTIONAL_SPELL: CardRules = CardRules {
                 }],
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(3),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -379,7 +379,7 @@ const GRAVEYARD_PAYMENT: CardRules = CardRules {
                 }],
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY
@@ -486,7 +486,7 @@ const LIFE_THEN_CREATURE: CardRules = CardRules {
                 }],
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY

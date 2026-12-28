@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }),
         program: &[
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::SourcePower,

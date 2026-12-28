@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 1)),
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
         cycling: false,
         exhaust: false,

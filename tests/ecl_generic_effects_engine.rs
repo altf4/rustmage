@@ -49,7 +49,7 @@ fn return_then_lose_abilities_preserves_entry_choices_and_frozen_entry_trigger()
             TriggeredAbility {
                 condition: TriggerCondition::SelfEnters,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                program: &[Instruction::draw(1)],
             },
         ],
         ..CardRules::EMPTY
@@ -153,8 +153,8 @@ const DRAW: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Each, 2),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(2)),
+            Instruction::lose_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -598,11 +598,11 @@ fn delayed_death_targets_once_when_placed_on_the_stack() {
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         }],
         ..DELAY
     };

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::CreaturesDiedThisTurn)),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
             Instruction::DistributeCountersAmongPermanentsScaled {
                 total: AmountValue::RememberedCount,
                 kind: CounterKind::PlusOne,

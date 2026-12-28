@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Target creature gets +2/+0 until end of turn.",
             targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow(Subject::Targets, 2, 0)],
         },
         SpellMode {
             text: "Fever Charm deals 3 damage to target Wizard creature.",
@@ -23,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Creature,
                 predicate: &TargetPredicate::Subtype("Wizard"),
             }),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
     ]),
     ..CardRules::EMPTY

@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::DamageCannotBePreventedThisTurn,
-            Instruction::Damage(3),
+            Instruction::damage(3),
         ],
     ),
     ..CardRules::EMPTY

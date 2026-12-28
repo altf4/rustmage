@@ -38,7 +38,7 @@ const GRAVE_DEPARTURE_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CardsLeaveGraveyardKinds(1 | 16),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -61,10 +61,7 @@ const EXILE_OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::CardsExiledFromBattlefieldOrGraveyard,
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::draw(1), Instruction::lose_life(1)],
     }],
     ..CardRules::EMPTY
 };

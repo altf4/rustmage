@@ -49,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subject: Subject::Targets,
                     controller: PlayerSet::Targeted,
                 },
-                Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+                Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             ],
         },
     ],

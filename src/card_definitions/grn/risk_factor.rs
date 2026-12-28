@@ -8,9 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 player: PlayerSet::Targeted,
                 skip: 2,
             },
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::Skip(1),
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
         ],
     ),
     extras: &CardExtras {

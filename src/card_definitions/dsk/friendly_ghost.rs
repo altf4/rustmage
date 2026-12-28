@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 2,
-            toughness: 4,
-        }],
+        program: &[Instruction::grow(Subject::Targets, 2, 4)],
     }],
     activated: &[],
     enters: Counters {

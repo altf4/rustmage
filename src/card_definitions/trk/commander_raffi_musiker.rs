@@ -22,17 +22,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     min: 0,
                     max: 1,
                 }),
-                program: &[
-                    Instruction::Exile,
-                    Instruction::GainLife(PlayerSet::Controller, 2),
-                ],
+                program: &[Instruction::Exile, Instruction::gain_life(2)],
             },
             SpellMode {
                 text: "Investigate. You lose 2 life.",
                 targets: TargetPlan::NONE,
                 program: &[
                     Instruction::create_tokens(Card(5296), 1),
-                    Instruction::LoseLife(PlayerSet::Controller, 2),
+                    Instruction::lose_life(2),
                 ],
             },
         ])],

@@ -54,11 +54,7 @@ const DESPERATE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: -1,
-            },
+            Instruction::grow(Subject::Targets, 1, -1),
             Instruction::DelayTargetEvent {
                 event: DelayedTargetEvent::GraveyardUnderControllerOnce,
                 ability: 0,
@@ -68,7 +64,7 @@ const DESPERATE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+        program: &[Instruction::draw(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -119,7 +115,7 @@ const COUNTER_EVENTS: CardRules = CardRules {
                 controller_only: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfCountersAdded {
@@ -127,7 +123,7 @@ const COUNTER_EVENTS: CardRules = CardRules {
                 controller_only: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         },
     ],
     ..CardRules::EMPTY
@@ -1199,7 +1195,7 @@ fn zero_mana_value_link_still_creates_a_zero_spirit_and_token_replacements_use_o
                 include_source: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };

@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
         })),
         &[
-            Instruction::LoseLife(PlayerSet::Targeted, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
+            Instruction::gain_life(2),
             Instruction::create_tokens(Card::from_catalogue_id(5346), 2),
         ],
     ),

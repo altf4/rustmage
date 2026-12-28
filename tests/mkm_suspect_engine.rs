@@ -43,7 +43,7 @@ const SUSPECTED_TARGET: CardRules = CardRules {
                 subject: Subject::Targets,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::Unsuspect {
                 subject: Subject::Targets,
             },
@@ -69,9 +69,9 @@ const SACRIFICE: ActivatedAbility = ActivatedAbility {
     },
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::GainLife(PlayerSet::Controller, 1),
+        Instruction::gain_life(1),
         Instruction::IfSacrificedSuspected { skip: 1 },
-        Instruction::GainLife(PlayerSet::Controller, 1),
+        Instruction::gain_life(1),
     ],
     sorcery: false,
     once_per_turn: false,
@@ -102,7 +102,7 @@ const ATTACK_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSuspectedCreaturesAttack,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -161,7 +161,7 @@ const TOKEN_OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

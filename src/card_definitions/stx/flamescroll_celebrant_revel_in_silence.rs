@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::NonmanaAbilityActivatedBy(CastRelation::Opponent),
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 1)],
+        program: &[Instruction::damage_players(PlayerSet::EventPlayer, 1)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 2,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow(Subject::Source, 2, 0)],
         sorcery: false,
         once_per_turn: false,
         cycling: false,

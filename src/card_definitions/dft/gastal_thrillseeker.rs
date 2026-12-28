@@ -25,10 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Player {
             opponent_only: true,
         }),
-        program: &[
-            Instruction::Damage(1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::damage(1), Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

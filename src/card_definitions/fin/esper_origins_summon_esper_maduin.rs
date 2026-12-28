@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Surveil(2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::surveil(2),
+            Instruction::gain_life(2),
             Instruction::IfCastFromGraveyard { skip: 1 },
             Instruction::ExileSourceReturnTransformed {
                 counter: CounterKind::Finality,

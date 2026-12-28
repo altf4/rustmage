@@ -18,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     skip: 2,
                 },
-                Instruction::Discard(PlayerSet::Controller, 1),
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::discard(1),
+                Instruction::draw(1),
             ],
         },
         TriggeredAbility {
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 &TriggerCondition::SpellCastOrLandPlayed,
             ),
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         },
     ],
     ..CardRules::EMPTY

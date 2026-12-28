@@ -177,9 +177,7 @@ fn paid_tap_is_an_untargeted_exact_object_and_a_copy_keeps_it() {
 const REVEAL: CardRules = CardRules {
     effect: Effect::Spell(
         one(permanent(1 | 64, false)),
-        &[Instruction::DamageScaled(
-            AmountValue::ChosenCostCreaturePower,
-        )],
+        &[Instruction::Damage(AmountValue::ChosenCostCreaturePower)],
     ),
     extras: &CardExtras {
         additional_cost: Some(additional(EffectChoiceKind::RevealCreatureCard, 1)),
@@ -261,9 +259,9 @@ const DISCARD: CardRules = CardRules {
             },
         ]),
         &[
-            Instruction::DrawScaled(PlayerSet::Targeted, AmountValue::ChosenX),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::ChosenX),
             Instruction::SelectGroup(1),
-            Instruction::DamageScaled(AmountValue::ChosenX),
+            Instruction::Damage(AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {
@@ -434,7 +432,7 @@ fn waiving_the_mana_cost_preserves_a_nonmana_x_and_payment_without_damage() {
 const EXILE_X: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
-        &[Instruction::DamageScaled(AmountValue::ChosenX)],
+        &[Instruction::Damage(AmountValue::ChosenX)],
     ),
     extras: &CardExtras {
         additional_cost: Some(additional(EffectChoiceKind::ExileXGraveyardCards, 1)),
@@ -530,10 +528,7 @@ fn close_group(game: &mut Game) {
 }
 
 const DISCARD_PAIR: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     extras: &CardExtras {
         additional_cost: Some(additional(
             EffectChoiceKind::DiscardTwoIncludingSubtype("Island"),

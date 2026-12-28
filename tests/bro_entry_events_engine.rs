@@ -11,17 +11,17 @@ const OBSERVER: CardRules = CardRules {
                 EntryPredicate::CreaturePowerEqualsToughness,
             ),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::FilteredEntersOpponent(EntryPredicate::NonbasicLand),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::LandCardsEnterYourGraveyard,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ],
     ..CardRules::EMPTY

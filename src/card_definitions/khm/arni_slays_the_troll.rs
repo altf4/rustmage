@@ -34,17 +34,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
             )],

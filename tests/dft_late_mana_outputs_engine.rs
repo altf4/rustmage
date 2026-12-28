@@ -46,7 +46,7 @@ const SOFT_RED_PAYMENT: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY
@@ -414,7 +414,7 @@ fn ordinary_resolving_add_mana_keeps_every_color_and_continues_the_spell() {
                     mask: 31,
                     amount: 1,
                 }),
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         ),
         ..CardRules::EMPTY

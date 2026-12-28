@@ -57,7 +57,7 @@ const GAIN_ONE: ActivatedAbility = ActivatedAbility {
     cycling: false,
     cost: ActivationCost::ZERO,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
     sorcery: false,
     once_per_turn: false,
 };
@@ -73,12 +73,12 @@ const FIRST: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::OncePerTurn(&OWN_CAST),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Ward,
@@ -94,10 +94,10 @@ const SECOND: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&OWN_CAST),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     activated: &[ActivatedAbility {
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
         ..GAIN_ONE
     }],
     ..CardRules::EMPTY
@@ -143,11 +143,7 @@ const EXILE_KEYWORDS: CardRules = CardRules {
         })),
         program: &[
             Instruction::ExileTargetsLinkedToSource,
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     ..CardRules::EMPTY

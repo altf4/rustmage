@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::ControllerHandSize),
                 minimum: 2,

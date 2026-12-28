@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
         SpellMode {
             text: "Discard up to two cards, then draw that many cards.",

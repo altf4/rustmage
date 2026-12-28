@@ -4,11 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::MinusOne,
-            amount: 3,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::MinusOne,
+            3,
+        )],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 })),
                 tapped: false,
             },
-            Instruction::Scry(2),
+            Instruction::scry(2),
         ],
     ),
     triggers: &[],

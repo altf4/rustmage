@@ -36,11 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::NONE,
                 duration: AnimationDuration::Permanent,
             }),
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 4,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 4),
         ],
     }],
     ..CardRules::EMPTY

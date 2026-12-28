@@ -175,15 +175,15 @@ const GRANT: CardRules = CardRules {
         &[
             Instruction::GrantUntilEndTurn { ability: 0 },
             Instruction::MayTargetController { skip: 1 },
-            Instruction::Damage(1),
+            Instruction::damage(1),
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDamaged),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::DamageReceivedAmount),
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::DamageReceivedAmount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::DamageReceivedAmount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::DamageReceivedAmount),
         ],
     }],
     ..CardRules::EMPTY

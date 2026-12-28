@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Exile,
             Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     ..CardRules::EMPTY

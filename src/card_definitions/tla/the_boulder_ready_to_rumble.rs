@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::RememberCount(AmountValue::ControlledCreaturePowerCount { minimum: 4 }),
             Instruction::AnimateEarthbendTargets,
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::RememberedCount,

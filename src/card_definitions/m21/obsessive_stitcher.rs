@@ -6,10 +6,7 @@ const LOOT: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[
-        Instruction::Draw(PlayerSet::Controller, 1),
-        Instruction::Discard(PlayerSet::Controller, 1),
-    ],
+    program: &[Instruction::draw(1), Instruction::discard(1)],
     cycling: false,
     exhaust: false,
     sorcery: false,

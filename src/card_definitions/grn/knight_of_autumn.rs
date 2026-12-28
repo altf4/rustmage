@@ -8,11 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Put two +1/+1 counters on this creature.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                }],
+                program: &[Instruction::put_counters(
+                    Subject::Source,
+                    CounterKind::PlusOne,
+                    2,
+                )],
             },
             SpellMode {
                 text: "Destroy target artifact or enchantment.",
@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "You gain 4 life.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+                program: &[Instruction::gain_life(4)],
             },
         ])],
     }],

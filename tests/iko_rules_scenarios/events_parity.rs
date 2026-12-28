@@ -30,7 +30,7 @@ const DOUBLER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const VARIABLE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Damage(1)]),
+    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::damage(1)]),
     extras: &CardExtras {
         x_symbols: 1,
         ..CardExtras::EMPTY
@@ -41,7 +41,7 @@ const PINGER: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     activated: &[ActivatedAbility {
         targets: one(TargetRule::Creature),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         cost: ActivationCost::ZERO,

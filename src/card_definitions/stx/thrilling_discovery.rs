@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::Discard,
                 players: PlayerSet::Controller,
@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 2,
                 optional_skip: Some(1),
             },
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
         ],
     ),
     ..CardRules::EMPTY

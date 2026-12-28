@@ -33,12 +33,8 @@ const BALL: CardRules = CardRules {
         sorcery: false,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Point,
-                amount: 1,
-            },
+            Instruction::draw(1),
+            Instruction::put_counters(Subject::Source, CounterKind::Point, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Point),
                 minimum: 5,

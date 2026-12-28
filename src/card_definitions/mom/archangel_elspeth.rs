@@ -30,11 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::Creature),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
                 Instruction::AddCreatureTypes {
                     subject: Subject::Targets,
                     types: &["Angel"],

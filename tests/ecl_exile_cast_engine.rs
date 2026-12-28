@@ -273,7 +273,7 @@ const QUALIFIED_LIBRARY_EXILES: CardRules = CardRules {
                 count: std::num::NonZeroU16::new(2).unwrap(),
                 maximum_mana_value: 4,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -421,7 +421,7 @@ const REMEMBER_TOP_EXILE: CardRules = CardRules {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
             },
-            Instruction::LoseLifeScaled(PlayerSet::Targeted, AmountValue::RememberedExileManaValue),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::RememberedExileManaValue),
             Instruction::IfRememberedExileCardKind {
                 kinds: 4 | 8,
                 skip: 1,

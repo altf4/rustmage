@@ -14,10 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::ExileDamagedIfDiesThisTurn,
             Instruction::IfBargained { skip: 3 },
-            Instruction::Damage(3),
-            Instruction::Scry(1),
+            Instruction::damage(3),
+            Instruction::scry(1),
             Instruction::Skip(1),
-            Instruction::Damage(2),
+            Instruction::damage(2),
         ],
     ),
     extras: &CardExtras {

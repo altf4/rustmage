@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {

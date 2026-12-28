@@ -15,8 +15,8 @@ const DAMAGE_SPELL: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::RememberCount(CONDITIONAL_DAMAGE),
-            Instruction::DamageScaled(AmountValue::RememberedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Damage(AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     ),
     ..CardRules::EMPTY

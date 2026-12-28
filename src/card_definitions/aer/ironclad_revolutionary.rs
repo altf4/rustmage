@@ -12,12 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: Some(2),
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
-            Instruction::LoseLife(PlayerSet::Opponent, 2),
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
         ],
     }],
     ..CardRules::EMPTY

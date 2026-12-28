@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Surveil(2)],
+            program: &[Instruction::surveil(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),

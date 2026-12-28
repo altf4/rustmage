@@ -99,7 +99,7 @@ const PLUS: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+    program: &[Instruction::gain_life(2)],
 };
 const WALKER: CardRules = CardRules {
     effect: Effect::Permanent,

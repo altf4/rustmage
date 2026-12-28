@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::Creature),
             program: &[
-                Instruction::Damage(2),
+                Instruction::damage(2),
                 Instruction::create_tapped_tokens(Card(6009), 1),
             ],
             guard: ActivationGuard::Always,

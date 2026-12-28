@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Creature),
         &[
             Instruction::Untap,
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 4,
-            },
+            Instruction::grow(Subject::Targets, 1, 4),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::REACH,

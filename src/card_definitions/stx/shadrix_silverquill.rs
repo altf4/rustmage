@@ -14,8 +14,8 @@ const INKLING: Instruction = Instruction::CreateTokens {
     amount: AmountValue::Fixed(1),
     tapped: false,
 };
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 1);
-const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, 1);
+const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1));
+const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1));
 const COUNTERS: Instruction = Instruction::PutCreatureCounters {
     creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
     kind: CounterKind::PlusOne,

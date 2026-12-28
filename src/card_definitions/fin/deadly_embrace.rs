@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::Destroy,
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::CreaturesDiedThisTurn),
             ),

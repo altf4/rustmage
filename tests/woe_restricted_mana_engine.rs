@@ -34,10 +34,7 @@ const PRODUCER: CardRules = CardRules {
 };
 
 const SPELL_WITH_X: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     extras: &CardExtras {
         x_symbols: 1,
         ..CardExtras::EMPTY

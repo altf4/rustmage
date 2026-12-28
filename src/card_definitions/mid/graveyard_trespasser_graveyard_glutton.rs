@@ -29,8 +29,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::ExileGraveTargets,
-                Instruction::LoseLifeScaled(PlayerSet::Opponent, AmountValue::MovedCount),
-                Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::MovedCount),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
             ],
         },
     ],

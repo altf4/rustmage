@@ -31,11 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             }),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 3,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Targets, 3, 0),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::FIRST_STRIKE.union(Keywords::VIGILANCE),

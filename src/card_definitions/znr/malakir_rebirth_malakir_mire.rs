@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::LoseLife(PlayerSet::Controller, 2),
+            Instruction::lose_life(2),
             Instruction::GrantTargetTriggerUntilEndOfTurn(0),
         ],
     ),

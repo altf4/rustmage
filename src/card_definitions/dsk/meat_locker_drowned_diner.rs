@@ -10,20 +10,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::Tap,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Stun,
-                    amount: 2,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 3),
-                Instruction::Discard(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::draw(3), Instruction::discard(1)],
         },
     ],
     extras: &CardExtras {

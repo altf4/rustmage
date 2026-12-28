@@ -182,10 +182,7 @@ fn independent_conspire_declarations_survive_raw_index_and_restore() {
 fn conspire_can_tap_a_creature_before_the_printed_sacrifice_cost_but_not_after() {
     use rustmage_core::cards::authored::CardExtras;
     const SAC: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
         extras: &CardExtras {
             additional_cost: Some(AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
@@ -281,10 +278,7 @@ fn conspire_copy_keeps_the_cast_spell_after_original_counter_and_provider_depart
 fn convoke_and_conspire_cannot_spend_the_same_matching_creatures() {
     use rustmage_core::cards::authored::CardExtras;
     const CONVOKE: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
         extras: &CardExtras {
             has_convoke: true,
             ..CardExtras::EMPTY

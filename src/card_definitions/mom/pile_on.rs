@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         }),
-        &[Instruction::Destroy, Instruction::Surveil(2)],
+        &[Instruction::Destroy, Instruction::surveil(2)],
     ),
     extras: &CardExtras {
         has_convoke: true,

@@ -54,11 +54,7 @@ const ANIMATE: CardRules = CardRules {
         }),
         &[
             Instruction::AnimateEarthbendTargets,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
             Instruction::RegisterEarthbendReturn,
         ],
     ),
@@ -106,7 +102,7 @@ const ANIMATE_AT_COMBAT: CardRules = CardRules {
                 one_or_more: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

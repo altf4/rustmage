@@ -41,7 +41,7 @@ const SAGA: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            program: &[Instruction::DamageScaled(AmountValue::ReflexiveTargetLimit)],
+            program: &[Instruction::Damage(AmountValue::ReflexiveTargetLimit)],
         },
     ],
     ..CardRules::EMPTY
@@ -60,7 +60,7 @@ const PING: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
         guard: ActivationGuard::Always,
         exhaust: false,
         cycling: false,

@@ -19,7 +19,7 @@ const GIVE: CardRules = CardRules {
     effect: Effect::Spell(
         target(1 | 16, 0),
         &[
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::TargetPermanentManaValue(0),
             ),
@@ -40,7 +40,7 @@ const DESTROY: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::Destroy,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::Skip(1),
             Instruction::Destroy,
         ],

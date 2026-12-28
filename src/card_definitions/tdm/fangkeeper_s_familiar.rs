@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "You gain 3 life and surveil 3.",
                 targets: TargetPlan::NONE,
-                program: &[
-                    Instruction::GainLife(PlayerSet::Controller, 3),
-                    Instruction::Surveil(3),
-                ],
+                program: &[Instruction::gain_life(3), Instruction::surveil(3)],
             },
             SpellMode {
                 text: "Destroy target enchantment.",

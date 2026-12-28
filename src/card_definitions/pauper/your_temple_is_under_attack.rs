@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: true,
             }),
-            program: &[Instruction::Draw(PlayerSet::Each, 2)],
+            program: &[Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(2))],
         },
     ]),
     ..CardRules::EMPTY

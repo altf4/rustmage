@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::May { skip: 2 },
             Instruction::ReturnToHand,
-            Instruction::Scry(2),
+            Instruction::scry(2),
         ],
     }],
     ..CardRules::EMPTY

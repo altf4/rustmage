@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                     optional_skip: Some(1),
                 },
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::gain_life(3),
             ],
         },
         TriggeredAbility {
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::PermanentLeftBattlefieldThisTurn,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

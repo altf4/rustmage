@@ -52,12 +52,12 @@ const ARRIVALS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CreatureCardEntersYourGraveyard,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureCardsEnterYourGraveyard,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::Exile,
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::TargetCreaturePower),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::TargetCreaturePower),
         ],
     ),
     ..CardRules::EMPTY

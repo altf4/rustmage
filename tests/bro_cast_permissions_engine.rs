@@ -172,7 +172,7 @@ const LEGEND: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfSacrificedLegendary { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {

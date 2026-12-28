@@ -14,7 +14,7 @@ const PLAYER_COHORT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -201,7 +201,7 @@ const COMBAT_DAMAGE_BY_TOUGHNESS: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::CombatOpponentOfSource,
         })),
-        program: &[Instruction::DamageScaled(AmountValue::SourceToughness)],
+        program: &[Instruction::Damage(AmountValue::SourceToughness)],
         cycling: false,
         sorcery: false,
         exhaust: false,

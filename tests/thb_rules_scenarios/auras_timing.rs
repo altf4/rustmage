@@ -10,11 +10,7 @@ const OTHER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherControlledCreatureAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Entering,
-            power: 0,
-            toughness: 1,
-        }],
+        program: &[Instruction::grow(Subject::Entering, 0, 1)],
     }],
     ..CardRules::EMPTY
 };
@@ -22,7 +18,10 @@ const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::ControllingCreaturePowerAtLeast(4), 1),
+            Instruction::Draw(
+                PlayerSet::ControllingCreaturePowerAtLeast(4),
+                AmountValue::Fixed(1),
+            ),
             Instruction::DestroyCreaturesWithoutKinds(0),
         ],
     ),

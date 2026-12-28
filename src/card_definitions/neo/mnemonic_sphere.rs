@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+            program: &[Instruction::draw(2)],
             origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::Always,
             sorcery: false,
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             origin: ActivationOrigin::Hand,
             guard: ActivationGuard::Always,
             sorcery: false,

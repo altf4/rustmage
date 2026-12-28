@@ -55,7 +55,7 @@ const OFFER: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
     ),
     ..CardRules::EMPTY

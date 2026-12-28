@@ -6,10 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 const SORCERY: &str = "Day of Judgment";
 const INSTANT: &str = "Opt";
 const FORETELL: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     extras: &CardExtras {
         foretell_cost: Some(ManaCost {
             colored: [0, 0, 0, 1, 0, 0],

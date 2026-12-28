@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::BottomRandom,
                 },
             )),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCountShortfall(1)),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCountShortfall(1)),
         ],
     ),
     ..CardRules::EMPTY

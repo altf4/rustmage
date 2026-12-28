@@ -23,7 +23,7 @@ const FILTERED_ACTIVATION: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: one(TargetRule::Creature),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
         cycling: false,
         exhaust: false,
         once_per_turn: false,

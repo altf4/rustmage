@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ArtifactEntersYou,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Surveil(1)],
+            program: &[Instruction::surveil(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {
@@ -44,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 8,
                     skip: 1,
                 },
-                Instruction::LoseLifeScaled(PlayerSet::Opponent, AmountValue::TargetCreaturePower),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::TargetCreaturePower),
             ],
         },
     ],

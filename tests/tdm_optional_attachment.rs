@@ -38,7 +38,7 @@ const CREATOR: CardRules = CardRules {
                 token: Card(5486),
                 amount: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
         sorcery: false,
         once_per_turn: false,

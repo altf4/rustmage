@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             other: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::EnteringCreatureToughness,
         )],

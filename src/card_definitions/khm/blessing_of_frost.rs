@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 allow_zero: true,
             },
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::ControlledCreaturePowerCount { minimum: 4 },
             ),

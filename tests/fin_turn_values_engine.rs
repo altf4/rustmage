@@ -29,7 +29,7 @@ const OPPONENT_DEATH: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[end_step(
         StepGuard::OpponentControlledCreatureDied,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     )],
     ..CardRules::EMPTY
 };
@@ -38,14 +38,11 @@ const LIVE_COUNTS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Devotion(ChoiceColor::Red),
             ),
-            Instruction::GainLifeScaled(
-                PlayerSet::Controller,
-                AmountValue::NonbasicLandsYouControl,
-            ),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::NonbasicLandsYouControl),
         ],
     ),
     ..CardRules::EMPTY
@@ -83,7 +80,7 @@ const RETURN_AND_LOSE: CardRules = CardRules {
         })),
         &[
             Instruction::ReturnToHand,
-            Instruction::LoseLifeScaled(PlayerSet::Opponent, AmountValue::TargetCreaturePower),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::TargetCreaturePower),
         ],
     ),
     ..CardRules::EMPTY
@@ -105,8 +102,8 @@ const MAY_DRAW: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::MayDraw { skip: 2 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::draw(1),
+            Instruction::discard(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -350,7 +347,7 @@ const REMEMBER_LANDS: CardRules = CardRules {
                 }],
                 skip: 0,
             },
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     ),
     ..CardRules::EMPTY

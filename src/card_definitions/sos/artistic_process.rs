@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Artistic Process deals 6 damage to target creature.",
             targets: one(TargetRule::Creature),
-            program: &[Instruction::Damage(6)],
+            program: &[Instruction::damage(6)],
         },
         SpellMode {
             text: "Artistic Process deals 2 damage to each creature you don't control.",

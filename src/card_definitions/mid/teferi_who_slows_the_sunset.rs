@@ -58,7 +58,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::UntapOwnAndTapOtherTargets,
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
             ],
         },
         ActivatedAbility {

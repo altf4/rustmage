@@ -6,7 +6,7 @@ const PLUS: ActivatedAbility = ActivatedAbility {
     },
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::Draw(PlayerSet::Controller, 1),
+        Instruction::draw(1),
         Instruction::ScheduleStep {
             step: TriggerStep::End,
             relation: CastRelation::Any,

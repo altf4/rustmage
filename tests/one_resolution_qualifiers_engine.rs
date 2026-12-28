@@ -70,7 +70,7 @@ const PAID: ActivatedAbility = ActivatedAbility {
         mana_component: true,
         ..ActivationCost::ZERO
     },
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
     ..ACTIVATION
 };
 const CREATURE: CardRules = CardRules {

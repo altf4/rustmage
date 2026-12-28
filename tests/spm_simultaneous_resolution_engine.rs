@@ -47,7 +47,7 @@ const SIMULTANEOUS_LOSS_OBSERVER: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -372,7 +372,7 @@ const RANDOM_DISCARD_DAMAGE: CardRules = CardRules {
         &[
             Instruction::DiscardRandomRememberKinds(PlayerSet::Controller, 1),
             Instruction::IfDiscardedKinds { kinds: 16, skip: 1 },
-            Instruction::DamagePlayers(PlayerSet::Opponent, 2),
+            Instruction::damage_players(PlayerSet::Opponent, 2),
         ],
     ),
     ..CardRules::EMPTY
@@ -431,7 +431,7 @@ const ORDINAL_LOOK: CardRules = CardRules {
         condition: TriggerCondition::LandEntersYou,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
             Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
@@ -501,7 +501,7 @@ const DISTRIBUTE_DEATH_COUNT: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::CreaturesDiedThisTurn)),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
             Instruction::DistributeCountersAmongPermanentsScaled {
                 total: AmountValue::RememberedCount,
                 kind: CounterKind::PlusOne,
@@ -586,8 +586,8 @@ const LINKED_MAXIMUM: CardRules = CardRules {
         }),
         &[
             Instruction::ExileTargetsLinkedRememberGreatestManaValue,
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::RememberedCount),
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     ),
     ..CardRules::EMPTY

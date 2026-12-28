@@ -25,16 +25,12 @@ const DEATHGORGE: CardRules = CardRules {
                 filter: LibrarySelectionFilter::Kinds(1),
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
             Instruction::IfRememberedExileMatches {
                 filter: LibrarySelectionFilter::ExcludingKinds(1),
                 skip: 1,
             },
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Source, 1, 1),
         ],
     }],
     ..CardRules::EMPTY

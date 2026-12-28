@@ -30,11 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 2,
                     optional_skip: Some(1),
                 },
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             ],
         },
     ],

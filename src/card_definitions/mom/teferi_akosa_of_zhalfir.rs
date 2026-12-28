@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
+                Instruction::draw(2),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Discard,
                     players: PlayerSet::Controller,
@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     optional_skip: Some(1),
                 },
                 Instruction::Skip(1),
-                Instruction::Discard(PlayerSet::Controller, 2),
+                Instruction::discard(2),
             ],
             ..ACTIVATION
         },

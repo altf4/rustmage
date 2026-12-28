@@ -9,11 +9,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subtype: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Attached,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Attached,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
 
     ..CardRules::EMPTY

@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             object(64),
         ])),
-        program: &[Instruction::Damage(5)],
+        program: &[Instruction::damage(5)],
         sorcery: false,
         cycling: false,
         exhaust: false,

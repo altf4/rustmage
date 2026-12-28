@@ -115,7 +115,7 @@ fn discard_joins_subtype_or_disturb_without_doubling_or_requiring_a_creature() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::DiscardedSubtypeOrDisturb("Spirit"),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };

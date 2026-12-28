@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Source,
                 amount: AmountValue::ManaSpent,
                 power: 1,
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: None,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     activated: &[],

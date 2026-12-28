@@ -154,11 +154,11 @@ const BOUNTY: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Bounty,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Bounty,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
@@ -168,7 +168,7 @@ const BOUNTY: CardRules = CardRules {
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
     ],
     ..CardRules::EMPTY
@@ -185,11 +185,11 @@ const ATTACK: CardRules = CardRules {
                 event: &TriggerCondition::SelfAttacks,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::FirstStrike,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::FirstStrike,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {

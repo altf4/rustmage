@@ -16,11 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 predicate: &TargetPredicate::Subtype("Elemental"),
             }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureDies {
@@ -31,16 +31,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
                 Instruction::IfEventObjectSubtype {
                     subtype: "Elemental",
                     skip: 1,
                 },
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             ],
         },
     ],

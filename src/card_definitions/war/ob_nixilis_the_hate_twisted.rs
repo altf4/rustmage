@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Creature),
         program: &[
             Instruction::Destroy,
-            Instruction::Draw(PlayerSet::TargetController, 2),
+            Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(2)),
         ],
         sorcery: true,
         once_per_turn: false,
@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::DrawingPlayer, 1)],
+        program: &[Instruction::damage_players(PlayerSet::DrawingPlayer, 1)],
     }],
     ..CardRules::EMPTY
 };

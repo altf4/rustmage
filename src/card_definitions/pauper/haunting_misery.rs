@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             object(64),
         ])),
-        &[Instruction::DamageScaled(AmountValue::ChosenX)],
+        &[Instruction::Damage(AmountValue::ChosenX)],
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {

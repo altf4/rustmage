@@ -26,11 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Put a +1/+1 counter on target creature. It gains vigilance and indestructible until end of turn.",
                 targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
                 program: &[
-                    Instruction::PutCounters {
-                        subject: Subject::Targets,
-                        kind: CounterKind::PlusOne,
-                        amount: 1,
-                    },
+                    Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                     Instruction::GrantKeywords {
                         subject: Subject::Targets,
                         keywords: Keywords::VIGILANCE.union(Keywords::INDESTRUCTIBLE),

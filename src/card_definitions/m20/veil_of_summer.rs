@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ]),
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::GrantControlledSpellsUncounterableThisTurn,
             Instruction::PlayerHexproofFromColorsThisTurn(&[ChoiceColor::Blue, ChoiceColor::Black]),
             Instruction::GrantPermanentGroupKeywords {

@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
-            Instruction::GrowScaled {
+            Instruction::gain_life(1),
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::LifeGainedThisTurn,
                 power: -1,

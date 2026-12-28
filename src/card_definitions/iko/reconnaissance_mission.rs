@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::May { skip: 1 }, Instruction::draw(1)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
@@ -27,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

@@ -25,11 +25,11 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSubtypeAttacksAny(&["Mount", "Vehicle"]),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Entering,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Entering,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,

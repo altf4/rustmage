@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: None,
             },
-            Instruction::LoseLife(PlayerSet::EventPlayer, 1),
+            Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
         ],
     }],
     ..CardRules::EMPTY

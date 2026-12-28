@@ -36,7 +36,7 @@ const UPKEEP_EXILE: CardRules = CardRules {
         program: &[
             Instruction::ExileGraveyardCardsThenSkip { amount: 2, skip: 2 },
             Instruction::SacrificeSource,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -47,7 +47,7 @@ const OWN_UPKEEP: TriggerCondition = TriggerCondition::AtStep {
     relation: CastRelation::You,
     guard: StepGuard::Always,
 };
-const DAMAGE_OPPONENT: &[Instruction] = &[Instruction::DamagePlayers(PlayerSet::Opponent, 2)];
+const DAMAGE_OPPONENT: &[Instruction] = &[Instruction::damage_players(PlayerSet::Opponent, 2)];
 const GIANT_UPKEEP: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[

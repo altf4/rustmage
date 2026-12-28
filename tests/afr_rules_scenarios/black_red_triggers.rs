@@ -44,7 +44,7 @@ const POWER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(20)],
+        program: &[Instruction::damage(20)],
     }],
     ..CardRules::EMPTY
 };
@@ -56,9 +56,9 @@ const ENTERED: CardRules = CardRules {
             ..ACTIVATE.cost
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::DamageScaled(
-            AmountValue::SubtypeEntriesThisTurn("Goblin"),
-        )],
+        program: &[Instruction::Damage(AmountValue::SubtypeEntriesThisTurn(
+            "Goblin",
+        ))],
         ..ACTIVATE
     }],
     ..CardRules::EMPTY
@@ -77,7 +77,7 @@ const WIGHT: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     activated: &[ActivatedAbility {
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
         ..ACTIVATE
     }],
     triggers: &[TriggeredAbility {

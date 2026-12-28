@@ -47,7 +47,7 @@ const ENTRANT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+        program: &[Instruction::gain_life(5)],
     }],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CreatureTypes(&["Giant"])),
@@ -86,7 +86,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SubtypeEntersYou("Skeleton"),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -232,7 +232,7 @@ const OBSERVE_PEER_RETURN: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherSubtypeEntersYou("Phyrexian"),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -253,7 +253,7 @@ const OBSERVE_TYPED_ENTRY_BATCH: CardRules = CardRules {
             other: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };

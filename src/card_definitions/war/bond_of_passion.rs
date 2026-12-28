@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::HASTE,
             },
             Instruction::SelectGroup(1),
-            Instruction::Damage(2),
+            Instruction::damage(2),
         ],
     ),
     ..CardRules::EMPTY

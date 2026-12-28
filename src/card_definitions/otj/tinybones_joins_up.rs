@@ -12,14 +12,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: PLAYERS,
-            program: &[Instruction::Discard(PlayerSet::Targeted, 1)],
+            program: &[Instruction::Discard(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(1),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::FilteredEntersYou(EntryPredicate::LegendaryCreature),
             targets: PLAYERS,
             program: &[
                 Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1)),
-                Instruction::LoseLife(PlayerSet::Targeted, 1),
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
             ],
         },
     ],

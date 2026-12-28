@@ -65,7 +65,7 @@ const MODAL_ENTRY: CardRules = CardRules {
             SpellMode {
                 text: "Gain one life",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
             SpellMode {
                 text: "Return up to X cards with total mana value at most X",
@@ -113,7 +113,7 @@ const BUDGETED_ENTRY: CardRules = CardRules {
             SpellMode {
                 text: "Gain life",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
             SpellMode {
                 text: "Return one card within the total",

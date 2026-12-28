@@ -24,8 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             }),
-            program: &[Instruction::DamageScaled(AmountValue::Stat(
-                StatValue::Count(CountFilter {
+            program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
+                CountFilter {
                     zone: CountZone::Graveyard,
                     relation: 0,
                     kind: 12,
@@ -34,8 +34,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     basic: false,
                     other: false,
                     cards_only: true,
-                }),
-            ))],
+                },
+            )))],
         },
         SpellMode {
             text: "Both, in printed order.",
@@ -61,7 +61,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     bonus: 0,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::DamageScaled(AmountValue::Stat(StatValue::Count(CountFilter {
+                Instruction::Damage(AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Graveyard,
                     relation: 0,
                     kind: 12,

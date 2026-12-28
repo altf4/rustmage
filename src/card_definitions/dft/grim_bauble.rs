@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -2,
-            toughness: -2,
-        }],
+        program: &[Instruction::grow(Subject::Targets, -2, -2)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -39,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Surveil(2)],
+        program: &[Instruction::surveil(2)],
         sorcery: false,
         once_per_turn: false,
     }],

@@ -11,9 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: u32::MAX,
         })),
         &[
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::IfKicked { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
     ),
     extras: &CardExtras {

@@ -10,7 +10,7 @@ const FIRST_CAST_BONUS: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfFirstSpellCastThisGame { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     ..CardRules::EMPTY

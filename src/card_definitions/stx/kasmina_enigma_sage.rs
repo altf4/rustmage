@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::GrantOtherPlaneswalkersSourceLoyaltyAbilities],
     }],
     activated: &[
-        loyalty(2, &[Instruction::Scry(1)]),
+        loyalty(2, &[Instruction::scry(1)]),
         loyalty(
             0,
             &[

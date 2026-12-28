@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(object(48)),
         &[
             Instruction::Destroy,
-            Instruction::GainLife(PlayerSet::TargetController, 4),
+            Instruction::GainLife(PlayerSet::TargetController, AmountValue::Fixed(4)),
         ],
     ),
     ..CardRules::EMPTY

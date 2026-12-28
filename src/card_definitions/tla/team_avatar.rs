@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureAttacksAlone,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Entering,
             amount: CREATURE_COUNT,
             power: 1,
@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
         targets: one(TargetRule::Creature),
-        program: &[Instruction::DamageScaled(CREATURE_COUNT)],
+        program: &[Instruction::Damage(CREATURE_COUNT)],
     }],
     ..CardRules::EMPTY
 };

@@ -23,7 +23,7 @@ const fn loyalty(
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(2, TargetPlan::NONE, &[Instruction::Scry(2)]),
+        loyalty(2, TargetPlan::NONE, &[Instruction::scry(2)]),
         loyalty(
             0,
             TargetPlan::NONE,

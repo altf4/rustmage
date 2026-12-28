@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Surveil(1),
+            Instruction::surveil(1),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::Count(CountFilter {
@@ -28,8 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::SacrificeSource,
-            Instruction::DamagePlayers(PlayerSet::Opponent, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::damage_players(PlayerSet::Opponent, 2),
+            Instruction::gain_life(2),
         ],
     }],
     ..CardRules::EMPTY

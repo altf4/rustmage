@@ -6,11 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::creature_you_control(),
             predicate: &TargetPredicate::WithoutSubtype("Human"),
         }),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Lifelink,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Lifelink,
+            1,
+        )],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

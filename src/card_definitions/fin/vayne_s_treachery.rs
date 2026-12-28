@@ -4,17 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -6,
-                toughness: -6,
-            },
+            Instruction::grow(Subject::Targets, -6, -6),
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -2,
-                toughness: -2,
-            },
+            Instruction::grow(Subject::Targets, -2, -2),
         ],
     ),
     extras: &CardExtras {

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Ruinous Rampage deals 3 damage to each opponent.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 3)],
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 3)],
         },
         SpellMode {
             text: "Exile all artifacts with mana value 3 or less.",

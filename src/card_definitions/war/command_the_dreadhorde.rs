@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: usize::MAX,
         }),
         &[
-            Instruction::DamagePlayersScaled(
+            Instruction::DamagePlayers(
                 PlayerSet::Controller,
                 AmountValue::TargetCardsTotalManaValue(0),
             ),

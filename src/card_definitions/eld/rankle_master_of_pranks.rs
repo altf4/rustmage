@@ -1,6 +1,6 @@
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Each, 1);
-const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Each, 1);
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Each, 1);
+const DISCARD: Instruction = Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1));
+const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(1));
+const DRAW: Instruction = Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(1));
 const SACRIFICE: Instruction = Instruction::EachPlayerSacrificesCreatures(1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

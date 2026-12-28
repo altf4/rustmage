@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 group: 0,
                 value: StatValue::ControllerHandSize,
             }),
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 power: -1,
                 toughness: -1,

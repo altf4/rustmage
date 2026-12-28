@@ -31,11 +31,7 @@ const REMOVE_LORE: Instruction = Instruction::RemoveCounter {
     subject: Subject::Targets,
     kind: CounterKind::Lore,
 };
-const ADD_LORE: Instruction = Instruction::PutCounters {
-    subject: Subject::Targets,
-    kind: CounterKind::Lore,
-    amount: 1,
-};
+const ADD_LORE: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::Lore, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

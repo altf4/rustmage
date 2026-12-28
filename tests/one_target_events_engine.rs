@@ -18,15 +18,12 @@ const LISTENER: CardRules = CardRules {
 const TWO_GROUPS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[CREATURE, CREATURE]),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
 const BARGAIN: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     extras: &CardExtras {
         bargain_reduction: Some(1),
         bargain_targets: Some(TargetPlan::Single(CREATURE)),
@@ -384,7 +381,7 @@ fn opposing_target_acquisitions_group_player_and_permanents_including_the_source
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::OpponentTargetsControllerOrPermanents,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 2)],
+            program: &[Instruction::damage_players(PlayerSet::EventPlayer, 2)],
         }],
         ..CardRules::EMPTY
     };
@@ -404,10 +401,7 @@ fn opposing_target_acquisitions_group_player_and_permanents_including_the_source
         },
     ]));
     const PAIR: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::Groups(&[ANY, ANY]),
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::Groups(&[ANY, ANY]), &[Instruction::draw(1)]),
         ..CardRules::EMPTY
     };
     let card = Card::from_name("Opt").unwrap();

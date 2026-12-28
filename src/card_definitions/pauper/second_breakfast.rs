@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 2,
         }),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 2, 1),
             Instruction::create_tokens(Card::from_catalogue_id(5246), 1),
         ],
     ),

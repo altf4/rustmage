@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: None,
             },
-            Instruction::Discard(PlayerSet::Opponent, 1),
+            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
         ],
     ),
     extras: &CardExtras {

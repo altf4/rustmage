@@ -8,7 +8,7 @@ const BY_DEFENDER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(1),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -17,7 +17,7 @@ const WITH_COUNTERS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCounteredCreaturesAttackDeclaration,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

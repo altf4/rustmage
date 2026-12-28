@@ -12,12 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::Creature),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -3,
-                toughness: -3,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::grow(Subject::Targets, -3, -3),
+            Instruction::draw(1),
         ],
         once_per_turn: false,
         sorcery: false,

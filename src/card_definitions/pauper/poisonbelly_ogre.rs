@@ -6,7 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             other: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::EventObjectController, 1)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::EventObjectController,
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };

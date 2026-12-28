@@ -30,10 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..TAP
             },
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::Discard(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::draw(1), Instruction::discard(1)],
             ..TAP_ABILITY
         },
         ActivatedAbility {
@@ -42,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..TAP
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             ..TAP_ABILITY
         },
         ActivatedAbility {

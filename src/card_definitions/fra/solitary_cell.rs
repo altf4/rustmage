@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,
     }],

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSubtypeAttacksAlone(&["Samurai", "Warrior"]),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Entering,
             amount: AmountValue::Stat(StatValue::CountUnion(&[
                 CountFilter {

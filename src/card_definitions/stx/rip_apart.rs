@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Damage a creature or planeswalker",
             targets: one(object(1 | 64)),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
         SpellMode {
             text: "Destroy an artifact or enchantment",

@@ -14,11 +14,11 @@ const RED_COUNTER: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::PutCounters {
-        subject: Subject::Source,
-        kind: CounterKind::PlusOne,
-        amount: 1,
-    }],
+    program: &[Instruction::put_counters(
+        Subject::Source,
+        CounterKind::PlusOne,
+        1,
+    )],
     cycling: false,
     exhaust: false,
     once_per_turn: false,

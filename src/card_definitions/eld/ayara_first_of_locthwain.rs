@@ -6,8 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::gain_life(1),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

@@ -13,7 +13,7 @@ const RESPONSE_SPELL: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::OpponentsSacrificeMatchingPaidCardTypes,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {

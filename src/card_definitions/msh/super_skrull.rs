@@ -44,17 +44,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             [0, 0, 0, 0, 1, 0],
             3,
             TargetPlan::NONE,
-            &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 4,
-                toughness: 4,
-            }],
+            &[Instruction::grow(Subject::Source, 4, 4)],
         ),
         activated(
             [0, 0, 0, 1, 0, 0],
             4,
             one(TargetRule::Creature),
-            &[Instruction::Damage(4)],
+            &[Instruction::damage(4)],
         ),
         activated(
             [0, 1, 0, 0, 0, 0],
@@ -62,7 +58,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one(TargetRule::Player {
                 opponent_only: false,
             }),
-            &[Instruction::Draw(PlayerSet::Targeted, 4)],
+            &[Instruction::Draw(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(4),
+            )],
         ),
     ],
     ..CardRules::EMPTY

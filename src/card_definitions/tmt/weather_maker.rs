@@ -73,7 +73,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: None,
             },
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
             sorcery: false,
             once_per_turn: false,
         },
@@ -81,11 +81,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LandEntersYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Charge,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

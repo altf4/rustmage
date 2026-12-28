@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::Oil,
                 skip: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Entering,
-                kind: CounterKind::Oil,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Entering, CounterKind::Oil, 1),
         ],
     }],
     ..CardRules::EMPTY

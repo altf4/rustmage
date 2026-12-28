@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: one(TargetRule::Creature),
-            program: &[Instruction::GrowScaled {
+            program: &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: one(TargetRule::Creature),
-            program: &[Instruction::GrowScaled {
+            program: &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

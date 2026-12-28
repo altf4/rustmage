@@ -33,7 +33,7 @@ const GRANT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YouForetell,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::ControllerForetoldCards),
         )],
@@ -45,9 +45,9 @@ const VARIABLE: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfSpellWasForetold { skip: 2 },
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
             Instruction::Skip(1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     extras: &CardExtras {

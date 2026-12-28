@@ -22,11 +22,11 @@ const fn ability(
         once_per_turn: false,
     }
 }
-const COUNTER: &[Instruction] = &[Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-}];
+const COUNTER: &[Instruction] = &[Instruction::put_counters(
+    Subject::Source,
+    CounterKind::PlusOne,
+    1,
+)];
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
@@ -52,7 +52,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ExhaustAbilityActivated,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -64,7 +64,7 @@ const GRAVE_OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::ExhaustAbilityActivated,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -446,7 +446,7 @@ fn delayed_exhaust_copy_allows_retarget_and_owned_raw_index_restore() {
         effect: Effect::Creature(2, 2),
         activated: &[ActivatedAbility {
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            ..ability(true, ActivationCost::ZERO, &[Instruction::Damage(2)])
+            ..ability(true, ActivationCost::ZERO, &[Instruction::damage(2)])
         }],
         extras: &CardExtras {
             exhaust_mask: 1,
@@ -554,7 +554,7 @@ fn external_exhaust_grants_keep_separate_use_keys_from_recipient_and_other_grant
         activated: &[ability(
             true,
             ActivationCost::ZERO,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            &[Instruction::gain_life(1)],
         )],
         extras: &CardExtras {
             exhaust_mask: 1,
@@ -624,7 +624,7 @@ fn exhaust_event_waits_for_every_suspended_activation_cost_and_survives_counteri
         activated: &[ability(
             true,
             ActivationCost::ZERO,
-            &[Instruction::GainLife(PlayerSet::Controller, 5)],
+            &[Instruction::gain_life(5)],
         )],
         extras: &CardExtras {
             exhaust_mask: 1,

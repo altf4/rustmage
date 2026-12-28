@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
         }),
         &[
-            Instruction::LoseLife(PlayerSet::Targeted, 4),
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(4)),
+            Instruction::gain_life(4),
         ],
     ),
     activated: &[ActivatedAbility {

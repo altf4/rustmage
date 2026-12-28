@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfLeaves,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::PutHandPermanent {
                 maximum: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

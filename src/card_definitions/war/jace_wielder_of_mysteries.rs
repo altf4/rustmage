@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2)),
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
             ..LOYALTY
         },
@@ -41,10 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-8),
                 ..ActivationCost::ZERO
             },
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 7),
-                Instruction::WinIfLibraryEmpty,
-            ],
+            program: &[Instruction::draw(7), Instruction::WinIfLibraryEmpty],
             ..LOYALTY
         },
     ],

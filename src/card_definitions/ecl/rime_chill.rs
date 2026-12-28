@@ -32,12 +32,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::Tap,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Stun,
-                amount: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
+            Instruction::draw(1),
         ],
     ),
     static_groups: GROUPS,

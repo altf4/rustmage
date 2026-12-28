@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kinds: 4 | 8,
                 ability: 0,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     triggers: &[TriggeredAbility {
@@ -21,9 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         }),
-        program: &[Instruction::DamageScaled(
-            AmountValue::DiscardedCardManaValue,
-        )],
+        program: &[Instruction::Damage(AmountValue::DiscardedCardManaValue)],
     }],
     ..CardRules::EMPTY
 };

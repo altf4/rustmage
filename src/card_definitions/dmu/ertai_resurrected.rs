@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 targets: one(TargetRule::Union(&[TargetRule::Spell, TargetRule::Ability])),
                 program: &[
                     Instruction::Counter,
-                    Instruction::Draw(PlayerSet::TargetController, 1),
+                    Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(1)),
                 ],
             },
             SpellMode {
@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 program: &[
                     Instruction::Destroy,
-                    Instruction::Draw(PlayerSet::TargetController, 1),
+                    Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(1)),
                 ],
             },
         ])],

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             program: &[
                 Instruction::DiscardHand(PlayerSet::Controller),
-                Instruction::DrawScaled(PlayerSet::Controller, AmountValue::TargetPlayerHandSize),
+                Instruction::Draw(PlayerSet::Controller, AmountValue::TargetPlayerHandSize),
             ],
         },
         SpellMode {

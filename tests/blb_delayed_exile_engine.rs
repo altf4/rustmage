@@ -150,7 +150,7 @@ const HAWK: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayersScaled(
+            program: &[Instruction::DamagePlayers(
                 PlayerSet::Opponent,
                 AmountValue::Multiple {
                     value: &AmountValue::DelayedExiledCardCount,

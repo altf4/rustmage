@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Source, 1, 2),
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::CANT_BE_BLOCKED,

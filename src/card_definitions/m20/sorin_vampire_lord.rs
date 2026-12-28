@@ -27,11 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 0,
                 max: 1,
             }),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow(Subject::Targets, 2, 0)],
             sorcery: true,
             ..ACTIVATION
         },
@@ -41,10 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Any),
-            program: &[
-                Instruction::Damage(4),
-                Instruction::GainLife(PlayerSet::Controller, 4),
-            ],
+            program: &[Instruction::damage(4), Instruction::gain_life(4)],
             sorcery: true,
             ..ACTIVATION
         },

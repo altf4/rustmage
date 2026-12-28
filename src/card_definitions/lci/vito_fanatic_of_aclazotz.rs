@@ -12,9 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfThisAbilityResolutionNumber { number: 1, skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
-            Instruction::LoseLife(PlayerSet::Opponent, 2),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
             Instruction::IfThisAbilityResolutionNumber { number: 3, skip: 1 },
             Instruction::create_tokens(Card(5578), 1),
         ],

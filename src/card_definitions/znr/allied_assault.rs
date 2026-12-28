@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 2,
         }),
-        &[Instruction::GrowScaled {
+        &[Instruction::Grow {
             subject: Subject::Targets,
             amount: AmountValue::Stat(StatValue::PartySize),
             power: 1,

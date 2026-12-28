@@ -21,7 +21,10 @@ const DRAW_THEN_DESTROY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::ControllingMulticoloredCreature, 1),
+            Instruction::Draw(
+                PlayerSet::ControllingMulticoloredCreature,
+                AmountValue::Fixed(1),
+            ),
             Instruction::MoveBattlefield {
                 filters: &[BattlefieldFilter {
                     kinds: 1,

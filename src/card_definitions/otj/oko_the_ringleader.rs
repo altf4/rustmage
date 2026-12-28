@@ -46,14 +46,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cost: loyalty(1),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
+                Instruction::draw(2),
                 Instruction::If {
                     guard: StepGuard::CommittedCrimeThisTurn,
                     skip: 2,
                 },
-                Instruction::Discard(PlayerSet::Controller, 1),
+                Instruction::discard(1),
                 Instruction::Skip(1),
-                Instruction::Discard(PlayerSet::Controller, 2),
+                Instruction::discard(2),
             ],
             sorcery: true,
             once_per_turn: false,

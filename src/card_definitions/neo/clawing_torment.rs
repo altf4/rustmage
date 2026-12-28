@@ -43,7 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::lose_life(1)],
     }],
     ..CardRules::EMPTY
 };

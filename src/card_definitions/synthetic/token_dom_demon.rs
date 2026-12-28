@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::DamagePlayers(PlayerSet::Controller, 6),
+            Instruction::damage_players(PlayerSet::Controller, 6),
         ],
     }],
     ..CardRules::EMPTY

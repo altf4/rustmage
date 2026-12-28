@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::create_tokens(Card(5298), 1),
-            Instruction::Surveil(1),
+            Instruction::surveil(1),
         ],
     ),
     extras: &CardExtras {

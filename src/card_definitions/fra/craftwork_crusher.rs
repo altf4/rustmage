@@ -21,24 +21,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Deal 4 damage to target creature or planeswalker; create a Cadet.",
                 targets: DAMAGE_TARGET,
                 program: &[
-                    Instruction::Damage(4),
+                    Instruction::damage(4),
                     Instruction::create_tokens(Card(5298), 1),
                 ],
             },
             SpellMode {
                 text: "Deal 4 damage to target creature or planeswalker; draw a card.",
                 targets: DAMAGE_TARGET,
-                program: &[
-                    Instruction::Damage(4),
-                    Instruction::Draw(PlayerSet::Controller, 1),
-                ],
+                program: &[Instruction::damage(4), Instruction::draw(1)],
             },
             SpellMode {
                 text: "Create a Cadet; draw a card.",
                 targets: TargetPlan::NONE,
                 program: &[
                     Instruction::create_tokens(Card(5298), 1),
-                    Instruction::Draw(PlayerSet::Controller, 1),
+                    Instruction::draw(1),
                 ],
             },
         ])],

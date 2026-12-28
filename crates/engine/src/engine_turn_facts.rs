@@ -802,7 +802,7 @@ fn trigger_uses_facts(ability: &TriggeredAbility) -> bool {
         || ability.program.iter().any(|i| {
             matches!(
                 i,
-                Instruction::DrawScaled(_, AmountValue::CastCardTypeCount)
+                Instruction::Draw(_, AmountValue::CastCardTypeCount)
                     | Instruction::SkipIfFaceDownEntryOrTurnUp(_)
             )
         })

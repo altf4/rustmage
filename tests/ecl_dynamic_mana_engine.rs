@@ -46,10 +46,7 @@ const WICKER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 const AURA: CardRules = CardRules {
@@ -1003,7 +1000,7 @@ fn separate_tap_paid_in_advance_can_consume_the_planned_activation_tap() {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             ..BASE
         }],
         ..CardRules::EMPTY
@@ -1213,7 +1210,7 @@ fn acquired_separate_tap_mana_is_unique_and_consumes_the_chosen_tap_before_payme
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             ..BASE
         }],
         ..CardRules::EMPTY

@@ -4,12 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfCycled,
             targets: one(TargetRule::Any),
-            program: &[Instruction::May { skip: 1 }, Instruction::Damage(1)],
+            program: &[Instruction::May { skip: 1 }, Instruction::damage(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::Any),
-            program: &[Instruction::May { skip: 1 }, Instruction::Damage(1)],
+            program: &[Instruction::May { skip: 1 }, Instruction::damage(1)],
         },
     ],
     activated: &[ActivatedAbility {
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

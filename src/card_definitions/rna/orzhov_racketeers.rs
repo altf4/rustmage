@@ -10,7 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one_or_more: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Discard(PlayerSet::DamagedPlayer, 1)],
+            program: &[Instruction::Discard(
+                PlayerSet::DamagedPlayer,
+                AmountValue::Fixed(1),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,

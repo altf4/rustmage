@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::ShuffleGraveyardTargetsIntoOwnersLibraries { cards_group: 0 },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     extras: &CardExtras {

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     Keywords::PROTECTION_GREEN,
                 ],
             },
-            Instruction::Scry(1),
+            Instruction::scry(1),
         ],
     ),
     ..CardRules::EMPTY

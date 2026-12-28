@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(object(1 | 64)),
-        program: &[Instruction::DamageScaled(SHRINES)],
+        program: &[Instruction::Damage(SHRINES)],
         cycling: false,
         exhaust: false,
         sorcery: false,

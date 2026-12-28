@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Deal 2 damage to target creature",
                 targets: one(TargetRule::Creature),
-                program: &[Instruction::Damage(2)],
+                program: &[Instruction::damage(2)],
             },
             SpellMode {
                 text: "Destroy target colorless nonland permanent",

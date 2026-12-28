@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SurveilScaled(AmountValue::Stat(StatValue::Count(CountFilter {
+            Instruction::Surveil(AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,
                 kind: 16,
@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 other: false,
                 cards_only: false,
             }))),
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
         ],
     ),
     ..CardRules::EMPTY

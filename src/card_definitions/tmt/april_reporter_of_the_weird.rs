@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[
-            Instruction::DrawDamageAmount,
-            Instruction::Discard(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::DrawDamageAmount, Instruction::discard(1)],
     }],
     activated: &[],
     enters: Counters {

@@ -38,7 +38,7 @@ const TORCH: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            program: &[Instruction::Damage(2)],
+            program: &[Instruction::damage(2)],
         },
     ],
     ..CardRules::EMPTY
@@ -77,7 +77,7 @@ const BLUNDERBUSS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(CREATURE)),
-            program: &[Instruction::DamageScaled(AmountValue::SourcePower)],
+            program: &[Instruction::Damage(AmountValue::SourcePower)],
         },
     ],
     ..CardRules::EMPTY
@@ -140,10 +140,7 @@ const SACRIFICE_VAMPIRE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[
-            Instruction::Damage(3),
-            Instruction::GainLife(PlayerSet::Controller, 3),
-        ],
+        program: &[Instruction::damage(3), Instruction::gain_life(3)],
     }],
     extras: &CardExtras {
         starting_loyalty: 4,

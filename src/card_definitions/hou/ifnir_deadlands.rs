@@ -50,11 +50,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::MinusOne,
-                amount: 2,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::MinusOne,
+                2,
+            )],
             sorcery: true,
             ..COLORLESS
         },

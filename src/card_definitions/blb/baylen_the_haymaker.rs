@@ -32,17 +32,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             cost: tap_tokens(3),
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             ..BASE
         },
         ActivatedAbility {
             cost: tap_tokens(4),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 3,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 3),
                 Instruction::GrantKeywords {
                     subject: Subject::Source,
                     keywords: Keywords::TRAMPLE,

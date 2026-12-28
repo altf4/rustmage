@@ -53,9 +53,9 @@ const TRAPS: CardRules = CardRules {
                 ]),
                 skip: 2,
             },
-            Instruction::LoseLife(PlayerSet::Targeted, 1),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::Skip(1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::lose_life(1),
         ],
     ),
     ..CardRules::EMPTY

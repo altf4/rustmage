@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Sensors — Draw two cards.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+                program: &[Instruction::draw(2)],
             },
             SpellMode {
                 text: "Transport — Create two 1/1 red Officer creature tokens.",

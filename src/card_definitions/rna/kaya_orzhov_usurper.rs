@@ -46,7 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[
                 Instruction::ExileGraveTargets,
                 Instruction::IfExiledCreature { skip: 1 },
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
             ],
         ),
         loyalty(
@@ -82,8 +82,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         cards_only: true,
                     }),
                 }),
-                Instruction::DamageScaled(AmountValue::MovedCount),
-                Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+                Instruction::Damage(AmountValue::MovedCount),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
             ],
         ),
     ],

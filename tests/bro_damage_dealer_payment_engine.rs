@@ -22,7 +22,7 @@ const OBSERVER: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::EventPlayer, 1),
+            Instruction::Draw(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
         ],
     }],
     ..CardRules::EMPTY

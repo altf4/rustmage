@@ -52,10 +52,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             cost: loyalty(2),
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GainLife(PlayerSet::Controller, 3),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::gain_life(3), Instruction::draw(1)],
             sorcery: true,
             once_per_turn: false,
         },

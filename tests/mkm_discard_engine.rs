@@ -11,7 +11,7 @@ const DISCARD_CHOICE: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
             Instruction::DiscardOneMatchingOr {
                 filter: SearchFilter::AnyOf(&[
                     SearchFilter::Kinds(4 | 8),

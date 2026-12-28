@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Parch deals 2 damage to any target.",
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(2)],
+            program: &[Instruction::damage(2)],
         },
         SpellMode {
             text: "Parch deals 4 damage to target blue creature.",
@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Creature,
                 predicate: &TargetPredicate::Colors(2),
             }),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
     ]),
     ..CardRules::EMPTY

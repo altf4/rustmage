@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
-            Instruction::Surveil(1),
-        ],
+        program: &[Instruction::gain_life(1), Instruction::surveil(1)],
     }],
     extras: &CardExtras {
         disguise_cost: Some(ManaCost {

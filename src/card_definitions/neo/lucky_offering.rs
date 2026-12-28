@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: 3,
         }),
-        &[
-            Instruction::Destroy,
-            Instruction::GainLife(PlayerSet::Controller, 3),
-        ],
+        &[Instruction::Destroy, Instruction::gain_life(3)],
     ),
     ..CardRules::EMPTY
 };

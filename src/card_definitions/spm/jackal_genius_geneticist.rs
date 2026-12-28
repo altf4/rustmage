@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 retarget: false,
                 modification: CapturedSpellModification::Nonlegendary,
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     ..CardRules::EMPTY

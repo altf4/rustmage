@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::DestroyWithoutRegeneration,
             Instruction::IfKicked { skip: 1 },
-            Instruction::DamagePlayersScaled(
+            Instruction::DamagePlayers(
                 PlayerSet::TargetController,
                 AmountValue::TargetCreaturePower,
             ),

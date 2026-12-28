@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
             ..ABILITY
         },
     ],

@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             exhaust: false,
@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 3)],
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 3)],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             exhaust: false,

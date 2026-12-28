@@ -39,7 +39,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Opponent, 3)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(3),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::When {
@@ -62,7 +65,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     skip: 1,
                 },
                 Instruction::Skip(1),
-                Instruction::LoseLife(PlayerSet::Opponent, 3),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
             ],
         },
     ],
@@ -79,7 +82,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Charge,
             amount: AmountValue::TappedCostCreaturePower,

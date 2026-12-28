@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 2,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow(Subject::Source, 2, 0)],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,
@@ -24,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDamaged,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::DamageScaled(AmountValue::DamageReceivedAmount)],
+        program: &[Instruction::Damage(AmountValue::DamageReceivedAmount)],
     }],
     extras: &CardExtras {
         transforming_double_face: true,

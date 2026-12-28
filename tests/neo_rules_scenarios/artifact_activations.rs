@@ -40,13 +40,13 @@ const PAY_TAP: ActivationCost = ActivationCost { tap: true, ..PAY };
 const MACHINE: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ability(PAY, &[Instruction::GainLife(PlayerSet::Controller, 1)]),
+        ability(PAY, &[Instruction::gain_life(1)]),
         ability(
             ActivationCost {
                 colored: WHITE,
                 ..PAY
             },
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            &[Instruction::gain_life(1)],
         ),
         ActivatedAbility {
             origin: ActivationOrigin::Hand,
@@ -55,7 +55,7 @@ const MACHINE: CardRules = CardRules {
                     discard: true,
                     ..ActivationCost::ZERO
                 },
-                &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                &[Instruction::gain_life(1)],
             )
         },
     ],
@@ -230,10 +230,7 @@ const SACRIFICE_OTHER: ActivationCost = ActivationCost {
 const OUTLET: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
-        ability(
-            SACRIFICE_OTHER,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
+        ability(SACRIFICE_OTHER, &[Instruction::gain_life(1)]),
         ability(
             SACRIFICE_OTHER,
             &[Instruction::AddMana(ManaProduction::Fixed(WHITE))],

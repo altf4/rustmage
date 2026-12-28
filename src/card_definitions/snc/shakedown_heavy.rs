@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 player: PlayerSet::EventPlayer,
                 skip: 3,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::UntapSource,
             Instruction::RemoveFromCombat(Subject::Source),
         ],

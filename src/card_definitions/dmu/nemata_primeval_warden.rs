@@ -40,11 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(saprolings(1)),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 2,
-                toughness: 2,
-            }],
+            program: &[Instruction::grow(Subject::Source, 2, 2)],
             ..ABILITY
         },
         ActivatedAbility {
@@ -55,7 +51,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(saprolings(2)),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             ..ABILITY
         },
     ],

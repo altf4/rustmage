@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::Damage(1)]),
+    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::damage(1)]),
     extras: &CardExtras {
         flashback_cost: Some(ManaCost {
             colored: [0, 0, 0, 1, 0, 0],

@@ -12,12 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: u32::MAX,
         })),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::grow(Subject::Targets, 1, 1),
+            Instruction::draw(1),
         ],
     ),
     triggers: &[TriggeredAbility {

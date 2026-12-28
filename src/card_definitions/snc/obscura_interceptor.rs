@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Connive {
-                    subject: Subject::Source,
-                    amount: 1,
-                },
+                Instruction::connive(Subject::Source, 1),
                 Instruction::Reflexive { ability: 1 },
             ],
         },

@@ -6,18 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         &[
             Instruction::GiveGift,
-            Instruction::Draw(PlayerSet::Targeted, 3),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(3)),
             Instruction::IfGift {
                 promised: true,
                 skip: 3,
             },
             Instruction::SelectGroup(1),
             Instruction::Tap,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Stun,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
         ],
     ),
     triggers: &[],

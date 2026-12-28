@@ -29,11 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(OPPOSING_CREATURE),
             ]),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::power_damage(&[0], 1),
             ],
         },

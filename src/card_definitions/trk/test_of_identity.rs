@@ -18,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::Subtype("Klingon"),
             }),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 1,
-                    toughness: 1,
-                },
+                Instruction::grow(Subject::Targets, 1, 1),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::DOUBLE_STRIKE,
@@ -42,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 2),
+                Instruction::draw(2),
             ],
         },
     ]),

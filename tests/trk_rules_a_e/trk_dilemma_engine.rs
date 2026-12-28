@@ -13,12 +13,12 @@ const EMPTY: SpellMode = SpellMode {
 const ONE: SpellMode = SpellMode {
     text: "Gain one life",
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
 };
 const TWO: SpellMode = SpellMode {
     text: "Gain two life",
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+    program: &[Instruction::gain_life(2)],
 };
 const MODAL_SPELL: CardRules = CardRules {
     effect: Effect::Modal(&[EMPTY, ONE, TWO]),
@@ -31,7 +31,7 @@ const OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::FaceDilemma(CastRelation::You),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {
@@ -78,7 +78,7 @@ const COPY_SPELL: CardRules = CardRules {
 const COUNT_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::DilemmasFacedThisTurn),
         )],
@@ -90,7 +90,7 @@ const OPPONENT_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FaceDilemma(CastRelation::Opponent),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };

@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -4,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, -4, 0),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Sum(&[
                     AmountValue::Stat(StatValue::Count(CountFilter {
@@ -73,7 +69,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

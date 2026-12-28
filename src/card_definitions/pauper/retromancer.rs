@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             spells_only: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(
+        program: &[Instruction::damage_players(
             PlayerSet::RelatedStackController,
             3,
         )],

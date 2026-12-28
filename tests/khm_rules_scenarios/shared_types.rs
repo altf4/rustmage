@@ -18,12 +18,8 @@ const KIN: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
-            Instruction::Scry(1),
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+            Instruction::scry(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -37,7 +33,7 @@ const SAGE: CardRules = CardRules {
             SpellMode {
                 text: "Lose life",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::LoseLifeScaled(
+                program: &[Instruction::LoseLife(
                     PlayerSet::Opponent,
                     AmountValue::Stat(GROUP),
                 )],
@@ -45,7 +41,7 @@ const SAGE: CardRules = CardRules {
             SpellMode {
                 text: "Gain life",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLifeScaled(
+                program: &[Instruction::GainLife(
                     PlayerSet::Controller,
                     AmountValue::Stat(GROUP),
                 )],

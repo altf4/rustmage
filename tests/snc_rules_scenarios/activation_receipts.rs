@@ -7,16 +7,9 @@ const FIXER_COST: Mana = [0, 0, 0, 1, 1, 0];
 const THREE_COLORS: Mana = [1, 0, 0, 1, 1, 0];
 const TWO_COLORS: Mana = [0, 0, 0, 1, 1, 1];
 const TREASURE: Card = Card::from_catalogue_id(5302);
-const PUT_COUNTER: Instruction = Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
-const TEMPORARY_GROWTH: Instruction = Instruction::Grow {
-    subject: Subject::Source,
-    power: 1,
-    toughness: 1,
-};
+const PUT_COUNTER: Instruction =
+    Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1);
+const TEMPORARY_GROWTH: Instruction = Instruction::grow(Subject::Source, 1, 1);
 const FIXER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {

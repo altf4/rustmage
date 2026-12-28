@@ -88,8 +88,8 @@ const DEFEND_WALKERS: CardRules = CardRules {
         condition: TriggerCondition::OpponentAttacksControlledPlaneswalker,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayers(PlayerSet::EventPlayer, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::damage_players(PlayerSet::EventPlayer, 2),
+            Instruction::gain_life(2),
         ],
     }],
     ..CardRules::EMPTY

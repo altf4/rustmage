@@ -39,12 +39,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Knowledge,
-                amount: 1,
-            },
-            Instruction::DrawScaled(
+            Instruction::put_counters(Subject::Source, CounterKind::Knowledge, 1),
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::SourceCounterQuantity(CounterKind::Knowledge),
             ),

@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::create_tokens(Card(5312), 1),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Plan,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::Plan, 1),
             ],
         },
         TriggeredAbility {

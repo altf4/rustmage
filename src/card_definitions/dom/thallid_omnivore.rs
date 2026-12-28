@@ -18,16 +18,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Source, 2, 2),
             Instruction::IfSacrificedCreatureSubtype {
                 subtype: "Saproling",
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     }],
     ..CardRules::EMPTY

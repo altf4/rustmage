@@ -46,12 +46,12 @@ fn paying_life_for_a_reflexive_trigger_precedes_target_selection() {
 fn costs(audit: &mut Audit) {
     const PAY: CardRules = spell(&[
         May { skip: 1 },
-        GainLife(PlayerSet::Controller, 1),
+        Instruction::gain_life(1),
         MayPayGenericX {
             maximum: Some(AmountValue::Fixed(4)),
             skip: 1,
         },
-        GainLife(PlayerSet::Controller, 1),
+        Instruction::gain_life(1),
         MayPayCosts {
             costs: &[ResolutionCost {
                 life: Some(AmountValue::Fixed(2)),
@@ -59,7 +59,7 @@ fn costs(audit: &mut Audit) {
             }],
             skip: 1,
         },
-        Draw(PlayerSet::Controller, 1),
+        Instruction::draw(1),
     ]);
     let mut t = Deal::new(&["Opt"]).rules("Opt", &PAY).start(audit);
     t.resolve("Opt");
@@ -173,10 +173,7 @@ fn connive(audit: &mut Audit) {
                     subject: Subject::Targets,
                     choices: &[Keywords::FLYING, Keywords::TRAMPLE],
                 },
-                Connive {
-                    subject: Subject::Targets,
-                    amount: 1,
-                },
+                Instruction::connive(Subject::Targets, 1),
             ],
         ),
         ..CardRules::EMPTY
@@ -229,7 +226,7 @@ fn controlled_players_own_discard(audit: &mut Audit) {
         ..CardRules::EMPTY
     };
     const PROTECTED_LOOTER: CardRules = CardRules {
-        activated: &[ability(&[Discard(PlayerSet::Controller, 1)])],
+        activated: &[ability(&[Instruction::discard(1)])],
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,

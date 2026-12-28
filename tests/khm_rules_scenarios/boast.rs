@@ -7,7 +7,7 @@ const BOAST: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Boast,
     origin: ActivationOrigin::Battlefield,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    program: &[Instruction::gain_life(3)],
     sorcery: false,
     cycling: false,
     exhaust: false,
@@ -48,7 +48,10 @@ const RAIDER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BoastActivatedBy(CastRelation::You),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::EventPlayer, 1)],
+        program: &[Instruction::GainLife(
+            PlayerSet::EventPlayer,
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };

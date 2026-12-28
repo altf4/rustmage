@@ -42,12 +42,12 @@ const OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CountersPlacedOnRecipientByYou,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Proliferated(CastRelation::You),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 10)],
+            program: &[Instruction::gain_life(10)],
         },
     ],
     ..CardRules::EMPTY

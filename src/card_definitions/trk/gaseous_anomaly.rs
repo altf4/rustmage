@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
+                Instruction::draw(2),
                 Instruction::create_tapped_tokens(Card(6009), 1),
             ],
             sorcery: false,

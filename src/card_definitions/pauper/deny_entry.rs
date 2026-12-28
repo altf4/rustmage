@@ -6,8 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::Counter,
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::draw(1),
+            Instruction::discard(1),
         ],
     ),
     ..CardRules::EMPTY

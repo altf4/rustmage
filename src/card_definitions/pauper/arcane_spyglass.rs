@@ -14,12 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             origin: ActivationOrigin::Battlefield,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Charge,
-                    amount: 1,
-                },
+                Instruction::draw(1),
+                Instruction::put_counters(Subject::Source, CounterKind::Charge, 1),
             ],
             sorcery: false,
             cycling: false,
@@ -34,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             sorcery: false,
             cycling: false,
             exhaust: false,

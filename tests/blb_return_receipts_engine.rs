@@ -17,7 +17,7 @@ const CACHE: CardRules = CardRules {
                 },
                 destination: MilledDestination::HandAndCountSubtype("Squirrel"),
             }),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY
@@ -44,11 +44,7 @@ const ELDER: CardRules = CardRules {
                 minimum: 1,
                 skip: 2,
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::Skip(2),
             Instruction::MayIfSourceOnBattlefield { skip: 1 },
             Instruction::ReturnSourceToHand(TargetZone::Battlefield),

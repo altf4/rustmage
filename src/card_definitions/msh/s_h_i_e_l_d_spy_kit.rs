@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::EquippedAttacksAlone,
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapEventObject, Instruction::Scry(1)],
+        program: &[Instruction::UntapEventObject, Instruction::scry(1)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

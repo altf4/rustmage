@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::AttachedDealtCombatDamage,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Loyalty,
             amount: AmountValue::CreatureCombatDamageAmount,
@@ -55,18 +55,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             &[
                 Instruction::AttachSource,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             ],
         ),
-        ability(
-            -5,
-            TargetPlan::NONE,
-            &[Instruction::Draw(PlayerSet::Controller, 2)],
-        ),
+        ability(-5, TargetPlan::NONE, &[Instruction::draw(2)]),
         ability(
             -10,
             TargetPlan::NONE,

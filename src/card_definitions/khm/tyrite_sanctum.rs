@@ -35,11 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subject: Subject::Targets,
                     types: &["God"],
                 },
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             ],
             ..TAP
         },
@@ -55,11 +51,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &object(0),
                 predicate: &TargetPredicate::Subtype("God"),
             }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Indestructible,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Indestructible,
+                1,
+            )],
             ..TAP
         },
     ],

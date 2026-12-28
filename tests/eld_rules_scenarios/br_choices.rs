@@ -44,7 +44,7 @@ fn costs_use_current_color_and_subtypes_at_announcement_and_payment() {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -69,7 +69,7 @@ fn costs_use_current_color_and_subtypes_at_announcement_and_payment() {
                     }],
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         ),
         ..CardRules::EMPTY
@@ -219,7 +219,7 @@ fn choosing_an_ally_pays_the_damage_instruction_even_when_prevented() {
                     amount: 1,
                     optional_skip: Some(1),
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         }],
         ..CardRules::EMPTY
@@ -269,7 +269,7 @@ fn private_order_uses_only_surviving_graveyard_targets() {
             }),
             &[
                 Instruction::PutOwnGraveyardTargetsOnTop,
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         ),
         ..CardRules::EMPTY

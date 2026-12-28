@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Tap,
             Instruction::Mill(PlayerSet::TargetController, MillAmount::Fixed(2)),
             Instruction::PreventNextControllerUntap(Subject::Targets),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

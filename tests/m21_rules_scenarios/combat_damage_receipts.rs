@@ -8,7 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const DAMAGE: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLifeScaled(
+    program: &[Instruction::GainLife(
         PlayerSet::Controller,
         AmountValue::DamageEventAmount,
     )],

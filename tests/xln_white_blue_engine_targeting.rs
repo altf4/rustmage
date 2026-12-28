@@ -32,7 +32,10 @@ const TARGETED_ACTIVATION: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {
         targets: ONE_PLAYER,
-        program: &[Instruction::LoseLife(PlayerSet::Targeted, 1)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(1),
+        )],
         cost: ActivationCost::ZERO,
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
@@ -274,7 +277,7 @@ const BLINK_FOR_PIRATE: CardRules = CardRules {
             Instruction::BlinkFollowingPublicMoveRememberExiledSubtype(CreatureType::printed(
                 "Pirate",
             )),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     ),
     ..CardRules::EMPTY
@@ -576,7 +579,7 @@ const WIDTH_CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(Tar
 const WIDTH_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         WIDTH_CREATURE_TARGET,
-        &[Instruction::DamageScaled(AmountValue::Fixed(1))],
+        &[Instruction::Damage(AmountValue::Fixed(1))],
     ),
     ..CardRules::EMPTY
 };
@@ -588,7 +591,7 @@ const WIDTH_ACTIVATION: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: WIDTH_CREATURE_TARGET,
-        program: &[Instruction::DamageScaled(AmountValue::Fixed(1))],
+        program: &[Instruction::Damage(AmountValue::Fixed(1))],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         sorcery: false,

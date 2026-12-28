@@ -35,18 +35,9 @@ const FORK_RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        room(
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
-        room(
-            TargetPlan::NONE,
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
-        room(
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 2)],
-        ),
+        room(TargetPlan::NONE, &[Instruction::gain_life(1)]),
+        room(TargetPlan::NONE, &[Instruction::draw(1)]),
+        room(TargetPlan::NONE, &[Instruction::gain_life(2)]),
     ],
     ..CardRules::EMPTY
 };
@@ -104,7 +95,7 @@ const WATCHER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DungeonCompleted,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };
@@ -385,7 +376,7 @@ mod room_effects {
     const GROUP_SACRIFICE: CardRules = chamber(&[room(
         TargetPlan::NONE,
         &[
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::discard(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeDistinctCardTypes(16 | 1 | 2),
                 amount: 3,

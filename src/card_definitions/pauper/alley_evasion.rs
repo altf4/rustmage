@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             }),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 2,
-            }],
+            program: &[Instruction::grow(Subject::Targets, 1, 2)],
         },
         SpellMode {
             text: "Return target creature you control to its owner's hand.",

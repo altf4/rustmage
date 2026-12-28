@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cost: loyalty(1),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Discard,
                     players: PlayerSet::Controller,

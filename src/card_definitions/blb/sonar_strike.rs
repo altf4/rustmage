@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TAPPED_CREATURE,
         ]))),
         &[
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: CONTROLS_BAT,
@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY

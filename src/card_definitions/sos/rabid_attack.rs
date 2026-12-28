@@ -16,18 +16,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: usize::MAX,
         }),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 1, 0),
             Instruction::GrantUntilEndTurn { ability: 0 },
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     activated: &[],
     enters: Counters {

@@ -49,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         min_mana: 0,
                         max_mana: u32::MAX,
                     })),
-                    program: &[Instruction::GrowScaled {
+                    program: &[Instruction::Grow {
                         subject: Subject::Targets,
                         amount: AmountValue::ReflexiveTargetLimit,
                         power: -1,

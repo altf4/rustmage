@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::ActivationX,
             Instruction::TargetsExactlyX,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Decayed,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::Decayed, 1),
         ],
         sorcery: true,
         once_per_turn: false,

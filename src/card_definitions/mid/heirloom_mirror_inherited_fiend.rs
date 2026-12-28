@@ -17,13 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Ritual,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Ritual, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Ritual),
                 minimum: 3,

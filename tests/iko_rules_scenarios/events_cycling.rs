@@ -15,7 +15,7 @@ const CYCLE: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
     sorcery: false,
     once_per_turn: false,
     exhaust: false,
@@ -43,7 +43,7 @@ const WATCH: CardRules = CardRules {
             first_each_turn: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -61,7 +61,7 @@ const FIRST_DISCARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FirstDiscardEachTurn,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::DiscardEventAmount,
         )],
@@ -80,8 +80,8 @@ const COUNT: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
             Instruction::RememberCount(AmountValue::ControllerCyclingCardsInGraveyard),
-            Instruction::DamageScaled(AmountValue::RememberedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Damage(AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     ),
     ..CardRules::EMPTY

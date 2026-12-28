@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             object(64),
         ])),
-        &[Instruction::Damage(3)],
+        &[Instruction::damage(3)],
     ),
     ..CardRules::EMPTY
 };

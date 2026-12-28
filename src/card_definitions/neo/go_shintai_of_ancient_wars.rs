@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 object(64),
             ])),
-            program: &[Instruction::DamageScaled(AmountValue::Stat(SHRINES))],
+            program: &[Instruction::Damage(AmountValue::Stat(SHRINES))],
         },
     ],
     ..CardRules::EMPTY

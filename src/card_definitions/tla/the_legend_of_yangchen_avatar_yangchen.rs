@@ -14,8 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::May { skip: 2 },
-                Instruction::Draw(PlayerSet::Targeted, 3),
-                Instruction::Draw(PlayerSet::Controller, 3),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(3)),
+                Instruction::draw(3),
             ],
         },
         TriggeredAbility {

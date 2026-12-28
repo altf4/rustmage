@@ -10,20 +10,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Target creature gets +2/+0 and gains first strike until end of turn. Put a +1/+1 counter on it.",
             targets: one(TargetRule::Creature),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 2,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Targets, 2, 0),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::FIRST_STRIKE,
                 },
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             ],
         },
     ]),

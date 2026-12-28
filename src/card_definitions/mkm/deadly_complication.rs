@@ -2,11 +2,7 @@ const SUSPECTED: TargetRule = TargetRule::Filtered {
     base: &TargetRule::creature_you_control(),
     predicate: &TargetPredicate::Suspected,
 };
-const COUNTER: Instruction = Instruction::PutCounters {
-    subject: Subject::Targets,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
+const COUNTER: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1);
 const IF_STILL_SUSPECTED: Instruction = Instruction::IfSubjectSuspected {
     subject: Subject::Targets,
     skip: 2,

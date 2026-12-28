@@ -17,11 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::Subtype("Merfolk"),
         }),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 2,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow(Subject::Targets, 2, 0)],
     }],
     ..CardRules::EMPTY
 };

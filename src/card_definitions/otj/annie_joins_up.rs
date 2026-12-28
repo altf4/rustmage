@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(OPPOSING_CREATURE_OR_PLANESWALKER),
-        program: &[Instruction::Damage(5)],
+        program: &[Instruction::damage(5)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

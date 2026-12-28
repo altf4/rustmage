@@ -7,7 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one_or_more: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 2)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::EventPlayer,
+                AmountValue::Fixed(2),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
@@ -21,7 +24,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: true,
             }),
-            program: &[Instruction::Discard(PlayerSet::Targeted, 1)],
+            program: &[Instruction::Discard(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(1),
+            )],
         },
     ],
     ..CardRules::EMPTY

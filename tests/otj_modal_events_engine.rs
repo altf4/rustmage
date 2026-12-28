@@ -8,17 +8,17 @@ use rustmage_core::{cards::*, engine::*};
 const ONE: SpellMode = SpellMode {
     text: "First",
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
 };
 const TWO: SpellMode = SpellMode {
     text: "Two",
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+    program: &[Instruction::gain_life(2)],
 };
 const THREE: SpellMode = SpellMode {
     text: "Three",
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    program: &[Instruction::gain_life(3)],
 };
 const ZERO: SpellMode = SpellMode {
     text: "None",
@@ -88,7 +88,7 @@ fn an_actual_modal_cast_limits_its_trigger_to_the_number_of_printed_modes_select
 const OTHER_SPELL_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::DamageScaled(AmountValue::Sum(&[
+        &[Instruction::Damage(AmountValue::Sum(&[
             AmountValue::Fixed(2),
             AmountValue::OtherSpellsCastThisTurn,
         ]))],
@@ -134,7 +134,7 @@ const NONCREATURE_OBSERVER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayersScaled(
+        program: &[Instruction::DamagePlayers(
             PlayerSet::CastingPlayer,
             AmountValue::NoncreatureSpellsCastByCastingPlayer,
         )],

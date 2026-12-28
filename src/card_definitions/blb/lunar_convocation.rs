@@ -12,7 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::GainedLife,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(1),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
@@ -47,7 +50,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,
     }],

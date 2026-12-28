@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherSubtypeEntersYou("Villain"),
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Connive {
-            subject: Subject::Source,
-            amount: 1,
-        }],
+        program: &[Instruction::connive(Subject::Source, 1)],
     }],
     activated: &[],
     enters: Counters {

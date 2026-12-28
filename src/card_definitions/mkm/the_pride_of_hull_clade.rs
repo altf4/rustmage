@@ -27,11 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 1, 0),
             Instruction::GrantTargetTriggerUntilEndOfTurn(0),
             Instruction::TargetsAttackWithoutDefenderThisTurn,
         ],
@@ -46,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::SourceToughness,
         )],

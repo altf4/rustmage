@@ -15,8 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfCast,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GainLifeScaled(PlayerSet::Controller, HALF_X),
-            Instruction::DrawScaled(PlayerSet::Controller, HALF_X),
+            Instruction::GainLife(PlayerSet::Controller, HALF_X),
+            Instruction::Draw(PlayerSet::Controller, HALF_X),
         ],
     }],
     ..CardRules::EMPTY

@@ -90,9 +90,7 @@ const REFLECTOR: CardRules = CardRules {
             base: &TargetRule::Any,
             predicate: &TargetPredicate::OtherThanSource,
         }),
-        program: &[Instruction::DamageScaled(
-            AmountValue::PreventedDamageAmount,
-        )],
+        program: &[Instruction::Damage(AmountValue::PreventedDamageAmount)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -405,7 +403,7 @@ const DESTROY_THEN_DAMAGE: CardRules = CardRules {
         })),
         &[
             Instruction::Destroy,
-            Instruction::DamagePlayers(PlayerSet::Opponent, 2),
+            Instruction::damage_players(PlayerSet::Opponent, 2),
         ],
     ),
     ..CardRules::EMPTY
@@ -477,11 +475,7 @@ const TEAM_UP: CardRules = CardRules {
             TargetSpec::one(ENEMY),
         ]),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 1, 0),
             Instruction::power_damage(&[0], 1),
         ],
     ),

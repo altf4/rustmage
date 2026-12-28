@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &object(1 | PLANESWALKER_KIND as u8),
             predicate: &TargetPredicate::Colors(16 | 1),
         }),
-        &[
-            Instruction::Destroy,
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::Destroy, Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };

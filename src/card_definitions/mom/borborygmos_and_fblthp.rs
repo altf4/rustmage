@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEntersOrAttacks,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::MayDiscardMatchingReflexive {
                     filter: SearchFilter::Land,
                     ability: 1,
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Creature),
-            program: &[Instruction::DamageScaled(AmountValue::Multiple {
+            program: &[Instruction::Damage(AmountValue::Multiple {
                 value: &AmountValue::ReflexiveTargetLimit,
                 factor: 2,
             })],

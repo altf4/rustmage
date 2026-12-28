@@ -36,10 +36,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         program: &[
             Instruction::SelectGroup(0),
-            Instruction::Damage(3),
+            Instruction::damage(3),
             Instruction::SelectGroup(1),
-            Instruction::Draw(PlayerSet::Targeted, 3),
-            Instruction::GainLife(PlayerSet::Targeted, 3),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(3)),
+            Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(3)),
         ],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

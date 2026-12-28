@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::Destroy,
-            Instruction::LoseLife(PlayerSet::TargetController, 3),
+            Instruction::LoseLife(PlayerSet::TargetController, AmountValue::Fixed(3)),
             Instruction::Skip(1),
             Instruction::Destroy,
         ],

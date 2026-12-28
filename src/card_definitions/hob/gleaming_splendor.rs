@@ -35,7 +35,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 2,
             max: 2,
         }),
-        program: &[Instruction::Draw(PlayerSet::Targeted, 1)],
+        program: &[Instruction::Draw(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(1),
+        )],
         sorcery: false,
         once_per_turn: false,
     }],

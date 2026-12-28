@@ -10,10 +10,7 @@ const BEAM_COST: ManaCost = ManaCost {
     generic: 1,
 };
 const BEAM_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     extras: &CardExtras {
         beam_me_up_cost: Some(BEAM_COST),
         ..CardExtras::EMPTY

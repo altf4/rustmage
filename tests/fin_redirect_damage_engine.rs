@@ -36,7 +36,7 @@ const UNPREVENTABLE: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::DamageCannotBePreventedThisTurn,
-            Instruction::Damage(2),
+            Instruction::damage(2),
         ],
     ),
     ..CardRules::EMPTY
@@ -51,7 +51,7 @@ const BLANK: CardRules = CardRules {
 const TOUCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::Damage(2)],
+        &[Instruction::damage(2)],
     ),
     keywords: Keywords::DEATHTOUCH,
     ..CardRules::EMPTY

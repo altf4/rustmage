@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::Creature),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 3, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::TRAMPLE,

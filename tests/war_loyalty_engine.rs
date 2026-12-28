@@ -39,7 +39,7 @@ const fn loyalty(amount: i32) -> ActivatedAbility {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: true,
         once_per_turn: false,
     }
@@ -64,7 +64,7 @@ const RETALIATOR: CardRules = CardRules {
             },
             WALKER_TARGET,
         ])),
-        program: &[Instruction::DamageScaled(AmountValue::CounterRemovalAmount)],
+        program: &[Instruction::Damage(AmountValue::CounterRemovalAmount)],
     }],
     ..WALKER
 };
@@ -74,7 +74,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::CounterPlacementAmount,
@@ -114,11 +114,11 @@ const COENTER: CardRules = CardRules {
 const GROW: CardRules = CardRules {
     effect: Effect::Spell(
         one(WALKER_TARGET),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Loyalty,
-            amount: 2,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Loyalty,
+            2,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -131,7 +131,7 @@ const CLEAR: CardRules = CardRules {
 const TWO_HITS: CardRules = CardRules {
     effect: Effect::Spell(
         one(WALKER_TARGET),
-        &[Instruction::Damage(2), Instruction::Damage(2)],
+        &[Instruction::damage(2), Instruction::damage(2)],
     ),
     ..CardRules::EMPTY
 };

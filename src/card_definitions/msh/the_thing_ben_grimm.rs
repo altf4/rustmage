@@ -14,11 +14,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: true,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 2,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            2,
+        )],
     }],
     activated: &[],
     enters: Counters {

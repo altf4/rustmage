@@ -24,14 +24,14 @@ const VEHICLE: CardRules = CardRules {
                 first_each_turn: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesCrewed {
                 first_each_turn: true,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         },
     ],
     extras: &CardExtras {

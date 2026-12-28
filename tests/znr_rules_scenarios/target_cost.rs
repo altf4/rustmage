@@ -19,7 +19,7 @@ const REPEATED_TARGET: CardRules = CardRules {
             TargetSpec::one(TargetRule::Creature),
             TargetSpec::one(TargetRule::Creature),
         ]),
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -34,7 +34,7 @@ const ACT: CardRules = CardRules {
         exhaust: false,
         once_per_turn: false,
         targets: one(TargetRule::Creature),
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };

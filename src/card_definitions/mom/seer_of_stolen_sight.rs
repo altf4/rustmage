@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Surveil(1)],
+        program: &[Instruction::surveil(1)],
     }],
     ..CardRules::EMPTY
 };

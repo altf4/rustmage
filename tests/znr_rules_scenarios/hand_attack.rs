@@ -37,7 +37,7 @@ const HAND_CREATURE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 8)],
+        program: &[Instruction::gain_life(8)],
     }],
     ..CardRules::EMPTY
 };
@@ -52,7 +52,7 @@ const NINJUTSU_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::NinjutsuActivated,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };

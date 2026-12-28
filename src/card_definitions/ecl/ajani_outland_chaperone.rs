@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
             sorcery: true,
             once_per_turn: false,
         },

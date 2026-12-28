@@ -56,7 +56,7 @@ const GRAVESTONE: CardRules = CardRules {
         },
         program: &[
             Instruction::ExileSourceAndGraveyards(PlayerSet::Each),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
         ..ACTIVATION
     }],

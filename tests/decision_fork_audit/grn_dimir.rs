@@ -9,7 +9,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         }],
         ..opener(2, 2)
     };
-    const LOOK: CardRules = spell(&[Instruction::Surveil(1)]);
+    const LOOK: CardRules = spell(&[Instruction::surveil(1)]);
 
     for accepts in [[false, false], [true, false], [true, true]] {
         let mut t = Deal::new(&["Opt", "Grizzly Bears", "Bear Cub"])
@@ -68,7 +68,7 @@ pub(super) fn exercise(audit: &mut Audit) {
 
 fn graveyard_cast_selection(audit: &mut Audit) {
     const LOOK: CardRules = spell(&[
-        Instruction::Surveil(1),
+        Instruction::surveil(1),
         Instruction::ChooseInstantSorceryGraveyardCastThisTurn,
     ]);
     let mut t = Deal::new(&["Opt"])

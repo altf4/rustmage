@@ -5,11 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::MinusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::MinusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksDefendingPlayer,
@@ -27,11 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: CounterKind::MinusOne,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::MinusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::MinusOne, 1),
             ],
         },
     ],

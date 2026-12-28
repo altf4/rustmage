@@ -4,17 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::IfBargained { skip: 2 },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -5,
-                toughness: -5,
-            },
+            Instruction::grow(Subject::Targets, -5, -5),
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -3,
-                toughness: -3,
-            },
+            Instruction::grow(Subject::Targets, -3, -3),
         ],
     ),
     triggers: &[],

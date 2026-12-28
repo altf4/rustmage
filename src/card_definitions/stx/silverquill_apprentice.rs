@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
         targets: one(TargetRule::Creature),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 1,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow(Subject::Targets, 1, 0)],
     }],
     ..CardRules::EMPTY
 };

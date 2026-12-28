@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::DamagePlayersScaled(PlayerSet::Opponent, AmountValue::MovedCount),
+            Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::MovedCount),
         ],
     }],
     ..CardRules::EMPTY

@@ -38,8 +38,8 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.pass();
         t.first(K::AsTransform);
     }
-    const GAIN: CardRules = spell(&[GainLife(PlayerSet::Controller, 1)]);
-    const LOSS: CardRules = spell(&[LoseLife(PlayerSet::Controller, 21)]);
+    const GAIN: CardRules = spell(&[const { Instruction::gain_life(1) }]);
+    const LOSS: CardRules = spell(&[Instruction::lose_life(21)]);
     for (angel, other, spell, decision) in [
         (
             "Enduring Angel",
@@ -108,7 +108,7 @@ fn resolving_spell_exile_choice(audit: &mut Audit) {
     const REBOUND: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            &[GainLife(PlayerSet::Controller, 1)],
+            &[Instruction::gain_life(1)],
         ),
         keywords: Keywords::REBOUND,
         ..CardRules::EMPTY
@@ -156,7 +156,7 @@ fn damage_life_floor_replacement(audit: &mut Audit) {
         ..opener(2, 2)
     };
     const PROTECT: CardRules = spell(&[DamageLifeFloorThisTurn]);
-    const DAMAGE: CardRules = spell(&[DamagePlayers(PlayerSet::Controller, 22)]);
+    const DAMAGE: CardRules = spell(&[Instruction::damage_players(PlayerSet::Controller, 22)]);
     let mut t = Deal::new(&["Grizzly Bears", "Opt", "Consider"])
         .rules("Grizzly Bears", &ALTERNATE)
         .rules("Opt", &PROTECT)

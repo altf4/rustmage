@@ -12,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::GainLife(PlayerSet::Controller, 2),
-        ],
+        program: &[Instruction::draw(1), Instruction::gain_life(2)],
     }],
     extras: &CardExtras {
         web_slinging_cost: Some(ManaCost {

@@ -12,21 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Draw a card.",
                 targets: TargetPlan::NONE,
-                program: &[
-                    Instruction::Draw(PlayerSet::Controller, 1),
-                    Instruction::LoseLife(PlayerSet::Controller, 2),
-                ],
+                program: &[Instruction::draw(1), Instruction::lose_life(2)],
             },
             SpellMode {
                 text: "Put a +1/+1 counter on Zuko.",
                 targets: TargetPlan::NONE,
                 program: &[
-                    Instruction::PutCounters {
-                        subject: Subject::Source,
-                        kind: CounterKind::PlusOne,
-                        amount: 1,
-                    },
-                    Instruction::LoseLife(PlayerSet::Controller, 2),
+                    Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+                    Instruction::lose_life(2),
                 ],
             },
             SpellMode {
@@ -34,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 targets: TargetPlan::NONE,
                 program: &[
                     Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),
-                    Instruction::LoseLife(PlayerSet::Controller, 2),
+                    Instruction::lose_life(2),
                 ],
             },
             SpellMode {
@@ -42,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 targets: TargetPlan::NONE,
                 program: &[
                     Instruction::ExileBattlefieldSourceReturnToOpponent,
-                    Instruction::LoseLife(PlayerSet::Controller, 2),
+                    Instruction::lose_life(2),
                 ],
             },
         ])],

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     activated: &[
         ActivatedAbility {
@@ -99,7 +99,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 3),
+                Instruction::draw(3),
                 Instruction::PutPermanentCountersScaled {
                     filters: &[BattlefieldFilter {
                         kinds: 1,

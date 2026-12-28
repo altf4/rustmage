@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Discard(PlayerSet::Opponent, 1),
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::gain_life(3),
         ],
     }],
     ..CardRules::EMPTY

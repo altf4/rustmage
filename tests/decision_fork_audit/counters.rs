@@ -136,7 +136,7 @@ fn distributed_removal(audit: &mut Audit) {
             targets: TargetPlan::NONE,
             program: &[
                 RemoveControlledCreatureCounters(CounterKind::PlusOne),
-                PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Source,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::Multiple {

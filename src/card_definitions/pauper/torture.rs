@@ -11,11 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Attached,
-            kind: CounterKind::MinusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Attached,
+            CounterKind::MinusOne,
+            1,
+        )],
         sorcery: false,
         cycling: false,
         exhaust: false,

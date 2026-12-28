@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     max_mana: u32::MAX,
                 },
             ])),
-            &[Instruction::Damage(1)],
+            &[Instruction::damage(1)],
         ),
         loyalty(
             0,

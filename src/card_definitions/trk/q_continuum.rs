@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Target creature gets +1/+1 and gains vigilance until end of turn.",
                 targets: one(TargetRule::Creature),
                 program: &[
-                    Instruction::Grow {
-                        subject: Subject::Targets,
-                        power: 1,
-                        toughness: 1,
-                    },
+                    Instruction::grow(Subject::Targets, 1, 1),
                     Instruction::GrantKeywords {
                         subject: Subject::Targets,
                         keywords: Keywords::VIGILANCE,
@@ -24,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Surveil 1.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Surveil(1)],
+                program: &[Instruction::surveil(1)],
             },
         ])],
     }],

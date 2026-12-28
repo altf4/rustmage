@@ -6,9 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfThisAbilityResolutionNumber { number: 1, skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::IfThisAbilityResolutionNumber { number: 3, skip: 1 },
             Instruction::PutCreatureCounters {
                 creatures: CreatureSet::YOURS,

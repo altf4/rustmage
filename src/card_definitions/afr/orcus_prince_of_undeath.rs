@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         power: -1,
                         toughness: -1,
                     },
-                    Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+                    Instruction::LoseLife(PlayerSet::Controller, AmountValue::ChosenX),
                 ],
             },
             SpellMode {

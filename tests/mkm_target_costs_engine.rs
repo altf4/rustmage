@@ -16,7 +16,7 @@ const SURCHARGE: CardRules = CardRules {
             min: 0,
             max: 2,
         }),
-        &[Instruction::DrawScaled(
+        &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::TargetPlayersCreatureCount,
         )],
@@ -56,7 +56,7 @@ const INCUBATOR_BATCH_OBSERVER: CardRules = CardRules {
             other: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -88,7 +88,7 @@ const CLUE_BATCH_OBSERVER: CardRules = CardRules {
             other: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,

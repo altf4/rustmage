@@ -22,7 +22,7 @@ const REMOVAL: TargetSpec = TargetSpec::one(TargetRule::Object {
     max_mana: 3,
 });
 
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, 2);
+const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2));
 const RETURN: Instruction = Instruction::ReturnTargets(ReturnSpec::OWNER);
 const DESTROY: Instruction = Instruction::Destroy;
 const SECOND: Instruction = Instruction::SelectGroup(1);

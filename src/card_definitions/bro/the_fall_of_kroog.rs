@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 target_amount: 3,
             },
             Instruction::Skip(1),
-            Instruction::Damage(3),
+            Instruction::damage(3),
         ],
     ),
     ..CardRules::EMPTY

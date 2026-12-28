@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::MayOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::DamageScaled(AmountValue::DamageReceivedAmount),
+            Instruction::Damage(AmountValue::DamageReceivedAmount),
         ],
     }],
     ..CardRules::EMPTY

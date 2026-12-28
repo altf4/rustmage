@@ -38,11 +38,7 @@ fn non_gnome_attack_group_creates_scaled_attackers_from_live_or_departure_counte
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
                 Instruction::CreateTokensAttackingScaled {
                     token: GNOME,
                     amount: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
@@ -147,7 +143,7 @@ fn each_declared_pirate_reserves_a_separate_unused_mode() {
         SpellMode {
             text: "Gain 1 life",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         SpellMode {
             text: "Target creature can't block this turn",
@@ -169,7 +165,7 @@ fn each_declared_pirate_reserves_a_separate_unused_mode() {
         SpellMode {
             text: "Draw a card",
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ];
     const BREECHES: CardRules = CardRules {

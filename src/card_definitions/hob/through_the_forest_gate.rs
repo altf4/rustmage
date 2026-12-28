@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: false,
                 maximum_mana_value: None,
             }),
-            Instruction::GainLife(PlayerSet::Controller, 8),
+            Instruction::gain_life(8),
         ],
     ),
     ..CardRules::EMPTY

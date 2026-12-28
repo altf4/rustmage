@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::Damage(4)],
+        program: &[Instruction::damage(4)],
     }],
     activated: &[
         ActivatedAbility {

@@ -1,8 +1,8 @@
-const TICK: &[Instruction] = &[Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::Hour,
-    amount: 1,
-}];
+const TICK: &[Instruction] = &[Instruction::put_counters(
+    Subject::Source,
+    CounterKind::Hour,
+    1,
+)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[

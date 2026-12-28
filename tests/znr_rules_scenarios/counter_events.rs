@@ -20,22 +20,22 @@ const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
 const PLUS_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(PERMANENT),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 2,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            2,
+        )],
     ),
     ..CardRules::EMPTY
 };
 const CHARGE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(PERMANENT),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Charge,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -98,11 +98,11 @@ const OTHER_MARKED_DEATH: CardRules = CardRules {
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,

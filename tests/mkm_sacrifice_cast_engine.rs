@@ -283,19 +283,11 @@ const OPTIONAL_SACRIFICE_CAST: CardRules = CardRules {
         one(TargetRule::Creature),
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -3,
-                toughness: -3,
-            },
+            Instruction::grow(Subject::Targets, -3, -3),
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -1,
-                toughness: -1,
-            },
+            Instruction::grow(Subject::Targets, -1, -1),
             Instruction::IfSacrificedVehicle { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     extras: &CardExtras {
@@ -508,8 +500,8 @@ fn sacrificed_mana_value_is_owned_by_damage_and_life_instructions_after_the_sour
                 opponent_only: true,
             })),
             program: &[
-                Instruction::DamageScaled(MANA_VALUE),
-                Instruction::GainLifeScaled(PlayerSet::Controller, MANA_VALUE),
+                Instruction::Damage(MANA_VALUE),
+                Instruction::GainLife(PlayerSet::Controller, MANA_VALUE),
             ],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,

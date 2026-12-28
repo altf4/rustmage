@@ -25,14 +25,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 2,
         }),
         program: &[
-            Instruction::LoseLife(PlayerSet::Targeted, 2),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::SacrificeScaled {
                 players: PlayerSet::Targeted,
                 filter: CREATURE,
                 amount: AmountValue::Fixed(1),
             },
             Instruction::AddMana(ManaProduction::Fixed([0, 0, 2, 0, 0, 0])),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
         sorcery: false,
         once_per_turn: false,

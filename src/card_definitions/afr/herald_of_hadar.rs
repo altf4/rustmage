@@ -17,13 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 20,
                 skip: 1,
             },
-            Instruction::LoseLife(PlayerSet::Opponent, 2),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
             Instruction::IfDieResult {
                 minimum: 10,
                 maximum: 20,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
             Instruction::IfDieResult {
                 minimum: 20,
                 maximum: 20,

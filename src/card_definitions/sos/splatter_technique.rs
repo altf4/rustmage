@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Draw four cards.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::Draw(PlayerSet::Controller, 4)],
+            program: &[Instruction::draw(4)],
         },
         SpellMode {
             text: "Splatter Technique deals 4 damage to each creature and planeswalker.",

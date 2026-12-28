@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: Some(AmountValue::LifeGainedThisTurn),
                 skip: 1,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
         ],
     }],
     ..CardRules::EMPTY

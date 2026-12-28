@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::PutLandCards {
                     maximum: AmountValue::Fixed(1),
                     tapped: false,

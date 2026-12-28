@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Scry(2)],
+            program: &[Instruction::scry(2)],
             ..LOYALTY
         },
         ActivatedAbility {

@@ -42,10 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Scry 2, then draw a card.",
                     targets: TargetPlan::NONE,
-                    program: &[
-                        Instruction::Scry(2),
-                        Instruction::Draw(PlayerSet::Controller, 1),
-                    ],
+                    program: &[Instruction::scry(2), Instruction::draw(1)],
                 },
             ])],
         },

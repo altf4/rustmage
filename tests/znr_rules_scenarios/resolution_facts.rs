@@ -103,7 +103,7 @@ const CONDITIONAL_DRAW: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -147,7 +147,7 @@ const VORTEX: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::Active, 1)],
+            program: &[Instruction::damage_players(PlayerSet::Active, 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
@@ -156,7 +156,7 @@ const VORTEX: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::CastingPlayer, 5)],
+            program: &[Instruction::damage_players(PlayerSet::CastingPlayer, 5)],
         },
     ],
     activated: &[ActivatedAbility {
@@ -177,10 +177,7 @@ const VORTEX: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const GAIN: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 3)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(3)]),
     ..CardRules::EMPTY
 };
 
@@ -351,14 +348,14 @@ const LANDFALL_ORDINAL: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::LandEntersYou,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::IfThisAbilityResolutionNumber { number: 1, skip: 1 },
-                Instruction::GainLife(PlayerSet::Controller, 4),
+                Instruction::gain_life(4),
                 Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
                 Instruction::AddMana(ManaProduction::Fixed([1, 1, 0, 1, 1, 0])),
                 Instruction::IfThisAbilityResolutionNumber { number: 3, skip: 1 },
@@ -676,7 +673,7 @@ const TAX: CardRules = CardRules {
 const KICKED_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
-        &[Instruction::IfKicked { skip: 1 }, Instruction::Damage(3)],
+        &[Instruction::IfKicked { skip: 1 }, Instruction::damage(3)],
     ),
     extras: &CardExtras {
         kicker_cost: Some(KICKER),

@@ -13,7 +13,7 @@ const LOOK: CardRules = CardRules {
         targets: PLAYER,
         program: &[
             Instruction::LookAtTargetLibraryTopMayPutInGraveyard,
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::MilledCardsOfColor(ChoiceColor::Blue),
             ),
@@ -26,7 +26,7 @@ const MILL: CardRules = CardRules {
         PLAYER,
         &[
             Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1)),
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::MilledCardsOfColor(ChoiceColor::Blue),
             ),

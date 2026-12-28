@@ -160,7 +160,7 @@ fn defenders(audit: &mut Audit) {
             TriggeredAbility {
                 condition: TriggerCondition::SelfAttacks,
                 targets: TargetPlan::NONE,
-                program: &[GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
             TriggeredAbility {
                 condition: TriggerCondition::SelfAttacks,
@@ -211,7 +211,7 @@ fn optional_sacrifice(audit: &mut Audit) {
             amount: 2,
             optional_skip: Some(1),
         },
-        GainLife(PlayerSet::Controller, 2),
+        Instruction::gain_life(2),
     ]);
     let mut t = Deal::new(&["Short Bow", "Swiftfoot Boots", "Opt", "Shock"])
         .rules("Opt", &OFFER)
@@ -257,9 +257,9 @@ fn a_public_random_trigger_survives_reconstruction_with_new_future_randomness() 
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[ModalRandom(&[
-                mode("One", &[GainLife(PlayerSet::Controller, 1)]),
-                mode("Two", &[GainLife(PlayerSet::Controller, 2)]),
-                mode("Three", &[GainLife(PlayerSet::Controller, 3)]),
+                mode("One", &[Instruction::gain_life(1)]),
+                mode("Two", &[Instruction::gain_life(2)]),
+                mode("Three", &[Instruction::gain_life(3)]),
             ])],
         }],
         ..CardRules::EMPTY

@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::ReturnToHand,
-                Instruction::Discard(PlayerSet::Opponent, 1),
+                Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
             ],
         },
         TriggeredAbility {

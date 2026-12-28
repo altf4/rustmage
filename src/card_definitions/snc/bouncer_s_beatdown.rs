@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(RECIPIENT),
         &[
-            Instruction::DamageScaled(AmountValue::GreatestCreaturePower(CreatureFilter::YOURS)),
+            Instruction::Damage(AmountValue::GreatestCreaturePower(CreatureFilter::YOURS)),
             Instruction::ExileIfDiesThisTurn,
         ],
     ),

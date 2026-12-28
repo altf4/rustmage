@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::NONE,
                 duration: AnimationDuration::EndOfTurn,
             }),
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Source, 1, 1),
         ],
     }],
     activated: &[ActivatedAbility {

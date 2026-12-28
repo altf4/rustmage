@@ -21,7 +21,7 @@ const COPY: CardRules = CardRules {
         })),
         &[
             Instruction::CreateHastyCopyWithSagaLore { maximum: 3 },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -32,7 +32,7 @@ const SAGA: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Chapter { number: 3 },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::Color),

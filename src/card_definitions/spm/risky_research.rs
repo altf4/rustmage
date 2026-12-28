@@ -3,9 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
         &[
-            Instruction::Surveil(2),
-            Instruction::Draw(PlayerSet::Controller, 2),
-            Instruction::LoseLife(PlayerSet::Controller, 2),
+            Instruction::surveil(2),
+            Instruction::draw(2),
+            Instruction::lose_life(2),
         ],
     ),
     triggers: &[],

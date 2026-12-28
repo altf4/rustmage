@@ -43,7 +43,7 @@ const DISCARD_THEN_DRAW: CardRules = CardRules {
                 kinds: 1 | 16,
                 exile: false,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

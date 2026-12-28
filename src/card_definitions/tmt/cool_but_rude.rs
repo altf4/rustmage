@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 2)],
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::BecomesClassLevel(3),

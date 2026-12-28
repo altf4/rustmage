@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         }),
-        &[Instruction::ReturnToHand, Instruction::Scry(1)],
+        &[Instruction::ReturnToHand, Instruction::scry(1)],
     ),
     ..CardRules::EMPTY
 };

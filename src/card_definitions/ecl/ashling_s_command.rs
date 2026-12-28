@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::Draw(PlayerSet::Targeted, 2),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
             ],
         },
         SpellMode {
@@ -112,7 +112,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::Draw(PlayerSet::Targeted, 2),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
                 Instruction::SelectGroup(1),
                 Instruction::DamagePlayerCreatures {
                     players: PlayerSet::Targeted,
@@ -132,7 +132,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::Draw(PlayerSet::Targeted, 2),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
                 Instruction::SelectGroup(1),
                 Instruction::CreateTokens {
                     players: PlayerSet::Targeted,

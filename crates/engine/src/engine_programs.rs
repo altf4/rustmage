@@ -2363,7 +2363,7 @@ impl Game {
                     }
                     if packet.event_object.as_ref().is_none_or(|event| event.facts == EventObjectFacts::Identity)
                         && ability.program.iter().any(|instruction| matches!(instruction,
-                            Instruction::GainLifeScaled(_, amount)
+                            Instruction::GainLife(_, amount)
                                 if amount.any_leaf(|value| value == AmountValue::EnteringCreatureToughness)
                         ))
                     {
@@ -2559,7 +2559,6 @@ impl Game {
                     Instruction::LoseLife(PlayerSet::EventPlayer, _)
                         | Instruction::Draw(PlayerSet::EventPlayer, _)
                         | Instruction::DamagePlayers(PlayerSet::EventPlayer, _)
-                        | Instruction::DamagePlayersScaled(PlayerSet::EventPlayer, _)
                 )
             })
         {
@@ -4015,7 +4014,6 @@ impl Game {
                                         | Instruction::FlipCoinForCapturedSpell { .. }
                                         | Instruction::CreateTokensWithTemporaryKeywords { .. }
                                         | Instruction::DamagePlayers(PlayerSet::CastingPlayer, _)
-                                        | Instruction::DamagePlayersScaled(PlayerSet::CastingPlayer, _)
                                         | Instruction::LoseLife(PlayerSet::CastingPlayer, _)
                                         | Instruction::Draw(PlayerSet::OtherThanCastingPlayer, _)
                                         | Instruction::MayPayCostsFor {
@@ -4030,7 +4028,7 @@ impl Game {
                                             players: PlayerSet::CastingPlayer,
                                             ..
                                         }
-                                        | Instruction::PutCountersScaled {
+                                        | Instruction::PutCounters {
                                             amount: AmountValue::CastSpellManaValue,
                                             ..
                                         }
@@ -6418,9 +6416,7 @@ impl Game {
                         ..
                     }
                     | Instruction::GainLife(PlayerSet::TargetController, _)
-                    | Instruction::GainLifeScaled(PlayerSet::TargetController, _)
                     | Instruction::LoseLife(PlayerSet::TargetController, _)
-                    | Instruction::LoseLifeScaled(PlayerSet::TargetController, _)
                     | Instruction::SetPlayersLife {
                         players: PlayerSet::TargetController,
                         ..
@@ -6430,9 +6426,7 @@ impl Game {
                         ..
                     }
                     | Instruction::DamagePlayers(PlayerSet::TargetController, _)
-                    | Instruction::DamagePlayersScaled(PlayerSet::TargetController, _)
                     | Instruction::Draw(PlayerSet::TargetController, _)
-                    | Instruction::DrawScaled(PlayerSet::TargetController, _)
                     | Instruction::DrawHalfLibraryRoundedUp(PlayerSet::TargetController)
                     | Instruction::Mill(PlayerSet::TargetController, _)
                     | Instruction::DrawPowerOfTwoChosenX(PlayerSet::TargetController)
@@ -6621,8 +6615,7 @@ impl Game {
         item: &SpellView,
     ) -> Option<(PlayerSet, u128)> {
         Some(match instruction {
-            Instruction::Draw(players, amount) => (players, u128::from(amount)),
-            Instruction::DrawScaled(players, amount) => (players, self.item_amount(amount, item)),
+            Instruction::Draw(players, amount) => (players, self.item_amount(amount, item)),
             Instruction::DrawThenDiscardIfDrew { amount, .. }
             | Instruction::DrawRemembered(amount) => {
                 (PlayerSet::Controller, self.item_amount(amount, item))
@@ -6700,8 +6693,7 @@ impl Game {
             return cannot_draw(draw);
         }
         let life_recipients = match first {
-            Instruction::GainLife(players, 1..) => Some(players),
-            Instruction::GainLifeScaled(players, amount) if self.item_amount(amount, item) > 0 => {
+            Instruction::GainLife(players, amount) if self.item_amount(amount, item) > 0 => {
                 Some(players)
             }
             _ => None,
@@ -6724,11 +6716,6 @@ impl Game {
         }
         let counter_recipient = match first {
             Instruction::PutCounters {
-                subject,
-                kind,
-                amount: 1..,
-            } => Some((subject, kind)),
-            Instruction::PutCountersScaled {
                 subject,
                 kind,
                 amount,
@@ -12069,9 +12056,6 @@ impl Game {
                     }
                 }
                 Instruction::Connive { subject, amount } => {
-                    self.start_connive(&item, subject, u32::from(amount))
-                }
-                Instruction::ConniveScaled { subject, amount } => {
                     let amount = u32::try_from(self.item_amount(amount, &item)).unwrap_or(u32::MAX);
                     self.start_connive(&item, subject, amount)
                 }
@@ -18665,26 +18649,12 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::Scry(_)
-                | Instruction::ScryScaled(_)
-                | Instruction::Surveil(_)
-                | Instruction::SurveilScaled(_) => {
-                    let amount = match instruction {
-                        Instruction::Scry(amount) | Instruction::Surveil(amount) => {
-                            usize::from(amount)
-                        }
-                        Instruction::SurveilScaled(value) | Instruction::ScryScaled(value) => {
-                            usize::try_from(self.item_amount(value, &item)).unwrap_or(usize::MAX)
-                        }
-                        _ => unreachable!("scry or surveil amount"),
-                    };
+                Instruction::Scry(value) | Instruction::Surveil(value) => {
+                    let amount = usize::try_from(self.item_amount(value, &item)).unwrap_or(usize::MAX);
                     if self.start_library_arrangement(
                         item.controller,
                         amount,
-                        matches!(
-                            instruction,
-                            Instruction::Surveil(_) | Instruction::SurveilScaled(_)
-                        ),
+                        matches!(instruction, Instruction::Surveil(_)),
                     ) {
                         return Ok(());
                     }
@@ -19521,10 +19491,7 @@ impl Game {
                     amount,
                     tapped,
                 } => {
-                    let amount = match amount {
-                        AmountValue::Fixed(n) => u128::from(n),
-                        value => self.item_amount(value, &item),
-                    };
+                    let amount = self.item_amount(amount, &item);
                     let mut recipients = self.program_players(players, &item);
                     let Some(first) = recipients.next() else { continue };
                     if let Some(second) = recipients.next() {
@@ -20055,12 +20022,8 @@ impl Game {
                         self.draw_many(player, amount);
                     }
                 }
-                Instruction::Draw(set, _) | Instruction::DrawScaled(set, _) => {
-                    let amount = match instruction {
-                        Instruction::Draw(_, amount) => u128::from(amount),
-                        Instruction::DrawScaled(_, value) => self.item_amount(value, &item),
-                        _ => unreachable!(),
-                    };
+                Instruction::Draw(set, amount) => {
+                    let amount = self.item_amount(amount, &item);
                     for player in self.program_players(set, &item) {
                         self.draw_from_program(player, amount, &item);
                         if self.state.resolution_free_casts.is_some() {
@@ -20481,13 +20444,11 @@ impl Game {
                 }
                 Instruction::Discard(set, _)
                 | Instruction::DiscardRememberKinds(set, _)
-                | Instruction::DiscardScaled(set, _)
                 | Instruction::DiscardRememberCount { players: set, .. } => {
                     let amount = match instruction {
-                        Instruction::Discard(_, n)
-                        | Instruction::DiscardRememberKinds(_, n)
+                        Instruction::DiscardRememberKinds(_, n)
                         | Instruction::DiscardRememberCount { amount: n, .. } => usize::from(n),
-                        Instruction::DiscardScaled(_, value) => {
+                        Instruction::Discard(_, value) => {
                             usize::try_from(self.item_amount(value, &item))
                                 .capacity("discard amount exhausted")
                         }
@@ -20720,15 +20681,9 @@ impl Game {
                         self.gain_life(item.controller, i128::from(amount));
                     }
                 }
-                Instruction::GainLife(set, _) | Instruction::GainLifeScaled(set, _) => {
-                    let amount = match instruction {
-                        Instruction::GainLife(_, amount) => i128::from(amount),
-                        Instruction::GainLifeScaled(_, value) => {
-                            i128::try_from(self.item_amount(value, &item))
-                                .capacity("life gain amount representation exhausted")
-                        }
-                        _ => unreachable!(),
-                    };
+                Instruction::GainLife(set, amount) => {
+                    let amount = i128::try_from(self.item_amount(amount, &item))
+                        .capacity("life gain amount representation exhausted");
                     let gains: Vec<_> = self
                         .program_players(set, &item)
                         .map(|player| (player, self.plan_life_gain(player, amount)))
@@ -20825,7 +20780,7 @@ impl Game {
                         self.lose_life(player, counts[player.index()]);
                     }
                 }
-                Instruction::LoseLifeScaled(set, value) => {
+                Instruction::LoseLife(set, value) => {
                     let amount = i128::try_from(self.item_amount(value, &item))
                         .capacity("life loss amount exhausted");
                     for player in self.program_players(set, &item) {
@@ -20848,11 +20803,6 @@ impl Game {
                         .max(0);
                     if lost > 0 {
                         self.gain_life(item.controller, lost);
-                    }
-                }
-                Instruction::LoseLife(set, amount) => {
-                    for player in self.program_players(set, &item) {
-                        self.lose_life(player, i128::from(amount));
                     }
                 }
                 Instruction::UntapPlayerCreatures(players) => {
@@ -21421,23 +21371,17 @@ impl Game {
                 | Instruction::DamageRememberPlayers(_)
                 | Instruction::DamageRememberPermanents(_)
                 | Instruction::DamageRememberCreatures(_)
-                | Instruction::DamageRememberPlayersScaled(_)
-                | Instruction::DamageScaled(_)
                 | Instruction::DamageChosenX { .. }
                 | Instruction::DamageByEnteringPower
                 | Instruction::DamagePlayers(_, _)
-                | Instruction::DamagePlayersScaled(_, _)
                 | Instruction::DamageDiscardAmount(_) => {
                     let amount = match instruction {
-                        Instruction::Damage(amount)
-                        | Instruction::DamageUnpreventable(amount)
-                        | Instruction::DamageRememberPlayers(amount)
+                        Instruction::DamageUnpreventable(amount)
                         | Instruction::DamageRememberPermanents(amount)
-                        | Instruction::DamageRememberCreatures(amount)
-                        | Instruction::DamagePlayers(_, amount) => i128::from(amount),
-                        Instruction::DamageScaled(value)
-                        | Instruction::DamageRememberPlayersScaled(value)
-                        | Instruction::DamagePlayersScaled(_, value) => {
+                        | Instruction::DamageRememberCreatures(amount) => i128::from(amount),
+                        Instruction::Damage(value)
+                        | Instruction::DamageRememberPlayers(value)
+                        | Instruction::DamagePlayers(_, value) => {
                             i128::try_from(self.item_amount(value, &item))
                                 .capacity("damage amount representation exhausted")
                         }
@@ -21464,7 +21408,6 @@ impl Game {
                         combat: false,
                     };
                     let events: Vec<_> = if let Instruction::DamagePlayers(players, _)
-                    | Instruction::DamagePlayersScaled(players, _)
                     | Instruction::DamageDiscardAmount(players) =
                         instruction
                     {
@@ -21484,7 +21427,6 @@ impl Game {
                         Instruction::DamageRememberPlayers(_)
                             | Instruction::DamageRememberPermanents(_)
                             | Instruction::DamageRememberCreatures(_)
-                            | Instruction::DamageRememberPlayersScaled(_)
                     ) {
                         self.state
                             .resolving
@@ -21573,11 +21515,6 @@ impl Game {
                     subject,
                     power,
                     toughness,
-                }
-                | Instruction::GrowScaled {
-                    subject,
-                    power,
-                    toughness,
                     ..
                 }
                 | Instruction::GrowResolved {
@@ -21589,18 +21526,18 @@ impl Game {
                     let amount = match instruction {
                         // Power and toughness modifiers preserve signed values.
                         // Damage, drawing, and token counts still use item_amount.
-                        Instruction::GrowScaled {
+                        Instruction::Grow {
                             amount: AmountValue::SacrificeCostPower,
                             ..
                         } => item.sacrificed_power.as_deref().copied().unwrap_or(0),
-                        Instruction::GrowScaled { amount, .. } => {
+                        Instruction::Grow { amount, .. } => {
                             i128::try_from(self.item_amount(amount, &item))
                                 .capacity("growth amount representation exhausted")
                         }
                         Instruction::GrowResolved { value, .. } => {
                             self.resolved_stat_value(&item, value).unwrap_or(0).max(0)
                         }
-                        _ => 1,
+                        _ => unreachable!("growth amount"),
                     };
                     let stats = Stats {
                         power: i128::from(power)
@@ -23245,21 +23182,15 @@ impl Game {
                 }
                 Instruction::PutCounters { .. }
                 | Instruction::PutCountersThenScheduleEndStep { .. }
-                | Instruction::PutCountersScaled { .. }
                 | Instruction::PutCountersMixed { .. } => {
                     let (subject, counters) = match instruction {
-                        Instruction::PutCounters {
-                            subject,
-                            kind,
-                            amount,
-                        }
-                        | Instruction::PutCountersThenScheduleEndStep {
+                        Instruction::PutCountersThenScheduleEndStep {
                             subject,
                             kind,
                             amount,
                             ..
                         } => (subject, Counters::of(kind, u64::from(amount))),
-                        Instruction::PutCountersScaled {
+                        Instruction::PutCounters {
                             subject,
                             kind,
                             amount,

@@ -70,10 +70,7 @@ fn command_emblems_stack_real_ward_and_keep_the_stat_bonus_through_ability_remov
         max_mana: u32::MAX,
     }));
     const PROBE: CardRules = CardRules {
-        effect: Effect::Spell(
-            PERMANENT,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(PERMANENT, &[Instruction::gain_life(1)]),
         ..CardRules::EMPTY
     };
     const REMOVE: CardRules = CardRules {
@@ -353,7 +350,7 @@ const OPPONENT_EMBLEM: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::Controller, 1)],
+        program: &[Instruction::damage_players(PlayerSet::Controller, 1)],
     }],
     ..CardRules::EMPTY
 };

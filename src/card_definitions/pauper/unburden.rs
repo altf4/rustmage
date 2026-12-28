@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Player {
             opponent_only: false,
         }),
-        &[Instruction::Discard(PlayerSet::Targeted, 2)],
+        &[Instruction::Discard(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(2),
+        )],
     ),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
@@ -16,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         cycling: true,
         exhaust: false,

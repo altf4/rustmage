@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::DiscardRememberKinds(PlayerSet::Opponent, 1),
                 Instruction::UnlessDiscardedNonland { skip: 1 },
-                Instruction::LoseLife(PlayerSet::Opponent, 3),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
             ],
         },
     ],

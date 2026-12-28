@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: 4294967295,
         })),
-        &[Instruction::Damage(3), Instruction::ExileIfDiesThisTurn],
+        &[Instruction::damage(3), Instruction::ExileIfDiesThisTurn],
     ),
     triggers: &[],
     activated: &[],

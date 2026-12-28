@@ -10,7 +10,7 @@ const EVERY_CHANGE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LifeGainedOrLostOwnTurn,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::LifeEventAmount,
@@ -24,7 +24,7 @@ const ONE_CHANGE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::LifeGainedOrLostOwnTurn),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::LifeEventAmount,
@@ -38,11 +38,11 @@ const FIRST_LOSS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FirstLifeLostThisTurn,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -56,11 +56,11 @@ const LIFE_LOSS_THRESHOLD: CardRules = CardRules {
             guard: StepGuard::AnyPlayerLifeLostAtLeast(4),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -75,11 +75,11 @@ const END_STEP: CardRules = CardRules {
                 guard: StepGuard::GainedOrLostLife,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {
@@ -88,41 +88,35 @@ const END_STEP: CardRules = CardRules {
                 guard: StepGuard::GainedAndLostLife,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                2,
+            )],
         },
     ],
     ..CardRules::EMPTY
 };
 
 const GAIN: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 2)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(2)]),
     ..CardRules::EMPTY
 };
 const LOSS: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::LoseLife(PlayerSet::Controller, 2)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::lose_life(2)]),
     ..CardRules::EMPTY
 };
 const DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayers(PlayerSet::Controller, 2)],
+        &[Instruction::damage_players(PlayerSet::Controller, 2)],
     ),
     ..CardRules::EMPTY
 };
 const DAMAGE_EACH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayers(PlayerSet::Each, 2)],
+        &[Instruction::damage_players(PlayerSet::Each, 2)],
     ),
     ..CardRules::EMPTY
 };
@@ -157,7 +151,7 @@ const PAY_LIFE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
         sorcery: false,
         once_per_turn: false,
     }],

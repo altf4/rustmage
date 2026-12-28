@@ -31,27 +31,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Loyalty,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Loyalty,
+            1,
+        )],
     }],
     activated: &[
         ability(1, &[Instruction::create_tokens(Card(5467), 1)]),
-        ability(
-            -3,
-            &[
-                Instruction::Draw(PlayerSet::Controller, 3),
-                Instruction::Discard(PlayerSet::Controller, 2),
-            ],
-        ),
+        ability(-3, &[Instruction::draw(3), Instruction::discard(2)]),
         ability(
             -10,
-            &[
-                Instruction::Draw(PlayerSet::Controller, 3),
-                Instruction::CreateEmblem(Card(5468)),
-            ],
+            &[Instruction::draw(3), Instruction::CreateEmblem(Card(5468))],
         ),
     ],
     ..CardRules::EMPTY

@@ -48,11 +48,8 @@ const LINKED: CardRules = CardRules {
                 amount: 1,
                 optional_skip: Some(2),
             },
-            Instruction::LoseLifeScaled(
-                PlayerSet::Opponent,
-                AmountValue::LinkedExileCardsOfKinds(1),
-            ),
-            Instruction::GainLifeScaled(
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::LinkedExileCardsOfKinds(1)),
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::LinkedExileCardsOfKinds(1),
             ),

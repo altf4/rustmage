@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 optional_skip: Some(1),
             },
             Instruction::Skip(1),
-            Instruction::DamagePlayersScaled(PlayerSet::Opponent, AmountValue::SourcePower),
+            Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::SourcePower),
         ],
     }],
     ..CardRules::EMPTY

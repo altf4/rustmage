@@ -69,11 +69,10 @@ pub(super) fn exercise(audit: &mut Audit) {
 }
 
 fn counters(audit: &mut Audit) {
-    const PUT: CardRules = on_creature(&[PutCounters {
-        subject: Subject::Targets,
-        kind: CounterKind::PlusOne,
-        amount: 1,
-    }]);
+    const PUT: CardRules =
+        on_creature(&[
+            const { Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1) },
+        ]);
     let double =
         provider!(ReplacementSpec::ControlledCreatureCountersPlacedByController { factor: 2 });
     let mut t = pair(audit, double, &PUT);
@@ -89,11 +88,11 @@ fn regeneration(audit: &mut Audit) {
         activated: &[ability(&[Regenerate(Subject::Source)])],
         ..opener(2, 2)
     };
-    const SHIELD: CardRules = on_creature(&[PutCounters {
-        subject: Subject::Targets,
-        kind: CounterKind::Shield,
-        amount: 1,
-    }]);
+    const SHIELD: CardRules = on_creature(&[Instruction::put_counters(
+        Subject::Targets,
+        CounterKind::Shield,
+        1,
+    )]);
     const DESTROY: CardRules = on_creature(&[Destroy]);
     let mut t = Deal::new(&["Grizzly Bears", "Opt", "Shock", "Unsummon"])
         .rules("Grizzly Bears", &BEAR)
@@ -218,10 +217,7 @@ fn proliferate(audit: &mut Audit) {
 }
 
 fn connive(audit: &mut Audit) {
-    const LOOT: CardRules = on_creature(&[Connive {
-        subject: Subject::Targets,
-        amount: 1,
-    }]);
+    const LOOT: CardRules = on_creature(&[const { Instruction::connive(Subject::Targets, 1) }]);
     let mut t = pair(audit, provider!(ReplacementSpec::ConniveDraw), &LOOT);
     t.cast("Opt", Some(t.target("Grizzly Bears")));
     let before = t.game().observe(P0).players[0].library_count;
@@ -263,11 +259,11 @@ fn optional_tokens(audit: &mut Audit) {
 // own prevention effect. Using the shield prevents both hits together.
 fn combat_damage(audit: &mut Audit) {
     const BLOCKER: CardRules = opener(1, 4);
-    const SHIELD: CardRules = on_creature(&[PutCounters {
-        subject: Subject::Targets,
-        kind: CounterKind::Shield,
-        amount: 1,
-    }]);
+    const SHIELD: CardRules = on_creature(&[Instruction::put_counters(
+        Subject::Targets,
+        CounterKind::Shield,
+        1,
+    )]);
     let mut t = Deal::new(&["Grizzly Bears", "Opt"])
         .other(&["Hill Giant", "Bear Cub"])
         .rules(

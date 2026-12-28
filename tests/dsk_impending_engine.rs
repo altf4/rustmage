@@ -21,7 +21,7 @@ const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         ImpendingSpec::END_STEP,
     ],
@@ -69,11 +69,11 @@ const HELPER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[
         ActivatedAbility {
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Time,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Time,
+                1,
+            )],
             ..EDIT_PERMANENT
         },
         ActivatedAbility {

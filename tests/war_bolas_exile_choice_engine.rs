@@ -25,7 +25,7 @@ const PLUS_ONE: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileFromHandOrControlledPermanent,
                 players: PlayerSet::Opponent,

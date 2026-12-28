@@ -7,11 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Put two +1/+1 counters on this creature.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                }],
+                program: &[Instruction::put_counters(
+                    Subject::Source,
+                    CounterKind::PlusOne,
+                    2,
+                )],
             },
             SpellMode {
                 text: "Put target exiled card with warp on the bottom of its owner's library.",

@@ -26,11 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::creature_you_control()),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
                     minimum: 7,

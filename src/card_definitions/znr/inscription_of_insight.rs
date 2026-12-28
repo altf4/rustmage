@@ -7,8 +7,8 @@ const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
     opponent_only: false,
 });
 const RETURN: Instruction = Instruction::ReturnToHand;
-const SCRY: Instruction = Instruction::Scry(2);
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Controller, 2);
+const SCRY: Instruction = Instruction::scry(2);
+const DRAW: Instruction = Instruction::draw(2);
 const ILLUSION: Instruction = Instruction::CreateSizedTokenForTargetPlayer {
     token: Card(9598),
     size: AmountValue::TargetPlayerHandSize,

@@ -26,9 +26,9 @@ const MOUNT: CardRules = CardRules {
                 guard: StepGuard::SourceSaddled,
                 skip: 2,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
             Instruction::Skip(1),
-            Instruction::LoseLife(PlayerSet::Controller, 4),
+            Instruction::lose_life(4),
         ],
     }],
     ..CardRules::EMPTY
@@ -288,7 +288,7 @@ const SACRIFICE_RIDER: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ChooseSaddleRiders(SaddleRiderEffect::SacrificeOneForPower),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::SacrificedPower),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::SacrificedPower),
             Instruction::PutHandLands {
                 maximum: AmountValue::SacrificedPower,
                 tapped: true,
@@ -304,11 +304,11 @@ const TARGET_RIDER: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::SaddledSourceThisTurn,
         })),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..MOUNT
 };

@@ -38,11 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 7,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 7),
                 Instruction::AnimateSource(AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),

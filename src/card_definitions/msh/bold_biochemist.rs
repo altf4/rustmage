@@ -23,12 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+            Instruction::draw(2),
         ],
         sorcery: false,
         once_per_turn: false,

@@ -11,9 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: one(TargetRule::Any),
-        program: &[Instruction::DamageScaled(
-            AmountValue::SourceCounterQuantity(CounterKind::Charge),
-        )],
+        program: &[Instruction::Damage(AmountValue::SourceCounterQuantity(
+            CounterKind::Charge,
+        ))],
         sorcery: false,
         cycling: false,
         exhaust: false,

@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacksWhileSaddled,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Source, 1, 2),
             Instruction::ChooseSaddleRiders(SaddleRiderEffect::ReturnAnyToHand),
         ],
     }],

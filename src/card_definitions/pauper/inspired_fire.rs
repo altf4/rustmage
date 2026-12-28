@@ -14,7 +14,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Damage(4)]),
+    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::damage(4)]),
     static_groups: GROUPS,
     ..CardRules::EMPTY
 };

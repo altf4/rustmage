@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[
-            Instruction::Exile,
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::Exile, Instruction::gain_life(1)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -42,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,
     }],

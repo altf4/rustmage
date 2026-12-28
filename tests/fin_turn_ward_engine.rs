@@ -321,7 +321,7 @@ const TRANSFORM_DRAW_OBSERVER: CardRules = CardRules {
             Instruction::IfOptionalAbilityUnused { skip: 3 },
             Instruction::MayDraw { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY

@@ -2,9 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
-            Instruction::DamageRememberPlayers(2),
+            Instruction::DamageRememberPlayers(AmountValue::Fixed(2)),
             Instruction::IfDealtDamageToPlayer { skip: 1 },
-            Instruction::Scry(1),
+            Instruction::scry(1),
         ],
     ),
     ..CardRules::EMPTY

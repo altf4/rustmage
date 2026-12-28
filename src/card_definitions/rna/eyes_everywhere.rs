@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Scry(1)],
+        program: &[Instruction::scry(1)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

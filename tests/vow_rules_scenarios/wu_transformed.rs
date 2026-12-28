@@ -20,7 +20,7 @@ const JUDGE: CardRules = CardRules {
         condition: UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Charge,
                 amount: AmountValue::Fixed(1),

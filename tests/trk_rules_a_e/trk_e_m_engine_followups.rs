@@ -24,8 +24,8 @@ const GOWRON_CONDITION: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfSacrificedKlingon { skip: 2 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::draw(1),
+            Instruction::lose_life(1),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -41,7 +41,7 @@ const MILES_HISTORY: CardRules = CardRules {
             guard: StepGuard::PermanentReturnedToYourHandThisTurn,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -103,10 +103,7 @@ const HIVE_GRANT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&ARTIFACT_DAMAGE),
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::may_pay_life(1, 1),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::may_pay_life(1, 1), Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -123,7 +120,10 @@ const KAI_NAMED_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OpponentCastsOrActivatesChosenName,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 3)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::EventPlayer,
+            AmountValue::Fixed(3),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -139,7 +139,7 @@ const NAMED_ACTIVATION: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -644,11 +644,11 @@ const PLACE_CHARGE: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Charge,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };

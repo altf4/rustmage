@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Scry(2)],
+        program: &[Instruction::scry(2)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ScryOrSurveil,

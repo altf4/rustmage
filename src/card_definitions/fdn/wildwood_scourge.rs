@@ -7,11 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             excluded_subtype: "Hydra",
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     extras: &CardExtras {
         x_symbols: 1,

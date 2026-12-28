@@ -3,9 +3,9 @@ const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
 });
 const RECIPIENT: TargetSpec = TargetSpec::one(TargetRule::Any);
 const ARTIFACT: TargetSpec = TargetSpec::one(object(16));
-const DAMAGE: Instruction = Instruction::Damage(2);
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 2);
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, 2);
+const DAMAGE: Instruction = Instruction::damage(2);
+const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2));
+const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2));
 const TREASURE: Instruction = Instruction::CreateTokens {
     players: PlayerSet::Targeted,
     token: Card::from_catalogue_id(5302),

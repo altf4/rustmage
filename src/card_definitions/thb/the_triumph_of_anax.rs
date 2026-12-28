@@ -7,7 +7,7 @@ const fn boost(number: u16) -> TriggeredAbility {
                 subject: Subject::Targets,
                 keywords: Keywords::TRAMPLE,
             },
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::SourceCounterQuantity(CounterKind::Lore),
                 power: 1,

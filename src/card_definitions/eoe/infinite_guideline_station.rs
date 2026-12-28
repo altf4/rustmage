@@ -48,7 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::SelfAttacks,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DrawScaled(PlayerSet::Controller, MULTICOLORED)],
+            program: &[Instruction::Draw(PlayerSet::Controller, MULTICOLORED)],
         },
     ],
     activated: &[ActivatedAbility {
@@ -64,7 +64,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Charge,
             amount: AmountValue::TappedCostCreaturePower,

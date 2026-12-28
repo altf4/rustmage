@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 keywords: Keywords::FLYING,
             },
-            Instruction::Surveil(1),
+            Instruction::surveil(1),
         ],
     }],
     activated: &[],

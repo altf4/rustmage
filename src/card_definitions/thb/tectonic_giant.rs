@@ -2,7 +2,7 @@ const MODES: &[Instruction] = &[Instruction::Modal(&[
     SpellMode {
         text: "This creature deals 3 damage to each opponent.",
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 3)],
+        program: &[Instruction::damage_players(PlayerSet::Opponent, 3)],
     },
     SpellMode {
         text: "Exile the top two cards of your library. Choose one of them. Until the end of your next turn, you may play that card.",

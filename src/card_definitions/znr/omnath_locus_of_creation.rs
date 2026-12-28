@@ -4,14 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::LandEntersYou,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::IfThisAbilityResolutionNumber { number: 1, skip: 1 },
-                Instruction::GainLife(PlayerSet::Controller, 4),
+                Instruction::gain_life(4),
                 Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
                 Instruction::AddMana(ManaProduction::Fixed([1, 1, 0, 1, 1, 0])),
                 Instruction::IfThisAbilityResolutionNumber { number: 3, skip: 1 },

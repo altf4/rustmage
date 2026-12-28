@@ -28,12 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             }),
             program: &[
-                Instruction::GainLife(PlayerSet::Controller, 2),
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                },
+                Instruction::gain_life(2),
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
             ],
             ..LOYALTY
         },
@@ -45,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Creature),
             program: &[
                 Instruction::Exile,
-                Instruction::GainLife(PlayerSet::TargetController, 2),
+                Instruction::GainLife(PlayerSet::TargetController, AmountValue::Fixed(2)),
             ],
             ..LOYALTY
         },

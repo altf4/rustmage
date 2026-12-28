@@ -29,11 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ],
                     skip: 1,
                 },
-                Instruction::Grow {
-                    subject: Subject::Source,
-                    power: 2,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Source, 2, 0),
             ],
         },
     ],

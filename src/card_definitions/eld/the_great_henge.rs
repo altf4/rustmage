@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 0, 2, 0])),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
         cycling: false,
         exhaust: false,
@@ -37,12 +37,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenCreature),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Entering,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY

@@ -10,7 +10,10 @@ const PREACHER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksPlayerWithMostLife,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::EventPlayer, 2)],
+            program: &[Instruction::GainLife(
+                PlayerSet::EventPlayer,
+                AmountValue::Fixed(2),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::When {
@@ -22,10 +25,7 @@ const PREACHER: CardRules = CardRules {
                 event: &TriggerCondition::SelfAttacks,
             },
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::LoseLife(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::draw(1), Instruction::lose_life(1)],
         },
     ],
     ..CardRules::EMPTY

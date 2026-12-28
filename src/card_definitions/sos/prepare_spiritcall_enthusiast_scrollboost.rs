@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 1,
             max: 2,
         }),
-        &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 2,
-            toughness: 2,
-        }],
+        &[Instruction::grow(Subject::Targets, 2, 2)],
     ),
     extras: &CardExtras {
         prepared_identity: Some("@prepare/spiritcall_enthusiast_scrollboost"),

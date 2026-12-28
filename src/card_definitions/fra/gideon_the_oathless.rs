@@ -13,12 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 other: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 1)],
+            program: &[Instruction::damage_players(PlayerSet::EventPlayer, 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::OpponentLoyaltyAbilityActivated,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 1)],
+            program: &[Instruction::damage_players(PlayerSet::EventPlayer, 1)],
         },
     ],
     ..CardRules::EMPTY

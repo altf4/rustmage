@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::Backup,
         targets: one(TargetRule::Creature),
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
             Instruction::GrantBackupAbilities(BackupGrants {
                 activations: &[0],
                 ..BackupGrants::NONE
@@ -28,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::DamageScaled(AmountValue::SourcePower)],
+        program: &[Instruction::Damage(AmountValue::SourcePower)],
         sorcery: false,
         once_per_turn: false,
     }],

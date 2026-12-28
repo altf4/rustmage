@@ -20,19 +20,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Phyresis,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Phyresis, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Phyresis),
                 minimum: 7,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::Skip(1),
-            Instruction::Scry(1),
+            Instruction::scry(1),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

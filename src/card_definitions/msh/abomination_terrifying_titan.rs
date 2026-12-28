@@ -45,11 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 1,
         }),
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::FightSource,
         ],
         sorcery: false,

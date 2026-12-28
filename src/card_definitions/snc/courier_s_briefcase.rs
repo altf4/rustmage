@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..TREASURE_MANA.cost
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 3)],
+            program: &[Instruction::draw(3)],
             ..TREASURE_MANA
         },
     ],

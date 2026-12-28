@@ -24,7 +24,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(1),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureDies {
@@ -34,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY

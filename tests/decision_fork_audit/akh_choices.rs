@@ -51,7 +51,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     }
 
     {
-        const DISCARD: CardRules = spell(&[Instruction::Discard(PlayerSet::Controller, 1)]);
+        const DISCARD: CardRules = spell(&[const { Instruction::discard(1) }]);
         const RECOVER: CardRules = spell(&[Instruction::ReturnDiscardedThisTurnToHand]);
         let mut t = Deal::new(&["Opt", "Consider", "Fiery Temper"])
             .rules("Opt", &DISCARD)

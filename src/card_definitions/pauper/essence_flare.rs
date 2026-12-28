@@ -11,11 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Attached,
-            kind: CounterKind::ZeroMinusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Attached,
+            CounterKind::ZeroMinusOne,
+            1,
+        )],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

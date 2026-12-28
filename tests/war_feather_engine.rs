@@ -32,14 +32,14 @@ const TWO_TARGETS: CardRules = CardRules {
             TargetSpec::one(TargetRule::Creature),
             TargetSpec::one(TargetRule::Creature),
         ]),
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };
 const REBOUND: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     ),
     keywords: Keywords::REBOUND,
     ..CardRules::EMPTY

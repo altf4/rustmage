@@ -10,7 +10,7 @@ const MARCH: CardRules = CardRules {
             amount: AmountValue::ChosenX,
             maximum: None,
         })),
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::ChosenX,
         )],

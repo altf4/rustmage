@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Put a +1/+1 counter on a creature or Vehicle and untap it",
             targets: one(TargetRule::CreatureOrVehicle { relation: -1 }),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::Untap,
             ],
         },

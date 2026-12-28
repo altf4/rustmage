@@ -33,7 +33,7 @@ const TWO_PERMANENTS: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
         ],
     ),
     ..CardRules::EMPTY
@@ -104,10 +104,7 @@ fn targeted_player_can_only_pay_with_two_distinct_nonland_nontokens() {
 }
 
 const DAMAGING_CREATURE_COST: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::FilteredCost {

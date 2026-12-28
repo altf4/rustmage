@@ -26,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: Some((Some(CounterKind::Dread), 1)),
                 ..TAP.cost
             },
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::LoseLife(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::draw(1), Instruction::lose_life(1)],
             ..TAP
         },
     ],

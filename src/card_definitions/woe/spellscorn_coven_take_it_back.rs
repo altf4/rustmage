@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Discard(PlayerSet::Opponent, 1)],
+        program: &[Instruction::Discard(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(1),
+        )],
     }],
     extras: &CardExtras {
         adventure_spell: Some(Card(5561)),

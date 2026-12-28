@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::DrawScaled(
+                Instruction::Draw(
                     PlayerSet::Controller,
                     AmountValue::Stat(StatValue::ControllerHandSize),
                 ),

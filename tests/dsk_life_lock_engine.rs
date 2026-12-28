@@ -20,10 +20,7 @@ fn a_live_nonpositive_life_rule_only_prevents_the_life_based_loss() {
         ..CardRules::EMPTY
     };
     const LIFE_LOSS: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::LoseLife(PlayerSet::Controller, 2)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::lose_life(2)]),
         ..CardRules::EMPTY
     };
     const GAME_LOSS: CardRules = CardRules {
@@ -90,7 +87,7 @@ const REFLECT_DAMAGE: CardRules = CardRules {
             predicate: &TargetPredicate::OtherThanSource,
         })),
         program: &[
-            Instruction::DamageRememberPlayersScaled(AmountValue::DamageReceivedAmount),
+            Instruction::DamageRememberPlayers(AmountValue::DamageReceivedAmount),
             Instruction::DamagedPlayersCannotGainLifeForGame,
         ],
     }],
@@ -101,8 +98,8 @@ const GAIN_AND_DRAW: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GainLife(PlayerSet::Each, 3),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::GainLife(PlayerSet::Each, AmountValue::Fixed(3)),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

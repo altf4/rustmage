@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesBlockedByCreature,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::EventObjectController, 1)],
+        program: &[Instruction::Draw(
+            PlayerSet::EventObjectController,
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };

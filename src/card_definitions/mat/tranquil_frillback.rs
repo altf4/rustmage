@@ -12,7 +12,7 @@ const GRAVEYARD_OWNER: TargetSpec = TargetSpec::one(TargetRule::Player {
     opponent_only: false,
 });
 const EXILE_GRAVEYARD: Instruction = Instruction::ExileGraveyard(PlayerSet::Targeted);
-const GAIN_LIFE: Instruction = Instruction::GainLife(PlayerSet::Controller, 4);
+const GAIN_LIFE: Instruction = Instruction::gain_life(4);
 
 const MODES: &[SpellMode] = &[
     SpellMode {

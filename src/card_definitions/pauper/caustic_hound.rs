@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Each, 4)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::Each,
+            AmountValue::Fixed(4),
+        )],
     }],
     ..CardRules::EMPTY
 };

@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 3,
-                toughness: 3,
-            },
+            Instruction::grow(Subject::Source, 3, 3),
             Instruction::ChangeCreatureTypesUntilEndTurn {
                 subject: Subject::Source,
                 types: &["Bear", "Berserker"],

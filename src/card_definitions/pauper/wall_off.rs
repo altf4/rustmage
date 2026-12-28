@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::create_tokens(Card::from_catalogue_id(5390), 1),
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
     ),
     static_groups: GROUPS,

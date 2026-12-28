@@ -23,12 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             }),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
+                Instruction::draw(1),
             ],
             sorcery: true,
             once_per_turn: false,
@@ -43,10 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..TAP_AND_SACRIFICE
             },
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GainLife(PlayerSet::Controller, 3),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::gain_life(3), Instruction::draw(1)],
             sorcery: false,
             once_per_turn: false,
         },

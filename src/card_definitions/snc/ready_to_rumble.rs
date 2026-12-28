@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Deal 5 damage to a creature or planeswalker",
             targets: one(object(1 | 64)),
-            program: &[Instruction::Damage(5)],
+            program: &[Instruction::damage(5)],
         },
         SpellMode {
             text: "Destroy an artifact",

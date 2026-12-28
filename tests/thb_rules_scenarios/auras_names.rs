@@ -38,7 +38,7 @@ const SAGA: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+            program: &[Instruction::draw(2)],
         },
     ],
     ..CardRules::EMPTY
@@ -218,7 +218,7 @@ fn public_top_reveal_compares_the_chosen_name_before_the_payoff() {
                 Instruction::ChooseCardName { nonland: false },
                 Instruction::RevealTopIfChosenName { skip: 2 },
                 Instruction::SacrificeSource,
-                Instruction::Draw(PlayerSet::Controller, 3),
+                Instruction::draw(3),
             ],
             sorcery: true,
             cycling: false,

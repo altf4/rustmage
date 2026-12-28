@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Discard(PlayerSet::Opponent, 3),
+                Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(3)),
                 Instruction::Mill(PlayerSet::Opponent, MillAmount::Fixed(3)),
             ],
         },

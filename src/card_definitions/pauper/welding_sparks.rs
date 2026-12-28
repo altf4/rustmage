@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
-        &[Instruction::DamageScaled(AmountValue::Sum(&[
+        &[Instruction::Damage(AmountValue::Sum(&[
             AmountValue::Fixed(3),
             AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,

@@ -35,10 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::YourTurn,
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::draw(1), Instruction::lose_life(1)],
     }],
     ..CardRules::EMPTY
 };

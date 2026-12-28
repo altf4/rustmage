@@ -10,12 +10,12 @@ const GUARD: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::OpponentAttacksYourPlaneswalkers,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::OpponentTargetsControlledPermanent,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY

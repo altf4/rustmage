@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Creature),
         &[
             Instruction::PreventDamageFromTargetsThisTurn { combat_only: true },
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 power: 0,
                 toughness: 1,

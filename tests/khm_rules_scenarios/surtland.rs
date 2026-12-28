@@ -26,9 +26,7 @@ const FLINGER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Any),
-            program: &[Instruction::DamageScaled(
-                AmountValue::ReflexiveSacrificedPower,
-            )],
+            program: &[Instruction::Damage(AmountValue::ReflexiveSacrificedPower)],
         },
     ],
     ..CardRules::EMPTY

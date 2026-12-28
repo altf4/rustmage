@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::PowerAtLeast(3),
         }),
-        &[Instruction::Destroy, Instruction::Scry(1)],
+        &[Instruction::Destroy, Instruction::scry(1)],
     ),
     ..CardRules::EMPTY
 };

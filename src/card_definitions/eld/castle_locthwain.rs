@@ -28,8 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..BLACK.cost
             },
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::LoseLifeScaled(
+                Instruction::draw(1),
+                Instruction::LoseLife(
                     PlayerSet::Controller,
                     AmountValue::Stat(StatValue::ControllerHandSize),
                 ),

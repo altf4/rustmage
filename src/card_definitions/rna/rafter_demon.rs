@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfSpectacleEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Discard(PlayerSet::Opponent, 1)],
+        program: &[Instruction::Discard(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };

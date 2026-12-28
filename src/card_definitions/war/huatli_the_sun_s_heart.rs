@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[loyalty(
         -3,
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::GreatestCreatureToughness,
         )],

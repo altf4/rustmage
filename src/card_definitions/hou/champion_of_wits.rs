@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 2 },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::SourcePower),
-            Instruction::Discard(PlayerSet::Controller, 2),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::SourcePower),
+            Instruction::discard(2),
         ],
     }],
     activated: &[ActivatedAbility {

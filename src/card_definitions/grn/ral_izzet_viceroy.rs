@@ -64,7 +64,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -3,
             one(TargetRule::Creature),
-            &[Instruction::DamageScaled(AmountValue::Stat(SPELLS_OWNED))],
+            &[Instruction::Damage(AmountValue::Stat(SPELLS_OWNED))],
         ),
         loyalty(
             -8,

@@ -53,7 +53,7 @@ const LANDFALL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LandEntersYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -67,7 +67,7 @@ const ENTERING_CREATURE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -80,7 +80,7 @@ const OPPOSING_ENTRY: CardRules = CardRules {
             other: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
     }],
     ..CardRules::EMPTY
 };

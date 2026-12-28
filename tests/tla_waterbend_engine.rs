@@ -6,7 +6,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::engine::mana_lots::{ManaRestrictionView, Quality};
 use rustmage_core::{cards::*, engine::*};
 
-const DRAW: &[Instruction] = &[Instruction::Draw(PlayerSet::Controller, 1)];
+const DRAW: &[Instruction] = &[const { Instruction::draw(1) }];
 const FIXED: CardRules = CardRules {
     effect: Effect::Spell(TargetPlan::NONE, DRAW),
     extras: &CardExtras {
@@ -51,7 +51,7 @@ const X_CAST: CardRules = CardRules {
         }),
         &[
             Instruction::TargetsExactlyX,
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {
@@ -75,7 +75,7 @@ const X_ACTIVATION: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::WaterbendXCost { minimum: 1 },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -125,13 +125,13 @@ const RESOLUTION: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
             Instruction::MayPayWaterbend {
                 amount: 2,
                 unpaid_skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::discard(1),
         ],
     ),
     ..CardRules::EMPTY

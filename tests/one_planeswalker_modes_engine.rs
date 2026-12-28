@@ -30,9 +30,9 @@ const MILL_DRAW: ActivatedAbility = ActivatedAbility {
             minimum: 20,
             skip: 2,
         },
-        Instruction::Draw(PlayerSet::Controller, 3),
+        Instruction::draw(3),
         Instruction::Skip(1),
-        Instruction::Draw(PlayerSet::Controller, 1),
+        Instruction::draw(1),
     ],
     ..ACTIVATE
 };
@@ -294,7 +294,7 @@ const EXILING_DAMAGE: CardRules = CardRules {
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,
                 },
-                Instruction::DamageScaled(AmountValue::ChosenX),
+                Instruction::Damage(AmountValue::ChosenX),
                 Instruction::ExileDamagedIfDiesThisTurn,
             ],
             ..ACTIVATE
@@ -305,7 +305,7 @@ const EXILING_DAMAGE: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: DAMAGE_TARGET,
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
             ..ACTIVATE
         },
     ],

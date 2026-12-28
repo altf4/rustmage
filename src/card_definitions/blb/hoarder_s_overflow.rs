@@ -1,9 +1,9 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
-const STASH: &[Instruction] = &[Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::Stash,
-    amount: 1,
-}];
+const STASH: &[Instruction] = &[Instruction::put_counters(
+    Subject::Source,
+    CounterKind::Stash,
+    1,
+)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::DiscardHandRememberCount(PlayerSet::Controller),
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::SourceCounterQuantity(CounterKind::Stash),
             ),

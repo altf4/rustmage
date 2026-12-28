@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: 4294967295,
         })),
         &[
-            Instruction::Damage(3),
+            Instruction::damage(3),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::Count(CountFilter {

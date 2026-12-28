@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Player {
             opponent_only: true,
         }),
-        program: &[Instruction::DamageScaled(AmountValue::DamageReceivedAmount)],
+        program: &[Instruction::Damage(AmountValue::DamageReceivedAmount)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureAttacksAlone,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Entering,
-            power: 1,
-            toughness: 1,
-        }],
+        program: &[Instruction::grow(Subject::Entering, 1, 1)],
     }],
     ..CardRules::EMPTY
 };

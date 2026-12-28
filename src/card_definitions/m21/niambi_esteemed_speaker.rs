@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::May { skip: 3 },
             Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
             Instruction::ReturnToHand,
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+        program: &[Instruction::draw(2)],
         cycling: false,
         exhaust: false,
         sorcery: false,

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::May { skip: 2 },
             Instruction::DiscardHand(PlayerSet::Controller),
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
         ],
     }],
     activated: &[ActivatedAbility::unearth(ManaCost {

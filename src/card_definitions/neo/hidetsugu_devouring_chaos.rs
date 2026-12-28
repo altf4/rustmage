@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(2)],
+            program: &[Instruction::scry(2)],
             guard: ActivationGuard::Always,
             sorcery: false,
             cycling: false,
@@ -57,7 +57,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: one(TargetRule::Any),
-        program: &[Instruction::DamageScaled(AmountValue::ReflexiveTargetLimit)],
+        program: &[Instruction::Damage(AmountValue::ReflexiveTargetLimit)],
     }],
     ..CardRules::EMPTY
 };

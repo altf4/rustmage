@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 3)],
+            program: &[Instruction::draw(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::lose_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfTargeted {

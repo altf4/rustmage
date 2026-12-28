@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             discard: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         exhaust: false,
         guard: ActivationGuard::Always,
         targets: TargetPlan::NONE,

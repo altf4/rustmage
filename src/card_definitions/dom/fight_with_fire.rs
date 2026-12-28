@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SelectGroup(1),
             Instruction::DamageDivided { total: 10 },
             Instruction::Skip(1),
-            Instruction::Damage(5),
+            Instruction::damage(5),
         ],
     ),
     extras: &CardExtras {

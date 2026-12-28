@@ -75,15 +75,12 @@ const COLORED_MODES: CardRules = CardRules {
                     SpellMode {
                         text: "Gain life",
                         targets: TargetPlan::NONE,
-                        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                        program: &[Instruction::gain_life(1)],
                     },
                     SpellMode {
                         text: "Destroy and gain life",
                         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-                        program: &[
-                            Instruction::Destroy,
-                            Instruction::GainLife(PlayerSet::Controller, 1),
-                        ],
+                        program: &[Instruction::Destroy, Instruction::gain_life(1)],
                     },
                 ],
                 counts: &[0, 1, 1, 2],

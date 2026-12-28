@@ -27,15 +27,13 @@ const WATCH: CardRules = CardRules {
             program: &[
                 Instruction::May { skip: 2 },
                 Instruction::DiscardHandRememberCount(PlayerSet::Controller),
-                Instruction::DrawScaled(PlayerSet::Controller, AmountValue::SpellColors),
+                Instruction::Draw(PlayerSet::Controller, AmountValue::SpellColors),
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::Any),
-            program: &[Instruction::DamageScaled(AmountValue::Stat(
-                PERMANENT_COLORS,
-            ))],
+            program: &[Instruction::Damage(AmountValue::Stat(PERMANENT_COLORS))],
         },
     ],
     ..CardRules::EMPTY
@@ -226,7 +224,7 @@ fn color_changes_follow_a_permanent_spell_through_replacement_preview_entry_and_
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(PERMANENT_COLORS),
             )],

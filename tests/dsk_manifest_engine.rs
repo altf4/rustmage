@@ -40,11 +40,11 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YouManifestDread,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -786,11 +786,11 @@ fn an_entry_only_observer_ignores_face_up_entries_and_turning_a_permanent_up() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::FilteredEntersYou(EntryPredicate::FaceDown),
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
         }],
         ..CardRules::EMPTY
     };
@@ -860,11 +860,11 @@ fn the_effect_player_can_turn_an_opponents_permanent_face_up() {
             TriggeredAbility {
                 condition: TriggerCondition::FaceDownPermanentEntersOrTurnsUpYou,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                }],
+                program: &[Instruction::put_counters(
+                    Subject::Source,
+                    CounterKind::PlusOne,
+                    1,
+                )],
             },
         ],
         ..CardRules::EMPTY

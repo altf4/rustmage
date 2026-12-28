@@ -33,7 +33,7 @@ const ACTIVATE: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     cost: ActivationCost::ZERO,
     targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
     sorcery: false,
     once_per_turn: false,
 };
@@ -88,7 +88,7 @@ const SHIP: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

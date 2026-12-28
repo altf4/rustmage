@@ -23,14 +23,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 3),
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
+                Instruction::gain_life(3),
             ],
             ..LOYALTY
         },
         ActivatedAbility {
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
+                Instruction::draw(2),
                 Instruction::MayForPlayer {
                     player: PlayerSet::Opponent,
                     skip: 1,

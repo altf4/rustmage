@@ -29,10 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             1,
             TargetPlan::NONE,
-            &[
-                Instruction::GainLife(PlayerSet::Controller, 2),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            &[Instruction::gain_life(2), Instruction::draw(1)],
         ),
         loyalty(
             -1,

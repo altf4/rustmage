@@ -6,11 +6,7 @@ const NONHUMAN: TargetSpec = TargetSpec::one(TargetRule::Filtered {
     base: &TargetRule::creature_you_control(),
     predicate: &TargetPredicate::WithoutSubtype("Human"),
 });
-const BOOST: Instruction = Instruction::Grow {
-    subject: Subject::Targets,
-    power: 1,
-    toughness: 1,
-};
+const BOOST: Instruction = Instruction::grow(Subject::Targets, 1, 1);
 const PROTECT: Instruction = Instruction::GrantKeywords {
     subject: Subject::Targets,
     keywords: Keywords::INDESTRUCTIBLE,

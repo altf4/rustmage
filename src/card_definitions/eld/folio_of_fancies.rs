@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     symbols: 2,
                     minimum: 0,
                 },
-                Instruction::DrawScaled(PlayerSet::Each, AmountValue::ChosenX),
+                Instruction::Draw(PlayerSet::Each, AmountValue::ChosenX),
             ],
             cycling: false,
             sorcery: false,

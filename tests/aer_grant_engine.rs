@@ -37,7 +37,7 @@ const QUICKSMITH: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

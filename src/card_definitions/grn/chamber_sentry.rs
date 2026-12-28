@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::ActivationXWithSourceCounters {
                     kind: CounterKind::PlusOne,
                 },
-                Instruction::DamageScaled(AmountValue::ChosenX),
+                Instruction::Damage(AmountValue::ChosenX),
             ],
             ..ABILITY
         },

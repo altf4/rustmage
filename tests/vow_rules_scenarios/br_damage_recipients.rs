@@ -29,7 +29,7 @@ const ECHO: CardRules = CardRules {
             relation: CastRelation::You,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayersScaled(
+        program: &[Instruction::DamagePlayers(
             PlayerSet::Opponent,
             AmountValue::DamageReceivedAmount,
         )],

@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: 4294967295,
             })),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
         SpellMode {
             text: "Destroy target enchantment.",

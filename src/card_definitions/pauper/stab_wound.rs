@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Active, 2)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::Active,
+            AmountValue::Fixed(2),
+        )],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

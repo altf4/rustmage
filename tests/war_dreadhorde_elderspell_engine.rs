@@ -31,7 +31,7 @@ const COMMAND: CardRules = CardRules {
     effect: Effect::Spell(
         targets(TargetZone::Graveyard, 1 | WALKER),
         &[
-            Instruction::DamagePlayersScaled(
+            Instruction::DamagePlayers(
                 PlayerSet::Controller,
                 AmountValue::TargetCardsTotalManaValue(0),
             ),

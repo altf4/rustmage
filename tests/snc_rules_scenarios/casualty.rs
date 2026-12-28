@@ -6,7 +6,7 @@ use rustmage_core::engine::*;
 const PRINTED_CASUALTY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Damage(1)],
+        &[Instruction::damage(1)],
     ),
     extras: &CardExtras {
         casualty: Some(CasualtySpec::Fixed(2)),

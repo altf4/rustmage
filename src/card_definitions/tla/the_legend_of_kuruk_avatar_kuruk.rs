@@ -2,10 +2,7 @@
 const SCRY_DRAW: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Chapter { number: 1 },
     targets: TargetPlan::NONE,
-    program: &[
-        Instruction::Scry(2),
-        Instruction::Draw(PlayerSet::Controller, 1),
-    ],
+    program: &[Instruction::scry(2), Instruction::draw(1)],
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

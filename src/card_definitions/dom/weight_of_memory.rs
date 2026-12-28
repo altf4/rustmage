@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
         }),
         &[
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
             Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
         ],
     ),

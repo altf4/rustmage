@@ -165,10 +165,7 @@ fn single_pick_from_two_zones_reveals_even_an_all_land_hand() {
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::SpellTargetsControlledPermanent),
-        &[
-            Instruction::Counter,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::Counter, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -215,7 +212,7 @@ const EXILE_LOSS: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     ),
     ..CardRules::EMPTY
@@ -251,9 +248,7 @@ const DISCARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: one(TargetRule::Creature),
-        program: &[Instruction::DamageScaled(
-            AmountValue::DiscardedCardManaValue,
-        )],
+        program: &[Instruction::Damage(AmountValue::DiscardedCardManaValue)],
     }],
     ..CardRules::EMPTY
 };
@@ -400,7 +395,7 @@ const TWO_TARGETS: CardRules = CardRules {
                 opponent_only: false,
             }),
         ]),
-        &[Instruction::Damage(2)],
+        &[Instruction::damage(2)],
     ),
     ..CardRules::EMPTY
 };

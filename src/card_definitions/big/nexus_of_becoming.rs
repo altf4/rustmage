@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::ExileHandCardCopy,
-        ],
+        program: &[Instruction::draw(1), Instruction::ExileHandCardCopy],
     }],
     ..CardRules::EMPTY
 };

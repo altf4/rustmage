@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         sorcery: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Surveil(1)],
+        program: &[Instruction::surveil(1)],
         cycling: false,
         exhaust: false,
         once_per_turn: false,

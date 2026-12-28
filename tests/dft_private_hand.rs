@@ -24,7 +24,7 @@ const REVEALED_CHOICE: CardRules = CardRules {
                 kinds: 1 | 256,
                 skip_if_chosen: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY

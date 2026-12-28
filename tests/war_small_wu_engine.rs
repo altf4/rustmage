@@ -49,7 +49,7 @@ const TOPPLE: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Destroy,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

@@ -38,7 +38,7 @@ const OBSERVER: CardRules = CardRules {
                 maximum: i64::MAX,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -62,7 +62,7 @@ const NATURAL_NINE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YouRolledNatural(9),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 9)],
+        program: &[Instruction::gain_life(9)],
     }],
     ..CardRules::EMPTY
 };
@@ -80,25 +80,25 @@ const DECK_TABLE: CardRules = CardRules {
                 maximum: 0,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::IfDieResult {
                 minimum: 1,
                 maximum: 9,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
             Instruction::IfDieResult {
                 minimum: 10,
                 maximum: 19,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
             Instruction::IfDieResult {
                 minimum: 20,
                 maximum: 20,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
     ),
     ..CardRules::EMPTY
@@ -109,7 +109,7 @@ const REPEAT_ROLL: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::RollDice(DiceRollSpec::D20),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::IfDieResult {
                 minimum: 15,
                 maximum: 20,
@@ -129,7 +129,7 @@ const CLASS_OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::YouRolledDice,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
     }],
     ..CardRules::EMPTY
 };

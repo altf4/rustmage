@@ -7,7 +7,7 @@ const STATION: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::PutCountersScaled {
+    program: &[Instruction::PutCounters {
         subject: Subject::Source,
         kind: CounterKind::Charge,
         amount: AmountValue::TappedCostCreaturePower,
@@ -53,7 +53,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::DrawScaled(
+            program: &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::SacrificeCostPower,
             )],

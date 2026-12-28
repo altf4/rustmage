@@ -6388,7 +6388,6 @@ pub enum Instruction {
     FightEventCreatureWithTarget(u16),
     /// The currently enchanted creature fights the targeted creature.
     FightAttached,
-    DiscardScaled(PlayerSet, AmountValue),
     DiscardManaValueLifeLoss,
     /// Mandatory one-card discard; only its actual land in your graveyard enters.
     DiscardThenReturnLand {
@@ -7759,10 +7758,6 @@ pub enum Instruction {
     LoseGainedLife(PlayerSet),
     Connive {
         subject: Subject,
-        amount: u16,
-    },
-    ConniveScaled {
-        subject: Subject,
         amount: AmountValue,
     },
     CounterUnlessPayScaled {
@@ -7771,11 +7766,6 @@ pub enum Instruction {
     },
     /// Put X counters on the exact permanent enchanted by the source.
     PutXCountersOnAttachedPermanent(CounterKind),
-    PutCountersScaled {
-        subject: Subject,
-        kind: CounterKind,
-        amount: AmountValue,
-    },
     CounterUnlessPay {
         cost: ManaCost,
         subject: CounterSubject,
@@ -8630,7 +8620,7 @@ pub enum Instruction {
     },
     /// Colorless mana retained through the turn that can't pay for nonartifact spells.
     AddTurnColorlessManaExceptNonArtifactSpells(AmountValue),
-    Scry(u16),
+    Scry(AmountValue),
     /// The single legal player target in this instruction's target group scries.
     ScryTargetPlayer(u16),
     /// Scry for the first player selected by the supplied resolution selector.
@@ -8638,9 +8628,7 @@ pub enum Instruction {
         player: PlayerSet,
         amount: u16,
     },
-    Surveil(u16),
-    SurveilScaled(AmountValue),
-    ScryScaled(AmountValue),
+    Surveil(AmountValue),
     /// Surveil and remember how many of the looked cards were put back on top.
     SurveilRememberTop(u16),
     /// Return a surveilled card that meets the life gained threshold after movement.
@@ -9181,7 +9169,7 @@ pub enum Instruction {
     RevealUntilCreatureSetSourceBaseUntilNextTurn {
         multiplier: i32,
     },
-    Damage(i32),
+    Damage(AmountValue),
     DamageUnpreventable(i32),
     DamageRandomOpposingCreature(i32),
     /// Grant to still-live targets in this group other than the preceding damage choice.
@@ -9189,7 +9177,6 @@ pub enum Instruction {
         group: u16,
         keywords: Keywords,
     },
-    DamageScaled(AmountValue),
     /// Deal damage equal to the spell’s chosen X, unpreventable at this threshold.
     DamageChosenX {
         unpreventable_at: u32,
@@ -9281,7 +9268,7 @@ pub enum Instruction {
         power_group: u16,
     },
     /// Remember actual positive player recipients of this one damage instruction.
-    DamageRememberPlayers(i32),
+    DamageRememberPlayers(AmountValue),
     /// Remember each exact permanent actually dealt damage after replacement and prevention.
     DamageRememberPermanents(i32),
     /// Remember only permanents that were creatures when they received the damage.
@@ -9291,7 +9278,6 @@ pub enum Instruction {
         toughness: i32,
     },
     PreventDamagedCreaturesBlockingThisTurn,
-    DamageRememberPlayersScaled(AmountValue),
     /// Only players actually damaged by the preceding remembered batch discard.
     DiscardDamagedPlayers(u16),
     /// Skip the next instructions unless a player received positive damage in the saved batch.
@@ -9305,7 +9291,7 @@ pub enum Instruction {
     },
     /// A lasting prohibition for actual player recipients of the remembered batch.
     DamagedPlayersCannotGainLifeForGame,
-    DamagePlayers(PlayerSet, i32),
+    DamagePlayers(PlayerSet, AmountValue),
     /// A bound untargeted event object, independently of the ability source.
     EventObjectDamagePlayers(PlayerSet, i32),
     /// The spell that caused this cast trigger deals damage using its live or last-known characteristics.
@@ -9328,7 +9314,6 @@ pub enum Instruction {
     },
     /// Deal a live amount of damage to the exact event object without targeting.
     DamageToEventObjectScaled(AmountValue),
-    DamagePlayersScaled(PlayerSet, AmountValue),
     UntapSource,
     RemoveFromCombat(Subject),
     /// Untap the exact non-targeted object captured by an event packet.
@@ -9458,8 +9443,10 @@ pub enum Instruction {
         power: Option<ResolvedStatValue>,
         toughness: Option<ResolvedStatValue>,
     },
+    /// Apply the signed bonus multiplied by the sampled amount, normally one.
     Grow {
         subject: Subject,
+        amount: AmountValue,
         power: i32,
         toughness: i32,
     },
@@ -9478,12 +9465,6 @@ pub enum Instruction {
     },
     /// Count this exact activated ability's resolutions this turn, then give its bearer +X/+0.
     GrowAttachedByAbilityResolutions,
-    GrowScaled {
-        subject: Subject,
-        amount: AmountValue,
-        power: i32,
-        toughness: i32,
-    },
     /// Apply a sampled expression as a nonnegative growth multiplier (CR107.1b).
     GrowResolved {
         subject: Subject,
@@ -10279,7 +10260,7 @@ pub enum Instruction {
     PutCounters {
         subject: Subject,
         kind: CounterKind,
-        amount: u32,
+        amount: AmountValue,
     },
     /// Simultaneously place one on each current attacking creature with this counter.
     PutCounterOnAttackersWithCounter(CounterKind),
@@ -10516,7 +10497,7 @@ pub enum Instruction {
     DrawPowerOfTwoChosenX(PlayerSet),
     /// Each affected player draws half their current library size, rounded up.
     DrawHalfLibraryRoundedUp(PlayerSet),
-    Draw(PlayerSet, u16),
+    Draw(PlayerSet, AmountValue),
     /// Reveal the controller's exact unreplaced draw and remove loyalty from
     /// the unchanged source equal to the revealed card's mana value.
     DrawRevealAndRemoveSourceLoyalty,
@@ -10524,7 +10505,6 @@ pub enum Instruction {
         players: PlayerSet,
         size: u16,
     },
-    DrawScaled(PlayerSet, AmountValue),
     DrawAndLoseLife(AmountValue),
     /// Draw greatest controlled creature power and remember successful draws.
     DrawGreatestCreaturePowerRemember,
@@ -10564,7 +10544,7 @@ pub enum Instruction {
         amount: AmountValue,
         discard: u16,
     },
-    Discard(PlayerSet, u16),
+    Discard(PlayerSet, AmountValue),
     DiscardRememberKinds(PlayerSet, u16),
     /// The controller may discard one matching card. Otherwise they discard the stated number.
     DiscardOneMatchingOr {
@@ -10647,13 +10627,12 @@ pub enum Instruction {
     RecordOncePerTurn,
     MemoryVessel,
     ExileAndBorrowActivatedAbilities,
-    GainLife(PlayerSet, u16),
+    GainLife(PlayerSet, AmountValue),
     /// A single gain if any controlled permanent matches at resolution.
     GainLifeIfControlsAny {
         filters: &'static [ControlledPermanentFilter],
         amount: u8,
     },
-    GainLifeScaled(PlayerSet, AmountValue),
     /// Both the ability controller and the damaged player gain the event amount.
     /// If they coincide, there is one double-sized life gain.
     GainLifeForDamageEventPlayers,
@@ -10663,11 +10642,10 @@ pub enum Instruction {
     DrawIfLifeAtLeastSourceNote,
     /// Write a new note after all earlier resolution instructions, including a replaced draw.
     NoteControllerLife,
-    LoseLife(PlayerSet, u16),
+    LoseLife(PlayerSet, AmountValue),
     /// Untargeted loss followed by a gain of the life actually lost.
     DrainOpponents(u16),
     CombatDamageByGreaterToughnessThisTurn,
-    LoseLifeScaled(PlayerSet, AmountValue),
     /// Each selected player loses life equal to the number of cards in their own graveyard.
     LoseLifeForOwnGraveyardSize(PlayerSet),
     /// Each opponent loses the frozen amount; the controller gains it once.
@@ -10767,6 +10745,62 @@ impl Instruction {
             players: PlayerSet::Controller,
             count: DiscardCount::UpTo(AmountValue::Fixed(maximum)),
             bonus: 0,
+        }
+    }
+
+    pub const fn damage(amount: u16) -> Self {
+        Self::Damage(AmountValue::Fixed(amount))
+    }
+
+    pub const fn damage_players(players: PlayerSet, amount: u16) -> Self {
+        Self::DamagePlayers(players, AmountValue::Fixed(amount))
+    }
+
+    pub const fn discard(amount: u16) -> Self {
+        Self::Discard(PlayerSet::Controller, AmountValue::Fixed(amount))
+    }
+
+    pub const fn draw(amount: u16) -> Self {
+        Self::Draw(PlayerSet::Controller, AmountValue::Fixed(amount))
+    }
+
+    pub const fn gain_life(amount: u16) -> Self {
+        Self::GainLife(PlayerSet::Controller, AmountValue::Fixed(amount))
+    }
+
+    pub const fn lose_life(amount: u16) -> Self {
+        Self::LoseLife(PlayerSet::Controller, AmountValue::Fixed(amount))
+    }
+
+    pub const fn scry(amount: u16) -> Self {
+        Self::Scry(AmountValue::Fixed(amount))
+    }
+
+    pub const fn surveil(amount: u16) -> Self {
+        Self::Surveil(AmountValue::Fixed(amount))
+    }
+
+    pub const fn grow(subject: Subject, power: i32, toughness: i32) -> Self {
+        Self::Grow {
+            subject,
+            amount: AmountValue::Fixed(1),
+            power,
+            toughness,
+        }
+    }
+
+    pub const fn put_counters(subject: Subject, kind: CounterKind, amount: u16) -> Self {
+        Self::PutCounters {
+            subject,
+            kind,
+            amount: AmountValue::Fixed(amount),
+        }
+    }
+
+    pub const fn connive(subject: Subject, amount: u16) -> Self {
+        Self::Connive {
+            subject,
+            amount: AmountValue::Fixed(amount),
         }
     }
 
@@ -10931,7 +10965,7 @@ impl Instruction {
             | Self::ChooseGraveyardCreatureReturnTappedAtMost(value)
             | Self::ChooseGraveyardPermanentReturnAtMost { amount: value, .. }
             | Self::ChooseGraveyardReturnCount(value)
-            | Self::ConniveScaled { amount: value, .. }
+            | Self::Connive { amount: value, .. }
             | Self::CounterUnlessPayScaled { amount: value, .. }
             | Self::CreateCopiesOfEachTarget(value)
             | Self::CreateCopyTokensScaled { amount: value, .. }
@@ -10973,9 +11007,9 @@ impl Instruction {
             | Self::DamagePlayerPermanents { amount: value, .. }
             | Self::DamagePlayersAndPermanents { amount: value, .. }
             | Self::DamagePlayersAndTheirCreatures { amount: value, .. }
-            | Self::DamagePlayersScaled(_, value)
-            | Self::DamageRememberPlayersScaled(value)
-            | Self::DamageScaled(value)
+            | Self::DamagePlayers(_, value)
+            | Self::DamageRememberPlayers(value)
+            | Self::Damage(value)
             | Self::DamageToEventObjectScaled(value)
             | Self::DamageWithControllerScaled {
                 controller_damage: value,
@@ -10986,7 +11020,7 @@ impl Instruction {
             | Self::DestroyManaValueExactly { amount: value, .. }
             | Self::DestroyNonlandsAtMostManaValue(value)
             | Self::DestroyTargetsAtMostManaValue(value)
-            | Self::DiscardScaled(_, value)
+            | Self::Discard(_, value)
             | Self::DiscardThenDraw {
                 count: DiscardCount::UpTo(value),
                 ..
@@ -10998,7 +11032,7 @@ impl Instruction {
             | Self::DrainLifeScaled(value)
             | Self::DrawAndLoseLife(value)
             | Self::DrawRemembered(value)
-            | Self::DrawScaled(_, value)
+            | Self::Draw(_, value)
             | Self::DrawThenDiscardIfDrew { amount: value, .. }
             | Self::EmpowerJaceScaled(value)
             | Self::EndureScaled { amount: value, .. }
@@ -11018,17 +11052,17 @@ impl Instruction {
             | Self::ExileUntilNonlandCastBelowOrHand(value)
             | Self::ExileUntilPermanents { amount: value, .. }
             | Self::ExploreRepeated { amount: value, .. }
-            | Self::GainLifeScaled(_, value)
+            | Self::GainLife(_, value)
             | Self::GrowCreaturesScaled { amount: value, .. }
             | Self::GrowFilteredScaled { amount: value, .. }
             | Self::GrowPermanentGroupScaled { amount: value, .. }
-            | Self::GrowScaled { amount: value, .. }
+            | Self::Grow { amount: value, .. }
             | Self::IfAmountAtLeast { value, .. }
             | Self::IfAmountParity { value, .. }
             | Self::IfTargetManaValueAtMostAmount { maximum: value, .. }
             | Self::LookLibraryTopPlayFreeElseHand(value)
             | Self::LookTopOneToHandThenLandsTapped(value)
-            | Self::LoseLifeScaled(_, value)
+            | Self::LoseLife(_, value)
             | Self::LoseOpponentGainSame(value)
             | Self::ManifestDreadRepeated(value)
             | Self::MayDeployFromHandOrGraveyardAtMost {
@@ -11053,7 +11087,7 @@ impl Instruction {
                 threshold: value, ..
             }
             | Self::PutCountersOnManifested { amount: value, .. }
-            | Self::PutCountersScaled { amount: value, .. }
+            | Self::PutCounters { amount: value, .. }
             | Self::PutHandCreatureAttacking { maximum: value }
             | Self::PutHandFilteredUpTo { maximum: value, .. }
             | Self::PutHandLands { maximum: value, .. }
@@ -11080,14 +11114,14 @@ impl Instruction {
             | Self::RevealTargetHandSubsetDiscard(value)
             | Self::SacrificeAndCount { amount: value, .. }
             | Self::SacrificeScaled { amount: value, .. }
-            | Self::ScryScaled(value)
+            | Self::Scry(value)
             | Self::SearchColorsAtMostManaValue { maximum: value, .. }
             | Self::SearchCreatureExactManaValueWithoutShuffle(value)
             | Self::SearchCreatureManaValue { maximum: value, .. }
             | Self::SearchScaled { maximum: value, .. }
             | Self::SelectTopLandOrCreatureAtMost(value)
             | Self::SetCreatureForm { base: value, .. }
-            | Self::SurveilScaled(value)
+            | Self::Surveil(value)
             | Self::TargetStatsScaledUntilNextTurn { amount: value, .. }
             | Self::UpToTargets(value) => visit(value),
             _ => {}
@@ -15869,11 +15903,11 @@ impl ManaFollowup {
         match program {
             [
                 Instruction::AddMana(_),
-                Instruction::DamagePlayers(PlayerSet::Controller, amount),
-            ] if *amount > 0 => Some(Self::DamageController(*amount)),
+                Instruction::DamagePlayers(PlayerSet::Controller, AmountValue::Fixed(amount)),
+            ] if *amount > 0 => Some(Self::DamageController(i32::from(*amount))),
             [
                 Instruction::AddMana(_),
-                Instruction::GainLife(PlayerSet::Controller, amount),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::Fixed(amount)),
             ] if *amount > 0 => Some(Self::GainLife(*amount)),
             [
                 Instruction::AddMana(_),
@@ -15898,11 +15932,11 @@ impl ManaFollowup {
                 Instruction::PutCounters {
                     subject: Subject::Source,
                     kind,
-                    amount,
+                    amount: AmountValue::Fixed(amount),
                 },
             ] => Some(Self::Place {
                 kind: *kind,
-                amount: *amount,
+                amount: u32::from(*amount),
             }),
             _ => None,
         }

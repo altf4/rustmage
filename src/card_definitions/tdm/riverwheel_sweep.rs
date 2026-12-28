@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::Tap,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Stun,
-                amount: 3,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::Stun, 3),
             Instruction::ExileTopChoosePlay {
                 amount: 2,
                 next_turn: true,

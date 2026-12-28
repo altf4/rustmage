@@ -37,27 +37,18 @@ const CONUNDRUM: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DRAW_THREE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 3)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(3)]),
     ..CardRules::EMPTY
 };
 const DRAW_AND_BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::creature_you_control()),
-        &[
-            Instruction::Draw(PlayerSet::Controller, 3),
-            Instruction::ReturnToHand,
-        ],
+        &[Instruction::draw(3), Instruction::ReturnToHand],
     ),
     ..CardRules::EMPTY
 };
 const DRAW_ONE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 
@@ -99,7 +90,7 @@ const MEMORY: CardRules = CardRules {
             },
         },
         targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Targets,
             kind: CounterKind::PlusOne,
             amount: AmountValue::Stat(StatValue::CardsDrawnAfterFirstThisTurn),

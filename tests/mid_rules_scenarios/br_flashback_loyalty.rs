@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 const FIRE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
-        &[Instruction::DamageScaled(AmountValue::ChosenX)],
+        &[Instruction::Damage(AmountValue::ChosenX)],
     ),
     extras: &CardExtras {
         x_symbols: 1,
@@ -197,10 +197,7 @@ fn wide_flashback_loyalty_with_and_without_target_tax_uses_the_exact_selected_be
 }
 
 const TWO_LOYALTY: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::RemovePermanentCounters {

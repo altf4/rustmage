@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     optional_skip: None,
                     filter: SacrificeFilter::ANY,
                 },
-                Instruction::PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Source,
                     kind: CounterKind::PlusOne,
                     amount: HALF_ROUNDED_UP,

@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::TransformSource,
-        ],
+        program: &[Instruction::draw(1), Instruction::TransformSource],
         sorcery: false,
         once_per_turn: true,
         exhaust: false,

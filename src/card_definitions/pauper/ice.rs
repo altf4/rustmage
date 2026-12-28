@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         }),
-        &[
-            Instruction::Tap,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::Tap, Instruction::draw(1)],
     ),
     extras: &CardExtras {
         split_parent: Some(Card(16539)),

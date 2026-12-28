@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::LandEntersYou,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
             Instruction::create_tokens(Card(5296), 1),
         ],

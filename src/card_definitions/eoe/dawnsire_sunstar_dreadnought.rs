@@ -7,7 +7,7 @@ const STATION: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::PutCountersScaled {
+    program: &[Instruction::PutCounters {
         subject: Subject::Source,
         kind: CounterKind::Charge,
         amount: AmountValue::TappedCostCreaturePower,
@@ -63,7 +63,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::Damage(100)],
+        program: &[Instruction::damage(100)],
     }],
     ..CardRules::EMPTY
 };

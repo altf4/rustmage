@@ -1,6 +1,6 @@
 // Direct typed behavior from all printed clauses and the complete pinned XMage class.
 const CLUE: &[Instruction] = &[
-    Instruction::LoseLife(PlayerSet::Controller, 1),
+    Instruction::lose_life(1),
     Instruction::create_tokens(Card(5296), 1),
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::Attacking,
             }),
             program: &[
-                Instruction::PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Targets,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::Stat(StatValue::PermanentsSacrificedThisTurn),

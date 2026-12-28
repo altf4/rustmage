@@ -847,6 +847,9 @@ impl Game {
         })
     }
     pub(super) fn item_amount(&self, value: AmountValue, item: &SpellView) -> u128 {
+        if let AmountValue::Fixed(amount) = value {
+            return u128::from(amount);
+        }
         let moved_count = || {
             u128::from(
                 self.state

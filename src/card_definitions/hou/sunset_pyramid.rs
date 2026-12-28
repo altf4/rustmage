@@ -8,7 +8,7 @@ const SCRY: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::Scry(1)],
+    program: &[Instruction::scry(1)],
     sorcery: false,
     cycling: false,
     exhaust: false,
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: Some((Some(CounterKind::Brick), 1)),
                 ..SCRY.cost
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             ..SCRY
         },
         SCRY,

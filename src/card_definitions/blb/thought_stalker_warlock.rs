@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::RevealHandDiscard { excluded_kinds: 2 },
             Instruction::Skip(1),
-            Instruction::Discard(PlayerSet::Targeted, 1),
+            Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
         ],
     }],
     ..CardRules::EMPTY

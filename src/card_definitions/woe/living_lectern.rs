@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 1,
         }),
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::CreateRole {
                 token: Card(5321),
                 subject: Subject::Targets,

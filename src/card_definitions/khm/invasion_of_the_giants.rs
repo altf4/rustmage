@@ -8,13 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(2)],
+            program: &[Instruction::scry(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::MayRevealHandSubtype {
                     subtype: "Giant",
                     skip: 1,
@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 object(64),
             ])),
-            program: &[Instruction::Damage(2)],
+            program: &[Instruction::damage(2)],
         },
     ],
     ..CardRules::EMPTY

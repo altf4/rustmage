@@ -52,7 +52,7 @@ const RETURN_PERMANENT: CardRules = CardRules {
                 maximum_mana_value: 3,
                 bargain_only: false,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY

@@ -31,7 +31,7 @@ fn aer_granted_activation_replays_a_receivers_target_before_the_donor_leaves() {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            program: &[Instruction::Damage(2)],
+            program: &[Instruction::damage(2)],
             once_per_turn: false,
             sorcery: false,
             cycling: false,

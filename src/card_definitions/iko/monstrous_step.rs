@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ]),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 7,
-                toughness: 7,
-            },
+            Instruction::grow(Subject::Targets, 7, 7),
             Instruction::RequireTargetBlock {
                 attacker: 0,
                 blocker: 1,
@@ -34,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

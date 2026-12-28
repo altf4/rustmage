@@ -39,7 +39,7 @@ const COUNT_CASTS: CardRules = CardRules {
     triggers: &[
         CONSUMER,
         TriggeredAbility {
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
             ..CONSUMER
         },
     ],
@@ -50,7 +50,7 @@ const ETB: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -366,7 +366,7 @@ fn inherited_instant_copy_preserves_mode_and_target_without_new_cast_events() {
 fn unrelated_and_narrow_instant_only_programs_do_not_allocate_permanent_capture_payloads() {
     const UNRELATED: CardRules = CardRules {
         triggers: &[TriggeredAbility {
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
             ..CONSUMER
         }],
         ..COPY

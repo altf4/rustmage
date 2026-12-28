@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             spells_only: false,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     activated: &[],
     enters: Counters {

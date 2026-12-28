@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::ActivationX,
                 Instruction::ActivationX,
-                Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ChosenX),
+                Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),
             ],
             sorcery: true,
             once_per_turn: false,

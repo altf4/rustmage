@@ -37,14 +37,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 2,
                 },
-                Instruction::LoseLife(PlayerSet::Opponent, 2),
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
+                Instruction::gain_life(2),
             ],
         ),
         loyalty(
             -2,
             one(TargetRule::Creature),
-            &[Instruction::GrowScaled {
+            &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

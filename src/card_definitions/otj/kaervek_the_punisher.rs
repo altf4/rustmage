@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::ExileTargetCopyCastPaid,
             Instruction::IfOfferedCastDeclined { skip: 1 },
-            Instruction::LoseLife(PlayerSet::Controller, 2),
+            Instruction::lose_life(2),
         ],
     }],
     ..CardRules::EMPTY

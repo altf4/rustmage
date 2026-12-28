@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "This creature gets +1/+1 until end of turn.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Grow {
-                    subject: Subject::Source,
-                    power: 1,
-                    toughness: 1,
-                }],
+                program: &[Instruction::grow(Subject::Source, 1, 1)],
             },
             SpellMode {
                 text: "Exile this creature. Return it to the battlefield under its owner's control at the beginning of the next end step.",
@@ -26,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Scry 1.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Scry(1)],
+                program: &[Instruction::scry(1)],
             },
         ])],
     }],

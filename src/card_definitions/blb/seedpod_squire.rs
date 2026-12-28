@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::creature_you_control(),
             predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
         })),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 1,
-            toughness: 1,
-        }],
+        program: &[Instruction::grow(Subject::Targets, 1, 1)],
     }],
     extras: &CardExtras {
         cost_alternatives: &[ManaCost {

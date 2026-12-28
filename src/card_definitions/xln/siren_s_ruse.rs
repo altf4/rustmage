@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::BlinkFollowingPublicMoveRememberExiledSubtype(CreatureType::printed(
                 "Pirate",
             )),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     ),
     ..CardRules::EMPTY

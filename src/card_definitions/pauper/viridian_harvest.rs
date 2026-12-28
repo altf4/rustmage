@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 6)],
+        program: &[Instruction::gain_life(6)],
     }],
 
     ..CardRules::EMPTY

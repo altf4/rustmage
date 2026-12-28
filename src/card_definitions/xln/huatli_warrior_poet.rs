@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             2,
             TargetPlan::NONE,
-            &[Instruction::GainLifeScaled(
+            &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
             )],

@@ -45,7 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 0, 0, 0, 2, 0, 0,
             ]))],
         ),
-        loyalty(-2, one(TargetRule::Any), &[Instruction::Damage(2)]),
+        loyalty(-2, one(TargetRule::Any), &[Instruction::damage(2)]),
     ],
     extras: &CardExtras {
         starting_loyalty: 5,

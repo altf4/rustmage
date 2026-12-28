@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: SacrificeFilter::OTHER_CREATURE,
                 skip: 2,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, SACRIFICED_MANA_VALUE),
+            Instruction::Draw(PlayerSet::Controller, SACRIFICED_MANA_VALUE),
             Instruction::PutHandPermanent {
                 maximum: SACRIFICED_MANA_VALUE,
                 tapped: false,

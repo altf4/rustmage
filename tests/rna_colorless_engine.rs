@@ -78,7 +78,7 @@ const WRATH: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::DestroyCreaturesRememberControllers,
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::RememberedControllerCount,
             ),
@@ -245,7 +245,7 @@ fn a_damage_life_floor_can_be_ordered_with_an_opposing_life_loss_doubler() {
     const DAMAGE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::DamagePlayers(PlayerSet::Controller, 8)],
+            &[Instruction::damage_players(PlayerSet::Controller, 8)],
         ),
         ..CardRules::EMPTY
     };
@@ -409,7 +409,7 @@ fn opposing_creature_tap_triggers_exclude_only_the_attack_declaration_tap() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::OpponentCreatureTappedOutsideDeclaration,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -457,11 +457,11 @@ fn each_controlled_combat_hit_on_a_player_awards_loyalty_to_the_exact_source() {
             TriggeredAbility {
                 condition: TriggerCondition::Reflexive,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Loyalty,
-                    amount: 1,
-                }],
+                program: &[Instruction::put_counters(
+                    Subject::Source,
+                    CounterKind::Loyalty,
+                    1,
+                )],
             },
         ],
         ..CardRules::EMPTY
@@ -627,7 +627,7 @@ fn the_followup_damage_selects_other_creatures_of_the_exact_target_controller() 
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
             &[
-                Instruction::Damage(4),
+                Instruction::damage(4),
                 Instruction::If {
                     guard: StepGuard::Expression {
                         value: StatValue::ControlledCreaturePowerAtLeast {

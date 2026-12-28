@@ -9,20 +9,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 2,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow(Subject::Source, 2, 0)],
         },
         TriggeredAbility {
             condition: TriggerCondition::EquippedAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Attached,
-                power: 2,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow(Subject::Attached, 2, 0)],
         },
     ],
     ..CardRules::EMPTY

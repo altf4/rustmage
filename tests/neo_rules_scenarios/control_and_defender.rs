@@ -179,7 +179,7 @@ const THEFT: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 3)],
+            program: &[Instruction::draw(3)],
         },
     ],
     ..CardRules::EMPTY

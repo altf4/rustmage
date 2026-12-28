@@ -41,9 +41,9 @@ const WAND: CardRules = CardRules {
                     subtype: "Wizard",
                     skip: 2,
                 },
-                Instruction::Damage(2),
+                Instruction::damage(2),
                 Instruction::Skip(1),
-                Instruction::Damage(1),
+                Instruction::damage(1),
             ],
         },
         ActivatedAbility {

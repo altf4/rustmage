@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Creature,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),
             }),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
     ]),
     activated: &[ActivatedAbility {
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         exhaust: false,
         sorcery: false,
         once_per_turn: false,

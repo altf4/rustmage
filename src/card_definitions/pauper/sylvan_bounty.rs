@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Player {
             opponent_only: false,
         }),
-        &[Instruction::GainLife(PlayerSet::Targeted, 8)],
+        &[Instruction::GainLife(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(8),
+        )],
     ),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,

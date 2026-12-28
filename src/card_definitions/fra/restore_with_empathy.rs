@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::Permanent,
         })),
-        &[
-            Instruction::ReturnToHand,
-            Instruction::GainLife(PlayerSet::Controller, 4),
-        ],
+        &[Instruction::ReturnToHand, Instruction::gain_life(4)],
     ),
     triggers: &[],
     activated: &[],

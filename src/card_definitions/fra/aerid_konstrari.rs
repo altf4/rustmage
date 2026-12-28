@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card(5438), 1),
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Source,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

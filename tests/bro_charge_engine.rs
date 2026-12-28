@@ -18,7 +18,7 @@ const CHARGE: ActivatedAbility = ActivatedAbility {
             symbols: 2,
             minimum: 0,
         },
-        Instruction::PutCountersScaled {
+        Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Charge,
             amount: AmountValue::ChosenX,

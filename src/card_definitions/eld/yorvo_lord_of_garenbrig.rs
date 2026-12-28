@@ -1,8 +1,4 @@
-const ADD: Instruction = Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
+const ADD: Instruction = Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),

@@ -33,8 +33,8 @@ const OBSERVER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLife(PlayerSet::CastingPlayer, 2),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::CastingPlayer, AmountValue::Fixed(2)),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY

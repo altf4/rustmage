@@ -20,7 +20,7 @@ const SACRIFICE_DEALER: TriggeredAbility = TriggeredAbility {
             optional_skip: Some(2),
         },
         Instruction::DiscardHand(PlayerSet::Controller),
-        Instruction::Draw(PlayerSet::Controller, 3),
+        Instruction::draw(3),
     ],
 };
 const BLOCKED: TriggeredAbility = TriggeredAbility {

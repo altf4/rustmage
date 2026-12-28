@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Connive {
-            subject: Subject::Source,
-            amount: 1,
-        }],
+        program: &[Instruction::connive(Subject::Source, 1)],
         guard: ActivationGuard::Always,
         exhaust: false,
         cycling: false,

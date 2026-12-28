@@ -4,11 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::FilteredEntersYou(EntryPredicate::Token),
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 predicate: &TargetPredicate::Attacking,
             }),
-            program: &[Instruction::GrowScaled {
+            program: &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::SourcePower,
                 power: 1,

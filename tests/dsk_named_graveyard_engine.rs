@@ -343,7 +343,7 @@ fn spell_count_includes_named_graveyard_abilities_without_renaming_cards() {
     const DRAW: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::DrawScaled(
+            &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::GraveyardCopiesForSpell("Divination")),
             )],

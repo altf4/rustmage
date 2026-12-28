@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Abrade deals 3 damage to target creature.",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
         SpellMode {
             text: "Destroy target artifact.",

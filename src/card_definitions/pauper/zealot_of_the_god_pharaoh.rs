@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             object(64),
         ])),
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

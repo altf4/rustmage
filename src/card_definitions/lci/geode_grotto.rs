@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::Creature),
             program: &[
-                Instruction::GrowScaled {
+                Instruction::Grow {
                     subject: Subject::Targets,
                     amount: AmountValue::Stat(StatValue::Count(CountFilter {
                         zone: CountZone::Battlefield,

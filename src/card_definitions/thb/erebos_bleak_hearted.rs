@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subtype: None,
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::may_pay_life(2, 1),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::may_pay_life(2, 1), Instruction::draw(1)],
     }],
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,
@@ -39,11 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Creature),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -2,
-            toughness: -1,
-        }],
+        program: &[Instruction::grow(Subject::Targets, -2, -1)],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

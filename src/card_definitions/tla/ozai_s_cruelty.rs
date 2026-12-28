@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
         }),
         &[
-            Instruction::Damage(2),
-            Instruction::Discard(PlayerSet::Targeted, 2),
+            Instruction::damage(2),
+            Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2)),
         ],
     ),
     ..CardRules::EMPTY

@@ -211,7 +211,7 @@ const NAMED_CALLBACK: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

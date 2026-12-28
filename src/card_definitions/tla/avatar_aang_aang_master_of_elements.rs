@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::BendsYou,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::Stat(StatValue::ElementsBentThisTurn),
                     minimum: 4,

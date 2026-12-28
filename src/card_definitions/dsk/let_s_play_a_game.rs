@@ -3,9 +3,9 @@ const DELIRIUM: StatValue = StatValue::AtLeast {
     minimum: 4,
 };
 const SHRINK: Instruction = Instruction::grow_creatures(CreatureSet::OPPONENTS, -1, -1);
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Opponent, 2);
-const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Opponent, 3);
-const GAIN: Instruction = Instruction::GainLife(PlayerSet::Controller, 3);
+const DISCARD: Instruction = Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(2));
+const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3));
+const GAIN: Instruction = Instruction::gain_life(3);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

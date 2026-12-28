@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::IfTargetPlayerLife { life: 10, skip: 1 },
-            Instruction::Damage(10),
+            Instruction::damage(10),
         ],
     ),
     ..CardRules::EMPTY

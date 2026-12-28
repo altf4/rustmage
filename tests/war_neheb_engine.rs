@@ -12,7 +12,7 @@ const NEHEB: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::DiscardAnyRememberCount(PlayerSet::Controller),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::AddRetainedManaScaled {
                 color: ChoiceColor::Red as u8,
                 amount: AmountValue::MovedCount,

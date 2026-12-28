@@ -93,7 +93,7 @@ const WALKER: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -266,11 +266,11 @@ const SWEEP: CardRules = CardRules {
 const EXTRA_COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -446,7 +446,7 @@ const STRIKER: CardRules = CardRules {
             SpellMode {
                 text: "Reduce power and toughness",
                 targets: one(OPPOSING_CREATURE),
-                program: &[Instruction::GrowScaled {
+                program: &[Instruction::Grow {
                     subject: Subject::Targets,
                     amount: AmountValue::Stat(StatValue::Count(ELVES)),
                     power: -1,
@@ -605,11 +605,7 @@ const RING: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Night,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Night, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Night),
                 minimum: 8,
@@ -681,11 +677,11 @@ fn a_returned_ring_uses_the_departed_incarnations_last_counter_total_without_cha
     const NIGHT: CardRules = CardRules {
         effect: Effect::Spell(
             one(ANY_PERMANENT),
-            &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Night,
-                amount: 1,
-            }],
+            &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Night,
+                1,
+            )],
         ),
         ..CardRules::EMPTY
     };

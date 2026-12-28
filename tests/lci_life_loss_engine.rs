@@ -19,7 +19,10 @@ const LOSS: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: false,
         })),
-        &[Instruction::LoseLife(PlayerSet::Targeted, 2)],
+        &[Instruction::LoseLife(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(2),
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -27,7 +30,7 @@ const LIFELINK: CardRules = CardRules {
     keywords: Keywords::LIFELINK,
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::Damage(2)],
+        &[Instruction::damage(2)],
     ),
     ..CardRules::EMPTY
 };

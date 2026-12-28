@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GrantCastSpellHaste,
-            Instruction::Draw(PlayerSet::Controller, 2),
-        ],
+        program: &[Instruction::GrantCastSpellHaste, Instruction::draw(2)],
     }],
     deck_limit: None,
     ..CardRules::EMPTY

@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),
-                Instruction::Damage(1),
+                Instruction::damage(1),
             ],
             sorcery: true,
             once_per_turn: false,

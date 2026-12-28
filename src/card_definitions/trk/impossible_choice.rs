@@ -12,8 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Remain Fused — Draw two cards and each player loses 2 life.",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::LoseLife(PlayerSet::Each, 2),
+                Instruction::draw(2),
+                Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(2)),
             ],
         },
     ]),

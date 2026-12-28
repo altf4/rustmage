@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::Destroy,
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::ControlledCreatureKeywordCount(Keywords::FLYING),
             ),

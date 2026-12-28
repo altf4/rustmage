@@ -15,7 +15,7 @@ const DAMAGE_OFFER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::CastHandFreeUpTo(AmountValue::DamageEventAmount),
         ],
     }],

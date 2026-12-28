@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: false,
         })),
-        &[Instruction::LoseLife(PlayerSet::Targeted, 2)],
+        &[Instruction::LoseLife(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(2),
+        )],
     ),
     extras: &CardExtras {
         escape_cost: Some((

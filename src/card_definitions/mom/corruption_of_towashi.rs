@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::IfOptionalAbilityUnused { skip: 3 },
                 Instruction::MayDraw { skip: 2 },
                 Instruction::RecordOncePerTurn,
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         },
     ],

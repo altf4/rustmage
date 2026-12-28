@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             "Wolf", "Werewolf",
         ]),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -53,7 +53,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 symbols: 1,
                 minimum: 0,
             },
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::ChosenX,
                 power: 1,

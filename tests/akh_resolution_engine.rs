@@ -16,7 +16,7 @@ const THRONE: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLifeScaled(
+        program: &[Instruction::LoseLife(
             PlayerSet::Opponent,
             AmountValue::ControllerTappedCreatures,
         )],
@@ -260,8 +260,8 @@ const TRESPASSER: CardRules = CardRules {
         condition: TriggerCondition::CreatureEntersUnderEnchantedPlayer,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLife(PlayerSet::EventPlayer, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
+            Instruction::gain_life(1),
         ],
     }],
     extras: &rustmage_core::cards::authored::CardExtras {
@@ -306,7 +306,7 @@ const OPTIONAL_COUNTER: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::May { skip: 1 },
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::MinusOne,
                 amount: AmountValue::Fixed(1),

@@ -42,7 +42,7 @@ const fn ability(cost: ActivationCost, program: &'static [Instruction]) -> Activ
         once_per_turn: false,
     }
 }
-const LIFE: &[Instruction] = &[Instruction::GainLife(PlayerSet::Controller, 1)];
+const LIFE: &[Instruction] = &[Instruction::gain_life(1)];
 const SAC_BLUE: ActivatedAbility = ability(
     ActivationCost {
         sacrifice: true,

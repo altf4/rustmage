@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::ControlsGreatestCreaturePower,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::Skip(2),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::RememberPermanents {

@@ -5,7 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const GAIN_ONE: &[Instruction] = &[Instruction::GainLife(PlayerSet::Controller, 1)];
+const GAIN_ONE: &[Instruction] = &[const { Instruction::gain_life(1) }];
 const PLUS_ONE: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -25,7 +25,7 @@ const ANY: CardRules = CardRules {
             relation: CastRelation::You,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 10)],
+        program: &[Instruction::gain_life(10)],
     }],
     ..CardRules::EMPTY
 };

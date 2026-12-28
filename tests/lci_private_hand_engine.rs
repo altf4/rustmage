@@ -29,7 +29,7 @@ const REVEAL: CardRules = CardRules {
                 subtype: "Dinosaur",
                 skip: 2,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
             Instruction::Skip(2),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::Count(CountFilter {
@@ -45,7 +45,7 @@ const REVEAL: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY

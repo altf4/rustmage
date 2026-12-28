@@ -41,10 +41,7 @@ const TARGETED_CHOICE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 const SUBTYPE_PLAY: CardRules = CardRules {

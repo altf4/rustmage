@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Source, 1, 0),
             Instruction::IfActivationOrdinalAtLeast {
                 minimum: 4,
                 skip: 1,

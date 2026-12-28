@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 4),
-                Instruction::LoseLife(PlayerSet::Controller, 4),
-            ],
+            program: &[Instruction::draw(4), Instruction::lose_life(4)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {

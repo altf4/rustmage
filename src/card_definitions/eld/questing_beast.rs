@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: one(TargetRule::DamagedPlayerPermanent { kinds: 64 }),
-        program: &[Instruction::DamageScaled(AmountValue::DamageEventAmount)],
+        program: &[Instruction::Damage(AmountValue::DamageEventAmount)],
     }],
     ..CardRules::EMPTY
 };

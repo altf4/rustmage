@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::DestroyWithoutRegeneration,
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -1,
-                toughness: -1,
-            },
+            Instruction::grow(Subject::Targets, -1, -1),
         ],
     ),
     ..CardRules::EMPTY

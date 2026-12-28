@@ -10,7 +10,7 @@ const HISTORY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&["Zombie"])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Entering,
             kind: CounterKind::PlusOne,
             amount: AmountValue::OtherZombieEntriesThisTurn,
@@ -31,8 +31,8 @@ const OPPONENT_BATCH: CardRules = CardRules {
             condition: TriggerCondition::TokensEnterYou,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
+                Instruction::gain_life(1),
             ],
         },
     ],
@@ -48,7 +48,7 @@ const COUNT_TOKEN_ENTRANTS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::TokensEnterYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::EventObjectCount,

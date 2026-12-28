@@ -36,7 +36,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::EventPlayer, 1)],
+        program: &[Instruction::Draw(
+            PlayerSet::EventPlayer,
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };

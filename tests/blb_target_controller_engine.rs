@@ -28,7 +28,7 @@ const RESTORE: TargetSpec = TargetSpec::one(TargetRule::Filtered {
     },
     predicate: &TargetPredicate::Permanent,
 });
-const DRAW: Instruction = Instruction::Draw(PlayerSet::TargetController, 1);
+const DRAW: Instruction = Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(1));
 
 const MODES: CardRules = CardRules {
     effect: Effect::Modal(&[

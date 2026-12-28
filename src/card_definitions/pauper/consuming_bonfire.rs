@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Creature,
                 predicate: &TargetPredicate::WithoutSubtype("Elemental"),
             }),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
         SpellMode {
             text: "Consuming Bonfire deals 7 damage to target Treefolk creature.",
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Creature,
                 predicate: &TargetPredicate::Subtype("Treefolk"),
             }),
-            program: &[Instruction::Damage(7)],
+            program: &[Instruction::damage(7)],
         },
     ]),
     ..CardRules::EMPTY

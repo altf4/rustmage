@@ -24,8 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLifeScaled(PlayerSet::Opponent, ANIMALS),
-            Instruction::GainLifeScaled(PlayerSet::Controller, ANIMALS),
+            Instruction::LoseLife(PlayerSet::Opponent, ANIMALS),
+            Instruction::GainLife(PlayerSet::Controller, ANIMALS),
         ],
     }],
     ..CardRules::EMPTY

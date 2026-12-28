@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &[],
             },
             Instruction::Skip(1),
-            Instruction::Discard(PlayerSet::Targeted, 2),
+            Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2)),
         ],
     ),
     ..CardRules::EMPTY

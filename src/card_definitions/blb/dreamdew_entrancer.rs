@@ -9,17 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::Tap,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Stun,
-                amount: 3,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::Stun, 3),
             Instruction::IfSubject {
                 subject: Subject::Targets,
                 filter: CreatureFilter::YOURS,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
         ],
     }],
     activated: &[],

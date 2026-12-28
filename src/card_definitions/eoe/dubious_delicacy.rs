@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -3,
-            toughness: -3,
-        }],
+        program: &[Instruction::grow(Subject::Targets, -3, -3)],
     }],
     activated: &[
         ActivatedAbility {
@@ -30,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             cost: FOOD_COST,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
             sorcery: false,
             once_per_turn: false,
         },
@@ -43,7 +39,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
                 opponent_only: true,
             })),
-            program: &[Instruction::LoseLife(PlayerSet::Targeted, 3)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(3),
+            )],
             sorcery: false,
             once_per_turn: false,
         },

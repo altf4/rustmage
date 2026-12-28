@@ -9,11 +9,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 3,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                3,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 2),
+                Instruction::draw(2),
             ],
         },
         TriggeredAbility {

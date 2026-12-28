@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        program: &[Instruction::Connive {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        program: &[Instruction::connive(Subject::Targets, 1)],
     }],
     activated: &[],
     enters: Counters {

@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::PartySize)),
-            Instruction::LoseLifeScaled(PlayerSet::Opponent, AmountValue::MovedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::MovedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     }],
     ..CardRules::EMPTY

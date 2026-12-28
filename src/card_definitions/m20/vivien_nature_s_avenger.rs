@@ -23,11 +23,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 0,
                 max: 1,
             }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 3,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                3,
+            )],
             ..LOYALTY
         },
         ActivatedAbility {
@@ -57,11 +57,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::Creature),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 10,
-                    toughness: 10,
-                },
+                Instruction::grow(Subject::Targets, 10, 10),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::TRAMPLE,

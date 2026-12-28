@@ -67,10 +67,7 @@ fn countering_a_copy_mills_its_controller_and_leaves_the_original_spell() {
 
 const COPY: Instruction = Instruction::COPY_SPELL;
 const HAND_ONLY: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CastFromHand(&TriggerCondition::SelfCast),
         targets: TargetPlan::NONE,

@@ -27,7 +27,7 @@ const DEALER: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -341,11 +341,7 @@ fn entrant_subtype_damage_checks_the_exact_recipient_after_prevention_and_redire
                     subtype: "Dinosaur",
                 },
                 Instruction::IfDealtDamageToRememberedPermanent { skip: 1 },
-                Instruction::Grow {
-                    subject: Subject::Source,
-                    power: 2,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Source, 2, 0),
             ],
         }],
         ..CardRules::EMPTY

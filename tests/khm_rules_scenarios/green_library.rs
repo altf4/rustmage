@@ -124,7 +124,7 @@ const MILL_AND_RECOVER: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

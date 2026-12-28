@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Creature),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 2,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow(Subject::Targets, 2, 0)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

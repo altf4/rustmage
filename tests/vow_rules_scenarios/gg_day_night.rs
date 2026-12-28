@@ -20,7 +20,7 @@ const BACK_RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfTransforms,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     extras: &CardExtras {
         bound_face: Some(DayNight::Night),
@@ -156,7 +156,7 @@ fn a_copied_spell_and_a_created_token_enter_front_face_up_before_transforming_at
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         }],
         ..FRONT_RULES
     };

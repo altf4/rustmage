@@ -12,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 targets: one(TargetRule::Player {
                     opponent_only: true,
                 }),
-                program: &[
-                    Instruction::LookTargetHand,
-                    Instruction::Draw(PlayerSet::Controller, 1),
-                ],
+                program: &[Instruction::LookTargetHand, Instruction::draw(1)],
             },
             SpellMode {
                 text: "Creatures your opponents control get -1/-0 until your next turn",

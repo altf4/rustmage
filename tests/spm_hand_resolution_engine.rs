@@ -19,7 +19,7 @@ const ATTACKER: CardRules = CardRules {
                 filter: ANOTHER_CREATURE,
                 skip: 2,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, RECEIPT),
+            Instruction::Draw(PlayerSet::Controller, RECEIPT),
             Instruction::PutHandPermanent {
                 maximum: RECEIPT,
                 tapped: false,

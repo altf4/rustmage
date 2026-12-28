@@ -69,7 +69,7 @@ const DISCARD_OBSERVER: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -234,7 +234,7 @@ fn a_power_guard_uses_signed_power_at_announcement_and_a_discard_guard_checks_th
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::ControlTotalCreaturePowerAtLeast(8),
         cost: ActivationCost::ZERO,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         ..ACTIVATION
     };
     const SOURCE: CardRules = CardRules {

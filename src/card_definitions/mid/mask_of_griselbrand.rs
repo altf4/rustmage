@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::DeathEventPower,
                 skip: 1,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::DeathEventPower),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::DeathEventPower),
         ],
     }],
     ..CardRules::EMPTY

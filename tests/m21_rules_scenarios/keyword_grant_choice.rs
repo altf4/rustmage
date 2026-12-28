@@ -7,11 +7,7 @@ const GIFT: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 1),
             Instruction::ChooseGrantKeywords {
                 subject: Subject::Targets,
                 choices: KEYWORDS,

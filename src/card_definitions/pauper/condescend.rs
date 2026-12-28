@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::ChosenX,
                 exile: false,
             },
-            Instruction::Scry(2),
+            Instruction::scry(2),
         ],
     ),
     extras: &CardExtras {

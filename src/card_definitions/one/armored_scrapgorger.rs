@@ -48,11 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::Exile,
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Oil,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Oil, 1),
         ],
     }],
     ..CardRules::EMPTY

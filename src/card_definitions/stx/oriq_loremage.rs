@@ -18,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: false,
             }),
             Instruction::IfSearchedCardHasKinds { kinds: 12, skip: 1 },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
         cycling: false,
         exhaust: false,

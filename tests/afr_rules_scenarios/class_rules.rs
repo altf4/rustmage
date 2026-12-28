@@ -90,7 +90,7 @@ const CLASS: CardRules = CardRules {
         LEVEL,
         ActivatedAbility {
             guard: ActivationGuard::Always,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
             ..LEVEL
         },
     ],

@@ -44,11 +44,7 @@ const FLOOD: TriggeredAbility = TriggeredAbility {
         max_mana: u32::MAX,
     })),
     program: &[
-        Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Flood,
-            amount: 1,
-        },
+        Instruction::put_counters(Subject::Targets, CounterKind::Flood, 1),
         Instruction::AddBasicLandTypeWhileCounter {
             subject: Subject::Targets,
             kind: BasicLandType::Island,

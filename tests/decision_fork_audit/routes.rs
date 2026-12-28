@@ -209,7 +209,10 @@ fn library(audit: &mut Audit) {
 }
 fn spectacle(audit: &mut Audit) {
     const SOURCE: &str = "Appendage Amalgam";
-    const LOSS: CardRules = spell(&[Instruction::LoseLife(PlayerSet::Opponent, 1)]);
+    const LOSS: CardRules = spell(&[Instruction::LoseLife(
+        PlayerSet::Opponent,
+        AmountValue::Fixed(1),
+    )]);
     const CREATURE: CardRules = CardRules {
         effect: Effect::Creature(3, 2),
         extras: &CardExtras {

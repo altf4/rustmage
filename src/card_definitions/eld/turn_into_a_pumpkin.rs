@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::ReturnToHand,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ManaSpentOfColor(ChoiceColor::Blue),
                 minimum: 3,

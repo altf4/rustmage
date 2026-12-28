@@ -42,7 +42,7 @@ const MULTIPLE: CardRules = CardRules {
             min: 4,
             max: 4,
         }),
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -275,10 +275,7 @@ fn an_opponents_discard_effect_copies_any_target_permanent_but_own_discard_does_
         ..CardRules::EMPTY
     };
     const OWN: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::Discard(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::discard(1)]),
         ..CardRules::EMPTY
     };
     let p = Player::P0;

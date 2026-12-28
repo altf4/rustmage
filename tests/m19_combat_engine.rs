@@ -616,7 +616,7 @@ const DEFENDER_OBSERVER: CardRules = CardRules {
             Keywords::DEFENDER,
         )),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -629,7 +629,7 @@ const FLYING_OBSERVER: CardRules = CardRules {
             keyword: Keywords::FLYING,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

@@ -15,12 +15,12 @@ const EXILE_OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CastFromExile(&EXILE_CAST),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::ControlledPermanentEntersFrom(Zone::Exile),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ],
     ..CardRules::EMPTY
@@ -34,7 +34,7 @@ const DEATH_OBSERVER: CardRules = CardRules {
             exclude_source_kinds: 1,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -45,7 +45,7 @@ const FLYING_ATTACKS: CardRules = CardRules {
             Keywords::FLYING,
         ),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -54,7 +54,7 @@ const POWER_ATTACKS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttackPlayerWithPowerAtLeast(4),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -63,7 +63,7 @@ const COMPANION_ATTACKS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWithOthers,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };
@@ -80,7 +80,7 @@ const OPTIONAL: TriggeredAbility = TriggeredAbility {
     program: &[
         Instruction::MayTransformSource { skip: 2 },
         Instruction::TransformSource,
-        Instruction::GainLife(PlayerSet::Controller, 4),
+        Instruction::gain_life(4),
     ],
 };
 const OPTIONAL_FRONT: CardRules = CardRules {

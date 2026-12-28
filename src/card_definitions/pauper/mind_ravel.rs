@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
         }),
         &[
-            Instruction::Discard(PlayerSet::Targeted, 1),
+            Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::ScheduleStep {
                 step: TriggerStep::Upkeep,
                 relation: CastRelation::Any,
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

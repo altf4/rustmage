@@ -12,7 +12,7 @@ const NO_EXILE_PLAY: CardRules = CardRules {
             guard: StepGuard::NoCardPlayedFromExileThisTurn,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };

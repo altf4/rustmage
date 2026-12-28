@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             object(64),
         ])),
         &[
-            Instruction::DamageScaled(AmountValue::Stat(StatValue::Count(CountFilter {
+            Instruction::Damage(AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,
                 kind: 0,
@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 other: false,
                 cards_only: false,
             }))),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

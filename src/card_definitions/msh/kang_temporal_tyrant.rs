@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::Connive {
-                subject: Subject::Source,
-                amount: 1,
-            }],
+            program: &[Instruction::connive(Subject::Source, 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::CardDrawn {
@@ -17,8 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
+                Instruction::gain_life(1),
             ],
         },
     ],

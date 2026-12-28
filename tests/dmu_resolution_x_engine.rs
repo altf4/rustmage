@@ -18,8 +18,8 @@ const END_STEP: CardRules = CardRules {
                 maximum: Some(AmountValue::LifeGainedThisTurn),
                 skip: 2,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY

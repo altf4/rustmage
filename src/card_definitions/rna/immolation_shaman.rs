@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: 1 | 2 | 16,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 1)],
+        program: &[Instruction::damage_players(PlayerSet::EventPlayer, 1)],
     }],
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,
@@ -20,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 3,
-                toughness: 3,
-            },
+            Instruction::grow(Subject::Source, 3, 3),
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::MENACE,

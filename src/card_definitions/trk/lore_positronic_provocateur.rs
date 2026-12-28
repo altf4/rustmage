@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Target creature gets +1/+0 until end of turn and can't be blocked this turn.",
                 targets: one(TargetRule::Creature),
                 program: &[
-                    Instruction::Grow {
-                        subject: Subject::Targets,
-                        power: 1,
-                        toughness: 0,
-                    },
+                    Instruction::grow(Subject::Targets, 1, 0),
                     Instruction::GrantKeywords {
                         subject: Subject::Targets,
                         keywords: Keywords::CANT_BE_BLOCKED,
@@ -23,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Surveil 2.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Surveil(2)],
+                program: &[Instruction::surveil(2)],
             },
         ])],
     }],

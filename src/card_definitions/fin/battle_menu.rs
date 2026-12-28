@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Ability — Target creature gets +0/+4 until end of turn.",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 0,
-                toughness: 4,
-            }],
+            program: &[Instruction::grow(Subject::Targets, 0, 4)],
         },
         SpellMode {
             text: "Magic — Destroy target creature with power 4 or greater.",
@@ -26,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Item — You gain 4 life.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         },
     ]),
     triggers: &[],

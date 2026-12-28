@@ -1,9 +1,5 @@
 // Typed implementation from the pinned Oracle and XMage sources.
-const COUNTER: Instruction = Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
+const COUNTER: Instruction = Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

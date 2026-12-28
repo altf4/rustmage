@@ -12,9 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: 4294967295,
         })),
         &[
-            Instruction::Damage(5),
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::damage(5),
+            Instruction::draw(1),
+            Instruction::discard(1),
         ],
     ),
     triggers: &[],

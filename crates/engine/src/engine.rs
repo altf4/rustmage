@@ -2590,7 +2590,7 @@ impl SpellView {
                     Instruction::ApplyExileLandfallCounter {
                         return_source: true,
                     },
-                    Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+                    Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
                 ],
             )),
             StackKind::ExileCounterCast { .. } => {

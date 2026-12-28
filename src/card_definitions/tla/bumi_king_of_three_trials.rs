@@ -12,18 +12,11 @@ const LAND: TargetSpec = TargetSpec::one(TargetRule::Object {
     min_mana: 0,
     max_mana: u32::MAX,
 });
-const COUNTERS: Instruction = Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 3,
-};
+const COUNTERS: Instruction = Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 3);
 const SCRY: Instruction = Instruction::ScryTargetPlayer(3);
 const ANIMATE: Instruction = Instruction::AnimateEarthbendTargets;
-const LAND_COUNTERS: Instruction = Instruction::PutCounters {
-    subject: Subject::Targets,
-    kind: CounterKind::PlusOne,
-    amount: 3,
-};
+const LAND_COUNTERS: Instruction =
+    Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3);
 const REGISTER: Instruction = Instruction::RegisterEarthbendReturn;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

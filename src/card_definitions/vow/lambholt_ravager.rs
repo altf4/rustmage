@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 2)],
+        program: &[Instruction::damage_players(PlayerSet::Opponent, 2)],
     }],
     extras: &CardExtras {
         bound_face: Some(DayNight::Night),

@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Destroy,
             Instruction::SelectGroup(1),
-            Instruction::Damage(3),
+            Instruction::damage(3),
             Instruction::SearchLibraryAndOrGraveyardToHand(SearchFilter::Name(
                 "Angrath, Minotaur Pirate",
             )),

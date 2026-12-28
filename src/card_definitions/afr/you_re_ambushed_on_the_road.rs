@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Stand and Fight",
             targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 3,
-            }],
+            program: &[Instruction::grow(Subject::Targets, 1, 3)],
         },
     ]),
 

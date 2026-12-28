@@ -77,7 +77,7 @@ const SEARCH: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ActivatedEmbalmOrEternalize,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -227,11 +227,7 @@ fn distinct_zombie_recipes_arrive_together_and_observe_each_others_entry() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::OtherSubtypeEntersYou("Zombie"),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 1,
-            }],
+            program: &[Instruction::grow(Subject::Source, 1, 1)],
         }],
         ..CardRules::EMPTY
     };

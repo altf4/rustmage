@@ -11,8 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayers(PlayerSet::Opponent, 1),
-            Instruction::Scry(1),
+            Instruction::damage_players(PlayerSet::Opponent, 1),
+            Instruction::scry(1),
         ],
     }],
     ..CardRules::EMPTY

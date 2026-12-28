@@ -9,7 +9,7 @@ fn akh_zero_mana_cycling_replays_the_discard_choice() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 3)],
+            program: &[Instruction::draw(3)],
         }],
         static_groups: &[StaticAbilityGroup {
             line: 0,

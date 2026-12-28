@@ -14,8 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::LoseLife(PlayerSet::Each, 2),
+                Instruction::draw(2),
+                Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(2)),
             ],
         },
         TriggeredAbility {
@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                     optional_skip: Some(1),
                 },
-                Instruction::GainLife(PlayerSet::Controller, 5),
+                Instruction::gain_life(5),
             ],
         },
     ],

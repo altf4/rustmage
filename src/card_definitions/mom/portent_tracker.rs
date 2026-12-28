@@ -38,11 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: CounterKind::Defense,
                 },
                 Instruction::Skip(1),
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Defense,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Defense, 1),
             ],
             sorcery: true,
             once_per_turn: false,

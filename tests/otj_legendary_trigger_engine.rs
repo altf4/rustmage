@@ -24,7 +24,7 @@ const END: TriggeredAbility = TriggeredAbility {
         guard: StepGuard::Always,
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
 };
 const CREATURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

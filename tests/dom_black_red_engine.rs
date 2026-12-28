@@ -104,10 +104,7 @@ const MASTERY: CardRules = CardRules {
 #[test]
 fn mandatory_mixed_exile_moves_each_pick_and_keeps_unpicked_hands_private() {
     const LOSS: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::LoseLife(PlayerSet::Controller, 3)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::lose_life(3)]),
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &MASTERY), (Card::Shock, &LOSS)]);
@@ -172,10 +169,7 @@ fn mandatory_mixed_exile_moves_each_pick_and_keeps_unpicked_hands_private() {
 #[test]
 fn mandatory_mixed_exile_stops_at_exhaustion_even_for_a_large_life_loss() {
     const LOSS: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::LoseLife(PlayerSet::Controller, u16::MAX)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::lose_life(u16::MAX)]),
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &MASTERY), (Card::Shock, &LOSS)]);
@@ -215,7 +209,7 @@ const SEARCH_OBSERVER: CardRules = CardRules {
             relation: CastRelation::You,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..LOSS_PROTECTION
 };
@@ -604,7 +598,7 @@ fn mandatory_other_creature_sacrifice_uses_the_unable_branch_only_when_it_fails(
                 },
                 SACRIFICE_SUCCEEDED,
                 Instruction::Skip(1),
-                Instruction::DamagePlayers(PlayerSet::Controller, 6),
+                Instruction::damage_players(PlayerSet::Controller, 6),
             ],
         }],
         ..CardRules::EMPTY
@@ -790,16 +784,12 @@ fn a_sacrificed_creature_subtype_is_captured_when_its_cost_is_paid() {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Source,
-                    power: 2,
-                    toughness: 2,
-                },
+                Instruction::grow(Subject::Source, 2, 2),
                 Instruction::IfSacrificedCreatureSubtype {
                     subtype: "Saproling",
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
             ],
         }],
         ..CardRules::EMPTY
@@ -1057,7 +1047,7 @@ const TWO_LIFE_LOSS: CardRules = CardRules {
             amount: 2,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -1982,7 +1972,7 @@ const KICKED_DIVISION: CardRules = CardRules {
             Instruction::SelectGroup(1),
             Instruction::DamageDivided { total: 10 },
             Instruction::Skip(1),
-            Instruction::Damage(5),
+            Instruction::damage(5),
         ],
     ),
     extras: &rustmage_core::cards::authored::CardExtras {

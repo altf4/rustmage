@@ -17,8 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: false,
                 maximum_mana_value: None,
             }),
-            Instruction::Draw(PlayerSet::Controller, 2),
-            Instruction::LoseLife(PlayerSet::Controller, 2),
+            Instruction::draw(2),
+            Instruction::lose_life(2),
         ],
     ),
     extras: &CardExtras {

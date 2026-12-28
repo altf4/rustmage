@@ -149,7 +149,7 @@ const GROWER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksOrBlocks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::GreatestCreaturePowerOrToughness(CreatureFilter::OTHER_YOURS),
             power: 1,

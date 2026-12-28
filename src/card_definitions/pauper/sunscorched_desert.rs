@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             object(64),
         ])),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

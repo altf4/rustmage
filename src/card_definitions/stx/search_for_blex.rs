@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::Graveyard,
                 },
             )),
-            Instruction::LoseLifeScaled(
+            Instruction::LoseLife(
                 PlayerSet::Controller,
                 AmountValue::Multiple {
                     value: &AmountValue::MovedCount,

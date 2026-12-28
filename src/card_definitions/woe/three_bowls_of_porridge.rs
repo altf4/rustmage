@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Deal 2 damage to target creature",
                 targets: one(TargetRule::Creature),
-                program: &[Instruction::Damage(2)],
+                program: &[Instruction::damage(2)],
             },
             SpellMode {
                 text: "Tap target creature",
@@ -29,10 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Sacrifice this artifact and gain 3 life",
                 targets: TargetPlan::NONE,
-                program: &[
-                    Instruction::SacrificeSource,
-                    Instruction::GainLife(PlayerSet::Controller, 3),
-                ],
+                program: &[Instruction::SacrificeSource, Instruction::gain_life(3)],
             },
         ])],
     }],

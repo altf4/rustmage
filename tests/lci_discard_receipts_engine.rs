@@ -41,14 +41,14 @@ const LAND_WATCHER: CardRules = CardRules {
             kinds: 2,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const EACH_DISCARDS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Discard(PlayerSet::Each, 2)],
+        &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(2))],
     ),
     ..CardRules::EMPTY
 };
@@ -83,7 +83,7 @@ const REUSE_DISCARDED_SOURCE: CardRules = CardRules {
         program: &[
             Instruction::Destroy,
             Instruction::ShuffleDiscardedSourceIntoLibrary,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
         sorcery: false,
         once_per_turn: false,

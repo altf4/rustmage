@@ -20,7 +20,7 @@ const CONDITIONAL_SPELL: CardRules = CardRules {
                 guard: StepGuard::VoidActive,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     static_groups: &[StaticAbilityGroup {
@@ -40,7 +40,7 @@ const END_STEP_OBSERVER: CardRules = CardRules {
             guard: StepGuard::VoidActive,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

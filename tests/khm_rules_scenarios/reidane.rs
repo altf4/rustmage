@@ -121,7 +121,7 @@ const GAIN_X: CardRules = CardRules {
     },
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::ChosenX,
         )],
@@ -133,10 +133,7 @@ const ZERO: ManaCost = ManaCost {
     generic: 0,
 };
 const FREE_ALTERNATIVE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
@@ -400,7 +397,7 @@ const TWO_TARGETS: CardRules = CardRules {
             TargetSpec::one(TargetRule::Any),
             TargetSpec::one(TargetRule::Any),
         ]),
-        &[Instruction::GainLife(PlayerSet::Controller, 5)],
+        &[Instruction::gain_life(5)],
     ),
     ..CardRules::EMPTY
 };
@@ -499,7 +496,7 @@ const ABILITY_SOURCE: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
         sorcery: false,
         once_per_turn: false,
         cycling: false,
@@ -508,7 +505,7 @@ const ABILITY_SOURCE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
     }],
     ..CardRules::EMPTY
 };

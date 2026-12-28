@@ -21,7 +21,7 @@ const DISCARD: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::LoseLife(PlayerSet::Opponent, 3),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
         ],
     ),
     ..CardRules::EMPTY

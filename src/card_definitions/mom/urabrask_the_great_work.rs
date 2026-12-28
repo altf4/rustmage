@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: true,
         }),
         program: &[
-            Instruction::Damage(1),
+            Instruction::damage(1),
             Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),
         ],
     }],

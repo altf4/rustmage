@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Connive {
-            subject: Subject::Source,
-            amount: 1,
-        }],
+        program: &[Instruction::connive(Subject::Source, 1)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

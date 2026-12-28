@@ -34,7 +34,7 @@ const COUNTER_BATCH_OBSERVER: CardRules = CardRules {
             filter: CONTROLLED_CREATURES,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -70,8 +70,8 @@ const CLERIC_DEATH_GRANT: CardRules = CardRules {
         }),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::gain_life(1),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -88,7 +88,7 @@ const CLERIC_DEATH_GRANT: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         cycling: false,
         sorcery: false,
         once_per_turn: false,
@@ -340,7 +340,7 @@ fn deathtouch_damage_to_a_planeswalker_uses_the_sacrificed_dealers_traits() {
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             cycling: false,

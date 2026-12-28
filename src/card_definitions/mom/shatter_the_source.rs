@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     predicate: &TargetPredicate::Kinds(256),
                 },
             ])),
-            program: &[Instruction::Damage(6)],
+            program: &[Instruction::damage(6)],
         },
         SpellMode {
             text: "Destroy an artifact",

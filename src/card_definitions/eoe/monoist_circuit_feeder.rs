@@ -28,14 +28,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 other: false,
                 cards_only: false,
             }))),
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::RememberedCount,
                 power: 1,
                 toughness: 0,
             },
             Instruction::SelectGroup(1),
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::RememberedCount,
                 power: 0,

@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Creature),
             program: &[
                 Instruction::PreventTargetAttackThisTurn,
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Brick,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::Brick, 1),
             ],
             sorcery: false,
             cycling: false,

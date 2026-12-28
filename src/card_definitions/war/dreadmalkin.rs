@@ -18,11 +18,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cycling: false,
         exhaust: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 2,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            2,
+        )],
         sorcery: false,
         once_per_turn: false,
     }],

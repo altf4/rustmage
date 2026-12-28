@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         program: &[
             Instruction::MayTargetController { skip: 2 },
-            Instruction::DamagePlayersScaled(PlayerSet::TargetController, AmountValue::SourcePower),
+            Instruction::DamagePlayers(PlayerSet::TargetController, AmountValue::SourcePower),
             Instruction::Skip(1),
             Instruction::Destroy,
         ],

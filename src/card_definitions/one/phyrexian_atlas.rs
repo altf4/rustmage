@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::LoseLife(
             PlayerSet::OpponentPoisonAtLeast(3),
-            1,
+            AmountValue::Fixed(1),
         )],
     }],
     ..CardRules::EMPTY

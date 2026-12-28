@@ -52,9 +52,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 20,
                     skip: 2,
                 },
-                Instruction::Draw(PlayerSet::Controller, 3),
+                Instruction::draw(3),
                 Instruction::Skip(1),
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
             ..LOYALTY
         },

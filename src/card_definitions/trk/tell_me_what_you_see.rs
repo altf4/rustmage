@@ -12,10 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     player: PlayerSet::Targeted,
                     skip: 2,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::Skip(2),
-                Instruction::LoseLife(PlayerSet::Targeted, 4),
-                Instruction::Surveil(1),
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(4)),
+                Instruction::surveil(1),
             ],
         },
         TriggeredAbility {

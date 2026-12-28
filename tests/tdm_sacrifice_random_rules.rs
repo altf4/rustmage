@@ -103,10 +103,7 @@ const RANDOM: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const LIFE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     ..CardRules::EMPTY
 };
 fn activate(card: CardId) -> Action {
@@ -845,7 +842,7 @@ fn random_graveyard_normal_spell_cost_allows_nonzero_printed_x_and_rejects_unfun
     const X: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::GainLifeScaled(
+            &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::ChosenX,
             )],

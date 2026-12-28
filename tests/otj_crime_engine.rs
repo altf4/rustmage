@@ -10,7 +10,7 @@ const EACH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CommittedCrime,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -20,7 +20,7 @@ const ONCE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -33,7 +33,7 @@ const GRAVE: CardRules = CardRules {
             event: &TriggerCondition::CommittedCrime,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };
@@ -45,7 +45,7 @@ const TWO_TARGETS: CardRules = CardRules {
             min: 2,
             max: 2,
         }),
-        &[Instruction::Damage(1)],
+        &[Instruction::damage(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -207,7 +207,7 @@ const OUTLAW_CAST: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -249,7 +249,7 @@ const SACRIFICE_OBSERVER: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfSacrificedOutlaw { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -286,7 +286,7 @@ fn outlaw_sacrifice_uses_the_exact_cost_object_even_when_death_is_redirected() {
 const CRIME_FLASH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Damage(1)],
+        &[Instruction::damage(1)],
     ),
     extras: &CardExtras {
         self_cast_timing: Some(SelfCastTiming::FlashAfterCrime),

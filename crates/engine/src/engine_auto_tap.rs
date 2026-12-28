@@ -237,8 +237,8 @@ impl Game {
                         ) && matches!(
                             t.program,
                             [
-                                Instruction::Draw(PlayerSet::Controller, 1),
-                                Instruction::LoseLife(PlayerSet::Controller, 1)
+                                Instruction::Draw(PlayerSet::Controller, AmountValue::Fixed(1)),
+                                Instruction::LoseLife(PlayerSet::Controller, AmountValue::Fixed(1))
                             ]
                         )
                     })

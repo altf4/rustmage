@@ -116,7 +116,7 @@ const X_LIFE: CardRules = CardRules {
         program: &[
             Instruction::ActivationX,
             Instruction::ActivationLifeX,
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
         ..EQUIP.activated[0]
     }],
@@ -140,11 +140,7 @@ const X_TARGETS: CardRules = CardRules {
         program: &[
             Instruction::ActivationX,
             Instruction::TargetsExactlyX,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
         ],
         ..EQUIP.activated[0]
     }],
@@ -882,7 +878,7 @@ const BEHOLD_SPELL: CardRules = CardRules {
                 beheld: true,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
     ),
     extras: &CardExtras {
@@ -1437,7 +1433,7 @@ const MAY_BEHOLD: CardRules = CardRules {
                 subtype: "Dragon",
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
     }],
     ..CardRules::EMPTY
@@ -1726,7 +1722,7 @@ fn free_cost_retains_taxes_mandatory_additional_costs_and_zero_printed_x() {
     const X: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::GainLifeScaled(
+            &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::ChosenX,
             )],
@@ -1906,10 +1902,7 @@ fn filtered_free_cost_can_replace_paid_resolution_cost_but_not_a_required_altern
     const EXILE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[
-                Instruction::ExileTopMayCastPaid,
-                Instruction::GainLife(PlayerSet::Controller, 1),
-            ],
+            &[Instruction::ExileTopMayCastPaid, Instruction::gain_life(1)],
         ),
         ..CardRules::EMPTY
     };
@@ -1921,7 +1914,7 @@ fn filtered_free_cost_can_replace_paid_resolution_cost_but_not_a_required_altern
                     kinds: u8::MAX,
                     exile_instants_sorceries: false,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         ),
         ..CardRules::EMPTY

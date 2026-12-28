@@ -11,9 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ]),
         &[
-            Instruction::DrawScaled(PlayerSet::Targeted, AmountValue::ChosenX),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::ChosenX),
             Instruction::SelectGroup(1),
-            Instruction::DamageScaled(AmountValue::ChosenX),
+            Instruction::Damage(AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {

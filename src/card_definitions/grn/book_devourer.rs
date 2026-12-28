@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::May { skip: 2 },
             Instruction::DiscardHandRememberCount(PlayerSet::Controller),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     }],
     ..CardRules::EMPTY

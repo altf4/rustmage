@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Player {
             opponent_only: true,
         }),
-        program: &[Instruction::Discard(PlayerSet::Targeted, 2)],
+        program: &[Instruction::Discard(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(2),
+        )],
     }],
     extras: &CardExtras {
         transforming_double_face: true,

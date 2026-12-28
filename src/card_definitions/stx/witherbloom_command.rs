@@ -28,13 +28,9 @@ const RECOVER: Instruction = Instruction::ChooseObjects {
     amount: 1,
     optional_skip: None,
 };
-const WEAKEN: Instruction = Instruction::Grow {
-    subject: Subject::Targets,
-    power: -3,
-    toughness: -1,
-};
-const DRAIN: Instruction = Instruction::LoseLife(PlayerSet::Targeted, 2);
-const GAIN: Instruction = Instruction::GainLife(PlayerSet::Controller, 2);
+const WEAKEN: Instruction = Instruction::grow(Subject::Targets, -3, -1);
+const DRAIN: Instruction = Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2));
+const GAIN: Instruction = Instruction::gain_life(2);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {

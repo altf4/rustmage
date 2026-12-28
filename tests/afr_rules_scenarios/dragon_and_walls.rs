@@ -21,9 +21,9 @@ const FIRE: CardRules = CardRules {
                 beheld: true,
                 skip: 2,
             },
-            Instruction::DamageScaled(AmountValue::ChosenCostCreaturePower),
+            Instruction::Damage(AmountValue::ChosenCostCreaturePower),
             Instruction::Skip(1),
-            Instruction::Damage(3),
+            Instruction::damage(3),
         ],
     ),
     extras: &CardExtras {
@@ -51,11 +51,7 @@ const KICK: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,

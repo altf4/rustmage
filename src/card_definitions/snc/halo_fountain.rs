@@ -33,11 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
             &[Instruction::create_tokens(Card::from_catalogue_id(7240), 1)],
         ),
-        untap_cost(
-            printed_nonzero!(2),
-            2,
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
+        untap_cost(printed_nonzero!(2), 2, &[Instruction::draw(1)]),
         untap_cost(printed_nonzero!(15), 5, &[Instruction::WinGame]),
     ],
     ..CardRules::EMPTY

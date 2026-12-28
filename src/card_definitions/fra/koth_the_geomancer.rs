@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::LandEntersYou,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayers(PlayerSet::Opponent, 1),
+            Instruction::damage_players(PlayerSet::Opponent, 1),
             Instruction::IfEventObjectSubtype {
                 subtype: "Mountain",
                 skip: 1,

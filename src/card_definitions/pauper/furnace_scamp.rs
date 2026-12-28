@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::May { skip: 2 },
             Instruction::SacrificeSourceOrSkip { skip: 1 },
-            Instruction::DamagePlayers(PlayerSet::DamagedPlayer, 3),
+            Instruction::damage_players(PlayerSet::DamagedPlayer, 3),
         ],
     }],
     ..CardRules::EMPTY

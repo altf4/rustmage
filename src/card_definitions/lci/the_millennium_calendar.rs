@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::OwnUntapStepUntaps,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersScaled {
+            program: &[Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Time,
                 amount: AmountValue::UntapStepCount,
@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::SacrificeAbilitySource,
-                Instruction::LoseLife(PlayerSet::Opponent, 1000),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1000)),
             ],
         },
     ],

@@ -45,7 +45,7 @@ const SPLIT_SEARCH: CardRules = CardRules {
 const SCRY_TWICE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Scry(1), Instruction::Scry(1)],
+        &[Instruction::scry(1), Instruction::scry(1)],
     ),
     ..CardRules::EMPTY
 };

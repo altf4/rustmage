@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Player {
             opponent_only: true,
         }),
-        &[Instruction::Draw(PlayerSet::Each, 3)],
+        &[Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(3))],
     ),
     ..CardRules::EMPTY
 };

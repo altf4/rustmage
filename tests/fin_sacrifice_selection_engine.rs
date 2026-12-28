@@ -10,7 +10,7 @@ const ATTACKER: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MaySacrificeAnyNumber(SacrificeFilter::OTHER_CREATURE),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     }],
     ..CardRules::EMPTY
@@ -25,7 +25,7 @@ const OBSERVER: CardRules = CardRules {
             subtype: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

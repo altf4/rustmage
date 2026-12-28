@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 other: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Surveil(1)],
+            program: &[Instruction::surveil(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::When {

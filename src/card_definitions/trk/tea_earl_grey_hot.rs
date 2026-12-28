@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,
@@ -27,12 +27,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 targets: one(TargetRule::Player {
                     opponent_only: true,
                 }),
-                program: &[Instruction::Damage(2)],
+                program: &[Instruction::damage(2)],
             },
             SpellMode {
                 text: "You gain 3 life.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+                program: &[Instruction::gain_life(3)],
             },
         ])],
     }],

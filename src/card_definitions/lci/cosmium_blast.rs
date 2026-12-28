@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::AttackingOrBlocking,
         })),
-        &[Instruction::Damage(4)],
+        &[Instruction::damage(4)],
     ),
     triggers: &[],
     activated: &[],

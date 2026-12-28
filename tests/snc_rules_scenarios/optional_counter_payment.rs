@@ -20,7 +20,7 @@ const WARDEN: CardRules = CardRules {
                 bearer_kinds: 1 | 64,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::create_tokens(SPIRIT, 1),
         ],
     }],

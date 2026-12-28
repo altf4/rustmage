@@ -10,8 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     opponent_only: true,
                 }),
                 program: &[
-                    Instruction::LoseLife(PlayerSet::Targeted, 2),
-                    Instruction::GainLife(PlayerSet::Controller, 2),
+                    Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
+                    Instruction::gain_life(2),
                 ],
             },
             SpellMode {
@@ -31,11 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         amount: 3,
                     },
                     Instruction::Skip(1),
-                    Instruction::PutCounters {
-                        subject: Subject::Targets,
-                        kind: CounterKind::Defense,
-                        amount: 3,
-                    },
+                    Instruction::put_counters(Subject::Targets, CounterKind::Defense, 3),
                 ],
             },
         ])],

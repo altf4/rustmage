@@ -1,14 +1,6 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const SHRINK: Instruction = Instruction::Grow {
-    subject: Subject::Targets,
-    power: -1,
-    toughness: -1,
-};
-const COUNTER: Instruction = Instruction::PutCounters {
-    subject: Subject::Targets,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
+const SHRINK: Instruction = Instruction::grow(Subject::Targets, -1, -1);
+const COUNTER: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

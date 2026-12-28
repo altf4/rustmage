@@ -326,7 +326,7 @@ const PAINFUL_MANA: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::AddMana(ManaProduction::Fixed(RED_MANA)),
-            Instruction::DamagePlayers(PlayerSet::Controller, 3),
+            Instruction::damage_players(PlayerSet::Controller, 3),
         ],
         sorcery: false,
         once_per_turn: false,

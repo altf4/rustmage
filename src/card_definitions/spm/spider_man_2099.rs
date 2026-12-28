@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::PlayedFromOutsideOwnHandThisTurn,
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::DamageScaled(AmountValue::SourcePower)],
+        program: &[Instruction::Damage(AmountValue::SourcePower)],
     }],
     extras: &CardExtras {
         cast_after_first_three_turns: true,

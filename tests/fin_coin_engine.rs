@@ -33,7 +33,7 @@ const WIN_LIFE: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfCoinFlipWon { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY

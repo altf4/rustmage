@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::AddMana(ManaProduction::any_color(1)),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Brick,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::Brick, 1),
             ],
             sorcery: false,
             cycling: false,

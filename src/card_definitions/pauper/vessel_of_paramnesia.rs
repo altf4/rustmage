@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
         sorcery: false,
         cycling: false,

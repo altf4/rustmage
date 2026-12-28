@@ -7,10 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::Any),
         ]),
         &[
-            Instruction::GainLife(PlayerSet::Targeted, 5),
+            Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(5)),
             Instruction::SelectGroup(1),
-            Instruction::Damage(5),
-            Instruction::Draw(PlayerSet::Controller, 5),
+            Instruction::damage(5),
+            Instruction::draw(5),
         ],
     ),
     ..CardRules::EMPTY

@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exhaust: false,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::If {
                     guard: StepGuard::Expression {
                         value: StatValue::DeclaredAttackersThisTurn,
@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     skip: 1,
                 },
-                Instruction::Discard(PlayerSet::Controller, 1),
+                Instruction::discard(1),
             ],
         },
         ActivatedAbility {

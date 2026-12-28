@@ -45,7 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: PlayerCounterKind::Energy,
                     amount: 3,
                 }),
-                Instruction::Damage(2),
+                Instruction::damage(2),
             ],
             ..TAP
         },

@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         }),
-        program: &[Instruction::DamageScaled(AmountValue::Multiple {
+        program: &[Instruction::Damage(AmountValue::Multiple {
             value: &AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,

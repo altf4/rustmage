@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Draw two cards, then discard a card.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::Discard(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::draw(2), Instruction::discard(1)],
         },
     ]),
     triggers: &[],

@@ -147,7 +147,7 @@ fn an_unannounced_x_spell_can_be_funded_only_by_its_alternative_color_split() {
     const HYBRID: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::DrawScaled(
+            &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::ChosenX,
             )],
@@ -361,9 +361,9 @@ const HAND: CardRules = CardRules {
                 minimum: 4,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
             Instruction::Skip(1),
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
         ],
     ),
     ..CardRules::EMPTY
@@ -426,11 +426,7 @@ const SEARCH: CardRules = CardRules {
                 tapped: false,
             }),
             Instruction::IfSearchedCardHasKinds { kinds: 12, skip: 1 },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
         cycling: false,
         exhaust: false,

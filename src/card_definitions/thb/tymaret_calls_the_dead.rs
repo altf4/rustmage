@@ -40,8 +40,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GainLifeScaled(PlayerSet::Controller, ZOMBIES),
-                Instruction::ScryScaled(ZOMBIES),
+                Instruction::GainLife(PlayerSet::Controller, ZOMBIES),
+                Instruction::Scry(ZOMBIES),
             ],
         },
     ],

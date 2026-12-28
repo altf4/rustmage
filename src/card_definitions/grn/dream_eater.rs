@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Surveil(4),
+                Instruction::surveil(4),
                 Instruction::Reflexive { ability: 1 },
             ],
         },

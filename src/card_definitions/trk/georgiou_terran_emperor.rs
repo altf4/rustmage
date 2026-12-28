@@ -15,8 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLife(PlayerSet::Controller, 3),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::lose_life(3),
+            Instruction::draw(1),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::ControllerLife,

@@ -12,17 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: Some(2),
             },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 5,
-                toughness: 5,
-            },
+            Instruction::grow(Subject::Targets, 5, 5),
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 3,
-            },
+            Instruction::grow(Subject::Targets, 3, 3),
         ],
     ),
     ..CardRules::EMPTY

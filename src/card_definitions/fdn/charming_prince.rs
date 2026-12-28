@@ -8,12 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Scry 2.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Scry(2)],
+                program: &[Instruction::scry(2)],
             },
             SpellMode {
                 text: "You gain 3 life.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+                program: &[Instruction::gain_life(3)],
             },
             SpellMode {
                 text: "Exile another target creature you own. Return it under your control at the beginning of the next end step.",

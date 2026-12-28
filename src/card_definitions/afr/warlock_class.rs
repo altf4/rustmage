@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::CreatureDied,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(1),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::BecomesClassLevel(2),
@@ -34,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLifeScaled(
+            program: &[Instruction::LoseLife(
                 PlayerSet::Opponent,
                 AmountValue::OpponentLifeLostThisTurn,
             )],

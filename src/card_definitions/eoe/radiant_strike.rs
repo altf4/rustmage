@@ -23,10 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: 4294967295,
             },
         ]))),
-        &[
-            Instruction::Destroy,
-            Instruction::GainLife(PlayerSet::Controller, 3),
-        ],
+        &[Instruction::Destroy, Instruction::gain_life(3)],
     ),
     triggers: &[],
     activated: &[],

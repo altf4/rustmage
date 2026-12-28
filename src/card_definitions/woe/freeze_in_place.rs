@@ -13,12 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         &[
             Instruction::Tap,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Stun,
-                amount: 3,
-            },
-            Instruction::Scry(2),
+            Instruction::put_counters(Subject::Targets, CounterKind::Stun, 3),
+            Instruction::scry(2),
         ],
     ),
     triggers: &[],

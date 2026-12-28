@@ -15,7 +15,7 @@ const BATCH_OBSERVER: CardRules = CardRules {
             other: true,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -27,7 +27,7 @@ const MUTANT_OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::ControlledPermanentWithSubtypeDies("Mutant"),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::DeathEventPower,
         )],
@@ -39,7 +39,7 @@ const SELF_OR_GOBLIN: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies("Goblin"),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -68,7 +68,7 @@ const EXCLUSION_OBSERVER: CardRules = CardRules {
             other: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -610,7 +610,7 @@ fn scaled_death_counters_read_each_opposing_creatures_actual_pre_departure_power
                 subtype: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersScaled {
+            program: &[Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::DeathEventPower,

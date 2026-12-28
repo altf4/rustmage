@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             program: &[
                 Instruction::Tap,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Stun,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             ],
         },
         TriggeredAbility {
@@ -40,21 +36,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     maximum: Some(4),
                     skip: 1,
                 },
-                Instruction::Grow {
-                    subject: Subject::Source,
-                    power: 1,
-                    toughness: 1,
-                },
+                Instruction::grow(Subject::Source, 1, 1),
                 Instruction::IfManaSpent {
                     minimum: Some(5),
                     maximum: None,
                     skip: 1,
                 },
-                Instruction::Grow {
-                    subject: Subject::Source,
-                    power: 2,
-                    toughness: 2,
-                },
+                Instruction::grow(Subject::Source, 2, 2),
             ],
         },
     ],

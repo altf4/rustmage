@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::DamageScaled(AmountValue::Multiple {
+            Instruction::Damage(AmountValue::Multiple {
                 value: &AmountValue::ChosenX,
                 factor: 2,
             }),

@@ -182,7 +182,7 @@ const NARSET: CardRules = CardRules {
         program: &[
             Instruction::May { skip: 2 },
             Instruction::DiscardHand(PlayerSet::Controller),
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::SpellsCastThisTurn),
             ),
@@ -538,7 +538,7 @@ fn mass_copy_copies_the_frozen_copiable_recipe_without_reentering_or_reacquiring
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+            program: &[Instruction::gain_life(5)],
         }],
         ..CardRules::EMPTY
     };
@@ -572,7 +572,7 @@ fn entered_creature_damage_uses_source_lki_after_a_real_sacrifice_cost() {
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
                 opponent_only: false,
             })),
-            ..ability(&[Instruction::Damage(2)])
+            ..ability(&[Instruction::damage(2)])
         }],
         ..CardRules::EMPTY
     };
@@ -962,7 +962,7 @@ const REVERB: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        ..ability(&[Instruction::Draw(PlayerSet::Controller, 2)])
+        ..ability(&[Instruction::draw(2)])
     }],
     ..CardRules::EMPTY
 };
@@ -975,11 +975,8 @@ const NWF: CardRules = CardRules {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayersScaled(
-                PlayerSet::EventPlayer,
-                AmountValue::DamageEventAmount,
-            ),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
+            Instruction::DamagePlayers(PlayerSet::EventPlayer, AmountValue::DamageEventAmount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::DamageEventAmount),
         ],
     }],
     ..CardRules::EMPTY
@@ -1444,7 +1441,7 @@ fn an_ability_source_that_already_departed_can_be_chosen_and_uses_its_lki_contro
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
                 opponent_only: false,
             })),
-            ..ability(&[Instruction::Damage(3)])
+            ..ability(&[Instruction::damage(3)])
         }],
         ..CardRules::EMPTY
     };
@@ -1759,7 +1756,7 @@ fn waiting_delayed_trigger_references_are_legal_source_choices_after_their_sourc
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -1823,7 +1820,7 @@ fn prevention_callback_can_read_both_the_damage_actor_and_its_latest_controller(
             })),
             program: &[
                 Instruction::EventObjectPowerDamage,
-                Instruction::DamagePlayersScaled(
+                Instruction::DamagePlayers(
                     PlayerSet::EventObjectController,
                     AmountValue::DamageEventAmount,
                 ),
@@ -1975,7 +1972,7 @@ fn a_waiting_replacement_effect_exposes_its_historical_source_without_exposing_t
         effect: Effect::Spell(
             CREATURE,
             &[
-                Instruction::Damage(1),
+                Instruction::damage(1),
                 Instruction::ExileDamagedIfDiesThisTurn,
             ],
         ),
@@ -2990,11 +2987,7 @@ fn source_world_completion_earthbend_keeps_only_the_still_watched_land_and_its_a
             }),
             &[
                 Instruction::AnimateEarthbendTargets,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::RegisterEarthbendReturn,
             ],
         ),
@@ -3614,7 +3607,7 @@ fn source_world_completion_reflexive_discard_rebinds_paid_card_without_incidenta
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -3960,11 +3953,7 @@ const EARTH_WAIT: CardRules = CardRules {
         })),
         &[
             Instruction::AnimateEarthbendTargets,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::RegisterEarthbendReturn,
         ],
     ),
@@ -4720,10 +4709,7 @@ fn semantic_final_boundary_ordinary_reanimation_etb_does_not_inherit_the_old_gra
 #[test]
 fn random_discard_is_paid_privately_and_only_after_a_legal_cast_or_activation() {
     const SPELL: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
         extras: &CardExtras {
             additional_cost: Some(AdditionalCost::DISCARD_RANDOM_CARD),
             ..CardExtras::EMPTY
@@ -4737,7 +4723,7 @@ fn random_discard_is_paid_privately_and_only_after_a_legal_cast_or_activation() 
                 additional: Some(AdditionalCost::DISCARD_RANDOM_CARD),
                 ..ActivationCost::ZERO
             },
-            ..ability(&[Instruction::GainLife(PlayerSet::Controller, 1)])
+            ..ability(&[Instruction::gain_life(1)])
         }],
         ..CardRules::EMPTY
     };

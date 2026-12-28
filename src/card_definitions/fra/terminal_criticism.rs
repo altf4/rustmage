@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::Colors(10),
         })),
-        &[
-            Instruction::Destroy,
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::Destroy, Instruction::gain_life(1)],
     ),
     triggers: &[],
     activated: &[],

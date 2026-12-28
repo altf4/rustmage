@@ -9,12 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: SacrificeFilter::OTHER_CREATURE,
                 skip: 2,
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
-            Instruction::Scry(2),
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
+            Instruction::scry(2),
         ],
     }],
     ..CardRules::EMPTY

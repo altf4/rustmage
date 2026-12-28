@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::Exile,
-            Instruction::DamagePlayers(PlayerSet::Controller, 5),
+            Instruction::damage_players(PlayerSet::Controller, 5),
         ],
     ),
     ..CardRules::EMPTY

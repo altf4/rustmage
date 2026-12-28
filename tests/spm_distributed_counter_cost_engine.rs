@@ -32,7 +32,7 @@ const DRAW: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..BASE
     }],
     ..CardRules::EMPTY
@@ -51,7 +51,7 @@ const MIXED_FILTERED_DRAW: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..BASE
     }],
     ..DRAW
@@ -68,7 +68,7 @@ const SINGLE_PERMANENT_COUNTER_DRAW: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..BASE
     }],
     ..DRAW

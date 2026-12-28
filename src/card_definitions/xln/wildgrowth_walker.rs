@@ -5,12 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::CreatureExploresYou,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+            Instruction::gain_life(3),
         ],
     }],
     ..CardRules::EMPTY

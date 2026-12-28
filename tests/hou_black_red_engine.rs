@@ -20,12 +20,8 @@ const MATCHING_CAST: CardRules = CardRules {
         condition: DOOM_CONDITION,
         targets: one(TargetRule::Any),
         program: &[
-            Instruction::DamageScaled(AmountValue::CastSpellManaValue),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: DOOM_KIND,
-                amount: 1,
-            },
+            Instruction::Damage(AmountValue::CastSpellManaValue),
+            Instruction::put_counters(Subject::Source, DOOM_KIND, 1),
         ],
     }],
     extras: &CardExtras {
@@ -53,11 +49,7 @@ const TORMENT: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::MinusOne,
-                amount: 3,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::MinusOne, 3),
             Instruction::SacrificeDiscardOrLoseLifeFor {
                 player: PlayerSet::TargetController,
                 life: 3,
@@ -294,7 +286,7 @@ const SPELL_DAMAGE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSpellDealsDamage,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -322,7 +314,7 @@ const RED_SPELL_COUNTER: CardRules = CardRules {
                 subtype: "Adventure",
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::Counter,
         ],
     ),
@@ -496,7 +488,7 @@ const DEFEAT: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::Destroy,
-            Instruction::LoseLife(PlayerSet::TargetController, 3),
+            Instruction::LoseLife(PlayerSet::TargetController, AmountValue::Fixed(3)),
             Instruction::Skip(1),
             Instruction::Destroy,
         ],

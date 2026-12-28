@@ -18,11 +18,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::ControllerSpeed),
             ),
-            Instruction::LoseLifeScaled(
+            Instruction::LoseLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::ControllerSpeed),
             ),

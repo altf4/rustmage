@@ -61,7 +61,7 @@ const SOURCE_BRANCH: CardRules = CardRules {
                 subtype: "Vehicle",
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -91,7 +91,7 @@ const ENTRY_BRANCH: CardRules = CardRules {
                 subtype: "Vehicle",
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 7),
+            Instruction::gain_life(7),
         ],
     }],
     ..CardRules::EMPTY
@@ -110,7 +110,7 @@ const ATTACHED_BRANCH: CardRules = CardRules {
                 subtype: "Vehicle",
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 11),
+            Instruction::gain_life(11),
         ],
     }],
     extras: &CardExtras {

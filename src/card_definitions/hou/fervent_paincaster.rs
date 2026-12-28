@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 object(PLANESWALKER_KIND as u8),
             ])),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
             once_per_turn: false,
             sorcery: false,
             cycling: false,
@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Creature),
-            program: &[Instruction::ExertCost, Instruction::Damage(1)],
+            program: &[Instruction::ExertCost, Instruction::damage(1)],
             once_per_turn: false,
             sorcery: false,
             cycling: false,

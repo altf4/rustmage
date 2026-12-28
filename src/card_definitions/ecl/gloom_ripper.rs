@@ -44,14 +44,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         program: &[
             Instruction::SelectGroup(0),
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: ELVES,
                 power: 1,
                 toughness: 0,
             },
             Instruction::SelectGroup(1),
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: ELVES,
                 power: 0,

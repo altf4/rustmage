@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::Discard(PlayerSet::Opponent, 1)],
+            program: &[Instruction::Discard(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(1),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Discarded {
@@ -13,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one_or_more: true,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         },
     ],
     activated: &[],

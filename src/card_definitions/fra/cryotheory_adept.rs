@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 1,
-            toughness: 1,
-        }],
+        program: &[Instruction::grow(Subject::Source, 1, 1)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -36,11 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         program: &[
             Instruction::Tap,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Stun,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
         ],
         sorcery: true,
         once_per_turn: false,

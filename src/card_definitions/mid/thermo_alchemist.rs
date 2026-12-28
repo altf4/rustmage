@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         once_per_turn: false,
         cycling: false,
-        program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
+        program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
     }],
     ..CardRules::EMPTY
 };

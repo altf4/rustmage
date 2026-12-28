@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             counters: DepartureCounters::Unrestricted,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     extras: &CardExtras {
         zone_replacement: Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard),

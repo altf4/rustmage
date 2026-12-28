@@ -19,13 +19,9 @@ const PEACE: CardRules = CardRules {
                 player: PlayerSet::Active,
                 skip: 3,
             },
-            Instruction::Draw(PlayerSet::Active, 1),
+            Instruction::Draw(PlayerSet::Active, AmountValue::Fixed(1)),
             Instruction::ProhibitAttacksThisTurn(PlayerSet::Active),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Peace,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Peace, 1),
         ],
     }],
     ..CardRules::EMPTY

@@ -375,7 +375,7 @@ fn explicit_zero_mana_component_and_pure_nonmana_activations_both_skip_the_windo
                 life: 1,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
             ..TEMPLATE
         }],
         ..CardRules::EMPTY
@@ -493,7 +493,7 @@ fn resolution_zero_primary_with_positive_alternative_preserves_a_real_window() {
                     costs: &[ZERO, ONE],
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::gain_life(3),
             ],
         ),
         ..CardRules::EMPTY
@@ -506,7 +506,7 @@ fn resolution_zero_primary_with_positive_alternative_preserves_a_real_window() {
                     cost: ZERO,
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::gain_life(3),
             ],
         ),
         ..CardRules::EMPTY
@@ -687,10 +687,7 @@ fn spell_reduction_to_zero_closes_window_but_a_positive_tax_still_opens_it() {
 #[test]
 fn an_already_funded_positive_colored_total_still_allows_mana_abilities() {
     const SPELL: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[(card("Opt"), &SPELL)]);
@@ -709,10 +706,7 @@ fn an_already_funded_positive_colored_total_still_allows_mana_abilities() {
 }
 
 const PAID_BEHOLD: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     extras: &CardExtras {
         behold_cast: Some(BeholdCastSpec {
             subtype: "Dragon",

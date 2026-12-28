@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::Exile,
-            Instruction::Surveil(2),
+            Instruction::surveil(2),
             Instruction::Skip(1),
             Instruction::Exile,
         ],

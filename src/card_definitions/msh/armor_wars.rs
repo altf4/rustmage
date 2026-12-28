@@ -17,11 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::May { skip: 2 },
-                Instruction::DrawScaled(
+                Instruction::Draw(
                     PlayerSet::Controller,
                     AmountValue::Stat(StatValue::Count(ARTIFACTS)),
                 ),
-                Instruction::Draw(PlayerSet::Opponent, 1),
+                Instruction::Draw(PlayerSet::Opponent, AmountValue::Fixed(1)),
             ],
         },
         TriggeredAbility {
@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: true,
             }),
-            program: &[Instruction::DamageScaled(AmountValue::Stat(
+            program: &[Instruction::Damage(AmountValue::Stat(
                 StatValue::GreatestManaValue(ARTIFACTS),
             ))],
         },

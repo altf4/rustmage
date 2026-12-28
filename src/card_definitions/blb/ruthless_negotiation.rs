@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::TargetPlayerExilesHandCard,
             Instruction::IfCastFromGraveyard { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {

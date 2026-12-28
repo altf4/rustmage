@@ -15,7 +15,7 @@ const TARGETED: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: one(TargetRule::Creature),
-    program: &[Instruction::Damage(1)],
+    program: &[Instruction::damage(1)],
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
     exhaust: false,

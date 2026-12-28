@@ -62,8 +62,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayersScaled(PlayerSet::Opponent, AmountValue::SacrificeCostPower),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::SacrificeCostPower),
+            Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::SacrificeCostPower),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::SacrificeCostPower),
         ],
         sorcery: false,
         once_per_turn: false,

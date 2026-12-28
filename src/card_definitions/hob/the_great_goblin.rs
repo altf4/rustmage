@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: true,
             }),
-            program: &[Instruction::Damage(2)],
+            program: &[Instruction::damage(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::OtherControlledPermanentWithSubtypeDies {

@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 optional_skip: Some(2),
             },
             Instruction::DiscardHand(PlayerSet::Controller),
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
         ],
     }],
     ..CardRules::EMPTY

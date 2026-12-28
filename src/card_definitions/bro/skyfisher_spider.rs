@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::MayPayByGainingLife { skip: 2 },
-                Instruction::GainLifeScaled(
+                Instruction::GainLife(
                     PlayerSet::Controller,
                     AmountValue::Stat(StatValue::Count(CountFilter {
                         zone: CountZone::Graveyard,

@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         }),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -3,
-            toughness: -3,
-        }],
+        program: &[Instruction::grow(Subject::Targets, -3, -3)],
     }],
 
     ..CardRules::EMPTY

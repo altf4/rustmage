@@ -11,7 +11,7 @@ const DRAW_IF_GREATEST: CardRules = CardRules {
                 guard: StepGuard::ControlsGreatestCreaturePower,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -40,11 +40,7 @@ const REPEAT_CHAPTER: CardRules = CardRules {
                 kind: CounterKind::Lore,
             },
             Instruction::SelectGroup(1),
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Lore,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::Lore, 1),
         ],
     ),
     ..CardRules::EMPTY
@@ -56,7 +52,7 @@ const SAGA: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 4 },

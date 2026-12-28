@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..BLUE.cost
             },
-            program: &[Instruction::Scry(2)],
+            program: &[Instruction::scry(2)],
             ..BLUE
         },
     ],

@@ -16,16 +16,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     min_mana: 0,
                     max_mana: u32::MAX,
                 })),
-                program: &[Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                }],
+                program: &[Instruction::put_counters(
+                    Subject::Targets,
+                    CounterKind::PlusOne,
+                    2,
+                )],
             },
             SpellMode {
                 text: "You gain 4 life.",
                 targets: TargetPlan::Single(TargetSpec::NONE),
-                program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+                program: &[Instruction::gain_life(4)],
             },
         ])],
     }],

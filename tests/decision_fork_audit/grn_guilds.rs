@@ -21,7 +21,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         }],
         ..opener(2, 2)
     };
-    const DRAW: CardRules = spell(&[Instruction::Draw(PlayerSet::Controller, 1)]);
+    const DRAW: CardRules = spell(&[Instruction::draw(1)]);
     let mut t = Deal::new(&["Hill Giant", "Bear Cub", "Opt"])
         .rules("Hill Giant", &LOOK)
         .rules("Bear Cub", &DOUBLE)
@@ -76,7 +76,7 @@ fn graveyard_forms(audit: &mut Audit) {
             amount: 1,
             skip: 1,
         },
-        LoseLife(PlayerSet::Controller, 2),
+        Instruction::lose_life(2),
     ]);
 
     let mut t = Deal::new(&["Opt"])
@@ -124,7 +124,7 @@ fn opposite_side_activation(audit: &mut Audit) {
         keywords: Keywords::HEXPROOF,
         ..opener(6, 6)
     };
-    const DRAW: CardRules = spell(&[Instruction::Draw(PlayerSet::Controller, 1)]);
+    const DRAW: CardRules = spell(&[Instruction::draw(1)]);
     let mut t = Deal::new(&["Opt"])
         .other(&["Hill Giant"])
         .rules("Hill Giant", &FEATURES)
@@ -157,7 +157,7 @@ fn greatest_mana_value_return(audit: &mut Audit) {
             amount: 1,
             optional_skip: None,
         },
-        Instruction::Discard(PlayerSet::Opponent, 1),
+        Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
     ]);
     let mut t = Deal::new(&["Opt"])
         .other(&["Grizzly Bears", "Bear Cub", "Shock"])

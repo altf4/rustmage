@@ -9,8 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::Creature),
         program: &[
-            Instruction::Damage(1),
-            Instruction::LoseLife(PlayerSet::TargetController, 1),
+            Instruction::damage(1),
+            Instruction::LoseLife(PlayerSet::TargetController, AmountValue::Fixed(1)),
         ],
         once_per_turn: false,
         sorcery: false,

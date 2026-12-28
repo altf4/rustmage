@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             object(PLANESWALKER_KIND as u8),
         ])),
-        &[Instruction::Damage(5)],
+        &[Instruction::damage(5)],
     ),
     ..CardRules::EMPTY
 };

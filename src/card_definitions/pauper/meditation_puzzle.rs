@@ -1,8 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 8)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(8)]),
     extras: &CardExtras {
         has_convoke: true,
         ..CardExtras::EMPTY

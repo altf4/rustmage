@@ -52,15 +52,15 @@ const SURVEIL: CardRules = CardRules {
                 minimum: 1,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 3),
+            Instruction::draw(1),
+            Instruction::lose_life(3),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::RememberedCount,
                 minimum: 2,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 3),
+            Instruction::draw(1),
+            Instruction::lose_life(3),
         ],
     ),
     ..CardRules::EMPTY
@@ -78,12 +78,12 @@ const EXILE: CardRules = CardRules {
                 land: true,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
             Instruction::IfExiledLibraryCard {
                 land: false,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
     ),
     ..CardRules::EMPTY
@@ -99,7 +99,7 @@ const BOUNCE: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     ..CardRules::EMPTY

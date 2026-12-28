@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::INDESTRUCTIBLE,
             },
-            Instruction::Scry(1),
+            Instruction::scry(1),
         ],
     ),
     ..CardRules::EMPTY

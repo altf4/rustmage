@@ -99,7 +99,7 @@ const TAX: CardRules = CardRules {
                     ..SacrificeFilter::ANY
                 },
             },
-            Instruction::LoseLife(PlayerSet::EventPlayer, 1),
+            Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
         ],
     }],
     ..BACK

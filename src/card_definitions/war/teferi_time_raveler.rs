@@ -46,10 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 0,
                 max: 1,
             }),
-            &[
-                Instruction::ReturnToHand,
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            &[Instruction::ReturnToHand, Instruction::draw(1)],
         ),
     ],
     static_groups: &[StaticAbilityGroup {

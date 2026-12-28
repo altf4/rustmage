@@ -4,7 +4,7 @@ const HAND_CARD: SacrificeFilter = SacrificeFilter {
     ..SacrificeFilter::ANY
 };
 const DRAW_AND_LINK: &[Instruction] = &[
-    Instruction::Draw(PlayerSet::Controller, 2),
+    Instruction::draw(2),
     Instruction::ChooseObjects {
         kind: EffectChoiceKind::ExileFromHandLinked,
         players: PlayerSet::Controller,
@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::IfLinkedExileSharesCardType { skip: 1 },
-                Instruction::GainLife(PlayerSet::Controller, 10),
+                Instruction::gain_life(10),
             ],
         },
     ],

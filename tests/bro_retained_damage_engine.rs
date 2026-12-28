@@ -30,7 +30,7 @@ const PAINLAND: CardRules = CardRules {
         },
         &[
             Instruction::AddMana(ManaProduction::Fixed(RED)),
-            Instruction::DamagePlayers(PlayerSet::Controller, 1),
+            Instruction::damage_players(PlayerSet::Controller, 1),
         ],
     )],
     ..CardRules::EMPTY

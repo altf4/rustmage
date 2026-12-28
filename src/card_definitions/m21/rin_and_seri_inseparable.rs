@@ -44,8 +44,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::Any),
         program: &[
-            Instruction::DamageScaled(controlled_subtype("Dog")),
-            Instruction::GainLifeScaled(PlayerSet::Controller, controlled_subtype("Cat")),
+            Instruction::Damage(controlled_subtype("Dog")),
+            Instruction::GainLife(PlayerSet::Controller, controlled_subtype("Cat")),
         ],
         cycling: false,
         exhaust: false,

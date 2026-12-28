@@ -52,7 +52,7 @@ const SWEEP: CardRules = CardRules {
                 maximum: AmountValue::ChosenX,
                 remember: true,
             },
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::ChosenX),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ChosenX,
                 minimum: 6,

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::Active, 1)],
+            program: &[Instruction::damage_players(PlayerSet::Active, 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::CastingPlayer, 5)],
+            program: &[Instruction::damage_players(PlayerSet::CastingPlayer, 5)],
         },
     ],
     activated: &[ActivatedAbility {

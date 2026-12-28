@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 4)],
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 4)],
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: one(TargetRule::DamagedPlayerPermanent { kinds: 1 }),
-            program: &[Instruction::DamageScaled(AmountValue::DamageEventAmount)],
+            program: &[Instruction::Damage(AmountValue::DamageEventAmount)],
         },
     ],
     ..CardRules::EMPTY

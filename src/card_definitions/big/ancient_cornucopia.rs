@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::MayOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::SpellColors),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::SpellColors),
         ],
     }],
     activated: &[ActivatedAbility {

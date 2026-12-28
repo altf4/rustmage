@@ -17,11 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Indestructible,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::Indestructible,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::CombatDamageToController,

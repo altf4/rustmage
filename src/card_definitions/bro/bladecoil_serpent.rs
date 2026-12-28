@@ -17,18 +17,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DrawScaled(PlayerSet::Controller, BLUE)],
+            program: &[Instruction::Draw(PlayerSet::Controller, BLUE)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardScaled(PlayerSet::Opponent, BLACK)],
+            program: &[Instruction::Discard(PlayerSet::Opponent, BLACK)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GrowScaled {
+                Instruction::Grow {
                     subject: Subject::Source,
                     amount: RED,
                     power: 1,

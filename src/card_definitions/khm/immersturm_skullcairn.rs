@@ -33,8 +33,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 opponent_only: false,
             }),
             program: &[
-                Instruction::Damage(3),
-                Instruction::Discard(PlayerSet::Targeted, 1),
+                Instruction::damage(3),
+                Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
             ],
             sorcery: true,
             once_per_turn: false,

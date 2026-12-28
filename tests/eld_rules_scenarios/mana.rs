@@ -27,7 +27,7 @@ const SOURCE: CardRules = CardRules {
     activated: &[ActivatedAbility {
         program: &[
             Instruction::AddMana(ManaProduction::Fixed(TWO)),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
         ..TAP
     }],

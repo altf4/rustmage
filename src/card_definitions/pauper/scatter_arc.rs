@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: 0,
             excluded: 1,
         }),
-        &[
-            Instruction::Counter,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::Counter, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };

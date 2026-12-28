@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Overwhelming Surge deals 3 damage to target creature.",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
         SpellMode {
             text: "Destroy target noncreature artifact.",
@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
             ]),
             program: &[
-                Instruction::Damage(3),
+                Instruction::damage(3),
                 Instruction::SelectGroup(1),
                 Instruction::Destroy,
             ],

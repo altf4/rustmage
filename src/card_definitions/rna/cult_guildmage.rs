@@ -15,7 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::Discard(PlayerSet::Targeted, 1)],
+            program: &[Instruction::Discard(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(1),
+            )],
             cycling: false,
             exhaust: false,
             sorcery: true,
@@ -37,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 object(PLANESWALKER_KIND as u8),
             ])),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
             cycling: false,
             exhaust: false,
             sorcery: false,

@@ -227,7 +227,7 @@ fn reanimation_attack_uses_signed_live_and_departed_toughness_and_sacrifices_exa
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         }],
         ..CardRules::EMPTY
     };

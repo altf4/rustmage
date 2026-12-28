@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::DiscardHandRememberCards(PlayerSet::Controller),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::ReturnDiscardedByManaValue {
                 kinds: 1 | 16,
                 minimum: 1,

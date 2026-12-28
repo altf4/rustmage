@@ -28,7 +28,7 @@ const FIREPOWER: CardRules = CardRules {
 const ZERO_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::Damage(0)],
+        &[Instruction::damage(0)],
     ),
     ..CardRules::EMPTY
 };
@@ -71,7 +71,7 @@ const MILL: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
         ..ABILITY
     }],

@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
             TargetPlan::NONE,
             &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileFromHandOrControlledPermanent,
                     players: PlayerSet::Opponent,

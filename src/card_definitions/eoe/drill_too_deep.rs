@@ -23,11 +23,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     predicate: &TargetPredicate::Subtype("Planet"),
                 },
             ])),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Charge,
-                amount: 5,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Charge,
+                5,
+            )],
         },
         SpellMode {
             text: "Destroy target artifact.",

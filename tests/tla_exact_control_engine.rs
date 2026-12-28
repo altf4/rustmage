@@ -73,17 +73,14 @@ const ZUKO: CardRules = CardRules {
             SpellMode {
                 text: "Draw a card.",
                 targets: TargetPlan::NONE,
-                program: &[
-                    Instruction::Draw(PlayerSet::Controller, 1),
-                    Instruction::LoseLife(PlayerSet::Controller, 2),
-                ],
+                program: &[Instruction::draw(1), Instruction::lose_life(2)],
             },
             SpellMode {
                 text: "Exile the source and return it under an opponent's control.",
                 targets: TargetPlan::NONE,
                 program: &[
                     Instruction::ExileBattlefieldSourceReturnToOpponent,
-                    Instruction::LoseLife(PlayerSet::Controller, 2),
+                    Instruction::lose_life(2),
                 ],
             },
         ])],

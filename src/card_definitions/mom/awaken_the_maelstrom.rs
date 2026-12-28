@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ]),
         &[
-            Instruction::Draw(PlayerSet::Targeted, 2),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::PutHandFiltered {
                 filter: SearchFilter::Artifact,
                 skip: 0,

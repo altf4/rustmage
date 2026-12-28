@@ -44,6 +44,40 @@ fn catalogue_and_fixture_extras_share_the_same_lookup() {
 }
 
 #[test]
+fn mana_followups_accept_only_predictable_amounts() {
+    let mana = Instruction::AddMana(ManaProduction::Fixed([1, 0, 0, 0, 0, 0]));
+    for (fixed, calculated, expected) in [
+        (
+            const { Instruction::gain_life(2) },
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
+            ManaFollowup::GainLife(2),
+        ),
+        (
+            const { Instruction::damage_players(PlayerSet::Controller, 1) },
+            Instruction::DamagePlayers(PlayerSet::Controller, AmountValue::ChosenX),
+            ManaFollowup::DamageController(1),
+        ),
+        (
+            const { Instruction::put_counters(Subject::Source, CounterKind::Charge, 1) },
+            Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::Charge,
+                amount: AmountValue::ChosenX,
+            },
+            ManaFollowup::Place {
+                kind: CounterKind::Charge,
+                amount: 1,
+            },
+        ),
+    ] {
+        assert_eq!(ManaFollowup::from_program(&[mana, fixed]), Some(expected));
+        assert_eq!(ManaFollowup::from_program(&[mana, calculated]), None);
+        assert!(calculated.reads_amount(|value| value == AmountValue::ChosenX));
+        assert!(!fixed.reads_amount(|value| value == AmountValue::ChosenX));
+    }
+}
+
+#[test]
 fn name_tables_keep_all_pinned_choices_in_order() {
     let catalogue = generated::catalogue();
     assert!(
@@ -195,7 +229,7 @@ fn failed_resolution_restores_the_game_and_both_views() {
             effect: Effect::Spell(
                 TargetPlan::NONE,
                 &[
-                    Instruction::GainLife(PlayerSet::Controller, 3),
+                    const { Instruction::gain_life(3) },
                     Instruction::MillLifeEvent,
                 ],
             ),

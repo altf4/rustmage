@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
-            Instruction::Scry(1),
-        ],
+        program: &[Instruction::gain_life(1), Instruction::scry(1)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -26,11 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         cycling: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 2,
-            toughness: 2,
-        }],
+        program: &[Instruction::grow(Subject::Source, 2, 2)],
     }],
     ..CardRules::EMPTY
 };

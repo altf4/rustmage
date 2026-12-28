@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::AttachedDealtCombatDamageToPlayer,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Surveil(2),
+            Instruction::surveil(2),
             Instruction::CastOneGraveyardFreeThenExile {
                 players: PlayerSet::Controller,
                 spell_kinds: 4 | 8,

@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             2,
             TargetPlan::NONE,
             &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(2)),
             ],
         ),

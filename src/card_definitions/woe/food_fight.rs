@@ -14,24 +14,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::DamageScaled(AmountValue::Stat(
-            StatValue::Sum(&[
-                StatValue::Fixed(1),
-                StatValue::NamedCount {
-                    filter: CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    },
-                    name: "Food Fight",
+        program: &[Instruction::Damage(AmountValue::Stat(StatValue::Sum(&[
+            StatValue::Fixed(1),
+            StatValue::NamedCount {
+                filter: CountFilter {
+                    zone: CountZone::Battlefield,
+                    relation: 0,
+                    kind: 0,
+                    exclude: 0,
+                    subtype: None,
+                    basic: false,
+                    other: false,
+                    cards_only: false,
                 },
-            ]),
-        ))],
+                name: "Food Fight",
+            },
+        ])))],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         exhaust: false,

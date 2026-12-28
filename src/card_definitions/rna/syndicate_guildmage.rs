@@ -50,7 +50,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     max_mana: u32::MAX,
                 },
             ])),
-            program: &[Instruction::Damage(2)],
+            program: &[Instruction::damage(2)],
             ..TAP
         },
     ],

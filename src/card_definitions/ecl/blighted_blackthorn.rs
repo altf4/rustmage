@@ -13,8 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: Some(2),
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::draw(1),
+            Instruction::lose_life(1),
         ],
     }],
     ..CardRules::EMPTY

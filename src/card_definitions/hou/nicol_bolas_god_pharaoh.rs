@@ -58,7 +58,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     max_mana: u32::MAX,
                 },
             ])),
-            program: &[Instruction::Damage(7)],
+            program: &[Instruction::damage(7)],
             cycling: false,
             exhaust: false,
             sorcery: true,

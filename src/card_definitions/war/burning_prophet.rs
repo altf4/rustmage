@@ -9,12 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::Scry(1),
+            Instruction::grow(Subject::Source, 1, 0),
+            Instruction::scry(1),
         ],
     }],
     ..CardRules::EMPTY

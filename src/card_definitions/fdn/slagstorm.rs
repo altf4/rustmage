@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Slagstorm deals 3 damage to each player.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::DamagePlayers(PlayerSet::Each, 3)],
+            program: &[Instruction::damage_players(PlayerSet::Each, 3)],
         },
     ]),
     triggers: &[],

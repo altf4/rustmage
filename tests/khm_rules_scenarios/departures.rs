@@ -23,7 +23,7 @@ const PAY: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+    program: &[Instruction::gain_life(2)],
     sorcery: false,
     once_per_turn: false,
     cycling: false,
@@ -64,7 +64,10 @@ const BACK: CardRules = CardRules {
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Discard(PlayerSet::Opponent, 2)],
+        &[Instruction::Discard(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(2),
+        )],
     ),
     ..CardRules::EMPTY
 };

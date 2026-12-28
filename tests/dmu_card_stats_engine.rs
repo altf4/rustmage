@@ -143,7 +143,7 @@ const REANIMATE: CardRules = CardRules {
         &[
             Instruction::RememberCount(AmountValue::TargetCardManaValue(0)),
             Instruction::ReturnTargets(ReturnSpec::OWNER),
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     ),
     ..CardRules::EMPTY
@@ -213,7 +213,7 @@ const TYPE_BRANCH: CardRules = CardRules {
                     subtype: "Phyrexian",
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
             ..CHANGE_TYPE
         },

@@ -95,10 +95,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 predicate: &TargetPredicate::Subtype("Villain"),
             })),
-            program: &[Instruction::Connive {
-                subject: Subject::Targets,
-                amount: 1,
-            }],
+            program: &[Instruction::connive(Subject::Targets, 1)],
             sorcery: true,
             once_per_turn: false,
         },

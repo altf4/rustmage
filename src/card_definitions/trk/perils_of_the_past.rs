@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Use the Relic — Target creature gets +3/+2 until end of turn.",
             targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 2,
-            }],
+            program: &[Instruction::grow(Subject::Targets, 3, 2)],
         },
         SpellMode {
             text: "Destroy the Relic — Destroy target artifact.",

@@ -7,12 +7,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Each player loses 1 life.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::LoseLife(PlayerSet::Each, 1)],
+                program: &[Instruction::LoseLife(
+                    PlayerSet::Each,
+                    AmountValue::Fixed(1),
+                )],
             },
             SpellMode {
                 text: "Each player gains 1 life.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Each, 1)],
+                program: &[Instruction::GainLife(
+                    PlayerSet::Each,
+                    AmountValue::Fixed(1),
+                )],
             },
         ])],
     }],

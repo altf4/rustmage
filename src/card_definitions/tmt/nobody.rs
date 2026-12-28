@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::ReturnToHand, Instruction::Scry(1)],
+        program: &[Instruction::ReturnToHand, Instruction::scry(1)],
     }],
     extras: &CardExtras {
         cost_alternatives: &[

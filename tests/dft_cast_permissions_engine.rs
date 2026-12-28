@@ -29,7 +29,7 @@ const GONTI: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const SCRY: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Scry(1)]),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::scry(1)]),
     ..CardRules::EMPTY
 };
 const COST: AdditionalCost = AdditionalCost {

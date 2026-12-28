@@ -9,12 +9,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Surveil(1)],
+            program: &[Instruction::surveil(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::OncePerTurn(&TriggerCondition::CardsLeaveGraveyard),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

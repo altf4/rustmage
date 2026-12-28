@@ -18,12 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Stun,
-                    amount: 3,
-                },
-                Instruction::Draw(PlayerSet::Controller, 3),
+                Instruction::put_counters(Subject::Source, CounterKind::Stun, 3),
+                Instruction::draw(3),
             ],
         },
         TriggeredAbility {

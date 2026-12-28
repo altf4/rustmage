@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Player {
             opponent_only: true,
         }),
-        program: &[Instruction::Discard(PlayerSet::Targeted, 2)],
+        program: &[Instruction::Discard(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(2),
+        )],
     }],
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,
@@ -28,11 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Creature),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -4,
-            toughness: -4,
-        }],
+        program: &[Instruction::grow(Subject::Targets, -4, -4)],
     }],
     ..CardRules::EMPTY
 };

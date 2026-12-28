@@ -4,13 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::ArtifactEntersYou,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::IfThisAbilityResolutionNumber { number: 1, skip: 1 },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

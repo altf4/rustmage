@@ -7,9 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: LiveTargetPredicate::Colors(1 | 2),
                 skip: 2,
             },
-            Instruction::Damage(5),
+            Instruction::damage(5),
             Instruction::Skip(1),
-            Instruction::Damage(1),
+            Instruction::damage(1),
         ],
     ),
     extras: &CardExtras {

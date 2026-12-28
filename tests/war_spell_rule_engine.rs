@@ -43,7 +43,7 @@ const DOUBLE_TARGET: CardRules = CardRules {
             min: 2,
             max: 2,
         }),
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };

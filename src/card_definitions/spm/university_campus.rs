@@ -50,7 +50,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: None,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::Surveil(1)],
+            program: &[Instruction::surveil(1)],
             sorcery: false,
             once_per_turn: false,
         },

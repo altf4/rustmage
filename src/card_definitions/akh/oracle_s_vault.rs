@@ -17,11 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: AmountValue::Fixed(1),
                 },
                 Instruction::GrantExiledResultPlay { next_turn: false },
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Brick,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::Brick, 1),
             ],
             sorcery: false,
             cycling: false,

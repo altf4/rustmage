@@ -45,7 +45,7 @@ const ALL_COLORS: Keywords = Keywords::PROTECTION_WHITE
     .union(Keywords::PROTECTION_RED)
     .union(Keywords::PROTECTION_GREEN);
 const DAMAGE_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(CREATURE, &[Instruction::Damage(2)]),
+    effect: Effect::Spell(CREATURE, &[Instruction::damage(2)]),
     ..CardRules::EMPTY
 };
 const SOURCE: CardRules = CardRules {
@@ -57,7 +57,7 @@ const SOURCE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         CREATURE,
-        &[Instruction::Damage(2)],
+        &[Instruction::damage(2)],
     )],
     ..CardRules::EMPTY
 };

@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::RememberCount(AmountValue::GreatestCreaturePower(CreatureFilter::YOURS)),
-            Instruction::LoseLifeScaled(PlayerSet::Targeted, AmountValue::RememberedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     ),
     ..CardRules::EMPTY

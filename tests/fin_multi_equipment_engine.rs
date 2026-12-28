@@ -67,7 +67,7 @@ const DAMAGE_THEN_DESTROY_EQUIPMENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
-            Instruction::Damage(6),
+            Instruction::damage(6),
             Instruction::MayDestroyAttachedEquipment { recipient: 0 },
         ],
     ),

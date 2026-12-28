@@ -8,11 +8,11 @@ const PUT: CardRules = CardRules {
             base: &TargetRule::creature_you_control(),
             predicate: &TargetPredicate::WithoutCounter(CounterKind::PlusOne),
         }),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };

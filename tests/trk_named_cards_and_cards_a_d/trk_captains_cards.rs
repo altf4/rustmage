@@ -476,7 +476,7 @@ const DILEMMA: CardRules = CardRules {
         SpellMode {
             text: "Gain one life",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ]),
     mode_counts: Some(&[0, 1]),

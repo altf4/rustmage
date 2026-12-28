@@ -13,9 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::ExileGraveTargets,
             Instruction::IfExiledCreature { skip: 2 },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
             Instruction::Skip(1),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {

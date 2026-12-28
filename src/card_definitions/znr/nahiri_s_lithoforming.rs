@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: SacrificeFilter::LAND,
                 amount: AmountValue::ChosenX,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::AdditionalLandPlaysScaled(AmountValue::ChosenX),
             Instruction::ControlledLandsEnterTappedUntilCleanup,
         ],

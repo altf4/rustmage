@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::DEATHTOUCH,
             },
             Instruction::GrantTargetTriggerUntilEndOfTurn(0),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     triggers: &[TriggeredAbility {

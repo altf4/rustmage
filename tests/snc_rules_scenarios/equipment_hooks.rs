@@ -21,7 +21,7 @@ const BLOCKER_GEAR: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::BlockingSource,
         })),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,

@@ -37,7 +37,7 @@ const WARD_AND_DRAW: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::DrawToHandSize {
                     players: PlayerSet::Controller,
                     size: 3,
@@ -60,7 +60,7 @@ const ATTACK_REWARD: CardRules = CardRules {
             predicate: &TargetPredicate::Attacking,
         })),
         program: &[
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::TargetPermanentStat {
                     group: 0,
@@ -225,7 +225,7 @@ const TAPPED_COHORT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreaturesBecomeTapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

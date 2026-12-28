@@ -60,15 +60,15 @@ fn a_kicker_target_plan_requires_funding_on_the_same_cast_route() {
 fn mode_menu_keeps_a_fundable_kicked_target_plan() {
     use rustmage_core::cards::authored::{CardExtras, CardRules};
     use rustmage_core::cards::{
-        Card, Effect, Instruction, ManaCost, PlayerSet, SpellMode, TargetPlan, TargetRule,
-        TargetSpec, fixture_rules,
+        Card, Effect, Instruction, ManaCost, SpellMode, TargetPlan, TargetRule, TargetSpec,
+        fixture_rules,
     };
 
     const MODAL: CardRules = CardRules {
         effect: Effect::Modal(&[SpellMode {
             text: "Target a creature unless kicked",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }]),
         extras: &CardExtras {
             kicker_cost: Some(ManaCost {

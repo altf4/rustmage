@@ -128,7 +128,7 @@ const LEGENDARY_REDUCTION: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         sorcery: false,

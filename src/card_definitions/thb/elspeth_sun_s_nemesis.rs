@@ -29,22 +29,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 0,
                 max: 2,
             }),
-            &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 1,
-            }],
+            &[Instruction::grow(Subject::Targets, 2, 1)],
         ),
         loyalty(
             -2,
             TargetPlan::NONE,
             &[Instruction::create_tokens(Card(5241), 2)],
         ),
-        loyalty(
-            -3,
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 5)],
-        ),
+        loyalty(-3, TargetPlan::NONE, &[Instruction::gain_life(5)]),
     ],
     extras: &CardExtras {
         starting_loyalty: 5,

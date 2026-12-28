@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 1,
                 skip: 1,
             },
-            Instruction::LoseLife(PlayerSet::Controller, 3),
+            Instruction::lose_life(3),
             Instruction::IfDieResult {
                 minimum: 2,
                 maximum: 9,
@@ -29,8 +29,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 19,
                 skip: 2,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
+            Instruction::draw(3),
             Instruction::IfDieResult {
                 minimum: 20,
                 maximum: 20,

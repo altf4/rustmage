@@ -20,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 1,
         }),
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 3,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
             Instruction::AnimateTargets(AnimationSpec {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Additional(&["Homunculus"]),

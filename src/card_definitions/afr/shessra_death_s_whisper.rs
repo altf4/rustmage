@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::CreatureDied,
             },
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::may_pay_life(2, 1),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::may_pay_life(2, 1), Instruction::draw(1)],
         },
     ],
 

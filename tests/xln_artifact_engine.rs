@@ -123,7 +123,7 @@ fn chosen_type_creature_spell_filter_excludes_kindred_instants() {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CHOSEN_TYPE_OBSERVER
     };
@@ -135,7 +135,7 @@ fn chosen_type_creature_spell_filter_excludes_kindred_instants() {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CHOSEN_TYPE_OBSERVER
     };

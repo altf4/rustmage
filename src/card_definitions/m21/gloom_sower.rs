@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfBecomesBlockedByCreature,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLife(PlayerSet::EventObjectController, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::LoseLife(PlayerSet::EventObjectController, AmountValue::Fixed(2)),
+            Instruction::gain_life(2),
         ],
     }],
     ..CardRules::EMPTY

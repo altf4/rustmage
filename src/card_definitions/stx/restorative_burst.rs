@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::ReturnToHand,
-            Instruction::GainLife(PlayerSet::Each, 4),
+            Instruction::GainLife(PlayerSet::Each, AmountValue::Fixed(4)),
             Instruction::ExileResolvingSpell,
         ],
     ),

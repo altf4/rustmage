@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::HASTE,
             }],
         ),
-        loyalty(-3, one(TargetRule::Any), &[Instruction::Damage(3)]),
+        loyalty(-3, one(TargetRule::Any), &[Instruction::damage(3)]),
         loyalty(
             -8,
             TargetPlan::NONE,

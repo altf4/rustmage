@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
-            Instruction::DamageScaled(AmountValue::Stat(StatValue::Sum(&[
+            Instruction::Damage(AmountValue::Stat(StatValue::Sum(&[
                 StatValue::Fixed(2),
                 StatValue::Count(CountFilter {
                     zone: CountZone::Graveyard,

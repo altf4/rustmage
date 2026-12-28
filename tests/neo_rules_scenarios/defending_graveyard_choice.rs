@@ -18,7 +18,7 @@ const ATTACKER: CardRules = CardRules {
                 amount: 1,
                 optional_skip: None,
             },
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Source,
                 amount: AmountValue::RememberedCount,
                 power: 1,
@@ -115,7 +115,7 @@ const COUNTS_DEFENDER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksDefendingPlayer,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::EventPlayerStat(StatValue::Count(CountFilter {
                 zone: CountZone::Graveyard,

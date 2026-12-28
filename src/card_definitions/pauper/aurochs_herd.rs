@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GrowScaled {
+                Instruction::Grow {
                     subject: Subject::Source,
                     amount: AmountValue::Stat(StatValue::AllAttackingSubtype("Aurochs")),
                     power: 1,
@@ -36,11 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subtype: "Aurochs",
                     skip: 1,
                 },
-                Instruction::Grow {
-                    subject: Subject::Source,
-                    power: -1,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Source, -1, 0),
             ],
         },
     ],

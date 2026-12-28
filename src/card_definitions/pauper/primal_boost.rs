@@ -1,22 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
-        &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 4,
-            toughness: 4,
-        }],
+        &[Instruction::grow(Subject::Targets, 4, 4)],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
         targets: one(TargetRule::Creature),
         program: &[
             Instruction::May { skip: 1 },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 1),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -30,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Hand,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         cycling: true,
         exhaust: false,

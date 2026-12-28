@@ -18,11 +18,7 @@ const REQUIRE: CardRules = CardRules {
             },
         ]),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 7,
-                toughness: 7,
-            },
+            Instruction::grow(Subject::Targets, 7, 7),
             Instruction::RequireTargetBlock {
                 attacker: 0,
                 blocker: 1,
@@ -65,17 +61,9 @@ const BLOCKING: CardRules = CardRules {
                 predicate: LiveTargetPredicate::Blocking,
                 skip: 2,
             },
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
         ],
     ),
     ..CardRules::EMPTY

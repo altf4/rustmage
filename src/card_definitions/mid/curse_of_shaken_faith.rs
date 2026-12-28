@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 2)],
+        program: &[Instruction::damage_players(PlayerSet::EventPlayer, 2)],
     }],
     ..CardRules::EMPTY
 };

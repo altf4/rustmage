@@ -10,7 +10,7 @@ const ENTRANT: CardRules = CardRules {
         program: &[
             Instruction::May { skip: 2 },
             Instruction::DiscardHand(PlayerSet::Controller),
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
         ],
     }],
     ..CardRules::EMPTY
@@ -23,7 +23,7 @@ const OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::CardsLeaveGraveyardKinds(1 | 16),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

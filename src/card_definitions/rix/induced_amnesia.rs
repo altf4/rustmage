@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::ExileTargetHandFaceDownLinked,
-                Instruction::DrawScaled(PlayerSet::Targeted, AmountValue::MovedCount),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::MovedCount),
             ],
         },
         TriggeredAbility {

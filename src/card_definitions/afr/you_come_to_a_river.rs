@@ -18,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Find a Crossing",
             targets: one(TargetRule::Creature),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 1,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Targets, 1, 0),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::CANT_BE_BLOCKED,

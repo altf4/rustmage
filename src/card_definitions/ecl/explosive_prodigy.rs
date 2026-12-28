@@ -13,8 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        program: &[Instruction::DamageScaled(AmountValue::Stat(
-            StatValue::Colors(CountFilter {
+        program: &[Instruction::Damage(AmountValue::Stat(StatValue::Colors(
+            CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,
                 kind: 0,
@@ -23,8 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 basic: false,
                 other: false,
                 cards_only: false,
-            }),
-        ))],
+            },
+        )))],
     }],
     activated: &[],
     enters: Counters {

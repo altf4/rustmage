@@ -12,17 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Invitation,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Invitation, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::DistinctDeclaredAttackersThisTurn),
                 minimum: 2,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::Skip(1),
             Instruction::create_tokens(Card(5254), 1),
             Instruction::IfAmountAtLeast {

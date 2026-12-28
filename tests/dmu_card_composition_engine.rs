@@ -25,7 +25,7 @@ const AURA: CardRules = CardRules {
                 one_or_more: false,
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::Ward),
@@ -84,14 +84,14 @@ const MODAL: CardRules = CardRules {
             SpellMode {
                 text: "Draw a card.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                program: &[Instruction::draw(1)],
             },
             SpellMode {
                 text: "Each opponent loses 2 life and you gain 2 life.",
                 targets: TargetPlan::NONE,
                 program: &[
-                    Instruction::LoseLife(PlayerSet::Opponent, 2),
-                    Instruction::GainLife(PlayerSet::Controller, 2),
+                    Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
+                    Instruction::gain_life(2),
                 ],
             },
             SpellMode {
@@ -110,7 +110,7 @@ const MODAL: CardRules = CardRules {
                     min: 0,
                     max: 1,
                 }),
-                program: &[Instruction::Damage(3)],
+                program: &[Instruction::damage(3)],
             },
             SpellMode {
                 text: "Exile this creature, then return it under an opponent's control.",
@@ -128,7 +128,7 @@ const ARENA: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Multiple {
                     value: &AmountValue::KickerCount,

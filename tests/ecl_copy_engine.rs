@@ -196,7 +196,7 @@ fn transformation_triggers_new_face_once_without_an_entry_event() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEntersOrTransforms,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         }],
         ..CardRules::EMPTY
     };

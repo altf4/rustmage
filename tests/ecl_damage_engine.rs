@@ -27,7 +27,7 @@ const DEATH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::Single(TargetSpec::one(CREATURE)),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
     }],
     ..BODY
 };
@@ -282,7 +282,7 @@ const COUNTER_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CountersPlacedOnRecipientByYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::CounterPlacementAmount,
         )],
@@ -659,11 +659,7 @@ const SINGER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherControlledToxicCreatureAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Entering,
-            power: 1,
-            toughness: 1,
-        }],
+        program: &[Instruction::grow(Subject::Entering, 1, 1)],
     }],
     ..CardRules::EMPTY
 };

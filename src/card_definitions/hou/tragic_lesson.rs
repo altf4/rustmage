@@ -12,13 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
             Instruction::MayPayCosts {
                 costs: &[LAND],
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::discard(1),
         ],
     ),
     ..CardRules::EMPTY

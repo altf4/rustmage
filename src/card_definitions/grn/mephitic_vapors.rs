@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::grow_creatures(CreatureSet::ALL, -1, -1),
-            Instruction::Surveil(2),
+            Instruction::surveil(2),
         ],
     ),
     ..CardRules::EMPTY

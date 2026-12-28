@@ -28,11 +28,7 @@ const OBSERVER: CardRules = CardRules {
                 kind: CounterKind::Charge,
                 skip: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Entering,
-                kind: CounterKind::Charge,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Entering, CounterKind::Charge, 1),
         ],
     }],
     ..CardRules::EMPTY

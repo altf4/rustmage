@@ -10,11 +10,7 @@ const CAST_NONCREATURE: TriggerCondition = TriggerCondition::SpellCast {
     filter: CastFilter::Noncreature,
     ordinal: None,
 };
-const PUMP: &[Instruction] = &[Instruction::Grow {
-    subject: Subject::Source,
-    power: 1,
-    toughness: 1,
-}];
+const PUMP: &[Instruction] = &[Instruction::grow(Subject::Source, 1, 1)];
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: &[StaticAbilityGroup {

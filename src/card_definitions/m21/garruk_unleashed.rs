@@ -28,11 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             }),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 3,
-                    toughness: 3,
-                },
+                Instruction::grow(Subject::Targets, 3, 3),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::TRAMPLE,
@@ -51,11 +47,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     guard: StepGuard::OpponentControlsMoreCreatures,
                     skip: 1,
                 },
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Loyalty,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::Loyalty, 1),
             ],
             ..LOYALTY
         },

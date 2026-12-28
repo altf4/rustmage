@@ -52,11 +52,11 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CardsPutIntoExile,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            kind: CounterKind::Book,
-            subject: Subject::Source,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Book,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

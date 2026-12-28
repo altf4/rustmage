@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Target creature gets +3/+0 and gains first strike until end of turn.",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 3,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Targets, 3, 0),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::FIRST_STRIKE,

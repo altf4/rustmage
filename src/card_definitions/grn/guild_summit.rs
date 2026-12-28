@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 0,
                     optional_skip: None,
                 },
-                Instruction::DrawScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+                Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedCount),
             ],
         },
         TriggeredAbility {
@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 include_source: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

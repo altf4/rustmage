@@ -47,13 +47,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         // Dungeon Level
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(1)],
+            program: &[Instruction::scry(1)],
         },
         // Goblin Bazaar
         TriggeredAbility {
@@ -71,7 +71,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(2)],
+            program: &[Instruction::scry(2)],
         },
         // Runestone Caverns
         TriggeredAbility {
@@ -95,7 +95,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(3)],
+            program: &[Instruction::scry(3)],
         },
         // Mad Wizard's Lair
         TriggeredAbility {

@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
         },
         targets: one(TargetRule::Creature),
-        program: &[Instruction::May { skip: 1 }, Instruction::Damage(3)],
+        program: &[Instruction::May { skip: 1 }, Instruction::damage(3)],
     }],
     ..CardRules::EMPTY
 };

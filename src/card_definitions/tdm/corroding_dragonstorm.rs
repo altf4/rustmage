@@ -5,9 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 2),
-                Instruction::GainLife(PlayerSet::Controller, 2),
-                Instruction::Surveil(2),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
+                Instruction::gain_life(2),
+                Instruction::surveil(2),
             ],
         },
         TriggeredAbility {

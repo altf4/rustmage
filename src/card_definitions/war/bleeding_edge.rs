@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 1,
         }),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -2,
-                toughness: -2,
-            },
+            Instruction::grow(Subject::Targets, -2, -2),
             Instruction::EnsureArmy {
                 player: PlayerSet::Controller,
                 token: Card::from_catalogue_id(11159),

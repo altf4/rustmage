@@ -1072,9 +1072,6 @@ impl Game {
                 Instruction::Connive {
                     subject: Subject::Entering,
                     ..
-                } | Instruction::ConniveScaled {
-                    subject: Subject::Entering,
-                    ..
                 } | Instruction::EndureScaled {
                     recipient: EndureRecipient::Entering,
                     ..

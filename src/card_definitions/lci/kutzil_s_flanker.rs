@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Put a +1/+1 counter on this creature for each creature that left the battlefield under your control this turn.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::PutCountersScaled {
+                program: &[Instruction::PutCounters {
                     subject: Subject::Source,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::Stat(StatValue::ControlledCreatureDeparturesThisTurn),
@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "You gain 2 life and scry 2.",
                 targets: TargetPlan::NONE,
-                program: &[
-                    Instruction::GainLife(PlayerSet::Controller, 2),
-                    Instruction::Scry(2),
-                ],
+                program: &[Instruction::gain_life(2), Instruction::scry(2)],
             },
             SpellMode {
                 text: "Exile target player's graveyard.",

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 false,
             )),
             Instruction::IfSearchedCardCheaperThanSacrificed { skip: 1 },
-            Instruction::Scry(2),
+            Instruction::scry(2),
         ],
     ),
     extras: &CardExtras {

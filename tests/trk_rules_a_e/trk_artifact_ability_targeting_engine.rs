@@ -22,7 +22,7 @@ const ABILITY: ActivatedAbility = ActivatedAbility {
     cost: ActivationCost::ZERO,
     guard: ActivationGuard::Always,
     targets: TARGET,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
     origin: ActivationOrigin::Battlefield,
     sorcery: false,
     cycling: false,
@@ -35,7 +35,7 @@ const ABILITY_SOURCE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const SPELL: CardRules = CardRules {
-    effect: Effect::Spell(TARGET, &[Instruction::Draw(PlayerSet::Controller, 1)]),
+    effect: Effect::Spell(TARGET, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 const ARTIFACT_CAST_TRIGGER: CardRules = CardRules {
@@ -43,7 +43,7 @@ const ARTIFACT_CAST_TRIGGER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCast,
         targets: TARGET,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

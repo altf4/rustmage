@@ -1,7 +1,7 @@
 // Oracle and pinned XMage reviewed. Every chapter has the same ordered effects.
 const CHAPTER: &[Instruction] = &[
-    Instruction::Draw(PlayerSet::Each, 1),
-    Instruction::DamagePlayers(PlayerSet::Each, 2),
+    Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(1)),
+    Instruction::damage_players(PlayerSet::Each, 2),
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

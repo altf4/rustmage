@@ -11,20 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 2,
-                toughness: 2,
-            }],
+            program: &[Instruction::grow(Subject::Source, 2, 2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesBlocked,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 2,
-                toughness: 2,
-            }],
+            program: &[Instruction::grow(Subject::Source, 2, 2)],
         },
     ],
     ..CardRules::EMPTY

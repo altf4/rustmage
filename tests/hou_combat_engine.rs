@@ -7,7 +7,10 @@ const ATTACKER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesBlocked,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 3)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::EventPlayer,
+            AmountValue::Fixed(3),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -23,7 +26,10 @@ const EQUIPMENT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfBecomesBlocked),
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 1)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::EventPlayer,
+            AmountValue::Fixed(1),
+        )],
     }],
     static_groups: GRANT,
     ..CardRules::EMPTY
@@ -182,7 +188,7 @@ const UNBLOCKED_DRAW: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksAndIsUnblocked,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -285,8 +291,8 @@ const EXERT_OBSERVER: CardRules = CardRules {
         condition: TriggerCondition::CreatureExertedByYou,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayers(PlayerSet::Opponent, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::damage_players(PlayerSet::Opponent, 1),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -357,20 +363,12 @@ const TWO_EXERT_CHOICES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::AttackExerted,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 2,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow(Subject::Source, 2, 0)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AttackExerted,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 0,
-                toughness: 4,
-            }],
+            program: &[Instruction::grow(Subject::Source, 0, 4)],
         },
     ],
     ..CardRules::EMPTY

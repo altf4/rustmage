@@ -17,8 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(2),
-            Instruction::LoseLife(PlayerSet::Targeted, 2),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
+            Instruction::draw(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeAsCost,
                 players: PlayerSet::Targeted,
@@ -35,8 +35,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(2),
-            Instruction::LoseLife(PlayerSet::Targeted, 2),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
+            Instruction::draw(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeAsCost,
                 players: PlayerSet::Targeted,
@@ -53,8 +53,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(2),
-            Instruction::LoseLife(PlayerSet::Targeted, 2),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Entering,
                 keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Dread,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Dread, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Dread),
                 minimum: 3,

@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::DamageScaled(AmountValue::Sum(&[
+        &[Instruction::Damage(AmountValue::Sum(&[
             AmountValue::Fixed(2),
             AmountValue::Stat(StatValue::GraveyardInstantSorceryAdventure),
         ]))],

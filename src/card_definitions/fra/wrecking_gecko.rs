@@ -35,11 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 4,
-                toughness: 4,
-            },
+            Instruction::grow(Subject::Source, 4, 4),
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::TRAMPLE,

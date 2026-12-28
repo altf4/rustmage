@@ -19,7 +19,7 @@ const MODAL: CardRules = CardRules {
             SpellMode {
                 text: "Deal damage",
                 targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-                program: &[Instruction::Damage(1)],
+                program: &[Instruction::damage(1)],
             },
             SpellMode {
                 text: "Tap",
@@ -29,7 +29,7 @@ const MODAL: CardRules = CardRules {
             SpellMode {
                 text: "Gain life",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+                program: &[Instruction::gain_life(3)],
             },
         ])],
         origin: ActivationOrigin::Battlefield,

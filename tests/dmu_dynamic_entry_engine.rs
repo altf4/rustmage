@@ -82,11 +82,7 @@ const JHOIRA: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Ingenuity,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Ingenuity, 2),
             Instruction::PutHandFilteredUpTo {
                 filter: SearchFilter::Artifact,
                 maximum: AmountValue::SourceCounterQuantity(CounterKind::Ingenuity),

@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ScryOrSurveil,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 1,
-            toughness: 1,
-        }],
+        program: &[Instruction::grow(Subject::Source, 1, 1)],
     }],
     extras: &CardExtras {
         enters_prepared: true,

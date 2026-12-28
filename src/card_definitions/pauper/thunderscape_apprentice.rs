@@ -13,7 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::LoseLife(PlayerSet::Targeted, 1)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(1),
+            )],
             once_per_turn: false,
             sorcery: false,
             cycling: false,
@@ -29,11 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 1,
-            }],
+            program: &[Instruction::grow(Subject::Targets, 1, 1)],
             once_per_turn: false,
             sorcery: false,
             cycling: false,

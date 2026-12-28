@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::GrantedAttacks,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Surveil(2)],
+        program: &[Instruction::surveil(2)],
     }],
     activated: &[
         ActivatedAbility {
@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: None,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             sorcery: false,
             once_per_turn: false,
         },

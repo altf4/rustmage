@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::OtherCreatureEntersYou,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Entering,
-                    power: 2,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Entering, 2, 0),
                 Instruction::GrantKeywords {
                     subject: Subject::Entering,
                     keywords: Keywords::HASTE,

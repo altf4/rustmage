@@ -26,10 +26,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::Draw(PlayerSet::Controller, 3),
-            Instruction::GainLife(PlayerSet::Controller, 3),
-        ],
+        &[Instruction::draw(3), Instruction::gain_life(3)],
     ),
     static_groups: GROUPS,
     ..CardRules::EMPTY

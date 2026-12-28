@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::Blocking,
         }),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 0,
-            toughness: 1,
-        }],
+        program: &[Instruction::grow(Subject::Targets, 0, 1)],
         sorcery: false,
         cycling: false,
         exhaust: false,

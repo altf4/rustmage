@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(65)),
         &[
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::AddRetainedManaScaled {
                 color: 5,
                 amount: AmountValue::SnowManaSpent,

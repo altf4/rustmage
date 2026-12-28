@@ -11,8 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::Surveil(3),
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::surveil(3),
+            Instruction::draw(3),
         ],
     ),
     extras: &CardExtras {

@@ -9,8 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Each opponent discards and loses life",
                 targets: TargetPlan::NONE,
                 program: &[
-                    Instruction::Discard(PlayerSet::Opponent, 2),
-                    Instruction::LoseLife(PlayerSet::Opponent, 2),
+                    Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(2)),
+                    Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
                 ],
             },
             SpellMode {
@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 program: &[
                     Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
-                    Instruction::LoseLife(PlayerSet::Controller, 2),
+                    Instruction::lose_life(2),
                 ],
             },
         ])],

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Spell),
         &[
             Instruction::Counter,
-            Instruction::DamagePlayers(PlayerSet::TargetController, 2),
+            Instruction::damage_players(PlayerSet::TargetController, 2),
         ],
     ),
     ..CardRules::EMPTY

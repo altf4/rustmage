@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Judgment,
                 amount: AmountValue::Fixed(1),

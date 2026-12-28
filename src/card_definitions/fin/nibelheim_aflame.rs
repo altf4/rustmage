@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::IfCastFromGraveyard { skip: 2 },
             Instruction::DiscardHandRememberCount(PlayerSet::Controller),
-            Instruction::Draw(PlayerSet::Controller, 4),
+            Instruction::draw(4),
         ],
     ),
     extras: &CardExtras {

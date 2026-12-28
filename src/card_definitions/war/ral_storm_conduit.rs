@@ -34,12 +34,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 object(PLANESWALKER_KIND as u8),
             ])),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
         },
         TriggeredAbility::DELAYED_SPELL_COPY,
     ],
     activated: &[
-        loyalty(2, TargetPlan::NONE, &[Instruction::Scry(1)]),
+        loyalty(2, TargetPlan::NONE, &[Instruction::scry(1)]),
         loyalty(
             -2,
             TargetPlan::NONE,

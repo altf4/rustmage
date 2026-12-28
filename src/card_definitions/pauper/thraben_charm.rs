@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Thraben Charm deals damage equal to twice the number of creatures you control to target creature.",
             targets: one(TargetRule::Creature),
-            program: &[Instruction::DamageScaled(AmountValue::Sum(&[
+            program: &[Instruction::Damage(AmountValue::Sum(&[
                 AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,

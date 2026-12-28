@@ -45,11 +45,7 @@ const CAST_NONCREATURE: TriggerCondition = TriggerCondition::SpellCast {
     filter: CastFilter::Noncreature,
     ordinal: None,
 };
-const PROWESS: &[Instruction] = &[Instruction::Grow {
-    subject: Subject::Source,
-    power: 1,
-    toughness: 1,
-}];
+const PROWESS: &[Instruction] = &[Instruction::grow(Subject::Source, 1, 1)];
 const ALLY_GRANTS: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::MENACE,
@@ -89,11 +85,8 @@ const LAND: TargetSpec = TargetSpec::one(TargetRule::Object {
     min_mana: 0,
     max_mana: u32::MAX,
 });
-const PLUS_ONE_ON_TARGET: Instruction = Instruction::PutCounters {
-    subject: Subject::Targets,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
+const PLUS_ONE_ON_TARGET: Instruction =
+    Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1);
 const EARTHBEND_LESSON: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[TriggeredAbility {
@@ -130,13 +123,13 @@ const CAST_LESSON_MODE: CardRules = CardRules {
                         subtype: "Lesson",
                         skip: 1,
                     },
-                    Instruction::GainLife(PlayerSet::Controller, 2),
+                    Instruction::gain_life(2),
                 ],
             },
             SpellMode {
                 text: "You gain 1 life.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
         ])],
     }],
@@ -154,7 +147,7 @@ const COUNTER_OBSERVER: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::CounterPlacementAmount,
         )],

@@ -20,18 +20,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Target creature gets -2/-2 until end of turn.",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: -2,
-                toughness: -2,
-            }],
+            program: &[Instruction::grow(Subject::Targets, -2, -2)],
         },
         SpellMode {
             text: "Mill three cards, then draw a card.",
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         },
     ]),

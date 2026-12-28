@@ -309,7 +309,7 @@ const PHYREXIAN_ACTIVATION: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::PhyrexianActivationCost(ChoiceColor::Black),
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
         sorcery: true,
         once_per_turn: false,
@@ -333,7 +333,7 @@ const DOUBLE_PHYREXIAN_ACTIVATION: CardRules = CardRules {
         program: &[
             Instruction::PhyrexianActivationCost(ChoiceColor::Black),
             Instruction::PhyrexianActivationCost(ChoiceColor::Black),
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
         ..PHYREXIAN_ACTIVATION.activated[0]
     }],

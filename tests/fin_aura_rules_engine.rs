@@ -83,7 +83,7 @@ const ARCHIVE: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -177,7 +177,7 @@ fn attached_damage_tracks_the_recipient_controller_through_departure() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::AttachedCreatureDamaged,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayersScaled(
+            program: &[Instruction::DamagePlayers(
                 PlayerSet::EventObjectController,
                 AmountValue::DamageReceivedAmount,
             )],

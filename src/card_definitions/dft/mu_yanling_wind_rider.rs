@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one_or_more: true,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

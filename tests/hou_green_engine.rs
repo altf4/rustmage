@@ -290,7 +290,7 @@ const SCRY_THEN_REVEAL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Scry(3), Instruction::RevealTopGainManaValue],
+        program: &[Instruction::scry(3), Instruction::RevealTopGainManaValue],
     }],
     ..CardRules::EMPTY
 };
@@ -764,7 +764,7 @@ fn a_resolving_spell_grants_keyword_and_combat_trigger_to_the_same_current_creat
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::SourceCombatDamageToPlayer),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };

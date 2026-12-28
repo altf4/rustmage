@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::Attacking,
             })),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 1,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Targets, 1, 0),
                 Instruction::DelayTargetEvent {
                     event: DelayedTargetEvent::DiesOnce,
                     ability: 1,
@@ -27,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Surveil(1)],
+            program: &[Instruction::surveil(1)],
         },
     ],
     ..CardRules::EMPTY

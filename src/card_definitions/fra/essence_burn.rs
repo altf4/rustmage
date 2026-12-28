@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::Colors(20),
         })),
-        &[Instruction::Damage(5), Instruction::ExileIfDiesThisTurn],
+        &[Instruction::damage(5), Instruction::ExileIfDiesThisTurn],
     ),
     triggers: &[],
     activated: &[],

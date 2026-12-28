@@ -14,11 +14,7 @@ const NONCREATURE_CAST: TriggerCondition = TriggerCondition::SpellCast {
     filter: CastFilter::Noncreature,
     ordinal: None,
 };
-const PROWESS: &[Instruction] = &[Instruction::Grow {
-    subject: Subject::Source,
-    power: 1,
-    toughness: 1,
-}];
+const PROWESS: &[Instruction] = &[Instruction::grow(Subject::Source, 1, 1)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

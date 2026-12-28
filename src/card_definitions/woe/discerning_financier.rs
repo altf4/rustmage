@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 controller: PlayerSet::Opponent,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

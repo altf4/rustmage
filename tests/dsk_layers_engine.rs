@@ -18,11 +18,7 @@ const BOOST: CardRules = CardRules {
     effect: Effect::Spell(
         CREATURE,
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,
@@ -66,7 +62,7 @@ const EERIE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Eerie,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -84,11 +80,7 @@ const DEMON_CHANGE: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 3,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 3),
             Instruction::AddCharacteristics {
                 subject: Subject::Source,
                 addition: CharacteristicAddition {

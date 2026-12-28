@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Surveil 2.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Surveil(2)],
+                program: &[Instruction::surveil(2)],
             },
         ])],
     }],

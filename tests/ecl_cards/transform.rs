@@ -40,7 +40,7 @@ const OBSERVE_INCUBATOR_CREATURE_ENTRY: authored::CardRules = authored::CardRule
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherCreatureEntersYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..authored::CardRules::EMPTY
 };
@@ -1764,10 +1764,7 @@ const ALL_NONLAND_PERMANENTS: BattlefieldFilter = BattlefieldFilter {
 const TRANSFORM_ONE: authored::CardRules = authored::CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[
-            Instruction::TransformTarget,
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::TransformTarget, Instruction::gain_life(1)],
     ),
     ..authored::CardRules::EMPTY
 };
@@ -1782,7 +1779,7 @@ const TRANSFORM_CHOICE: authored::CardRules = authored::CardRules {
                 },
                 tokens_only: false,
             }),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..authored::CardRules::EMPTY
@@ -1809,7 +1806,7 @@ const DETECT_GROUP: authored::CardRules = authored::CardRules {
             event: &TriggerCondition::SelfTransforms,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..authored::CardRules::EMPTY
 };
@@ -1987,7 +1984,7 @@ const OBSERVE_TRANSFORMS_DRAW: authored::CardRules = authored::CardRules {
             Instruction::IfOptionalAbilityUnused { skip: 3 },
             Instruction::MayDraw { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..authored::CardRules::EMPTY
@@ -2123,7 +2120,7 @@ const TRANSFORM_ATTEMPT: authored::CardRules = authored::CardRules {
                 },
                 tokens_only: true,
             }),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..authored::CardRules::EMPTY

@@ -76,12 +76,12 @@ const FIREBALL: CardRules = CardRules {
             max_mana: u32::MAX,
         }),
         &[
-            Instruction::Damage(5),
+            Instruction::damage(5),
             ROLL,
             band(1, 9),
-            Instruction::DamagePlayers(PlayerSet::Each, 2),
+            Instruction::damage_players(PlayerSet::Each, 2),
             band(10, 20),
-            Instruction::DamagePlayers(PlayerSet::Opponent, 2),
+            Instruction::damage_players(PlayerSet::Opponent, 2),
         ],
     ),
     ..CardRules::EMPTY

@@ -6,16 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::LandEntersYou,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Plan,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
+                Instruction::put_counters(Subject::Source, CounterKind::Plan, 1),
             ],
         },
         TriggeredAbility {
@@ -29,11 +21,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Indestructible,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Indestructible,
+                1,
+            )],
         },
     ],
     ..CardRules::EMPTY

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Scry(2),
+            Instruction::scry(2),
             Instruction::MayForPlayer {
                 player: PlayerSet::Opponent,
                 skip: 1,

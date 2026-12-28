@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::OtherCreatureEntersYou,
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::IfSubject {
                 subject: Subject::Entering,
                 filter: CreatureFilter {
@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Entering,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
         ],
     }],
     activated: &[],

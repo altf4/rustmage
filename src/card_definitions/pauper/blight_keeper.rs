@@ -16,8 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: true,
         }),
         program: &[
-            Instruction::LoseLife(PlayerSet::Targeted, 4),
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(4)),
+            Instruction::gain_life(4),
         ],
         once_per_turn: false,
         sorcery: false,

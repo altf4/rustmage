@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
                 counters: AmountValue::ChosenX,
             },
-            Instruction::Surveil(2),
+            Instruction::surveil(2),
         ],
     ),
     extras: &CardExtras {

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::SacrificeGreatestPowerFor(PlayerSet::Targeted),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::SacrificedPower),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::SacrificedPower),
         ],
     ),
     extras: &CardExtras {

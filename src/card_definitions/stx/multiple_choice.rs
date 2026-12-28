@@ -17,8 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 4,
                 skip: 2,
             },
-            Instruction::Scry(1),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::scry(1),
+            Instruction::draw(1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ChosenX,
                 minimum: 2,

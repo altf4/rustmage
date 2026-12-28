@@ -26,7 +26,7 @@ const RULES: CardRules = CardRules {
                 symbols: 1,
                 minimum: 1,
             },
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::LinkedExileCardsOfKinds(1),
             ),

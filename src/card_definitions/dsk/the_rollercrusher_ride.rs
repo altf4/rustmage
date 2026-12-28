@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::UpToTargets(AmountValue::ChosenX),
-            Instruction::DamageScaled(AmountValue::ChosenX),
+            Instruction::Damage(AmountValue::ChosenX),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

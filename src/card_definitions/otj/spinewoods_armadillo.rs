@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SearchFilter::AnyOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Desert")]),
                 1,
             )),
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
         sorcery: false,
         once_per_turn: false,

@@ -7,7 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Target opponent discards two cards.",
             targets: OPPONENT,
-            program: &[Instruction::Discard(PlayerSet::Targeted, 2)],
+            program: &[Instruction::Discard(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(2),
+            )],
         },
         SpellMode {
             text: "Reveal the target opponent's hand and choose a nonland card for them to discard.",

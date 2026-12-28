@@ -13,12 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Scry(1),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Landmark,
-                amount: 1,
-            },
+            Instruction::scry(1),
+            Instruction::put_counters(Subject::Source, CounterKind::Landmark, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Landmark),
                 minimum: 3,

@@ -36,7 +36,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Each, 1)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Each,
+                AmountValue::Fixed(1),
+            )],
         },
         // Veils of Fear
         TriggeredAbility {
@@ -52,7 +55,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::DungeonRoom,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Discard(PlayerSet::Controller, 1),
+                Instruction::discard(1),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::SacrificeDistinctCardTypes(PERMANENTS.kinds as u16),
                     amount: 3,

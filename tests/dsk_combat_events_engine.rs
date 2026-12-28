@@ -39,7 +39,7 @@ const TAP_GROW: CardRules = CardRules {
                 amount: 0,
                 optional_skip: None,
             },
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Source,
                 amount: AmountValue::RememberedCount,
                 power: 1,
@@ -54,7 +54,7 @@ const TAP_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreaturesBecomeTapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

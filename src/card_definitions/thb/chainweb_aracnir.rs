@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::Keyword(Keywords::FLYING),
         }),
-        program: &[Instruction::DamageScaled(AmountValue::SourcePower)],
+        program: &[Instruction::Damage(AmountValue::SourcePower)],
     }],
     extras: &CardExtras {
         escape_cost: Some((

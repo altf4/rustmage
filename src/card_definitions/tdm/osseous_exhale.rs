@@ -6,12 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::AttackingOrBlocking,
         })),
         &[
-            Instruction::Damage(5),
+            Instruction::damage(5),
             Instruction::IfBeheld {
                 beheld: true,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     extras: &CardExtras {

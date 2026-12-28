@@ -14,7 +14,7 @@ const THRESHOLD: CardRules = CardRules {
             event: &TriggerCondition::ControlledCreatureCombatDamageOpponentCohort,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLifeScaled(
+        program: &[Instruction::LoseLife(
             PlayerSet::EventPlayer,
             AmountValue::OpponentLifeLossShortfall(8),
         )],

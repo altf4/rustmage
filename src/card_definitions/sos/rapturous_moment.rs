@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
         &[
-            Instruction::Draw(PlayerSet::Controller, 3),
-            Instruction::Discard(PlayerSet::Controller, 2),
+            Instruction::draw(3),
+            Instruction::discard(2),
             Instruction::AddMana(ManaProduction::Fixed([0, 2, 0, 3, 0, 0])),
         ],
     ),

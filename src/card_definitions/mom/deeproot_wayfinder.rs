@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SourceCombatDamagePlayerOrBattle,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Surveil(1),
+            Instruction::surveil(1),
             Instruction::May { skip: 1 },
             Instruction::ChooseOwnGraveyardLandReturn { tapped: true },
         ],

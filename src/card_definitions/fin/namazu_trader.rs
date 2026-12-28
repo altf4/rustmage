@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[
-                Instruction::LoseLife(PlayerSet::Controller, 1),
+                Instruction::lose_life(1),
                 Instruction::create_tokens(Card(5302), 1),
             ],
         },
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                     optional_skip: Some(1),
                 },
-                Instruction::Surveil(2),
+                Instruction::surveil(2),
             ],
         },
     ],

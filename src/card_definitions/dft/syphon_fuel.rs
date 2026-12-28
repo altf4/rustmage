@@ -3,12 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -6,
-                toughness: -6,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::grow(Subject::Targets, -6, -6),
+            Instruction::gain_life(2),
         ],
     ),
     triggers: &[],

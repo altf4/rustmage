@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::WithoutSubtype("Dragon"),
         }),
-        program: &[Instruction::Damage(4)],
+        program: &[Instruction::damage(4)],
     }],
     ..CardRules::EMPTY
 };

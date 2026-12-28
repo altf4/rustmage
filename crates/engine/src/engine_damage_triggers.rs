@@ -1251,7 +1251,7 @@ impl Game {
             matches!(
                 instruction,
                 Instruction::EventObjectDamageReceivedPlayers(_)
-                    | Instruction::DamagePlayersScaled(PlayerSet::EventObjectController, _)
+                    | Instruction::DamagePlayers(PlayerSet::EventObjectController, _)
             )
         }) {
             self.bind_trigger_damage_actor(recipient);

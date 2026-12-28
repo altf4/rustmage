@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::Creature),
             program: &[
-                Instruction::GrowScaled {
+                Instruction::Grow {
                     subject: Subject::Targets,
                     amount: AmountValue::DiscardEventAmount,
                     power: 2,
@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

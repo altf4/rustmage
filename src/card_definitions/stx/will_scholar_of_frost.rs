@@ -53,11 +53,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 toughness: 2,
             }],
         ),
-        loyalty(
-            -3,
-            TargetPlan::NONE,
-            &[Instruction::Draw(PlayerSet::Controller, 2)],
-        ),
+        loyalty(-3, TargetPlan::NONE, &[Instruction::draw(2)]),
         loyalty(
             -7,
             TargetPlan::Single(TargetSpec {

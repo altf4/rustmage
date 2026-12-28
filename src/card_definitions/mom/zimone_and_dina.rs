@@ -1,4 +1,4 @@
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Controller, 1);
+const DRAW: Instruction = Instruction::draw(1);
 const LAND: Instruction = Instruction::MayPutHandLand {
     tapped: true,
     skip: 0,
@@ -27,8 +27,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: true,
         }),
         program: &[
-            Instruction::LoseLife(PlayerSet::Targeted, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
+            Instruction::gain_life(2),
         ],
     }],
     activated: &[ActivatedAbility {

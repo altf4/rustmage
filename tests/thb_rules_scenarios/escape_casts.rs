@@ -247,7 +247,7 @@ const ESCAPES_WITH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersEscaped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {
@@ -530,10 +530,7 @@ const GRAVE_TARGET: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        &[
-            Instruction::ExileGraveTargets,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::ExileGraveTargets, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };

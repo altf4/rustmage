@@ -12,9 +12,9 @@ const THRESHOLD: &[Instruction] = &[
         minimum: 4,
         skip: 2,
     },
-    Instruction::GainLife(PlayerSet::Controller, 2),
+    Instruction::gain_life(2),
     Instruction::Skip(1),
-    Instruction::GainLife(PlayerSet::Controller, 1),
+    Instruction::gain_life(1),
 ];
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -70,7 +70,7 @@ const AURA: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedCreatureDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 3)],
+        program: &[Instruction::damage_players(PlayerSet::EventPlayer, 3)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -116,7 +116,7 @@ const DEALER: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
         targets: one(TargetRule::Creature),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
         sorcery: false,
         cycling: false,
         exhaust: false,

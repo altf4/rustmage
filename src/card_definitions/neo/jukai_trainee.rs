@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::SelfAttacksOrBlocks,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowScaled {
+            program: &[Instruction::Grow {
                 subject: Subject::Source,
                 amount: AmountValue::Fixed(1),
                 power: 1,
@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesBlocked,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowScaled {
+            program: &[Instruction::Grow {
                 subject: Subject::Source,
                 amount: AmountValue::Fixed(1),
                 power: 1,

@@ -2,10 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
-        &[
-            Instruction::Discard(PlayerSet::Controller, 1),
-            Instruction::Draw(PlayerSet::Controller, 2),
-        ],
+        &[Instruction::discard(1), Instruction::draw(2)],
     ),
     triggers: &[],
     activated: &[],

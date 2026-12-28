@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 20,
                 skip: 1,
             },
-            Instruction::Damage(5),
+            Instruction::damage(5),
             Instruction::IfDieResult {
                 minimum: 10,
                 maximum: 20,

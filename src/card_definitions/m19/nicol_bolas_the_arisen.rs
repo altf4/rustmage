@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+            program: &[Instruction::draw(2)],
             cycling: false,
             exhaust: false,
             once_per_turn: false,
@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             }),
-            program: &[Instruction::Damage(10)],
+            program: &[Instruction::damage(10)],
             cycling: false,
             exhaust: false,
             once_per_turn: false,

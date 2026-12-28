@@ -17,7 +17,7 @@ const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
 const COUNTER: Instruction = Instruction::Counter;
 const BOUNCE: Instruction = Instruction::ReturnToHand;
 const COPY: Instruction = Instruction::CreateCopyTokenFromTargetWithLki;
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 1);
+const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1));
 
 // Each selected mode keeps its own targets and runs in the listed rules order.
 macro_rules! mode {

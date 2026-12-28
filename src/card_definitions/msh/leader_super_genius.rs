@@ -16,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        program: &[Instruction::Connive {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        program: &[Instruction::connive(Subject::Targets, 1)],
     }],
     ..CardRules::EMPTY
 };

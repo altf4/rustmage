@@ -8,7 +8,7 @@ const DRAW: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
     cycling: false,
     exhaust: false,
     sorcery: false,
@@ -34,12 +34,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: u32::MAX,
             }),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Oil,
-                    amount: 2,
-                },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::put_counters(Subject::Targets, CounterKind::Oil, 2),
+                Instruction::draw(1),
             ],
             sorcery: true,
             ..DRAW

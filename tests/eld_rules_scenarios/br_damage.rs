@@ -117,7 +117,7 @@ fn recipient_color_checks_follow_redirection_and_only_positive_damage() {
                     color: ChoiceColor::Red,
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         ),
         ..CardRules::EMPTY
@@ -170,7 +170,7 @@ fn damage_to_either_player_counts_from_the_exact_source_or_a_controlled_spell() 
                 one_or_more: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };

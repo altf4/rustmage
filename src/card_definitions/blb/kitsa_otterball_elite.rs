@@ -23,18 +23,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 1,
-            toughness: 1,
-        }],
+        program: &[Instruction::grow(Subject::Source, 1, 1)],
     }],
     activated: &[
         ActivatedAbility {
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::Discard(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::draw(1), Instruction::discard(1)],
             ..TAP
         },
         ActivatedAbility {

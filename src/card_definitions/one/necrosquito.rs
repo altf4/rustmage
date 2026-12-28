@@ -22,11 +22,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exclude_source_kinds: 1 | 16,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Oil,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Oil,
+            1,
+        )],
     }],
     extras: &CardExtras {
         fixed_entry_counters: &[(CounterKind::Oil, 2)],

@@ -57,7 +57,7 @@ const EXPLICIT_LOSS: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::LoseGame(PlayerSet::Opponent),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -212,7 +212,7 @@ fn persistent_poison_and_another_players_simultaneous_loss_remain_effective() {
     const BOTH: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::DamagePlayers(PlayerSet::Each, 5)],
+            &[Instruction::damage_players(PlayerSet::Each, 5)],
         ),
         ..CardRules::EMPTY
     };

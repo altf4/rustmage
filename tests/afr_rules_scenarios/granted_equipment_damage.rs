@@ -330,7 +330,10 @@ fn independent_spell_grants_work_after_their_sources_leave_with_no_printed_damag
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Granted(&ATTACHED),
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::DamagedPlayer, 2)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::DamagedPlayer,
+                AmountValue::Fixed(2),
+            )],
         }],
         ..CardRules::EMPTY
     };
@@ -391,7 +394,10 @@ fn a_bearers_timed_trigger_does_not_turn_the_equipment_template_into_a_second_gr
             one_or_more: false,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::DamagedPlayer, 1)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::DamagedPlayer,
+            AmountValue::Fixed(1),
+        )],
     };
     const TEMPORARY: CardRules = CardRules {
         triggers: &[BEARER],

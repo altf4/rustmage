@@ -12,7 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 own_turn: false,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(1),
+            )],
         },
     ],
     activated: &[],

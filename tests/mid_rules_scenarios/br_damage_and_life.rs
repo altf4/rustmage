@@ -7,7 +7,7 @@ const WATCH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSpellDealsDamage,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -42,7 +42,7 @@ const MASK: CardRules = CardRules {
                 amount: AmountValue::DeathEventPower,
                 skip: 1,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::DeathEventPower),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::DeathEventPower),
         ],
     }],
     ..CardRules::EMPTY

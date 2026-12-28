@@ -5,11 +5,11 @@ const SACRIFICE: Instruction = Instruction::ChooseObjects {
     amount: 1,
     optional_skip: None,
 };
-const DRAW: Instruction = Instruction::DrawScaled(
+const DRAW: Instruction = Instruction::Draw(
     PlayerSet::Controller,
     AmountValue::Stat(StatValue::ControlledCreaturesDiedThisTurn),
 );
-const LIFE_LOSS: Instruction = Instruction::LoseLifeScaled(
+const LIFE_LOSS: Instruction = Instruction::LoseLife(
     PlayerSet::Opponent,
     AmountValue::Stat(StatValue::Count(CountFilter {
         zone: CountZone::Graveyard,

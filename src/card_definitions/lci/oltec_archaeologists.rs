@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Scry 3.",
                 targets: TargetPlan::Single(TargetSpec::NONE),
-                program: &[Instruction::Scry(3)],
+                program: &[Instruction::scry(3)],
             },
         ])],
     }],

@@ -22,12 +22,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
-            Instruction::DamagePlayers(PlayerSet::Opponent, 1),
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+            Instruction::damage_players(PlayerSet::Opponent, 1),
         ],
     }],
     ..CardRules::EMPTY

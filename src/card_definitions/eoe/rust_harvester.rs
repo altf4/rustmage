@@ -19,12 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::Any),
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
-            Instruction::DamageScaled(AmountValue::SourcePower),
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+            Instruction::Damage(AmountValue::SourcePower),
         ],
         sorcery: false,
         once_per_turn: false,

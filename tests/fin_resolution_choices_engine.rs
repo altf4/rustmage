@@ -560,7 +560,7 @@ const TAP_AND_CHOOSE: CardRules = CardRules {
                 amount: 1,
                 optional_skip: None,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY

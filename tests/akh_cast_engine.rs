@@ -27,7 +27,7 @@ const GRAVEYARD_ARTIFACT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
         cycling: false,
@@ -115,7 +115,7 @@ const APPROACH: CardRules = CardRules {
             Instruction::WinGame,
             Instruction::Skip(2),
             Instruction::PutStackSourceNthFromTop(7),
-            Instruction::GainLife(PlayerSet::Controller, 7),
+            Instruction::gain_life(7),
         ],
     ),
     extras: &rustmage_core::cards::authored::CardExtras {

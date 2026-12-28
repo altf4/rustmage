@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(CastRelation::Any),
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 2)],
+            program: &[Instruction::damage_players(PlayerSet::EventPlayer, 2)],
         },
     ],
     ..CardRules::EMPTY

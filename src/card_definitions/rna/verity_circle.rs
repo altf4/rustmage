@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OpponentCreatureTappedOutsideDeclaration,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::May { skip: 1 }, Instruction::draw(1)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card::from_catalogue_id(7808), 1),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Bloodline,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Bloodline, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::SourceCounters(CounterKind::Bloodline)),
                 minimum: 3,

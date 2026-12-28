@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Creature,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),
             })),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
         SpellMode {
             text: "Exile target card from a graveyard. Draw a card.",
@@ -35,10 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            program: &[
-                Instruction::Exile,
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::Exile, Instruction::draw(1)],
         },
     ]),
     ..CardRules::EMPTY

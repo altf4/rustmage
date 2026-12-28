@@ -38,8 +38,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             Instruction::Skip(3),
             Instruction::ExileGraveTargets,
-            Instruction::GainLife(PlayerSet::Controller, 2),
-            Instruction::DamagePlayers(PlayerSet::Opponent, 2),
+            Instruction::gain_life(2),
+            Instruction::damage_players(PlayerSet::Opponent, 2),
         ],
     }],
     ..CardRules::EMPTY

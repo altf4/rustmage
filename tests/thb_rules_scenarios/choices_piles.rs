@@ -12,7 +12,7 @@ const SPLIT: CardRules = CardRules {
         }),
         &[
             Instruction::OpponentPartitionsHiddenLibraryPiles(3),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     ..CardRules::EMPTY

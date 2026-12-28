@@ -4,13 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Target creature gets -X/-X until end of turn. You gain X life.",
             targets: one(TargetRule::Creature),
             program: &[
-                Instruction::GrowScaled {
+                Instruction::Grow {
                     subject: Subject::Targets,
                     amount: AmountValue::ChosenX,
                     power: -1,
                     toughness: -1,
                 },
-                Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
             ],
         },
         SpellMode {

@@ -48,7 +48,7 @@ const WRATH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
-            Instruction::Damage(1),
+            Instruction::damage(1),
             Instruction::ScheduleStepWithTargetThisTurn {
                 step: TriggerStep::BeginCombat,
                 relation: CastRelation::Any,
@@ -117,7 +117,7 @@ const FIRST_CHARGE: CardRules = CardRules {
             kind: CounterKind::Charge,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -126,10 +126,7 @@ const PRIVATE_LOOK: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: true,
         })),
-        &[
-            Instruction::LookTargetHand,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::LookTargetHand, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -186,7 +183,7 @@ const OPTIONAL_HAND_EXILE: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

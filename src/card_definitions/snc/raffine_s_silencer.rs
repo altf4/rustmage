@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Connive {
-                subject: Subject::Source,
-                amount: 1,
-            }],
+            program: &[Instruction::connive(Subject::Source, 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
@@ -22,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             }),
-            program: &[Instruction::GrowScaled {
+            program: &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::SourcePower,
                 power: -1,

@@ -12,7 +12,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::Damage(3)],
+        &[Instruction::damage(3)],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,

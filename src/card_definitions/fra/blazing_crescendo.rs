@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 3, 1),
             Instruction::ExileTopPlay {
                 amount: 1,
                 next_turn: true,

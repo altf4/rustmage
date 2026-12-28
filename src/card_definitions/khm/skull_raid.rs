@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 players: PlayerSet::Targeted,
                 amount: 2,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCountShortfall(2)),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCountShortfall(2)),
         ],
     ),
     extras: &CardExtras {

@@ -227,7 +227,7 @@ const COUNTER_PAYMENT_ATTACKER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
     ],
     ..CardRules::EMPTY

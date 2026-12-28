@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::create_tokens(Card::from_catalogue_id(5616), 1),
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
             ],
         },
         TriggeredAbility {
@@ -28,10 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LookEventPlayerHand,
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::LookEventPlayerHand, Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

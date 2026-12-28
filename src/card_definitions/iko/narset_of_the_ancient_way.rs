@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             1,
             &[
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
                 Instruction::AddMana(ManaProduction::Tagged {
                     production: &ManaProduction::Choice {
                         mask: 1 | 2 | 8,
@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -2,
             &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::May { skip: 1 },
                 Instruction::DiscardOneReflexiveNonlandManaValue(0),
             ],
@@ -55,9 +55,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: one(object(1 | 64)),
-        program: &[Instruction::DamageScaled(
-            AmountValue::DiscardedCardManaValue,
-        )],
+        program: &[Instruction::Damage(AmountValue::DiscardedCardManaValue)],
     }],
     ..CardRules::EMPTY
 };

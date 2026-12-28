@@ -25,7 +25,7 @@ const CAST_KEYWORDS: CardRules = CardRules {
             SpellMode {
                 text: "Gain 1 life.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
         ])],
     }],
@@ -141,7 +141,7 @@ const COPY_LINKED: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayCopyLinkedExiledCreatureUntilEndOfTurn,
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
         sorcery: false,
         once_per_turn: false,

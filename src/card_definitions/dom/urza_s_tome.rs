@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyardAsCostMatching(SearchFilter::Historic),
                 players: PlayerSet::Controller,
@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
                 optional_skip: Some(0),
             },
-            Instruction::DiscardScaled(PlayerSet::Controller, AmountValue::MovedCountShortfall(1)),
+            Instruction::Discard(PlayerSet::Controller, AmountValue::MovedCountShortfall(1)),
         ],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

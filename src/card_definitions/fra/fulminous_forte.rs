@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: 4294967295,
             })),
-            program: &[Instruction::Damage(5)],
+            program: &[Instruction::damage(5)],
         },
     ]),
     triggers: &[],

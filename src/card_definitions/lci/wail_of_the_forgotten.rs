@@ -45,7 +45,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "An opponent discards a card",
             targets: TargetPlan::Single(DISCARD),
-            program: &[Instruction::Discard(PlayerSet::Targeted, 1)],
+            program: &[Instruction::Discard(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(1),
+            )],
         },
         SpellMode {
             text: "Look at the top three and keep one",
@@ -58,7 +61,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::ReturnToHand,
                 Instruction::SelectGroup(1),
-                Instruction::Discard(PlayerSet::Targeted, 1),
+                Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
             ],
         },
         SpellMode {
@@ -69,7 +72,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Discard and look",
             targets: TargetPlan::Single(DISCARD),
-            program: &[Instruction::Discard(PlayerSet::Targeted, 1), LOOK],
+            program: &[
+                Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
+                LOOK,
+            ],
         },
         SpellMode {
             text: "Return, discard, and look",
@@ -77,7 +83,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::ReturnToHand,
                 Instruction::SelectGroup(1),
-                Instruction::Discard(PlayerSet::Targeted, 1),
+                Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
                 LOOK,
             ],
         },

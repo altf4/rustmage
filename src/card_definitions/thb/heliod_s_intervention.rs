@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Targeted,
                 AmountValue::Multiple {
                     value: &AmountValue::ChosenX,

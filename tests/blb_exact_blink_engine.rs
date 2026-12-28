@@ -68,7 +68,7 @@ const PORTAL: CardRules = CardRules {
                 subtypes: &["Bird", "Frog", "Otter", "Rat"],
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

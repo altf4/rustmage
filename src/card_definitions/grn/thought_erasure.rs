@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::RevealHandDiscard { excluded_kinds: 2 },
-            Instruction::Surveil(1),
+            Instruction::surveil(1),
         ],
     ),
     ..CardRules::EMPTY

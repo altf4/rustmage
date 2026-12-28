@@ -25,12 +25,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::AttackingAlone,
         })),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::grow(Subject::Targets, 1, 0),
+            Instruction::gain_life(1),
         ],
         sorcery: false,
         once_per_turn: false,

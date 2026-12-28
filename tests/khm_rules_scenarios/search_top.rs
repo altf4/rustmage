@@ -24,7 +24,13 @@ const TOP: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DRAW: CardRules = CardRules {
-    effect: Effect::Spell(PLAYER, &[Instruction::Draw(PlayerSet::Targeted, 1)]),
+    effect: Effect::Spell(
+        PLAYER,
+        &[Instruction::Draw(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(1),
+        )],
+    ),
     ..CardRules::EMPTY
 };
 const CONTROL: CardRules = CardRules {

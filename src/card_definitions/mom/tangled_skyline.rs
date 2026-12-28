@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GainLife(PlayerSet::Controller, 5),
+            Instruction::gain_life(5),
             Instruction::CreateTokensEnteringWithCounters {
                 token: Card::from_catalogue_id(6068),
                 amount: 1,

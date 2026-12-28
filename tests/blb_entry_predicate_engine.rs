@@ -13,14 +13,14 @@ const OBSERVER: CardRules = CardRules {
                 &EntryPredicate::CreatureWithKeyword(Keywords::FLYING),
             )),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SourceOr(
                 &EntryPredicate::CreatureToughnessGreaterThanPower,
             )),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ],
     ..CardRules::EMPTY

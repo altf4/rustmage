@@ -44,7 +44,7 @@ const OUTER: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..BASE
     }],
     ..CardRules::EMPTY

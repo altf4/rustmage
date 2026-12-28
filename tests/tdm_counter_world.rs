@@ -155,7 +155,7 @@ const HISTORY: CardRules = CardRules {
     static_groups: HISTORY_GROUPS,
     activated: &[ActivatedAbility {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        ..activated(ActivationCost::ZERO, &[Instruction::Damage(1)])
+        ..activated(ActivationCost::ZERO, &[Instruction::damage(1)])
     }],
     ..CardRules::EMPTY
 };
@@ -334,7 +334,7 @@ fn queued_damage_does_not_mark_reentered_source_and_history_branches_restore_ind
 const TOUGHNESS_SAMPLE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::GreatestCreatureToughness,
         )],

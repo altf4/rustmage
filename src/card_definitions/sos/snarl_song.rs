@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
                 counters: AmountValue::ColorsSpent,
             },
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ColorsSpent),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ColorsSpent),
         ],
     ),
     ..CardRules::EMPTY

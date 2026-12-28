@@ -42,7 +42,7 @@ const LOOK: CardRules = CardRules {
                     remainder: LibraryRemainder::Graveyard,
                 },
             )),
-            Instruction::LoseLifeScaled(
+            Instruction::LoseLife(
                 PlayerSet::Controller,
                 AmountValue::Multiple {
                     value: &AmountValue::MovedCount,
@@ -255,7 +255,7 @@ fn selected_alternative_draws_before_exile_only_if_a_target_survives() {
                     paid: true,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Opponent, 1),
+                Instruction::Draw(PlayerSet::Opponent, AmountValue::Fixed(1)),
                 Instruction::Exile,
             ],
         ),

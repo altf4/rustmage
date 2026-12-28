@@ -6,9 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::ControlledCreatureAttacksPlayerAlone,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Discard(PlayerSet::Controller, 1),
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::PutCountersScaled {
+            Instruction::discard(1),
+            Instruction::draw(1),
+            Instruction::PutCounters {
                 subject: Subject::Entering,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::CardsDiscardedThisTurn,

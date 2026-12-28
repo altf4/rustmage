@@ -9,11 +9,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subtype: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -31,8 +31,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::TRAMPLE,
             },
             Instruction::IfSacrificedKlingon { skip: 2 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::draw(1),
+            Instruction::lose_life(1),
         ],
         sorcery: false,
         once_per_turn: false,

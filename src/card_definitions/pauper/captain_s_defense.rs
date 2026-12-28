@@ -5,12 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Blocking,
         }),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::grow(Subject::Targets, 2, 2),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

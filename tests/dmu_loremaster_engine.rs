@@ -18,7 +18,7 @@ const EXTRA_DRAW: CardRules = CardRules {
                 player: PlayerSet::Active,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Active, 1),
+            Instruction::Draw(PlayerSet::Active, AmountValue::Fixed(1)),
             Instruction::IncreaseSpellGenericCostThisTurn(PlayerSet::Active, 2),
         ],
     }],

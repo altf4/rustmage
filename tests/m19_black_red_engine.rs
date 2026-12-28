@@ -205,7 +205,7 @@ fn rounded_up_life_losses_commit_for_both_players_before_loss_observers() {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -460,7 +460,7 @@ fn creature_spell_power_ranges_dispatch_one_trigger_at_each_committed_boundary()
                     ordinal: None,
                 },
                 targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-                program: &[Instruction::Damage(4)],
+                program: &[Instruction::damage(4)],
             },
             TriggeredAbility {
                 condition: TriggerCondition::SpellCast {
@@ -572,7 +572,7 @@ fn graveyard_return_characteristics_are_additive_at_the_prospective_and_actual_e
                     ChoiceColor::Black,
                 )),
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
             TriggeredAbility {
                 condition: TriggerCondition::PermanentEntersYou {
@@ -582,7 +582,7 @@ fn graveyard_return_characteristics_are_additive_at_the_prospective_and_actual_e
                     include_source: false,
                 },
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+                program: &[Instruction::gain_life(2)],
             },
         ],
         ..CardRules::EMPTY
@@ -777,7 +777,7 @@ fn subtype_planeswalker_activation_observes_loyalty_mana_and_departing_nonloyalt
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::AbilityActivatedOfPlaneswalkerSubtype("Sarkhan"),
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -800,7 +800,7 @@ fn subtype_planeswalker_activation_observes_loyalty_mana_and_departing_nonloyalt
                     loyalty: Some(1),
                     ..ActivationCost::ZERO
                 },
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                program: &[Instruction::draw(1)],
                 ..TEMPLATE
             },
             ActivatedAbility {
@@ -814,7 +814,7 @@ fn subtype_planeswalker_activation_observes_loyalty_mana_and_departing_nonloyalt
                     sacrifice: true,
                     ..ActivationCost::ZERO
                 },
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                program: &[Instruction::draw(1)],
                 ..TEMPLATE
             },
         ],

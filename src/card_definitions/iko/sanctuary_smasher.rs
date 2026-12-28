@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         exhaust: false,
         sorcery: false,
         once_per_turn: false,
@@ -30,11 +30,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             nonland: false,
             tapped: false,
         }),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::FirstStrike,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::FirstStrike,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

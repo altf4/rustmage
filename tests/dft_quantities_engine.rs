@@ -14,17 +14,13 @@ const EVEN: StepGuard = StepGuard::Expression {
     maximum: None,
 };
 const PARITY_DRAW: &[Instruction] = &[
-    Instruction::PutCounters {
-        subject: Subject::Source,
-        kind: CounterKind::PlusOne,
-        amount: 1,
-    },
+    Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
     Instruction::IfAmountParity {
         value: AmountValue::SourceTotalCounters,
         odd: true,
         skip: 1,
     },
-    Instruction::Draw(PlayerSet::Controller, 2),
+    Instruction::draw(2),
 ];
 const PARITY_RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
@@ -78,7 +74,7 @@ const SET_ABILITY: ActivatedAbility = ActivatedAbility {
     targets: TargetPlan::NONE,
     program: &[
         Instruction::ActivationX,
-        Instruction::PutCountersScaled {
+        Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::ChosenX,

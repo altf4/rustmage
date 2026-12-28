@@ -20,8 +20,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::ExileGraveTargets,
             Instruction::IfExiledCreature { skip: 2 },
-            Instruction::LoseLife(PlayerSet::Opponent, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
+            Instruction::gain_life(2),
         ],
     }],
     ..CardRules::EMPTY

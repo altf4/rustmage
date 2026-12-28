@@ -17,8 +17,8 @@ const OPPONENT_HIT: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayDraw { skip: 2 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::draw(1),
+            Instruction::discard(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -115,7 +115,7 @@ const MILL_AND_COUNT_GRAVEYARD: CardRules = CardRules {
         })),
         &[
             Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::MilledGraveyardCardKinds(2),
             ),
@@ -638,7 +638,7 @@ const COPY_DONOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };

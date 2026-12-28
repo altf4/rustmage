@@ -573,7 +573,7 @@ fn aggregate_destruction_is_one_simultaneous_batch_and_deduplicates_repeated_gro
                 filter: CreatureFilter::ANY,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };

@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: FOOD_COST,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             cycling: false,
@@ -38,7 +38,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
                 opponent_only: true,
             })),
-            program: &[Instruction::LoseLife(PlayerSet::Targeted, 3)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(3),
+            )],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             cycling: false,

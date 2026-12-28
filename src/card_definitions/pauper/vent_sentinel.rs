@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             object(64),
         ])),
-        program: &[Instruction::DamageScaled(AmountValue::Stat(
+        program: &[Instruction::Damage(AmountValue::Stat(
             StatValue::ControlledCreatureKeywordCount(Keywords::DEFENDER),
         ))],
         once_per_turn: false,

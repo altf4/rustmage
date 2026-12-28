@@ -42,7 +42,7 @@ const ARTIFACT: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         untap_ability(1, WHITE, &[Instruction::create_tokens(SPIRIT, 1)]),
-        untap_ability(2, TWO_WHITE, &[Instruction::Draw(PlayerSet::Controller, 1)]),
+        untap_ability(2, TWO_WHITE, &[Instruction::draw(1)]),
         untap_ability(15, FIVE_WHITE, &[Instruction::WinGame]),
     ],
     ..CardRules::EMPTY

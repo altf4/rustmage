@@ -5,14 +5,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::Draw(PlayerSet::Targeted, 2)],
+            program: &[Instruction::Draw(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(2),
+            )],
         },
         SpellMode {
             text: "Target player discards two cards.",
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::Discard(PlayerSet::Targeted, 2)],
+            program: &[Instruction::Discard(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(2),
+            )],
         },
     ]),
     ..CardRules::EMPTY

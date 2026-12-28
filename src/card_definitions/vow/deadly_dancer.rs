@@ -30,16 +30,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: u32::MAX,
         })),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Source, 1, 0),
+            Instruction::grow(Subject::Targets, 1, 0),
         ],
         sorcery: false,
         once_per_turn: false,

@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Surveil(3),
+            Instruction::surveil(3),
             Instruction::ChooseGraveyardReturnCount(AmountValue::Fixed(1)),
         ],
     ),

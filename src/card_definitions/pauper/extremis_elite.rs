@@ -11,12 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         targets: one(TargetRule::Any),
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
-            Instruction::Damage(1),
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
+            Instruction::damage(1),
         ],
         sorcery: false,
         cycling: false,

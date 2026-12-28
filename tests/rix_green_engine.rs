@@ -29,7 +29,7 @@ const GATEWAY: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileFromHandLinked,
                 players: PlayerSet::Controller,
@@ -41,7 +41,7 @@ const GATEWAY: CardRules = CardRules {
                 minimum: 5,
                 skip: 3,
             },
-            Instruction::GainLife(PlayerSet::Controller, 5),
+            Instruction::gain_life(5),
             Instruction::UntapSource,
             Instruction::TransformSource,
         ],

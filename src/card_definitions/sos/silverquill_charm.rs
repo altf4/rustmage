@@ -4,11 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Put two +1/+1 counters on target creature.",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                2,
+            )],
         },
         SpellMode {
             text: "Exile target creature with power 2 or less.",
@@ -22,8 +22,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Each opponent loses 3 life and you gain 3 life.",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 3),
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
+                Instruction::gain_life(3),
             ],
         },
     ]),

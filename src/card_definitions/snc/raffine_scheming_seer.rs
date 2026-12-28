@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Creature,
                 predicate: &TargetPredicate::Attacking,
             }),
-            program: &[Instruction::ConniveScaled {
+            program: &[Instruction::Connive {
                 subject: Subject::Targets,
                 amount: AmountValue::Stat(StatValue::AttackingCreatures),
             }],

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Surveil(1),
+            Instruction::surveil(1),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::GraveyardCards,

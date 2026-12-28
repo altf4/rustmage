@@ -56,7 +56,7 @@ const ANY_PERMANENT: TargetRule = TargetRule::Object {
 const TARGET_PERMANENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(ANY_PERMANENT)),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -159,7 +159,7 @@ const WARD_AND_TARGETED: CardRules = CardRules {
                 spells_only: true,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -262,7 +262,7 @@ const TWO_TARGET_GROUPS: CardRules = CardRules {
             TargetSpec::one(TargetRule::Creature),
             TargetSpec::one(TargetRule::Any),
         ]),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };

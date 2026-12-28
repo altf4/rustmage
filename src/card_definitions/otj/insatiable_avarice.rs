@@ -5,8 +5,8 @@ const TUTOR: Instruction = Instruction::search_required(SearchSpec {
     tapped: false,
     reveal: false,
 });
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 3);
-const LOSE_LIFE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, 3);
+const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(3));
+const LOSE_LIFE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(3));
 const PLAYER: TargetPlan = one(TargetRule::Player {
     opponent_only: false,
 });

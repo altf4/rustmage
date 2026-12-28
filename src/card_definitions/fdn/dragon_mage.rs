@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
             Instruction::DiscardHand(PlayerSet::Each),
-            Instruction::Draw(PlayerSet::Each, 7),
+            Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(7)),
         ],
     }],
     activated: &[],

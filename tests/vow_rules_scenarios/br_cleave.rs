@@ -5,7 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 const ANY: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Any));
 const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
 const CLEAVABLE: CardRules = CardRules {
-    effect: Effect::Spell(CREATURE, &[Instruction::Damage(1)]),
+    effect: Effect::Spell(CREATURE, &[Instruction::damage(1)]),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
             mana: ManaCost {
@@ -14,7 +14,7 @@ const CLEAVABLE: CardRules = CardRules {
             },
             x_symbols: 1,
             targets: ANY,
-            program: &[Instruction::DamageScaled(AmountValue::ChosenX)],
+            program: &[Instruction::Damage(AmountValue::ChosenX)],
         }),
         ..CardExtras::EMPTY
     },

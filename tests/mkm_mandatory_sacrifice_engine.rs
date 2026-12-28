@@ -6,11 +6,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const ARTIFACT: SacrificeFilter = SacrificeFilter::ARTIFACT;
-const COUNTERS: Instruction = Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 2,
-};
+const COUNTERS: Instruction = Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2);
 
 const fn required_program(amount: u16) -> [Instruction; 4] {
     [

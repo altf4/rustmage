@@ -37,16 +37,8 @@ const WINDGRACE: CardRules = CardRules {
         program: &[Instruction::MayChooseAnyGraveyardLandReturn { tapped: true }],
     }],
     activated: &[
-        ability(
-            [0, 0, 0, 0, 1, 0],
-            0,
-            &[Instruction::GainLife(PlayerSet::Controller, 3)],
-        ),
-        ability(
-            [0, 0, 0, 1, 0, 0],
-            1,
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
+        ability([0, 0, 0, 0, 1, 0], 0, &[Instruction::gain_life(3)]),
+        ability([0, 0, 0, 1, 0, 0], 1, &[Instruction::draw(1)]),
         ability(
             [0, 0, 1, 0, 0, 0],
             2,

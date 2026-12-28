@@ -29,10 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::draw(1), Instruction::discard(1)],
         sorcery: false,
         once_per_turn: false,
     }],

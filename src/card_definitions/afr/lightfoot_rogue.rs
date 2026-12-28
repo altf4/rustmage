@@ -19,21 +19,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 19,
                 skip: 1,
             },
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Source, 1, 0),
             Instruction::IfDieResult {
                 minimum: 20,
                 maximum: 20,
                 skip: 2,
             },
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 3,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Source, 3, 0),
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::FIRST_STRIKE,

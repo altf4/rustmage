@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Any,
                 predicate: &TargetPredicate::OtherThanSource,
             }),
-            program: &[Instruction::DamageScaled(AmountValue::Sum(&[
+            program: &[Instruction::Damage(AmountValue::Sum(&[
                 AmountValue::Fixed(2),
                 AmountValue::ReflexiveSubjectCount,
             ]))],

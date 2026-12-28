@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Source,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Graveyard,

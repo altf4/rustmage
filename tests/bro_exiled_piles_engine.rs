@@ -8,7 +8,7 @@ const PILES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::ExileTopInTwoPiles(3),
-            Instruction::LoseLife(PlayerSet::Controller, 3),
+            Instruction::lose_life(3),
         ],
     ),
     ..CardRules::EMPTY

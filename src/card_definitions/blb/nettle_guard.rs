@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FirstTargetedByController,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 0,
-            toughness: 2,
-        }],
+        program: &[Instruction::grow(Subject::Source, 0, 2)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

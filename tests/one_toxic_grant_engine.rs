@@ -172,17 +172,9 @@ const ZEALOT: CardRules = CardRules {
         })),
         program: &[
             Instruction::IfTargetHasToxic { skip: 2 },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 1),
         ],
     }],
     ..CardRules::EMPTY

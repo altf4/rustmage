@@ -175,7 +175,7 @@ fn private_filtered_placement_taps_the_basic_and_checks_its_snow_supertype() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::Snow),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };

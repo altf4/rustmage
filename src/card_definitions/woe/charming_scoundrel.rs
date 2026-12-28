@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Discard a card, then draw a card.",
                 targets: TargetPlan::Single(TargetSpec::NONE),
-                program: &[
-                    Instruction::Discard(PlayerSet::Controller, 1),
-                    Instruction::Draw(PlayerSet::Controller, 1),
-                ],
+                program: &[Instruction::discard(1), Instruction::draw(1)],
             },
             SpellMode {
                 text: "Create a Treasure token.",

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::discard(1),
             Instruction::create_tokens(Card(5302), 1),
         ],
     }],

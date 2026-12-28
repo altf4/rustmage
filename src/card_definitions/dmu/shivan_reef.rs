@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     mask: 10,
                     amount: 1,
                 }),
-                Instruction::DamagePlayers(PlayerSet::Controller, 1),
+                Instruction::damage_players(PlayerSet::Controller, 1),
             ],
             sorcery: false,
             once_per_turn: false,

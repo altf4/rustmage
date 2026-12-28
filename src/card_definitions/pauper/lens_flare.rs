@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Creature,
             predicate: &TargetPredicate::AttackingOrBlocking,
         }),
-        &[Instruction::Damage(5)],
+        &[Instruction::damage(5)],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,

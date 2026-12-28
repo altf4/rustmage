@@ -14,12 +14,12 @@ const ORIGINS: CardRules = CardRules {
                 &TriggerCondition::SpellCastOrLandPlayed,
             ),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::CastFromExile(&TriggerCondition::SpellCastOrLandPlayed),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -71,7 +71,7 @@ const COMBAT_COPY: CardRules = CardRules {
                 &EntryPredicate::Kinds(32),
             )),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::PlayerDamaged {
@@ -350,12 +350,12 @@ const COMBAT_OBSERVER: CardRules = CardRules {
                 minimum: 2,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureAttacksWithKeyword(Keywords::FLYING),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -390,7 +390,7 @@ const CAST_VALUE_OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::SelfAttacks,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -446,7 +446,7 @@ const DAMAGE_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SourceDealtDamageAtLeast(4),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -513,7 +513,7 @@ const OPPONENT_LOSS_OBSERVER: CardRules = CardRules {
             amount: 1,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -594,7 +594,7 @@ const GROUP_PLAY: CardRules = CardRules {
                 CastRelation::Any,
             )),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -682,7 +682,7 @@ const RECENT_DEALER_OBSERVER: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

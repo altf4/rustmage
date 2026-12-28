@@ -35,7 +35,7 @@ const OTHER_ENTRY_OBSERVER: CardRules = CardRules {
             face_up_subtype: "Detective",
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -48,7 +48,7 @@ const SELF_OR_OTHER_ENTRY_OBSERVER: CardRules = CardRules {
             face_up_subtype: "Detective",
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -143,7 +143,7 @@ fn either_players_permanent_can_trigger_the_turn_up_observer() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::AnyPermanentTurnedFaceUp,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -192,7 +192,7 @@ fn entering_and_gaining_life_share_one_limit_per_turn() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::OncePerTurn(&TriggerCondition::SelfEntersOrYouGainLife),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };

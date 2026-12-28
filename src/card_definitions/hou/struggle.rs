@@ -2,8 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
-        &[Instruction::DamageScaled(AmountValue::Stat(
-            StatValue::Count(CountFilter {
+        &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
+            CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,
                 kind: 2,
@@ -12,8 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 basic: false,
                 other: false,
                 cards_only: false,
-            }),
-        ))],
+            },
+        )))],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(17514)),

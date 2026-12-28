@@ -131,11 +131,11 @@ const POWER_COLLECTOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -742,7 +742,7 @@ const fn return_maximum_then_discard(players: PlayerSet) -> CardRules {
                 amount: 1,
                 optional_skip: None,
             },
-            Instruction::Discard(PlayerSet::Each, 1),
+            Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1)),
         ],
         _ => &[
             Instruction::ChooseObjects {
@@ -752,7 +752,7 @@ const fn return_maximum_then_discard(players: PlayerSet) -> CardRules {
                 amount: 1,
                 optional_skip: None,
             },
-            Instruction::Discard(PlayerSet::Opponent, 1),
+            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
         ],
     };
     CardRules {

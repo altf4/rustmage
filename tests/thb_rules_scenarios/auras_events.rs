@@ -9,11 +9,7 @@ const CONDITIONAL: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::EnchantedOrEnchantment,
                 skip: 1,
@@ -32,7 +28,7 @@ const RESTRICTED: CardRules = CardRules {
             base: &TargetRule::creature_you_control(),
             predicate: &TargetPredicate::EnchantedOrEnchantment,
         }),
-        &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        &[Instruction::gain_life(3)],
     ),
     ..CardRules::EMPTY
 };
@@ -51,12 +47,12 @@ const OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ControlledAuraAttachesToOpponentNonland,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+            program: &[Instruction::gain_life(5)],
         },
         TriggeredAbility {
             condition: TriggerCondition::ControlledAuraAttachesToControlledCreature,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -217,7 +213,7 @@ const ANY_AURA_DEATH: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::DeathEventControlledAuras,
         )],
@@ -234,7 +230,7 @@ const OWN_AURA_DEATH: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

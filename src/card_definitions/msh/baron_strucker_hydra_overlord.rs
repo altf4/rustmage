@@ -19,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::MayOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::Connive {
-                subject: Subject::Entering,
-                amount: 1,
-            },
+            Instruction::connive(Subject::Entering, 1),
         ],
     }],
     ..CardRules::EMPTY

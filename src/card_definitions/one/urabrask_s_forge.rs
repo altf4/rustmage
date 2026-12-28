@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Oil,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Oil, 1),
             Instruction::CreateSizedTokenThenCleanup {
                 token: Card::from_catalogue_id(6679),
                 power: AmountValue::SourceCounterQuantity(CounterKind::Oil),

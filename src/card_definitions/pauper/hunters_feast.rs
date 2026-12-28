@@ -7,7 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        &[Instruction::GainLife(PlayerSet::Targeted, 6)],
+        &[Instruction::GainLife(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(6),
+        )],
     ),
     ..CardRules::EMPTY
 };

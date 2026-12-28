@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         &[
             Instruction::AnimateEarthbendTargets,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 4,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 4),
             Instruction::RegisterEarthbendReturn,
         ],
     ),

@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::LoseLife(PlayerSet::EventPlayer, 2),
+            Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(2)),
         ],
     }],
     activated: &[ActivatedAbility {

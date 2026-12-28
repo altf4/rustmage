@@ -105,17 +105,13 @@ const RANDOM_SHARED_DISCARD: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
             Instruction::DiscardRandomRememberSharedKinds(PlayerSet::Controller, 2),
             Instruction::IfDiscardedKinds {
                 kinds: u16::MAX,
                 skip: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
         ],
     }],
     ..CardRules::EMPTY

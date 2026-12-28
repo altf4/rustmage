@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
         }),
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

@@ -18,7 +18,7 @@ const DEAL: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
     targets: one(TargetRule::Any),
-    program: &[Instruction::Damage(2)],
+    program: &[Instruction::damage(2)],
     sorcery: false,
     once_per_turn: false,
     cycling: false,
@@ -43,9 +43,7 @@ const TORALF: CardRules = CardRules {
             base: &TargetRule::Any,
             excluded: None,
         }),
-        program: &[Instruction::DamageScaled(
-            AmountValue::ExcessDamageEventAmount,
-        )],
+        program: &[Instruction::Damage(AmountValue::ExcessDamageEventAmount)],
     }],
     ..CardRules::EMPTY
 };
@@ -62,12 +60,12 @@ const AEGAR: CardRules = CardRules {
             ],
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
 const FIVE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::Damage(5)]),
+    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::damage(5)]),
     ..CardRules::EMPTY
 };
 const INDESTRUCTIBLE_TWO: CardRules = CardRules {
@@ -116,7 +114,7 @@ const MORTAL_AEGAR: CardRules = CardRules {
     ..AEGAR
 };
 const GIANT_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::Damage(2)]),
+    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::damage(2)]),
     keywords: Keywords::CHANGELING,
     ..CardRules::EMPTY
 };

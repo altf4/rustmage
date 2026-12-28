@@ -3,17 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Thunder — {0} — Thunder Magic deals 2 damage to target creature.",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Damage(2)],
+            program: &[Instruction::damage(2)],
         },
         SpellMode {
             text: "Thundara — {3} — Thunder Magic deals 4 damage to target creature.",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
         SpellMode {
             text: "Thundaga — {5}{R} — Thunder Magic deals 8 damage to target creature.",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Damage(8)],
+            program: &[Instruction::damage(8)],
         },
     ]),
     triggers: &[],

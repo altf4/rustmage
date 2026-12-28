@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Skewer,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Skewer, 1),
             Instruction::RememberCount(AmountValue::SourceCounterQuantity(CounterKind::Skewer)),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::Sacrifice,

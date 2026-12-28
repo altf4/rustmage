@@ -14,13 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayDraw { skip: 3 },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::IfResolvedStatAtLeast {
                 value: ResolvedStatValue::Stat(StatValue::Not(&StatValue::SourceEnteredThisTurn)),
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::discard(1),
         ],
     }],
     ..CardRules::EMPTY

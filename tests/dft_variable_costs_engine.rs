@@ -66,7 +66,7 @@ const WINTER: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             TargetPlan::NONE,
-            &[Instruction::GainLifeScaled(
+            &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::PaidAdditionalCostSelectionCount,
             )],
@@ -94,7 +94,7 @@ const UNION: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     )],
     ..CardRules::EMPTY
 };
@@ -112,7 +112,7 @@ const TAP_UNION: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     )],
     ..CardRules::EMPTY
 };
@@ -159,7 +159,7 @@ const SIDESWIPE: CardRules = CardRules {
         &[
             Instruction::Destroy,
             Instruction::IfSacrificedVehicle { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {
@@ -717,7 +717,7 @@ fn a_departing_source_cannot_pay_a_second_distinct_departure_cost() {
                 ..ActivationCost::ZERO
             },
             TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            &[Instruction::gain_life(1)],
         )],
         ..CardRules::EMPTY
     };

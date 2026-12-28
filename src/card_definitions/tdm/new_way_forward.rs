@@ -8,11 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayersScaled(
+            Instruction::DamagePlayers(
                 PlayerSet::EventObjectController,
                 AmountValue::DamageEventAmount,
             ),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::DamageEventAmount),
         ],
     }],
     ..CardRules::EMPTY

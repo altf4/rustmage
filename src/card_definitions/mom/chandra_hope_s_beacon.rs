@@ -70,7 +70,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,
                 },
-                Instruction::DamageScaled(AmountValue::ChosenX),
+                Instruction::Damage(AmountValue::ChosenX),
             ],
             sorcery: true,
             once_per_turn: false,

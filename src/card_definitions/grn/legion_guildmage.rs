@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 3)],
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 3)],
             cycling: false,
             exhaust: false,
             once_per_turn: false,

@@ -423,10 +423,7 @@ const BLUE: ManaCost = ManaCost {
     generic: 0,
 };
 const GRAVE_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     extras: &CardExtras {
         guarded_graveyard_alternative: Some(GuardedGraveyardAlternative {
             mana: BLUE,

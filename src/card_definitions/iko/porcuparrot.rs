@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::DamageScaled(AmountValue::SourceMutations)],
+        program: &[Instruction::Damage(AmountValue::SourceMutations)],
         exhaust: false,
         sorcery: false,
         once_per_turn: false,

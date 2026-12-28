@@ -17,12 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RemoveAllSourceCounters(CounterKind::Flood),
             Instruction::AddMana(ManaProduction::Fixed([0, 1, 0, 0, 1, 1])),
             Instruction::Skip(2),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Flood,
-                amount: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::put_counters(Subject::Source, CounterKind::Flood, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY

@@ -8,7 +8,7 @@ const ATTACKER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ConniveScaled {
+        program: &[Instruction::Connive {
             subject: Subject::Source,
             amount: AmountValue::Stat(StatValue::AttackingCreatures),
         }],

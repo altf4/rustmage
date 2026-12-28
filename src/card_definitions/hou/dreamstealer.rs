@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SourceCombatDamageToPlayer,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DiscardScaled(
+        program: &[Instruction::Discard(
             PlayerSet::DamagedPlayer,
             AmountValue::DamageEventAmount,
         )],

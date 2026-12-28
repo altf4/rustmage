@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 2,
         }),
-        &[
-            Instruction::Tap,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::Tap, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };

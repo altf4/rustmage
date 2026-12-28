@@ -17,12 +17,12 @@ const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Draw a card.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                program: &[Instruction::draw(1)],
             },
             SpellMode {
                 text: "You gain 2 life.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+                program: &[Instruction::gain_life(2)],
             },
         ])],
     }],

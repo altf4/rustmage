@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one_or_more: false,
             }),
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::DiscardManaValueLifeLoss,
-            ],
+            program: &[Instruction::draw(1), Instruction::DiscardManaValueLifeLoss],
         },
     ],
     activated: &[ActivatedAbility {

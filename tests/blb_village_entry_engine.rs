@@ -21,7 +21,7 @@ const ENTRY_GUARD: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
         guard: ActivationGuard::SubtypeEnteredUnderYourControl(&["Bird", "Frog", "Otter", "Rat"]),
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..START
     }],
     ..CardRules::EMPTY

@@ -21,11 +21,7 @@ const STINGER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBlocksCreatureWithKeyword(Keywords::FLYING),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 5,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow(Subject::Source, 5, 0)],
     }],
     ..CardRules::EMPTY
 };

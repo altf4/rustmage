@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             // Lock the target count at announcement; the boost is evaluated
             // independently when the ability resolves.
             Instruction::UpToTargets(COLORS),
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: COLORS,
                 power: 1,

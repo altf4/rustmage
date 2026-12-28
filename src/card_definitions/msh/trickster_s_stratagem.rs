@@ -21,10 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::OwnerLibrarySecondFromTop,
             Instruction::SelectGroup(1),
-            Instruction::Connive {
-                subject: Subject::Targets,
-                amount: 1,
-            },
+            Instruction::connive(Subject::Targets, 1),
         ],
     ),
     ..CardRules::EMPTY

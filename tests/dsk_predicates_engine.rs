@@ -95,10 +95,7 @@ const EXILE_SMALL: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DRAW_TWO: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 2)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(2)]),
     ..CardRules::EMPTY
 };
 
@@ -112,8 +109,8 @@ const POWER_OBSERVER: CardRules = CardRules {
                 maximum: 2,
                 other: false,
             }),
-            Instruction::DamagePlayersScaled(PlayerSet::Opponent, AmountValue::RememberedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
             Instruction::If {
                 guard: StepGuard::Threshold {
                     value: StepValue::ControlledCreaturePowerAtMost {
@@ -125,7 +122,7 @@ const POWER_OBSERVER: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -133,11 +130,7 @@ const POWER_OBSERVER: CardRules = CardRules {
 const WEAKEN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -3,
-            toughness: 0,
-        }],
+        &[Instruction::grow(Subject::Targets, -3, 0)],
     ),
     ..CardRules::EMPTY
 };

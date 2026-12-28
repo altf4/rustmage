@@ -44,10 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            program: &[
-                Instruction::Discard(PlayerSet::Controller, 1),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::discard(1), Instruction::draw(1)],
             ..LOYALTY
         },
         ActivatedAbility {

@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 2,
         }),
-        &[
-            Instruction::ReturnToHand,
-            Instruction::Discard(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::ReturnToHand, Instruction::discard(1)],
     ),
     triggers: &[],
     activated: &[],

@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             }),
             program: &[
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::gain_life(3),
                 Instruction::Suspect {
                     subject: Subject::Targets,
                 },

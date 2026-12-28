@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::GrantedAttacks,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Scry(1)],
+        program: &[Instruction::scry(1)],
     }],
     activated: &[],
     enters: Counters {

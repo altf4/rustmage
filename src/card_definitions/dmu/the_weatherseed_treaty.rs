@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::creature_you_control()),
             program: &[
-                Instruction::GrowScaled {
+                Instruction::Grow {
                     subject: Subject::Targets,
                     amount: AmountValue::Stat(StatValue::ControllerDomain),
                     power: 1,

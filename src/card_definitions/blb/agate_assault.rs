@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Agate Assault deals 4 damage to target creature. If that creature would die this turn, exile it instead.",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Damage(4), Instruction::ExileIfDiesThisTurn],
+            program: &[Instruction::damage(4), Instruction::ExileIfDiesThisTurn],
         },
         SpellMode {
             text: "Exile target artifact.",

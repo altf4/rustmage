@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -18,7 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Player {
             opponent_only: false,
         }),
-        program: &[Instruction::Discard(PlayerSet::Targeted, 1)],
+        program: &[Instruction::Discard(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(1),
+        )],
         sorcery: true,
         cycling: false,
         exhaust: false,

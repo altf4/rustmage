@@ -35,9 +35,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 1,
                 max: 1,
             }),
-            program: &[Instruction::DamageScaled(
-                AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
-            )],
+            program: &[Instruction::Damage(AmountValue::GreatestCreaturePower(
+                CreatureFilter::YOURS,
+            ))],
         },
         SpellMode {
             text: "Choose both",
@@ -66,9 +66,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::BlinkFollowingPublicMove { all_groups: false },
                 Instruction::SelectGroup(1),
-                Instruction::DamageScaled(AmountValue::GreatestCreaturePower(
-                    CreatureFilter::YOURS,
-                )),
+                Instruction::Damage(AmountValue::GreatestCreaturePower(CreatureFilter::YOURS)),
             ],
         },
     ]),

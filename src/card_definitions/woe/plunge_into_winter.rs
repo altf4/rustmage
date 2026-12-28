@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        &[
-            Instruction::Tap,
-            Instruction::Scry(1),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::Tap, Instruction::scry(1), Instruction::draw(1)],
     ),
     triggers: &[],
     activated: &[],

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: 3,
         }),
-        &[Instruction::ReturnToHand, Instruction::Surveil(1)],
+        &[Instruction::ReturnToHand, Instruction::surveil(1)],
     ),
     extras: &CardExtras {
         prepared_identity: Some("@prepare/diviner_of_victory_unwind_history"),

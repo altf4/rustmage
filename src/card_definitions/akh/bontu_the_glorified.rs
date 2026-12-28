@@ -29,9 +29,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Scry(1),
-            Instruction::LoseLife(PlayerSet::Opponent, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::scry(1),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::gain_life(1),
         ],
         sorcery: false,
         cycling: false,

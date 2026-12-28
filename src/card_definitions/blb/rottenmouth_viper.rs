@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEntersOrAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Blight,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Blight, 1),
             Instruction::OpponentSacrificeDiscardOrLoseLife {
                 repetitions: AmountValue::SourceCounterQuantity(CounterKind::Blight),
                 life: 4,

@@ -148,7 +148,7 @@ const DAMAGE_OBSERVER: CardRules = CardRules {
             one_or_more: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::DamageEventAmount,
         )],

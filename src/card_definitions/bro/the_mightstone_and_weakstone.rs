@@ -7,16 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Draw two cards",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+                program: &[Instruction::draw(2)],
             },
             SpellMode {
                 text: "Give a creature -5/-5",
                 targets: one(TargetRule::Creature),
-                program: &[Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: -5,
-                    toughness: -5,
-                }],
+                program: &[Instruction::grow(Subject::Targets, -5, -5)],
             },
         ])],
     }],

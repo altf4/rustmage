@@ -16,7 +16,10 @@ const WOLF: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CreatureBlockingSourceDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 1)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::EventPlayer,
+                AmountValue::Fixed(1),
+            )],
         },
     ],
     ..CardRules::EMPTY
@@ -38,7 +41,7 @@ const CURSE: CardRules = CardRules {
                 subtype: None,
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AttachedCreatureDies,

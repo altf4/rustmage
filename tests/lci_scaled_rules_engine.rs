@@ -127,16 +127,14 @@ const DESTROY_EXACT: CardRules = CardRules {
 const GREATEST_POWER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::DamageScaled(
-            AmountValue::GreatestPermanentPower {
-                filter: BattlefieldFilter {
-                    relation: 0,
-                    subtype: Some("Dinosaur"),
-                    ..ANY_PERMANENT
-                },
-                minimum: 2,
+        &[Instruction::Damage(AmountValue::GreatestPermanentPower {
+            filter: BattlefieldFilter {
+                relation: 0,
+                subtype: Some("Dinosaur"),
+                ..ANY_PERMANENT
             },
-        )],
+            minimum: 2,
+        })],
     ),
     ..CardRules::EMPTY
 };

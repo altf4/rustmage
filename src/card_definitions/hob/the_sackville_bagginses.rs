@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                     optional_skip: Some(2),
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::create_tokens(Card(5302), 1),
             ],
         },
@@ -31,7 +31,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
                 opponent_only: true,
             })),
-            program: &[Instruction::LoseLife(PlayerSet::Targeted, 1)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(1),
+            )],
         },
     ],
     activated: &[],

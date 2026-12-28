@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             })),
-            program: &[Instruction::Damage(6)],
+            program: &[Instruction::damage(6)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },

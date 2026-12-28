@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Target creature gets -X/-0 until end of turn, where X is the number of cards in your graveyard.",
                 targets: one(TargetRule::Creature),
-                program: &[Instruction::GrowScaled {
+                program: &[Instruction::Grow {
                     subject: Subject::Targets,
                     amount: AmountValue::Stat(StatValue::Count(CountFilter {
                         zone: CountZone::Graveyard,
@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Surveil 2.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Surveil(2)],
+                program: &[Instruction::surveil(2)],
             },
         ])],
     }],

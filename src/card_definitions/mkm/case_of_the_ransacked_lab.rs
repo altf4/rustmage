@@ -41,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::SourceSolved,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     static_groups: GROUPS,

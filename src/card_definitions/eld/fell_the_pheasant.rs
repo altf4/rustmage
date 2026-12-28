@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Keyword(Keywords::FLYING),
         }),
         &[
-            Instruction::Damage(5),
+            Instruction::damage(5),
             Instruction::create_tokens(Card::from_catalogue_id(5246), 1),
         ],
     ),

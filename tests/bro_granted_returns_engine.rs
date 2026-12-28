@@ -361,7 +361,7 @@ fn excavation_exiles_koh_with_chosen_unearth_even_though_it_cannot_activate_it()
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };

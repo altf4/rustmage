@@ -61,7 +61,7 @@ const PUMP_COST: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::SacrificeCostPower,
             power: 1,
@@ -75,11 +75,7 @@ const TEAM: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::creature_you_control()),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
             Instruction::grow_creatures(CreatureSet::YoursExceptTargets, 1, 1),
         ],
     ),
@@ -116,8 +112,8 @@ const NAMED: CardRules = CardRules {
         condition: TriggerCondition::OpponentCastsChosenName,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLife(PlayerSet::EventPlayer, 3),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(3)),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -340,7 +336,7 @@ const FILTERED_GRANT: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {
-        program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
+        program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         ..TAP
     }],
     ..CardRules::EMPTY

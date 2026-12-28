@@ -99,11 +99,11 @@ fn either_players_actual_sacrifice_qualifies_even_when_the_cards_are_exiled() {
                 filter: SacrificeFilter::OTHER_CREATURE,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
         }],
         ..CardRules::EMPTY
     };

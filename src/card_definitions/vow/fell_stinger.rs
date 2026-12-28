@@ -13,8 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 opponent_only: false,
             })),
             program: &[
-                Instruction::Draw(PlayerSet::Targeted, 2),
-                Instruction::LoseLife(PlayerSet::Targeted, 2),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
             ],
         },
     ],

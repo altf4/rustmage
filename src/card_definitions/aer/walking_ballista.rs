@@ -27,11 +27,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
             ..ACTIVATE
         },
         ActivatedAbility {
@@ -40,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
             ..ACTIVATE
         },
     ],

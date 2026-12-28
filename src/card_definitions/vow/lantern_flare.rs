@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: u32::MAX,
         }),
         &[
-            Instruction::DamageScaled(AmountValue::Stat(StatValue::Count(CountFilter {
+            Instruction::Damage(AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,
                 kind: 1,
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 other: false,
                 cards_only: false,
             }))),
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
@@ -54,8 +54,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: u32::MAX,
             }),
             program: &[
-                Instruction::DamageScaled(AmountValue::ChosenX),
-                Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+                Instruction::Damage(AmountValue::ChosenX),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
             ],
         }),
         ..CardExtras::EMPTY

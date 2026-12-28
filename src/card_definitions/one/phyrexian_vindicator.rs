@@ -8,9 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Any,
             predicate: &TargetPredicate::OtherThanSource,
         }),
-        program: &[Instruction::DamageScaled(
-            AmountValue::PreventedDamageAmount,
-        )],
+        program: &[Instruction::Damage(AmountValue::PreventedDamageAmount)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

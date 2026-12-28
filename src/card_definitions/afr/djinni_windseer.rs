@@ -11,19 +11,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 9,
                 skip: 1,
             },
-            Instruction::Scry(1),
+            Instruction::scry(1),
             Instruction::IfDieResult {
                 minimum: 10,
                 maximum: 19,
                 skip: 1,
             },
-            Instruction::Scry(2),
+            Instruction::scry(2),
             Instruction::IfDieResult {
                 minimum: 20,
                 maximum: 20,
                 skip: 1,
             },
-            Instruction::Scry(3),
+            Instruction::scry(3),
         ],
     }],
 

@@ -4,20 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Target creature gets +3/+3 until end of turn.",
             targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 3,
-            }],
+            program: &[Instruction::grow(Subject::Targets, 3, 3)],
         },
         SpellMode {
             text: "Target creature gets -3/-3 until end of turn.",
             targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: -3,
-                toughness: -3,
-            }],
+            program: &[Instruction::grow(Subject::Targets, -3, -3)],
         },
         SpellMode {
             text: "Choose both.",
@@ -27,17 +19,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 3,
-                    toughness: 3,
-                },
+                Instruction::grow(Subject::Targets, 3, 3),
                 Instruction::SelectGroup(1),
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: -3,
-                    toughness: -3,
-                },
+                Instruction::grow(Subject::Targets, -3, -3),
             ],
         },
     ]),

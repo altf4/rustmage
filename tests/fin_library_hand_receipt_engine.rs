@@ -20,7 +20,7 @@ const TAKE: CardRules = CardRules {
                     remainder: LibraryRemainder::Keep,
                 },
             )),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

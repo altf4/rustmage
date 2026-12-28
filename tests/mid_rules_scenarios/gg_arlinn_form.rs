@@ -40,7 +40,7 @@ const WALKER: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             sorcery: false,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
             ..FORM_ABILITY
         },
     ],

@@ -25,11 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
-            1,
-            TargetPlan::NONE,
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
+        loyalty(1, TargetPlan::NONE, &[Instruction::draw(1)]),
         loyalty(
             -2,
             TargetPlan::Single(TargetSpec {
@@ -43,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             -7,
             TargetPlan::NONE,
             &[
-                Instruction::Draw(PlayerSet::Controller, 7),
+                Instruction::draw(7),
                 Instruction::DamagePlayerCreatures {
                     players: PlayerSet::Opponent,
                     amount: 7,

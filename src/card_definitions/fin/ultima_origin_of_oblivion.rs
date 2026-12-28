@@ -20,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: u32::MAX,
         }),
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Blight,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::Blight, 1),
             Instruction::BlankTargetLandWhileBlighted,
         ],
     }],

@@ -19,10 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 2,
                     skip: 3,
                 },
-                Instruction::Scry(2),
-                Instruction::Draw(PlayerSet::Controller, 2),
+                Instruction::scry(2),
+                Instruction::draw(2),
                 Instruction::Skip(1),
-                Instruction::Draw(PlayerSet::Controller, 4),
+                Instruction::draw(4),
             ],
         },
         TriggeredAbility {

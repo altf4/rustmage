@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::MayOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::CounterPlacementAmount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::CounterPlacementAmount),
         ],
     }],
     ..CardRules::EMPTY

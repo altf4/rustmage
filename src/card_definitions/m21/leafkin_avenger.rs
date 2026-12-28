@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 object(64),
             ])),
-            program: &[Instruction::DamageScaled(AmountValue::SourcePower)],
+            program: &[Instruction::Damage(AmountValue::SourcePower)],
             origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::Always,
             sorcery: false,

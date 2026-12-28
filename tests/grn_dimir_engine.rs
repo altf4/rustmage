@@ -12,17 +12,14 @@ const PRINTED_JUMP_START: CardExtras = CardExtras {
 const JUMP_START_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::Damage(2)],
+        &[Instruction::damage(2)],
     ),
     extras: &PRINTED_JUMP_START,
     ..CardRules::EMPTY
 };
 
 const JUMP_START_DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     extras: &PRINTED_JUMP_START,
     ..CardRules::EMPTY
 };
@@ -201,8 +198,8 @@ const MAY_EXILE_IF_MILLED: CardRules = CardRules {
                 zone: TargetZone::Graveyard,
                 skip: 2,
             },
-            Instruction::DamagePlayers(PlayerSet::Opponent, 3),
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::damage_players(PlayerSet::Opponent, 3),
+            Instruction::gain_life(3),
         ],
     }],
     ..CardRules::EMPTY
@@ -304,11 +301,11 @@ fn optional_self_exile_funds_damage_and_life_gain_only_on_acceptance() {
 }
 
 const SCRY: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Scry(1)]),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::scry(1)]),
     ..CardRules::EMPTY
 };
 const SURVEIL: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Surveil(1)]),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::surveil(1)]),
     ..CardRules::EMPTY
 };
 const FIRST_SURVEIL: CardRules = CardRules {
@@ -316,7 +313,10 @@ const FIRST_SURVEIL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FirstSurveilThisTurn,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -358,7 +358,7 @@ const SURVEIL_COMBAT: CardRules = CardRules {
             event: &TriggerCondition::SourceCombatDamageToPlayer,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -684,7 +684,7 @@ const SELECT_GRAVEYARD_CAST: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Surveil(1),
+            Instruction::surveil(1),
             Instruction::ChooseInstantSorceryGraveyardCastThisTurn,
         ],
     ),

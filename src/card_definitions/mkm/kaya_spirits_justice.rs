@@ -53,7 +53,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cost: loyalty(2),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Surveil(2),
+                Instruction::surveil(2),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileCardFromAnyGraveyard,
                     players: PlayerSet::Controller,

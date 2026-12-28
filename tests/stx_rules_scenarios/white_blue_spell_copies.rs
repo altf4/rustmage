@@ -5,11 +5,11 @@ use rustmage_core::{cards::*, engine::*};
 const SHOW: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCast,
@@ -19,10 +19,7 @@ const SHOW: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const RESPONSE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     ..CardRules::EMPTY
 };
 const COPY_ABILITY: CardRules = CardRules {
@@ -39,10 +36,7 @@ const COUNTER_ABILITY: CardRules = CardRules {
 const PLUMB: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::draw(1), Instruction::lose_life(1)],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCastAfterRangedSacrifice,
@@ -67,7 +61,7 @@ const OBSERVER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+        program: &[Instruction::gain_life(5)],
     }],
     ..CardRules::EMPTY
 };

@@ -2,11 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 0,
-            toughness: -9999,
-        }],
+        &[Instruction::grow(Subject::Targets, 0, -9999)],
     ),
     triggers: &[],
     activated: &[],

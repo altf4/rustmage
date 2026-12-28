@@ -4,9 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::Damage(5),
+            Instruction::damage(5),
             Instruction::Skip(1),
-            Instruction::Damage(2),
+            Instruction::damage(2),
         ],
     ),
     triggers: &[],

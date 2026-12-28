@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Scry(1),
+            Instruction::scry(1),
             Instruction::create_tokens(Card(5302), 1),
         ],
     }],

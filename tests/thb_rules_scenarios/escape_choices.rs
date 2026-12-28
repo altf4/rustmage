@@ -12,7 +12,7 @@ const EXILE: CardRules = CardRules {
         })),
         &[
             Instruction::ExileRevealedNonlandOrAnyGraveyardCard,
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::lose_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -85,7 +85,7 @@ const MULTIPLE: CardRules = CardRules {
         SpellMode {
             text: "Gain X life.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::ChosenX,
             )],

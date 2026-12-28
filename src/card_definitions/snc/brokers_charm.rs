@@ -40,7 +40,7 @@ const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Draw two cards",
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+        program: &[Instruction::draw(2)],
     },
 ];
 

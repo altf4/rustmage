@@ -119,8 +119,8 @@ const RECEIPT_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
-            Instruction::DamageRememberPlayersScaled(AmountValue::Fixed(2)),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::DamageDealtThisWay),
+            Instruction::DamageRememberPlayers(AmountValue::Fixed(2)),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::DamageDealtThisWay),
         ],
     ),
     ..CardRules::EMPTY

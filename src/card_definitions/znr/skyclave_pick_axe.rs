@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::LandEntersYou,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Attached,
-                power: 2,
-                toughness: 2,
-            }],
+            program: &[Instruction::grow(Subject::Attached, 2, 2)],
         },
     ],
     activated: &[ActivatedAbility {

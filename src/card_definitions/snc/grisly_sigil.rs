@@ -12,8 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(object(1 | 64)),
         &[
             Instruction::RememberCount(DAMAGE),
-            Instruction::DamageScaled(AmountValue::RememberedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Damage(AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     ),
     extras: &CardExtras {

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(3)],
+            program: &[Instruction::scry(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 3,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 3),
+                Instruction::draw(3),
             ],
         },
     ],

@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::UpToTargets(AmountValue::DamageEventAmount),
             Instruction::ExileTargetsRemember,
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::MilledCardKinds {
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     excluded: 0,
                 },
             },
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::MilledCardKinds {
                     any: 0,
