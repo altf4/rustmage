@@ -178,6 +178,95 @@ fn siren_uses_a_live_other_pirate_and_taps_two_exact_nonlands() {
 }
 
 #[test]
+fn simultaneous_dreamcaller_copies_share_one_effective_pirate_count() {
+    for (seasons, expected) in [(1, 10), (3, 40)] {
+        let mut game = scenario(P);
+        let original = put(&mut game, O, "Dreamcaller Siren", Zone::Battlefield);
+        let rite = hand(&mut game, "Rite of Replication");
+        for _ in 0..seasons {
+            battlefield(&mut game, "Doubling Season");
+        }
+        for _ in 0..16 {
+            battlefield(&mut game, "Grizzly Bears");
+        }
+        act(&mut game, Action::AnnounceCast { card: rite });
+        act(&mut game, Action::ChooseKicker { pay: true });
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(original),
+            },
+        );
+        pay(&mut game);
+        Game::take_controlled_pirate_count_rows();
+        pass_pair(&mut game);
+        let rows = Game::take_controlled_pirate_count_rows();
+        let copies: std::collections::BTreeSet<_> = game
+            .observe(P)
+            .objects
+            .into_iter()
+            .filter(|row| {
+                row.zone == Zone::Battlefield
+                    && row.controller == P
+                    && row.is_token()
+                    && row.card == Card::from_catalogue_id(17321)
+            })
+            .map(|row| row.reference)
+            .collect();
+        assert_eq!(copies.len(), expected);
+
+        while game.state.pending != Pending::Priority {
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. } | Action::FinishTargets)
+            });
+        }
+        let packets: Vec<_> = game.state.stack.iter().collect();
+        assert_eq!(packets.len(), expected);
+        let sources: std::collections::BTreeSet<_> = packets
+            .iter()
+            .map(|packet| packet.source.as_ref().unwrap().object)
+            .collect();
+        assert_eq!(sources, copies);
+        assert_eq!(
+            rows,
+            game.state.objects.len(),
+            "Pirate count at width {expected}"
+        );
+    }
+}
+
+#[test]
+fn dreamcaller_guard_counts_kindred_and_rechecks_the_exact_source_after_reentry() {
+    let mut game = scenario(P);
+    let kindred = battlefield(&mut game, "Firdoch Core");
+    let enemy = put(&mut game, O, "Grizzly Bears", Zone::Battlefield);
+    let siren = hand(&mut game, "Dreamcaller Siren");
+    assert!(!game.object_view(kindred).is_creature());
+    cast(&mut game, siren, None);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    act(&mut game, Action::FinishTargets);
+    let original = game.object_ref(siren);
+    let mut sole_source = game.clone();
+    sole_source.move_object(kindred, Zone::Graveyard);
+    settle(&mut sole_source);
+    assert!(!sole_source.object_view(enemy).tapped);
+
+    let mut reentry = game;
+    reentry.move_object(kindred, Zone::Graveyard);
+    reentry.move_object(siren, Zone::Graveyard);
+    reentry.move_object(siren, Zone::Battlefield);
+    assert_ne!(reentry.object_ref(siren), original);
+    settle(&mut reentry);
+    assert!(reentry.object_view(enemy).tapped);
+}
+
+#[test]
 fn skymarcher_can_pump_an_attacking_opponents_vampire() {
     let mut game = scenario(O);
     let skymarcher = battlefield(&mut game, "Duskborne Skymarcher");

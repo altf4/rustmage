@@ -7,6 +7,7 @@ use ability_world::CharacteristicWorld;
 thread_local! {
     static BASIC_LAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_ARTIFACT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static CONTROLLED_PIRATE_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_RAT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
@@ -18,6 +19,10 @@ impl Game {
 
     pub fn take_controlled_artifact_count_rows() -> usize {
         CONTROLLED_ARTIFACT_COUNT_ROWS.replace(0)
+    }
+
+    pub fn take_controlled_pirate_count_rows() -> usize {
+        CONTROLLED_PIRATE_COUNT_ROWS.replace(0)
     }
 
     pub fn take_controlled_rat_count_rows() -> usize {
@@ -45,6 +50,18 @@ fn record_count_walk(filter: CountFilter, rows: usize) {
         ..CONTROLLED_ARTIFACT_COUNT
     };
 
+    const CONTROLLED_PIRATE_COUNT: CountFilter = CountFilter {
+        subtype: Some("Pirate"),
+        ..CONTROLLED_RAT_COUNT
+    };
+
+    if (CountFilter {
+        other: false,
+        ..filter
+    }) == CONTROLLED_PIRATE_COUNT
+    {
+        CONTROLLED_PIRATE_COUNT_ROWS.set(CONTROLLED_PIRATE_COUNT_ROWS.get() + rows);
+    }
     if filter == CONTROLLED_ARTIFACT_COUNT {
         CONTROLLED_ARTIFACT_COUNT_ROWS.set(CONTROLLED_ARTIFACT_COUNT_ROWS.get() + rows);
     }
