@@ -893,6 +893,8 @@ pub enum TargetPredicate {
     AttackedThisTurn,
     /// This exact permanent was declared as a blocker earlier this turn.
     BlockedThisTurn,
+    /// This exact creature blocked or was blocked by a creature that was a Zombie then.
+    BlockedOrWasBlockedByZombieThisTurn,
     /// This exact permanent was the source of a committed activated ability this turn.
     ActivatedThisTurn,
     Nonattacking,

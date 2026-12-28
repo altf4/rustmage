@@ -4891,6 +4891,11 @@ impl Game {
                     TargetPredicate::BlockedThisTurn => {
                         self.permanent_blocked_this_turn(world.reference(id))
                     }
+                    TargetPredicate::BlockedOrWasBlockedByZombieThisTurn => {
+                        object.zone == Zone::Battlefield
+                            && world.kinds(id) & 1 != 0
+                            && self.has_zombie_block_opponent_this_turn(world.reference(id))
+                    }
                     TargetPredicate::Nonattacking => {
                         ability_evaluation::attacker(self, id).is_none()
                     }

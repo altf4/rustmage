@@ -70,6 +70,7 @@ check_record!(
     replay [
         zone_changes, damage_sources, damage_to_players, pirate_combat_damage,
         noncombat_damage_received, activated_permanents, cast_names, declared_blockers,
+        zombie_block_opponents,
         plus_one_counter_recipients, plus_one_counters_put_on_controlled_creatures
     ]
 );

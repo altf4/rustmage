@@ -4798,6 +4798,9 @@ pub struct Observation {
     pub delayed_attack_this_turn: Vec<SpellView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub declared_attack_history: Option<Vec<DeclaredAttackHistoryView>>,
+    /// Live exact creatures that blocked or were blocked by a Zombie this turn.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub zombie_block_opponents_this_turn: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub creature_entry_history: Option<Vec<CreatureEntryHistoryView>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -17315,6 +17318,19 @@ impl Game {
                 .declared_attack_history
                 .as_ref()
                 .and_then(|history| history.combat_view()),
+            zombie_block_opponents_this_turn: s
+                .turn_event_history
+                .as_ref()
+                .into_iter()
+                .flat_map(|history| history.zombie_block_opponents.iter().copied())
+                .filter(|object| {
+                    self.object_ref(object.card) == *object
+                        && matches!(
+                            s.objects[object.card as usize].zone,
+                            Zone::Battlefield | Zone::PhasedOut
+                        )
+                })
+                .collect(),
             creature_entry_history: self
                 .state
                 .creature_entry_history

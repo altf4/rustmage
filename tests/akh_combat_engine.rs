@@ -8,7 +8,7 @@ const REFLECT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
             base: &TargetRule::Creature,
-            predicate: &TargetPredicate::AttackingOrBlocking,
+            predicate: &TargetPredicate::BlockedOrWasBlockedByZombieThisTurn,
         })),
         &[Instruction::Exile],
     ),
@@ -55,7 +55,32 @@ fn combat_target_has_an_exact_zombie_partner_in_either_blocking_direction() {
     ] {
         act(&mut game, Action::Block { blocker, attacker });
     }
+    assert!(
+        game.observe(player)
+            .zombie_block_opponents_this_turn
+            .is_empty()
+    );
+    let mut cancelled = game.clone();
+    act(&mut cancelled, Action::CancelBlockDeclaration);
+    assert!(
+        cancelled
+            .observe(player)
+            .zombie_block_opponents_this_turn
+            .is_empty()
+    );
     act(&mut game, Action::FinishBlockers);
+    let participants = [
+        game.object_ref(blocked_by_zombie),
+        game.object_ref(blocked_zombie),
+    ];
+    assert_eq!(
+        game.observe(player).zombie_block_opponents_this_turn,
+        participants
+    );
+    assert_eq!(
+        game.observe(opponent).zombie_block_opponents_this_turn,
+        participants
+    );
 
     let mut first_menu = game.clone();
     act(&mut first_menu, Action::TapMana { card: plains });

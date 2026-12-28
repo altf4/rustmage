@@ -1,4 +1,5 @@
 //! Frozen public event facts, recorded even before an observing permanent exists.
+use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::{CastFilter, CreatureCastQualifier, StaticAbilityFragment, TriggeredAbility};
 use std::sync::Arc;
@@ -169,6 +170,7 @@ pub(super) struct TurnEventHistory {
     /// Public names of completed casts, including spells that already left the stack.
     pub(super) cast_names: legality_work::Rows<(Player, &'static str)>,
     declared_blockers: legality_work::Rows<ObjectRef>,
+    pub(super) zombie_block_opponents: legality_work::Rows<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
     plus_one_counters_put_on_controlled_creatures: [u128; 2],
 }
@@ -217,6 +219,7 @@ impl TurnEventHistory {
             + std::mem::size_of_val(self.activated_permanents.as_slice())
             + std::mem::size_of_val(self.cast_names.as_slice())
             + std::mem::size_of_val(self.declared_blockers.as_slice())
+            + std::mem::size_of_val(self.zombie_block_opponents.as_slice())
     }
 }
 
@@ -370,6 +373,50 @@ impl Game {
         rows.extend(announced);
         linear::order(rows, |&object| linear::identity(Some(object)));
         rows.dedup();
+    }
+
+    pub(super) fn record_zombie_block_opponents(&mut self) {
+        if self.state.selected_blocks.is_empty() {
+            return;
+        }
+        let opponents = ability_evaluation::during_visit(self, || {
+            let query = self.characteristic_query();
+            let mut zombies = linear::IdMap::default();
+            let mut is_zombie = |id| {
+                *zombies
+                    .entry(id)
+                    .or_insert_with(|| query.subtypes(id).has(query.definition(id), "Zombie"))
+            };
+            let mut opponents = Vec::new();
+            for &(blocker, attacker) in &self.state.selected_blocks {
+                if is_zombie(blocker) {
+                    opponents.push(query.object_ref(attacker));
+                }
+                if is_zombie(attacker) {
+                    opponents.push(query.object_ref(blocker));
+                }
+            }
+            opponents
+        });
+        if !opponents.is_empty() {
+            let rows = &mut self.turn_event_history_mut().zombie_block_opponents;
+            rows.extend(opponents);
+            linear::order(rows, |&object| linear::identity(Some(object)));
+            rows.dedup();
+        }
+    }
+
+    pub(super) fn has_zombie_block_opponent_this_turn(&self, object: ObjectRef) -> bool {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .is_some_and(|history| {
+                ability_evaluation::zombie_block_opponent(
+                    self,
+                    object,
+                    &history.zombie_block_opponents,
+                )
+            })
     }
 
     pub(super) fn declared_blockers_this_turn(&self) -> &[ObjectRef] {

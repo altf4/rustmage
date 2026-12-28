@@ -104,6 +104,7 @@ struct Layers {
     attacked: Option<linear::IdSet>,
     activated: Option<linear::IdSet>,
     blocked: Option<linear::IdSet>,
+    zombie_block_opponents: Option<linear::IdSet>,
     exile: Option<Rc<linked_choices::ExileIndex>>,
     foretold: Option<Vec<usize>>,
     plotted: Option<Vec<usize>>,
@@ -207,6 +208,7 @@ pub(super) fn during_visit<T>(
             attacked: None,
             activated: None,
             blocked: None,
+            zombie_block_opponents: None,
             exile: None,
             foretold: None,
             plotted: None,
@@ -1844,6 +1846,20 @@ pub(super) fn blocked(
         || history,
         object,
         |l| &mut l.blocked,
+        |rows| rows.binary_search(&object).is_ok(),
+    )
+}
+
+pub(super) fn zombie_block_opponent(
+    game: &Game,
+    object: ObjectRef,
+    history: &legality_work::Rows<ObjectRef>,
+) -> bool {
+    exact_member(
+        game,
+        || history,
+        object,
+        |layers| &mut layers.zombie_block_opponents,
         |rows| rows.binary_search(&object).is_ok(),
     )
 }
