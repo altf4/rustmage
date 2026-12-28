@@ -259,6 +259,51 @@ impl Game {
             && filter.subtype.is_none_or(|s| subtypes(id).has(o.card, s))
             && (!filter.basic || (kinds(id, o) & 2 != 0 && o.card.is_basic_land()))
     }
+    pub(super) fn count_filter_in_world<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        filter: CountFilter,
+        source: ObjectRef,
+        owner: Player,
+    ) -> i128 {
+        // An inclusive filter and controller determine the count in a single world visit.
+        let share =
+            !filter.other && matches!(filter.zone, CountZone::Battlefield | CountZone::Graveyard);
+        let count = || {
+            #[cfg(feature = "test-support")]
+            record_count_walk(filter, self.state.objects.len());
+            #[cfg(feature = "test-support")]
+            if share && filter.zone == CountZone::Battlefield && filter.basic {
+                BASIC_LAND_COUNT_ROWS.set(BASIC_LAND_COUNT_ROWS.get() + self.state.objects.len());
+            }
+            let subtypes = |id| world.subtypes(id);
+            let kinds = |id, _: &Object| world.kinds(id);
+            self.state
+                .objects
+                .iter()
+                .enumerate()
+                .filter(|&(id, _)| {
+                    let id = id as CardId;
+                    Self::count_object_matches(
+                        filter,
+                        source,
+                        owner,
+                        id,
+                        world.object(id),
+                        &subtypes,
+                        &kinds,
+                    )
+                })
+                .count()
+        };
+        let count = if share {
+            ability_evaluation::filtered_count(world, filter, owner, None, count)
+        } else {
+            count()
+        };
+        count as i128
+    }
+
     pub(super) fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
         self.stat_value_in_world(self, value, source, owner)
     }
@@ -1402,41 +1447,13 @@ impl Game {
                     .count(),
             )
             .capacity("stat count exhausted"),
-            StatValue::Count(filter) | StatValue::OwnTurnCountAtLeast { filter, .. } => {
-                let threshold = if let StatValue::OwnTurnCountAtLeast { minimum, .. } = value {
-                    if self.state.active != owner {
-                        return 0;
-                    }
-                    usize::from(minimum)
-                } else {
-                    0
-                };
-                // With no source exclusion, the full filter and controller
-                // determine this count within one immutable world visit.
-                let share = !filter.other
-                    && matches!(filter.zone, CountZone::Battlefield | CountZone::Graveyard);
-                let count = || {
-                    #[cfg(feature = "test-support")]
-                    record_count_walk(filter, self.state.objects.len());
-                    #[cfg(feature = "test-support")]
-                    if share && filter.zone == CountZone::Battlefield && filter.basic {
-                        BASIC_LAND_COUNT_ROWS
-                            .set(BASIC_LAND_COUNT_ROWS.get() + self.state.objects.len());
-                    }
-                    objects()
-                        .filter(|&(id, object)| {
-                            Self::count_object_matches(
-                                filter, source, owner, id, object, subtypes, kinds,
-                            )
-                        })
-                        .count()
-                };
-                let count = if share {
-                    ability_evaluation::filtered_count(world, filter, owner, None, count)
-                } else {
-                    count()
-                };
-                if count >= threshold { count as i128 } else { 0 }
+            StatValue::Count(filter) => self.count_filter_in_world(world, filter, source, owner),
+            StatValue::OwnTurnCountAtLeast { filter, minimum } => {
+                if self.state.active != owner {
+                    return 0;
+                }
+                let count = self.count_filter_in_world(world, filter, source, owner);
+                if count >= i128::from(minimum) { count } else { 0 }
             }
             StatValue::LargestControlledCreatureTypeGroup => {
                 let mut counts = [0usize; crate::cards::CREATURE_TYPES.len()];
@@ -1579,8 +1596,8 @@ impl Game {
                 .count()
                 as i128,
             StatValue::CountUnion([first, second]) if first.zone != second.zone => {
-                self.stat_value_in_world(world, StatValue::Count(*first), source, owner)
-                    + self.stat_value_in_world(world, StatValue::Count(*second), source, owner)
+                self.count_filter_in_world(world, *first, source, owner)
+                    + self.count_filter_in_world(world, *second, source, owner)
             }
             StatValue::CountUnion(filters) | StatValue::CardTypesUnion(filters) => {
                 let matching = objects().filter(|&(id, o)| {

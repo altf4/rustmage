@@ -305,63 +305,67 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     && object.attached_to == Some(self.reference(id))
             })
     }
+    fn stat_count(&self, filter: CountFilter, source: ObjectRef, owner: Player) -> i128 {
+        let counts = match filter.zone {
+            CountZone::Battlefield => self
+                .stat_providers
+                .as_ref()
+                .map(|providers| &providers.battlefield_counts[owner.index()]),
+            CountZone::Graveyard => Some(&self.graveyard_counts[owner.index()]),
+            CountZone::Exile => None,
+        };
+        let Some(counts) = counts else {
+            return self.game.count_filter_in_world(self, filter, source, owner);
+        };
+        // Share the inclusive count within this borrowed world. "Other"
+        // removes only an exact source that contributes to that count.
+        let inclusive = CountFilter {
+            other: false,
+            ..filter
+        };
+        let cached_count = {
+            let cached = counts.borrow();
+            legality_work::charge(cached.len());
+            cached
+                .iter()
+                .find_map(|&(prior, count)| (prior == inclusive).then_some(count))
+        };
+        let count = cached_count.unwrap_or_else(|| {
+            let count = self
+                .game
+                .count_filter_in_world(self, inclusive, source, owner);
+            counts.borrow_mut().push((inclusive, count));
+            count
+        });
+        let id = source.card;
+        let excludes_source = filter.other && (id as usize) < self.game.state.objects.len() && {
+            let object = self.object(id);
+            object.generation == source.generation
+                && Game::count_object_matches(
+                    inclusive,
+                    source,
+                    owner,
+                    id,
+                    object,
+                    &|id| self.subtypes(id),
+                    &|id, _| self.kinds(id),
+                )
+        };
+        count - i128::from(excludes_source)
+    }
+
     fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
         let evaluate = || self.game.stat_value_in_world(self, value, source, owner);
-        if value == StatValue::CyclingCardsInGraveyard {
-            return *self.cycling_cards_in_graveyard[owner.index()].get_or_init(evaluate);
-        }
-        if let StatValue::CountUnion([first, second]) = value
-            && first.zone != second.zone
-        {
-            return self.stat_value(StatValue::Count(*first), source, owner)
-                + self.stat_value(StatValue::Count(*second), source, owner);
-        }
-        if let StatValue::Count(filter) = value
-            && let Some(counts) = match filter.zone {
-                CountZone::Battlefield => self
-                    .stat_providers
-                    .as_ref()
-                    .map(|providers| &providers.battlefield_counts[owner.index()]),
-                CountZone::Graveyard => Some(&self.graveyard_counts[owner.index()]),
-                CountZone::Exile => None,
+        match value {
+            StatValue::CyclingCardsInGraveyard => {
+                return *self.cycling_cards_in_graveyard[owner.index()].get_or_init(evaluate);
             }
-        {
-            // Share the inclusive count within this borrowed world. "Other"
-            // removes only an exact source that contributes to that count.
-            let inclusive = CountFilter {
-                other: false,
-                ..filter
-            };
-            let cached_count = {
-                let cached = counts.borrow();
-                legality_work::charge(cached.len());
-                cached
-                    .iter()
-                    .find_map(|&(prior, count)| (prior == inclusive).then_some(count))
-            };
-            let count = cached_count.unwrap_or_else(|| {
-                let count =
-                    self.game
-                        .stat_value_in_world(self, StatValue::Count(inclusive), source, owner);
-                counts.borrow_mut().push((inclusive, count));
-                count
-            });
-            let id = source.card;
-            let excludes_source =
-                filter.other && (id as usize) < self.game.state.objects.len() && {
-                    let object = self.object(id);
-                    object.generation == source.generation
-                        && Game::count_object_matches(
-                            inclusive,
-                            source,
-                            owner,
-                            id,
-                            object,
-                            &|id| self.subtypes(id),
-                            &|id, _| self.kinds(id),
-                        )
-                };
-            return count - i128::from(excludes_source);
+            StatValue::Count(filter) => return self.stat_count(filter, source, owner),
+            StatValue::CountUnion([first, second]) if first.zone != second.zone => {
+                return self.stat_count(*first, source, owner)
+                    + self.stat_count(*second, source, owner);
+            }
+            _ => {}
         }
         // With no source exclusion, all copies on a seat can use the same live name inventory.
         if let StatValue::DistinctNames(filter) = value
