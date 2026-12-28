@@ -90,7 +90,7 @@ fn divided_x_loyalty_damage_locks_only_creatures_actually_damaged() {
 
     announce(&mut game, walker);
     let mut zero = game.clone();
-    act(&mut zero, Action::ChooseX { value: 0 });
+    act(&mut zero, Action::ChooseSourceCounterAmount { amount: 0 });
     if zero.legal_actions().contains(&Action::FinishTargets) {
         act(&mut zero, Action::FinishTargets);
     }
@@ -99,7 +99,7 @@ fn divided_x_loyalty_damage_locks_only_creatures_actually_damaged() {
     assert_eq!(zero.counter_count(walker, CounterKind::Loyalty), 3);
     assert_eq!(zero.object_view(first).damage, 0);
 
-    act(&mut game, Action::ChooseX { value: 3 });
+    act(&mut game, Action::ChooseSourceCounterAmount { amount: 3 });
     for card in [first, protected] {
         act(
             &mut game,
