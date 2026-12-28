@@ -9653,6 +9653,9 @@ pub enum Instruction {
     GrantTargetTriggerUntilEndOfTurn(u16),
     /// Lend a printed battlefield activation from this program's definition to its targets until cleanup.
     GrantTargetActivationUntilEndOfTurn(u16),
+    /// Lend a battlefield activation for as long as the resolving player
+    /// controls this exact granting permanent.
+    GrantTargetActivationWhileSourceControlled(u16),
     /// Give each creature currently controlled by the resolving player this hidden activation template until cleanup.
     GrantControlledCreatureActivationUntilEndOfTurn(u16),
     /// Give exact current controlled creatures a template until the resolving player's next turn.

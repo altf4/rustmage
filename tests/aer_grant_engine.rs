@@ -27,7 +27,7 @@ const QUICKSMITH: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        program: &[Instruction::GrantTargetActivationUntilEndOfTurn(0)],
+        program: &[Instruction::GrantTargetActivationWhileSourceControlled(0)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
@@ -179,4 +179,23 @@ fn quicksmith_grant_is_never_installed_if_the_exact_donor_already_left() {
     assert_eq!(game.object_view(donor).zone, Zone::Hand);
     pass_pair(&mut game);
     assert!(game.observe(P).self_granted_abilities.is_none());
+}
+
+#[test]
+fn phasing_the_donor_out_ends_the_grant_through_phasing_back_in() {
+    let provider = Card::from_name("Elvish Visionary").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &QUICKSMITH)]);
+    let mut game = scenario(P);
+    let donor = spawn(&mut game, P, provider, Zone::Hand);
+    let artifact = put(&mut game, P, "Short Bow", Zone::Battlefield);
+    let phase = put(&mut game, P, "Slip Out the Back", Zone::Hand);
+    main_grant(&mut game, donor, artifact);
+    let action = grant_action(&game, artifact);
+    cast(&mut game, phase, Some(Target::Card(donor)));
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(donor).zone, Zone::PhasedOut);
+    reject(&mut game, action.clone());
+    game.phase_in_for_untap(P);
+    assert!(game.on_battlefield(donor));
+    reject(&mut game, action);
 }

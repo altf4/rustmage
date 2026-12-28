@@ -22279,8 +22279,13 @@ impl Game {
                 Instruction::GrantBackupAbilities(grants) => {
                     self.grant_backup_abilities(&item, grants)
                 }
-                Instruction::GrantTargetActivationUntilEndOfTurn(ability) => {
-                    self.grant_target_activation(&item, ability);
+                Instruction::GrantTargetActivationUntilEndOfTurn(ability)
+                | Instruction::GrantTargetActivationWhileSourceControlled(ability) => {
+                    self.grant_target_activation(
+                        &item,
+                        ability,
+                        matches!(instruction, Instruction::GrantTargetActivationWhileSourceControlled(_)),
+                    );
                 }
                 Instruction::GrantControlledCreatureActivationUntilEndOfTurn(ability)
                 | Instruction::GrantControlledCreatureActivationUntilNextTurn(ability) => {

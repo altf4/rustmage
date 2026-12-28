@@ -62,6 +62,17 @@ check_record!(
     ]
 );
 
+// Replaying the grant fixes its donor and initial controller, and replaying
+// subsequent control, departure or phasing events expires it irreversibly.
+check_record!(
+    self_granted::Row,
+    switch [],
+    replay [
+        recipient, granting_card, kind, timestamp, effect_timestamp, expires_turn,
+        expires_at_next_turn_of, source_control
+    ]
+);
+
 // Public turn receipts are reconstructed by the actual events. Pirate hits
 // preserve their exact source identity and recipient through the turn.
 check_record!(

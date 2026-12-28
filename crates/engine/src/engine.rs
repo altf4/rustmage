@@ -48,7 +48,7 @@ pub use hand_choices::{HandChoiceKind, HandChoiceView};
 #[doc(hidden)]
 #[path = "engine_self_granted.rs"]
 pub mod self_granted;
-pub use self_granted::{SelfGrantedAbilityKind, SelfGrantedAbilityView};
+pub use self_granted::{SelfGrantedAbilityKind, SelfGrantedAbilityView, SourceControlDuration};
 #[doc(hidden)]
 #[path = "engine_embalm.rs"]
 pub mod embalm;
