@@ -722,6 +722,8 @@ impl Game {
                 StaticAbilityFragment::RequireAnAttackAgainstControllerOrPlaneswalker
             )
         };
+        let query = std::cell::OnceCell::new();
+        legality_work::relation_reads(self.state.static_sources.len());
         self.state
             .static_sources
             .iter()
@@ -736,7 +738,9 @@ impl Game {
                         .static_ability_groups()
                         .iter()
                         .any(|group| group.fragments.iter().any(requires_attack))
-                    && self.continuous_fragment_available(id, requires_attack)
+                    && query
+                        .get_or_init(|| self.characteristic_query())
+                        .continuous_fragment_available(id, requires_attack)
             })
             .count()
     }

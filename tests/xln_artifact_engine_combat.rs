@@ -184,6 +184,37 @@ fn aggregate_attack_requirement_respects_company_and_capacity_one_walkers() {
     );
     act(&mut game, Action::FinishAttackers);
 }
+
+#[test]
+fn aggregate_attack_requirement_checks_one_linear_provider_pass_for_a_raw_finish() {
+    let _scope = fixture_rules::activate(&[(card("Arcane Signet"), &DRAW_ATTACK)]);
+    let player = Player::P0;
+    let defender = player.other();
+    for (attackers, troves) in [(8, 1), (8, 24), (80, 1), (80, 24)] {
+        let mut game = scenario(player);
+        for _ in 0..troves {
+            put(&mut game, defender, "Arcane Signet", Zone::Battlefield);
+        }
+        let first = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        for _ in 1..attackers {
+            put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        }
+        reach_attackers(&mut game);
+        Game::take_relation_reads();
+        assert_eq!(
+            game.apply(player, Action::FinishAttackers),
+            Err(Error::IllegalAction)
+        );
+        let rows = Game::take_relation_reads();
+        assert!(
+            (troves..=3 * troves).contains(&rows),
+            "{rows} provider probes for {troves} providers and {attackers} attackers"
+        );
+        act(&mut game, Action::Attack { card: first });
+        act(&mut game, Action::FinishAttackers);
+    }
+}
+
 const PLAYER_TAX: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
