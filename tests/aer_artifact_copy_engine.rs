@@ -313,3 +313,48 @@ fn a_room_with_two_open_doors_counts_for_each_of_its_live_names() {
     assert_eq!(game.object_view(copy).name, "Mind Stone");
     assert_eq!(game.outcome(), Some(Outcome::Winner(player)));
 }
+
+#[test]
+fn the_wide_room_name_check_reads_openings_once_and_ignores_closed_rooms() {
+    let player = Player::P0;
+    for width in [40u16, 160] {
+        let mut game = scenario(player);
+        put(
+            &mut game,
+            player,
+            "Encroaching Mycosynth",
+            Zone::Battlefield,
+        );
+        for _ in 0..8 {
+            let room = put(
+                &mut game,
+                player,
+                "Bottomless Pool // Locker Room",
+                Zone::Battlefield,
+            );
+            assert!(game.object_view(room).name.is_empty());
+        }
+        assert!(!game.has_same_named_artifacts(player, 8));
+
+        for number in 0..width {
+            let room = put(
+                &mut game,
+                player,
+                "Bottomless Pool // Locker Room",
+                Zone::Battlefield,
+            );
+            game.set_room_doors(
+                game.object_ref(room),
+                RoomDoors {
+                    left: true,
+                    right: number % 2 == 0,
+                },
+            );
+        }
+        Game::take_relation_reads();
+        assert!(!game.has_same_named_artifacts(player, width + 1));
+        // Arena rows, open-door records, and one lookup for each open or closed Room.
+        assert_eq!(Game::take_relation_reads(), 33 + 3 * usize::from(width));
+        assert!(game.has_same_named_artifacts(player, width));
+    }
+}

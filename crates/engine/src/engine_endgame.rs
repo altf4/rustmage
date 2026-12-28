@@ -219,6 +219,14 @@ impl Game {
         }
         use ability_world::CharacteristicWorld;
         let world = self.characteristic_query();
+        let openings = std::cell::LazyCell::new(|| {
+            self.state
+                .room_state
+                .iter()
+                .flat_map(|room| room.opening_rows())
+                .inspect(|_| legality_work::relation_reads(1))
+                .collect::<std::collections::BTreeMap<_, _>>()
+        });
         let mut counts = std::collections::BTreeMap::<&str, u16>::new();
         for (id, object) in self.state.objects.iter().enumerate() {
             legality_work::relation_reads(1);
@@ -229,11 +237,18 @@ impl Game {
             {
                 continue;
             }
-            let name = world.name(id);
-            if !name.is_empty() {
-                let count = counts
-                    .entry(crate::card_names::comparison_key(name))
-                    .or_default();
+            let [first, second] =
+                characteristic_layers::battlefield_names_with_room_doors(&world, id, || {
+                    legality_work::relation_reads(1);
+                    openings
+                        .get(&self.object_ref(id))
+                        .copied()
+                        .unwrap_or_default()
+                })
+                .map(crate::card_names::comparison_key);
+            let names = [first, if first == second { "" } else { second }];
+            for name in names.into_iter().filter(|name| !name.is_empty()) {
+                let count = counts.entry(name).or_default();
                 *count += 1;
                 if *count == minimum {
                     return true;

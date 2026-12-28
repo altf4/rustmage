@@ -112,6 +112,10 @@ pub(super) struct RoomState {
 }
 
 impl RoomState {
+    pub(super) fn opening_rows(&self) -> impl Iterator<Item = (ObjectRef, RoomDoors)> + '_ {
+        self.openings.iter().copied()
+    }
+
     pub(super) fn owned_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + self.openings.len() * std::mem::size_of::<(ObjectRef, RoomDoors)>()

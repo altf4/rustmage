@@ -1150,6 +1150,17 @@ pub(super) fn battlefield_names<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> [&'static str; 2] {
+    battlefield_names_with_room_doors(world, id, || {
+        rooms::doors(world, id).or_rollback("battlefield Room")
+    })
+}
+
+/// Supply a query-local Room lookup when examining names across the battlefield.
+pub(super) fn battlefield_names_with_room_doors<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    room_doors: impl FnOnce() -> rooms::RoomDoors,
+) -> [&'static str; 2] {
     let Some(room) = rooms::named_halves(world, id) else {
         return [name(world, id), ""];
     };
@@ -1158,7 +1169,7 @@ pub(super) fn battlefield_names<W: CharacteristicWorld + ?Sized>(
     {
         return [name, ""];
     }
-    let doors = rooms::doors(world, id).or_rollback("battlefield Room");
+    let doors = room_doors();
     RoomDoor::ALL.map(|door| {
         if doors.is_open(door) {
             room.halves[door.index()].name()
