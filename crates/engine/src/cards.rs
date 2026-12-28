@@ -15444,6 +15444,7 @@ impl ActivationGuard {
             | Self::OwnTurnAfterGraveyardDeparture
             | Self::OwnTurnAfterOpponentLifeLoss
             | Self::ControlLandsAtLeast(_)
+            | Self::ControlPermanentKinds(_)
             | Self::ControlledPlaneswalkerSubtypeLoyaltyAtLeast { .. }
             | Self::ControlCreatureToughnessAtLeast(_)
             | Self::ControlTotalCreaturePowerAtLeast(_)
