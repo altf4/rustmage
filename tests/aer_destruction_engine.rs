@@ -27,8 +27,8 @@ const REPLACE_DESTROYED: CardRules = CardRules {
         }),
         &[
             Instruction::TargetsExactlyX,
-            Instruction::DestroyTargetsRememberControllers,
-            Instruction::CreateTokensForRememberedControllers(Card::from_catalogue_id(5487)),
+            Instruction::DestroyTargetsRememberActualControllers,
+            Instruction::ReplaceRememberedDestructionsFromLibraries(1 | 16),
         ],
     ),
     extras: &CardExtras {

@@ -574,6 +574,17 @@ impl Game {
         self.destroy_objects_outcome(objects);
     }
 
+    pub(super) fn destroy_targets_remember_actual_controllers(&mut self, item: &SpellView) {
+        let events = self.destroy_targets_outcome(&item.targets);
+        let mut counts = [0; 2];
+        for event in events {
+            if event.moved && event.before.zone == Zone::Battlefield {
+                counts[event.before.controller.index()] += 1;
+            }
+        }
+        self.remember_controller_counts(counts);
+    }
+
     pub(super) fn remember_controller_counts(&mut self, counts: [u64; 2]) {
         self.state
             .active_resolution_mut()

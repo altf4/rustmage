@@ -11778,6 +11778,12 @@ impl Game {
                 Instruction::DestroyTargetsRememberControllers => {
                     self.destroy_targets_remember_controllers(&item);
                 }
+                Instruction::DestroyTargetsRememberActualControllers => {
+                    self.destroy_targets_remember_actual_controllers(&item);
+                }
+                Instruction::ReplaceRememberedDestructionsFromLibraries(kinds) => {
+                    self.replace_remembered_destructions_from_libraries(kinds);
+                }
                 Instruction::CreateTokensForDestroyedCreatures(token)
                 | Instruction::CreateTokensForRememberedControllers(token) => {
                     self.create_tokens_for_remembered_controllers(token);

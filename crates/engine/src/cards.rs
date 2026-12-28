@@ -7445,6 +7445,12 @@ pub enum Instruction {
     CreateTokensForDestroyedCreatures(Card),
     /// Record each legal target by its current controller, then destroy them simultaneously.
     DestroyTargetsRememberControllers,
+    /// Remember only the predeparture controllers of targets actually destroyed.
+    DestroyTargetsRememberActualControllers,
+    /// For each remembered destruction, reveal through and exile the first card
+    /// with a matching kind in that controller's library. Enter the exiled
+    /// cohort together, then shuffle the participating libraries.
+    ReplaceRememberedDestructionsFromLibraries(u16),
     /// Record successful battlefield-to-exile moves, including tokens, by last controller.
     ExileTargetsRememberControllers,
     /// Give each player one token per permanent previously recorded for them.

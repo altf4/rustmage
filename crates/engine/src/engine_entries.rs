@@ -348,6 +348,7 @@ enum EntryCompletion {
     RememberMovesTo(Zone),
     RememberMovedObjectsTo(Zone),
     GainReturnedToughness(Player),
+    ShuffleLibraries([bool; 2]),
     ExiledTypeReplacements,
     CounterExiledCards(CounterKind),
     RememberRevealedLibrarySingleton(Box<[ObjectRef]>),
@@ -1187,6 +1188,33 @@ impl Game {
     }
     pub(super) fn stage_entries(&mut self, moves: Vec<EntryMove>, shuffle_after: Option<Player>) {
         self.stage_entries_inner(moves, shuffle_after, None, None, None, None);
+    }
+
+    pub(super) fn stage_entries_then_shuffle_libraries(
+        &mut self,
+        moves: Vec<EntryMove>,
+        players: [bool; 2],
+    ) {
+        if moves.is_empty() {
+            self.shuffle_participating_libraries(players);
+        } else {
+            self.stage_entries_inner(
+                moves,
+                None,
+                None,
+                None,
+                None,
+                Some(EntryCompletion::ShuffleLibraries(players)),
+            );
+        }
+    }
+
+    fn shuffle_participating_libraries(&mut self, players: [bool; 2]) {
+        for player in [self.state.active, self.state.active.other()] {
+            if players[player.index()] {
+                self.shuffle_library_cards(player);
+            }
+        }
     }
     pub(super) fn stage_private_hand_entries(&mut self, player: Player, moves: Vec<EntryMove>) {
         let completion = if moves.is_empty() {
@@ -2898,6 +2926,10 @@ impl Game {
                 }
             }
         }
+        let shuffle_libraries = match &batch.completion {
+            Some(EntryCompletion::ShuffleLibraries(players)) => *players,
+            _ => [false; 2],
+        };
         let revealed_library = match batch.completion {
             Some(EntryCompletion::LinkedExileReturns(rows)) => {
                 self.queue_linked_exile_return_triggers((*rows).into(), &events);
@@ -3036,6 +3068,7 @@ impl Game {
                 }
             }
         }
+        self.shuffle_participating_libraries(shuffle_libraries);
         if let Some(player) = batch.shuffle_after {
             self.shuffle_library_cards(player);
             if let Some(revealed) = revealed_library {
