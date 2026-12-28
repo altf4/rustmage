@@ -47,7 +47,7 @@ const ADMIRAL: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             },
-            predicate: TargetPredicate::ControllerCombatDamagedByThreePirates,
+            predicate: &TargetPredicate::ControllerCombatDamagedByThreePirates,
         })),
         program: &[Instruction::GainControl {
             subject: Subject::Targets,

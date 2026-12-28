@@ -51,6 +51,7 @@ mod rix_blue;
 mod routes;
 mod searches;
 mod tokens;
+mod xln_artifact_combat;
 mod xln_black_red;
 mod xln_green_gold;
 use fixture::*;
@@ -339,4 +340,11 @@ fn xln_green_gold_forks() {
     let mut audit = Audit::default();
     xln_green_gold::exercise(&mut audit);
     audit.check(&[K::SourceCounterAmount, K::Targets, K::TargetAmount]);
+}
+
+#[test]
+fn xln_artifact_combat_forks() {
+    let mut audit = Audit::default();
+    xln_artifact_combat::exercise(&mut audit);
+    audit.check(&[K::Attackers]);
 }
