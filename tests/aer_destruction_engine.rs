@@ -216,25 +216,13 @@ const CREATURES_TO_SACRIFICE: SacrificeFilter = SacrificeFilter {
 const CHOOSE_SACRIFICES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
-                    kinds: 16,
-                    ..CREATURES_TO_SACRIFICE
-                },
-                amount: 1,
-                optional_skip: None,
-            },
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: CREATURES_TO_SACRIFICE,
-                amount: 1,
-                optional_skip: None,
-            },
-        ],
+        &[Instruction::ChooseObjects {
+            kind: EffectChoiceKind::SacrificeArtifactAndNonartifactCreatures,
+            players: PlayerSet::Opponent,
+            filter: CREATURES_TO_SACRIFICE,
+            amount: 2,
+            optional_skip: None,
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -336,4 +324,26 @@ fn grouped_sacrifice_takes_one_available_creature_with_no_legal_other_group() {
         assert!(game.on_battlefield(second));
         assert!(game.on_battlefield(noncreature));
     }
+}
+
+#[test]
+fn grouped_sacrifice_respects_opponent_caused_sacrifice_prohibition() {
+    let effect = Card::from_name("Murder").unwrap();
+    let _rules = fixture_rules::activate(&[(effect, &CHOOSE_SACRIFICES)]);
+    let mut game = scenario(P);
+    let spell = spawn(&mut game, P, effect, Zone::Hand);
+    let walker = put(
+        &mut game,
+        Q,
+        "Tamiyo, Collector of Tales",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 5);
+    let artifact = put(&mut game, Q, "Gingerbrute", Zone::Battlefield);
+    let creature = put(&mut game, Q, "Walking Corpse", Zone::Battlefield);
+    cast(&mut game, spell, None);
+    pass_pair(&mut game);
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert!(game.on_battlefield(artifact));
+    assert!(game.on_battlefield(creature));
 }

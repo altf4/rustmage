@@ -85,10 +85,15 @@ struct EffectPicks<'a> {
     controllers: [usize; 2],
     targets: [bool; 2],
     graveyard_exile_allowed: bool,
+    sacrificed_creature_groups: u8,
     spent: u64,
     power: i128,
     ordered_power_query: Option<Box<characteristic_query::CharacteristicQuery<'a>>>,
 }
+fn artifact_group(kinds: u16) -> u8 {
+    1 << u8::from(kinds & 16 != 0)
+}
+
 impl EffectPicks<'_> {
     fn contains(&self, object: ObjectRef) -> bool {
         self.selected.contains(linear::identity(Some(object)))
@@ -295,6 +300,9 @@ impl Game {
             picks.owners[o.owner.index()] += 1;
             picks.controllers[o.controller.index()] += 1;
             match choice.kind {
+                K::SacrificeArtifactAndNonartifactCreatures => {
+                    picks.sacrificed_creature_groups |= artifact_group(self.current_kinds(r.card));
+                }
                 K::KeepCreaturesWithinTotalPower(_) => {
                     let query = picks
                         .ordered_power_query
@@ -1642,6 +1650,11 @@ impl Game {
             if name.is_empty() || picks.shares_name(name) {
                 return false;
             }
+        }
+        if choice.kind == EffectChoiceKind::SacrificeArtifactAndNonartifactCreatures
+            && (kinds & 1 == 0 || picks.sacrificed_creature_groups & artifact_group(kinds) != 0)
+        {
+            return false;
         }
         if let EffectChoiceKind::SacrificeDistinctCardTypes(slots) = choice.kind {
             if o.zone != Zone::Battlefield || kinds & slots == 0 {
@@ -3480,6 +3493,15 @@ impl Game {
                         }
                     })
                     .max();
+            }
+            if kind == EffectChoiceKind::SacrificeArtifactAndNonartifactCreatures {
+                let groups = self
+                    .effect_candidates(&choice, player)
+                    .fold(0, |groups, object| {
+                        groups | artifact_group(self.current_kinds(object.card))
+                    });
+                choice.required[player.index()] = amount.min(groups.count_ones());
+                continue;
             }
             if let EffectChoiceKind::SacrificeDistinctCardTypes(slots) = kind {
                 let masks: Vec<_> = self

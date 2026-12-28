@@ -2865,6 +2865,9 @@ pub enum EffectChoiceKind {
     /// Choose as many distinct permanents as possible, assigning a different
     /// allowed card type to each one before sacrificing the group.
     SacrificeDistinctCardTypes(u16),
+    /// Choose one controlled creature per available artifact/nonartifact group,
+    /// then sacrifice all chosen creatures together.
+    SacrificeArtifactAndNonartifactCreatures,
     /// APNAP sacrifices followed by simultaneous life loss for nonpayers.
     SacrificeUnlessLoseLife {
         affected: [bool; 2],
@@ -3607,6 +3610,7 @@ impl EffectChoiceKind {
             | Self::SacrificeCurrentCombatant
             | Self::SacrificeMatchingCardTypes(_)
             | Self::SacrificeDistinctCardTypes(_)
+            | Self::SacrificeArtifactAndNonartifactCreatures
             | Self::SacrificeUnlessLoseLife { .. }
             | Self::SacrificeAmongTargetGroup(_)
             | Self::SacrificeSelection
