@@ -10636,6 +10636,7 @@ impl Game {
                 Instruction::IncreaseDamageToPlayersOrBattlesThisTurn(amount) => {
                     self.increase_damage_to_players_or_battles_this_turn(&item, amount)
                 }
+                Instruction::DoubleControlledDamageThisTurn => {}
                 Instruction::IncreaseControlledColorDamageThisTurn { color, amount } => {
                     self.increase_controlled_color_damage_this_turn(&item, color, amount);
                 }

@@ -5343,6 +5343,8 @@ pub enum Instruction {
     RedirectOpponentsTokenCreationThisTurn,
     /// Until cleanup, increase the controller's noncombat damage by the paid X.
     IncreaseControlledNoncombatDamageThisTurn,
+    /// Double damage from the controller's sources through cleanup.
+    DoubleControlledDamageThisTurn,
     /// Increase damage from the controller's matching sources through cleanup.
     IncreaseControlledColorDamageThisTurn {
         color: ChoiceColor,
@@ -12092,6 +12094,8 @@ pub enum ReplacementSpec {
         subtypes: &'static [&'static str],
         amount: u16,
     },
+    /// Replace noncombat damage by a controlled source to an opposing creature with counters.
+    ReplaceControlledNoncombatDamageToOpposingCreaturesWithCounters,
     /// Multiply each positive damage event by a source controlled by the provider's controller.
     MultiplyControlledDamage(u16),
     /// Add to damage from a controlled noncreature source to a creature, Battle, or opponent.
