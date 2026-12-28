@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::ControlledPlaneswalkerSubtypeLoyaltyAtLeast {
-            subtype: "Gideon",
-            minimum: 0,
-        },
+        guard: ActivationGuard::ControlSubtypeAny(&["Gideon"]),
         cost: ActivationCost {
             generic: 1,
             colored: [1, 0, 0, 0, 0, 0],

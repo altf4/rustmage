@@ -678,6 +678,14 @@ fn gideon_defends_animates_and_allows_companion_to_untap() {
     let mut game = scenario(P);
     let companion = play(&mut game, P, "Companion of the Trials", None);
     let target = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    put(&mut game, P, "Universal Automaton", Zone::Battlefield);
+    let opposing_gideon = put(
+        &mut game,
+        P.other(),
+        "Gideon, Martial Paragon",
+        Zone::Battlefield,
+    );
+    game.add_counter(opposing_gideon, CounterKind::Loyalty, 5);
     game.state.objects[target as usize].tapped = true;
     let announce = Action::AnnounceActivate {
         card: companion,
