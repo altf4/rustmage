@@ -13,7 +13,7 @@ const PROVIDER: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ControlledCounteredCreatureTapMana {
-            counter: CounterKind::PlusOne,
+            counter: None,
             production: ManaProduction::Fixed(GREEN),
         }],
     }],

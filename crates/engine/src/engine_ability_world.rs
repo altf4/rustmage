@@ -2460,7 +2460,10 @@ pub(super) trait CharacteristicWorld {
                 source.card == id && self.value(condition, id) != 0
             }
             StaticAbilityFragment::ControlledCounteredCreatureTapMana { counter, .. } => {
-                own && self.kinds(id) & 1 != 0 && self.counter_amounts(id).get(counter) != 0
+                own && self.kinds(id) & 1 != 0 && {
+                    let counters = self.counter_amounts(id);
+                    counter.map_or_else(|| counters.has_any(), |kind| counters.get(kind) != 0)
+                }
             }
             StaticAbilityFragment::ControlledTokenTapMana { kinds, .. } => {
                 own && target.is_token() && self.kinds(id) & kinds != 0

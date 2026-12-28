@@ -1362,9 +1362,10 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         production: ManaProduction,
     },
-    /// Grant a tap mana ability to the controller's creatures bearing this counter.
+    /// Grant one tap mana ability to the controller's creatures bearing the
+    /// specified counter, or any counter when the printed rule names no kind.
     ControlledCounteredCreatureTapMana {
-        counter: CounterKind,
+        counter: Option<CounterKind>,
         production: ManaProduction,
     },
     /// Grant a tap mana ability to controlled tokens of the indicated live card types.
