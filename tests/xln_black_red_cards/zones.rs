@@ -230,8 +230,7 @@ fn grim_call_returns_each_available_subtype_in_its_printed_order() {
     assert_eq!(game.object_view(other).zone, Zone::Graveyard);
 }
 
-#[test]
-fn wake_forces_the_raid_discard_and_loses_two_for_each_actual_discard() {
+fn raiders_wake_after_raid_discard() -> (Game, CardId) {
     let mut game = scenario(P);
     put(&mut game, P, "Raiders' Wake", Zone::Battlefield);
     let creature = put(&mut game, P, "Bear Cub", Zone::Battlefield);
@@ -248,9 +247,49 @@ fn wake_forces_the_raid_discard_and_loses_two_for_each_actual_discard() {
     pass_pair(&mut game);
     assert_eq!(game.actor(), Some(Q));
     act(&mut game, Action::Discard { card });
+    (game, card)
+}
+
+#[test]
+fn wake_forces_the_raid_discard_and_loses_two_for_each_actual_discard() {
+    let (mut game, card) = raiders_wake_after_raid_discard();
     settle(&mut game);
     assert_eq!(game.object_view(card).zone, Zone::Graveyard);
     assert_eq!(game.state.players[Q.index()].life, 18);
+}
+
+#[test]
+fn opposing_copy_of_raiders_wake_still_drains_the_original_discarder() {
+    let (mut game, _) = raiders_wake_after_raid_discard();
+    let [original] = game.state.stack.as_slice() else {
+        panic!("one discard trigger");
+    };
+    assert_eq!(original.controller, P);
+    assert_eq!(original.discard_event.unwrap().player, Q);
+    let trigger = original.id;
+
+    game.state.players[Q.index()].mana = [0, 0, 0, 3, 0, 0];
+    assert_eq!(game.actor(), Some(P));
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(Q));
+    let favor = put(&mut game, Q, "Return the Favor", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: favor });
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    select_target(&mut game, Target::Stack(trigger));
+    finish_targets(&mut game);
+    pay(&mut game);
+    pass_pair(&mut game);
+
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    assert_eq!(copy.controller, Q);
+    assert_eq!(copy.discard_event.unwrap().player, Q);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 20);
+    assert_eq!(game.state.players[Q.index()].life, 18);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 20);
+    assert_eq!(game.state.players[Q.index()].life, 16);
 }
 
 #[test]
