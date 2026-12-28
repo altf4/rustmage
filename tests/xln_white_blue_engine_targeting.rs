@@ -438,16 +438,24 @@ fn exact_creature_stack_incidence_does_not_scan_unrelated_artifact_type_provider
             let mut choices = Vec::new();
             Game::take_characteristic_provider_rows();
             Game::take_characteristic_relation_rows();
-            ability_evaluation::during_visit(branch, || {
-                branch.visit_item_targets(
-                    &packet,
-                    TargetRule::SpellOrAbilityTargetsYouOrControlledCreature,
-                    |target| {
-                        choices.push(target);
-                        false
-                    },
-                );
+            Game::limit_next_legality_check(8 * (width + unrelated_forms + 4));
+            let complete = branch.check_work(|| {
+                ability_evaluation::during_visit(branch, || {
+                    branch.visit_item_targets(
+                        &packet,
+                        TargetRule::SpellOrAbilityTargetsYouOrControlledCreature,
+                        |target| {
+                            choices.push(target);
+                            false
+                        },
+                    );
+                });
             });
+            assert_eq!(
+                complete,
+                Some(()),
+                "scope exceeded its allowance with {width} providers and {unrelated_forms} linked forms",
+            );
             if valid {
                 assert_eq!(choices, vec![Target::Spell(spell)]);
             } else {
