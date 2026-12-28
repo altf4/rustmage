@@ -1,0 +1,61 @@
+{
+  "name": "Tocatli Honor Guard",
+  "catalogue_id": 17360,
+  "oracle_id": "ac946047-4933-4b55-a4eb-85abde1839bb",
+  "facts_sha256": "805f270fbd8f69908cc4c9af19fef5f28550a6a82cc27a7a29db53f1f3a91a03",
+  "physical_metadata_sha256": "ee9227898f37200ee1650858c653ad1174e1ee433543c7a1f7055cf4350fb4a0",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TocatliHonorGuard.java",
+  "java_sha256": "1231d18f276f72fb910dab075781282fdea2f6664a518e2fc5c6d7f9c14a7f0b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ruleModifying/DontCauseTriggerEffect.java",
+      "sha256": "9ff9fdb134f5884e806e3506aeff01948441d721ee84e208b32b3ace6577419e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ixalan-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "a3fc3501-e7bd-4589-98c5-4476258842ea",
+    "set": "xln",
+    "collector_number": "42",
+    "uri": null,
+    "card_api": "https://api.scryfall.com/cards/a3fc3501-e7bd-4589-98c5-4476258842ea",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "2fdc036d01c447f59200422b338ea773eed9f8dc7bf87dddacabe7b733708680",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Axln+lang%3Aen+game%3Apaper&unique=prints&order=set",
+    "response_sha256": "b9c542c5fc11331ba9f27acf7947d898abfa74d2ed99565d1fd4575898a514a4"
+  },
+  "complete": true,
+  "rules_tests": "tests/xln_white_blue_cards.rs::cleric_entry_life_and_sunwing_tapping_follow_their_respective_live_providers"
+}
