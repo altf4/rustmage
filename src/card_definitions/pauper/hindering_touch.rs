@@ -5,11 +5,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             CounterSubject::Targets,
         )],
     ),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::SelfCast,
-        &[Instruction::copy_spell(
-            SpellCopyCount::EarlierSpellsThisTurn,
-        )],
-    )],
+    triggers: &[TriggeredAbility::STORM],
     ..CardRules::EMPTY
 };

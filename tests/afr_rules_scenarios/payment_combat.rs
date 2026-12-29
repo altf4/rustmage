@@ -272,7 +272,7 @@ fn activated_ability_spends_treasure_and_the_copy_uses_zero_units() {
     const COPY_ABILITY: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
-            &[Instruction::CopyTargetAbility { group: 0 }],
+            &[Instruction::COPY_TARGET_ABILITY],
         ),
         ..CardRules::EMPTY
     };

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(generic(2))
         },
         one(TargetRule::YOUR_ABILITY),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        &[Instruction::COPY_TARGET_ABILITY],
     )],
     extras: &CardExtras {
         fixed_entry_counters: &[(CounterKind::Film, 3)],

@@ -183,6 +183,43 @@ fn cauldron_discounts_generic_mana_and_returns_the_exact_dead_body_to_the_bottom
 }
 
 #[test]
+fn cauldron_and_the_dead_source_share_one_graveyard_arrival_in_either_order() {
+    for name in ["Murderous Rider", "Cyclopean Mummy"] {
+        let mut g = scenario(P0);
+        put(&mut g, P0, "The Cauldron of Eternity", Zone::Battlefield);
+        let body = put(&mut g, P0, name, Zone::Battlefield);
+        g.move_object(body, Zone::Graveyard);
+        g.prepare_triggers();
+        let choices: Vec<_> = g
+            .legal_actions()
+            .into_iter()
+            .filter(|action| matches!(action, Action::PutTrigger { .. }))
+            .collect();
+        assert_eq!(choices.len(), 2);
+        let mut exiles = 0;
+        for first in choices {
+            let mut branch_game = g.clone();
+            branch(&mut branch_game, first);
+            order(&mut branch_game);
+            assert_eq!(branch_game.state.stack.len(), 2);
+            pass_pair(&mut branch_game);
+            match branch_game.object_view(body).zone {
+                Zone::Library => {
+                    assert_eq!(branch_game.state.players[0].library.first(), Some(&body))
+                }
+                Zone::Exile => exiles += 1,
+                other => panic!("unexpected first destination {other:?}"),
+            }
+            // The second trigger cannot follow the card back to the same graveyard.
+            branch_game.move_object(body, Zone::Graveyard);
+            settle(&mut branch_game);
+            assert_eq!(branch_game.object_view(body).zone, Zone::Graveyard);
+        }
+        assert_eq!(exiles, usize::from(name == "Cyclopean Mummy"));
+    }
+}
+
+#[test]
 fn adamant_can_return_a_freshly_milled_creature_but_the_fruit_feeds_only_its_caster() {
     for black in [2, 3] {
         let mut g = scenario(P0);

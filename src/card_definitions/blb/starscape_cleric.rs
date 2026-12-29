@@ -1,17 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::SelfOffspring,
-            &[Instruction::copy_tokens_with(
-                Subject::Source,
-                1,
-                CopyExceptions {
-                    base: Some((1, 1)),
-                    ..CopyExceptions::NONE
-                },
-            )],
-        ),
+        TriggeredAbility::OFFSPRING_COPY,
         TriggeredAbility::untargeted(
             TriggerCondition::LifeGained {
                 first_only: false,

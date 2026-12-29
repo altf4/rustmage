@@ -14,7 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             &[
                 Instruction::may(1),
-                Instruction::ExileEventGraveyardCardLinked,
+                Instruction::ExileGraveyardArrival {
+                    from: TriggerObject::Event,
+                    result: ArrivalExile::Link,
+                },
             ],
         ),
     ],

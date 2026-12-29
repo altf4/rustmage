@@ -3,9 +3,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[Instruction::prevent_blocking(Subject::Targets)],
     ),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::SelfCast,
-        &[Instruction::Cascade],
-    )],
+    triggers: &[TriggeredAbility::CASCADE],
     ..CardRules::EMPTY
 };

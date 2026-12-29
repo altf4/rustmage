@@ -20,7 +20,13 @@ const PROVIDER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileDepartedSource, Instruction::gain_life(2)],
+        program: &[
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Only,
+            },
+            Instruction::gain_life(2),
+        ],
     }],
     ..CardRules::EMPTY
 };

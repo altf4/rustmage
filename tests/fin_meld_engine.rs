@@ -645,7 +645,7 @@ fn a_death_instruction_bottoms_both_exact_meld_fronts_in_private_owner_order() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutDepartedSourceOnLibraryBottom],
+            program: &[Instruction::PutDeathOnLibraryBottom(TriggerObject::Source)],
         }],
         ..COMBINED
     };

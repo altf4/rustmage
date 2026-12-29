@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[
         TriggeredAbility::enters(&[Instruction::create_tokens(Card(5237), 2)]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::SelfEvokedEnters,
-            &[Instruction::SacrificeSourceByController],
-        ),
+        TriggeredAbility::EVOKE_SACRIFICE,
     ],
     extras: &CardExtras {
         evoke_costs: &[EVOKE],

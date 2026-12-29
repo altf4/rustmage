@@ -32,7 +32,7 @@ const FORK: CardRules = CardRules {
 const ABILITY_FORK: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::ABILITY),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };

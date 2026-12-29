@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[
-        TriggeredAbility::enters(&[Instruction::Exploit]),
+        TriggeredAbility::EXPLOIT,
         TriggeredAbility::untargeted(
             TriggerCondition::SelfExploits,
             &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(

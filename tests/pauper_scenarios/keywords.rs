@@ -191,6 +191,8 @@ fn extort_offers_white_black_or_decline() {
         "Kingpin's Pet",
         "Syndic of Tithes",
         "Tithe Drinker",
+        // This Freeform case also covers the same ability on a non-Pauper card.
+        "The Kingpin of Crime",
     ] {
         let mut g = scenario(P);
         put(&mut g, P, name, Zone::Battlefield);

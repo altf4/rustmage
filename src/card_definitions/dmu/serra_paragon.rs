@@ -13,7 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::SelfDies),
-        &[Instruction::ExileDepartedSource, Instruction::gain_life(2)],
+        &[
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Only,
+            },
+            Instruction::gain_life(2),
+        ],
     )],
     ..CardRules::EMPTY
 };

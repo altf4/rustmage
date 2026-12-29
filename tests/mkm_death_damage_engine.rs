@@ -125,7 +125,10 @@ const DEATH_OBSERVER: CardRules = CardRules {
             max: 1,
         }),
         program: &[
-            Instruction::ExileEventGraveyardCard,
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Event,
+                result: ArrivalExile::Only,
+            },
             Instruction::return_targets(ReturnSpec::OWNER),
         ],
     }],

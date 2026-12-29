@@ -289,7 +289,7 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
-    fn move_objects_linked_to_exile(
+    pub(super) fn move_objects_linked_to_exile(
         &mut self,
         item: &SpellView,
         ids: &[CardId],

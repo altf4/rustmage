@@ -2,7 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::CANT_BLOCK),
     effect: Effect::Creature(3, 1),
     triggers: &[TriggeredAbility::dies(&[
-        Instruction::ExileDepartedSourceRememberOrSkip(2),
+        Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Source,
+            result: ArrivalExile::RememberOrSkip(2),
+        },
         Instruction::ExileTopLibrary {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(1),

@@ -17,7 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::dies(&[
             Instruction::MayExileDepartedSource { skip: 1 },
-            Instruction::ExileDepartedSourceReflexive { ability: 2 },
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Reflexive(2),
+            },
         ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,

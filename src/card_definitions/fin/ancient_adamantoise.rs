@@ -6,7 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::ward::<3>(),
         TriggeredAbility::dies(&[
-            Instruction::ExileDepartedSource,
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Only,
+            },
             Instruction::create_tapped_tokens(Card(5302), 10),
         ]),
     ],

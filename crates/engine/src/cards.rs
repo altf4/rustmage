@@ -6253,7 +6253,6 @@ pub enum Instruction {
     /// Copy the causing spell with every target fixed to one other controlled creature.
     CopyCastSpellToOtherCreature,
     MayBlightCopyAttacking,
-    CopyPreparedCastSpell,
     /// Exile legal graveyard targets together, then copy the exiled cards and offer free casts.
     ExileTargetsCopyFreeWithBudget {
         mana_value: u64,
@@ -7218,13 +7217,10 @@ pub enum Instruction {
     },
     CopyTargetAbility {
         group: u16,
+        amount: AmountValue,
     },
     /// Copy the selected spell or ability, permitting legal new targets.
     CopyTargetSpellOrAbility {
-        group: u16,
-    },
-    /// Copy the targeted ability once for each unit of the announced X.
-    CopyTargetAbilityX {
         group: u16,
     },
     /// Copy the nonmana activated ability captured by this trigger, if it
@@ -8057,20 +8053,19 @@ pub enum Instruction {
     PreventTargetActivationsWhileTapped,
     /// Return the exact resulting graveyard card captured from this death event.
     ReturnEventCardToHand,
-    /// Exile the exact graveyard card referred to by this ability's event.
-    ExileEventGraveyardCard,
-    /// Exile the exact graveyard event cards and link each actual exile to this ability.
-    ExileEventGraveyardCardLinked,
+    /// Exile surviving graveyard arrivals, including merged components.
+    ExileGraveyardArrival {
+        from: TriggerObject,
+        result: ArrivalExile,
+    },
     /// Exile the exact event permanent, allowing its actual resulting cards to be played this turn.
     ExileEventPermanentPlayThisTurn,
     /// Return the exact battlefield permanent identified by this trigger to its owner's hand.
     ReturnEventPermanentToHand,
-    /// Put the physical cards from this source's actual death on their owner's library bottom.
-    PutDepartedSourceOnLibraryBottom,
+    /// Move the surviving cards from one death to their owner's library in owner order.
+    PutDeathOnLibraryBottom(TriggerObject),
     /// Insert the source's exact surviving death or exile arrivals in their owner's library.
     PutDepartedSourceNthFromTop(u16),
-    /// Move the triggering creature's exact surviving graveyard card(s), in owner order.
-    PutDeathEventOnLibraryBottom,
     /// Attempt to pay the exact death-card cost before returning linked exiles.
     BottomDepartedSourceAndReturnLinkedExile,
     /// Return the exact card(s) produced by the triggering zone change.
@@ -9717,17 +9712,10 @@ pub enum Instruction {
     ExileGraveyardCreaturesUntilSourceLeaves {
         maximum_mana_value: u64,
     },
-    /// Exile the exact graveyard incarnation captured by this source's death trigger.
-    ExileDepartedSource,
-    /// Remember the actual exiled objects from this death, or skip the following block.
-    ExileDepartedSourceRememberOrSkip(usize),
     /// Put the exact targeted exile cards in their owners' graveyards.
     PutExileTargetsIntoGraveyards,
     MayExileDepartedSource {
         skip: usize,
-    },
-    ExileDepartedSourceReflexive {
-        ability: u16,
     },
     ExileBattlefieldUntilSourceLeaves {
         filters: &'static [BattlefieldFilter],
@@ -10575,6 +10563,11 @@ impl Instruction {
         }
     }
 
+    pub const COPY_TARGET_ABILITY: Self = Self::CopyTargetAbility {
+        group: 0,
+        amount: AmountValue::Fixed(1),
+    };
+
     /// Copy the captured spell once, allowing its controller to choose new targets.
     pub const COPY_SPELL: Self = Self::copy_spell(SpellCopyCount::Fixed(1));
 
@@ -11163,6 +11156,7 @@ impl Instruction {
             | Self::ExileTargetTopPlayFree(value)
             | Self::ExileTopCastFree { amount: value, .. }
             | Self::ExileTopChoosePlay { amount: value, .. }
+            | Self::CopyTargetAbility { amount: value, .. }
             | Self::ExileTopLibrary { amount: value, .. }
             | Self::ExileUntilNonlandCastBelowOrHand(value)
             | Self::ExileUntilPermanents { amount: value, .. }
@@ -12596,6 +12590,18 @@ pub enum EndureRecipient {
     Source,
     Entering,
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ArrivalExile {
+    Only,
+    /// Link the actual exiles to this ability (for example, Bag of Holding).
+    Link,
+    /// Remember every resulting card. Skip the dependent effect if none moved.
+    RememberOrSkip(usize),
+    /// "When you do" creates an independent trigger only on an actual exile.
+    Reflexive(u16),
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TriggerObject {
@@ -16028,6 +16034,17 @@ impl TriggeredAbility {
         Self::untargeted(TriggerCondition::SelfAttacks, program)
     }
 
+    pub const fn ward_life<const LIFE: u16>() -> Self {
+        Self::untargeted(
+            TriggerCondition::Ward,
+            const {
+                &[Instruction::ward_costs(
+                    const { &[ResolutionCost::life(AmountValue::Fixed(LIFE))] },
+                )]
+            },
+        )
+    }
+
     pub const fn ward<const GENERIC: u16>() -> Self {
         Self::untargeted(
             TriggerCondition::Ward,
@@ -16038,6 +16055,98 @@ impl TriggeredAbility {
             },
         )
     }
+
+    /// The triggered part of evoke. The alternate casting cost remains separate.
+    pub const EVOKE_SACRIFICE: Self = TriggeredAbility::untargeted(
+        TriggerCondition::SelfEvokedEnters,
+        &[Instruction::SacrificeSourceByController],
+    );
+
+    /// The triggered part of offspring. The additional cost remains on the card.
+    pub const OFFSPRING_COPY: Self = TriggeredAbility::untargeted(
+        TriggerCondition::SelfOffspring,
+        &[Instruction::copy_tokens_with(
+            Subject::Source,
+            1,
+            CopyExceptions {
+                base: Some((1, 1)),
+                ..CopyExceptions::NONE
+            },
+        )],
+    );
+
+    pub const EXPLOIT: Self = TriggeredAbility::enters(&[Instruction::Exploit]);
+
+    /// Both power values are checked again when the ability resolves.
+    pub const MENTOR: Self = TriggeredAbility {
+        condition: TriggerCondition::SelfAttacks,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+            base: &TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
+                predicate: &TargetPredicate::Attacking,
+            },
+            predicate: &TargetPredicate::PowerLessThanSourcePower,
+        })),
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
+    };
+
+    pub const CASCADE: Self =
+        TriggeredAbility::untargeted(TriggerCondition::SelfCast, &[Instruction::Cascade]);
+
+    pub const PERSIST: Self = TriggeredAbility::untargeted(
+        TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceWithoutCounter(
+            CounterKind::MinusOne,
+        )),
+        &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
+    );
+
+    /// The mana spent must exceed power or toughness at both checks.
+    pub const INCREMENT: Self = TriggeredAbility::untargeted(
+        TriggerCondition::ManaSpent {
+            minimum: 0,
+            increment: true,
+            event: &TriggerCondition::SpellCast {
+                relation: CastRelation::You,
+                filter: CastFilter::Any,
+                ordinal: None,
+            },
+        },
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
+    );
+
+    pub const STORM: Self = TriggeredAbility::untargeted(
+        TriggerCondition::SelfCast,
+        &[Instruction::copy_spell(
+            SpellCopyCount::EarlierSpellsThisTurn,
+        )],
+    );
+
+    /// A single hybrid payment, followed by life gain equal to the life lost.
+    pub const EXTORT: Self = TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
+            relation: CastRelation::You,
+            filter: CastFilter::Any,
+            ordinal: None,
+        },
+        &[
+            Instruction::MayPayManaAlternatives {
+                costs: &[
+                    ManaCost::with_symbols(0, &[ChoiceColor::White]),
+                    ManaCost::with_symbols(0, &[ChoiceColor::Black]),
+                ],
+                skip: 1,
+            },
+            Instruction::drain_life(1),
+        ],
+    );
 
     pub const PROWESS: Self = Self::untargeted(
         TriggerCondition::SpellCast {

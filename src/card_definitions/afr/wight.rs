@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::DamagedCreatureDies,
         &[
             Instruction::create_tapped_tokens(Card::from_catalogue_id(5258), 1),
-            Instruction::ExileEventGraveyardCard,
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Event,
+                result: ArrivalExile::Only,
+            },
         ],
     )],
     entry: EntryTapped::Always,

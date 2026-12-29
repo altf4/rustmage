@@ -29,7 +29,7 @@ const GRANT: CardRules = CardRules {
 const FORK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };

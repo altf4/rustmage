@@ -616,6 +616,30 @@ fn jace_reawakened_checks_early_turns_and_copies_later_casts_after_leaving() {
     pay(&mut game);
     resolve(&mut game);
     assert_eq!(game.object_view(jace).zone, Zone::Graveyard);
+
+    // The granted trigger applies to permanent spells as well. Countering
+    // the original leaves the spell copy to resolve as a token.
+    let mut countered = game.clone();
+    let bear = put(&mut countered, player, "Grizzly Bears", Zone::Hand);
+    let cancel = put(&mut countered, player.other(), "Cancel", Zone::Hand);
+    let casts = countered.state.players[player.index()].spells_cast_this_turn;
+    cast(&mut countered, bear, None);
+    advance(&mut countered, |game| {
+        game.state.pending == Pending::Priority
+            && game.state.stack.len() == 2
+            && game.actor() == Some(player.other())
+    });
+    cast(&mut countered, cancel, Some(Target::Spell(bear)));
+    resolve(&mut countered);
+    assert_eq!(countered.object_view(bear).zone, Zone::Graveyard);
+    let copies = tokens(&countered, player, Card::GrizzlyBears);
+    assert_eq!(copies.len(), 1);
+    assert!(countered.state.objects[copies[0] as usize].is_token());
+    assert_eq!(
+        countered.state.players[player.index()].spells_cast_this_turn,
+        casts + 1
+    );
+
     for expected in [16, 12] {
         let next = if expected == 16 {
             shock

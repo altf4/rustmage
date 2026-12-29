@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         copy_activation(
             2,
             TargetRule::YOUR_ABILITY,
-            &[Instruction::CopyTargetAbility { group: 0 }],
+            &[Instruction::COPY_TARGET_ABILITY],
         ),
         copy_activation(
             3,

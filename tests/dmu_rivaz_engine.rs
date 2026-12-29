@@ -30,7 +30,10 @@ const GRANT: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
             targets: TargetPlan::NONE,
-            program: &[Instruction::ExileDepartedSource],
+            program: &[Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Only,
+            }],
         },
     ],
     static_groups: GRAVEYARD,

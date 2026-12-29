@@ -1,9 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::SelfCast,
-        &[Instruction::Cascade],
-    )],
+    triggers: &[TriggeredAbility::CASCADE],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
             sacrifice: true,

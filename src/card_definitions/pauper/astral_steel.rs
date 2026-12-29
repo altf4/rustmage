@@ -3,11 +3,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[Instruction::grow(Subject::Targets, 1, 2)],
     ),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::SelfCast,
-        &[Instruction::copy_spell(
-            SpellCopyCount::EarlierSpellsThisTurn,
-        )],
-    )],
+    triggers: &[TriggeredAbility::STORM],
     ..CardRules::EMPTY
 };

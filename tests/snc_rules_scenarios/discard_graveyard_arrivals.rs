@@ -12,7 +12,10 @@ const COLLECTOR: CardRules = CardRules {
                 one_or_more: true,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ExileEventGraveyardCardLinked],
+            program: &[Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Event,
+                result: ArrivalExile::Link,
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,

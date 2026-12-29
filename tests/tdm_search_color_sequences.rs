@@ -1228,7 +1228,7 @@ fn copied_scaled_trigger_retains_original_total_and_per_target_shares() {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
-            &[Instruction::CopyTargetAbility { group: 0 }],
+            &[Instruction::COPY_TARGET_ABILITY],
         ),
         ..CardRules::EMPTY
     };

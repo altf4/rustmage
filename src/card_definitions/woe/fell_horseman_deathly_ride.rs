@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility::dies(&[
-        Instruction::PutDepartedSourceOnLibraryBottom,
+        Instruction::PutDeathOnLibraryBottom(TriggerObject::Source),
     ])],
     extras: &CardExtras {
         adventure_spell: Some(Card(5552)),

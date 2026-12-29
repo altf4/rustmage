@@ -374,7 +374,7 @@ fn the_dying_back_face_moves_its_exact_graveyard_front_to_its_owner_bottom() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutDepartedSourceOnLibraryBottom],
+            program: &[Instruction::PutDeathOnLibraryBottom(TriggerObject::Source)],
         }],
         ..CardRules::EMPTY
     };
@@ -458,7 +458,7 @@ fn a_death_return_tapped_uses_the_resolving_controller_and_the_exact_graveyard_f
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
-            &[Instruction::CopyTargetAbility { group: 0 }],
+            &[Instruction::COPY_TARGET_ABILITY],
         ),
         ..CardRules::EMPTY
     };

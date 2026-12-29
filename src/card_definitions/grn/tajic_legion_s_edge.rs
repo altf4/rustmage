@@ -3,21 +3,7 @@ const PREVENT: ReplacementSpec = ReplacementSpec::PreventOtherCreatureNoncombatD
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::HASTE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::Filtered {
-                base: &TargetRule::CREATURE,
-                predicate: &TargetPredicate::Attacking,
-            },
-            predicate: &TargetPredicate::PowerLessThanSourcePower,
-        }),
-        program: &[Instruction::put_counters(
-            Subject::Targets,
-            CounterKind::PlusOne,
-            1,
-        )],
-    }],
+    triggers: &[TriggeredAbility::MENTOR],
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Rule,

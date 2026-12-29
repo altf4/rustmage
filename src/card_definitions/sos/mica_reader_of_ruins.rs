@@ -2,12 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::Ward,
-            &[Instruction::ward_costs(&[ResolutionCost::life(
-                AmountValue::Fixed(3),
-            )])],
-        ),
+        TriggeredAbility::ward_life::<3>(),
         TriggeredAbility::untargeted(
             TriggerCondition::SpellCast {
                 relation: CastRelation::You,

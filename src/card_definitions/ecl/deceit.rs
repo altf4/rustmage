@@ -26,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 excluded_kinds: LAND_KIND,
             }],
         },
-        TriggeredAbility::untargeted(
-            TriggerCondition::SelfEvokedEnters,
-            &[Instruction::SacrificeSourceByController],
-        ),
+        TriggeredAbility::EVOKE_SACRIFICE,
     ],
     extras: &CardExtras {
         evoke_costs: &[

@@ -10,7 +10,10 @@ const DIES: CardRules = CardRules {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileDepartedSource,
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Only,
+            },
             Instruction::create_tapped_tokens(TREASURE, 10),
         ],
     }],

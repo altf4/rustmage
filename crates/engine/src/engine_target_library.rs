@@ -1,5 +1,6 @@
 //! Exact target-owner destinations suspended inside the owned resolution.
 use super::*;
+use crate::cards::TriggerObject;
 use crate::cards::{LibraryPosition, OwnerLibraryChoice};
 
 fn destination_at(position: LibraryPosition) -> LibraryDestination {
@@ -56,17 +57,30 @@ pub struct TargetLibraryMovement {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn put_departed_source_on_library_bottom(&mut self, item: &SpellView) -> bool {
-        let Some(movement) = item.source_move.as_ref() else {
-            return false;
+    pub(super) fn put_death_on_library_bottom(
+        &mut self,
+        item: &SpellView,
+        from: TriggerObject,
+    ) -> bool {
+        let (before, merged) = match from {
+            TriggerObject::Source => {
+                let Some(movement) = item.source_move.as_ref() else {
+                    return false;
+                };
+                (movement.before, movement.merged_after.is_some())
+            }
+            TriggerObject::Event => {
+                let Some(event) = item.event_object.as_ref() else {
+                    return false;
+                };
+                let EventObjectFacts::DepartureQuantities(facts) = &event.facts else {
+                    return false;
+                };
+                (event.object, !facts.merged_arrivals.is_empty())
+            }
         };
-        let cards = self.departed_source_in_graveyard(item).collect();
-        self.put_departed_components_in_library(
-            movement.before,
-            movement.merged_after.is_some(),
-            cards,
-            LibraryDestination::Bottom,
-        )
+        let cards = self.surviving_graveyard_arrivals(item, from).collect();
+        self.put_departed_components_in_library(before, merged, cards, LibraryDestination::Bottom)
     }
 
     pub(super) fn departed_source_public_cards<'a>(
@@ -102,31 +116,6 @@ impl Game {
                 LibraryDestination::NthFromTop(position),
             );
         }
-    }
-
-    pub(super) fn put_death_event_on_library_bottom(&mut self, item: &SpellView) {
-        let Some(event) = item.event_object.as_ref() else {
-            return;
-        };
-        let EventObjectFacts::DepartureQuantities(facts) = &event.facts else {
-            return;
-        };
-        let cards = event
-            .graveyard_objects()
-            .filter_map(|reference| {
-                let object = &self.state.objects[reference.card as usize];
-                (object.zone == Zone::Graveyard
-                    && object.is_card()
-                    && object.generation == reference.generation)
-                    .then_some(reference.card)
-            })
-            .collect();
-        self.put_departed_components_in_library(
-            event.object,
-            !facts.merged_arrivals.is_empty(),
-            cards,
-            LibraryDestination::Bottom,
-        );
     }
 
     fn put_departed_components_in_library(

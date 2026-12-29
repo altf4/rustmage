@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::LAND),
             program: &[Instruction::DESTROY],
         },
-        TriggeredAbility::untargeted(
-            TriggerCondition::SelfEvokedEnters,
-            &[Instruction::SacrificeSourceByController],
-        ),
+        TriggeredAbility::EVOKE_SACRIFICE,
     ],
     extras: &CardExtras {
         evoke_costs: &[EVOKE],

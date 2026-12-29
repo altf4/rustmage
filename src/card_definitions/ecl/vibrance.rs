@@ -19,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::gain_life(2),
             ],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::SelfEvokedEnters,
-            &[Instruction::SacrificeSourceByController],
-        ),
+        TriggeredAbility::EVOKE_SACRIFICE,
     ],
     extras: &CardExtras {
         evoke_costs: &[

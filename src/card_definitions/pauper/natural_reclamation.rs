@@ -3,9 +3,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
         &[Instruction::DESTROY],
     ),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::SelfCast,
-        &[Instruction::Cascade],
-    )],
+    triggers: &[TriggeredAbility::CASCADE],
     ..CardRules::EMPTY
 };

@@ -55,7 +55,10 @@ const WATCH_DEATH: CardRules = CardRules {
                 skip: 2,
             },
             Instruction::gain_life(1),
-            Instruction::ExileEventGraveyardCard,
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Event,
+                result: ArrivalExile::Only,
+            },
         ],
     }],
     ..CardRules::EMPTY

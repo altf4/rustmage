@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::LAND),
         program: &[
             Instruction::SetFixedBasicLandType(BasicLandType::Swamp),
-            Instruction::ExileDepartedSource,
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Only,
+            },
         ],
     }],
     ..CardRules::EMPTY

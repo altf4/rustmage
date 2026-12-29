@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::YOUR_ABILITY),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     extras: &CardExtras {
         adventure_parent: Some(Card(4906)),

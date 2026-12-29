@@ -639,23 +639,6 @@ impl Game {
                 .or_rollback("object-backed spell or trigger")
                 .card,
         );
-        self.capture_cast_callbacks_classified(
-            spell,
-            first_trigger,
-            instant_or_sorcery,
-            cast_event,
-            spell_subtypes,
-        );
-    }
-
-    fn capture_cast_callbacks_classified(
-        &mut self,
-        spell: SpellView,
-        first_trigger: usize,
-        instant_or_sorcery: bool,
-        cast_event: Option<CastPaymentEvent>,
-        spell_subtypes: GrantedSubtypes,
-    ) {
         let repeated = self
             .state
             .stack_copy_data
@@ -670,22 +653,12 @@ impl Game {
                     .cloned()
                     .collect::<Vec<_>>()
             });
+        // Repeated triggers, like printed ones, capture the causing spell
+        // below. Their trigger filter determines which casts reach this point.
         for mut trigger in repeated {
             trigger.id = self.next_stack_id();
-            trigger.copy_event = Some(Box::new(CopyEvent {
-                spell: spell.clone(),
-                amount: 1,
-            }));
             self.state.pending_triggers.push(trigger);
         }
-        // Ordinary cast-trigger consumers can refer to permanent spells too.
-        // Capture only for an actual consumer below; delayed instant/sorcery
-        // permissions retain their narrower event population after this loop.
-        let prepared = spell
-            .source
-            .or_rollback("object-backed spell or trigger")
-            .card
-            .is_prepared_face();
         let prior = self.state.players[spell.controller.index()]
             .instant_sorcery_cast_this_turn
             .saturating_sub(1);
@@ -721,7 +694,6 @@ impl Game {
                     // The spell must be captured even when nobody has cast another spell yet.
                     Some(prior)
                 }
-                Instruction::CopyPreparedCastSpell if instant_or_sorcery || prepared => Some(1),
                 Instruction::FlipCoinForCapturedSpell { .. }
                 | Instruction::MayCopyCastSpellWithKeywords(_)
                 | Instruction::MayCopyCastSpellTargetingSource
@@ -838,24 +810,6 @@ impl Game {
             .or_rollback("stack copy data")
             .delayed = retained.into();
         self.release_stack_copy_state();
-    }
-    #[cfg(feature = "test-support")]
-    pub(super) fn test_capture_noninstant_prepared_cast(
-        &mut self,
-        index: usize,
-        first_trigger: usize,
-    ) {
-        let mut spell = self.state.stack[index].clone();
-        // Preserve an actual spell object and stack id, while substituting the
-        // existing prepared-face marker. Classification is explicitly non-instant.
-        spell.source.as_mut().or_rollback("object source").card = Card::test_index(5458);
-        self.capture_cast_callbacks_classified(
-            spell,
-            first_trigger,
-            false,
-            None,
-            GrantedSubtypes::default(),
-        );
     }
     pub(super) fn allocate_spell_copy(
         &mut self,
@@ -1245,25 +1199,6 @@ impl Game {
             .map_or(source.facts.kinds, |_| {
                 self.current_kinds(source.object.card)
             })
-    }
-    /// Codie's trigger refers to the actual spell, not its last known copy.
-    pub(super) fn copy_captured_prepared_spell(&mut self, item: &SpellView) -> bool {
-        let Some(event) = &item.copy_event else {
-            return false;
-        };
-        let Some(expected_source) = event.spell.source else {
-            return false;
-        };
-        if !self.state.stack.iter().any(|spell| {
-            spell.id == event.spell.id
-                && spell
-                    .source
-                    .is_some_and(|source| source.object == expected_source.object)
-                && spell.kind == StackKind::Spell
-        }) {
-            return false;
-        }
-        self.copy_captured_spell(item, true, CapturedSpellModification::None)
     }
     pub(super) fn captured_copy_template<'a>(
         &'a self,

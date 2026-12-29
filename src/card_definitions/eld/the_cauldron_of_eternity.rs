@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
-        &[Instruction::PutDeathEventOnLibraryBottom],
+        &[Instruction::PutDeathOnLibraryBottom(TriggerObject::Event)],
     )],
     activated: &[ActivatedAbility {
         sorcery: true,

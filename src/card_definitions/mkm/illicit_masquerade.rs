@@ -20,7 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ),
             program: &[
-                Instruction::ExileEventGraveyardCard,
+                Instruction::ExileGraveyardArrival {
+                    from: TriggerObject::Event,
+                    result: ArrivalExile::Only,
+                },
                 Instruction::return_targets(ReturnSpec::OWNER),
             ],
         },

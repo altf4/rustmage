@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::PreparedSpell,
             ordinal: None,
         },
-        &[Instruction::CopyPreparedCastSpell],
+        &[Instruction::COPY_SPELL],
     )],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {

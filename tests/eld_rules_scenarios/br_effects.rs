@@ -92,7 +92,7 @@ fn bottoming_follows_the_matched_creature_to_its_owners_library_only_once() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutDeathEventOnLibraryBottom],
+            program: &[Instruction::PutDeathOnLibraryBottom(TriggerObject::Event)],
         }],
         ..CardRules::EMPTY
     };

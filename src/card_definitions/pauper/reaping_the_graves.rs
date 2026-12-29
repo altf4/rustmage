@@ -3,11 +3,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         &[Instruction::RETURN_TO_HAND],
     ),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::SelfCast,
-        &[Instruction::copy_spell(
-            SpellCopyCount::EarlierSpellsThisTurn,
-        )],
-    )],
+    triggers: &[TriggeredAbility::STORM],
     ..CardRules::EMPTY
 };

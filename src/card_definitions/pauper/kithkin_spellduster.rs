@@ -1,12 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceWithoutCounter(
-            CounterKind::MinusOne,
-        )),
-        &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
-    )],
+    triggers: &[TriggeredAbility::PERSIST],
     activated: &[ActivatedAbility::battlefield(
         ActivationCost {
             sacrifice: true,

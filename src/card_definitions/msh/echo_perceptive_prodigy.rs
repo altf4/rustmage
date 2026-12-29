@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::YourAbilityFromSourceKinds {
             kinds: CREATURE_KIND,
         }),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        &[Instruction::COPY_TARGET_ABILITY],
     )],
     ..CardRules::EMPTY
 };

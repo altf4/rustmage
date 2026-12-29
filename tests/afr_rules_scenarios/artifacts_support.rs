@@ -22,7 +22,10 @@ const BAG: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileEventGraveyardCardLinked],
+        program: &[Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Event,
+            result: ArrivalExile::Link,
+        }],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

@@ -11,7 +11,10 @@ const DEATH_CHOICE: CardRules = CardRules {
         program: &[
             Instruction::may_if(OptionalCondition::CanGainLife, 2),
             Instruction::gain_life(1),
-            Instruction::ExileDepartedSource,
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Only,
+            },
         ],
     }],
     ..CardRules::EMPTY

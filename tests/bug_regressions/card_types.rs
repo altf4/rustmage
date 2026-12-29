@@ -257,6 +257,13 @@ fn matching_printed_abilities_share_the_same_typed_rules_across_sets() {
     // abilities and their printed order can differ between the cards.
     for family in [
         &["Sejiri Steppe", "Midvast Protector"][..],
+        &["Boarding Party", "Quandrix, the Proof", "Captured Sunlight"],
+        &["Stormscale Scion", "Astral Steel", "Weather the Storm"],
+        &[
+            "Topiary Lecturer",
+            "Ambitious Augmenter",
+            "Textbook Tabulator",
+        ],
         &["Armored Armadillo", "Cetacean Ops"],
         &[
             "Spectral Snatcher",

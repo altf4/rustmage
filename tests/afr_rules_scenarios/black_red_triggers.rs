@@ -86,7 +86,10 @@ const WIGHT: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tapped_tokens(ZOMBIE, 1),
-            Instruction::ExileEventGraveyardCard,
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Event,
+                result: ArrivalExile::Only,
+            },
         ],
     }],
     ..CardRules::EMPTY

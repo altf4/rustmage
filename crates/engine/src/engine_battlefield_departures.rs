@@ -666,17 +666,17 @@ impl Game {
         event: &ZoneChange,
         program: &[Instruction],
     ) {
-        if program.contains(&Instruction::PutDeathEventOnLibraryBottom)
-            || program.iter().any(|instruction| {
-                matches!(
-                    instruction,
-                    Instruction::ExileTopLibrary {
-                        players: PlayerSet::DepartureOwner,
-                        ..
-                    }
-                )
-            })
-        {
+        if program.contains(&Instruction::PutDeathOnLibraryBottom(
+            crate::cards::TriggerObject::Event,
+        )) || program.iter().any(|instruction| {
+            matches!(
+                instruction,
+                Instruction::ExileTopLibrary {
+                    players: PlayerSet::DepartureOwner,
+                    ..
+                }
+            )
+        }) {
             self.capture_departure_quantities(event);
             return;
         }

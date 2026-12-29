@@ -634,7 +634,7 @@ const ROLL_ON_ENTRY: CardRules = CardRules {
 const COPY_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::YOUR_ABILITY),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };

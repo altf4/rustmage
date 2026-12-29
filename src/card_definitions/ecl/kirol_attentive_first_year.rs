@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 controller: CastRelation::You,
                 triggered_only: true,
             }),
-            &[Instruction::CopyTargetAbility { group: 0 }],
+            &[Instruction::COPY_TARGET_ABILITY],
         )
     }],
     extras: &CardExtras {

@@ -20,7 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::other_in_your_graveyard(0)),
             program: &[
                 Instruction::MayExileDepartedSource { skip: 2 },
-                Instruction::ExileDepartedSourceRememberOrSkip(1),
+                Instruction::ExileGraveyardArrival {
+                    from: TriggerObject::Source,
+                    result: ArrivalExile::RememberOrSkip(1),
+                },
                 Instruction::PutOwnGraveyardTargetsOnTop,
             ],
         },

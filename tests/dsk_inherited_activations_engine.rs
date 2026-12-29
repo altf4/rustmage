@@ -103,7 +103,7 @@ const AURA_MANA: CardRules = CardRules {
 const COPY_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_ABILITY)),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };

@@ -19,7 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     CREATURE_KIND,
                 ))),
             ),
-            Instruction::ExileDepartedSource,
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Only,
+            },
         ]),
     ],
     ..CardRules::EMPTY

@@ -12,7 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
             },
             Instruction::ActivationCannotBeCopied,
-            Instruction::CopyTargetAbilityX { group: 0 },
+            Instruction::CopyTargetAbility {
+                group: 0,
+                amount: AmountValue::ChosenX,
+            },
         ],
     )],
     ..CardRules::EMPTY

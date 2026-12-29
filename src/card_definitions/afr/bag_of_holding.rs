@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             one_or_more: false,
         },
-        &[Instruction::ExileEventGraveyardCardLinked],
+        &[Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Event,
+            result: ArrivalExile::Link,
+        }],
     )],
     activated: &[
         ActivatedAbility::untargeted(

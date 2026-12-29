@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::CREATURE_DIES
         }),
-        &[Instruction::ExileEventGraveyardCardLinked],
+        &[Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Event,
+            result: ArrivalExile::Link,
+        }],
     )],
     activated: &[ActivatedAbility::equip(generic(1))],
     static_groups: &[

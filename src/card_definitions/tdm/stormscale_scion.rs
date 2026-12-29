@@ -13,12 +13,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::SelfCast,
-        &[Instruction::copy_spell(
-            SpellCopyCount::EarlierSpellsThisTurn,
-        )],
-    )],
+    triggers: &[TriggeredAbility::STORM],
     static_groups: GROUPS,
     ..CardRules::EMPTY
 };

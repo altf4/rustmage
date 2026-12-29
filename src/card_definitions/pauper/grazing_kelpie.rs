@@ -1,11 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceWithoutCounter(
-            CounterKind::MinusOne,
-        )),
-        &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
-    )],
+    triggers: &[TriggeredAbility::PERSIST],
     activated: &[ActivatedAbility::battlefield(
         ActivationCost {
             alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Blue])],

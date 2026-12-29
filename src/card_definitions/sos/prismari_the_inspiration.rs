@@ -8,12 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::GrantInstantSorceryStorm { ability: 1 }],
     }],
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::Ward,
-            &[Instruction::ward_costs(&[ResolutionCost::life(
-                AmountValue::Fixed(5),
-            )])],
-        ),
+        TriggeredAbility::ward_life::<5>(),
         TriggeredAbility::untargeted(
             TriggerCondition::Granted(&TriggerCondition::Reflexive),
             &[Instruction::copy_spell(

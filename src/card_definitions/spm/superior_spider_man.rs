@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Reflexive,
-        &[Instruction::ExileEventGraveyardCard],
+        &[Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Event,
+            result: ArrivalExile::Only,
+        }],
     )],
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CascadeFromHand { ability: 1 }],
     }],
     triggers: &[
-        TriggeredAbility::untargeted(TriggerCondition::SelfCast, &[Instruction::Cascade]),
+        TriggeredAbility::CASCADE,
         TriggeredAbility::untargeted(
             TriggerCondition::Granted(&TriggerCondition::Reflexive),
             &[Instruction::Cascade],

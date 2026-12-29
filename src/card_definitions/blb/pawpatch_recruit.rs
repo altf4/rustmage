@@ -3,17 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::TRAMPLE,
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::SelfOffspring,
-            &[Instruction::copy_tokens_with(
-                Subject::Source,
-                1,
-                CopyExceptions {
-                    base: Some((1, 1)),
-                    ..CopyExceptions::NONE
-                },
-            )],
-        ),
+        TriggeredAbility::OFFSPRING_COPY,
         TriggeredAbility {
             condition: TriggerCondition::OpponentTargetsControlledCreature,
             targets: one(TargetRule::OtherThanEventObject {

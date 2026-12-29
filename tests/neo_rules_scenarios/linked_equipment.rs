@@ -12,7 +12,10 @@ const EQUIPMENT: CardRules = CardRules {
             ..DepartureRule::CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileEventGraveyardCardLinked],
+        program: &[Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Event,
+            result: ArrivalExile::Link,
+        }],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

@@ -176,7 +176,7 @@ const COPIER: CardRules = CardRules {
     activated: &[ability(
         ActivationCost::ZERO,
         TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        &[Instruction::COPY_TARGET_ABILITY],
     )],
     ..CardRules::EMPTY
 };

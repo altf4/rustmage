@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             ordinal: None,
         }),
-        &[Instruction::CopyPreparedCastSpell],
+        &[Instruction::COPY_SPELL],
     )],
     activated: &[
         ActivatedAbility {

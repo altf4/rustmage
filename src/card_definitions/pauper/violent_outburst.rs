@@ -7,9 +7,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             0,
         )],
     ),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::SelfCast,
-        &[Instruction::Cascade],
-    )],
+    triggers: &[TriggeredAbility::CASCADE],
     ..CardRules::EMPTY
 };

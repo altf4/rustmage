@@ -627,12 +627,13 @@ impl Game {
                             if ability.program.iter().any(|instruction| {
                                 matches!(
                                     instruction,
-                                    Instruction::ExileEventGraveyardCard
-                                        | Instruction::ExileEventGraveyardCardLinked
-                                        | Instruction::ChooseObjects {
-                                            kind: EffectChoiceKind::ExileDiscardBatchForCast,
-                                            ..
-                                        }
+                                    Instruction::ExileGraveyardArrival {
+                                        from: crate::cards::TriggerObject::Event,
+                                        ..
+                                    } | Instruction::ChooseObjects {
+                                        kind: EffectChoiceKind::ExileDiscardBatchForCast,
+                                        ..
+                                    }
                                 )
                             }) {
                                 let arrivals = group

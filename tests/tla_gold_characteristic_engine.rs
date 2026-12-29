@@ -156,7 +156,10 @@ const SCAVENGE: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::MayExileDepartedSource { skip: 1 },
-                Instruction::ExileDepartedSourceReflexive { ability: 1 },
+                Instruction::ExileGraveyardArrival {
+                    from: TriggerObject::Source,
+                    result: ArrivalExile::Reflexive(1),
+                },
             ],
         },
         TriggeredAbility {

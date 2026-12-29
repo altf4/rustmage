@@ -43,7 +43,10 @@ const GRAVEYARD_COPY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileEventGraveyardCard],
+        program: &[Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Event,
+            result: ArrivalExile::Only,
+        }],
     }],
     ..CardRules::EMPTY
 };

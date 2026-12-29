@@ -30,7 +30,10 @@ const CHOOSER: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::may(1),
-                Instruction::ExileEventGraveyardCardLinked,
+                Instruction::ExileGraveyardArrival {
+                    from: TriggerObject::Event,
+                    result: ArrivalExile::Link,
+                },
             ],
         },
     ],

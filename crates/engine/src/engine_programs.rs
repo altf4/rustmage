@@ -2,6 +2,7 @@
 use super::ability_world::CharacteristicWorld as _;
 use super::*;
 use crate::cards::DrainGain;
+use crate::cards::{ArrivalExile, TriggerObject};
 use crate::cards::{CapturedSpellModification, OptionalCondition};
 use crate::cards::{
     CastFilter, CastTarget, CreatureCastQualifier, LibraryExile, LibraryPickDestination,
@@ -224,41 +225,70 @@ impl LibraryChoice {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn surviving_graveyard_arrivals<'a>(
+        &'a self,
+        item: &'a SpellView,
+        from: TriggerObject,
+    ) -> impl Iterator<Item = CardId> + 'a {
+        // A single trigger can have both a source movement and a separate
+        // event. Never substitute one for the other if a card has moved on.
+        let (movement, event) = match from {
+            TriggerObject::Source => (item.source_move.as_deref(), None),
+            TriggerObject::Event => (None, item.event_object.as_deref()),
+        };
+        movement
+            .into_iter()
+            .filter(|change| change.destination == Zone::Graveyard)
+            .flat_map(|change| change.objects_after())
+            .chain(
+                event
+                    .into_iter()
+                    .flat_map(|event| event.graveyard_objects()),
+            )
+            .filter_map(|arrival| {
+                let card = &self.state.objects[arrival.card as usize];
+                (card.zone == Zone::Graveyard
+                    && card.generation == arrival.generation
+                    && card.is_card())
+                .then_some(arrival.card)
+            })
+    }
+
     pub(super) fn departed_source_in_graveyard<'a>(
         &'a self,
         item: &'a SpellView,
     ) -> impl Iterator<Item = CardId> + 'a {
-        item.source_move
-            .iter()
-            .filter(|event| event.destination == Zone::Graveyard)
-            .flat_map(|event| event.objects_after())
-            .filter(|&object| {
-                self.object_ref(object.card) == object
-                    && self.state.objects[object.card as usize].zone == Zone::Graveyard
-                    && self.state.objects[object.card as usize].is_card()
-            })
-            .map(|object| object.card)
+        self.surviving_graveyard_arrivals(item, TriggerObject::Source)
     }
-    fn exile_departed_source(&mut self, item: &SpellView, remember: bool) -> bool {
-        let ids = self.departed_source_in_graveyard(item).collect::<Vec<_>>();
-        if remember {
+
+    fn exile_graveyard_arrivals(
+        &mut self,
+        item: &SpellView,
+        from: TriggerObject,
+        result: ArrivalExile,
+    ) -> bool {
+        let ids: Vec<_> = self.surviving_graveyard_arrivals(item, from).collect();
+        if matches!(result, ArrivalExile::RememberOrSkip(_)) {
             self.state.active_resolution_mut().milled.clear();
         }
         if ids.is_empty() {
             return false;
         }
-        let events = self.move_objects_raw(&ids, Zone::Exile);
-        if remember {
-            self.state.active_resolution_mut().milled.extend(
-                events
-                    .iter()
-                    .filter(|e| e.moved && e.destination == Zone::Exile)
-                    .flat_map(|e| e.objects_after()),
-            );
-        }
-        let moved = events
+        let events = if result == ArrivalExile::Link {
+            self.move_objects_linked_to_exile(item, &ids, None)
+        } else {
+            self.move_objects_raw(&ids, Zone::Exile)
+        };
+        let arrivals = events
             .iter()
-            .any(|event| event.moved && event.destination == Zone::Exile);
+            .filter(|event| event.moved && event.destination == Zone::Exile);
+        let moved = arrivals.clone().next().is_some();
+        if matches!(result, ArrivalExile::RememberOrSkip(_)) {
+            self.state
+                .active_resolution_mut()
+                .milled
+                .extend(arrivals.flat_map(|event| event.objects_after()));
+        }
         self.finish_zone_events(&events, &[]);
         moved
     }
@@ -2338,9 +2368,10 @@ impl Game {
                 || ability.program.iter().any(|instruction| {
                     matches!(
                         instruction,
-                        Instruction::ExileEventGraveyardCard
-                            | Instruction::ScheduleNextEndStepWithDeathCards { .. }
-                            | Instruction::ExileEventGraveyardCardLinked
+                        Instruction::ExileGraveyardArrival {
+                            from: TriggerObject::Event,
+                            ..
+                        } | Instruction::ScheduleNextEndStepWithDeathCards { .. }
                     )
                 }))
         {
@@ -7110,7 +7141,6 @@ impl Game {
                     | Instruction::CopyTargetSpell { .. }
                     | Instruction::CopyTargetAbility { .. }
                     | Instruction::CopyTargetSpellOrAbility { .. }
-                    | Instruction::CopyTargetAbilityX { .. }
                     | Instruction::MoveCounterBetweenTargets { .. }
                     | Instruction::DamageByGroup { .. }
                     | Instruction::DamageAllTargetsScaled(_)
@@ -7840,11 +7870,6 @@ impl Game {
                 }
                 Instruction::CopyPaidExiledCardsFree { maximum_casts } => {
                     if self.copy_paid_exiled_cards_free(&item, maximum_casts) {
-                        return Ok(());
-                    }
-                }
-                Instruction::CopyPreparedCastSpell => {
-                    if self.copy_captured_prepared_spell(&item) {
                         return Ok(());
                     }
                 }
@@ -10074,27 +10099,14 @@ impl Game {
                         self.move_object(id, Zone::Hand);
                     }
                 }
-                Instruction::ExileEventGraveyardCard
-                | Instruction::ExileEventGraveyardCardLinked => {
-                    let cards: Vec<_> = item
-                        .event_object
-                        .iter()
-                        .flat_map(|event| event.graveyard_objects())
-                        .filter_map(|object| {
-                            let card = &self.state.objects[object.card as usize];
-                            (card.zone == Zone::Graveyard
-                                && card.generation == object.generation
-                                && card.is_card())
-                            .then_some(object.card)
-                        })
-                        .collect();
-                    if !cards.is_empty() {
-                        if matches!(instruction, Instruction::ExileEventGraveyardCardLinked) {
-                            self.exile_objects_linked(&item, &cards);
-                        } else {
-                            let events = self.move_objects_raw(&cards, Zone::Exile);
-                            self.finish_zone_events(&events, &[]);
+                Instruction::ExileGraveyardArrival { from, result } => {
+                    let moved = self.exile_graveyard_arrivals(&item, from, result);
+                    match result {
+                        ArrivalExile::RememberOrSkip(skip) if !moved => {
+                            self.state.active_resolution_mut().pc += skip;
                         }
+                        ArrivalExile::Reflexive(ability) if moved => self.queue_reflexive(&item, ability, None),
+                        _ => {}
                     }
                 }
                 Instruction::ExileEventPermanentPlayThisTurn => {
@@ -10107,17 +10119,14 @@ impl Game {
                         }
                     }
                 }
-                Instruction::PutDepartedSourceOnLibraryBottom => {
-                    self.put_departed_source_on_library_bottom(&item);
+                Instruction::PutDeathOnLibraryBottom(from) => {
+                    self.put_death_on_library_bottom(&item, from);
                 }
                 Instruction::PutDepartedSourceNthFromTop(position) => {
                     self.put_departed_source_nth_from_top(&item, position);
                 }
-                Instruction::PutDeathEventOnLibraryBottom => {
-                    self.put_death_event_on_library_bottom(&item);
-                }
                 Instruction::BottomDepartedSourceAndReturnLinkedExile => {
-                    if self.put_departed_source_on_library_bottom(&item) {
+                    if self.put_death_on_library_bottom(&item, TriggerObject::Source) {
                         self.return_linked_exile(&item, Zone::Hand, false, None, 0);
                     }
                 }
@@ -14317,18 +14326,15 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::CopyTargetAbility { group } => {
-                    if self.copy_target_ability(&item, group, 1) {
+                Instruction::CopyTargetAbility { group, amount } => {
+                    let copies = u64::try_from(self.item_amount(amount, &item))
+                        .capacity("ability copy count exhausted");
+                    if self.copy_target_ability(&item, group, copies) {
                         return Ok(());
                     }
                 }
                 Instruction::CopyTargetSpellOrAbility { group } => {
                     if self.copy_target_spell_or_ability(&item, group) {
-                        return Ok(());
-                    }
-                }
-                Instruction::CopyTargetAbilityX { group } => {
-                    if self.copy_target_ability(&item, group, u64::from(item.x.unwrap_or(0))) {
                         return Ok(());
                     }
                 }
@@ -17767,14 +17773,6 @@ impl Game {
                         },
                         false,
                     ),
-                Instruction::ExileDepartedSource => {
-                    self.exile_departed_source(&item, false);
-                }
-                Instruction::ExileDepartedSourceRememberOrSkip(skip) => {
-                    if !self.exile_departed_source(&item, true) {
-                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
-                    }
-                }
                 Instruction::PutExileTargetsIntoGraveyards => {
                     let ids = item
                         .targets
@@ -17796,11 +17794,6 @@ impl Game {
                         return Ok(());
                     }
                     self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
-                }
-                Instruction::ExileDepartedSourceReflexive { ability } => {
-                    if self.exile_departed_source(&item, false) {
-                        self.queue_reflexive(&item, ability, None);
-                    }
                 }
                 Instruction::ExileTargetUntilSecondTargetLeaves => {
                     let target = |group| {
@@ -20065,7 +20058,6 @@ impl Game {
                             ),
                         ),
                         Instruction::PutSavedCounters { from, subject } => {
-                            use crate::cards::TriggerObject;
                             let counters = match from {
                                 TriggerObject::Event => item.event_object.as_ref()
                                     .and_then(|event| event.facts.departure_counters())

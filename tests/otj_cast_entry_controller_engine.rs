@@ -21,7 +21,7 @@ const COPY_TRIGGER: CardRules = CardRules {
             controller: CastRelation::Opponent,
             triggered_only: true,
         })),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };

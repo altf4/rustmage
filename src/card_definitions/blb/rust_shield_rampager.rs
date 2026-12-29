@@ -1,17 +1,7 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::SelfOffspring,
-        &[Instruction::copy_tokens_with(
-            Subject::Source,
-            1,
-            CopyExceptions {
-                base: Some((1, 1)),
-                ..CopyExceptions::NONE
-            },
-        )],
-    )],
+    triggers: &[TriggeredAbility::OFFSPRING_COPY],
     keywords: Keywords::NO_POWER_LE_TWO_BLOCKERS,
     extras: &CardExtras {
         offspring_cost: Some(generic(2)),

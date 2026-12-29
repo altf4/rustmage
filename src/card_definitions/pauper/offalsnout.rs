@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
             program: &[Instruction::EXILE],
         },
-        TriggeredAbility::untargeted(
-            TriggerCondition::SelfEvokedEnters,
-            &[Instruction::SacrificeSourceByController],
-        ),
+        TriggeredAbility::EVOKE_SACRIFICE,
     ],
     extras: &CardExtras {
         evoke_costs: &[EVOKE],

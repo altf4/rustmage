@@ -7,7 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::dies(&[
             Instruction::mill(PlayerSet::Each, 2),
             Instruction::MayExileDepartedSource { skip: 1 },
-            Instruction::ExileDepartedSourceReflexive { ability: 1 },
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Reflexive(1),
+            },
         ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,

@@ -1092,7 +1092,7 @@ fn nonmana_x_copy_retargets_using_the_captured_value_without_paying_a_second_sac
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
-            &[Instruction::CopyTargetAbility { group: 0 }],
+            &[Instruction::COPY_TARGET_ABILITY],
         ),
         ..CardRules::EMPTY
     };
