@@ -601,7 +601,9 @@ const DAMAGE_SUBTYPE: CardRules = CardRules {
         once_per_turn: false,
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceDealtDamageToCreatureSubtype("Bird"),
+        condition: TriggerCondition::SourceDealtDamageToCreature {
+            any_subtype: &["Bird"],
+        },
         targets: TargetPlan::NONE,
         program: &[Instruction::DestroyEventPermanent],
     }],

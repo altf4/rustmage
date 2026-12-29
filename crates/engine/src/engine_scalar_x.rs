@@ -1517,12 +1517,6 @@ impl Game {
                 };
                 *amount
             }
-            AmountValue::CreatureCombatDamageAmount => {
-                item.creature_combat_event
-                    .as_ref()
-                    .or_rollback("equipped combat damage event")
-                    .amount
-            }
             AmountValue::PaidSourceCounterQuantity(kind) => item
                 .source_counter_payment
                 .filter(|payment| payment.paid && payment.kind == kind)

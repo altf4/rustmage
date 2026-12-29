@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceCombatDamageToPlayer,
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(5),

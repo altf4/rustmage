@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::grow(Subject::Source, 1, 1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SourceCombatDamageToPlayer,
+            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },

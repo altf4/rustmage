@@ -1959,7 +1959,6 @@ impl Game {
             | AmountValue::ResolutionRemovedCounters
             | AmountValue::PlusOneCountersPutOnControlledCreaturesThisTurn
             | AmountValue::ManaAbilityOutput
-            | AmountValue::CreatureCombatDamageAmount
             | AmountValue::DepartureCounterCount(_)
             | AmountValue::DeathEventControlledAuras
             | AmountValue::DeathEventPower

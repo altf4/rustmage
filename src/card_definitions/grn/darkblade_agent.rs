@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: Some(1),
                 maximum: None,
             },
-            event: &TriggerCondition::SourceCombatDamageToPlayer,
+            event: &TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],

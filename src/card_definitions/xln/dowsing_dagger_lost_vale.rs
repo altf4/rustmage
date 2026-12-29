@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AttachedDealtCombatDamageToPlayer,
+            condition: TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
             targets: TargetPlan::NONE,
             program: &[Instruction::may(1), Instruction::TransformSource],
         },

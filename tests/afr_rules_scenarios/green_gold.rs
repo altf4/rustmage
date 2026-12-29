@@ -384,12 +384,7 @@ fn actual_graveyard_exiles_are_counted_separately_for_counters_and_life() {
     const RULES: CardRules = CardRules {
         effect: Effect::Creature(3, 3),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
+            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             targets: TargetPlan::Single(TargetSpec {
                 rule: TargetRule::graveyard(0, TargetRelation::DamagedPlayer),
                 min: 0,

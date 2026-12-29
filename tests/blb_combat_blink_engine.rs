@@ -33,15 +33,7 @@ const DELAYED_PROVIDER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const PLAYER_DAMAGE: TriggerCondition = TriggerCondition::PlayerDamaged {
-    subject: DamageSubject::Creatures {
-        filter: CreatureFilter::YOURS,
-        qualification: DamageQualification::Any,
-    },
-    combat_only: true,
-    opponent_only: false,
-    one_or_more: false,
-};
+const PLAYER_DAMAGE: TriggerCondition = TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER;
 
 const PLAYER_DAMAGE_PROVIDER: CardRules = CardRules {
     effect: Effect::Permanent,

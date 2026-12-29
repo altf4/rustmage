@@ -1,11 +1,6 @@
 // Pinned Oracle and full XMage class: each controlled artifact creature owns
 // the combat-damage trigger, including this source and artifact creature tokens.
-const PLAYER_HIT: TriggerCondition = TriggerCondition::PlayerDamaged {
-    subject: DamageSubject::Source,
-    combat_only: true,
-    opponent_only: false,
-    one_or_more: false,
-};
+const PLAYER_HIT: TriggerCondition = TriggerCondition::COMBAT_DAMAGE_TO_PLAYER;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     static_groups: &[StaticAbilityGroup {

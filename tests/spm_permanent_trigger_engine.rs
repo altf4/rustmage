@@ -5,12 +5,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const DEALT_TO_PLAYER: TriggerCondition = TriggerCondition::PlayerDamaged {
-    subject: DamageSubject::Source,
-    combat_only: true,
-    opponent_only: false,
-    one_or_more: false,
-};
+const DEALT_TO_PLAYER: TriggerCondition = TriggerCondition::COMBAT_DAMAGE_TO_PLAYER;
 
 const PRIVATE_LOOK: &[Instruction] =
     &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(

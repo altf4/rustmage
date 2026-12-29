@@ -2,15 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Creatures {
-                filter: CreatureFilter::YOURS,
-                qualification: DamageQualification::Any,
-            },
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokens {
             players: PlayerSet::Controller,

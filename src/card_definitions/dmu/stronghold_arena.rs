@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureCombatDamagePlayerCohort,
+            condition: TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),

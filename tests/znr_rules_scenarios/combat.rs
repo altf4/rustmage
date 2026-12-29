@@ -53,15 +53,7 @@ const ATTACKED_PLAYERS_LOSE: CardRules = CardRules {
 const COMBAT_LIFE: CardRules = CardRules {
     effect: Effect::Creature(2, 6),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Creatures {
-                filter: CreatureFilter::YOURS,
-                qualification: DamageQualification::Any,
-            },
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[Instruction::GainLifeForDamageEventPlayers],
     }],

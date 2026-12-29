@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceDealtDamageToOpponent,
+        condition: TriggerCondition::DAMAGE_TO_OPPONENT,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may(2),

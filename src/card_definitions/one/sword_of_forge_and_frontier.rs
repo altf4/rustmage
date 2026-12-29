@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedDealtCombatDamageToPlayer,
+        condition: TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::exile_and_play_this_turn(2),

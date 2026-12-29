@@ -7,15 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Creatures {
-                    filter: CreatureFilter::YOURS,
-                    qualification: DamageQualification::Any,
-                },
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: true,
-            },
+            condition: TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },

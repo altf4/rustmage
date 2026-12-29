@@ -4,9 +4,12 @@ use rustmage_core::{cards::*, engine::*};
 const DRAW: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(&[
-            "Wolf", "Werewolf",
-        ]),
+        condition: TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::ControlledSubtypes(&["Wolf", "Werewolf"]),
+            combat_only: true,
+            opponent_only: false,
+            one_or_more: false,
+        },
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
     }],

@@ -37,7 +37,7 @@ const LOYALTY: CardRules = CardRules {
 };
 const BOUNCE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureCombatDamagePlayerCohort,
+        condition: TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayReturnCombatDamageContributor,

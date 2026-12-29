@@ -441,25 +441,18 @@ impl Game {
                     | TriggerCondition::ControlledSpellDealsDamage
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                     | TriggerCondition::ControlledCombatDamageCohort(_)
-                    | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
-                    | TriggerCondition::ControlledCreatureCombatDamageOpponentCohort
-                    | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
-                    | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                     | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
                     | TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker
                     | TriggerCondition::ControlledDeathtouchCreatureDamagesPlayerOrPlaneswalker
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                     | TriggerCondition::SourceDealtDamage
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
-                    | TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
                     | TriggerCondition::SourceDealtDamageToCreature { .. }
                     | TriggerCondition::SourceDealtDamageToPlaneswalker
-                    | TriggerCondition::SourceDealtDamageToOpponent
                     | TriggerCondition::SourceDealtCombatDamage
                     | TriggerCondition::SourceDealtCombatDamageToCreature
                     | TriggerCondition::AttachedDealtCombatDamage
                     | TriggerCondition::AttachedDealtCombatDamageToCreature
-                    | TriggerCondition::AttachedDealtCombatDamageToPlayer
                     | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
                     | TriggerCondition::ControlledCreatureCombatDamageOwnTurn
             )

@@ -1365,6 +1365,19 @@ fn driven_and_despair_grant_exact_creature_cohorts_two_combat_triggers() {
     pass_pair(&mut game);
     act(&mut game, Action::FinishBlockers);
     pass_pair(&mut game);
+    let grants: Vec<_> = game
+        .state
+        .ordering_triggers
+        .iter()
+        .chain(&game.state.pending_triggers)
+        .chain(&game.state.stack)
+        .filter_map(|item| item.attachment_trigger.as_deref())
+        .collect();
+    assert_eq!(grants.len(), 4);
+    for grant in grants {
+        assert_eq!(grant.defender, Some(player.other()));
+        assert!([first, second].contains(&grant.recipient.card));
+    }
     for _ in 0..24 {
         if game.state.stack.is_empty()
             && game.state.resolving.is_none()

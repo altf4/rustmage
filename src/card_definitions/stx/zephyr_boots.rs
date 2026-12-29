@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::AttachSource],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedDealtCombatDamageToPlayer,
+        condition: TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1), Instruction::discard(1)],
     }],

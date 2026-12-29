@@ -19,12 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: false,
-            opponent_only: true,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::DAMAGE_TO_OPPONENT,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may(2),

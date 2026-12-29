@@ -255,8 +255,9 @@ impl Game {
                             | TriggerCondition::LibrarySearched { .. }
                             | TriggerCondition::DiscoveredYou
                             | TriggerCondition::CaseSolved(_)
+                            | TriggerCondition::SourceDealtCombatDamage
+                            | TriggerCondition::AttachedDealtCombatDamage
                             | TriggerCondition::PlayerDamaged { .. }
-                            | TriggerCondition::AttachedDealtCombatDamageToPlayer
                             | TriggerCondition::AttachedPlayerDamaged
                             | TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
                             | TriggerCondition::CombatDamageToController

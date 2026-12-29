@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            event: &TriggerCondition::SourceCombatDamageToPlayer,
+            event: &TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             guard: StepGuard::Expression {
                 value: StatValue::ControllerHandSize,
                 minimum: None,

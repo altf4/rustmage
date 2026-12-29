@@ -352,7 +352,7 @@ const SURVEIL_COMBAT: CardRules = CardRules {
                 minimum: Some(1),
                 maximum: None,
             },
-            event: &TriggerCondition::SourceCombatDamageToPlayer,
+            event: &TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
@@ -842,7 +842,7 @@ fn graveyard_exile_casts_with_any_type_and_returns_only_its_retained_cohort() {
 const STEAL_DAMAGE_LIBRARY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceCombatDamageToPlayer,
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[Instruction::SelectPlayerLibraryFaceDownCast {
             player: PlayerSet::DamagedPlayer,

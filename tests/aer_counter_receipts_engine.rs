@@ -31,7 +31,7 @@ const SKYSHIP: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceCombatDamageToPlayer,
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
             TargetRule::PLAYER,
             TargetRule::permanent(0, TargetRelation::Any),

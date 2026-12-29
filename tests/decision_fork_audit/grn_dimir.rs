@@ -108,7 +108,7 @@ fn graveyard_cast_selection(audit: &mut Audit) {
 fn combat_library_selection(audit: &mut Audit) {
     const THIEF: CardRules = CardRules {
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::SourceCombatDamageToPlayer,
+            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             targets: TargetPlan::NONE,
             program: &[Instruction::SelectPlayerLibraryFaceDownCast {
                 player: PlayerSet::DamagedPlayer,

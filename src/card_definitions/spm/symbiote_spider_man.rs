@@ -1,10 +1,5 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const DAMAGE: TriggerCondition = TriggerCondition::PlayerDamaged {
-    subject: DamageSubject::Source,
-    combat_only: true,
-    opponent_only: false,
-    one_or_more: false,
-};
+const DAMAGE: TriggerCondition = TriggerCondition::COMBAT_DAMAGE_TO_PLAYER;
 const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
     LibraryLook::Amount(AmountValue::DamageEventAmount),
     LibrarySelectionSpec {

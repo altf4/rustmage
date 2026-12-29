@@ -11,12 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
+            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             targets: one(TargetRule::Object(ObjectTarget {
                 kinds: 4 | 8,
                 max_mana: 3,

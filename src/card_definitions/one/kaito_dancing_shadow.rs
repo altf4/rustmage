@@ -16,7 +16,7 @@ const LOYALTY: ActivatedAbility = ActivatedAbility {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureCombatDamagePlayerCohort,
+        condition: TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayReturnCombatDamageContributor,

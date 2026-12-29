@@ -5,7 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         colored: [0, 1, 0, 0, 0, 0],
     })],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(&["Ninja", "Rogue"]),
+        condition: TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::ControlledSubtypes(&["Ninja", "Rogue"]),
+            combat_only: true,
+            opponent_only: false,
+            one_or_more: true,
+        },
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
     }],

@@ -2,12 +2,7 @@ use super::*;
 
 mod lifetimes;
 
-const HIT: TriggerCondition = TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
-    subject: DamageSubject::Source,
-    combat_only: false,
-    opponent_only: true,
-    one_or_more: false,
-});
+const HIT: TriggerCondition = TriggerCondition::Granted(&TriggerCondition::DAMAGE_TO_OPPONENT);
 const BENEFIT: TriggeredAbility = TriggeredAbility {
     condition: HIT,
     targets: TargetPlan::NONE,

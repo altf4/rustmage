@@ -11238,10 +11238,7 @@ pub enum AmountValue {
     SourceEquipmentCount,
     /// Effective Auras and Equipment attached to the exact source, or departure LKI.
     SourceAuraOrEquipmentCount,
-    #[allow(
-        dead_code,
-        reason = "Core quantity is scenario-tested while its consumer cards remain gated"
-    )]
+    /// Actual damage captured by the triggering source, recipient, or combat cohort.
     DamageEventAmount,
     /// Last battlefield mana value saved by a granted departure trigger.
     DepartureManaValue,
@@ -11290,8 +11287,6 @@ pub enum AmountValue {
     /// Last battlefield mana value of the permanent that was actually sacrificed.
     SacrificeEventManaValue,
     DeathEventCounterTotal,
-    /// Damage dealt by the equipped creature in one completed combat batch.
-    CreatureCombatDamageAmount,
     #[allow(
         dead_code,
         reason = "Core quantity is scenario-tested while its consumer cards remain gated"
@@ -14006,6 +14001,13 @@ pub enum DamageSubject {
     },
 }
 
+impl DamageSubject {
+    pub const YOUR_CREATURES: Self = Self::Creatures {
+        filter: CreatureFilter::YOURS,
+        qualification: DamageQualification::Any,
+    };
+}
+
 /// Qualifying sources at the time they actually dealt damage to a permanent.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -14632,38 +14634,23 @@ pub enum TriggerCondition {
     ControlledInstantSorceryDamagesOpponentOrBattle,
     /// Once per controlled spell that deals positive damage in a simultaneous event.
     ControlledSpellDealsDamage,
-    /// One occurrence per matching creature recipient in this source's damage batch.
-    SourceDealtDamageToCreatureSubtype(&'static str),
     /// Per damaged creature. An empty slice accepts all creatures, otherwise at least one subtype must match.
     SourceDealtDamageToCreature {
         any_subtype: &'static [&'static str],
     },
     /// One event per exact planeswalker this source deals actual damage to.
     SourceDealtDamageToPlaneswalker,
-    /// One occurrence per opponent actually dealt damage by this exact source.
-    SourceDealtDamageToOpponent,
     SourceDealtCombatDamage,
     /// One event per creature this source dealt positive combat damage to.
     SourceDealtCombatDamageToCreature,
-    /// One occurrence per player this exact source damages in combat.
-    SourceCombatDamageToPlayer,
     SourceCombatDamagePlayerOrPlaneswalker,
     /// One occurrence per player or Battle this creature damages in a combat damage event.
     SourceCombatDamagePlayerOrBattle,
     /// One occurrence per player or Battle damaged by controlled creatures of this subtype.
     ControlledCombatDamageCohort(&'static str),
-    /// One exact cohort per player damaged by one or more controlled creatures.
-    ControlledCreatureCombatDamagePlayerCohort,
-    /// One event per opponent dealt simultaneous combat damage by creatures you control.
-    ControlledCreatureCombatDamageOpponentCohort,
-    /// One event per damaged player for creatures of any listed subtype.
-    ControlledSubtypeCombatDamagePlayerCohort(&'static [&'static str]),
-    /// One event per qualifying controlled damage source and player, including simultaneous combat hits.
-    ControlledSubtypeCombatDamagePlayerPerSource(&'static [&'static str]),
     AttachedDealtCombatDamage,
     /// One event per creature the bearer dealt positive combat damage to.
     AttachedDealtCombatDamageToCreature,
-    AttachedDealtCombatDamageToPlayer,
     /// One occurrence per player or Battle damaged by this attachment's creature.
     AttachedDealtCombatDamageToPlayerOrBattle,
     ControlledCreatureCombatDamageOwnTurn,
@@ -15252,6 +15239,47 @@ pub enum TriggerLimit {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TriggerCondition {
+    /// One occurrence per player this source damages in combat.
+    pub const COMBAT_DAMAGE_TO_PLAYER: Self = Self::PlayerDamaged {
+        subject: DamageSubject::Source,
+        combat_only: true,
+        opponent_only: false,
+        one_or_more: false,
+    };
+    pub const ATTACHED_COMBAT_DAMAGE_TO_PLAYER: Self = Self::PlayerDamaged {
+        subject: DamageSubject::Attached,
+        combat_only: true,
+        opponent_only: false,
+        one_or_more: false,
+    };
+    pub const DAMAGE_TO_OPPONENT: Self = Self::PlayerDamaged {
+        subject: DamageSubject::Source,
+        combat_only: false,
+        opponent_only: true,
+        one_or_more: false,
+    };
+
+    /// One trigger per dealer, even in the same combat damage step.
+    pub const YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER: Self = Self::PlayerDamaged {
+        subject: DamageSubject::YOUR_CREATURES,
+        combat_only: true,
+        opponent_only: false,
+        one_or_more: false,
+    };
+    /// One trigger per recipient with every contributing dealer.
+    pub const YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE: Self = Self::PlayerDamaged {
+        subject: DamageSubject::YOUR_CREATURES,
+        combat_only: true,
+        opponent_only: false,
+        one_or_more: true,
+    };
+    pub const YOUR_CREATURES_COMBAT_DAMAGE_TO_OPPONENT_ONCE: Self = Self::PlayerDamaged {
+        subject: DamageSubject::YOUR_CREATURES,
+        combat_only: true,
+        opponent_only: true,
+        one_or_more: true,
+    };
+
     pub const fn enters_you(predicate: EntryPredicate) -> Self {
         Self::Enters {
             relation: CastRelation::You,

@@ -760,7 +760,7 @@ fn a_resolving_spell_grants_keyword_and_combat_trigger_to_the_same_current_creat
             }],
         ),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::SourceCombatDamageToPlayer),
+            condition: TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         }],

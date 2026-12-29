@@ -27,15 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(3),
-                event: &TriggerCondition::PlayerDamaged {
-                    subject: DamageSubject::Creatures {
-                        filter: CreatureFilter::YOURS,
-                        qualification: DamageQualification::Any,
-                    },
-                    combat_only: true,
-                    opponent_only: false,
-                    one_or_more: false,
-                },
+                event: &TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER,
             },
             targets: TargetPlan::NONE,
             program: &[

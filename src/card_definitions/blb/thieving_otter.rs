@@ -2,12 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: false,
-            opponent_only: true,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::DAMAGE_TO_OPPONENT,
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
     }],

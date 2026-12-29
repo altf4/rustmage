@@ -77,7 +77,7 @@ fn hand_reveal_and_exile_fallback_are_exclusive_exact_choices() {
 const COMBAT_LOOK: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedDealtCombatDamageToPlayer,
+        condition: TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::SelectLibraryToExileRemember(LibrarySelectionEffect {
@@ -88,7 +88,7 @@ const COMBAT_LOOK: CardRules = CardRules {
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Amount(AmountValue::CreatureCombatDamageAmount),
+                look: LibraryLook::Amount(AmountValue::DamageEventAmount),
                 destination: LibraryPickDestination::Exile,
                 public: false,
                 maximum_mana_value: None,
@@ -194,12 +194,7 @@ const REVEAL_AFTER_DAMAGE: CardRules = CardRules {
         once_per_turn: false,
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: false,
-            opponent_only: true,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::DAMAGE_TO_OPPONENT,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may(2),

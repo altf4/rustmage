@@ -56,7 +56,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
     ],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SourceDealtDamageToOpponent),
+        condition: TriggerCondition::Granted(&TriggerCondition::DAMAGE_TO_OPPONENT),
         targets: TargetPlan::NONE,
         program: &[Instruction::LoseGame(PlayerSet::DamagedPlayer)],
     }],

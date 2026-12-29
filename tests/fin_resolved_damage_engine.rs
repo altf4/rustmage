@@ -9,12 +9,7 @@ const STAGGER: CardRules = CardRules {
         .union(Keywords::TRAMPLE)
         .union(Keywords::LIFELINK),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[Instruction::DoubleDamageToDamagedPlayerUntilNextTurn],
     }],

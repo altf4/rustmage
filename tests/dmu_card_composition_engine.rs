@@ -18,12 +18,7 @@ const AURA: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            }),
+            condition: TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },
@@ -124,7 +119,7 @@ const ARENA: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureCombatDamagePlayerCohort,
+            condition: TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),

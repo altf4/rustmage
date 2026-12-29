@@ -25,7 +25,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(&["Cat"]),
+        condition: TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::ControlledSubtypes(&["Cat"]),
+            combat_only: true,
+            opponent_only: false,
+            one_or_more: true,
+        },
         targets: TargetPlan::up_to(
             1,
             TargetRule::permanent(16 | 32, TargetRelation::DamagedPlayer),

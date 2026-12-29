@@ -346,10 +346,26 @@ impl Game {
             .push(grant);
     }
     /// Preserve each active grant's exact recipient, slot and timestamp.
+    /// Damage redirection changes the recipient, not the defending player
+    /// named by a granted ability. Share one attack lookup for the batch.
+    pub(super) fn combat_damage_grant(
+        &self,
+        grant: TemporaryAbilityView,
+        attackers: &std::cell::OnceCell<linear::IdIndex>,
+    ) -> AttachmentTriggerView {
+        let defender = ability_evaluation::query_attacker(self, grant.recipient.card, attackers)
+            .and_then(|attack| attack.defender);
+        AttachmentTriggerView {
+            defender: Some(self.defending_player_for_attack(defender)),
+            ..grant.context()
+        }
+    }
+
     pub(super) fn temporary_damage_trigger_sources(
         &self,
         matches: impl Fn(TriggerCondition) -> bool,
     ) -> Vec<(ObjectView, AttachmentTriggerView, usize)> {
+        let attackers = std::cell::OnceCell::new();
         self.state
             .temporary_abilities
             .iter()
@@ -372,7 +388,21 @@ impl Game {
                         grant.ability,
                         Some(grant.timestamp),
                     )
-                    .then(|| (recipient, grant.context(), index))
+                    .then(|| {
+                        let context = if matches!(
+                            condition,
+                            TriggerCondition::PlayerDamaged {
+                                subject: DamageSubject::Source,
+                                combat_only: true,
+                                ..
+                            }
+                        ) {
+                            self.combat_damage_grant(*grant, &attackers)
+                        } else {
+                            grant.context()
+                        };
+                        (recipient, context, index)
+                    })
             })
             .collect()
     }

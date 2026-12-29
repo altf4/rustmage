@@ -4,12 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::CommittedCrimeThisTurn,
-            event: &TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
+            event: &TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         },
         targets: TargetPlan::NONE,
         program: &[

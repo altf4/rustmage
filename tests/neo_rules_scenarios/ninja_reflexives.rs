@@ -3,12 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const HIT_PLAYER: TriggerCondition = TriggerCondition::PlayerDamaged {
-    subject: DamageSubject::Source,
-    combat_only: true,
-    opponent_only: false,
-    one_or_more: false,
-};
+const HIT_PLAYER: TriggerCondition = TriggerCondition::COMBAT_DAMAGE_TO_PLAYER;
 
 const COUNTER_NINJA: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceDealtDamageToOpponent,
+        condition: TriggerCondition::DAMAGE_TO_OPPONENT,
         targets: TargetPlan::NONE,
         program: &[Instruction::sacrifice(
             PlayerSet::Controller,
