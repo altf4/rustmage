@@ -16,15 +16,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::ActivationX,
             Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::Matching(&[CreatureFilter {
+            Instruction::put_group_counters(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     subtype: Some("Merfolk"),
                     ..CreatureFilter::YOURS
                 }]),
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: false,
-            },
+                CounterKind::PlusOne,
+                1,
+            ),
         ],
         sorcery: false,
         once_per_turn: false,

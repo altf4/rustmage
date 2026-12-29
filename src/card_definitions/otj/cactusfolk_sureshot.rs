@@ -19,10 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrantCreaturesWithPowerAtLeast {
-                filter: CreatureFilter::OTHER_YOURS,
-                minimum: 4,
-                keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_OTHER_CREATURES,
+                predicates: &[TargetPredicate::PowerAtLeast(4)],
+                effect: BattlefieldGroupEffect::Grant(Keywords::TRAMPLE.union(Keywords::HASTE)),
             }],
         },
     ],

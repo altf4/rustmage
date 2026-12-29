@@ -9,12 +9,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card(5318), 1),
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::YOURS,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: false,
-            },
+            Instruction::put_group_counters(
+                BattlefieldGroup::YOUR_CREATURES,
+                CounterKind::PlusOne,
+                1,
+            ),
         ],
     }],
     deck_limit: None,

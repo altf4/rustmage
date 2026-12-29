@@ -42,13 +42,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::GrantCreatureKeywordAbilities {
-                filter: CreatureFilter {
+            program: &[Instruction::affect_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     tokens: Some(true),
                     ..CreatureFilter::YOURS
-                },
-                keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
-            }],
+                }]),
+                BattlefieldGroupEffect::GrantAbilities(
+                    Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
+                ),
+            )],
             ..ABILITY
         },
     ],

@@ -2,9 +2,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::UntapPlayerCreatures(PlayerSet::Controller),
-            Instruction::grow_creatures(
-                CreatureSet::Matching(&[CreatureFilter {
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            ),
+            Instruction::grow_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     keyword: Keywords::FLYING,
                     ..CreatureFilter::YOURS
                 }]),

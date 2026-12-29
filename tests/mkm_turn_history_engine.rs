@@ -199,11 +199,14 @@ const EXILE_CREATURE_CARD: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DEAL_DAMAGE: ActivatedAbility = ActivatedAbility {
-    program: &[Instruction::DamageControlled {
-        players: Some(PlayerSet::Opponent),
-        controllers: PlayerSet::Opponent,
-        kinds: 1,
-        amount: AmountValue::Fixed(1),
+    program: &[Instruction::AffectBattlefieldGroup {
+        group: BattlefieldGroup::OPPOSING_CREATURES,
+        predicates: &[],
+        effect: BattlefieldGroupEffect::Damage {
+            amount: AmountValue::Fixed(1),
+            players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+            target_amount: 0,
+        },
     }],
     ..ACTIVATION
 };

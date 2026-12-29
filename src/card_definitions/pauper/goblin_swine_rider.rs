@@ -4,11 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfBecomesBlocked,
         targets: TargetPlan::NONE,
         program: &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter::CREATURE],
+            group: BattlefieldGroup::CREATURES,
             predicates: &[TargetPredicate::AttackingOrBlocking],
             effect: BattlefieldGroupEffect::Damage {
                 amount: AmountValue::Fixed(2),
-                players: None,
+                players: GroupDamagePlayers::None,
                 target_amount: 0,
             },
         }],

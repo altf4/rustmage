@@ -45,7 +45,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 opponent_only: true,
             }),
             &[
-                Instruction::TapPlayerPermanents(PlayerSet::Targeted),
+                Instruction::affect_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 0,
+                    },
+                    BattlefieldGroupEffect::Tap,
+                ),
                 Instruction::SkipNextUntapStep(PlayerSet::Targeted),
             ],
         ),

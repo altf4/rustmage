@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
-            &[BattlefieldFilter {
+        program: &[Instruction::grant_group(
+            BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Phyrexian"),
                 ..BattlefieldFilter::YOURS
-            }],
-            BattlefieldGroupEffect::Grant(Keywords::MENACE),
+            }]),
+            Keywords::MENACE,
         )],
     }],
     static_groups: &[StaticAbilityGroup {

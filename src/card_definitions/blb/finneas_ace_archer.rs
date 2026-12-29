@@ -7,8 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::Matching(&[
+            Instruction::put_group_counters(
+                BattlefieldGroup::Creatures(&[
                     CreatureFilter {
                         tokens: Some(true),
                         ..CreatureFilter::OTHER_YOURS
@@ -18,10 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ..CreatureFilter::OTHER_YOURS
                     },
                 ]),
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: false,
-            },
+                CounterKind::PlusOne,
+                1,
+            ),
             Instruction::If {
                 guard: StepGuard::Threshold {
                     value: StepValue::TotalCreaturePower,

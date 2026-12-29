@@ -200,14 +200,15 @@ fn group_counters_include_kindred_and_exclude_only_the_exact_source() {
             cost: ActivationCost::ZERO,
             targets: TargetPlan::NONE,
             program: &[Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter {
+                group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Goblin"),
                     ..BattlefieldFilter::YOURS
-                }],
+                }]),
                 predicates: &[TargetPredicate::OtherThanSource],
                 effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::Fixed(1),
+                    remember: false,
                 },
             }],
             sorcery: false,

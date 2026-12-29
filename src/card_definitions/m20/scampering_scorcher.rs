@@ -5,16 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card::from_catalogue_id(10915), 2),
-            Instruction::BoostControlledPermanents {
-                filter: ControlledPermanentFilter {
-                    subtype: Some("Elemental"),
-                    ..ControlledPermanentFilter::ANY
-                },
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::HASTE,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_PERMANENTS,
+                predicates: &[TargetPredicate::Subtype("Elemental")],
+                effect: BattlefieldGroupEffect::Grant(Keywords::HASTE),
             },
         ],
     }],

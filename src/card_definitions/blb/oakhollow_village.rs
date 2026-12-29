@@ -44,16 +44,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..TAP.cost
             },
             program: &[Instruction::AffectBattlefieldGroup {
-                filters: &[
+                group: BattlefieldGroup::Matching(&[
                     subtype("Frog"),
                     subtype("Rabbit"),
                     subtype("Raccoon"),
                     subtype("Squirrel"),
-                ],
+                ]),
                 predicates: &[TargetPredicate::EnteredBattlefieldThisTurn],
                 effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::Fixed(1),
+                    remember: false,
                 },
             }],
             ..TAP

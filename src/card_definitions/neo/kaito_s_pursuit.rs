@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2)),
-            Instruction::affect_group(
-                &[
+            Instruction::grant_group(
+                BattlefieldGroup::Matching(&[
                     BattlefieldFilter {
                         subtype: Some("Ninja"),
                         ..BattlefieldFilter::YOURS
@@ -15,8 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         subtype: Some("Rogue"),
                         ..BattlefieldFilter::YOURS
                     },
-                ],
-                BattlefieldGroupEffect::Grant(Keywords::MENACE),
+                ]),
+                Keywords::MENACE,
             ),
         ],
     ),

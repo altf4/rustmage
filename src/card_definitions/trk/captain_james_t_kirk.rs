@@ -1,7 +1,7 @@
 // Oracle and pinned XMage reviewed. The mode ceiling is captured at trigger time.
 const DISCARD_DRAW: &[Instruction] = &[Instruction::discard(1), Instruction::draw(1)];
 const OFFICER: Instruction = Instruction::create_tokens(Card(6008), 1);
-const GROW: Instruction = Instruction::grow_creatures(CreatureSet::YOURS, 1, 0);
+const GROW: Instruction = Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 1, 0);
 const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Discard, then draw",

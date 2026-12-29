@@ -44,7 +44,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::UntapCreatures(CreatureFilter::YOURS),
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            ),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::TapAnyUntappedPermanents,
                 players: PlayerSet::Controller,

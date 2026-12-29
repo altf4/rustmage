@@ -4,11 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::CREATURE],
+                group: BattlefieldGroup::CREATURES,
                 predicates: &[TargetPredicate::WithoutSubtype("Dragon")],
                 effect: BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(3),
-                    players: None,
+                    players: GroupDamagePlayers::None,
                     target_amount: 0,
                 },
             },

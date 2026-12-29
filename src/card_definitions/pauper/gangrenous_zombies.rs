@@ -9,15 +9,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamageControlled {
-            players: Some(PlayerSet::Each),
-            controllers: PlayerSet::Each,
-            kinds: 1,
-            amount: AmountValue::Sum(&[
-                AmountValue::Fixed(1),
-                AmountValue::Stat(StatValue::ControlsSnowLandSubtype("Swamp")),
-            ]),
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::CREATURES,
+            BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Sum(&[
+                    AmountValue::Fixed(1),
+                    AmountValue::Stat(StatValue::ControlsSnowLandSubtype("Swamp")),
+                ]),
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Each),
+                target_amount: 0,
+            },
+        )],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

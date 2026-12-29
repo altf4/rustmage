@@ -38,7 +38,11 @@ const EXTRA_COMBAT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::UntapPlayerCreatures(PlayerSet::Controller),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::UNTAP,
+            },
             Instruction::If {
                 guard: StepGuard::YourCombatPhase,
                 skip: 1,

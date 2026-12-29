@@ -3,12 +3,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModifyCreatures {
-            creatures: CreatureSet::YOURS,
-            power: 1,
-            toughness: 0,
-            keywords: Keywords::HASTE,
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 0,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::HASTE,
+            },
+        )],
     }],
     extras: &CardExtras {
         foretell_cost: Some(ManaCost {

@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 tapped: false,
             },
-            Instruction::affect_group(
-                &[BattlefieldFilter::CREATURE],
-                BattlefieldGroupEffect::Destroy,
-            ),
+            Instruction::affect_group(BattlefieldGroup::CREATURES, BattlefieldGroupEffect::Destroy),
         ],
     ),
     ..CardRules::EMPTY

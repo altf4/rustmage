@@ -75,7 +75,7 @@ const EXILE_ALL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter::ANY],
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter::ANY]),
             predicates: &[],
             effect: BattlefieldGroupEffect::Exile,
         }],

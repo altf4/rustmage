@@ -75,7 +75,7 @@ const DEATH_CALLBACK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::grow_creatures(CreatureSet::ALL, -2, -2),
+            Instruction::grow_group(BattlefieldGroup::CREATURES, -2, -2),
             Instruction::IfWaterbendPaid { skip: 1 },
             Instruction::ScheduleTurnTrigger {
                 event: TurnCallbackEvent::AnyCreatureDeath,

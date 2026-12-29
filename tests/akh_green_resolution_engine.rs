@@ -80,11 +80,11 @@ const FLYING_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter::CREATURE],
+            group: BattlefieldGroup::CREATURES,
             predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
             effect: BattlefieldGroupEffect::Damage {
                 amount: AmountValue::Fixed(1),
-                players: None,
+                players: GroupDamagePlayers::None,
                 target_amount: 0,
             },
         }],
@@ -95,14 +95,14 @@ const GROUND_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 without: Keywords::FLYING,
                 ..BattlefieldFilter::CREATURE
-            }],
+            }]),
             predicates: &[],
             effect: BattlefieldGroupEffect::Damage {
                 amount: AmountValue::Fixed(1),
-                players: None,
+                players: GroupDamagePlayers::None,
                 target_amount: 0,
             },
         }],

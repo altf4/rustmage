@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::TapCreatures(CreatureFilter::OPPONENTS)],
+            program: &[Instruction::affect_group(
+                BattlefieldGroup::OPPOSING_CREATURES,
+                BattlefieldGroupEffect::Tap,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::PlayerDamaged {

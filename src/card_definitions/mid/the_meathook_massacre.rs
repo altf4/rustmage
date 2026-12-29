@@ -8,13 +8,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowCreaturesScaled {
-                filter: CreatureFilter::ANY,
-                excluding_subtype: None,
-                amount: AmountValue::ChosenX,
-                power: -1,
-                toughness: -1,
-            }],
+            program: &[Instruction::affect_group(
+                BattlefieldGroup::CREATURES,
+                BattlefieldGroupEffect::Modify {
+                    power: -1,
+                    toughness: -1,
+                    amount: AmountValue::ChosenX,
+                    keywords: Keywords::NONE,
+                },
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureDies {

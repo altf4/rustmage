@@ -3,9 +3,8 @@ use super::ability_world::CharacteristicWorld as _;
 use super::*;
 use crate::cards::CapturedSpellModification;
 use crate::cards::{
-    CastFilter, CastTarget, ControlledPermanentFilter, CreatureCastQualifier, CreatureSet,
-    ExileCastColor, LibraryPickDestination, ReturnSpec, SearchFilter, StaticAbilityFragment,
-    TriggerLimit, TurnCallbackEvent,
+    CastFilter, CastTarget, CreatureCastQualifier, ExileCastColor, LibraryPickDestination,
+    ReturnSpec, SearchFilter, StaticAbilityFragment, TriggerLimit, TurnCallbackEvent,
 };
 
 /// Effective characteristics of the committed spell face at the cast event.
@@ -6950,78 +6949,6 @@ impl Game {
         players.into_iter().flatten()
     }
 
-    fn modify_creatures(
-        &mut self,
-        item: &SpellView,
-        creatures: CreatureSet,
-        delta: Stats,
-        keywords: Keywords,
-    ) {
-        let recipients = self.creature_recipients(creatures, item);
-        if delta != Stats::default() {
-            for &id in &recipients {
-                self.state.objects[id as usize].growth += delta;
-            }
-        }
-        if let Some(source) = item.source {
-            self.grant_keyword_effects(&recipients, source.object, keywords);
-        }
-    }
-
-    fn creature_recipients(&self, creatures: CreatureSet, item: &SpellView) -> Vec<CardId> {
-        match creatures {
-            CreatureSet::ControlledBy(players) => self.player_creature_recipients(players, item),
-            CreatureSet::Matching(filters) => {
-                let source = item
-                    .source
-                    .or_rollback("creature filter requires a source")
-                    .object;
-                let query = self.characteristic_query();
-                (0..self.state.objects.len())
-                    .map(|id| id as CardId)
-                    .filter(|&id| query.creature_matches_any(filters, item.controller, source, id))
-                    .collect()
-            }
-            CreatureSet::YoursExceptTargets => {
-                let mut excluded = legality_work::table(false, self.state.objects.len());
-                for target in &item.targets {
-                    if let Some(object) = target.object
-                        && self.on_battlefield(object.card)
-                        && self.object_ref(object.card) == object
-                    {
-                        excluded[object.card as usize] = true;
-                    }
-                }
-                let mut recipients = self.player_creature_recipients(PlayerSet::Controller, item);
-                recipients.retain(|&id| !excluded[id as usize]);
-                recipients
-            }
-        }
-    }
-
-    pub(super) fn player_creature_recipients(
-        &self,
-        players: PlayerSet,
-        item: &SpellView,
-    ) -> Vec<CardId> {
-        let mut selected = [false; 2];
-        for player in self.program_players(players, item) {
-            selected[player.index()] = true;
-        }
-        let query = self.characteristic_query();
-        self.state
-            .objects
-            .iter()
-            .enumerate()
-            .filter(|(id, object)| {
-                object.zone == Zone::Battlefield
-                    && selected[object.controller.index()]
-                    && query.kinds(*id as CardId) & 1 != 0
-            })
-            .map(|(id, _)| id as CardId)
-            .collect()
-    }
-
     /// Move chosen hands together, then draw in APNAP order.
     /// Entry replacements and interrupted draws suspend between stages.
     fn advance_optional_wheel(&mut self) -> bool {
@@ -11819,10 +11746,10 @@ impl Game {
                     self.return_battlefield_group(&item, filters, false, None, true);
                 }
                 Instruction::AffectBattlefieldGroup {
-                    filters,
+                    group,
                     predicates,
                     effect,
-                } => self.affect_battlefield_group(&item, filters, predicates, effect),
+                } => self.affect_battlefield_group(&item, group, predicates, effect),
                 Instruction::DamageOtherCreaturesOfTargetController { group, amount } => {
                     self.damage_other_creatures_of_target_controller(&item, group, amount);
                 }
@@ -11839,9 +11766,6 @@ impl Game {
                 } => self.damage_target_and_target_players_permanents(
                     &item, target_group, player_group, target_amount, permanent_amount, (kinds, excluded_kinds),
                 ),
-                Instruction::DamageControlled { players, controllers, kinds, amount } => {
-                    self.damage_controlled(&item, players, controllers, kinds, amount);
-                }
                 Instruction::DestroyTargetPlayersCreaturesRememberPower(group) => {
                     self.destroy_target_players_creatures_remember_power(&item, group);
                 }
@@ -20383,23 +20307,6 @@ impl Game {
                         self.gain_life(item.controller, lost);
                     }
                 }
-                Instruction::UntapPlayerCreatures(players) => {
-                    let recipients = self.player_creature_recipients(players, &item);
-                    self.untap_objects(&recipients, untap_rules::UntapCause::Effect);
-                }
-                Instruction::PutControlledCreatureCountersWith {
-                    required,
-                    kind,
-                    amount,
-                } => {
-                    let changes = self
-                        .player_creature_recipients(PlayerSet::Controller, &item)
-                        .into_iter()
-                        .filter(|&id| self.counter_count(id, required) > 0)
-                        .map(|id| (self.object_ref(id), Counters::of(kind, u64::from(amount))))
-                        .collect();
-                    self.effect_counters(changes, replacements::ResumeMode::Program);
-                }
                 Instruction::PutControlledCreatureCountersBelowToughness {
                     threshold,
                     kind,
@@ -20413,15 +20320,6 @@ impl Game {
                         .filter(|&id| {
                             threshold.is_none_or(|limit| query.stats(id).toughness < limit)
                         })
-                        .map(|id| (self.object_ref(id), Counters::of(kind, u64::from(amount))))
-                        .collect();
-                    self.effect_counters(changes, replacements::ResumeMode::Program);
-                }
-                Instruction::PutCounterBearingControlledCreatureCounters { kind, amount } => {
-                    let changes = self
-                        .player_creature_recipients(PlayerSet::Controller, &item)
-                        .into_iter()
-                        .filter(|&id| self.counter_amounts(id).has_any())
                         .map(|id| (self.object_ref(id), Counters::of(kind, u64::from(amount))))
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
@@ -20442,121 +20340,10 @@ impl Game {
                 Instruction::TapPermanentsAndPreventPlayersNextUntap { players, kinds } => {
                     self.tap_permanents_and_prevent_players_next_untap(&item, players, kinds);
                 }
-                Instruction::TapPlayerPermanents(players)
-                | Instruction::TapPlayerLands(players)
-                | Instruction::TapNonlandsAndSkipNextUntap(players) => {
-                    let lands_only = matches!(instruction, Instruction::TapPlayerLands(_));
-                    let lock_nonlands =
-                        matches!(instruction, Instruction::TapNonlandsAndSkipNextUntap(_));
-                    let selected = self.program_players(players, &item).collect::<Vec<_>>();
-                    let recipients = self
-                        .state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .filter_map(|(id, o)| {
-                            let id = id as CardId;
-                            (o.zone == Zone::Battlefield
-                                && selected.contains(&o.controller)
-                                && (!lands_only || self.current_kinds(id) & 2 != 0)
-                                && (!lock_nonlands || self.current_kinds(id) & 2 == 0))
-                                .then_some(id)
-                        })
-                        .collect::<Vec<_>>();
-                    self.tap_objects_as(item.controller, &recipients);
-                    if lock_nonlands {
-                        self.prevent_next_controller_untaps(recipients);
-                    }
-                }
                 Instruction::SkipNextUntapStep(players) => {
                     for player in self.program_players(players, &item) {
                         self.skip_next_untap_step(player);
                     }
-                }
-                Instruction::UntapSubtype {
-                    players,
-                    subtype,
-                    other,
-                } => {
-                    let players: Vec<_> = self.program_players(players, &item).collect();
-                    let recipients: Vec<_> = self
-                        .state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .filter(|(id, object)| {
-                            object.zone == Zone::Battlefield
-                                && players.contains(&object.controller)
-                                && (!other
-                                    || item.source.is_none_or(|source| {
-                                        source.object != self.object_ref(*id as CardId)
-                                    }))
-                                && self.has_subtype(*id as CardId, subtype)
-                        })
-                        .map(|(id, _)| id as CardId)
-                        .collect();
-                    self.untap_objects(&recipients, untap_rules::UntapCause::Effect);
-                }
-                Instruction::GrantCounterBearingCreatures(keywords) => {
-                    let recipients: Vec<_> = self
-                        .state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .filter_map(|(id, object)| {
-                            let id = id as CardId;
-                            (object.zone == Zone::Battlefield
-                                && object.controller == item.controller
-                                && self.is_creature(id)
-                                && self.counter_amounts(id).has_any())
-                            .then_some(id)
-                        })
-                        .collect();
-                    if let Some(source) = item.source {
-                        self.grant_keyword_effects(&recipients, source.object, keywords);
-                    }
-                }
-                Instruction::TapPlayerCreatures(players) => {
-                    let recipients = self.player_creature_recipients(players, &item);
-                    self.tap_objects_as(item.controller, &recipients);
-                }
-                Instruction::RemovePlayerCreatureKeywords { players, keywords } => {
-                    if let Some(source) = item.source {
-                        let recipients = self.player_creature_recipients(players, &item);
-                        self.remove_group_keywords(source.object, recipients, keywords, None);
-                    }
-                }
-                Instruction::UntapCreatures(filter) | Instruction::TapCreatures(filter) => {
-                    let ids: Vec<_> = self
-                        .state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .filter(|(id, _)| {
-                            self.creature_matches(
-                                filter,
-                                item.controller,
-                                item.source
-                                    .or_rollback("instruction requires an object source")
-                                    .object,
-                                *id as CardId,
-                            )
-                        })
-                        .map(|(id, _)| id as CardId)
-                        .collect();
-                    if matches!(instruction, Instruction::TapCreatures(_)) {
-                        self.tap_objects_as(item.controller, &ids);
-                    } else {
-                        self.untap_objects(&ids, untap_rules::UntapCause::Effect);
-                    }
-                }
-                Instruction::TapCreaturesWithoutColor { filter, color } => {
-                    let recipients = self.creature_group_by_color(&item, filter, color, false);
-                    self.tap_objects_as(item.controller, &recipients);
-                }
-                Instruction::UntapColoredCreatures { filter, color } => {
-                    let recipients = self.creature_group_by_color(&item, filter, color, true);
-                    self.untap_objects(&recipients, untap_rules::UntapCause::Effect);
                 }
                 Instruction::TapEventObjectAndSkipNextUntap => {
                     if let Some(event) = &item.event_object
@@ -21516,110 +21303,6 @@ impl Game {
                         next_turn,
                     );
                 }
-                Instruction::GrantControlledCreaturesWithoutSubtypeUntilNextTurn {
-                    subtype,
-                    keywords,
-                } => {
-                    let query = self.characteristic_query();
-                    let recipients = self
-                        .state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .filter_map(|(index, object)| {
-                            let id = index as CardId;
-                            (object.zone == Zone::Battlefield
-                                && object.controller == item.controller
-                                && query.kinds(id) & 1 != 0
-                                && !query.subtypes(id).has(object.card, subtype))
-                            .then_some(id)
-                        })
-                        .collect::<Vec<_>>();
-                    self.grant_keywords_until_next_turn(
-                        &recipients,
-                        item.source.ok_or("keyword grant has a source")?.object,
-                        item.controller,
-                        keywords,
-                    );
-                }
-                Instruction::GrantControlledTokenKeywordsUntilNextTurn(keywords) => {
-                    let ids = self
-                        .controlled_token_ids(item.controller)
-                        .collect::<Vec<_>>();
-                    self.grant_keywords_until_next_turn(
-                        &ids,
-                        item.source.ok_or("keyword grant has a source")?.object,
-                        item.controller,
-                        keywords,
-                    );
-                }
-                Instruction::GrantCreaturesForIncarnation { filter, keywords }
-                | Instruction::GrantCreaturesRemembering { filter, keywords }
-                | Instruction::GrantCreatureKeywordAbilities { filter, keywords }
-                | Instruction::GrantCreaturesWithoutSubtype {
-                    filter, keywords, ..
-                }
-                | Instruction::GrantCreaturesWithPowerAtLeast {
-                    filter, keywords, ..
-                }
-                | Instruction::GrantCreaturesWithPowerAtMost {
-                    filter, keywords, ..
-                } => {
-                    let affected: Vec<_> = (0..self.state.objects.len())
-                        .map(|id| id as CardId)
-                        .filter(|&id| {
-                            self.creature_matches(
-                                filter,
-                                item.controller,
-                                item.source
-                                    .or_rollback("instruction requires an object source")
-                                    .object,
-                                id,
-                            ) && match instruction {
-                                Instruction::GrantCreaturesWithoutSubtype { subtype, .. } => {
-                                    !self.has_subtype(id, subtype)
-                                }
-                                Instruction::GrantCreaturesWithPowerAtLeast { minimum, .. } => {
-                                    self.stats(id).power >= i128::from(minimum)
-                                }
-                                Instruction::GrantCreaturesWithPowerAtMost { maximum, .. } => {
-                                    self.stats(id).power <= i128::from(maximum)
-                                }
-                                _ => true,
-                            }
-                        })
-                        .collect();
-                    let source = item
-                        .source
-                        .ok_or("instruction requires an object source")?
-                        .object;
-                    if matches!(instruction, Instruction::GrantCreaturesRemembering { .. }) {
-                        let remembered = affected.iter().map(|&id| self.object_ref(id)).collect();
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .ok_or("active resolution")?
-                            .remembered_objects = Some(remembered);
-                    }
-                    match instruction {
-                        Instruction::GrantCreatureKeywordAbilities { .. } => {
-                            self.grant_keyword_abilities(&affected, source, keywords);
-                        }
-                        Instruction::GrantCreaturesForIncarnation { .. } => {
-                            self.grant_keyword_effects_for_incarnation(&affected, source, keywords);
-                        }
-                        _ => self.grant_keyword_effects(&affected, source, keywords),
-                    }
-                }
-                Instruction::GrantColoredCreatures {
-                    filter,
-                    color,
-                    keywords,
-                } => {
-                    let recipients = self.creature_group_by_color(&item, filter, color, true);
-                    let source = item.source.ok_or("keyword grant has a source")?.object;
-                    self.grant_keyword_effects(&recipients, source, keywords);
-                }
                 Instruction::GrantRememberedCreatures(keywords)
                 | Instruction::GrantRememberedCreaturesUntilNextTurn(keywords) => {
                     let objects = self
@@ -21688,157 +21371,8 @@ impl Game {
                         self.state.objects[id as usize].growth += delta;
                     }
                 }
-                Instruction::BoostControlledPermanents {
-                    filter,
-                    stats,
-                    keywords,
-                } => {
-                    self.boost_controlled_permanents(&item, filter, None, stats, keywords, None);
-                }
-                Instruction::BoostControlledCreaturesByPower {
-                    power,
-                    stats,
-                    keywords,
-                } => {
-                    self.boost_controlled_permanents(
-                        &item,
-                        ControlledPermanentFilter {
-                            all_kinds: 1,
-                            ..ControlledPermanentFilter::ANY
-                        },
-                        Some(power),
-                        stats,
-                        keywords,
-                        None,
-                    );
-                }
-                Instruction::BoostControlledPermanentsAndGrantTrigger {
-                    filter,
-                    stats,
-                    keywords,
-                    trigger,
-                } => {
-                    self.boost_controlled_permanents(
-                        &item,
-                        filter,
-                        None,
-                        stats,
-                        keywords,
-                        Some(trigger),
-                    );
-                }
-                Instruction::GrowNamedControlledCreatures {
-                    name,
-                    power,
-                    toughness,
-                } => {
-                    self.grow_named_controlled_creatures(item.controller, name, power, toughness);
-                }
-                Instruction::GrowFilteredScaled {
-                    filter,
-                    amount,
-                    power,
-                    toughness,
-                } => {
-                    self.grow_filtered_scaled(&item, filter, amount, power, toughness);
-                }
-                Instruction::GrowCreaturesScaled {
-                    filter,
-                    excluding_subtype,
-                    amount,
-                    power,
-                    toughness,
-                } => {
-                    let amount = i128::try_from(self.item_amount(amount, &item))
-                        .capacity("growth amount representation exhausted");
-                    let delta = Stats {
-                        power: i128::from(power)
-                            .checked_mul(amount)
-                            .capacity("power representation exhausted"),
-                        toughness: i128::from(toughness)
-                            .checked_mul(amount)
-                            .capacity("toughness representation exhausted"),
-                    };
-                    let affected: Vec<_> = (0..self.state.objects.len())
-                        .map(|id| id as CardId)
-                        .filter(|&id| {
-                            self.creature_matches(
-                                filter,
-                                item.controller,
-                                item.source
-                                    .or_rollback("instruction requires an object source")
-                                    .object,
-                                id,
-                            ) && excluding_subtype
-                                .is_none_or(|subtype| !self.has_subtype(id, subtype))
-                        })
-                        .collect();
-                    for id in affected {
-                        self.state.objects[id as usize].growth += delta;
-                    }
-                }
                 Instruction::GrantChosenCreatureTypeKeywords { other, keywords } => {
                     self.grant_chosen_creature_type_keywords(&item, other, keywords)
-                }
-                Instruction::ModifyCreatures {
-                    creatures,
-                    power,
-                    toughness,
-                    keywords,
-                } => self.modify_creatures(
-                    &item,
-                    creatures,
-                    Stats {
-                        power: i128::from(power),
-                        toughness: i128::from(toughness),
-                    },
-                    keywords,
-                ),
-                Instruction::BoostPlayerCreaturesByAmount {
-                    players,
-                    amount,
-                    keywords,
-                } => {
-                    let amount = i128::try_from(self.item_amount(amount, &item))
-                        .capacity("growth amount representation exhausted");
-                    self.modify_creatures(
-                        &item,
-                        CreatureSet::ControlledBy(players),
-                        Stats {
-                            power: amount,
-                            toughness: amount,
-                        },
-                        keywords,
-                    );
-                }
-                Instruction::ModifyPlayerCreaturesScaled {
-                    players,
-                    value,
-                    power_per_count,
-                    toughness_per_count,
-                    create_if_at_least,
-                } => {
-                    let source = item.source.ok_or("scaled creature change needs a source")?;
-                    let count = self
-                        .stat_value(value, source.object, item.controller)
-                        .max(0);
-                    let delta = Stats {
-                        power: count
-                            .checked_mul(i128::from(power_per_count))
-                            .capacity("power representation exhausted"),
-                        toughness: count
-                            .checked_mul(i128::from(toughness_per_count))
-                            .capacity("toughness representation exhausted"),
-                    };
-                    let recipients = self.player_creature_recipients(players, &item);
-                    for id in recipients {
-                        self.state.objects[id as usize].growth += delta;
-                    }
-                    if let Some((minimum, token, amount)) = create_if_at_least
-                        && count >= i128::from(minimum)
-                    {
-                        self.create_tokens(item.controller, token, u128::from(amount), false);
-                    }
                 }
                 Instruction::RemoveAbilitiesAndSetCreatureBaseUntilNextTurn {
                     power,
@@ -21955,58 +21489,6 @@ impl Game {
                         );
                     }
                 }
-                Instruction::PutFilteredCounters {
-                    filter,
-                    kind,
-                    amount,
-                } => {
-                    let affected = self
-                        .state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .filter(|(id, object)| {
-                            Self::count_object_matches(
-                                filter,
-                                item.source
-                                    .or_rollback("instruction requires an object source")
-                                    .object,
-                                item.controller,
-                                *id as CardId,
-                                object,
-                                &|id| self.granted_subtypes(id),
-                                &|id, object| self.object_kinds(id, object),
-                            )
-                        })
-                        .map(|(id, _)| {
-                            (
-                                self.object_ref(id as CardId),
-                                Counters::of(kind, u64::from(amount)),
-                            )
-                        })
-                        .collect();
-                    self.effect_counters(affected, replacements::ResumeMode::Program);
-                }
-                Instruction::PutCreatureCounters {
-                    creatures,
-                    kind,
-                    amount,
-                    remember,
-                } => {
-                    let affected: Vec<_> = self.creature_recipients(creatures, &item)
-                        .into_iter()
-                        .map(|id| (self.object_ref(id), Counters::of(kind, u64::from(amount))))
-                        .collect();
-                    if remember {
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .ok_or("active resolution")?
-                            .remembered_objects = (!affected.is_empty())
-                            .then(|| affected.iter().map(|(object, _)| *object).collect());
-                    }
-                    self.effect_counters(affected, replacements::ResumeMode::Program);
-                }
                 Instruction::PutPowerExcessCounters { filter } => {
                     self.put_power_excess_counters(&item, filter);
                 }
@@ -22032,9 +21514,6 @@ impl Game {
                         .map(|object| (object, Counters::of(kind, u64::from(amount))))
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
-                }
-                Instruction::ChangeControlledPermanentGroupCounters { filters, effect } => {
-                    self.change_controlled_permanent_group_counters(item.controller, filters, effect);
                 }
                 Instruction::DoubleCounterKind { subject, kind } => {
                     let changes = self

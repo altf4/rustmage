@@ -2,20 +2,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::grow_creatures(
-                CreatureSet::Matching(&[CreatureFilter {
+            Instruction::grow_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     attacking: true,
                     ..CreatureFilter::ANY
                 }]),
                 2,
                 0,
             ),
-            Instruction::affect_group(
-                &[BattlefieldFilter {
+            Instruction::grant_group(
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Dinosaur"),
                     ..BattlefieldFilter::YOURS
-                }],
-                BattlefieldGroupEffect::Grant(Keywords::TRAMPLE),
+                }]),
+                Keywords::TRAMPLE,
             ),
         ],
     ),

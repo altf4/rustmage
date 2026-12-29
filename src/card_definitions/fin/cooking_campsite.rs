@@ -31,12 +31,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCreatureCounters {
-                creatures: CreatureSet::YOURS,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: false,
-            }],
+            program: &[Instruction::put_group_counters(
+                BattlefieldGroup::YOUR_CREATURES,
+                CounterKind::PlusOne,
+                1,
+            )],
             sorcery: true,
             once_per_turn: false,
         },

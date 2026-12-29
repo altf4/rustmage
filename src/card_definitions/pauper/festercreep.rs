@@ -15,8 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::grow_creatures(
-            CreatureSet::Matching(&[CreatureFilter {
+        program: &[Instruction::grow_group(
+            BattlefieldGroup::Creatures(&[CreatureFilter {
                 other: true,
                 ..CreatureFilter::ANY
             }]),

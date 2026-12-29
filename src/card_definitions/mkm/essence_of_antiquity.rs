@@ -1,17 +1,15 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const CONTROLLED_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter::YOUR_CREATURE];
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 10),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfTurnedFaceUp,
         targets: TargetPlan::NONE,
         program: &[
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::HEXPROOF),
             Instruction::affect_group(
-                CONTROLLED_CREATURES,
-                BattlefieldGroupEffect::Grant(Keywords::HEXPROOF),
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
             ),
-            Instruction::affect_group(CONTROLLED_CREATURES, BattlefieldGroupEffect::UNTAP),
         ],
     }],
     extras: &CardExtras {

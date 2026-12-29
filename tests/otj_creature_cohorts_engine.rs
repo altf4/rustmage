@@ -15,9 +15,15 @@ const REMOVE: CardRules = CardRules {
         ]),
         &[
             Instruction::SelectGroup(1),
-            Instruction::RemovePlayerCreatureKeywords {
-                players: PlayerSet::Targeted,
-                keywords: Keywords::FIRST_STRIKE.union(Keywords::DOUBLE_STRIKE),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Targeted,
+                    kinds: 1,
+                },
+                predicates: &[],
+                effect: BattlefieldGroupEffect::RemoveKeywords(
+                    Keywords::FIRST_STRIKE.union(Keywords::DOUBLE_STRIKE),
+                ),
             },
         ],
     ),
@@ -61,11 +67,12 @@ const ENTERTAINER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter::YOUR_CREATURE],
+            group: BattlefieldGroup::YOUR_CREATURES,
             predicates: &[TargetPredicate::EnteredBattlefieldThisTurn],
             effect: BattlefieldGroupEffect::AddCounters {
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Fixed(1),
+                remember: false,
             },
         }],
         sorcery: false,

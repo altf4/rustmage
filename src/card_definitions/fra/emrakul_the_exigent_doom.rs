@@ -6,10 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfCast,
             targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
-                &[BattlefieldFilter {
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     kinds: 2,
                     ..BattlefieldFilter::YOURS
-                }],
+                }]),
                 BattlefieldGroupEffect::UNTAP,
             )],
         },

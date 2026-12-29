@@ -460,11 +460,12 @@ const FOLLOWERS: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[Instruction::AffectBattlefieldGroup {
-                filters: &[RED_WALKERS],
+                group: BattlefieldGroup::Matching(&[RED_WALKERS]),
                 predicates: &[TargetPredicate::Colors(8)],
                 effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::Loyalty,
                     amount: AmountValue::Fixed(1),
+                    remember: false,
                 },
             }],
             ..ACTIVATE

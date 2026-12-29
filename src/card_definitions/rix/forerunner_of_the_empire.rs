@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::May { skip: 1 },
-                Instruction::damage_group(&[BattlefieldFilter::CREATURE], AmountValue::Fixed(1)),
+                Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(1)),
             ],
         },
     ],

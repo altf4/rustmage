@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         program: &[Instruction::affect_group(
-            &[BattlefieldFilter::CREATURE],
+            BattlefieldGroup::CREATURES,
             BattlefieldGroupEffect::Destroy,
         )],
     }],

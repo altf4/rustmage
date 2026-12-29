@@ -327,8 +327,8 @@ fn a_public_random_trigger_survives_reconstruction_with_new_future_randomness() 
 }
 
 fn order_deaths_after_a_registered_sweep(audit: &mut Audit) {
-    const SWEEP: Instruction = Instruction::grow_creatures(
-        CreatureSet::Matching(&[CreatureFilter {
+    const SWEEP: Instruction = Instruction::grow_group(
+        BattlefieldGroup::Creatures(&[CreatureFilter {
             other: true,
             ..CreatureFilter::ANY
         }]),

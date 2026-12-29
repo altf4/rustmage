@@ -28,8 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Put two +1/+1 counters on your creatures and Vehicles",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::ChangeControlledPermanentGroupCounters {
-                    filters: &[
+                program: &[Instruction::put_group_counters(
+                    BattlefieldGroup::ControlledPermanents(&[
                         ControlledPermanentFilter {
                             all_kinds: 1,
                             ..ControlledPermanentFilter::ANY
@@ -38,12 +38,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                             subtype: Some("Vehicle"),
                             ..ControlledPermanentFilter::ANY
                         },
-                    ],
-                    effect: PermanentGroupCounters::Add {
-                        kind: CounterKind::PlusOne,
-                        amount: 2,
-                    },
-                }],
+                    ]),
+                    CounterKind::PlusOne,
+                    2,
+                )],
             },
         ])],
     }],

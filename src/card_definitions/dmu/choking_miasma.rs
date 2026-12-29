@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::grow_creatures(CreatureSet::ALL, -2, -2),
+            Instruction::grow_group(BattlefieldGroup::CREATURES, -2, -2),
         ],
     ),
     extras: &CardExtras {

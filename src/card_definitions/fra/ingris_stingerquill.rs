@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card(5298), 1),
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::HASTE),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::HASTE),
         ],
         sorcery: false,
         once_per_turn: false,

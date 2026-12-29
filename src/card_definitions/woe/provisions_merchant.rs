@@ -18,15 +18,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     1,
                 ),
-                Instruction::ModifyCreatures {
-                    creatures: CreatureSet::Matching(&[CreatureFilter {
+                Instruction::affect_group(
+                    BattlefieldGroup::Creatures(&[CreatureFilter {
                         attacking: true,
                         ..CreatureFilter::ANY
                     }]),
-                    power: 1,
-                    toughness: 1,
-                    keywords: Keywords::TRAMPLE,
-                },
+                    BattlefieldGroupEffect::Modify {
+                        power: 1,
+                        toughness: 1,
+                        amount: AmountValue::Fixed(1),
+                        keywords: Keywords::TRAMPLE,
+                    },
+                ),
             ],
         },
     ],

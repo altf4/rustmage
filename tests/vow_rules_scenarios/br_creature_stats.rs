@@ -26,21 +26,21 @@ const GIFT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const FILTER: BattlefieldFilter = BattlefieldFilter::YOUR_CREATURE;
 const GROW: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[FILTER],
+            group: BattlefieldGroup::YOUR_CREATURES,
             predicates: &[TargetPredicate::AnyKeyword(
                 Keywords::FLYING
                     .union(Keywords::DEATHTOUCH)
                     .union(Keywords::LIFELINK),
             )],
-            effect: BattlefieldGroupEffect::Grow {
+            effect: BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 0,
                 amount: AmountValue::Fixed(1),
+                keywords: Keywords::NONE,
             },
         }],
     ),

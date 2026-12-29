@@ -13,7 +13,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::MENACE,
             },
             Instruction::SelectGroup(1),
-            Instruction::grow_creatures(CreatureSet::ControlledBy(PlayerSet::Targeted), 2, 0),
+            Instruction::grow_group(
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Targeted,
+                    kinds: 1,
+                },
+                2,
+                0,
+            ),
         ],
     ),
     ..CardRules::EMPTY

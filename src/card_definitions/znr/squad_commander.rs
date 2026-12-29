@@ -22,12 +22,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ModifyCreatures {
-                creatures: CreatureSet::YOURS,
-                power: 1,
-                toughness: 0,
-                keywords: Keywords::INDESTRUCTIBLE,
-            }],
+            program: &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 0,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::INDESTRUCTIBLE,
+                },
+            )],
         },
     ],
     ..CardRules::EMPTY

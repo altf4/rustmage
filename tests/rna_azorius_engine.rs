@@ -309,7 +309,14 @@ const TAP_AND_SKIP: CardRules = CardRules {
             opponent_only: true,
         })),
         program: &[
-            Instruction::TapPlayerPermanents(PlayerSet::Targeted),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Targeted,
+                    kinds: 0,
+                },
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Tap,
+            },
             Instruction::SkipNextUntapStep(PlayerSet::Targeted),
         ],
         sorcery: true,

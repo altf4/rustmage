@@ -5,22 +5,38 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::grow_creatures(CreatureSet::OTHER_YOURS, 1, 0)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_OTHER_CREATURES,
+                1,
+                0,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::grow_creatures(CreatureSet::OTHER_YOURS, 1, 0)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_OTHER_CREATURES,
+                1,
+                0,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::grow_creatures(CreatureSet::OTHER_YOURS, 1, 0)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_OTHER_CREATURES,
+                1,
+                0,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 4 },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::grow_creatures(CreatureSet::OTHER_YOURS, 1, 0)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_OTHER_CREATURES,
+                1,
+                0,
+            )],
         },
     ],
     activated: &[],

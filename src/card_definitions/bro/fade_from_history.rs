@@ -10,10 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: false,
             },
             Instruction::affect_group(
-                &[BattlefieldFilter {
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     kinds: 16 | 32,
                     ..BattlefieldFilter::ANY
-                }],
+                }]),
                 BattlefieldGroupEffect::Destroy,
             ),
         ],

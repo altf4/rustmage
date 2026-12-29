@@ -17,7 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Start a Brawl",
             targets: TargetPlan::NONE,
-            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 2, 2)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                2,
+                2,
+            )],
         },
     ]),
 

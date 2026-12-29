@@ -9,7 +9,6 @@ const LOYALTY: ActivatedAbility = ActivatedAbility {
     cycling: false,
     once_per_turn: false,
 };
-const CREATURES: BattlefieldFilter = BattlefieldFilter::YOUR_CREATURE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -23,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[Instruction::affect_group(
-                &[CREATURES],
+                BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::Untap {
                     power: 1,
                     toughness: 1,
@@ -55,12 +54,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[
-                Instruction::grow_creatures(CreatureSet::YOURS, 2, 2),
+                Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 2, 2),
                 Instruction::affect_group(
-                    &[BattlefieldFilter {
-                        relation: 1,
-                        ..CREATURES
-                    }],
+                    BattlefieldGroup::OPPOSING_CREATURES,
                     BattlefieldGroupEffect::Tap,
                 ),
             ],

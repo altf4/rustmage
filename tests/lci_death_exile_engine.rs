@@ -12,7 +12,7 @@ const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::grow_creatures(CreatureSet::ALL, -2, -2),
+            Instruction::grow_group(BattlefieldGroup::CREATURES, -2, -2),
             Instruction::ExileOpposingCreaturesThatWouldDieThisTurn,
         ],
     ),

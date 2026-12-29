@@ -9,11 +9,12 @@ const COUNTERS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter::YOUR_CREATURE],
+            group: BattlefieldGroup::YOUR_CREATURES,
             predicates: &[TargetPredicate::ColorCount(ColorCount::Exactly(0))],
             effect: BattlefieldGroupEffect::AddCounters {
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Fixed(1),
+                remember: false,
             },
         }],
     ),

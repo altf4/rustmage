@@ -15,16 +15,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::BoostControlledPermanents {
-                filter: ControlledPermanentFilter {
-                    subtype: Some("Knight"),
-                    ..ControlledPermanentFilter::ANY
-                },
-                stats: Stats {
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_PERMANENTS,
+                predicates: &[TargetPredicate::Subtype("Knight")],
+                effect: BattlefieldGroupEffect::Modify {
                     power: 2,
                     toughness: 1,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::NONE,
                 },
-                keywords: Keywords::NONE,
             }],
         },
     ],

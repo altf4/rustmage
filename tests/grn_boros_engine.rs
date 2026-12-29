@@ -218,9 +218,10 @@ const EXTRA_TURN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrantCreaturesForIncarnation {
-                filter: CreatureFilter::YOURS,
-                keywords: Keywords::INDESTRUCTIBLE,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::GrantForIncarnation(Keywords::INDESTRUCTIBLE),
             },
             Instruction::ExtraTurnWithEndTrigger(0),
         ],

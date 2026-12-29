@@ -2,12 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
-        &[Instruction::ModifyCreatures {
-            creatures: CreatureSet::YOURS,
-            power: 3,
-            toughness: 3,
-            keywords: Keywords::TRAMPLE,
-        }],
+        &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 3,
+                toughness: 3,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::TRAMPLE,
+            },
+        )],
     ),
     triggers: &[],
     activated: &[],

@@ -219,11 +219,17 @@ const DAMAGE: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: false,
         })),
-        &[Instruction::DamageControlled {
-            players: None,
-            controllers: PlayerSet::Targeted,
-            kinds: 1,
-            amount: AmountValue::Fixed(2),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::ControlledBy {
+                players: PlayerSet::Targeted,
+                kinds: 1,
+            },
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(2),
+                players: GroupDamagePlayers::None,
+                target_amount: 0,
+            },
         }],
     ),
     ..CardRules::EMPTY

@@ -224,11 +224,14 @@ const SHIELD: CardRules = CardRules {
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageControlled {
-            players: Some(PlayerSet::Each),
-            controllers: PlayerSet::Each,
-            kinds: 1,
-            amount: AmountValue::Fixed(3),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(3),
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Each),
+                target_amount: 0,
+            },
         }],
     ),
     ..CardRules::EMPTY

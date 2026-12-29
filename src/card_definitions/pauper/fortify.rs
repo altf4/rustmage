@@ -3,12 +3,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Creatures you control get +2/+0 until end of turn.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 2, 0)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                2,
+                0,
+            )],
         },
         SpellMode {
             text: "Creatures you control get +0/+2 until end of turn.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 0, 2)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                0,
+                2,
+            )],
         },
     ]),
     ..CardRules::EMPTY

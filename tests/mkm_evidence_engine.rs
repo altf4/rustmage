@@ -1046,11 +1046,17 @@ const COMBAT_EVIDENCE: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageControlled {
-                players: None,
-                controllers: PlayerSet::DamagedPlayer,
-                kinds: 1 | 64,
-                amount: AmountValue::ChosenX,
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::DamagedPlayer,
+                    kinds: 1 | 64,
+                },
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::ChosenX,
+                    players: GroupDamagePlayers::None,
+                    target_amount: 0,
+                },
             }],
         },
     ],

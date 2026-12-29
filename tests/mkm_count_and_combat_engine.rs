@@ -128,10 +128,10 @@ fn total_toughness_discount_counts_every_controlled_creature_at_announcement() {
 const LOW_POWER_GRANT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GrantCreaturesWithPowerAtMost {
-            filter: CreatureFilter::YOURS,
-            maximum: 2,
-            keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::PowerAtMost(2)],
+            effect: BattlefieldGroupEffect::Grant(Keywords::DEATHTOUCH.union(Keywords::LIFELINK)),
         }],
     ),
     ..CardRules::EMPTY

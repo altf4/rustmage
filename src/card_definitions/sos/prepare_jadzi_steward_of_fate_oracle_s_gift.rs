@@ -10,13 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: false,
             },
             Instruction::affect_group(
-                &[BattlefieldFilter {
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Fractal"),
                     ..BattlefieldFilter::YOURS
-                }],
+                }]),
                 BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::ChosenX,
+                    remember: false,
                 },
             ),
         ],

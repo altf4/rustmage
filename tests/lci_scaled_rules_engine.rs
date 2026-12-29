@@ -25,17 +25,17 @@ const CAVE_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 kinds: 1 | 64,
                 ..ANY_PERMANENT
-            }],
+            }]),
             predicates: &[],
             effect: BattlefieldGroupEffect::Damage {
                 amount: AmountValue::Stat(StatValue::Sum(&[
                     StatValue::Count(CONTROLLED_CAVES),
                     StatValue::Count(GRAVE_CAVES),
                 ])),
-                players: None,
+                players: GroupDamagePlayers::None,
                 target_amount: 0,
             },
         }],

@@ -11,8 +11,8 @@ const ATTACK_MODES: &[SpellMode] = &[
     SpellMode {
         text: "Attacking creatures you control get +1/+1 until end of turn",
         targets: TargetPlan::NONE,
-        program: &[Instruction::grow_creatures(
-            CreatureSet::Matching(&[CreatureFilter {
+        program: &[Instruction::grow_group(
+            BattlefieldGroup::Creatures(&[CreatureFilter {
                 attacking: true,
                 ..CreatureFilter::YOURS
             }]),

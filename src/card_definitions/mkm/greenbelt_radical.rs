@@ -4,13 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfTurnedFaceUp,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::YOURS,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: false,
-            },
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::TRAMPLE),
+            Instruction::put_group_counters(
+                BattlefieldGroup::YOUR_CREATURES,
+                CounterKind::PlusOne,
+                1,
+            ),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::TRAMPLE),
         ],
     }],
     extras: &CardExtras {

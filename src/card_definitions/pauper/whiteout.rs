@@ -1,10 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::RemovePlayerCreatureKeywords {
-            players: PlayerSet::Each,
-            keywords: Keywords::FLYING,
-        }],
+        &[Instruction::affect_group(
+            BattlefieldGroup::CREATURES,
+            BattlefieldGroupEffect::RemoveKeywords(Keywords::FLYING),
+        )],
     ),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,

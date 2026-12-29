@@ -30,8 +30,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::grow_creatures(
-                CreatureSet::Matching(&[CreatureFilter {
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     subtype: Some("Wizard"),
                     ..CreatureFilter::YOURS
                 }]),
@@ -42,8 +42,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::grow_creatures(
-                CreatureSet::Matching(&[CreatureFilter {
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     subtype: Some("Wizard"),
                     ..CreatureFilter::YOURS
                 }]),

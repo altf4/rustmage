@@ -6,11 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::FLYING),
-            Instruction::GrowCreaturesScaled {
-                filter: CreatureFilter::YOURS,
-                excluding_subtype: None,
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 1,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
@@ -21,10 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     other: false,
                     cards_only: false,
                 })),
-                power: 1,
-                toughness: 1,
+                keywords: Keywords::FLYING,
             },
-        ],
+        )],
     }],
     ..CardRules::EMPTY
 };

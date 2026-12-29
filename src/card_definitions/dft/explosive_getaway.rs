@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::BlinkUntilEndStep { under_owner: true },
-            Instruction::damage_group(&[BattlefieldFilter::CREATURE], AmountValue::Fixed(4)),
+            Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(4)),
         ],
     ),
     ..CardRules::EMPTY

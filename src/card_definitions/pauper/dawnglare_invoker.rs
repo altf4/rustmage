@@ -12,7 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Player {
             opponent_only: false,
         }),
-        program: &[Instruction::TapPlayerCreatures(PlayerSet::Targeted)],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::ControlledBy {
+                players: PlayerSet::Targeted,
+                kinds: 1,
+            },
+            BattlefieldGroupEffect::Tap,
+        )],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

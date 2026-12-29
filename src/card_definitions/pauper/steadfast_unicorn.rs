@@ -10,12 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModifyCreatures {
-            creatures: CreatureSet::YOURS,
-            power: 1,
-            toughness: 1,
-            keywords: Keywords::VIGILANCE,
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 1,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::VIGILANCE,
+            },
+        )],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

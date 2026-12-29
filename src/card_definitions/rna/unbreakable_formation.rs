@@ -2,10 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrantCreaturesRemembering {
-                filter: CreatureFilter::YOURS,
-                keywords: Keywords::INDESTRUCTIBLE,
-            },
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::GrantAndRemember(Keywords::INDESTRUCTIBLE),
+            ),
             Instruction::IfCastDuringYourMainPhase { skip: 2 },
             Instruction::PutRememberedPermanentCounters {
                 kind: CounterKind::PlusOne,

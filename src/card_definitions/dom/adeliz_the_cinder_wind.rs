@@ -9,16 +9,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::BoostControlledPermanents {
-            filter: ControlledPermanentFilter {
-                subtype: Some("Wizard"),
-                ..ControlledPermanentFilter::ANY
-            },
-            stats: Stats {
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_PERMANENTS,
+            predicates: &[TargetPredicate::Subtype("Wizard")],
+            effect: BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 1,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::NONE,
             },
-            keywords: Keywords::NONE,
         }],
     }],
     ..CardRules::EMPTY

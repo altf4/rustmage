@@ -4,15 +4,8 @@ const ELVES: &[BattlefieldFilter] = &[BattlefieldFilter {
     ..BattlefieldFilter::YOURS
 }];
 const ELF_BOOST: &[Instruction] = &[
-    Instruction::affect_group(
-        ELVES,
-        BattlefieldGroupEffect::Grow {
-            power: 1,
-            toughness: 0,
-            amount: AmountValue::Fixed(1),
-        },
-    ),
-    Instruction::affect_group(ELVES, BattlefieldGroupEffect::Grant(Keywords::VIGILANCE)),
+    Instruction::grow_group(BattlefieldGroup::Matching(ELVES), 1, 0),
+    Instruction::grant_group(BattlefieldGroup::Matching(ELVES), Keywords::VIGILANCE),
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

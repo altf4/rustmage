@@ -19,7 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 amount: AmountValue::ChosenX,
             },
-            Instruction::GrantControlledTokenKeywordsUntilNextTurn(Keywords::INDESTRUCTIBLE),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_PERMANENTS,
+                predicates: &[TargetPredicate::Token],
+                effect: BattlefieldGroupEffect::GrantUntilNextTurn(Keywords::INDESTRUCTIBLE),
+            },
             Instruction::GainLife(PlayerSet::Controller, AmountValue::TokensYouControl),
         ],
     ),

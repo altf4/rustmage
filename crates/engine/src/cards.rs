@@ -917,6 +917,7 @@ pub enum TargetPredicate {
     DealtDamage,
     HasCounter(CounterKind),
     WithoutCounter(CounterKind),
+    HasAnyCounter,
     NoCounters,
     PowerAtLeast(i32),
     PowerAtMost(i32),
@@ -4350,14 +4351,6 @@ pub struct TransformationFilter {
     pub tokens_only: bool,
 }
 
-/// Compare each controlled creature's effective power at resolution.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum CreaturePowerQualification {
-    AtLeast(i32),
-    LessThanSource,
-}
-
 /// One clause of a controlled permanent group. Every listed quality must match.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -4378,19 +4371,79 @@ impl ControlledPermanentFilter {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BattlefieldGroup {
+    /// Match at least one clause, once per permanent, in battlefield order.
+    Matching(&'static [BattlefieldFilter]),
+    Creatures(&'static [CreatureFilter]),
+    /// Each clause tests all its kinds, e.g. artifact creatures or Vehicles.
+    ControlledPermanents(&'static [ControlledPermanentFilter]),
+    /// The player set can depend on a target or event. Zero means all kinds.
+    ControlledBy {
+        players: PlayerSet,
+        kinds: u16,
+    },
+    /// Exclude only the exact legal targets of the selected group.
+    YourCreaturesExceptTargets,
+}
+
+impl BattlefieldGroup {
+    pub const CREATURES: Self = Self::ControlledBy {
+        players: PlayerSet::Each,
+        kinds: 1,
+    };
+    pub const YOUR_CREATURES: Self = Self::ControlledBy {
+        players: PlayerSet::Controller,
+        kinds: 1,
+    };
+    pub const OPPOSING_CREATURES: Self = Self::ControlledBy {
+        players: PlayerSet::Opponent,
+        kinds: 1,
+    };
+    pub const YOUR_OTHER_CREATURES: Self = Self::Creatures(&[CreatureFilter::OTHER_YOURS]);
+    pub const YOUR_PERMANENTS: Self = Self::ControlledBy {
+        players: PlayerSet::Controller,
+        kinds: 0,
+    };
+}
+
+/// A simultaneous damage batch has a stable traversal order for replacement choices.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GroupDamagePlayers {
+    None,
+    BeforePermanents(PlayerSet),
+    AfterPermanents(PlayerSet),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BattlefieldGroupEffect {
-    Grow {
+    /// Sample the nonnegative amount once, then apply both signed changes
+    /// and the keyword grant to the same objects through cleanup.
+    Modify {
         power: i32,
         toughness: i32,
         amount: AmountValue,
+        keywords: Keywords,
     },
     Grant(Keywords),
+    GrantForIncarnation(Keywords),
+    GrantUntilNextTurn(Keywords),
+    /// These are removable abilities even for flags that normally change the combat rules.
+    GrantAbilities(Keywords),
+    GrantAndRemember(Keywords),
+    GrantTrigger {
+        stats: Stats,
+        keywords: Keywords,
+        ability: u16,
+    },
     RemoveKeywords(Keywords),
     RemoveCounters {
         kind: CounterKind,
         amount: u16,
     },
     Tap,
+    TapAndSkipNextUntap,
     /// Any follow-up uses the same recipients, even when untapping changes their characteristics.
     Untap {
         power: i32,
@@ -4401,13 +4454,16 @@ pub enum BattlefieldGroupEffect {
     /// already in that group is added to the same hit before prevention.
     Damage {
         amount: AmountValue,
-        players: Option<PlayerSet>,
+        players: GroupDamagePlayers,
         target_amount: i32,
     },
     AddCounters {
         kind: CounterKind,
         amount: AmountValue,
+        remember: bool,
     },
+    DoubleEachCounter,
+    DoubleCounters(CounterKind),
     Destroy,
     Exile,
 }
@@ -4419,14 +4475,6 @@ impl BattlefieldGroupEffect {
         toughness: 0,
         keywords: Keywords::NONE,
     };
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PermanentGroupCounters {
-    Add { kind: CounterKind, amount: u32 },
-    DoubleEachKind,
-    DoubleKind(CounterKind),
 }
 
 /// Exile up to the entrant's chosen X own graveyard cards before its entry counters.
@@ -4648,33 +4696,6 @@ pub enum Instruction {
     GrantChosenCreatureTypeKeywords {
         other: bool,
         keywords: Keywords,
-    },
-    /// Freeze the recipients once for both parts of a temporary boost or penalty.
-    ModifyCreatures {
-        creatures: CreatureSet,
-        power: i32,
-        toughness: i32,
-        keywords: Keywords,
-    },
-    /// Freeze the current creatures and give them equal stat changes and keywords through cleanup.
-    BoostPlayerCreaturesByAmount {
-        players: PlayerSet,
-        amount: AmountValue,
-        keywords: Keywords,
-    },
-    /// Evaluate one live count, apply its scaled temporary stat change, and use
-    /// that same count for an optional token threshold during this resolution.
-    ModifyPlayerCreaturesScaled {
-        players: PlayerSet,
-        value: StatValue,
-        power_per_count: i32,
-        toughness_per_count: i32,
-        create_if_at_least: Option<(u16, Card, u16)>,
-    },
-    UntapSubtype {
-        players: PlayerSet,
-        subtype: &'static str,
-        other: bool,
     },
     RemoveAbilities {
         subject: Subject,
@@ -7584,14 +7605,6 @@ pub enum Instruction {
         kinds: u16,
         excluded_kinds: u16,
     },
-    /// Player-first damage, including groups whose controllers are determined
-    /// by targets or a triggering event rather than the source controller.
-    DamageControlled {
-        players: Option<PlayerSet>,
-        controllers: PlayerSet,
-        kinds: u16,
-        amount: AmountValue,
-    },
     /// Damage the specified players and the Battles they currently protect in one event.
     DamagePlayersAndProtectedBattles {
         players: PlayerSet,
@@ -7805,12 +7818,6 @@ pub enum Instruction {
         kinds: u16,
         minimum: u16,
         maximum: u16,
-    },
-    TapCreatures(CreatureFilter),
-    /// Tap all matching creatures that lack this color, including colorless ones.
-    TapCreaturesWithoutColor {
-        filter: CreatureFilter,
-        color: ChoiceColor,
     },
     Mill(PlayerSet, MillAmount),
     /// Draw once and repeat the preceding mill when two cards it milled share a card type.
@@ -9188,41 +9195,20 @@ pub enum Instruction {
     TapSource,
     /// One simultaneous tap event for the exact source and all surviving targets.
     TapSourceAndTargets,
-    UntapCreatures(CreatureFilter),
-    /// Untap each matching creature with this current color.
-    UntapColoredCreatures {
-        filter: CreatureFilter,
-        color: ChoiceColor,
-    },
-    /// Freeze the union of the filters at resolution. All additional predicates
-    /// must hold. These are characteristic checks, never targeting restrictions.
+    /// Freeze the group at resolution. All additional predicates must hold.
+    /// These are characteristic checks, never targeting restrictions.
     AffectBattlefieldGroup {
-        filters: &'static [BattlefieldFilter],
+        group: BattlefieldGroup,
         predicates: &'static [TargetPredicate],
         effect: BattlefieldGroupEffect,
     },
-    /// Tap the chosen players' current permanents as one event.
-    TapPlayerPermanents(PlayerSet),
-    /// Tap all lands controlled by the selected players as one event.
-    TapPlayerLands(PlayerSet),
     /// Skip the next actual untap step for each chosen player.
     SkipNextUntapStep(PlayerSet),
-    /// Tap these players' current nonlands and prevent those exact objects' next step untap.
-    TapNonlandsAndSkipNextUntap(PlayerSet),
     /// Tap the exact matching permanents, which cannot untap in each selected player's next untap step.
     TapPermanentsAndPreventPlayersNextUntap {
         players: PlayerSet,
         kinds: u16,
     },
-    /// Freeze controlled creatures with any kind of counter, then grant through cleanup.
-    GrantCounterBearingCreatures(Keywords),
-    /// Freeze the selected players' current creatures and remove these keywords until cleanup.
-    RemovePlayerCreatureKeywords {
-        players: PlayerSet,
-        keywords: Keywords,
-    },
-    /// Tap all creatures controlled by these players at resolution.
-    TapPlayerCreatures(PlayerSet),
     /// Grant target land colorless mana until the paid exiled source is cast.
     GrantLandManaUntilSourceCast,
     /// Freeze the controller's current lands, granting one tap ability per recipient.
@@ -9233,21 +9219,9 @@ pub enum Instruction {
     GrantLandManaChoiceUntilSourceCast {
         colors: u8,
     },
-    UntapPlayerCreatures(PlayerSet),
-    /// Put counters on controlled creatures that already have the specified kind.
-    PutControlledCreatureCountersWith {
-        required: CounterKind,
-        kind: CounterKind,
-        amount: u32,
-    },
     /// Sample the threshold and eligible controlled creatures before the counter batch.
     PutControlledCreatureCountersBelowToughness {
         threshold: AmountValue,
-        kind: CounterKind,
-        amount: u32,
-    },
-    /// One simultaneous placement on each controlled creature with any counter.
-    PutCounterBearingControlledCreatureCounters {
         kind: CounterKind,
         amount: u32,
     },
@@ -9480,53 +9454,9 @@ pub enum Instruction {
         subject: Subject,
         keywords: Keywords,
     },
-    /// Grant to the current matching creatures for their current incarnations.
-    GrantCreaturesForIncarnation {
-        filter: CreatureFilter,
-        keywords: Keywords,
-    },
-    /// Grant through cleanup to exact matching creatures with this current color.
-    GrantColoredCreatures {
-        filter: CreatureFilter,
-        color: ChoiceColor,
-        keywords: Keywords,
-    },
-    /// Grant abilities to current matching creatures through cleanup, including
-    /// flags used for quoted blocking abilities that other effects can remove.
-    GrantCreatureKeywordAbilities {
-        filter: CreatureFilter,
-        keywords: Keywords,
-    },
-    GrantCreaturesWithoutSubtype {
-        filter: CreatureFilter,
-        subtype: &'static str,
-        keywords: Keywords,
-    },
-    GrantCreaturesWithPowerAtLeast {
-        filter: CreatureFilter,
-        minimum: i32,
-        keywords: Keywords,
-    },
-    GrantCreaturesWithPowerAtMost {
-        filter: CreatureFilter,
-        maximum: i32,
-        keywords: Keywords,
-    },
-    /// Keep the exact recipients of an until-cleanup grant for later instructions.
-    GrantCreaturesRemembering {
-        filter: CreatureFilter,
-        keywords: Keywords,
-    },
     /// Grant keywords to the remembered exact creature recipients until cleanup.
     GrantRememberedCreatures(Keywords),
     GrantRememberedCreaturesUntilNextTurn(Keywords),
-    /// Snapshot controlled creatures without the subtype through the start of the controller's next turn.
-    GrantControlledCreaturesWithoutSubtypeUntilNextTurn {
-        subtype: &'static str,
-        keywords: Keywords,
-    },
-    /// Freeze all tokens controlled now as the recipients of this grant.
-    GrantControlledTokenKeywordsUntilNextTurn(Keywords),
     /// Freeze current creatures controlled by the selected players until cleanup.
     DoublePlayerCreatureStats(PlayerSet),
     GrowCreaturesExceptChosenType {
@@ -9534,45 +9464,6 @@ pub enum Instruction {
         toughness: i32,
     },
     GrowCreaturesOfChosenType {
-        power: i32,
-        toughness: i32,
-    },
-    /// Freeze controlled recipients for a stat change and keyword grant through cleanup.
-    BoostControlledPermanents {
-        filter: ControlledPermanentFilter,
-        stats: Stats,
-        keywords: Keywords,
-    },
-    /// Freeze one power-qualified cohort for both the temporary stats and keyword grant.
-    BoostControlledCreaturesByPower {
-        power: CreaturePowerQualification,
-        stats: Stats,
-        keywords: Keywords,
-    },
-    /// Apply growth, keywords and a granted trigger to the same exact cohort through cleanup.
-    BoostControlledPermanentsAndGrantTrigger {
-        filter: ControlledPermanentFilter,
-        stats: Stats,
-        keywords: Keywords,
-        trigger: u16,
-    },
-    /// Grow each current controlled creature with the given effective name through cleanup.
-    GrowNamedControlledCreatures {
-        name: &'static str,
-        power: i32,
-        toughness: i32,
-    },
-    /// Freeze a battlefield group using earlier-layer kinds and one sampled scalar.
-    GrowFilteredScaled {
-        filter: CountFilter,
-        amount: AmountValue,
-        power: i32,
-        toughness: i32,
-    },
-    GrowCreaturesScaled {
-        filter: CreatureFilter,
-        excluding_subtype: Option<&'static str>,
-        amount: AmountValue,
         power: i32,
         toughness: i32,
     },
@@ -9940,19 +9831,6 @@ pub enum Instruction {
     UntapAllTargets,
     /// Untap all legal chosen permanents you control together, then tap the rest together.
     UntapOwnAndTapOtherTargets,
-    /// One simultaneous placement on battlefield permanents matching the count predicate.
-    PutFilteredCounters {
-        filter: CountFilter,
-        kind: CounterKind,
-        amount: u16,
-    },
-    /// One simultaneous placement event, remembering exact recipients when needed.
-    PutCreatureCounters {
-        creatures: CreatureSet,
-        kind: CounterKind,
-        amount: u32,
-        remember: bool,
-    },
     /// Place all matching clauses' counters in one simultaneous event.
     PutControlledPermanentCounterBatch(&'static [ControlledPermanentCounterClause]),
     /// Place both sets of counters simultaneously, excluding the exact source only for `other`.
@@ -9964,11 +9842,6 @@ pub enum Instruction {
     PutCountersOnCreaturesThatAttackedThisTurn {
         kind: CounterKind,
         amount: u32,
-    },
-    /// Apply one simultaneous counter event to the union of the live clauses.
-    ChangeControlledPermanentGroupCounters {
-        filters: &'static [ControlledPermanentFilter],
-        effect: PermanentGroupCounters,
     },
     DoubleCounters,
     /// Add exactly one of every currently present kind to a permanent or player.
@@ -10489,25 +10362,52 @@ impl Instruction {
         }
     }
 
-    /// Apply one effect to the union of these filters, once per permanent.
-    pub const fn affect_group(
-        filters: &'static [BattlefieldFilter],
-        effect: BattlefieldGroupEffect,
-    ) -> Self {
+    pub const fn affect_group(group: BattlefieldGroup, effect: BattlefieldGroupEffect) -> Self {
         Self::AffectBattlefieldGroup {
-            filters,
+            group,
             predicates: &[],
             effect,
         }
     }
 
-    pub const fn damage_group(filters: &'static [BattlefieldFilter], amount: AmountValue) -> Self {
+    pub const fn damage_group(group: BattlefieldGroup, amount: AmountValue) -> Self {
         Self::affect_group(
-            filters,
+            group,
             BattlefieldGroupEffect::Damage {
                 amount,
-                players: None,
+                players: GroupDamagePlayers::None,
                 target_amount: 0,
+            },
+        )
+    }
+
+    pub const fn grow_group(group: BattlefieldGroup, power: i32, toughness: i32) -> Self {
+        Self::affect_group(
+            group,
+            BattlefieldGroupEffect::Modify {
+                power,
+                toughness,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::NONE,
+            },
+        )
+    }
+
+    pub const fn grant_group(group: BattlefieldGroup, keywords: Keywords) -> Self {
+        Self::affect_group(group, BattlefieldGroupEffect::Grant(keywords))
+    }
+
+    pub const fn put_group_counters(
+        group: BattlefieldGroup,
+        kind: CounterKind,
+        amount: u16,
+    ) -> Self {
+        Self::affect_group(
+            group,
+            BattlefieldGroupEffect::AddCounters {
+                kind,
+                amount: AmountValue::Fixed(amount),
+                remember: false,
             },
         )
     }
@@ -10679,24 +10579,6 @@ impl Instruction {
         }
     }
 
-    pub const fn grow_creatures(creatures: CreatureSet, power: i32, toughness: i32) -> Self {
-        Self::ModifyCreatures {
-            creatures,
-            power,
-            toughness,
-            keywords: Keywords::NONE,
-        }
-    }
-
-    pub const fn grant_creatures(creatures: CreatureSet, keywords: Keywords) -> Self {
-        Self::ModifyCreatures {
-            creatures,
-            power: 0,
-            toughness: 0,
-            keywords,
-        }
-    }
-
     /// Target groups are numbered in printed order. Unlike a fight, only the
     /// creatures in the source groups deal damage.
     pub const fn power_damage(sources: &'static [u16], recipient: u16) -> Self {
@@ -10770,7 +10652,6 @@ impl Instruction {
             | Self::AnimateTargetsScaled { size: value, .. }
             | Self::AnimateTargetsScaledKeepingColors { size: value, .. }
             | Self::AppendTopLibraryToRememberedExile { amount: value, .. }
-            | Self::BoostPlayerCreaturesByAmount { amount: value, .. }
             | Self::CastHandFreeUpTo(value)
             | Self::CastHandFreeUpToOfType { maximum: value, .. }
             | Self::CastHandPermanentFreeAtManaValue(value)
@@ -10816,12 +10697,11 @@ impl Instruction {
             | Self::DamageAllTargetsScaled(value)
             | Self::AffectBattlefieldGroup {
                 effect:
-                    BattlefieldGroupEffect::Grow { amount: value, .. }
+                    BattlefieldGroupEffect::Modify { amount: value, .. }
                     | BattlefieldGroupEffect::Damage { amount: value, .. }
                     | BattlefieldGroupEffect::AddCounters { amount: value, .. },
                 ..
             }
-            | Self::DamageControlled { amount: value, .. }
             | Self::DamageDivided { total: value, .. }
             | Self::DamageForExcess(value)
             | Self::DamagePlayers(_, value)
@@ -10868,8 +10748,6 @@ impl Instruction {
             | Self::ExileUntilPermanents { amount: value, .. }
             | Self::ExploreRepeated { amount: value, .. }
             | Self::GainLife(_, value)
-            | Self::GrowCreaturesScaled { amount: value, .. }
-            | Self::GrowFilteredScaled { amount: value, .. }
             | Self::Grow { amount: value, .. }
             | Self::IfAmountAtLeast { value, .. }
             | Self::IfAmountParity { value, .. }
@@ -11899,24 +11777,6 @@ pub struct ScalingModifier {
     pub subject: Subject,
     pub value: StatValue,
     pub stats: Stats,
-}
-
-/// Creatures selected at resolution, in battlefield object order. Multiple
-/// matching clauses still include a creature only once.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum CreatureSet {
-    ControlledBy(PlayerSet),
-    Matching(&'static [CreatureFilter]),
-    /// Creatures you control except the exact objects in the selected target group.
-    YoursExceptTargets,
-}
-
-impl CreatureSet {
-    pub const ALL: Self = Self::ControlledBy(PlayerSet::Each);
-    pub const YOURS: Self = Self::ControlledBy(PlayerSet::Controller);
-    pub const OPPONENTS: Self = Self::ControlledBy(PlayerSet::Opponent);
-    pub const OTHER_YOURS: Self = Self::Matching(&[CreatureFilter::OTHER_YOURS]);
 }
 
 /// Predicates depend only on earlier-layer characteristics and combat membership.

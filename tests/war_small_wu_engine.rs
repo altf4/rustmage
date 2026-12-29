@@ -5,14 +5,13 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const FRIENDLY_CREATURES: BattlefieldFilter = BattlefieldFilter::YOUR_CREATURE;
 const STRAY: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::AffectBattlefieldGroup {
-            filters: &[FRIENDLY_CREATURES],
+            group: BattlefieldGroup::YOUR_CREATURES,
             predicates: &[
                 TargetPredicate::OtherThanSource,
                 TargetPredicate::Name("Bear Cub"),
@@ -20,6 +19,7 @@ const STRAY: CardRules = CardRules {
             effect: BattlefieldGroupEffect::AddCounters {
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Fixed(1),
+                remember: false,
             },
         }],
     }],

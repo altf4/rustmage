@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::affect_group(
-                    &[BattlefieldFilter::CREATURE],
+                    BattlefieldGroup::CREATURES,
                     BattlefieldGroupEffect::Destroy,
                 ),
                 RETURN,
@@ -21,10 +21,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::affect_group(
-                    &[BattlefieldFilter {
+                    BattlefieldGroup::Matching(&[BattlefieldFilter {
                         kinds: 64,
                         ..BattlefieldFilter::ANY
-                    }],
+                    }]),
                     BattlefieldGroupEffect::Destroy,
                 ),
                 RETURN,

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Fire — {0} — Fire Magic deals 1 damage to each creature.",
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[Instruction::damage_group(
-                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroup::CREATURES,
                 AmountValue::Fixed(1),
             )],
         },
@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Fira — {2} — Fire Magic deals 2 damage to each creature.",
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[Instruction::damage_group(
-                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroup::CREATURES,
                 AmountValue::Fixed(2),
             )],
         },
@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Firaga — {5} — Fire Magic deals 3 damage to each creature.",
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[Instruction::damage_group(
-                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroup::CREATURES,
                 AmountValue::Fixed(3),
             )],
         },

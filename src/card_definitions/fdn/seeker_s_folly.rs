@@ -14,7 +14,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Creatures your opponents control get -1/-1 until end of turn.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::grow_creatures(CreatureSet::OPPONENTS, -1, -1)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::OPPOSING_CREATURES,
+                -1,
+                -1,
+            )],
         },
     ]),
     triggers: &[],

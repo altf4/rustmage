@@ -26,12 +26,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
-            &[BattlefieldFilter {
+        program: &[Instruction::grant_group(
+            BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Knight"),
                 ..BattlefieldFilter::YOURS
-            }],
-            BattlefieldGroupEffect::Grant(Keywords::DOUBLE_STRIKE),
+            }]),
+            Keywords::DOUBLE_STRIKE,
         )],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

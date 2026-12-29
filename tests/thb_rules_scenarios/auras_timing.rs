@@ -52,9 +52,14 @@ const FREEZE: CardRules = CardRules {
         one(TargetRule::Player {
             opponent_only: true,
         }),
-        &[Instruction::TapNonlandsAndSkipNextUntap(
-            PlayerSet::Targeted,
-        )],
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::ControlledBy {
+                players: PlayerSet::Targeted,
+                kinds: 0,
+            },
+            predicates: &[TargetPredicate::WithoutKinds(2)],
+            effect: BattlefieldGroupEffect::TapAndSkipNextUntap,
+        }],
     ),
     ..CardRules::EMPTY
 };

@@ -101,10 +101,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::draw(3),
                 Instruction::affect_group(
-                    &[BattlefieldFilter::YOUR_CREATURE],
+                    BattlefieldGroup::YOUR_CREATURES,
                     BattlefieldGroupEffect::AddCounters {
                         kind: CounterKind::PlusOne,
                         amount: AmountValue::Stat(StatValue::ControllerHandSize),
+                        remember: false,
                     },
                 ),
             ],

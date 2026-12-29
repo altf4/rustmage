@@ -10,17 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::BoostControlledPermanents {
-            filter: ControlledPermanentFilter {
-                all_kinds: 1,
-                legendary: true,
-                subtype: None,
-            },
-            stats: Stats {
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::Legendary],
+            effect: BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 0,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::INDESTRUCTIBLE,
             },
-            keywords: Keywords::INDESTRUCTIBLE,
         }],
         sorcery: false,
         once_per_turn: false,

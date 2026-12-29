@@ -268,9 +268,10 @@ const HOUR: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::RemovePlayerCreatureKeywords {
-                players: PlayerSet::Each,
-                keywords: Keywords::INDESTRUCTIBLE,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::RemoveKeywords(Keywords::INDESTRUCTIBLE),
             },
             Instruction::DamageCreaturesAndPlaneswalkersWithoutSubtype {
                 subtype: "Bolas",
@@ -297,11 +298,11 @@ const MAW: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter::CREATURE],
+            group: BattlefieldGroup::CREATURES,
             predicates: &[TargetPredicate::OtherThanSource],
             effect: BattlefieldGroupEffect::Damage {
                 amount: AmountValue::Fixed(3),
-                players: None,
+                players: GroupDamagePlayers::None,
                 target_amount: 0,
             },
         }],

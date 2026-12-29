@@ -9,10 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantCreaturesWithPowerAtLeast {
-            filter: CreatureFilter::YOURS,
-            minimum: 5,
-            keywords: Keywords::FLYING,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::PowerAtLeast(5)],
+            effect: BattlefieldGroupEffect::Grant(Keywords::FLYING),
         }],
         once_per_turn: false,
         sorcery: false,

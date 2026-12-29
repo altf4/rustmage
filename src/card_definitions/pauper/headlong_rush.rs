@@ -1,8 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::grant_creatures(
-            CreatureSet::Matching(&[CreatureFilter {
+        &[Instruction::grant_group(
+            BattlefieldGroup::Creatures(&[CreatureFilter {
                 attacking: true,
                 ..CreatureFilter::ANY
             }]),

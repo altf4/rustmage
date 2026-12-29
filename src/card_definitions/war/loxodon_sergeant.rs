@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter::YOUR_CREATURE],
+            group: BattlefieldGroup::YOUR_CREATURES,
             predicates: &[TargetPredicate::OtherThanSource],
             effect: BattlefieldGroupEffect::Grant(Keywords::VIGILANCE),
         }],

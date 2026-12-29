@@ -168,7 +168,11 @@ const CELEBRANT: CardRules = CardRules {
         condition: TriggerCondition::AttackExerted,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::UntapCreatures(CreatureFilter::OTHER_YOURS),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_OTHER_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::UNTAP,
+            },
             Instruction::AdditionalCombat,
         ],
     }],
@@ -801,7 +805,7 @@ fn untap_then_grow_keeps_creatures_that_were_present_before_the_untap() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[Instruction::AffectBattlefieldGroup {
-                filters: OWN_CREATURES,
+                group: BattlefieldGroup::Matching(OWN_CREATURES),
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Untap {
                     power: 1,

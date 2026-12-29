@@ -27,11 +27,11 @@ const PLACEMENT: CardRules = CardRules {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfLeaves),
             targets: TargetPlan::NONE,
             program: &[Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::CREATURE],
+                group: BattlefieldGroup::CREATURES,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Damage {
                     amount: AmountValue::DepartureManaValue,
-                    players: None,
+                    players: GroupDamagePlayers::None,
                     target_amount: 0,
                 },
             }],

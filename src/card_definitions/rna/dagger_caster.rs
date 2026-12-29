@@ -4,12 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamageControlled {
-            players: Some(PlayerSet::Opponent),
-            controllers: PlayerSet::Opponent,
-            kinds: 1,
-            amount: AmountValue::Fixed(1),
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::OPPOSING_CREATURES,
+            BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(1),
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                target_amount: 0,
+            },
+        )],
     }],
     ..CardRules::EMPTY
 };

@@ -12,11 +12,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Take Down deals 1 damage to each creature with flying.",
             targets: TargetPlan::NONE,
             program: &[Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::CREATURE],
+                group: BattlefieldGroup::CREATURES,
                 predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
                 effect: BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(1),
-                    players: None,
+                    players: GroupDamagePlayers::None,
                     target_amount: 0,
                 },
             }],

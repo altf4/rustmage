@@ -4280,8 +4280,14 @@ impl Game {
         let query = self.characteristic_query();
         let greatest_power = OnceCell::new();
         let source = item.source.or_rollback("group effect has a source").object;
+        // A resolving ability can have sacrificed its source for the cost.
+        // Sample its signed power once, including last-known power.
+        let source_power = std::cell::LazyCell::new(|| self.signed_source_power(item));
         ids.retain(|&id| {
             predicates.iter().all(|predicate| {
+                if *predicate == TargetPredicate::PowerLessThanSourcePower {
+                    return query.stats(id).power < *source_power;
+                }
                 self.target_clause(
                     &query,
                     TargetRule::Filtered {
@@ -4923,10 +4929,9 @@ impl Game {
                     TargetPredicate::DealtDamage => object.dealt_damage_this_turn,
                     TargetPredicate::HasCounter(kind) => world.counter_count(id, kind) > 0,
                     TargetPredicate::WithoutCounter(kind) => world.counter_count(id, kind) == 0,
+                    TargetPredicate::HasAnyCounter => world.counter_amounts(id).has_any(),
                     TargetPredicate::NoCounters => world.counter_amounts(id).total() == 0,
-                    TargetPredicate::PowerAtLeast(n) => {
-                        characteristics().stats(id).power >= i128::from(n)
-                    }
+                    TargetPredicate::PowerAtLeast(n) => world.power(id) >= i128::from(n),
                     TargetPredicate::GreatestPowerYouControl => {
                         object.zone == Zone::Battlefield
                             && object.controller == controller
@@ -4942,9 +4947,7 @@ impl Game {
                         world.power(id)
                             <= self.stat_value_in_world(world, value, source, controller)
                     }
-                    TargetPredicate::PowerAtMost(n) => {
-                        characteristics().stats(id).power <= i128::from(n)
-                    }
+                    TargetPredicate::PowerAtMost(n) => world.power(id) <= i128::from(n),
                     TargetPredicate::ToughnessAtLeast(n) => {
                         characteristics().stats(id).toughness >= i128::from(n)
                     }

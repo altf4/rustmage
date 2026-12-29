@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Artistic Process deals 2 damage to each creature you don't control.",
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
-                &[BattlefieldFilter::OPPOSING_CREATURE],
+                BattlefieldGroup::OPPOSING_CREATURES,
                 AmountValue::Fixed(2),
             )],
         },

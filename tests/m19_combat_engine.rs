@@ -235,13 +235,10 @@ const SACRIFICE_DEFENSE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::BoostControlledCreaturesByPower {
-            power: CreaturePowerQualification::LessThanSource,
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::INDESTRUCTIBLE,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::PowerLessThanSourcePower],
+            effect: BattlefieldGroupEffect::Grant(Keywords::INDESTRUCTIBLE),
         }],
         sorcery: false,
         once_per_turn: false,
@@ -256,13 +253,15 @@ const POWER_ATTACK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::BoostControlledCreaturesByPower {
-            power: CreaturePowerQualification::AtLeast(4),
-            stats: Stats {
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::PowerAtLeast(4)],
+            effect: BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 1,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::TRAMPLE,
             },
-            keywords: Keywords::TRAMPLE,
         }],
     }],
     ..CardRules::EMPTY
@@ -781,7 +780,14 @@ fn pauper_tap_creatures_follows_the_target_players_live_team() {
             TargetPlan::Single(TargetSpec::one(TargetRule::Player {
                 opponent_only: false,
             })),
-            &[Instruction::TapPlayerCreatures(PlayerSet::Targeted)],
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Targeted,
+                    kinds: 1,
+                },
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Tap,
+            }],
         ),
         ..CardRules::EMPTY
     };

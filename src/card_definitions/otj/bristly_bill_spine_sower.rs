@@ -21,13 +21,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChangeControlledPermanentGroupCounters {
-            filters: &[ControlledPermanentFilter {
-                all_kinds: 1,
-                ..ControlledPermanentFilter::ANY
-            }],
-            effect: PermanentGroupCounters::DoubleKind(CounterKind::PlusOne),
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::DoubleCounters(CounterKind::PlusOne),
+        )],
         sorcery: false,
         once_per_turn: false,
     }],

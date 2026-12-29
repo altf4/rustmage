@@ -14,16 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::LandEntersYou,
             targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
-                &[BattlefieldFilter {
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Bird"),
                     ..BattlefieldFilter::YOURS
-                }],
-                BattlefieldGroupEffect::Grow {
-                    power: 1,
-                    toughness: 0,
-                    amount: AmountValue::Fixed(1),
-                },
+                }]),
+                1,
+                0,
             )],
         },
     ],

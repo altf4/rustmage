@@ -17,12 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 3,
                 skip: 1,
             },
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::YOURS,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-                remember: false,
-            },
+            Instruction::put_group_counters(
+                BattlefieldGroup::YOUR_CREATURES,
+                CounterKind::PlusOne,
+                2,
+            ),
         ],
     }],
     ..CardRules::EMPTY

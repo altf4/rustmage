@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             x_symbols: 0,
             targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
-                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroup::CREATURES,
                 BattlefieldGroupEffect::Destroy,
             )],
         }),

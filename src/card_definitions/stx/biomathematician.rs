@@ -5,15 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card::from_catalogue_id(5347), 1),
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::Matching(&[CreatureFilter {
+            Instruction::put_group_counters(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     subtype: Some("Fractal"),
                     ..CreatureFilter::YOURS
                 }]),
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: false,
-            },
+                CounterKind::PlusOne,
+                1,
+            ),
         ],
     }],
     ..CardRules::EMPTY

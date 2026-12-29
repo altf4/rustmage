@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::scry(2),
-                Instruction::damage_group(&[BattlefieldFilter::CREATURE], AmountValue::Fixed(2)),
+                Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(2)),
             ],
             sorcery: true,
             once_per_turn: false,

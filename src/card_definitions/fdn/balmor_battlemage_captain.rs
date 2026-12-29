@@ -7,12 +7,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::ModifyCreatures {
-            creatures: CreatureSet::YOURS,
-            power: 1,
-            toughness: 0,
-            keywords: Keywords::TRAMPLE,
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 0,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::TRAMPLE,
+            },
+        )],
     }],
     activated: &[],
     enters: Counters {

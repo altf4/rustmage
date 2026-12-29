@@ -5,15 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::create_tokens(Card::SosSpiritToken, 2),
             Instruction::IfCastFromNonHand { skip: 1 },
-            Instruction::affect_group(
-                &[BattlefieldFilter {
+            Instruction::put_group_counters(
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Spirit"),
                     ..BattlefieldFilter::YOURS
-                }],
-                BattlefieldGroupEffect::AddCounters {
-                    kind: CounterKind::PlusOne,
-                    amount: AmountValue::Fixed(1),
-                },
+                }]),
+                CounterKind::PlusOne,
+                1,
             ),
         ],
     ),

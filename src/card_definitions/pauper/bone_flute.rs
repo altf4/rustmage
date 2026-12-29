@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
-        program: &[Instruction::grow_creatures(CreatureSet::ALL, -1, 0)],
+        program: &[Instruction::grow_group(BattlefieldGroup::CREATURES, -1, 0)],
         sorcery: false,
         cycling: false,
         exhaust: false,

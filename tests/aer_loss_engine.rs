@@ -43,11 +43,14 @@ fn a_live_permanent_replaces_lethal_life_loss_and_exiles_itself() {
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageControlled {
-            players: Some(PlayerSet::Opponent),
-            controllers: PlayerSet::Opponent,
-            kinds: 1,
-            amount: AmountValue::Fixed(5),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::OPPOSING_CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(5),
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                target_amount: 0,
+            },
         }],
     ),
     ..CardRules::EMPTY

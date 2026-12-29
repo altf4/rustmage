@@ -507,7 +507,7 @@ const PROTECTED_UNTAP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter::YOUR_CREATURE],
+            group: BattlefieldGroup::YOUR_CREATURES,
             predicates: &[],
             effect: BattlefieldGroupEffect::Untap {
                 power: 0,

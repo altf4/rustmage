@@ -13,8 +13,8 @@ const COUNTER_SOURCE: CardRules = CardRules {
         cost: ActivationCost::ZERO,
         guard: ActivationGuard::Always,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCreatureCounters {
-            creatures: CreatureSet::Matching(&[
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Creatures(&[
                 CreatureFilter {
                     tokens: Some(true),
                     ..OTHER_OWN
@@ -24,9 +24,12 @@ const COUNTER_SOURCE: CardRules = CardRules {
                     ..OTHER_OWN
                 },
             ]),
-            kind: CounterKind::PlusOne,
-            amount: 1,
-            remember: false,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
+            },
         }],
         origin: ActivationOrigin::Battlefield,
         sorcery: false,

@@ -123,7 +123,7 @@ fn simultaneous_departure_preserves_the_copiable_exact_attachment() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::NONLAND],
+                group: BattlefieldGroup::Matching(&[BattlefieldFilter::NONLAND]),
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Destroy,
             }],

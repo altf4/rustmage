@@ -13,7 +13,11 @@ const BLOCKED_OBSERVER: CardRules = CardRules {
         condition: TriggerCondition::SelfBecomesBlocked,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::UntapPlayerCreatures(PlayerSet::Controller),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::UNTAP,
+            },
             Instruction::AdditionalCombat,
         ],
     }],
@@ -1755,11 +1759,11 @@ fn merely_becoming_blocked_uses_one_damage_batch_and_the_defenders_private_hand(
             program: &[
                 Instruction::DamageCreaturesBlockingSource(1),
                 Instruction::AffectBattlefieldGroup {
-                    filters: &[BattlefieldFilter::CREATURE],
+                    group: BattlefieldGroup::CREATURES,
                     predicates: &[TargetPredicate::AttackingOrBlocking],
                     effect: BattlefieldGroupEffect::Damage {
                         amount: AmountValue::Fixed(1),
-                        players: None,
+                        players: GroupDamagePlayers::None,
                         target_amount: 0,
                     },
                 },

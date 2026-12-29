@@ -29,12 +29,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::PutCreatureCounters {
-                creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: false,
-            }],
+            program: &[Instruction::put_group_counters(
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Targeted,
+                    kinds: 1,
+                },
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         SpellMode {
             text: "Destroy artifact + Counters on selected player creatures",
@@ -47,12 +49,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::Destroy,
                 Instruction::SelectGroup(1),
-                Instruction::PutCreatureCounters {
-                    creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                    remember: false,
-                },
+                Instruction::put_group_counters(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    CounterKind::PlusOne,
+                    1,
+                ),
             ],
         },
         SpellMode {
@@ -66,12 +70,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::Destroy,
                 Instruction::SelectGroup(1),
-                Instruction::PutCreatureCounters {
-                    creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                    remember: false,
-                },
+                Instruction::put_group_counters(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    CounterKind::PlusOne,
+                    1,
+                ),
             ],
         },
         SpellMode {
@@ -88,12 +94,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(1),
                 Instruction::Destroy,
                 Instruction::SelectGroup(2),
-                Instruction::PutCreatureCounters {
-                    creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                    remember: false,
-                },
+                Instruction::put_group_counters(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    CounterKind::PlusOne,
+                    1,
+                ),
             ],
         },
     ]),

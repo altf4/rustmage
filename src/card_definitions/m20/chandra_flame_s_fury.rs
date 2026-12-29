@@ -36,12 +36,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one(TargetRule::Player {
                 opponent_only: false,
             }),
-            &[Instruction::DamageControlled {
-                players: Some(PlayerSet::Targeted),
-                controllers: PlayerSet::Targeted,
-                kinds: 1,
-                amount: AmountValue::Fixed(10),
-            }],
+            &[Instruction::affect_group(
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Targeted,
+                    kinds: 1,
+                },
+                BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(10),
+                    players: GroupDamagePlayers::BeforePermanents(PlayerSet::Targeted),
+                    target_amount: 0,
+                },
+            )],
         ),
     ],
     extras: &CardExtras {

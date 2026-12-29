@@ -53,16 +53,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -7,
             TargetPlan::NONE,
-            &[
-                Instruction::GrowCreaturesScaled {
-                    filter: CreatureFilter::YOURS,
-                    excluding_subtype: None,
-                    amount: AmountValue::Stat(FORESTS),
+            &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
                     power: 1,
                     toughness: 1,
+                    amount: AmountValue::Stat(FORESTS),
+                    keywords: Keywords::TRAMPLE,
                 },
-                Instruction::grant_creatures(CreatureSet::YOURS, Keywords::TRAMPLE),
-            ],
+            )],
         ),
     ],
     extras: &CardExtras {

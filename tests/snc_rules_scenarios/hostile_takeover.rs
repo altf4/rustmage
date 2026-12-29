@@ -33,11 +33,11 @@ const TAKEOVER: CardRules = CardRules {
                 toughness: Some(4),
             },
             Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::CREATURE],
+                group: BattlefieldGroup::CREATURES,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(3),
-                    players: None,
+                    players: GroupDamagePlayers::None,
                     target_amount: 0,
                 },
             },

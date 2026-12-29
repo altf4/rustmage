@@ -12,19 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutFilteredCounters {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: Some("Goblin"),
-                basic: false,
-                other: false,
-                cards_only: false,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_PERMANENTS,
+            predicates: &[TargetPredicate::Subtype("Goblin")],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
             },
-            kind: CounterKind::PlusOne,
-            amount: 1,
         }],
         sorcery: false,
         once_per_turn: false,

@@ -8,12 +8,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageControlled {
-                players: Some(PlayerSet::Opponent),
-                controllers: PlayerSet::Each,
-                kinds: 1,
-                amount: AmountValue::Fixed(2),
-            }],
+            program: &[Instruction::affect_group(
+                BattlefieldGroup::CREATURES,
+                BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(2),
+                    players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                    target_amount: 0,
+                },
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },

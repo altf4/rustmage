@@ -46,10 +46,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChangeControlledPermanentGroupCounters {
-            filters: SPIDER_OR_LEGENDARY_CREATURE,
-            effect: PermanentGroupCounters::DoubleEachKind,
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::ControlledPermanents(SPIDER_OR_LEGENDARY_CREATURE),
+            BattlefieldGroupEffect::DoubleEachCounter,
+        )],
     }],
     ..CardRules::EMPTY
 };

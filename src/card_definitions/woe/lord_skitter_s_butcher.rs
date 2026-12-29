@@ -22,8 +22,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Creatures you control gain menace until end of turn.",
                 targets: TargetPlan::Single(TargetSpec::NONE),
-                program: &[Instruction::grant_creatures(
-                    CreatureSet::YOURS,
+                program: &[Instruction::grant_group(
+                    BattlefieldGroup::YOUR_CREATURES,
                     Keywords::MENACE,
                 )],
             },

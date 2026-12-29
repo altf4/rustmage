@@ -31,16 +31,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::affect_group(
-            &[BattlefieldFilter {
+        program: &[Instruction::grow_group(
+            BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Dragon"),
                 ..BattlefieldFilter::YOURS
-            }],
-            BattlefieldGroupEffect::Grow {
-                power: 1,
-                toughness: 0,
-                amount: AmountValue::Fixed(1),
-            },
+            }]),
+            1,
+            0,
         )],
         sorcery: false,
         once_per_turn: false,

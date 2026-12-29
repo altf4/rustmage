@@ -11,9 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: true,
             }),
-            program: &[Instruction::TapNonlandsAndSkipNextUntap(
-                PlayerSet::Targeted,
-            )],
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Targeted,
+                    kinds: 0,
+                },
+                predicates: &[TargetPredicate::WithoutKinds(2)],
+                effect: BattlefieldGroupEffect::TapAndSkipNextUntap,
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

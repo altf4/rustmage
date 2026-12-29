@@ -13,16 +13,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Each other creature gets -X/-X until end of turn. You lose X life.",
                 targets: TargetPlan::NONE,
                 program: &[
-                    Instruction::GrowCreaturesScaled {
-                        filter: CreatureFilter {
+                    Instruction::affect_group(
+                        BattlefieldGroup::Creatures(&[CreatureFilter {
                             other: true,
                             ..CreatureFilter::ANY
+                        }]),
+                        BattlefieldGroupEffect::Modify {
+                            power: -1,
+                            toughness: -1,
+                            amount: AmountValue::ChosenX,
+                            keywords: Keywords::NONE,
                         },
-                        excluding_subtype: None,
-                        amount: AmountValue::ChosenX,
-                        power: -1,
-                        toughness: -1,
-                    },
+                    ),
                     Instruction::LoseLife(PlayerSet::Controller, AmountValue::ChosenX),
                 ],
             },

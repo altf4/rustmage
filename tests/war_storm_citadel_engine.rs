@@ -10,17 +10,17 @@ use rustmage_core::{
 const STORM: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::BoostControlledPermanentsAndGrantTrigger {
-            filter: ControlledPermanentFilter {
-                all_kinds: 1,
-                ..ControlledPermanentFilter::ANY
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::GrantTrigger {
+                stats: Stats {
+                    power: 2,
+                    toughness: 2,
+                },
+                keywords: Keywords::NONE,
+                ability: 0,
             },
-            stats: Stats {
-                power: 2,
-                toughness: 2,
-            },
-            keywords: Keywords::NONE,
-            trigger: 0,
         }],
     ),
     triggers: &[TriggeredAbility {

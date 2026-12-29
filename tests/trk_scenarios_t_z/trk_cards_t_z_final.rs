@@ -213,21 +213,27 @@ fn the_doctor_targets_any_creature_then_adds_one_counter_to_each_qualified_ally(
             matches!(action, Action::Pass | Action::PutTrigger { .. })
         });
     }
-    act(
-        &mut game,
-        Action::ChooseTarget {
-            target: Target::Card(fresh),
-        },
-    );
-    if game.legal_actions().contains(&Action::FinishStackTargets) {
-        act(&mut game, Action::FinishStackTargets);
+    for (target, own_counters, enemy_counters) in [(fresh, 2, 0), (enemy, 0, 1)] {
+        let mut branch = game.clone();
+        assert!(
+            branch.legal_actions().contains(&Action::ChooseTarget {
+                target: Target::Card(target),
+            }),
+            "either player's creature is a legal first target"
+        );
+        drain_target(&mut branch, target);
+        assert_eq!(
+            branch.counter_count(fresh, CounterKind::PlusOne),
+            own_counters
+        );
+        assert_eq!(branch.counter_count(qualified, CounterKind::PlusOne), 1);
+        assert_eq!(branch.counter_count(qualified, CounterKind::Stun), 1);
+        assert_eq!(branch.counter_count(doctor, CounterKind::PlusOne), 0);
+        assert_eq!(
+            branch.counter_count(enemy, CounterKind::PlusOne),
+            enemy_counters
+        );
     }
-    drain(&mut game);
-    assert_eq!(game.counter_count(fresh, CounterKind::PlusOne), 2);
-    assert_eq!(game.counter_count(qualified, CounterKind::PlusOne), 1);
-    assert_eq!(game.counter_count(qualified, CounterKind::Stun), 1);
-    assert_eq!(game.counter_count(doctor, CounterKind::PlusOne), 0);
-    assert_eq!(game.counter_count(enemy, CounterKind::PlusOne), 0);
 }
 
 #[test]

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Weaken opposing creatures and Create a Powerstone",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::grow_creatures(CreatureSet::OPPONENTS, -2, 0),
+                Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -2, 0),
                 Instruction::create_tapped_tokens(Card(6972), 1),
             ],
         },
@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Weaken opposing creatures and Create a Construct",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::grow_creatures(CreatureSet::OPPONENTS, -2, 0),
+                Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -2, 0),
                 Instruction::create_tapped_tokens(Card(5345), 1),
             ],
         },
@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Weaken opposing creatures and Scry and draw",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::grow_creatures(CreatureSet::OPPONENTS, -2, 0),
+                Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -2, 0),
                 Instruction::scry(1),
                 Instruction::draw(1),
             ],

@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::Damage(AmountValue::ManaSpent),
-            Instruction::UntapCreatures(CreatureFilter::YOURS),
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            ),
         ],
     ),
     extras: &CardExtras {

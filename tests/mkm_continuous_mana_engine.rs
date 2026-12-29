@@ -402,14 +402,13 @@ const GRAVEYARD_TOKEN_MANA: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card::DrakeToken, 1),
-            Instruction::ChangeControlledPermanentGroupCounters {
-                filters: &[ControlledPermanentFilter {
-                    subtype: Some("Drake"),
-                    ..ControlledPermanentFilter::ANY
-                }],
-                effect: PermanentGroupCounters::Add {
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_PERMANENTS,
+                predicates: &[TargetPredicate::Subtype("Drake")],
+                effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::PlusOne,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
+                    remember: false,
                 },
             },
         ],

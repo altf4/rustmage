@@ -67,7 +67,7 @@ const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[ALL_PERMANENTS],
+            group: BattlefieldGroup::Matching(&[ALL_PERMANENTS]),
             predicates: &[],
             effect: BattlefieldGroupEffect::Destroy,
         }],
@@ -81,15 +81,16 @@ const COUNTER_LEGENDS: CardRules = CardRules {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
         program: &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 kinds: 1,
                 relation: 0,
                 ..ALL_PERMANENTS
-            }],
+            }]),
             predicates: &[TargetPredicate::Legendary],
             effect: BattlefieldGroupEffect::AddCounters {
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+                remember: false,
             },
         }],
     }],

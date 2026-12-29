@@ -17,16 +17,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowCreaturesScaled {
-                filter: CreatureFilter {
+            program: &[Instruction::affect_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     other: true,
                     ..CreatureFilter::ANY
+                }]),
+                BattlefieldGroupEffect::Modify {
+                    power: -1,
+                    toughness: -1,
+                    amount: AmountValue::ReflexiveSubjectCount,
+                    keywords: Keywords::NONE,
                 },
-                excluding_subtype: None,
-                amount: AmountValue::ReflexiveSubjectCount,
-                power: -1,
-                toughness: -1,
-            }],
+            )],
         },
     ],
     ..CardRules::EMPTY

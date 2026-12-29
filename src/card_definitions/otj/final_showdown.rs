@@ -12,10 +12,8 @@ const CHOOSE: Instruction = Instruction::ChooseObjects {
     optional_skip: None,
 };
 const PROTECT: Instruction = Instruction::GrantRememberedCreatures(Keywords::INDESTRUCTIBLE);
-const DESTROY: Instruction = Instruction::affect_group(
-    &[BattlefieldFilter::CREATURE],
-    BattlefieldGroupEffect::Destroy,
-);
+const DESTROY: Instruction =
+    Instruction::affect_group(BattlefieldGroup::CREATURES, BattlefieldGroupEffect::Destroy);
 const fn destroy_cost(generic: u32) -> ManaCost {
     ManaCost {
         colored: [2, 0, 0, 0, 0, 0],

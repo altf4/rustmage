@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
         program: &[Instruction::damage_group(
-            &[BattlefieldFilter::CREATURE],
+            BattlefieldGroup::CREATURES,
             AmountValue::DiscardedCardManaValue,
         )],
     }],

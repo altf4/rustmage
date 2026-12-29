@@ -12,14 +12,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter::YOUR_CREATURE],
+            group: BattlefieldGroup::YOUR_CREATURES,
             predicates: &[TargetPredicate::AnyKeyword(
                 Keywords::FLYING.union(Keywords::DEATHTOUCH.union(Keywords::LIFELINK)),
             )],
-            effect: BattlefieldGroupEffect::Grow {
+            effect: BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 0,
                 amount: AmountValue::Fixed(1),
+                keywords: Keywords::NONE,
             },
         }],
         sorcery: false,

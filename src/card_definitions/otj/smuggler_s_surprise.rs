@@ -8,10 +8,10 @@ const RECOVER: Instruction = Instruction::SelectMilled(MilledSelectionSpec {
     destination: MilledDestination::Hand,
 });
 const DEPLOY: Instruction = Instruction::PutHandCreatures { maximum: 2 };
-const PROTECT: Instruction = Instruction::GrantCreaturesWithPowerAtLeast {
-    filter: CreatureFilter::YOURS,
-    minimum: 4,
-    keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
+const PROTECT: Instruction = Instruction::AffectBattlefieldGroup {
+    group: BattlefieldGroup::YOUR_CREATURES,
+    predicates: &[TargetPredicate::PowerAtLeast(4)],
+    effect: BattlefieldGroupEffect::Grant(Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE)),
 };
 const fn mode(text: &'static str, program: &'static [Instruction]) -> SpellMode {
     SpellMode {

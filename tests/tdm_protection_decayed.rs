@@ -1001,7 +1001,7 @@ fn distinct_resolution_and_copiable_decayed_instances_follow_keyword_removal_and
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::CREATURE],
+                group: BattlefieldGroup::CREATURES,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::RemoveKeywords(Keywords::DECAYED),
             }],

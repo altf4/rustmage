@@ -16,15 +16,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 own_turn: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
-                &[BattlefieldFilter {
+            program: &[Instruction::put_group_counters(
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     kinds: 64,
                     ..BattlefieldFilter::YOURS
-                }],
-                BattlefieldGroupEffect::AddCounters {
-                    kind: CounterKind::Loyalty,
-                    amount: AmountValue::Fixed(1),
-                },
+                }]),
+                CounterKind::Loyalty,
+                1,
             )],
         },
     ],

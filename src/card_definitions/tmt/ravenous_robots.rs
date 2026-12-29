@@ -30,8 +30,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::grant_creatures(
-            CreatureSet::Matching(&[CreatureFilter {
+        program: &[Instruction::grant_group(
+            BattlefieldGroup::Creatures(&[CreatureFilter {
                 tokens: Some(true),
                 ..CreatureFilter::YOURS
             }]),

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[Instruction::damage_group(
-                &[BattlefieldFilter::CREATURE_OR_PLANESWALKER],
+                BattlefieldGroup::Matching(&[BattlefieldFilter::CREATURE_OR_PLANESWALKER]),
                 AmountValue::Fixed(3),
             )],
         },

@@ -18,12 +18,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card::from_catalogue_id(6071), 2),
-            Instruction::ModifyCreatures {
-                creatures: CreatureSet::YOURS,
-                power: 1,
-                toughness: 0,
-                keywords: Keywords::HASTE,
-            },
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 0,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::HASTE,
+                },
+            ),
         ],
         sorcery: false,
         once_per_turn: false,

@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::grow(Subject::Source, 1, 0),
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::TRAMPLE),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::TRAMPLE),
         ],
     }],
     ..CardRules::EMPTY

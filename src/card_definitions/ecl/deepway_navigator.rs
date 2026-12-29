@@ -21,10 +21,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSubtype {
-            players: PlayerSet::Controller,
-            subtype: "Merfolk",
-            other: true,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_PERMANENTS,
+            predicates: &[
+                TargetPredicate::OtherThanSource,
+                TargetPredicate::Subtype("Merfolk"),
+            ],
+            effect: BattlefieldGroupEffect::UNTAP,
         }],
     }],
     ..CardRules::EMPTY

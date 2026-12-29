@@ -26,7 +26,7 @@ const DRAW_THEN_DESTROY: CardRules = CardRules {
                 AmountValue::Fixed(1),
             ),
             Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::CREATURE],
+                group: BattlefieldGroup::CREATURES,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Destroy,
             },

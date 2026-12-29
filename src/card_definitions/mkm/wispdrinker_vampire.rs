@@ -23,10 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantCreaturesWithPowerAtMost {
-            filter: CreatureFilter::YOURS,
-            maximum: 2,
-            keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::PowerAtMost(2)],
+            effect: BattlefieldGroupEffect::Grant(Keywords::DEATHTOUCH.union(Keywords::LIFELINK)),
         }],
     }],
     ..CardRules::EMPTY

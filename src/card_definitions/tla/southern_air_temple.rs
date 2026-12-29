@@ -1,5 +1,4 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const CREATURES: BattlefieldFilter = BattlefieldFilter::YOUR_CREATURE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
@@ -7,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
-                &[CREATURES],
+                BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::Stat(StatValue::Count(CountFilter {
@@ -20,18 +19,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         other: false,
                         cards_only: false,
                     })),
+                    remember: false,
                 },
             )],
         },
         TriggeredAbility {
             condition: TriggerCondition::OtherSubtypeEntersYou("Shrine"),
             targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
-                &[CREATURES],
-                BattlefieldGroupEffect::AddCounters {
-                    kind: CounterKind::PlusOne,
-                    amount: AmountValue::Fixed(1),
-                },
+            program: &[Instruction::put_group_counters(
+                BattlefieldGroup::YOUR_CREATURES,
+                CounterKind::PlusOne,
+                1,
             )],
         },
     ],

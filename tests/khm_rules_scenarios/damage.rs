@@ -91,14 +91,14 @@ const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 kinds: 1 | 64,
                 ..ALL_CREATURES
-            }],
+            }]),
             predicates: &[],
             effect: BattlefieldGroupEffect::Damage {
                 amount: AmountValue::Fixed(5),
-                players: None,
+                players: GroupDamagePlayers::None,
                 target_amount: 0,
             },
         }],

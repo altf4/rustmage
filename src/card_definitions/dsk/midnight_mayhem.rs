@@ -4,16 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::create_tokens(Card::from_catalogue_id(5316), 3),
-            Instruction::affect_group(
-                &[BattlefieldFilter {
+            Instruction::grant_group(
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Gremlin"),
                     ..BattlefieldFilter::YOURS
-                }],
-                BattlefieldGroupEffect::Grant(
-                    Keywords::MENACE
-                        .union(Keywords::LIFELINK)
-                        .union(Keywords::HASTE),
-                ),
+                }]),
+                Keywords::MENACE
+                    .union(Keywords::LIFELINK)
+                    .union(Keywords::HASTE),
             ),
         ],
     ),

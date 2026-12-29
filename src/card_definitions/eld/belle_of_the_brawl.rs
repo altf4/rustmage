@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::grow_creatures(
-            CreatureSet::Matching(&[CreatureFilter {
+        program: &[Instruction::grow_group(
+            BattlefieldGroup::Creatures(&[CreatureFilter {
                 subtype: Some("Knight"),
                 ..CreatureFilter::OTHER_YOURS
             }]),

@@ -10,10 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Shoot to Kill — Encounter the Unknown deals 2 damage to each creature and each player.",
             targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
-                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroup::CREATURES,
                 BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(2),
-                    players: Some(PlayerSet::Each),
+                    players: GroupDamagePlayers::AfterPermanents(PlayerSet::Each),
                     target_amount: 0,
                 },
             )],

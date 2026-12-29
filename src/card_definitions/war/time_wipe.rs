@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::ChooseControlledPermanentToHand(SacrificeFilter::CREATURE),
-            Instruction::affect_group(
-                &[BattlefieldFilter::CREATURE],
-                BattlefieldGroupEffect::Destroy,
-            ),
+            Instruction::affect_group(BattlefieldGroup::CREATURES, BattlefieldGroupEffect::Destroy),
         ],
     ),
     ..CardRules::EMPTY

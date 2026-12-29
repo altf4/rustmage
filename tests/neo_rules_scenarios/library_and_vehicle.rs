@@ -28,8 +28,8 @@ const LIBRARY: CardRules = CardRules {
 const COUNTERS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ChangeControlledPermanentGroupCounters {
-            filters: &[
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::ControlledPermanents(&[
                 ControlledPermanentFilter {
                     all_kinds: 1,
                     ..ControlledPermanentFilter::ANY
@@ -38,10 +38,12 @@ const COUNTERS: CardRules = CardRules {
                     subtype: Some("Vehicle"),
                     ..ControlledPermanentFilter::ANY
                 },
-            ],
-            effect: PermanentGroupCounters::Add {
+            ]),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::AddCounters {
                 kind: CounterKind::PlusOne,
-                amount: 2,
+                amount: AmountValue::Fixed(2),
+                remember: false,
             },
         }],
     ),

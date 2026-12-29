@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::ExileDamagedIfDiesThisTurn,
-            Instruction::damage_group(&[BattlefieldFilter::CREATURE], AmountValue::Fixed(2)),
+            Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(2)),
         ],
     ),
     extras: &CardExtras {

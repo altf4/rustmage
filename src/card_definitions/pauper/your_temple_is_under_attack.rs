@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Pray for Protection — Creatures you control gain indestructible until end of turn.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::grant_creatures(
-                CreatureSet::YOURS,
+            program: &[Instruction::grant_group(
+                BattlefieldGroup::YOUR_CREATURES,
                 Keywords::INDESTRUCTIBLE,
             )],
         },

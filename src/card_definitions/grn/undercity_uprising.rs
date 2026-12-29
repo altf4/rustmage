@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ]),
         &[
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::DEATHTOUCH),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::DEATHTOUCH),
             Instruction::Fight {
                 source: 0,
                 recipient: 1,

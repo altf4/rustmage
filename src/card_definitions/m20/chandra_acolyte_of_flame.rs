@@ -28,14 +28,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             0,
             TargetPlan::NONE,
             &[Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter {
+                group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                     kinds: PLANESWALKER_KIND,
                     ..BattlefieldFilter::YOURS
-                }],
+                }]),
                 predicates: &[TargetPredicate::Colors(8)],
                 effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::Loyalty,
                     amount: AmountValue::Fixed(1),
+                    remember: false,
                 },
             }],
         ),

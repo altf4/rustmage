@@ -3,9 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::TapCreaturesWithoutColor {
-            filter: CreatureFilter::ANY,
-            color: ChoiceColor::White,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[TargetPredicate::WithoutColors(
+                1 << ChoiceColor::White.index(),
+            )],
+            effect: BattlefieldGroupEffect::Tap,
         }],
     }],
     extras: &CardExtras {

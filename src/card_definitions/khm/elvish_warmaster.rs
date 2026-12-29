@@ -15,16 +15,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::BoostControlledPermanents {
-            filter: ControlledPermanentFilter {
-                subtype: Some("Elf"),
-                ..ControlledPermanentFilter::ANY
-            },
-            stats: Stats {
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_PERMANENTS,
+            predicates: &[TargetPredicate::Subtype("Elf")],
+            effect: BattlefieldGroupEffect::Modify {
                 power: 2,
                 toughness: 2,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::DEATHTOUCH,
             },
-            keywords: Keywords::DEATHTOUCH,
         }],
         sorcery: false,
         once_per_turn: false,

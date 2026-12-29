@@ -2,12 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
-        &[Instruction::GrowCreaturesScaled {
-            filter: CreatureFilter::ANY,
-            excluding_subtype: Some("Dragon"),
-            amount: AmountValue::ChosenX,
-            power: -1,
-            toughness: -1,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[TargetPredicate::WithoutSubtype("Dragon")],
+            effect: BattlefieldGroupEffect::Modify {
+                power: -1,
+                toughness: -1,
+                amount: AmountValue::ChosenX,
+                keywords: Keywords::NONE,
+            },
         }],
     ),
     triggers: &[],

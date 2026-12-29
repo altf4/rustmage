@@ -8,7 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Give opposing creatures -1/-1",
             targets: TargetPlan::NONE,
-            program: &[Instruction::grow_creatures(CreatureSet::OPPONENTS, -1, -1)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::OPPOSING_CREATURES,
+                -1,
+                -1,
+            )],
         },
     ]),
     ..CardRules::EMPTY

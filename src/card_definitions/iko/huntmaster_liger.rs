@@ -14,13 +14,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfMutates,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreaturesScaled {
-            filter: CreatureFilter::OTHER_YOURS,
-            excluding_subtype: None,
-            amount: AmountValue::SourceMutations,
-            power: 1,
-            toughness: 1,
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_OTHER_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 1,
+                amount: AmountValue::SourceMutations,
+                keywords: Keywords::NONE,
+            },
+        )],
     }],
     ..CardRules::EMPTY
 };

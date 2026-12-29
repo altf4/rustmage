@@ -39,11 +39,13 @@ const ADD: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChangeControlledPermanentGroupCounters {
-            filters: ARTIFACT_CREATURE_OR_VEHICLE,
-            effect: PermanentGroupCounters::Add {
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::ControlledPermanents(ARTIFACT_CREATURE_OR_VEHICLE),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::AddCounters {
                 kind: CounterKind::PlusOne,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
+                remember: false,
             },
         }],
     }],
@@ -58,9 +60,10 @@ const DOUBLE: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChangeControlledPermanentGroupCounters {
-            filters: SPIDER_OR_LEGENDARY_CREATURE,
-            effect: PermanentGroupCounters::DoubleEachKind,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::ControlledPermanents(SPIDER_OR_LEGENDARY_CREATURE),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::DoubleEachCounter,
         }],
     }],
     ..CardRules::EMPTY

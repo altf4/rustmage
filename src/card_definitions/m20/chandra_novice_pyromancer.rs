@@ -25,17 +25,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             1,
             TargetPlan::NONE,
-            &[Instruction::BoostControlledPermanents {
-                filter: ControlledPermanentFilter {
-                    all_kinds: 0,
-                    legendary: false,
-                    subtype: Some("Elemental"),
-                },
-                stats: Stats {
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_PERMANENTS,
+                predicates: &[TargetPredicate::Subtype("Elemental")],
+                effect: BattlefieldGroupEffect::Modify {
                     power: 2,
                     toughness: 0,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::NONE,
                 },
-                keywords: Keywords::NONE,
             }],
         ),
         loyalty(

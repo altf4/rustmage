@@ -29,24 +29,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             2,
             TargetPlan::NONE,
-            &[Instruction::ModifyCreatures {
-                creatures: CreatureSet::YOURS,
-                power: 1,
-                toughness: 1,
-                keywords: Keywords::HASTE,
-            }],
+            &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 1,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::HASTE,
+                },
+            )],
         ),
         loyalty(-3, one(TargetRule::Any), &[Instruction::damage(3)]),
         loyalty(
             -8,
             TargetPlan::NONE,
             &[
-                Instruction::PutCreatureCounters {
-                    creatures: CreatureSet::YOURS,
-                    kind: CounterKind::PlusOne,
-                    amount: 3,
-                    remember: true,
-                },
+                Instruction::affect_group(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    BattlefieldGroupEffect::AddCounters {
+                        kind: CounterKind::PlusOne,
+                        amount: AmountValue::Fixed(3),
+                        remember: true,
+                    },
+                ),
                 Instruction::GrantRememberedCreatures(Keywords::TRAMPLE),
             ],
         ),

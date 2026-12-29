@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Smash to Dust deals 1 damage to each creature your opponents control.",
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
-                &[BattlefieldFilter::OPPOSING_CREATURE],
+                BattlefieldGroup::OPPOSING_CREATURES,
                 AmountValue::Fixed(1),
             )],
         },

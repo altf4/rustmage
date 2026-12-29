@@ -20,15 +20,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::affect_group(
-                &[
+            Instruction::grant_group(
+                BattlefieldGroup::Matching(&[
                     BattlefieldFilter::YOUR_CREATURE,
                     BattlefieldFilter {
                         subtype: Some("Vehicle"),
                         ..BattlefieldFilter::YOURS
                     },
-                ],
-                BattlefieldGroupEffect::Grant(Keywords::TRAMPLE),
+                ]),
+                Keywords::TRAMPLE,
             ),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
         ],

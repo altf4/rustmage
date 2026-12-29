@@ -6,13 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::grow(Subject::Targets, 2, 2),
-            Instruction::GrantCreaturesWithoutSubtype {
-                filter: CreatureFilter {
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Creatures(&[CreatureFilter {
                     attacking: true,
                     ..CreatureFilter::ANY
-                },
-                subtype: "Human",
-                keywords: Keywords::TRAMPLE,
+                }]),
+                predicates: &[TargetPredicate::WithoutSubtype("Human")],
+                effect: BattlefieldGroupEffect::Grant(Keywords::TRAMPLE),
             },
         ],
     ),

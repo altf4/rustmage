@@ -7,12 +7,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModifyCreatures {
-            creatures: CreatureSet::Matching(&[SOLDIERS]),
-            power: 1,
-            toughness: 1,
-            keywords: Keywords::FIRST_STRIKE,
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::Creatures(&[SOLDIERS]),
+            BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 1,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::FIRST_STRIKE,
+            },
+        )],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,

@@ -20,15 +20,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
             program: &[Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter {
+                group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Hero"),
                     ..BattlefieldFilter::YOURS
-                }],
+                }]),
                 predicates: &[TargetPredicate::OtherThanSource],
-                effect: BattlefieldGroupEffect::Grow {
+                effect: BattlefieldGroupEffect::Modify {
                     power: 1,
                     toughness: 1,
                     amount: AmountValue::SourceToughness,
+                    keywords: Keywords::NONE,
                 },
             }],
         },

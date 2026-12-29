@@ -5,7 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Player {
             opponent_only: false,
         }),
-        program: &[Instruction::TapPlayerLands(PlayerSet::Targeted)],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::ControlledBy {
+                players: PlayerSet::Targeted,
+                kinds: 2,
+            },
+            BattlefieldGroupEffect::Tap,
+        )],
     }],
     ..CardRules::EMPTY
 };

@@ -2,12 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageControlled {
-            players: Some(PlayerSet::Opponent),
-            controllers: PlayerSet::Opponent,
-            kinds: 1,
-            amount: AmountValue::ChosenX,
-        }],
+        &[Instruction::affect_group(
+            BattlefieldGroup::OPPOSING_CREATURES,
+            BattlefieldGroupEffect::Damage {
+                amount: AmountValue::ChosenX,
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                target_amount: 0,
+            },
+        )],
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {

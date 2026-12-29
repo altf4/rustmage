@@ -24,7 +24,7 @@ const SWEEP: CardRules = CardRules {
             },
             Instruction::GrantRememberedCreatures(Keywords::INDESTRUCTIBLE),
             Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::CREATURE],
+                group: BattlefieldGroup::CREATURES,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Destroy,
             },
@@ -37,12 +37,15 @@ const GRANTS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrantCreatureKeywordAbilities {
-                filter: CONTROLLED,
-                keywords: Keywords::TRAMPLE.union(Keywords::MAX_ONE_BLOCKER),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Creatures(&[CONTROLLED]),
+                predicates: &[],
+                effect: BattlefieldGroupEffect::GrantAbilities(
+                    Keywords::TRAMPLE.union(Keywords::MAX_ONE_BLOCKER),
+                ),
             },
-            Instruction::grant_creatures(
-                CreatureSet::Matching(&[CreatureFilter {
+            Instruction::grant_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     relation: 1,
                     ..CONTROLLED
                 }]),

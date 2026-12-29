@@ -19,17 +19,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::BoostControlledPermanents {
-            filter: ControlledPermanentFilter {
-                all_kinds: 0,
-                legendary: false,
-                subtype: Some("Goblin"),
-            },
-            stats: Stats {
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_PERMANENTS,
+            predicates: &[TargetPredicate::Subtype("Goblin")],
+            effect: BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 0,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::HASTE,
             },
-            keywords: Keywords::HASTE,
         }],
         sorcery: false,
         once_per_turn: false,

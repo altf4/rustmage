@@ -74,16 +74,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -7,
             TargetPlan::NONE,
-            &[Instruction::affect_group(
-                &[BattlefieldFilter {
+            &[Instruction::grow_group(
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Dinosaur"),
                     ..BattlefieldFilter::YOURS
-                }],
-                BattlefieldGroupEffect::Grow {
-                    power: 4,
-                    toughness: 4,
-                    amount: AmountValue::Fixed(1),
-                },
+                }]),
+                4,
+                4,
             )],
         ),
     ],

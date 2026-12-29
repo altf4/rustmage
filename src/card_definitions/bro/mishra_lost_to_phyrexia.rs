@@ -5,11 +5,11 @@ const ARTIFACT_OR_WALKER: TargetRule = object(16 | 64);
 const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2));
 const DAMAGE: Instruction = Instruction::damage(3);
 const DESTROY: Instruction = Instruction::Destroy;
-const MENACE_TRAMPLE: Instruction = Instruction::grant_creatures(
-    CreatureSet::YOURS,
+const MENACE_TRAMPLE: Instruction = Instruction::grant_group(
+    BattlefieldGroup::YOUR_CREATURES,
     Keywords::MENACE.union(Keywords::TRAMPLE),
 );
-const WEAKEN: Instruction = Instruction::grow_creatures(CreatureSet::OPPONENTS, -1, -1);
+const WEAKEN: Instruction = Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -1, -1);
 const POWERSTONES: Instruction =
     Instruction::create_tapped_tokens(Card::from_catalogue_id(6972), 2);
 const MODES: &[SpellMode] = &[

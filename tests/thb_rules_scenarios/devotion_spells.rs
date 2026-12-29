@@ -34,14 +34,14 @@ const STORM_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter::CREATURE],
+            group: BattlefieldGroup::CREATURES,
             predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
             effect: BattlefieldGroupEffect::Damage {
                 amount: AmountValue::Multiple {
                     value: &AmountValue::ChosenX,
                     factor: 2,
                 },
-                players: None,
+                players: GroupDamagePlayers::None,
                 target_amount: 0,
             },
         }],

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Deal 3 damage to each creature and planeswalker",
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
-                &[BattlefieldFilter::CREATURE_OR_PLANESWALKER],
+                BattlefieldGroup::Matching(&[BattlefieldFilter::CREATURE_OR_PLANESWALKER]),
                 AmountValue::Fixed(3),
             )],
         },
@@ -12,10 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Destroy artifacts with mana value 3 or less",
             targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
-                &[BattlefieldFilter {
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     max_mana: 3,
                     ..BattlefieldFilter::ARTIFACT
-                }],
+                }]),
                 BattlefieldGroupEffect::Destroy,
             )],
         },

@@ -6,12 +6,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ModifyCreatures {
-                creatures: CreatureSet::OTHER_YOURS,
-                power: 2,
-                toughness: 2,
-                keywords: Keywords::VIGILANCE.union(Keywords::MENACE),
-            },
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_OTHER_CREATURES,
+                BattlefieldGroupEffect::Modify {
+                    power: 2,
+                    toughness: 2,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::VIGILANCE.union(Keywords::MENACE),
+                },
+            ),
             Instruction::DamageCannotBePreventedThisTurn,
         ],
     }],

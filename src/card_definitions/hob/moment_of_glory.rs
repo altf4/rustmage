@@ -13,12 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::IfCastFromGraveyard { skip: 1 },
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::YoursExceptTargets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: false,
-            },
+            Instruction::put_group_counters(
+                BattlefieldGroup::YourCreaturesExceptTargets,
+                CounterKind::PlusOne,
+                1,
+            ),
         ],
     ),
     extras: &CardExtras {

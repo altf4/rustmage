@@ -3,10 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::damage_group(
-            &[BattlefieldFilter {
+            BattlefieldGroup::Matching(&[BattlefieldFilter {
                 without: Keywords::FLYING,
                 ..BattlefieldFilter::CREATURE
-            }],
+            }]),
             AmountValue::ChosenX,
         )],
     ),

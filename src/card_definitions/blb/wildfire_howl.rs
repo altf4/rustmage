@@ -5,10 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::GiveGift,
             Instruction::affect_group(
-                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroup::CREATURES,
                 BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(2),
-                    players: None,
+                    players: GroupDamagePlayers::None,
                     target_amount: 1,
                 },
             ),

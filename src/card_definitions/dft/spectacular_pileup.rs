@@ -13,10 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::affect_group(
-                GROUP,
+                BattlefieldGroup::Matching(GROUP),
                 BattlefieldGroupEffect::RemoveKeywords(Keywords::INDESTRUCTIBLE),
             ),
-            Instruction::affect_group(GROUP, BattlefieldGroupEffect::Destroy),
+            Instruction::affect_group(
+                BattlefieldGroup::Matching(GROUP),
+                BattlefieldGroupEffect::Destroy,
+            ),
         ],
     ),
     activated: &[ActivatedAbility {

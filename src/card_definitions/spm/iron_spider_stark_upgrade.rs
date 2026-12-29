@@ -18,13 +18,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::ChangeControlledPermanentGroupCounters {
-                filters: ARTIFACT_CREATURE_OR_VEHICLE,
-                effect: PermanentGroupCounters::Add {
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-            }],
+            program: &[Instruction::put_group_counters(
+                BattlefieldGroup::ControlledPermanents(ARTIFACT_CREATURE_OR_VEHICLE),
+                CounterKind::PlusOne,
+                1,
+            )],
             ..ACTIVATION
         },
         ActivatedAbility {

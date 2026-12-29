@@ -2,7 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
-        &[Instruction::grow_creatures(CreatureSet::OPPONENTS, -1, -1)],
+        &[Instruction::grow_group(
+            BattlefieldGroup::OPPOSING_CREATURES,
+            -1,
+            -1,
+        )],
     ),
     triggers: &[],
     activated: &[],

@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWithTotalPowerAtLeast(6),
         targets: TargetPlan::NONE,
-        program: &[Instruction::grow_creatures(
-            CreatureSet::Matching(&[CreatureFilter {
+        program: &[Instruction::grow_group(
+            BattlefieldGroup::Creatures(&[CreatureFilter {
                 attacking: true,
                 ..CreatureFilter::ANY
             }]),

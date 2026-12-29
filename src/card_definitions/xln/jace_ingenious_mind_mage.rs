@@ -30,7 +30,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::UntapPlayerCreatures(PlayerSet::Controller)],
+            program: &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            )],
             ..LOYALTY
         },
         ActivatedAbility {

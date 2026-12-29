@@ -3,12 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::YOURS,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-                remember: false,
-            },
+            Instruction::put_group_counters(
+                BattlefieldGroup::YOUR_CREATURES,
+                CounterKind::PlusOne,
+                2,
+            ),
             Instruction::Paradigm { ability: 0 },
         ],
     ),

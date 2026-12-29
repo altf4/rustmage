@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::grow_creatures(CreatureSet::YOURS, 1, 1),
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 1, 1),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::ControllerLife,
@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::INDESTRUCTIBLE),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::INDESTRUCTIBLE),
         ],
     ),
     ..CardRules::EMPTY

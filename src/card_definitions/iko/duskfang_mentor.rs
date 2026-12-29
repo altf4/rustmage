@@ -23,15 +23,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCreatureCounters {
-            creatures: CreatureSet::Matching(&[CreatureFilter {
+        program: &[Instruction::put_group_counters(
+            BattlefieldGroup::Creatures(&[CreatureFilter {
                 keyword: Keywords::LIFELINK,
                 ..CreatureFilter::YOURS
             }]),
-            kind: CounterKind::PlusOne,
-            amount: 1,
-            remember: false,
-        }],
+            CounterKind::PlusOne,
+            1,
+        )],
         sorcery: false,
         once_per_turn: false,
         cycling: false,

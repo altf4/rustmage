@@ -22,12 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
-                &[BattlefieldFilter::OPPOSING_CREATURE],
-                BattlefieldGroupEffect::AddCounters {
-                    kind: CounterKind::Slime,
-                    amount: AmountValue::Fixed(1),
-                },
+            program: &[Instruction::put_group_counters(
+                BattlefieldGroup::OPPOSING_CREATURES,
+                CounterKind::Slime,
+                1,
             )],
         },
         TriggeredAbility {

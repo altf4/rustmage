@@ -17,12 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Put a +1/+1 counter on each creature you control.",
                 targets: TargetPlan::Single(TargetSpec::NONE),
-                program: &[Instruction::PutCreatureCounters {
-                    creatures: CreatureSet::YOURS,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                    remember: false,
-                }],
+                program: &[Instruction::put_group_counters(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    CounterKind::PlusOne,
+                    1,
+                )],
             },
         ])],
     }],

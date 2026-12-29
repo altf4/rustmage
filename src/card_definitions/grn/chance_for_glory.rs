@@ -2,10 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrantCreaturesForIncarnation {
-                filter: CreatureFilter::YOURS,
-                keywords: Keywords::INDESTRUCTIBLE,
-            },
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::GrantForIncarnation(Keywords::INDESTRUCTIBLE),
+            ),
             Instruction::ExtraTurnWithEndTrigger(0),
         ],
     ),

@@ -240,12 +240,15 @@ fn token_and_growth_amounts_count_opponents_of_the_resolver() {
                     amount: AmountValue::Opponents,
                     tapped: false,
                 },
-                Instruction::GrowCreaturesScaled {
-                    filter: CreatureFilter::YOURS,
-                    excluding_subtype: None,
-                    amount: AmountValue::Opponents,
-                    power: 1,
-                    toughness: 0,
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::YOUR_CREATURES,
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::Modify {
+                        power: 1,
+                        toughness: 0,
+                        amount: AmountValue::Opponents,
+                        keywords: Keywords::NONE,
+                    },
                 },
             ],
         ),

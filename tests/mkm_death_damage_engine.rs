@@ -39,11 +39,14 @@ const GRAVEYARD_SPELL_DAMAGE: CardRules = CardRules {
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageControlled {
-            players: Some(PlayerSet::Each),
-            controllers: PlayerSet::Each,
-            kinds: 1,
-            amount: AmountValue::Fixed(2),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(2),
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Each),
+                target_amount: 0,
+            },
         }],
     ),
     ..CardRules::EMPTY

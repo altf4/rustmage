@@ -14,10 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
-                &[BattlefieldFilter {
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     without: QUALIFYING,
                     ..BattlefieldFilter::CREATURE
-                }],
+                }]),
                 AmountValue::Fixed(1),
             )],
         },

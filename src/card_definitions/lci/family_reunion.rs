@@ -4,13 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Creatures you control get +1/+1 until end of turn.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 1, 1)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                1,
+                1,
+            )],
         },
         SpellMode {
             text: "Creatures you control gain hexproof until end of turn.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::grant_creatures(
-                CreatureSet::YOURS,
+            program: &[Instruction::grant_group(
+                BattlefieldGroup::YOUR_CREATURES,
                 Keywords::HEXPROOF,
             )],
         },

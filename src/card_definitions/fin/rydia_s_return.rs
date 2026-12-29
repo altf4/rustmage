@@ -4,7 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Creatures you control get +3/+3 until end of turn.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 3, 3)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                3,
+                3,
+            )],
         },
         SpellMode {
             text: "Return up to two target permanent cards from your graveyard to your hand.",

@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfFirstAttack,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::UntapPlayerCreatures(PlayerSet::Controller),
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            ),
             Instruction::AdditionalCombat,
         ],
     }],

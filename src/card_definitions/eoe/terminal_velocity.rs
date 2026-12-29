@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfLeaves),
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
-                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroup::CREATURES,
                 AmountValue::DepartureManaValue,
             )],
         },

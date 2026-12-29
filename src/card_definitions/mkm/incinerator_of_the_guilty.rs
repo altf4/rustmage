@@ -21,12 +21,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageControlled {
-                players: None,
-                controllers: PlayerSet::DamagedPlayer,
-                kinds: 1 | 64,
-                amount: AmountValue::ChosenX,
-            }],
+            program: &[Instruction::damage_group(
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::DamagedPlayer,
+                    kinds: 1 | 64,
+                },
+                AmountValue::ChosenX,
+            )],
         },
     ],
     ..CardRules::EMPTY

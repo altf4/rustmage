@@ -80,10 +80,10 @@ const DEPLOY: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::PutHandCreatures { maximum: 2 },
-            Instruction::GrantCreaturesWithPowerAtLeast {
-                filter: CreatureFilter::YOURS,
-                minimum: 4,
-                keywords: Keywords::HEXPROOF,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[TargetPredicate::PowerAtLeast(4)],
+                effect: BattlefieldGroupEffect::Grant(Keywords::HEXPROOF),
             },
         ],
     ),

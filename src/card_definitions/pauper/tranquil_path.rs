@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::affect_group(
-                &[BattlefieldFilter::ENCHANTMENT],
+                BattlefieldGroup::Matching(&[BattlefieldFilter::ENCHANTMENT]),
                 BattlefieldGroupEffect::Destroy,
             ),
             Instruction::draw(1),

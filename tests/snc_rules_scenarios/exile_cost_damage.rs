@@ -7,11 +7,11 @@ const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter::CREATURE_OR_PLANESWALKER],
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter::CREATURE_OR_PLANESWALKER]),
             predicates: &[],
             effect: BattlefieldGroupEffect::Damage {
                 amount: AmountValue::ChosenCostCreaturePower,
-                players: None,
+                players: GroupDamagePlayers::None,
                 target_amount: 0,
             },
         }],

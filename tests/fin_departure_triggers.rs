@@ -76,10 +76,10 @@ const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 kinds: 1 | 16,
                 ..BattlefieldFilter::ANY
-            }],
+            }]),
             predicates: &[],
             effect: BattlefieldGroupEffect::Destroy,
         }],

@@ -8,8 +8,8 @@ use rustmage_core::{
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
-const SWEEP: Instruction = Instruction::grow_creatures(
-    CreatureSet::Matching(&[CreatureFilter {
+const SWEEP: Instruction = Instruction::grow_group(
+    BattlefieldGroup::Creatures(&[CreatureFilter {
         other: true,
         ..CreatureFilter::ANY
     }]),

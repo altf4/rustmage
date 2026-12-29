@@ -11,12 +11,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Creatures you control get +1/+1 and gain trample until end of turn",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::ModifyCreatures {
-                    creatures: CreatureSet::YOURS,
-                    power: 1,
-                    toughness: 1,
-                    keywords: Keywords::TRAMPLE,
-                }],
+                program: &[Instruction::affect_group(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    BattlefieldGroupEffect::Modify {
+                        power: 1,
+                        toughness: 1,
+                        amount: AmountValue::Fixed(1),
+                        keywords: Keywords::TRAMPLE,
+                    },
+                )],
             },
             SpellMode {
                 text: "Target land gains a green mana ability",

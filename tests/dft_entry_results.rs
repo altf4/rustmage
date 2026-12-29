@@ -133,7 +133,7 @@ const PUSH: CardRules = CardRules {
                     ..VEHICLE_FORM
                 },
             },
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::HASTE),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::HASTE),
         ],
     ),
     ..CardRules::EMPTY

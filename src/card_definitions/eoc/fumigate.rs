@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
         &[
-            Instruction::affect_group(
-                &[BattlefieldFilter::CREATURE],
-                BattlefieldGroupEffect::Destroy,
-            ),
+            Instruction::affect_group(BattlefieldGroup::CREATURES, BattlefieldGroupEffect::Destroy),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),

@@ -19,13 +19,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::GrowCreaturesScaled {
-                filter: CreatureFilter::YOURS,
-                excluding_subtype: None,
-                amount: AmountValue::Opponents,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 0,
+                    amount: AmountValue::Opponents,
+                    keywords: Keywords::NONE,
+                },
+            ),
         ],
     }],
     ..CardRules::EMPTY

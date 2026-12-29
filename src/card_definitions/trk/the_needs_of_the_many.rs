@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::grant_creatures(
-                CreatureSet::YOURS,
+            Instruction::grant_group(
+                BattlefieldGroup::YOUR_CREATURES,
                 Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
             ),
             Instruction::PlayerHexproofThisTurn,

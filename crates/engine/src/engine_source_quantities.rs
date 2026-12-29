@@ -84,11 +84,10 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             Instruction::SearchSharingSourceColor { .. } => result.colors = true,
             Instruction::IfEnteringPowerGreaterThanSource { .. }
             | Instruction::CreateTokenSizedFromSourcePower { .. }
-            | Instruction::CastLibraryTopUpToSourcePower { .. }
-            | Instruction::BoostControlledCreaturesByPower {
-                power: crate::cards::CreaturePowerQualification::LessThanSource,
-                ..
-            } => result.power = true,
+            | Instruction::CastLibraryTopUpToSourcePower { .. } => result.power = true,
+            Instruction::AffectBattlefieldGroup { predicates, .. } => {
+                result.power |= predicates.contains(&TargetPredicate::PowerLessThanSourcePower);
+            }
             Instruction::SetPermanentGroupBaseStats {
                 power, toughness, ..
             }

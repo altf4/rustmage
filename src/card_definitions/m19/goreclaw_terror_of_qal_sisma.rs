@@ -16,13 +16,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::BoostControlledCreaturesByPower {
-            power: CreaturePowerQualification::AtLeast(4),
-            stats: Stats {
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::PowerAtLeast(4)],
+            effect: BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 1,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::TRAMPLE,
             },
-            keywords: Keywords::TRAMPLE,
         }],
     }],
     ..CardRules::EMPTY

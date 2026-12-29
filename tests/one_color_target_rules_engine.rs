@@ -419,7 +419,7 @@ const VEIL: CardRules = CardRules {
             Instruction::GrantControlledSpellsUncounterableThisTurn,
             Instruction::PlayerHexproofFromColorsThisTurn(&[ChoiceColor::Blue, ChoiceColor::Black]),
             Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::YOURS],
+                group: BattlefieldGroup::YOUR_PERMANENTS,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Grant(
                     Keywords::hexproof_from_color(ChoiceColor::Blue)
@@ -787,10 +787,15 @@ fn a_named_creature_pump_uses_current_control_and_copiable_names() {
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowNamedControlledCreatures {
-                name: "Grizzly Bears",
-                power: 1,
-                toughness: 0,
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[TargetPredicate::Name("Grizzly Bears")],
+                effect: BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 0,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::NONE,
+                },
             }],
             sorcery: false,
             cycling: false,

@@ -29,7 +29,7 @@ const SOURCE: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::AffectBattlefieldGroup {
-                filters: &[
+                group: BattlefieldGroup::Matching(&[
                     BattlefieldFilter {
                         subtype: Some("Scout"),
                         ..CONTROLLED
@@ -42,11 +42,12 @@ const SOURCE: CardRules = CardRules {
                         subtype: Some("Rogue"),
                         ..CONTROLLED
                     },
-                ],
+                ]),
                 predicates: &[],
                 effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::Fixed(1),
+                    remember: false,
                 },
             }],
         },

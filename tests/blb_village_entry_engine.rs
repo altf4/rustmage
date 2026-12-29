@@ -31,7 +31,7 @@ const COUNTER_GROUP: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
         program: &[Instruction::AffectBattlefieldGroup {
-            filters: &[
+            group: BattlefieldGroup::Matching(&[
                 BattlefieldFilter {
                     subtype: Some("Frog"),
                     ..BattlefieldFilter::YOURS
@@ -40,11 +40,12 @@ const COUNTER_GROUP: CardRules = CardRules {
                     subtype: Some("Squirrel"),
                     ..BattlefieldFilter::YOURS
                 },
-            ],
+            ]),
             predicates: &[TargetPredicate::EnteredBattlefieldThisTurn],
             effect: BattlefieldGroupEffect::AddCounters {
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Fixed(1),
+                remember: false,
             },
         }],
         ..START

@@ -8,12 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCreatureCounters {
-            creatures: CreatureSet::YOURS,
-            kind: CounterKind::PlusOne,
-            amount: 2,
-            remember: false,
-        }],
+        program: &[Instruction::put_group_counters(
+            BattlefieldGroup::YOUR_CREATURES,
+            CounterKind::PlusOne,
+            2,
+        )],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

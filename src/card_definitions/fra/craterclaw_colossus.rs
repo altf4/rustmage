@@ -15,16 +15,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::TRAMPLE),
-            Instruction::GrowCreaturesScaled {
-                filter: CreatureFilter::YOURS,
-                excluding_subtype: None,
-                amount: AmountValue::Stat(StatValue::Count(ARTIFACTS)),
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 0,
+                amount: AmountValue::Stat(StatValue::Count(ARTIFACTS)),
+                keywords: Keywords::TRAMPLE,
             },
-        ],
+        )],
     }],
     ..CardRules::EMPTY
 };

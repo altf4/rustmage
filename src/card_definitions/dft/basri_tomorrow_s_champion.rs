@@ -42,12 +42,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
         targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
-            &[BattlefieldFilter {
+        program: &[Instruction::grant_group(
+            BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Cat"),
                 ..BattlefieldFilter::YOURS
-            }],
-            BattlefieldGroupEffect::Grant(Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE)),
+            }]),
+            Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
         )],
     }],
     ..CardRules::EMPTY

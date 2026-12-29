@@ -128,12 +128,10 @@ const DOUBLE_ONE_KIND: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChangeControlledPermanentGroupCounters {
-            filters: &[ControlledPermanentFilter {
-                all_kinds: 1,
-                ..ControlledPermanentFilter::ANY
-            }],
-            effect: PermanentGroupCounters::DoubleKind(CounterKind::PlusOne),
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::DoubleCounters(CounterKind::PlusOne),
         }],
         sorcery: false,
         once_per_turn: false,

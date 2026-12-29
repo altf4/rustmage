@@ -31,21 +31,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowFilteredScaled {
-            // A kindred Dragon can animate after the modifier is created.
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: Some("Dragon"),
-                basic: false,
-                other: false,
-                cards_only: false,
+        // A kindred Dragon can animate after the modifier is created.
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_PERMANENTS,
+            predicates: &[TargetPredicate::Subtype("Dragon")],
+            effect: BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 0,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::NONE,
             },
-            amount: AmountValue::Fixed(1),
-            power: 1,
-            toughness: 0,
         }],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

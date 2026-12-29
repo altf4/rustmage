@@ -15,10 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Spider"),
                 ..BattlefieldFilter::YOURS
-            }],
+            }]),
             predicates: &[TargetPredicate::OtherThanSource],
             effect: BattlefieldGroupEffect::Grant(POWERS),
         }],

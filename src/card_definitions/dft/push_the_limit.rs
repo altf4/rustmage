@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     duration: AnimationDuration::EndOfTurn,
                 },
             },
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::HASTE),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::HASTE),
         ],
     ),
     ..CardRules::EMPTY

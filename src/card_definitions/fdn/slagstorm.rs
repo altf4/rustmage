@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Slagstorm deals 3 damage to each creature.",
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[Instruction::damage_group(
-                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroup::CREATURES,
                 AmountValue::Fixed(3),
             )],
         },

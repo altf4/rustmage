@@ -4,11 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::affect_group(
-                &[BattlefieldFilter::ARTIFACT],
+                BattlefieldGroup::Matching(&[BattlefieldFilter::ARTIFACT]),
                 BattlefieldGroupEffect::Destroy,
             ),
             Instruction::damage_group(
-                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroup::CREATURES,
                 AmountValue::Stat(StatValue::ArtifactsPutIntoGraveyardsFromBattlefieldThisTurn),
             ),
         ],

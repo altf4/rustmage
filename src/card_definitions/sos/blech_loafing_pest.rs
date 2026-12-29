@@ -7,8 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
-            &[
+        program: &[Instruction::put_group_counters(
+            BattlefieldGroup::Matching(&[
                 BattlefieldFilter {
                     subtype: Some("Pest"),
                     ..BattlefieldFilter::YOURS
@@ -29,11 +29,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subtype: Some("Spider"),
                     ..BattlefieldFilter::YOURS
                 },
-            ],
-            BattlefieldGroupEffect::AddCounters {
-                kind: CounterKind::PlusOne,
-                amount: AmountValue::Fixed(1),
-            },
+            ]),
+            CounterKind::PlusOne,
+            1,
         )],
     }],
     ..CardRules::EMPTY

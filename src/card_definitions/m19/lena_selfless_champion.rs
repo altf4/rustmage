@@ -25,13 +25,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::BoostControlledCreaturesByPower {
-            power: CreaturePowerQualification::LessThanSource,
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::INDESTRUCTIBLE,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::PowerLessThanSourcePower],
+            effect: BattlefieldGroupEffect::Grant(Keywords::INDESTRUCTIBLE),
         }],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

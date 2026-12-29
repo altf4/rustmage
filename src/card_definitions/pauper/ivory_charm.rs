@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "All creatures get -2/-0 until end of turn.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::grow_creatures(CreatureSet::ALL, -2, 0)],
+            program: &[Instruction::grow_group(BattlefieldGroup::CREATURES, -2, 0)],
         },
         SpellMode {
             text: "Tap target creature.",

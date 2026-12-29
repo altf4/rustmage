@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[
-                Instruction::grant_creatures(CreatureSet::OTHER_YOURS, Keywords::HASTE),
+                Instruction::grant_group(BattlefieldGroup::YOUR_OTHER_CREATURES, Keywords::HASTE),
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             ],
             sorcery: false,

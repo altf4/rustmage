@@ -10,15 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::draw(2),
             Instruction::lose_life(2),
             Instruction::create_tokens(Card(5531), 1),
-            Instruction::affect_group(
-                WIZARDS,
-                BattlefieldGroupEffect::Grow {
-                    power: 1,
-                    toughness: 0,
-                    amount: AmountValue::Fixed(1),
-                },
-            ),
-            Instruction::affect_group(WIZARDS, BattlefieldGroupEffect::Grant(Keywords::LIFELINK)),
+            Instruction::grow_group(BattlefieldGroup::Matching(WIZARDS), 1, 0),
+            Instruction::grant_group(BattlefieldGroup::Matching(WIZARDS), Keywords::LIFELINK),
         ],
     ),
     ..CardRules::EMPTY

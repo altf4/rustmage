@@ -14,14 +14,14 @@ const FIRESTORM: CardRules = CardRules {
                 maximum: AmountValue::KickerCount,
             },
             Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter {
+                group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                     kinds: CREATURES_AND_WALKERS,
                     ..BattlefieldFilter::ANY
-                }],
+                }]),
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(5),
-                    players: None,
+                    players: GroupDamagePlayers::None,
                     target_amount: 0,
                 },
             },

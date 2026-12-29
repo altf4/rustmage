@@ -5,12 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCreatureCounters {
-                creatures: CreatureSet::YOURS,
-                kind: CounterKind::Impostor,
-                amount: 1,
-                remember: false,
-            }],
+            program: &[Instruction::put_group_counters(
+                BattlefieldGroup::YOUR_CREATURES,
+                CounterKind::Impostor,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureDiesWithCounter {

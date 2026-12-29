@@ -1,10 +1,13 @@
 const SPIRIT: Instruction = Instruction::create_tokens(Card::from_catalogue_id(5472), 1);
-const RALLY: Instruction = Instruction::ModifyCreatures {
-    creatures: CreatureSet::YOURS,
-    power: 1,
-    toughness: 0,
-    keywords: Keywords::INDESTRUCTIBLE.union(Keywords::HASTE),
-};
+const RALLY: Instruction = Instruction::affect_group(
+    BattlefieldGroup::YOUR_CREATURES,
+    BattlefieldGroupEffect::Modify {
+        power: 1,
+        toughness: 0,
+        amount: AmountValue::Fixed(1),
+        keywords: Keywords::INDESTRUCTIBLE.union(Keywords::HASTE),
+    },
+);
 const TWO_TARGETS: TargetPlan = TargetPlan::Groups(&[
     TargetSpec::one(TargetRule::Any),
     TargetSpec::one(TargetRule::Player {

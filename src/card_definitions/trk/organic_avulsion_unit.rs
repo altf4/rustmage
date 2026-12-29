@@ -8,13 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantCreatureKeywordAbilities {
-            filter: CreatureFilter {
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::Creatures(&[CreatureFilter {
                 artifact: true,
                 ..CreatureFilter::YOURS
-            },
-            keywords: Keywords::MENACE,
-        }],
+            }]),
+            BattlefieldGroupEffect::GrantAbilities(Keywords::MENACE),
+        )],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         sorcery: false,

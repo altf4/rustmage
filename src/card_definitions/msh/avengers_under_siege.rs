@@ -11,11 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
             program: &[Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::CREATURE],
+                group: BattlefieldGroup::CREATURES,
                 predicates: &[TargetPredicate::WithoutSubtype("Villain")],
                 effect: BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(2),
-                    players: Some(PlayerSet::Opponent),
+                    players: GroupDamagePlayers::AfterPermanents(PlayerSet::Opponent),
                     target_amount: 0,
                 },
             }],

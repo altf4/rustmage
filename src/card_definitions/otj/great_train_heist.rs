@@ -1,17 +1,23 @@
 const TREASURE: Card = Card::from_catalogue_id(5302);
 
-const UNTAP: Instruction = Instruction::UntapPlayerCreatures(PlayerSet::Controller);
+const UNTAP: Instruction = Instruction::affect_group(
+    BattlefieldGroup::YOUR_CREATURES,
+    BattlefieldGroupEffect::UNTAP,
+);
 const IF_YOUR_COMBAT: Instruction = Instruction::If {
     guard: StepGuard::YourCombatPhase,
     skip: 1,
 };
 const EXTRA_COMBAT: Instruction = Instruction::AdditionalCombat;
-const BOOST: Instruction = Instruction::ModifyCreatures {
-    creatures: CreatureSet::YOURS,
-    power: 1,
-    toughness: 0,
-    keywords: Keywords::FIRST_STRIKE,
-};
+const BOOST: Instruction = Instruction::affect_group(
+    BattlefieldGroup::YOUR_CREATURES,
+    BattlefieldGroupEffect::Modify {
+        power: 1,
+        toughness: 0,
+        amount: AmountValue::Fixed(1),
+        keywords: Keywords::FIRST_STRIKE,
+    },
+);
 const OPPONENT: TargetPlan = one(TargetRule::Player {
     opponent_only: true,
 });

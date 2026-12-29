@@ -14,15 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChangeControlledPermanentGroupCounters {
-            filters: &[ControlledPermanentFilter {
-                all_kinds: 0,
-                legendary: false,
-                subtype: Some("Klingon"),
-            }],
-            effect: PermanentGroupCounters::Add {
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_PERMANENTS,
+            predicates: &[TargetPredicate::Subtype("Klingon")],
+            effect: BattlefieldGroupEffect::AddCounters {
                 kind: CounterKind::PlusOne,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
+                remember: false,
             },
         }],
         sorcery: false,

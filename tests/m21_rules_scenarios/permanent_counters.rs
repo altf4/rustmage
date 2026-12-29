@@ -16,7 +16,7 @@ const SWEEP: CardRules = CardRules {
             targets: TargetPlan::NONE,
             // Both alternatives can match one permanent.
             program: &[Instruction::AffectBattlefieldGroup {
-                filters: &[WALKERS, WALKERS],
+                group: BattlefieldGroup::Matching(&[WALKERS, WALKERS]),
                 predicates: &[],
                 effect: BattlefieldGroupEffect::RemoveCounters {
                     kind: CounterKind::Loyalty,
@@ -27,7 +27,7 @@ const SWEEP: CardRules = CardRules {
         SpellMode {
             text: "Shrink creatures",
             targets: TargetPlan::NONE,
-            program: &[Instruction::grow_creatures(CreatureSet::ALL, -2, -2)],
+            program: &[Instruction::grow_group(BattlefieldGroup::CREATURES, -2, -2)],
         },
     ]),
     ..CardRules::EMPTY

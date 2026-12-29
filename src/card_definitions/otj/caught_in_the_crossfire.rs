@@ -1,18 +1,18 @@
 const OUTLAWS: Instruction = Instruction::AffectBattlefieldGroup {
-    filters: &[BattlefieldFilter::CREATURE],
+    group: BattlefieldGroup::CREATURES,
     predicates: &[TargetPredicate::Outlaw],
     effect: BattlefieldGroupEffect::Damage {
         amount: AmountValue::Fixed(2),
-        players: None,
+        players: GroupDamagePlayers::None,
         target_amount: 0,
     },
 };
 const OTHERS: Instruction = Instruction::AffectBattlefieldGroup {
-    filters: &[BattlefieldFilter::CREATURE],
+    group: BattlefieldGroup::CREATURES,
     predicates: &[TargetPredicate::NonOutlaw],
     effect: BattlefieldGroupEffect::Damage {
         amount: AmountValue::Fixed(2),
-        players: None,
+        players: GroupDamagePlayers::None,
         target_amount: 0,
     },
 };

@@ -41,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 optional_skip: None,
             },
             Instruction::affect_group(
-                &[BattlefieldFilter::NONLAND],
+                BattlefieldGroup::Matching(&[BattlefieldFilter::NONLAND]),
                 BattlefieldGroupEffect::Destroy,
             ),
         ],

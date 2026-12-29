@@ -10,9 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::grow_creatures(CreatureSet::YOURS, 1, 1),
-            Instruction::grant_creatures(
-                CreatureSet::Matching(&[CreatureFilter {
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 1, 1),
+            Instruction::grant_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     subtype: Some("Soldier"),
                     ..CreatureFilter::YOURS
                 }]),

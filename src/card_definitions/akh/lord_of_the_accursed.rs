@@ -29,12 +29,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
-            &[BattlefieldFilter {
+        program: &[Instruction::grant_group(
+            BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Zombie"),
                 ..BattlefieldFilter::ANY
-            }],
-            BattlefieldGroupEffect::Grant(Keywords::MENACE),
+            }]),
+            Keywords::MENACE,
         )],
         cycling: false,
         sorcery: false,

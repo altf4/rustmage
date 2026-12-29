@@ -23,10 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         targets: TargetPlan::NONE,
         program: &[Instruction::affect_group(
-            &[BattlefieldFilter {
+            BattlefieldGroup::Matching(&[BattlefieldFilter {
                 kinds: 2,
                 ..BattlefieldFilter::YOURS
-            }],
+            }]),
             BattlefieldGroupEffect::UNTAP,
         )],
     }],

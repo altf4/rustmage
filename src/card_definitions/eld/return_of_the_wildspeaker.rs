@@ -14,12 +14,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Non-Human creatures you control get +3/+3 until end of turn.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowCreaturesScaled {
-                filter: CreatureFilter::YOURS,
-                excluding_subtype: Some("Human"),
-                amount: AmountValue::Fixed(3),
-                power: 1,
-                toughness: 1,
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[TargetPredicate::WithoutSubtype("Human")],
+                effect: BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 1,
+                    amount: AmountValue::Fixed(3),
+                    keywords: Keywords::NONE,
+                },
             }],
         },
     ]),

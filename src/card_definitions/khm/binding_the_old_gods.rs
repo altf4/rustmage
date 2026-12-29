@@ -27,8 +27,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::grant_creatures(
-                CreatureSet::YOURS,
+            program: &[Instruction::grant_group(
+                BattlefieldGroup::YOUR_CREATURES,
                 Keywords::DEATHTOUCH,
             )],
         },

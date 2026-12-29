@@ -17,7 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::TapCreatures(CreatureFilter::OPPONENTS)],
+            program: &[Instruction::affect_group(
+                BattlefieldGroup::OPPOSING_CREATURES,
+                BattlefieldGroupEffect::Tap,
+            )],
         },
     ],
     ..CardRules::EMPTY

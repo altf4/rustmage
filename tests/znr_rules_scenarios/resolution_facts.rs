@@ -38,12 +38,11 @@ fn replay(game: &mut Game, action: Action) {
 const PROTECT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::GrantControlledCreaturesWithoutSubtypeUntilNextTurn {
-                subtype: "Angel",
-                keywords: Keywords::INDESTRUCTIBLE,
-            },
-        ],
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::WithoutSubtype("Angel")],
+            effect: BattlefieldGroupEffect::GrantUntilNextTurn(Keywords::INDESTRUCTIBLE),
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -359,11 +358,17 @@ const LANDFALL_ORDINAL: CardRules = CardRules {
                 Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
                 Instruction::AddMana(ManaProduction::Fixed([1, 1, 0, 1, 1, 0])),
                 Instruction::IfThisAbilityResolutionNumber { number: 3, skip: 1 },
-                Instruction::DamageControlled {
-                    players: Some(PlayerSet::Opponent),
-                    controllers: PlayerSet::Opponent,
-                    kinds: 64,
-                    amount: AmountValue::Fixed(4),
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Opponent,
+                        kinds: 64,
+                    },
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::Damage {
+                        amount: AmountValue::Fixed(4),
+                        players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                        target_amount: 0,
+                    },
                 },
             ],
         },

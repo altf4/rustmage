@@ -314,9 +314,10 @@ fn the_main_phase_keyword_grant_places_counters_only_on_its_exact_creatures() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::GrantCreaturesRemembering {
-                    filter: CreatureFilter::YOURS,
-                    keywords: Keywords::INDESTRUCTIBLE,
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::YOUR_CREATURES,
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::GrantAndRemember(Keywords::INDESTRUCTIBLE),
                 },
                 Instruction::IfCastDuringYourMainPhase { skip: 2 },
                 Instruction::PutRememberedPermanentCounters {
@@ -585,7 +586,7 @@ fn graveyard_sweep_exiles_only_current_creature_cards_from_battlefield_arrivals(
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::grow_creatures(CreatureSet::ALL, -2, -2),
+                Instruction::grow_group(BattlefieldGroup::CREATURES, -2, -2),
                 Instruction::ExileCreatureCardsFromBattlefieldThisTurn,
                 Instruction::ExileAllCreatureDeathsThisTurn,
             ],
@@ -738,11 +739,11 @@ fn a_keyword_damage_cohort_includes_only_the_selected_players_current_creatures(
             &[
                 Instruction::Destroy,
                 Instruction::AffectBattlefieldGroup {
-                    filters: &[BattlefieldFilter::OPPOSING_CREATURE],
+                    group: BattlefieldGroup::OPPOSING_CREATURES,
                     predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
                     effect: BattlefieldGroupEffect::Damage {
                         amount: AmountValue::Fixed(1),
-                        players: None,
+                        players: GroupDamagePlayers::None,
                         target_amount: 0,
                     },
                 },

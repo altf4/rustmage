@@ -27,11 +27,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::GrowFilteredScaled {
-                filter: RATS,
-                amount: AmountValue::Fixed(1),
-                power: 2,
-                toughness: 0,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_PERMANENTS,
+                predicates: &[TargetPredicate::Subtype("Rat")],
+                effect: BattlefieldGroupEffect::Modify {
+                    power: 2,
+                    toughness: 0,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::NONE,
+                },
             },
         ],
     }],

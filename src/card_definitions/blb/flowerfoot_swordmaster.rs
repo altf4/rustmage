@@ -16,8 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::FirstTargetedByController,
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::grow_creatures(
-                CreatureSet::Matching(&[CreatureFilter {
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     subtype: Some("Mouse"),
                     ..CreatureFilter::YOURS
                 }]),

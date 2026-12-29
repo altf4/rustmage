@@ -12,12 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::draw(1),
             Instruction::GrantControlledSpellsUncounterableThisTurn,
             Instruction::PlayerHexproofFromColorsThisTurn(&[ChoiceColor::Blue, ChoiceColor::Black]),
-            Instruction::affect_group(
-                &[BattlefieldFilter::YOURS],
-                BattlefieldGroupEffect::Grant(
-                    Keywords::hexproof_from_color(ChoiceColor::Blue)
-                        .union(Keywords::hexproof_from_color(ChoiceColor::Black)),
-                ),
+            Instruction::grant_group(
+                BattlefieldGroup::YOUR_PERMANENTS,
+                Keywords::hexproof_from_color(ChoiceColor::Blue)
+                    .union(Keywords::hexproof_from_color(ChoiceColor::Black)),
             ),
         ],
     ),

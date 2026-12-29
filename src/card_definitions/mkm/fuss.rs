@@ -1,15 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::PutCreatureCounters {
-            creatures: CreatureSet::Matching(&[CreatureFilter {
+        &[Instruction::put_group_counters(
+            BattlefieldGroup::Creatures(&[CreatureFilter {
                 attacking: true,
                 ..CreatureFilter::YOURS
             }]),
-            kind: CounterKind::PlusOne,
-            amount: 1,
-            remember: false,
-        }],
+            CounterKind::PlusOne,
+            1,
+        )],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(1654)),

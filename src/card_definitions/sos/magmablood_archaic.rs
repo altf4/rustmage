@@ -13,13 +13,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreaturesScaled {
-            filter: CreatureFilter::YOURS,
-            excluding_subtype: None,
-            amount: AmountValue::ColorsSpent,
-            power: 1,
-            toughness: 0,
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 0,
+                amount: AmountValue::ColorsSpent,
+                keywords: Keywords::NONE,
+            },
+        )],
     }],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {

@@ -59,12 +59,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::DamageControlled {
-                    players: None,
-                    controllers: PlayerSet::Targeted,
-                    kinds: 1,
-                    amount: AmountValue::Fixed(2),
-                },
+                Instruction::damage_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    AmountValue::Fixed(2),
+                ),
             ],
         },
         SpellMode {
@@ -116,12 +117,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(0),
                 Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
                 Instruction::SelectGroup(1),
-                Instruction::DamageControlled {
-                    players: None,
-                    controllers: PlayerSet::Targeted,
-                    kinds: 1,
-                    amount: AmountValue::Fixed(2),
-                },
+                Instruction::damage_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    AmountValue::Fixed(2),
+                ),
             ],
         },
         SpellMode {
@@ -158,12 +160,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::DamageControlled {
-                    players: None,
-                    controllers: PlayerSet::Targeted,
-                    kinds: 1,
-                    amount: AmountValue::Fixed(2),
-                },
+                Instruction::damage_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    AmountValue::Fixed(2),
+                ),
                 Instruction::SelectGroup(1),
                 Instruction::CreateTokens {
                     players: PlayerSet::Targeted,

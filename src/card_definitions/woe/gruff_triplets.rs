@@ -15,11 +15,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
             program: &[Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::YOUR_CREATURE],
+                group: BattlefieldGroup::YOUR_CREATURES,
                 predicates: &[TargetPredicate::Name("Gruff Triplets")],
                 effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::SourcePower,
+                    remember: false,
                 },
             }],
         },

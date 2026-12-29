@@ -32,12 +32,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamageControlled {
-            players: Some(PlayerSet::Each),
-            controllers: PlayerSet::Each,
-            kinds: 1,
-            amount: AmountValue::Fixed(1),
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::CREATURES,
+            BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(1),
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Each),
+                target_amount: 0,
+            },
+        )],
         sorcery: false,
         cycling: false,
         exhaust: false,

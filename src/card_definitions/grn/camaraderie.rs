@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }))),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
             Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedCount),
-            Instruction::grow_creatures(CreatureSet::YOURS, 1, 1),
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 1, 1),
         ],
     ),
     ..CardRules::EMPTY

@@ -5,10 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Destroy all tapped creatures.",
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[Instruction::affect_group(
-                &[BattlefieldFilter {
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     tapped: Some(true),
                     ..BattlefieldFilter::CREATURE
-                }],
+                }]),
                 BattlefieldGroupEffect::Destroy,
             )],
         },
@@ -16,10 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Destroy all untapped creatures.",
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[Instruction::affect_group(
-                &[BattlefieldFilter {
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     tapped: Some(false),
                     ..BattlefieldFilter::CREATURE
-                }],
+                }]),
                 BattlefieldGroupEffect::Destroy,
             )],
         },

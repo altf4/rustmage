@@ -398,10 +398,14 @@ const LOYALTY: CardRules = CardRules {
 const COUNTERED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::PutControlledCreatureCountersWith {
-            required: CounterKind::PlusOne,
-            kind: CounterKind::PlusOne,
-            amount: 1,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::HasCounter(CounterKind::PlusOne)],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
+            },
         }],
     ),
     ..CardRules::EMPTY

@@ -10,7 +10,7 @@ const LAND: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
     max_mana: u32::MAX,
 }));
 const SWEEP: Instruction =
-    Instruction::damage_group(&[BattlefieldFilter::CREATURE], AmountValue::Fixed(3));
+    Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(3));
 const SEARCH: Instruction = Instruction::SearchFor {
     player: PlayerSet::TargetController,
     required: false,

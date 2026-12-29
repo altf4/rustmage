@@ -25,8 +25,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
-                &[
+            program: &[Instruction::put_group_counters(
+                BattlefieldGroup::Matching(&[
                     BattlefieldFilter {
                         subtype: Some("Scout"),
                         ..CONTROLLED
@@ -39,11 +39,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         subtype: Some("Rogue"),
                         ..CONTROLLED
                     },
-                ],
-                BattlefieldGroupEffect::AddCounters {
-                    kind: CounterKind::PlusOne,
-                    amount: AmountValue::Fixed(1),
-                },
+                ]),
+                CounterKind::PlusOne,
+                1,
             )],
         },
     ],

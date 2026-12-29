@@ -35,8 +35,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::grant_creatures(
-                CreatureSet::YOURS,
+            program: &[Instruction::grant_group(
+                BattlefieldGroup::YOUR_CREATURES,
                 Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
             )],
         },

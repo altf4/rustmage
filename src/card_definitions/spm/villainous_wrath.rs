@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::LoseLife(PlayerSet::Targeted, AmountValue::TargetPlayerCreatureCount),
-            Instruction::affect_group(
-                &[BattlefieldFilter::CREATURE],
-                BattlefieldGroupEffect::Destroy,
-            ),
+            Instruction::affect_group(BattlefieldGroup::CREATURES, BattlefieldGroupEffect::Destroy),
         ],
     ),
     ..CardRules::EMPTY

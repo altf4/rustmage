@@ -14,8 +14,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: false,
             }),
-            program: &[Instruction::grow_creatures(
-                CreatureSet::ControlledBy(PlayerSet::Targeted),
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Targeted,
+                    kinds: 1,
+                },
                 -1,
                 -1,
             )],

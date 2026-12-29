@@ -13,15 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cycling: false,
         exhaust: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
-            &[BattlefieldFilter {
+        program: &[Instruction::put_group_counters(
+            BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Saga"),
                 ..BattlefieldFilter::YOURS
-            }],
-            BattlefieldGroupEffect::AddCounters {
-                kind: CounterKind::Lore,
-                amount: AmountValue::Fixed(1),
-            },
+            }]),
+            CounterKind::Lore,
+            1,
         )],
     }],
     triggers: &[TriggeredAbility {

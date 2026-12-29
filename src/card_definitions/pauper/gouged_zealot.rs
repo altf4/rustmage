@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::damage_group(
-            &[BattlefieldFilter::OPPOSING_CREATURE],
+            BattlefieldGroup::OPPOSING_CREATURES,
             AmountValue::Fixed(1),
         )],
     }],

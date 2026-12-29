@@ -300,28 +300,28 @@ fn entrant_power_uses_the_latest_accessible_incarnation_across_phasing_and_blink
     assert_eq!(game.counter_count(entrant, CounterKind::PlusOne), 0);
 }
 
-const ALL_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter::CREATURE];
-
 const CREATURE_COLOR_SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
             Instruction::AffectBattlefieldGroup {
-                filters: ALL_CREATURES,
+                group: BattlefieldGroup::CREATURES,
                 predicates: &[],
-                effect: BattlefieldGroupEffect::Grow {
+                effect: BattlefieldGroupEffect::Modify {
                     power: -1,
                     toughness: -1,
                     amount: AmountValue::Fixed(1),
+                    keywords: Keywords::NONE,
                 },
             },
             Instruction::AffectBattlefieldGroup {
-                filters: ALL_CREATURES,
+                group: BattlefieldGroup::CREATURES,
                 predicates: &[TargetPredicate::Colors(1 | 16)],
-                effect: BattlefieldGroupEffect::Grow {
+                effect: BattlefieldGroupEffect::Modify {
                     power: -2,
                     toughness: -2,
                     amount: AmountValue::Fixed(1),
+                    keywords: Keywords::NONE,
                 },
             },
         ],

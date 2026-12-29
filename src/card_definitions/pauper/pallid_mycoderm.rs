@@ -41,8 +41,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
-                &[
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::Matching(&[
                     BattlefieldFilter {
                         subtype: Some("Fungus"),
                         ..BattlefieldFilter::YOUR_CREATURE
@@ -51,12 +51,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         subtype: Some("Saproling"),
                         ..BattlefieldFilter::YOUR_CREATURE
                     },
-                ],
-                BattlefieldGroupEffect::Grow {
-                    power: 1,
-                    toughness: 1,
-                    amount: AmountValue::Fixed(1),
-                },
+                ]),
+                1,
+                1,
             )],
             sorcery: false,
             cycling: false,

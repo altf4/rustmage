@@ -45,16 +45,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -8,
             TargetPlan::NONE,
-            &[
-                Instruction::grant_creatures(CreatureSet::YOURS, Keywords::FLYING),
-                Instruction::GrowCreaturesScaled {
-                    filter: CreatureFilter::YOURS,
-                    excluding_subtype: None,
-                    amount: AmountValue::Devotion(ChoiceColor::White),
+            &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
                     power: 1,
                     toughness: 1,
+                    amount: AmountValue::Devotion(ChoiceColor::White),
+                    keywords: Keywords::FLYING,
                 },
-            ],
+            )],
         ),
     ],
     extras: &CardExtras {

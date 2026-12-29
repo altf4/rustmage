@@ -4,7 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Creatures you control get +2/+0 until end of turn.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 2, 0)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                2,
+                0,
+            )],
         },
         SpellMode {
             text: "Target creature gets +2/+0 and gains first strike until end of turn. Put a +1/+1 counter on it.",

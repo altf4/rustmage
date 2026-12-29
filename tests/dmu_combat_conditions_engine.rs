@@ -33,15 +33,16 @@ const RALLY: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::grow_creatures(CreatureSet::Matching(&[OTHERS_ATTACKING]), 1, 1),
-            Instruction::GrantColoredCreatures {
-                filter: OTHERS_ATTACKING,
-                color: ChoiceColor::Red,
-                keywords: Keywords::TRAMPLE,
+            Instruction::grow_group(BattlefieldGroup::Creatures(&[OTHERS_ATTACKING]), 1, 1),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Creatures(&[OTHERS_ATTACKING]),
+                predicates: &[TargetPredicate::Colors(1 << ChoiceColor::Red.index())],
+                effect: BattlefieldGroupEffect::Grant(Keywords::TRAMPLE),
             },
-            Instruction::UntapColoredCreatures {
-                filter: OTHERS_ATTACKING,
-                color: ChoiceColor::White,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Creatures(&[OTHERS_ATTACKING]),
+                predicates: &[TargetPredicate::Colors(1 << ChoiceColor::White.index())],
+                effect: BattlefieldGroupEffect::UNTAP,
             },
         ],
     }],
@@ -228,15 +229,25 @@ fn each_tap_group_uses_effective_color_and_the_targeted_players_current_lands() 
                 opponent_only: false,
             })),
             &[
-                Instruction::TapPlayerLands(PlayerSet::Targeted),
-                Instruction::TapCreaturesWithoutColor {
-                    filter: CreatureFilter {
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 2,
+                    },
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::Tap,
+                },
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::Creatures(&[CreatureFilter {
                         relation: -1,
                         other: false,
                         attacking: false,
                         ..OTHERS_ATTACKING
-                    },
-                    color: ChoiceColor::White,
+                    }]),
+                    predicates: &[TargetPredicate::WithoutColors(
+                        1 << ChoiceColor::White.index(),
+                    )],
+                    effect: BattlefieldGroupEffect::Tap,
                 },
             ],
         ),

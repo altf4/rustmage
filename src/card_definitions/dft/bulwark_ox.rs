@@ -21,9 +21,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrantCounterBearingCreatures(
-                Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
-            )],
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[TargetPredicate::HasAnyCounter],
+                effect: BattlefieldGroupEffect::Grant(
+                    Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
+                ),
+            }],
             sorcery: false,
             once_per_turn: false,
         },

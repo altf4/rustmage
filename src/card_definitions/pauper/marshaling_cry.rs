@@ -1,12 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ModifyCreatures {
-            creatures: CreatureSet::YOURS,
-            power: 1,
-            toughness: 1,
-            keywords: Keywords::VIGILANCE,
-        }],
+        &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 1,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::VIGILANCE,
+            },
+        )],
     ),
     activated: &[ActivatedAbility {
         cost: ActivationCost {

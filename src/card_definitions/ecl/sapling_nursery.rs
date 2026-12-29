@@ -26,8 +26,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
-            &[
+        program: &[Instruction::grant_group(
+            BattlefieldGroup::Matching(&[
                 BattlefieldFilter {
                     subtype: Some("Forest"),
                     ..BattlefieldFilter::YOURS
@@ -36,8 +36,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subtype: Some("Treefolk"),
                     ..BattlefieldFilter::YOURS
                 },
-            ],
-            BattlefieldGroupEffect::Grant(Keywords::INDESTRUCTIBLE),
+            ]),
+            Keywords::INDESTRUCTIBLE,
         )],
         sorcery: false,
         once_per_turn: false,

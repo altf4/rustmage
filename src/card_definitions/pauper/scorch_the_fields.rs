@@ -4,10 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Destroy,
             Instruction::damage_group(
-                &[BattlefieldFilter {
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Human"),
                     ..BattlefieldFilter::CREATURE
-                }],
+                }]),
                 AmountValue::Fixed(1),
             ),
         ],

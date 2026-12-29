@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::ChosenX,
                 tapped: false,
             },
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::HASTE),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::HASTE),
         ],
     ),
     triggers: &[],

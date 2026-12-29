@@ -3,20 +3,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowFilteredScaled {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: Some("Human"),
-                basic: false,
-                other: true,
-                cards_only: false,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_PERMANENTS,
+            predicates: &[
+                TargetPredicate::OtherThanSource,
+                TargetPredicate::Subtype("Human"),
+            ],
+            effect: BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 0,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::NONE,
             },
-            amount: AmountValue::Fixed(1),
-            power: 1,
-            toughness: 0,
         }],
     }],
     ..CardRules::EMPTY

@@ -17,7 +17,7 @@ const SWEEP: CardRules = CardRules {
                 tapped: false,
             },
             Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::CREATURE],
+                group: BattlefieldGroup::CREATURES,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Destroy,
             },

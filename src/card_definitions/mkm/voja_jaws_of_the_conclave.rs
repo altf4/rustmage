@@ -30,10 +30,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::affect_group(
-                    &[BattlefieldFilter::YOUR_CREATURE],
+                    BattlefieldGroup::YOUR_CREATURES,
                     BattlefieldGroupEffect::AddCounters {
                         kind: CounterKind::PlusOne,
                         amount: subtype_count("Elf"),
+                        remember: false,
                     },
                 ),
                 Instruction::Draw(PlayerSet::Controller, subtype_count("Wolf")),

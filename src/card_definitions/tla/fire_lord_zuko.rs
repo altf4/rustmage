@@ -1,11 +1,10 @@
 use crate::engine::Zone;
 
-const COUNTERS: &[Instruction] = &[Instruction::PutCreatureCounters {
-    creatures: CreatureSet::YOURS,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-    remember: false,
-}];
+const COUNTERS: &[Instruction] = &[Instruction::put_group_counters(
+    BattlefieldGroup::YOUR_CREATURES,
+    CounterKind::PlusOne,
+    1,
+)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),

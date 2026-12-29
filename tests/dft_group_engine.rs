@@ -29,9 +29,13 @@ const PROTECT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantCounterBearingCreatures(
-            Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
-        )],
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::HasAnyCounter],
+            effect: BattlefieldGroupEffect::Grant(
+                Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
+            ),
+        }],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -41,7 +45,7 @@ const UNTAP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[OWN_NONLAND],
+            group: BattlefieldGroup::Matching(&[OWN_NONLAND]),
             predicates: &[],
             effect: BattlefieldGroupEffect::UNTAP,
         }],
@@ -74,7 +78,7 @@ const REMOVE_ONLY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[CREATURES, VEHICLES],
+            group: BattlefieldGroup::Matching(&[CREATURES, VEHICLES]),
             predicates: &[],
             effect: BattlefieldGroupEffect::RemoveKeywords(Keywords::INDESTRUCTIBLE),
         }],
@@ -86,12 +90,12 @@ const REMOVE_DESTROY: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::AffectBattlefieldGroup {
-                filters: &[CREATURES, VEHICLES],
+                group: BattlefieldGroup::Matching(&[CREATURES, VEHICLES]),
                 predicates: &[],
                 effect: BattlefieldGroupEffect::RemoveKeywords(Keywords::INDESTRUCTIBLE),
             },
             Instruction::AffectBattlefieldGroup {
-                filters: &[CREATURES, VEHICLES],
+                group: BattlefieldGroup::Matching(&[CREATURES, VEHICLES]),
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Destroy,
             },

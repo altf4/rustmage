@@ -52,7 +52,11 @@ const ASSAULT: CardRules = CardRules {
         },
         callback(
             TargetPlan::NONE,
-            &[Instruction::UntapPlayerCreatures(PlayerSet::Controller)],
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::UNTAP,
+            }],
         ),
     ],
     ..CardRules::EMPTY
@@ -93,7 +97,11 @@ const INSTALL: CardRules = CardRules {
         ),
         callback(
             TargetPlan::NONE,
-            &[Instruction::UntapPlayerCreatures(PlayerSet::Controller)],
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::UNTAP,
+            }],
         ),
     ],
     ..CardRules::EMPTY

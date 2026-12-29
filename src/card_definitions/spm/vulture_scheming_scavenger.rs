@@ -5,10 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Villain"),
                 ..BattlefieldFilter::YOURS
-            }],
+            }]),
             predicates: &[TargetPredicate::OtherThanSource],
             effect: BattlefieldGroupEffect::Grant(Keywords::FLYING),
         }],

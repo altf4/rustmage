@@ -29,15 +29,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
+            Instruction::grow_group(BattlefieldGroup::Matching(VALLEY), 1, 1),
             Instruction::affect_group(
-                VALLEY,
-                BattlefieldGroupEffect::Grow {
-                    power: 1,
-                    toughness: 1,
-                    amount: AmountValue::Fixed(1),
-                },
+                BattlefieldGroup::Matching(VALLEY),
+                BattlefieldGroupEffect::UNTAP,
             ),
-            Instruction::affect_group(VALLEY, BattlefieldGroupEffect::UNTAP),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

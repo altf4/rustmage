@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::NONE),
         &[
             Instruction::draw(3),
-            Instruction::grow_creatures(CreatureSet::OPPONENTS, -3, 0),
+            Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -3, 0),
         ],
     ),
     triggers: &[],

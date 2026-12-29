@@ -16,11 +16,12 @@ const ENTERED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter::CREATURE],
+            group: BattlefieldGroup::CREATURES,
             predicates: &[TargetPredicate::EnteredUnderYourControlThisTurn],
             effect: BattlefieldGroupEffect::AddCounters {
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Fixed(1),
+                remember: false,
             },
         }],
     ),

@@ -33,8 +33,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             0,
             [0, 0, 0, 1, 0, 0],
             TargetPlan::NONE,
-            &[Instruction::grant_creatures(
-                CreatureSet::ALL,
+            &[Instruction::grant_group(
+                BattlefieldGroup::CREATURES,
                 Keywords::TRAMPLE.union(Keywords::HASTE),
             )],
         ),

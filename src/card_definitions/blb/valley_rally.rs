@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::NONE),
         &[
             Instruction::GiveGift,
-            Instruction::grow_creatures(CreatureSet::YOURS, 2, 0),
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 2, 0),
             Instruction::IfGift {
                 promised: true,
                 skip: 1,

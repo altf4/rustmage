@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::PreventAllCreatureDamageThisTurn,
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::HEXPROOF),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::HEXPROOF),
         ],
     ),
     ..CardRules::EMPTY

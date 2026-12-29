@@ -56,7 +56,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::Destroy,
-            Instruction::damage_group(&[BattlefieldFilter::CREATURE], AmountValue::Fixed(4)),
+            Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(4)),
         ],
     }],
     ..CardRules::EMPTY

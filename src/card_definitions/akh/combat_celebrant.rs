@@ -10,7 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::AttackExerted,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::UntapCreatures(CreatureFilter::OTHER_YOURS),
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_OTHER_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            ),
             Instruction::AdditionalCombat,
         ],
     }],

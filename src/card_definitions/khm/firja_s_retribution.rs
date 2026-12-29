@@ -19,12 +19,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
-                &[BattlefieldFilter {
+            program: &[Instruction::grant_group(
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Angel"),
                     ..BattlefieldFilter::YOURS
-                }],
-                BattlefieldGroupEffect::Grant(Keywords::DOUBLE_STRIKE),
+                }]),
+                Keywords::DOUBLE_STRIKE,
             )],
         },
     ],

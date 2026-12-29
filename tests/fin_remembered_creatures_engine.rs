@@ -11,11 +11,14 @@ const WINGS: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::OTHER_YOURS,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: true,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_OTHER_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(1),
+                    remember: true,
+                },
             },
             Instruction::GrantRememberedCreatures(Keywords::FLYING),
         ],

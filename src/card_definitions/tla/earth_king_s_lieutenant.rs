@@ -5,15 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCreatureCounters {
-                creatures: CreatureSet::Matching(&[CreatureFilter {
+            program: &[Instruction::put_group_counters(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     subtype: Some("Ally"),
                     ..CreatureFilter::OTHER_YOURS
                 }]),
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: false,
-            }],
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::OtherSubtypeEntersYou("Ally"),

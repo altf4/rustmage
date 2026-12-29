@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::grant_creatures(
-            CreatureSet::OTHER_YOURS,
+        program: &[Instruction::grant_group(
+            BattlefieldGroup::YOUR_OTHER_CREATURES,
             Keywords::DOUBLE_STRIKE,
         )],
     }],

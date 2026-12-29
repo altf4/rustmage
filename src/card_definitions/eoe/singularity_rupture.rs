@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: usize::MAX,
         }),
         &[
-            Instruction::affect_group(
-                &[BattlefieldFilter::CREATURE],
-                BattlefieldGroupEffect::Destroy,
-            ),
+            Instruction::affect_group(BattlefieldGroup::CREATURES, BattlefieldGroupEffect::Destroy),
             Instruction::Mill(PlayerSet::Targeted, MillAmount::HalfLibraryRoundedDown),
         ],
     ),

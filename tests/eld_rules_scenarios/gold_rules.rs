@@ -328,13 +328,13 @@ const GROUP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrantCreaturesWithoutSubtype {
-                filter: CreatureFilter {
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Creatures(&[CreatureFilter {
                     attacking: true,
                     ..CONTROLLED
-                },
-                subtype: "Human",
-                keywords: Keywords::TRAMPLE,
+                }]),
+                predicates: &[TargetPredicate::WithoutSubtype("Human")],
+                effect: BattlefieldGroupEffect::Grant(Keywords::TRAMPLE),
             },
             Instruction::GainLife(
                 PlayerSet::Controller,

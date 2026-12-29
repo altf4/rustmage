@@ -10,10 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Exile all artifacts with mana value 3 or less.",
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[Instruction::affect_group(
-                &[BattlefieldFilter {
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     max_mana: 3,
                     ..BattlefieldFilter::ARTIFACT
-                }],
+                }]),
                 BattlefieldGroupEffect::Exile,
             )],
         },

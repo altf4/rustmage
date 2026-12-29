@@ -25,7 +25,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::UntapPlayerCreatures(PlayerSet::Controller),
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            ),
             Instruction::If {
                 guard: StepGuard::Threshold {
                     value: StepValue::TotalCreatureToughness,

@@ -4,12 +4,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ModifyCreatures {
-                creatures: CreatureSet::YOURS,
-                power: 2,
-                toughness: 1,
-                keywords: Keywords::VIGILANCE,
-            }],
+            program: &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
+                    power: 2,
+                    toughness: 1,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::VIGILANCE,
+                },
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&[

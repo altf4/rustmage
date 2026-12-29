@@ -110,8 +110,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::grow_creatures(CreatureSet::ControlledBy(PlayerSet::Targeted), 3, 3),
-                Instruction::UntapPlayerCreatures(PlayerSet::Targeted),
+                Instruction::grow_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    3,
+                    3,
+                ),
+                Instruction::affect_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    BattlefieldGroupEffect::UNTAP,
+                ),
             ],
         },
         SpellMode {
@@ -180,8 +193,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(0),
                 Instruction::ReturnToHand,
                 Instruction::SelectGroup(1),
-                Instruction::grow_creatures(CreatureSet::ControlledBy(PlayerSet::Targeted), 3, 3),
-                Instruction::UntapPlayerCreatures(PlayerSet::Targeted),
+                Instruction::grow_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    3,
+                    3,
+                ),
+                Instruction::affect_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    BattlefieldGroupEffect::UNTAP,
+                ),
             ],
         },
         SpellMode {
@@ -205,8 +231,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(0),
                 Instruction::Destroy,
                 Instruction::SelectGroup(1),
-                Instruction::grow_creatures(CreatureSet::ControlledBy(PlayerSet::Targeted), 3, 3),
-                Instruction::UntapPlayerCreatures(PlayerSet::Targeted),
+                Instruction::grow_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    3,
+                    3,
+                ),
+                Instruction::affect_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    BattlefieldGroupEffect::UNTAP,
+                ),
             ],
         },
     ]),

@@ -20,7 +20,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 total: AmountValue::Fixed(2),
                 kind: CounterKind::PlusOne,
             },
-            Instruction::GrantCounterBearingCreatures(Keywords::VIGILANCE.union(Keywords::TRAMPLE)),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[TargetPredicate::HasAnyCounter],
+                effect: BattlefieldGroupEffect::Grant(Keywords::VIGILANCE.union(Keywords::TRAMPLE)),
+            },
         ],
     ),
     extras: &CardExtras {

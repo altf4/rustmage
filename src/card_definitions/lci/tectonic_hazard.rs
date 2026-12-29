@@ -3,10 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
         &[Instruction::affect_group(
-            &[BattlefieldFilter::OPPOSING_CREATURE],
+            BattlefieldGroup::OPPOSING_CREATURES,
             BattlefieldGroupEffect::Damage {
                 amount: AmountValue::Fixed(1),
-                players: Some(PlayerSet::Opponent),
+                players: GroupDamagePlayers::AfterPermanents(PlayerSet::Opponent),
                 target_amount: 0,
             },
         )],

@@ -22,15 +22,18 @@ const SPECTER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowCreaturesScaled {
-                filter: CreatureFilter {
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Creatures(&[CreatureFilter {
                     other: true,
                     ..CreatureFilter::ANY
+                }]),
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Modify {
+                    power: -1,
+                    toughness: -1,
+                    amount: AmountValue::ReflexiveSubjectCount,
+                    keywords: Keywords::NONE,
                 },
-                excluding_subtype: None,
-                amount: AmountValue::ReflexiveSubjectCount,
-                power: -1,
-                toughness: -1,
             }],
         },
     ],

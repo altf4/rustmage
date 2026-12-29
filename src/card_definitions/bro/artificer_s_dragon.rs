@@ -11,17 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::BoostControlledPermanents {
-                filter: ControlledPermanentFilter {
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::ControlledPermanents(&[ControlledPermanentFilter {
                     all_kinds: 17,
                     ..ControlledPermanentFilter::ANY
-                },
-                stats: Stats {
-                    power: 1,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            }],
+                }]),
+                1,
+                0,
+            )],
             sorcery: false,
             once_per_turn: false,
             exhaust: false,

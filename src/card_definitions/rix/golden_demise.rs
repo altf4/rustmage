@@ -18,12 +18,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: NOT_BLESSED,
                 skip: 1,
             },
-            Instruction::grow_creatures(CreatureSet::ALL, -2, -2),
+            Instruction::grow_group(BattlefieldGroup::CREATURES, -2, -2),
             Instruction::If {
                 guard: BLESSED,
                 skip: 1,
             },
-            Instruction::grow_creatures(CreatureSet::OPPONENTS, -2, -2),
+            Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -2, -2),
         ],
     ),
     ..CardRules::EMPTY

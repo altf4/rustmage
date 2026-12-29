@@ -38,15 +38,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
-            &[
+        program: &[Instruction::grant_group(
+            BattlefieldGroup::Matching(&[
                 BattlefieldFilter::YOUR_CREATURE,
                 BattlefieldFilter {
                     subtype: Some("Vehicle"),
                     ..BattlefieldFilter::YOURS
                 },
-            ],
-            BattlefieldGroupEffect::Grant(Keywords::HASTE),
+            ]),
+            Keywords::HASTE,
         )],
         sorcery: false,
         once_per_turn: false,

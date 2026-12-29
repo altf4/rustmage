@@ -5,22 +5,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreaturesScaled {
-            filter: CreatureFilter::YOURS,
-            excluding_subtype: None,
-            amount: AmountValue::Stat(StatValue::DistinctNames(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 2,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
-            power: 1,
-            toughness: 0,
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 0,
+                amount: AmountValue::Stat(StatValue::DistinctNames(CountFilter {
+                    zone: CountZone::Battlefield,
+                    relation: 0,
+                    kind: 2,
+                    exclude: 0,
+                    subtype: None,
+                    basic: false,
+                    other: false,
+                    cards_only: false,
+                })),
+                keywords: Keywords::NONE,
+            },
+        )],
     }],
     ..CardRules::EMPTY
 };

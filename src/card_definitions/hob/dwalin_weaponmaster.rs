@@ -5,19 +5,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutFilteredCounters {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 16,
-                exclude: 0,
-                subtype: Some("Equipment"),
-                basic: false,
-                other: false,
-                cards_only: false,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::ControlledBy {
+                players: PlayerSet::Controller,
+                kinds: 16,
             },
-            kind: CounterKind::Hone,
-            amount: 1,
+            predicates: &[TargetPredicate::Subtype("Equipment")],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::Hone,
+                amount: AmountValue::Fixed(1),
+                remember: false,
+            },
         }],
     }],
     extras: &CardExtras {

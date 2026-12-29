@@ -53,10 +53,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GrantCreaturesRemembering {
-                    filter: CreatureFilter::YOURS,
-                    keywords: Keywords::NONE,
-                },
+                Instruction::affect_group(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    BattlefieldGroupEffect::GrantAndRemember(Keywords::NONE),
+                ),
                 Instruction::PutRememberedPermanentCounters {
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::Stat(StatValue::Count(CountFilter {

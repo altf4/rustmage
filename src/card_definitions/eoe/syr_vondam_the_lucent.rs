@@ -3,12 +3,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::ModifyCreatures {
-            creatures: CreatureSet::OTHER_YOURS,
-            power: 1,
-            toughness: 0,
-            keywords: Keywords::DEATHTOUCH,
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_OTHER_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 0,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::DEATHTOUCH,
+            },
+        )],
     }],
     activated: &[],
     enters: Counters {

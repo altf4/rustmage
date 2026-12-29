@@ -13,8 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::grow_creatures(
-                CreatureSet::Matching(&[CreatureFilter {
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     relation: 2,
                     attacking: true,
                     ..CreatureFilter::OTHER_YOURS

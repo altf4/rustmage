@@ -3,8 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Player {
             opponent_only: false,
         }),
-        &[Instruction::grow_creatures(
-            CreatureSet::ControlledBy(PlayerSet::Targeted),
+        &[Instruction::grow_group(
+            BattlefieldGroup::ControlledBy {
+                players: PlayerSet::Targeted,
+                kinds: 1,
+            },
             -2,
             -2,
         )],

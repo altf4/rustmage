@@ -7,11 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Destroy,
             Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::OPPOSING_CREATURE],
+                group: BattlefieldGroup::OPPOSING_CREATURES,
                 predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
                 effect: BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(1),
-                    players: None,
+                    players: GroupDamagePlayers::None,
                     target_amount: 0,
                 },
             },

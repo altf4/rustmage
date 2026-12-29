@@ -29,12 +29,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::ModifyCreatures {
-                    creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
-                    power: 1,
-                    toughness: 1,
-                    keywords: Keywords::HASTE,
-                },
+                Instruction::affect_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    BattlefieldGroupEffect::Modify {
+                        power: 1,
+                        toughness: 1,
+                        amount: AmountValue::Fixed(1),
+                        keywords: Keywords::HASTE,
+                    },
+                ),
             ],
         },
         SpellMode {
@@ -131,12 +137,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ModifyCreatures {
-                    creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
-                    power: 1,
-                    toughness: 1,
-                    keywords: Keywords::HASTE,
-                },
+                Instruction::affect_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    BattlefieldGroupEffect::Modify {
+                        power: 1,
+                        toughness: 1,
+                        amount: AmountValue::Fixed(1),
+                        keywords: Keywords::HASTE,
+                    },
+                ),
                 Instruction::SelectGroup(1),
                 Instruction::Destroy,
             ],
@@ -153,12 +165,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ModifyCreatures {
-                    creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
-                    power: 1,
-                    toughness: 1,
-                    keywords: Keywords::HASTE,
-                },
+                Instruction::affect_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 1,
+                    },
+                    BattlefieldGroupEffect::Modify {
+                        power: 1,
+                        toughness: 1,
+                        amount: AmountValue::Fixed(1),
+                        keywords: Keywords::HASTE,
+                    },
+                ),
                 Instruction::SelectGroup(1),
                 Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(5)),
                 Instruction::SelectTargetPlayerMilled(MilledSelectionSpec {

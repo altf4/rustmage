@@ -10,19 +10,14 @@ const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Put a +1/+1 counter on each Bird you control.",
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutFilteredCounters {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: Some("Bird"),
-                basic: false,
-                other: false,
-                cards_only: false,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_PERMANENTS,
+            predicates: &[TargetPredicate::Subtype("Bird")],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
             },
-            kind: CounterKind::PlusOne,
-            amount: 1,
         }],
     },
     SpellMode {

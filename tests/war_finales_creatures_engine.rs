@@ -16,10 +16,15 @@ const DEVASTATION: CardRules = CardRules {
                 minimum: 10,
                 skip: 1,
             },
-            Instruction::BoostPlayerCreaturesByAmount {
-                players: PlayerSet::Controller,
-                amount: AmountValue::ChosenX,
-                keywords: Keywords::HASTE,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 1,
+                    amount: AmountValue::ChosenX,
+                    keywords: Keywords::HASTE,
+                },
             },
         ],
     ),

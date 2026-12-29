@@ -3,10 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
         &[Instruction::affect_group(
-            &[BattlefieldFilter {
+            BattlefieldGroup::Matching(&[BattlefieldFilter {
                 max_mana: 1,
                 ..BattlefieldFilter::NONLAND
-            }],
+            }]),
             BattlefieldGroupEffect::Destroy,
         )],
     ),

@@ -13,13 +13,24 @@ const DISTINCT_OWN_LANDS: StatValue = StatValue::DistinctNames(CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ModifyPlayerCreaturesScaled {
-            players: PlayerSet::Each,
-            value: DISTINCT_OWN_LANDS,
-            power_per_count: -1,
-            toughness_per_count: -1,
-            create_if_at_least: Some((6, Card(6010), 2)),
-        }],
+        &[
+            Instruction::RememberCount(AmountValue::Stat(DISTINCT_OWN_LANDS)),
+            Instruction::affect_group(
+                BattlefieldGroup::CREATURES,
+                BattlefieldGroupEffect::Modify {
+                    power: -1,
+                    toughness: -1,
+                    amount: AmountValue::RememberedCount,
+                    keywords: Keywords::NONE,
+                },
+            ),
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::RememberedCount,
+                minimum: 6,
+                skip: 1,
+            },
+            Instruction::create_tokens(Card(6010), 2),
+        ],
     ),
     ..CardRules::EMPTY
 };

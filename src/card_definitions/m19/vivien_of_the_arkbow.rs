@@ -69,12 +69,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-9),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::ModifyCreatures {
-                creatures: CreatureSet::YOURS,
-                power: 4,
-                toughness: 4,
-                keywords: Keywords::TRAMPLE,
-            }],
+            program: &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
+                    power: 4,
+                    toughness: 4,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::TRAMPLE,
+                },
+            )],
             ..LOYALTY
         },
     ],

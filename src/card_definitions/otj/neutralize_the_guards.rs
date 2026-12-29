@@ -5,7 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: true,
         }),
         &[
-            Instruction::grow_creatures(CreatureSet::ControlledBy(PlayerSet::Targeted), -1, -1),
+            Instruction::grow_group(
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Targeted,
+                    kinds: 1,
+                },
+                -1,
+                -1,
+            ),
             Instruction::surveil(2),
         ],
     ),

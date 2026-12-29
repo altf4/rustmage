@@ -11,12 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 cost: generic(1),
                 skip: 2,
             },
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::YOURS,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: true,
-            },
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(1),
+                    remember: true,
+                },
+            ),
             Instruction::GrantRememberedCreatures(Keywords::TRAMPLE),
         ],
     }],

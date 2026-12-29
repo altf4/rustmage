@@ -16,7 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 own_turn: false,
             },
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 1, 0)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                1,
+                0,
+            )],
         },
     ],
     activated: &[],

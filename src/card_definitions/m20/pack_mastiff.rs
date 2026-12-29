@@ -10,10 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowNamedControlledCreatures {
-            name: "Pack Mastiff",
-            power: 1,
-            toughness: 0,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::Name("Pack Mastiff")],
+            effect: BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 0,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::NONE,
+            },
         }],
         cycling: false,
         exhaust: false,

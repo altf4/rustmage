@@ -15,7 +15,11 @@ const INSERT_COMBAT: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapPlayerCreatures(PlayerSet::Controller)],
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::UNTAP,
+        }],
     }],
     ..CardRules::EMPTY
 };

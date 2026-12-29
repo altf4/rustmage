@@ -5,12 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacksWhileSaddled,
         targets: TargetPlan::Single(TargetSpec::NONE),
         program: &[
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::OTHER_YOURS,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: false,
-            },
+            Instruction::put_group_counters(
+                BattlefieldGroup::YOUR_OTHER_CREATURES,
+                CounterKind::PlusOne,
+                1,
+            ),
             Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(CountFilter {

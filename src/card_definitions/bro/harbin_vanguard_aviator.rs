@@ -7,12 +7,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             minimum: 5,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModifyCreatures {
-            creatures: CreatureSet::YOURS,
-            power: 1,
-            toughness: 1,
-            keywords: Keywords::FLYING,
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 1,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::FLYING,
+            },
+        )],
     }],
     ..CardRules::EMPTY
 };

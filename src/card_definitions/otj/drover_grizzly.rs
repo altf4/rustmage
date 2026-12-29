@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWhileSaddled,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::grant_creatures(
-            CreatureSet::YOURS,
+        program: &[Instruction::grant_group(
+            BattlefieldGroup::YOUR_CREATURES,
             Keywords::TRAMPLE,
         )],
     }],

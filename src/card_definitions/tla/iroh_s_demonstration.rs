@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Deal 1 damage to each opposing creature",
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
-                &[BattlefieldFilter::OPPOSING_CREATURE],
+                BattlefieldGroup::OPPOSING_CREATURES,
                 AmountValue::Fixed(1),
             )],
         },

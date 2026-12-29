@@ -12,9 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::grow_creatures(CreatureSet::YOURS, 1, 0),
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 1, 0),
             Instruction::IfThisAbilityResolutionNumber { number: 3, skip: 1 },
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::FIRST_STRIKE),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::FIRST_STRIKE),
         ],
         once_per_turn: false,
         sorcery: false,

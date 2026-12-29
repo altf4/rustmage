@@ -24,12 +24,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModifyCreatures {
-            creatures: CreatureSet::YOURS,
-            power: 2,
-            toughness: 2,
-            keywords: Keywords::VIGILANCE,
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 2,
+                toughness: 2,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::VIGILANCE,
+            },
+        )],
     }],
     extras: &CardExtras {
         web_slinging_cost: Some(ManaCost {

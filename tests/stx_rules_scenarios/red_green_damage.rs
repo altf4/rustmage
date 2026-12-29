@@ -4,17 +4,16 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter::CREATURE;
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
             Instruction::AffectBattlefieldGroup {
-                filters: &[ALL_CREATURES],
+                group: BattlefieldGroup::CREATURES,
                 predicates: &[TargetPredicate::WithoutSubtype("Dragon")],
                 effect: BattlefieldGroupEffect::Damage {
                     amount: AmountValue::ExiledCostManaValue,
-                    players: None,
+                    players: GroupDamagePlayers::None,
                     target_amount: 0,
                 },
             },

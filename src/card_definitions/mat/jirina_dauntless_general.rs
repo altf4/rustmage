@@ -22,9 +22,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
-            HUMANS,
-            BattlefieldGroupEffect::Grant(Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE)),
+        program: &[Instruction::grant_group(
+            BattlefieldGroup::Matching(HUMANS),
+            Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
         )],
         sorcery: false,
         once_per_turn: false,

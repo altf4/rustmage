@@ -21,10 +21,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Destroy,
             Instruction::affect_group(
-                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroup::CREATURES,
                 BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(1),
-                    players: Some(PlayerSet::Each),
+                    players: GroupDamagePlayers::AfterPermanents(PlayerSet::Each),
                     target_amount: 0,
                 },
             ),

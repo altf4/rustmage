@@ -4,7 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::grow_creatures(CreatureSet::YOURS, 2, 1)],
+        program: &[Instruction::grow_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            2,
+            1,
+        )],
     }],
     activated: &[],
     enters: Counters {

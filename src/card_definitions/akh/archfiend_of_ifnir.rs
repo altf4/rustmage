@@ -26,20 +26,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutFilteredCounters {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 1,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
-            kind: CounterKind::MinusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_group_counters(
+            BattlefieldGroup::OPPOSING_CREATURES,
+            CounterKind::MinusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

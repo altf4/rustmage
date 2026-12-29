@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             }),
             program: &[
-                Instruction::grant_creatures(CreatureSet::YOURS, Keywords::DEATHTOUCH),
+                Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::DEATHTOUCH),
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             ],
         },

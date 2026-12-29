@@ -6,15 +6,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ModifyCreatures {
-                creatures: CreatureSet::Matching(&[CreatureFilter {
+            program: &[Instruction::affect_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     subtype: Some("Dinosaur"),
                     ..CreatureFilter::OTHER_YOURS
                 }]),
-                power: 1,
-                toughness: 1,
-                keywords: Keywords::FLYING,
-            }],
+                BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 1,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::FLYING,
+                },
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,

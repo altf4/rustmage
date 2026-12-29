@@ -29,26 +29,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             2,
             TargetPlan::NONE,
-            &[Instruction::grow_creatures(CreatureSet::YOURS, 1, 0)],
+            &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                1,
+                0,
+            )],
         ),
         loyalty(-3, one(TargetRule::Creature), &[Instruction::Destroy]),
         loyalty(
             -10,
             TargetPlan::NONE,
             &[
-                Instruction::grant_creatures(CreatureSet::YOURS, Keywords::DEATHTOUCH),
-                Instruction::BoostControlledPermanentsAndGrantTrigger {
-                    filter: ControlledPermanentFilter {
-                        all_kinds: 1,
-                        ..ControlledPermanentFilter::ANY
+                Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::DEATHTOUCH),
+                Instruction::affect_group(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    BattlefieldGroupEffect::GrantTrigger {
+                        stats: Stats {
+                            power: 0,
+                            toughness: 0,
+                        },
+                        keywords: Keywords::NONE,
+                        ability: 0,
                     },
-                    stats: Stats {
-                        power: 0,
-                        toughness: 0,
-                    },
-                    keywords: Keywords::NONE,
-                    trigger: 0,
-                },
+                ),
             ],
         ),
     ],

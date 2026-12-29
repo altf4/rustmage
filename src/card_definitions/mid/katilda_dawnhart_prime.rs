@@ -31,12 +31,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         cycling: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
-            &[BattlefieldFilter::YOUR_CREATURE],
-            BattlefieldGroupEffect::AddCounters {
-                kind: CounterKind::PlusOne,
-                amount: AmountValue::Fixed(1),
-            },
+        program: &[Instruction::put_group_counters(
+            BattlefieldGroup::YOUR_CREATURES,
+            CounterKind::PlusOne,
+            1,
         )],
     }],
     ..CardRules::EMPTY

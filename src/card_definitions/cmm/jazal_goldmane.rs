@@ -22,16 +22,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::GrowCreaturesScaled {
-            filter: CreatureFilter {
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::Creatures(&[CreatureFilter {
                 attacking: true,
                 ..CreatureFilter::YOURS
+            }]),
+            BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 1,
+                amount: AmountValue::Stat(StatValue::AllAttackingCreatures),
+                keywords: Keywords::NONE,
             },
-            excluding_subtype: None,
-            amount: AmountValue::Stat(StatValue::AllAttackingCreatures),
-            power: 1,
-            toughness: 1,
-        }],
+        )],
         sorcery: false,
         once_per_turn: false,
     }],

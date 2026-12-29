@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "All creatures get -1/-1 until end of turn.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::grow_creatures(CreatureSet::ALL, -1, -1)],
+            program: &[Instruction::grow_group(BattlefieldGroup::CREATURES, -1, -1)],
         },
         SpellMode {
             text: "Reveal target player's hand and choose an artifact or creature to discard.",

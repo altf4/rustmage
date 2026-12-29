@@ -20,10 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::affect_group(
-                    &[BattlefieldFilter {
+                    BattlefieldGroup::Matching(&[BattlefieldFilter {
                         kinds: 2,
                         ..BattlefieldFilter::OPPONENTS
-                    }],
+                    }]),
                     BattlefieldGroupEffect::Tap,
                 ),
                 Instruction::ExileBattlefieldSourceReturn {

@@ -27,10 +27,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::FirstAttackWithTotalPowerAtLeast(12),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::UntapCreatures(CreatureFilter {
-                attacking: true,
-                ..CreatureFilter::ANY
-            }),
+            Instruction::affect_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
+                    attacking: true,
+                    ..CreatureFilter::ANY
+                }]),
+                BattlefieldGroupEffect::UNTAP,
+            ),
             Instruction::AdditionalCombat,
         ],
     }],

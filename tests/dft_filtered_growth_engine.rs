@@ -4,16 +4,10 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
-const GROUP: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: -1,
-    kind: 1,
-    exclude: 16,
-    subtype: None,
-    basic: false,
-    other: true,
-    cards_only: false,
-};
+const OTHER_NONARTIFACT: &[TargetPredicate] = &[
+    TargetPredicate::OtherThanSource,
+    TargetPredicate::WithoutKinds(16),
+];
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     activated: &[ActivatedAbility {
@@ -33,11 +27,15 @@ const SOURCE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowFilteredScaled {
-            filter: GROUP,
-            amount: AmountValue::PaidAdditionalCostSelectionCount,
-            power: -1,
-            toughness: -1,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: OTHER_NONARTIFACT,
+            effect: BattlefieldGroupEffect::Modify {
+                power: -1,
+                toughness: -1,
+                amount: AmountValue::PaidAdditionalCostSelectionCount,
+                keywords: Keywords::NONE,
+            },
         }],
         sorcery: false,
         once_per_turn: false,
@@ -212,15 +210,15 @@ fn one_scalar_is_sampled_before_modifying_its_source_and_all_recipients() {
             cycling: false,
             cost: ActivationCost::ZERO,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowFilteredScaled {
-                filter: CountFilter {
-                    other: false,
-                    exclude: 0,
-                    ..GROUP
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 0,
+                    amount: AmountValue::SourcePower,
+                    keywords: Keywords::NONE,
                 },
-                amount: AmountValue::SourcePower,
-                power: 1,
-                toughness: 0,
             }],
             sorcery: false,
             once_per_turn: false,
@@ -288,11 +286,15 @@ fn signed_growth_registers_toughness_and_named_counter_lki_before_source_sacrifi
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowFilteredScaled {
-                filter: GROUP,
-                amount: AmountValue::SourceToughness,
-                power: 1,
-                toughness: 0,
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: OTHER_NONARTIFACT,
+                effect: BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 0,
+                    amount: AmountValue::SourceToughness,
+                    keywords: Keywords::NONE,
+                },
             }],
             sorcery: false,
             once_per_turn: false,
@@ -301,11 +303,15 @@ fn signed_growth_registers_toughness_and_named_counter_lki_before_source_sacrifi
     };
     const NAMED: CardRules = CardRules {
         activated: &[ActivatedAbility {
-            program: &[Instruction::GrowFilteredScaled {
-                filter: GROUP,
-                amount: AmountValue::SourceCounterQuantity(CounterKind::Charge),
-                power: 1,
-                toughness: 0,
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: OTHER_NONARTIFACT,
+                effect: BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 0,
+                    amount: AmountValue::SourceCounterQuantity(CounterKind::Charge),
+                    keywords: Keywords::NONE,
+                },
             }],
             ..TOUGHNESS.activated[0]
         }],
@@ -326,17 +332,25 @@ fn signed_growth_registers_toughness_and_named_counter_lki_before_source_sacrifi
     }
 }
 
-const TOUGHNESS_GROWTH: &[Instruction] = &[Instruction::GrowFilteredScaled {
-    filter: GROUP,
-    amount: AmountValue::SourceToughness,
-    power: 1,
-    toughness: 0,
+const TOUGHNESS_GROWTH: &[Instruction] = &[Instruction::AffectBattlefieldGroup {
+    group: BattlefieldGroup::CREATURES,
+    predicates: OTHER_NONARTIFACT,
+    effect: BattlefieldGroupEffect::Modify {
+        power: 1,
+        toughness: 0,
+        amount: AmountValue::SourceToughness,
+        keywords: Keywords::NONE,
+    },
 }];
-const COUNTER_GROWTH: &[Instruction] = &[Instruction::GrowFilteredScaled {
-    filter: GROUP,
-    amount: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
-    power: 1,
-    toughness: 0,
+const COUNTER_GROWTH: &[Instruction] = &[Instruction::AffectBattlefieldGroup {
+    group: BattlefieldGroup::CREATURES,
+    predicates: OTHER_NONARTIFACT,
+    effect: BattlefieldGroupEffect::Modify {
+        power: 1,
+        toughness: 0,
+        amount: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+        keywords: Keywords::NONE,
+    },
 }];
 const QUANTITY_ABILITY: ActivatedAbility = ActivatedAbility {
     exhaust: false,
@@ -583,11 +597,15 @@ fn activated_equipment_count_is_frozen_before_source_sacrifice_detaches_equipmen
     const EQUIPPED: CardRules = CardRules {
         effect: Effect::Creature(2, 3),
         activated: &[ActivatedAbility {
-            program: &[Instruction::GrowFilteredScaled {
-                filter: GROUP,
-                amount: AmountValue::SourceEquipmentCount,
-                power: 1,
-                toughness: 0,
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: OTHER_NONARTIFACT,
+                effect: BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 0,
+                    amount: AmountValue::SourceEquipmentCount,
+                    keywords: Keywords::NONE,
+                },
             }],
             ..QUANTITY_ABILITY
         }],

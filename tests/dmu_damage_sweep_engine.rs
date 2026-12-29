@@ -8,11 +8,14 @@ use rustmage_core::{cards::*, engine::*};
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageControlled {
-            players: Some(PlayerSet::Opponent),
-            controllers: PlayerSet::Each,
-            kinds: 1,
-            amount: AmountValue::Fixed(2),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(2),
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                target_amount: 0,
+            },
         }],
     ),
     ..CardRules::EMPTY

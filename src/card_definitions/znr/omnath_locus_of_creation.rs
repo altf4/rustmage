@@ -15,12 +15,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
                 Instruction::AddMana(ManaProduction::Fixed([1, 1, 0, 1, 1, 0])),
                 Instruction::IfThisAbilityResolutionNumber { number: 3, skip: 1 },
-                Instruction::DamageControlled {
-                    players: Some(PlayerSet::Opponent),
-                    controllers: PlayerSet::Opponent,
-                    kinds: 64,
-                    amount: AmountValue::Fixed(4),
-                },
+                Instruction::affect_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Opponent,
+                        kinds: 64,
+                    },
+                    BattlefieldGroupEffect::Damage {
+                        amount: AmountValue::Fixed(4),
+                        players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                        target_amount: 0,
+                    },
+                ),
             ],
         },
     ],

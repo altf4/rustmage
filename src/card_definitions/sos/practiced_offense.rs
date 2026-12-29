@@ -9,12 +9,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::SelectGroup(0),
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::ControlledBy(PlayerSet::Targeted),
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: false,
-            },
+            Instruction::put_group_counters(
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Targeted,
+                    kinds: 1,
+                },
+                CounterKind::PlusOne,
+                1,
+            ),
             Instruction::SelectGroup(1),
             Instruction::May { skip: 2 },
             Instruction::GrantKeywords {

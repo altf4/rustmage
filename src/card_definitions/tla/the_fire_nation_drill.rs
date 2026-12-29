@@ -40,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
-                &[BattlefieldFilter::OPPONENTS],
+                BattlefieldGroup::Matching(&[BattlefieldFilter::OPPONENTS]),
                 BattlefieldGroupEffect::RemoveKeywords(HEXPROOF_AND_INDESTRUCTIBLE),
             )],
             sorcery: false,

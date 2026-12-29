@@ -22,13 +22,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 5 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::grow_creatures(CreatureSet::OTHER_YOURS, 2, 2),
-                Instruction::PutCreatureCounters {
-                    creatures: CreatureSet::OTHER_YOURS,
-                    kind: CounterKind::Indestructible,
-                    amount: 1,
-                    remember: false,
-                },
+                Instruction::grow_group(BattlefieldGroup::YOUR_OTHER_CREATURES, 2, 2),
+                Instruction::put_group_counters(
+                    BattlefieldGroup::YOUR_OTHER_CREATURES,
+                    CounterKind::Indestructible,
+                    1,
+                ),
             ],
         },
     ],

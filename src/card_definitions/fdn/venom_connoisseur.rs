@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::DEATHTOUCH,
             },
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::DEATHTOUCH),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::DEATHTOUCH),
         ],
     }],
     ..CardRules::EMPTY

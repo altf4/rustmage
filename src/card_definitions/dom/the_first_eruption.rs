@@ -5,10 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
-                &[BattlefieldFilter {
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     without: Keywords::FLYING,
                     ..BattlefieldFilter::CREATURE
-                }],
+                }]),
                 AmountValue::Fixed(1),
             )],
         },
@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::damage_group(&[BattlefieldFilter::CREATURE], AmountValue::Fixed(3)),
+                Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(3)),
             ],
         },
     ],

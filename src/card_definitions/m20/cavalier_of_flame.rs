@@ -21,12 +21,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModifyCreatures {
-            creatures: CreatureSet::YOURS,
-            power: 1,
-            toughness: 0,
-            keywords: Keywords::HASTE,
-        }],
+        program: &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 0,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::HASTE,
+            },
+        )],
         cycling: false,
         exhaust: false,
         once_per_turn: false,
@@ -45,12 +48,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageControlled {
-                players: Some(PlayerSet::Opponent),
-                controllers: PlayerSet::Opponent,
-                kinds: PLANESWALKER_KIND,
-                amount: AmountValue::Stat(StatValue::Count(LANDS_IN_GRAVEYARD)),
-            }],
+            program: &[Instruction::affect_group(
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Opponent,
+                    kinds: PLANESWALKER_KIND,
+                },
+                BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Stat(StatValue::Count(LANDS_IN_GRAVEYARD)),
+                    players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                    target_amount: 0,
+                },
+            )],
         },
     ],
     ..CardRules::EMPTY

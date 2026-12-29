@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Splatter Technique deals 4 damage to each creature and planeswalker.",
             targets: TargetPlan::Single(TargetSpec::NONE),
             program: &[Instruction::damage_group(
-                &[BattlefieldFilter::CREATURE_OR_PLANESWALKER],
+                BattlefieldGroup::Matching(&[BattlefieldFilter::CREATURE_OR_PLANESWALKER]),
                 AmountValue::Fixed(4),
             )],
         },

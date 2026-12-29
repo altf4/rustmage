@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::YOURS],
+                group: BattlefieldGroup::YOUR_PERMANENTS,
                 predicates: &[TargetPredicate::Token],
                 effect: BattlefieldGroupEffect::UNTAP,
             }],

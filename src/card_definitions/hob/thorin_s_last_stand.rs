@@ -4,7 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Creatures you control get +2/+1 until end of turn.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::grow_creatures(CreatureSet::YOURS, 2, 1)],
+            program: &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                2,
+                1,
+            )],
         },
         SpellMode {
             text: "Destroy target artifact or enchantment. You gain 2 life.",

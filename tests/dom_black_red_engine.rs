@@ -508,11 +508,11 @@ fn mandatory_filtered_sacrifice_reports_actual_success_even_with_a_replaced_dest
                 MOUNTAIN_SACRIFICE,
                 SACRIFICE_SUCCEEDED,
                 Instruction::AffectBattlefieldGroup {
-                    filters: &[BattlefieldFilter::CREATURE],
+                    group: BattlefieldGroup::CREATURES,
                     predicates: &[],
                     effect: BattlefieldGroupEffect::Damage {
                         amount: AmountValue::Fixed(3),
-                        players: None,
+                        players: GroupDamagePlayers::None,
                         target_amount: 0,
                     },
                 },
@@ -1353,11 +1353,11 @@ fn resolved_color_damage_increase_applies_to_red_combat_and_each_recipient_until
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::OPPOSING_CREATURE],
+                group: BattlefieldGroup::OPPOSING_CREATURES,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(1),
-                    players: Some(PlayerSet::Opponent),
+                    players: GroupDamagePlayers::AfterPermanents(PlayerSet::Opponent),
                     target_amount: 0,
                 },
             }],

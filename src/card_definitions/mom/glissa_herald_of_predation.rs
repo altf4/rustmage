@@ -34,14 +34,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Grant first strike and deathtouch",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::affect_group(
-                    &[BattlefieldFilter {
+                program: &[Instruction::grant_group(
+                    BattlefieldGroup::Matching(&[BattlefieldFilter {
                         subtype: Some("Phyrexian"),
                         ..BattlefieldFilter::YOURS
-                    }],
-                    BattlefieldGroupEffect::Grant(
-                        Keywords::FIRST_STRIKE.union(Keywords::DEATHTOUCH),
-                    ),
+                    }]),
+                    Keywords::FIRST_STRIKE.union(Keywords::DEATHTOUCH),
                 )],
             },
         ])],

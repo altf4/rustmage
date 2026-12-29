@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::create_tokens(Card(5312), 1),
-            Instruction::grow_creatures(CreatureSet::YOURS, 1, 0),
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 1, 0),
         ],
     ),
     ..CardRules::EMPTY

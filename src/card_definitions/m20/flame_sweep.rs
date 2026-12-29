@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::damage_group(
-            &[NONFLYING, OPPOSING],
+            BattlefieldGroup::Matching(&[NONFLYING, OPPOSING]),
             AmountValue::Fixed(2),
         )],
     ),

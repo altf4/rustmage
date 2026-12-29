@@ -16,14 +16,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card(5682), 1),
-            Instruction::ChangeControlledPermanentGroupCounters {
-                filters: &[ControlledPermanentFilter {
-                    subtype: Some("Plant"),
-                    ..ControlledPermanentFilter::ANY
-                }],
-                effect: PermanentGroupCounters::Add {
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_PERMANENTS,
+                predicates: &[TargetPredicate::Subtype("Plant")],
+                effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::PlusOne,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
+                    remember: false,
                 },
             },
         ],

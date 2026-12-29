@@ -2,7 +2,7 @@ const DELIRIUM: StatValue = StatValue::AtLeast {
     value: &StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
     minimum: 4,
 };
-const SHRINK: Instruction = Instruction::grow_creatures(CreatureSet::OPPONENTS, -1, -1);
+const SHRINK: Instruction = Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -1, -1);
 const DISCARD: Instruction = Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(2));
 const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3));
 const GAIN: Instruction = Instruction::gain_life(3);

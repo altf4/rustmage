@@ -30,12 +30,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::ExileGraveyardRememberCount(PlayerSet::Targeted),
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
-                Instruction::PutCreatureCounters {
-                    creatures: CreatureSet::YOURS,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                    remember: false,
-                },
+                Instruction::put_group_counters(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    CounterKind::PlusOne,
+                    2,
+                ),
             ],
         },
         SpellMode {
@@ -51,12 +50,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::search(SearchSpec::to_battlefield(SearchFilter::Land, 2, true)),
-                Instruction::PutCreatureCounters {
-                    creatures: CreatureSet::YOURS,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                    remember: false,
-                },
+                Instruction::put_group_counters(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    CounterKind::PlusOne,
+                    2,
+                ),
             ],
         },
         SpellMode {
@@ -64,12 +62,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::create_tokens(Card::from_catalogue_id(5414), 2),
-                Instruction::PutCreatureCounters {
-                    creatures: CreatureSet::YOURS,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                    remember: false,
-                },
+                Instruction::put_group_counters(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    CounterKind::PlusOne,
+                    2,
+                ),
             ],
         },
     ]),

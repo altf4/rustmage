@@ -60,9 +60,14 @@ const OWN_TURN_SPACECRAFT: CardRules = CardRules {
 const COUNTER_BEARING_BONUS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::PutCounterBearingControlledCreatureCounters {
-            kind: CounterKind::PlusOne,
-            amount: 1,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::HasAnyCounter],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
+            },
         }],
     ),
     ..CardRules::EMPTY
@@ -87,11 +92,14 @@ const DRAW_ONE_THRESHOLD: CardRules = CardRules {
                 minimum: 2,
                 skip: 1,
             },
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::YOURS,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-                remember: false,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(2),
+                    remember: false,
+                },
             },
         ],
     ),
@@ -106,11 +114,14 @@ const DRAW_TWO_THRESHOLD: CardRules = CardRules {
                 minimum: 2,
                 skip: 1,
             },
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::YOURS,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-                remember: false,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(2),
+                    remember: false,
+                },
             },
         ],
     ),

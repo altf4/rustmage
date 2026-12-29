@@ -4,14 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::create_tokens(Card::from_catalogue_id(5296), 1),
-            Instruction::affect_group(
-                &[BattlefieldFilter::OPPOSING_CREATURE],
-                BattlefieldGroupEffect::Grow {
-                    power: -2,
-                    toughness: 0,
-                    amount: AmountValue::Fixed(1),
-                },
-            ),
+            Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -2, 0),
             Instruction::UnsuspectCreatures {
                 filter: CreatureFilter::OPPONENTS,
             },

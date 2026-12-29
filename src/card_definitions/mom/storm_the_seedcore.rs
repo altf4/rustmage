@@ -11,8 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 total: AmountValue::Fixed(4),
                 kind: CounterKind::PlusOne,
             },
-            Instruction::grant_creatures(
-                CreatureSet::YOURS,
+            Instruction::grant_group(
+                BattlefieldGroup::YOUR_CREATURES,
                 Keywords::VIGILANCE.union(Keywords::TRAMPLE),
             ),
         ],

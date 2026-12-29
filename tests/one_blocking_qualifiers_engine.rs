@@ -20,11 +20,11 @@ const BLOCK_PROHIBITION: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter::OPPOSING_CREATURE],
+                group: BattlefieldGroup::OPPOSING_CREATURES,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(1),
-                    players: None,
+                    players: GroupDamagePlayers::None,
                     target_amount: 0,
                 },
             },

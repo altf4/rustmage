@@ -748,17 +748,17 @@ fn a_resolving_spell_grants_keyword_and_combat_trigger_to_the_same_current_creat
     const COHORT: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::BoostControlledPermanentsAndGrantTrigger {
-                filter: ControlledPermanentFilter {
-                    all_kinds: 1,
-                    ..ControlledPermanentFilter::ANY
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::GrantTrigger {
+                    stats: Stats {
+                        power: 0,
+                        toughness: 0,
+                    },
+                    keywords: Keywords::TRAMPLE,
+                    ability: 0,
                 },
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::TRAMPLE,
-                trigger: 0,
             }],
         ),
         triggers: &[TriggeredAbility {

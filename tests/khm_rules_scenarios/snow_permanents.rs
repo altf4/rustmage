@@ -11,7 +11,7 @@ const ATTACKER: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter::YOURS],
+            group: BattlefieldGroup::YOUR_PERMANENTS,
             predicates: &[TargetPredicate::Snow],
             effect: BattlefieldGroupEffect::UNTAP,
         }],

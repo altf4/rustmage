@@ -26,17 +26,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCreatureCounters {
-                creatures: CreatureSet::Matching(&[CreatureFilter {
+            Instruction::put_group_counters(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     tokens: Some(true),
                     ..CreatureFilter::YOURS
                 }]),
-                kind: CounterKind::PlusOne,
-                amount: 1,
-                remember: false,
-            },
-            Instruction::grant_creatures(
-                CreatureSet::Matching(&[CreatureFilter {
+                CounterKind::PlusOne,
+                1,
+            ),
+            Instruction::grant_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     tokens: Some(true),
                     ..CreatureFilter::YOURS
                 }]),

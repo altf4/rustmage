@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::damage_group(
-            &[BattlefieldFilter::CREATURE_OR_PLANESWALKER],
+            BattlefieldGroup::Matching(&[BattlefieldFilter::CREATURE_OR_PLANESWALKER]),
             AmountValue::Stat(StatValue::Sum(&[
                 StatValue::Count(CONTROLLED_CAVES),
                 StatValue::Count(GRAVEYARD_CAVES),

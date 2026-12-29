@@ -4,12 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCreatureCounters {
-            creatures: CreatureSet::YOURS,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-            remember: false,
-        }],
+        program: &[Instruction::put_group_counters(
+            BattlefieldGroup::YOUR_CREATURES,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

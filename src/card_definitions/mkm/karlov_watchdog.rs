@@ -9,13 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
-            &[BattlefieldFilter::YOUR_CREATURE],
-            BattlefieldGroupEffect::Grow {
-                power: 1,
-                toughness: 1,
-                amount: AmountValue::Fixed(1),
-            },
+        program: &[Instruction::grow_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            1,
+            1,
         )],
     }],
     static_groups: &[StaticAbilityGroup {

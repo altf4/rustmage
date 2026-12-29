@@ -14,11 +14,11 @@ const OPPOSING_ARTIFACTS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 kinds: 16,
                 relation: 1,
                 ..BOTH_KINDS
-            }],
+            }]),
             predicates: &[],
             effect: BattlefieldGroupEffect::Destroy,
         }],
@@ -29,7 +29,7 @@ const ARTIFACTS_AND_ENCHANTMENTS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BOTH_KINDS],
+            group: BattlefieldGroup::Matching(&[BOTH_KINDS]),
             predicates: &[],
             effect: BattlefieldGroupEffect::Destroy,
         }],

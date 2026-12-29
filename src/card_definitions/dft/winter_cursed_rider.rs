@@ -49,20 +49,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowFilteredScaled {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: -1,
-                kind: 1,
-                exclude: 16,
-                subtype: None,
-                basic: false,
-                other: true,
-                cards_only: false,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[
+                TargetPredicate::OtherThanSource,
+                TargetPredicate::WithoutKinds(16),
+            ],
+            effect: BattlefieldGroupEffect::Modify {
+                power: -1,
+                toughness: -1,
+                amount: AmountValue::PaidAdditionalCostSelectionCount,
+                keywords: Keywords::NONE,
             },
-            amount: AmountValue::PaidAdditionalCostSelectionCount,
-            power: -1,
-            toughness: -1,
         }],
         sorcery: false,
         once_per_turn: false,

@@ -9,7 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 keywords: Keywords::INDESTRUCTIBLE,
             },
-            Instruction::UntapCreatures(CreatureFilter::YOURS),
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            ),
         ],
     }],
     activated: &[ActivatedAbility {

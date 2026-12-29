@@ -1,6 +1,6 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const SWEEP: Instruction = Instruction::grow_creatures(
-    CreatureSet::Matching(&[CreatureFilter {
+const SWEEP: Instruction = Instruction::grow_group(
+    BattlefieldGroup::Creatures(&[CreatureFilter {
         other: true,
         ..CreatureFilter::ANY
     }]),

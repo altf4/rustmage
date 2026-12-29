@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::Tap,
-            Instruction::grant_creatures(CreatureSet::YOURS, Keywords::VIGILANCE),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::VIGILANCE),
         ],
     ),
     extras: &CardExtras {
