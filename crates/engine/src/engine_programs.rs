@@ -148,8 +148,8 @@ pub(super) struct Resolution {
     /// Resolution may discard illegal bindings, which cannot qualify a multi-target spell.
     pub original_single_spell_card_target: bool,
     pub moved_count: Option<u64>,
-    exiled_library_land: bool,
-    exiled_library_nonland: bool,
+    pub(super) exiled_library_land: bool,
+    pub(super) exiled_library_nonland: bool,
     pub remembered_draws: Option<u64>,
     pub remembered_objects: Option<SharedVec<ObjectRef>>,
     pub remembered_resolution_casts: Option<SharedVec<u64>>,
