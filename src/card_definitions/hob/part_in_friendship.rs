@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDeparture(DepartureRule {
-            nontoken: true,
-            ..DepartureRule::YOUR_CREATURE_DIES
-        })),
+        TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDeparture(
+            DepartureRule::YOUR_CREATURE_DIES.nontoken(),
+        )),
         &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),

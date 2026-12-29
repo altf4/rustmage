@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::YOUR_CREATURE_ENTERS,
+        TriggerCondition::SELF_OR_YOUR_CREATURE_ENTERS,
         &[Instruction::Explore(Subject::Entering)],
     )],
     static_groups: &[StaticAbilityGroup {

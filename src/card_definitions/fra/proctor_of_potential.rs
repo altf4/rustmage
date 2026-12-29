@@ -2,9 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
-            CREATURE_KIND,
-        ))),
+        TriggerCondition::SELF_OR_YOUR_CREATURE_ENTERS,
         &[Instruction::surveil(1)],
     )],
     activated: &[ActivatedAbility {

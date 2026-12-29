@@ -43,13 +43,25 @@ fn walk_with_the_ancestors_returns_before_discover_and_allows_no_target() {
     let mut game = scenario(player);
     let land = put(&mut game, player, "Island", Zone::Graveyard);
     let instant = put(&mut game, player, "Opt", Zone::Graveyard);
+    let battle = put(&mut game, player, "Invasion of Gobakhan", Zone::Graveyard);
+    let kindred_spell = put(&mut game, player, "Tarfire", Zone::Graveyard);
+    let kindred_permanent = put(&mut game, player, "Boggart Mischief", Zone::Graveyard);
     let enemy = put(&mut game, player.other(), "Forest", Zone::Graveyard);
     let found = put(&mut game, player, "Galvanic Giant", Zone::Library);
     let expensive = put(&mut game, player, "Gigantosaurus", Zone::Library);
     let spell = candidate(&mut game, player, "Walk with the Ancestors");
     act(&mut game, Action::AnnounceCast { card: spell });
-    reject(&mut game, target(instant));
-    reject(&mut game, target(enemy));
+    for id in [instant, kindred_spell, enemy] {
+        reject(&mut game, target(id));
+    }
+    for id in [battle, kindred_permanent] {
+        let mut branch = game.clone();
+        act(&mut branch, target(id));
+        finish_targets(&mut branch);
+        pay(&mut branch);
+        discover(&mut branch, player);
+        assert_eq!(branch.object_view(id).zone, Zone::Hand);
+    }
 
     let mut none = game.clone();
     finish_targets(&mut none);

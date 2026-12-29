@@ -86,9 +86,15 @@ fn aatchik_deduplicates_artifact_creatures_then_observes_each_other_controlled_i
     drain(&mut g);
     assert_eq!(g.counter_count(source, CounterKind::PlusOne), 2);
     assert_eq!(g.state.players[1].life, 18);
+    let core = put(&mut g, Player::P0, "Firdoch Core", Zone::Battlefield);
+    assert!(!g.object_view(core).is_creature());
+    g.sacrifice_batch(&[(Player::P0, core)]);
+    drain(&mut g);
+    assert_eq!(g.counter_count(source, CounterKind::PlusOne), 3);
+    assert_eq!(g.state.players[1].life, 17);
     g.sacrifice_batch(&[(Player::P0, source)]);
     drain(&mut g);
-    assert_eq!(g.state.players[1].life, 18);
+    assert_eq!(g.state.players[1].life, 17);
 }
 #[test]
 fn far_fortune_starts_speed_and_deals_attack_trigger_damage_even_when_another_creature_attacks() {

@@ -7,11 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::may_sacrifice(SacrificeFilter::ARTIFACT_OR_CREATURE, 1),
             Instruction::draw(1),
         ]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 counters: DepartureCounters::Any,
                 ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-            }),
+            },
             &[Instruction::PutSavedCounters {
                 from: TriggerObject::Event,
                 subject: Subject::Source,

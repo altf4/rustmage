@@ -9,12 +9,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: CREATURE_KIND | PLANESWALKER_KIND,
         relation: CastRelation::You,
     }),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             subject: DepartureSubject::AttachedToSource,
             destinations: &[Zone::Graveyard, Zone::Exile],
             ..DepartureRule::ANY
-        }),
+        },
         &[Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL)],
     )],
     ..CardRules::EMPTY

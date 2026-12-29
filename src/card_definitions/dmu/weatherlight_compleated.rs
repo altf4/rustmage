@@ -11,8 +11,8 @@ const PHYRESIS_BASE: BaseStatSetter = BaseStatSetter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::YOUR_CREATURE_DIES,
         &[
             Instruction::put_counters(Subject::Source, CounterKind::Phyresis, 1),
             Instruction::IfAmountAtLeast {

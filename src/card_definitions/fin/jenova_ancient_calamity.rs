@@ -21,8 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::YourTurn,
                 event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
                     subtypes: &["Mutant"],
-                    relation: CastRelation::You,
-                    ..DepartureRule::DIES
+                    ..DepartureRule::YOUR_PERMANENT_DIES
                 }),
             },
             &[Instruction::Draw(

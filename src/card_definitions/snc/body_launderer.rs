@@ -4,11 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::DEATHTOUCH,
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                nontoken: true,
-                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-            }),
+        TriggeredAbility::on_departure(
+            DepartureRule::YOUR_OTHER_CREATURE_DIES.nontoken(),
             &[Instruction::connive(Subject::Source, 1)],
         ),
         TriggeredAbility {

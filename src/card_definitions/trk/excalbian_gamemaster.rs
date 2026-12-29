@@ -11,10 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tapped: false,
         }]),
         TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                subject: DepartureSubject::SelfOrOtherMatching,
-                ..DepartureRule::YOUR_CREATURE_DIES
-            }),
+            condition: TriggerCondition::BattlefieldDeparture(
+                DepartureRule::SELF_OR_YOUR_CREATURE_DIES,
+            ),
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,

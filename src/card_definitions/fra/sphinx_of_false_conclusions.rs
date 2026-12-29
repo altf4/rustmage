@@ -4,12 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH.union(Keywords::FLYING),
     triggers: &[
         TriggeredAbility::attacks(&[Instruction::draw(1), Instruction::discard(1)]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 subject: DepartureSubject::SelfOnly,
                 nontoken: true,
                 ..DepartureRule::DIES
-            }),
+            },
             &[Instruction::copy_tokens(Subject::Source, 1)],
         ),
     ],

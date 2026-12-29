@@ -542,7 +542,7 @@ fn unyielding_reveals_only_gets_permanents_exiles_and_grants_its_counter_batch()
     let yours = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
     let enemy = put(&mut game, P.other(), "Hill Giant", Zone::Battlefield);
     let instant = put(&mut game, P, "Shock", Zone::Library);
-    let land = put(&mut game, P, "Forest", Zone::Library);
+    let land = put(&mut game, P, "Treasure Vault", Zone::Library);
     let permanent = put(&mut game, P, "Mind Stone", Zone::Library);
     assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 4);
     let mut reveal = game.clone();

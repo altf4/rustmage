@@ -8,11 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Keywords::FLYING.union(Keywords::LIFELINK),
         )],
     }],
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
-            subject: DepartureSubject::AttachedToSource,
-            ..DepartureRule::CREATURE_DIES
-        }),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::ATTACHED_CREATURE_DIES,
         &[
             Instruction::MayPayLife {
                 payer: LifePayer::Controller,

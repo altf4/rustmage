@@ -5,9 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 kinds: CREATURE_KIND | PLANESWALKER_KIND,
-                relation: CastRelation::You,
-                subject: DepartureSubject::Other,
-                ..DepartureRule::DIES
+                ..DepartureRule::YOUR_OTHER_PERMANENT_DIES
             }),
             targets: one(TargetRule::OPPONENT),
             program: &[Instruction::damage(1), Instruction::gain_life(1)],

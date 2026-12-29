@@ -9,13 +9,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::OPPONENT),
             program: &[Instruction::damage(2)],
         },
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 subtypes: &["Goblin", "Orc", "Army"],
-                relation: CastRelation::You,
-                subject: DepartureSubject::Other,
-                ..DepartureRule::DIES
-            }),
+                ..DepartureRule::YOUR_OTHER_PERMANENT_DIES
+            },
             &[Instruction::exile_and_play_through_next_turn(1)],
         ),
     ],

@@ -1036,6 +1036,11 @@ impl Game {
     }
 
     pub(super) fn exile_until_permanents(&mut self, player: Player, count: u128, nonland: bool) {
+        let filter = if nonland {
+            crate::cards::LibrarySelectionFilter::NonlandPermanent
+        } else {
+            crate::cards::LibrarySelectionFilter::Permanent
+        };
         let mut hits = Vec::new();
         while (hits.len() as u128) < count {
             let Some(top) = self.top_library_card(player) else {
@@ -1043,11 +1048,11 @@ impl Game {
             };
             let events = self.move_objects_raw(&[top], Zone::Exile);
             for event in &events {
-                if event.moved && event.destination == Zone::Exile {
-                    let kinds = self.current_kinds(event.after.card);
-                    if kinds & crate::cards::PERMANENT_KINDS != 0 && (!nonland || kinds & 2 == 0) {
-                        hits.push(event.after);
-                    }
+                if event.moved
+                    && event.destination == Zone::Exile
+                    && self.library_selection_matches(filter, event.after.card, None)
+                {
+                    hits.push(event.after);
                 }
             }
             self.finish_zone_events(&events, &[]);

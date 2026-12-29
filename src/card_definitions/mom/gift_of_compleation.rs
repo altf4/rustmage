@@ -7,12 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kind: CounterKind::PlusOne,
             counters: AmountValue::Fixed(3),
         }]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 subtypes: &["Phyrexian"],
-                relation: CastRelation::You,
-                ..DepartureRule::DIES
-            }),
+                ..DepartureRule::YOUR_PERMANENT_DIES
+            },
             &[Instruction::surveil(1)],
         ),
     ],

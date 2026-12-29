@@ -1,15 +1,13 @@
-const AWARD_ENERGY: &[Instruction] = &[Instruction::PutPlayerCountersScaled {
-    players: PlayerSet::Controller,
-    kind: PlayerCounterKind::Energy,
-    amount: AmountValue::Fixed(2),
-}];
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[
-        TriggeredAbility::enters(AWARD_ENERGY),
-        TriggeredAbility::untargeted(TriggerCondition::YOUR_OTHER_ARTIFACT_ENTERS, AWARD_ENERGY),
-    ],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SELF_OR_YOUR_ARTIFACT_ENTERS,
+        &[Instruction::PutPlayerCountersScaled {
+            players: PlayerSet::Controller,
+            kind: PlayerCounterKind::Energy,
+            amount: AmountValue::Fixed(2),
+        }],
+    )],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
             exile_self: true,

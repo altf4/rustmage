@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
-            subject: DepartureSubject::AttachedToSource,
-            ..DepartureRule::CREATURE_DIES
-        }),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::ATTACHED_CREATURE_DIES,
         &[Instruction::draw(1)],
     )],
     activated: &[ActivatedAbility {

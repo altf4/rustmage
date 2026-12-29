@@ -3,12 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING.union(Keywords::FIRST_STRIKE),
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                relation: CastRelation::You,
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 subject: DepartureSubject::AuraOrEquipment,
-                ..DepartureRule::DIES
-            }),
+                ..DepartureRule::YOUR_PERMANENT_DIES
+            },
             &[Instruction::ScheduleNextEndStepWithDeathCards { ability: 1 }],
         ),
         TriggeredAbility::untargeted(

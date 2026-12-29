@@ -13,10 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            nontoken: true,
-            ..DepartureRule::YOUR_CREATURE_DIES
-        }),
+        condition: TriggerCondition::BattlefieldDeparture(
+            DepartureRule::YOUR_CREATURE_DIES.nontoken(),
+        ),
         targets: one(TargetRule::Any),
         program: &[Instruction::damage(1)],
     }],

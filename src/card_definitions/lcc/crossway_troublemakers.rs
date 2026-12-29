@@ -14,11 +14,11 @@ const STATIC_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             subtypes: &["Vampire"],
-            ..DepartureRule::YOUR_CREATURE_DIES
-        }),
+            ..DepartureRule::YOUR_PERMANENT_DIES
+        },
         &[Instruction::may_pay_life(2, 1), Instruction::draw(1)],
     )],
     static_groups: STATIC_GROUPS,

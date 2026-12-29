@@ -1,12 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 kinds: u16::MAX,
                 relation: CastRelation::Opponent,
                 ..DepartureRule::DIES
-            }),
+            },
             &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,

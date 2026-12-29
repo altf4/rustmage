@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     keywords: Keywords::DEATHTOUCH,
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_OTHER_CREATURE_DIES),
+        TriggeredAbility::on_departure(
+            DepartureRule::YOUR_OTHER_CREATURE_DIES,
             &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::DeathEventToughness,

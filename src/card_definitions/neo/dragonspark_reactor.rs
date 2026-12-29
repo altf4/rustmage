@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::YOUR_ARTIFACT_ENTERS,
+        TriggerCondition::SELF_OR_YOUR_ARTIFACT_ENTERS,
         &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Charge,

@@ -6,11 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AttacksEachCombat],
     }],
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             attacking: Some(true),
             ..DepartureRule::YOUR_CREATURE_DIES
-        }),
+        },
         &[Instruction::ReturnEventCardToHand],
     )],
     ..CardRules::EMPTY

@@ -6,9 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
             DepartureRule {
                 kinds: CREATURE_KIND | ARTIFACT_KIND,
-                relation: CastRelation::You,
-                subject: DepartureSubject::Other,
-                ..DepartureRule::DIES
+                ..DepartureRule::YOUR_OTHER_PERMANENT_DIES
             },
         )),
         &[Instruction::draw(1)],

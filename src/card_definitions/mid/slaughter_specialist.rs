@@ -7,11 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: AmountValue::Fixed(1),
             tapped: false,
         }]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                relation: CastRelation::Opponent,
-                ..DepartureRule::CREATURE_DIES
-            }),
+        TriggeredAbility::on_departure(
+            DepartureRule::OPPOSING_CREATURE_DIES,
             &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,

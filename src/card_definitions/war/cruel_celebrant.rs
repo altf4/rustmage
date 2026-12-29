@@ -1,12 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             kinds: CREATURE_KIND | PLANESWALKER_KIND,
-            relation: CastRelation::You,
             subject: DepartureSubject::SelfOrOtherMatching,
-            ..DepartureRule::DIES
-        }),
+            ..DepartureRule::YOUR_PERMANENT_DIES
+        },
         &[Instruction::lose_and_gain_life(1)],
     )],
     ..CardRules::EMPTY

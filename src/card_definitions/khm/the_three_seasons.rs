@@ -1,7 +1,3 @@
-const SNOW_GRAVE: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::in_your_graveyard(PERMANENT_KINDS),
-    predicate: &TargetPredicate::Snow,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
@@ -11,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::up_to(2, SNOW_GRAVE),
+            targets: TargetPlan::up_to(2, TargetRule::SNOW_PERMANENT_IN_YOUR_GRAVEYARD),
             program: &[Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility::untargeted(

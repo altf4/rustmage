@@ -10,14 +10,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 subtypes: &["Soldier"],
-                relation: CastRelation::You,
-                subject: DepartureSubject::Other,
                 nontoken: true,
-                ..DepartureRule::DIES
-            }),
+                ..DepartureRule::YOUR_OTHER_PERMANENT_DIES
+            },
             &[Instruction::create_tokens(Card(6973), 1)],
         ),
     ],

@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             kinds: ARTIFACT_KIND,
             relation: CastRelation::You,
             subject: DepartureSubject::SelfOrOtherMatching,
@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
             nontoken: true,
             ..DepartureRule::ANY
-        }),
+        },
         &[Instruction::create_tapped_tokens(
             Card::from_catalogue_id(6972),
             1,

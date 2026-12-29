@@ -1,13 +1,11 @@
 // Direct Oracle behavior and pinned XMage sources; admission awaits rules tests.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             kinds: CREATURE_KIND | PLANESWALKER_KIND,
-            relation: CastRelation::You,
-            subject: DepartureSubject::Other,
-            ..DepartureRule::DIES
-        }),
+            ..DepartureRule::YOUR_OTHER_PERMANENT_DIES
+        },
         &[Instruction::gain_life(1)],
     )],
     activated: &[ActivatedAbility::untargeted(

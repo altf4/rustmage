@@ -12,11 +12,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::create_tokens(Card(5299), 2),
         ]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 subtypes: &["Goblin"],
                 ..DepartureRule::YOUR_CREATURE_DIES
-            }),
+            },
             &[Instruction::lose_and_gain_life(1)],
         ),
     ],

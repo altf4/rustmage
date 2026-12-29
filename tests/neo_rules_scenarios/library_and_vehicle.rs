@@ -139,7 +139,7 @@ fn private_nonland_budget_admits_zero_cost_permanents_and_stages_the_chosen_grou
         "Hill Giant",
         "Forest",
         "Opt",
-        "Mountain",
+        "Treasure Vault",
     ]
     .map(|name| put(&mut g, player, name, Zone::Library));
     let spell = put(&mut g, player, "Opt", Zone::Hand);

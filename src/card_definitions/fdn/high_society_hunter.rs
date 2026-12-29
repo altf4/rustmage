@@ -5,11 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 1),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                nontoken: true,
-                ..DepartureRule::OTHER_CREATURE_DIES
-            }),
+        TriggeredAbility::on_departure(
+            DepartureRule::OTHER_CREATURE_DIES.nontoken(),
             &[Instruction::draw(1)],
         ),
     ],

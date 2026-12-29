@@ -10,10 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::When {
             guard: StepGuard::at_least(StatValue::ControllerSpeed, 4),
-            event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
-                nontoken: true,
-                ..DepartureRule::YOUR_CREATURE_DIES
-            }),
+            event: &TriggerCondition::BattlefieldDeparture(
+                DepartureRule::YOUR_CREATURE_DIES.nontoken(),
+            ),
         },
         &[Instruction::create_tapped_tokens(Card(5258), 1)],
     )],

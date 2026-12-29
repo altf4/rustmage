@@ -1,17 +1,9 @@
-const CREATE_RAT: &[Instruction] = &[Instruction::create_tokens(Card(5323), 1)];
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[
-        TriggeredAbility::dies(CREATE_RAT),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                nontoken: true,
-                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-            }),
-            CREATE_RAT,
-        ),
-    ],
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::SELF_OR_YOUR_CREATURE_DIES.nontoken(),
+        &[Instruction::create_tokens(Card(5323), 1)],
+    )],
     activated: &[ActivatedAbility::battlefield(
         ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
         one(TargetRule::Filtered {

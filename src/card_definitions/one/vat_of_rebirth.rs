@@ -1,12 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             kinds: CREATURE_KIND | ARTIFACT_KIND,
-            relation: CastRelation::You,
-            subject: DepartureSubject::Other,
-            ..DepartureRule::DIES
-        }),
+            ..DepartureRule::YOUR_OTHER_PERMANENT_DIES
+        },
         &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Oil,

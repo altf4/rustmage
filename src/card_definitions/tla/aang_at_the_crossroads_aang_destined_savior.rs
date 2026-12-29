@@ -15,13 +15,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             public: false,
             maximum_mana_value: Some(AmountValue::Fixed(4)),
         })]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 kinds: CREATURE_KIND,
                 relation: CastRelation::You,
                 subject: DepartureSubject::Other,
                 ..DepartureRule::ANY
-            }),
+            },
             &[Instruction::schedule_next(TriggerStep::Upkeep, 2)],
         ),
         TriggeredAbility::untargeted(TriggerCondition::Reflexive, &[Instruction::TransformSource]),

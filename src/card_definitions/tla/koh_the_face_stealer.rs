@@ -7,11 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE),
             program: &[Instruction::EXILE_LINKED],
         },
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                nontoken: true,
-                ..DepartureRule::OTHER_CREATURE_DIES
-            }),
+        TriggeredAbility::on_departure(
+            DepartureRule::OTHER_CREATURE_DIES.nontoken(),
             &[
                 Instruction::may(1),
                 Instruction::ExileGraveyardArrival {

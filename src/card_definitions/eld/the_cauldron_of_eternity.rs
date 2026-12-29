@@ -16,8 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::YOUR_CREATURE_DIES,
         &[Instruction::PutDeathOnLibraryBottom(TriggerObject::Event)],
     )],
     activated: &[ActivatedAbility {

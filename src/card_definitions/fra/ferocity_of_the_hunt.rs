@@ -3,11 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
-            subject: DepartureSubject::AttachedToSource,
-            ..DepartureRule::CREATURE_DIES
-        }),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::ATTACHED_CREATURE_DIES,
         &[Instruction::ReturnEventCard(ReturnSpec::OWNER.tapped())],
     )],
     static_groups: &[StaticAbilityGroup {

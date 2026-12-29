@@ -19,13 +19,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 kinds: CREATURE_KIND,
                 destinations: &[crate::engine::Zone::Graveyard, crate::engine::Zone::Exile],
                 counters: DepartureCounters::Kind(CounterKind::Coin),
                 ..DepartureRule::ANY
-            }),
+            },
             &[Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL)],
         ),
     ],

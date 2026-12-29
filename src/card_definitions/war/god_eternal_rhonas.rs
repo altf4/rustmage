@@ -8,12 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CreatureFilter::OTHER_YOURS,
             keywords: Keywords::VIGILANCE,
         }]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 subject: DepartureSubject::SelfOnly,
                 destinations: &[Zone::Graveyard, Zone::Exile],
                 ..DepartureRule::ANY
-            }),
+            },
             &[
                 Instruction::may_if(OptionalCondition::DepartedSourceInGraveyardOrExile, 1),
                 Instruction::PutDepartedSourceNthFromTop(3),

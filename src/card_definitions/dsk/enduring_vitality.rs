@@ -10,11 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ManaProduction::any_color(1),
         )],
     }],
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
-            subject: DepartureSubject::SelfOnly,
-            ..DepartureRule::CREATURE_DIES
-        }),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::SELF_DIES_AS_CREATURE,
         &[Instruction::ReturnSourceAsEnchantment],
     )],
     ..CardRules::EMPTY

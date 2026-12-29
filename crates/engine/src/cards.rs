@@ -791,6 +791,10 @@ impl TargetRule {
     pub const fn in_your_graveyard(kinds: u16) -> Self {
         Self::graveyard(kinds, TargetRelation::You)
     }
+    pub const SNOW_PERMANENT_IN_YOUR_GRAVEYARD: Self = Self::Filtered {
+        base: &Self::in_your_graveyard(PERMANENT_KINDS),
+        predicate: &TargetPredicate::Snow,
+    };
     pub const fn other_in_your_graveyard(kinds: u16) -> Self {
         Self::Object(ObjectTarget {
             kinds,
@@ -2279,7 +2283,7 @@ pub enum LibrarySelectionFilter {
     Any,
     /// Any permanent card, including lands.
     Permanent,
-    /// A permanent spell card; lands are handled by a separate subtype clause.
+    /// A permanent card without the land type, even if it has another permanent type.
     NonlandPermanent,
     ManaValueAtMost(u64),
     ManaValueAtLeast(u64),
@@ -13162,6 +13166,12 @@ pub const INSTANT_OR_SORCERY: u16 = INSTANT_KIND | SORCERY_KIND;
 pub const PERMANENT_KINDS: u16 =
     CREATURE_KIND | LAND_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND | PLANESWALKER_KIND | BATTLE_KIND;
 
+/// Removing the land bit from the allowed types still matches an artifact land.
+#[doc(hidden)]
+pub const fn nonland_permanent(kinds: u16) -> bool {
+    kinds & LAND_KIND == 0 && kinds & PERMANENT_KINDS != 0
+}
+
 /// CR 700.6: artifacts, legendary objects and Sagas are historic.
 #[doc(hidden)]
 pub fn historic(
@@ -14097,7 +14107,7 @@ impl CastFilter {
             |f| f.clause(card, mana_value),
             |filter| match filter {
                 Self::Any => true,
-                Self::Permanent => kinds & (PERMANENT_KINDS & !LAND_KIND) != 0,
+                Self::Permanent => nonland_permanent(kinds),
                 Self::Colorless => card.colors() == 0,
                 Self::ColorCount(count) => count.matches(card.colors()),
                 Self::HasAnyKeyword(keywords) => has_any_keyword(keywords),
@@ -14791,6 +14801,34 @@ impl DepartureRule {
         relation: CastRelation::You,
         ..Self::CREATURE_DIES
     };
+    pub const YOUR_PERMANENT_DIES: Self = Self {
+        relation: CastRelation::You,
+        ..Self::DIES
+    };
+    pub const YOUR_OTHER_PERMANENT_DIES: Self = Self {
+        subject: DepartureSubject::Other,
+        ..Self::YOUR_PERMANENT_DIES
+    };
+    pub const OPPOSING_CREATURE_DIES: Self = Self {
+        relation: CastRelation::Opponent,
+        ..Self::CREATURE_DIES
+    };
+    pub const ATTACHED_CREATURE_DIES: Self = Self {
+        subject: DepartureSubject::AttachedToSource,
+        ..Self::CREATURE_DIES
+    };
+    /// "When this permanent dies, if it was a creature..."
+    pub const SELF_DIES_AS_CREATURE: Self = Self {
+        subject: DepartureSubject::SelfOnly,
+        ..Self::CREATURE_DIES
+    };
+    /// CR 700.7. "This creature or another creature you control" includes
+    /// the source even after it loses the creature type. Counter conditions
+    /// apply to either object. Type, power and token filters apply to the other.
+    pub const SELF_OR_YOUR_CREATURE_DIES: Self = Self {
+        subject: DepartureSubject::SelfOrOtherMatching,
+        ..Self::YOUR_CREATURE_DIES
+    };
     pub const OTHER_CREATURE_DIES: Self = Self {
         subject: DepartureSubject::Other,
         ..Self::CREATURE_DIES
@@ -14799,6 +14837,11 @@ impl DepartureRule {
         subject: DepartureSubject::Other,
         ..Self::YOUR_CREATURE_DIES
     };
+
+    pub const fn nontoken(mut self) -> Self {
+        self.nontoken = true;
+        self
+    }
 }
 
 /// Filter the creatures declared in this attack. Creatures entering
@@ -15856,6 +15899,17 @@ impl TriggerCondition {
         Self::other_enters_you(EntryPredicate::kinds(ARTIFACT_KIND));
     pub const YOUR_ENCHANTMENT_ENTERS: Self =
         Self::enters_you(EntryPredicate::kinds(ENCHANTMENT_KIND));
+    /// "This [object] or another ... you control" matches the exact source
+    /// independently of the characteristics required of other entrants.
+    pub const SELF_OR_YOUR_CREATURE_ENTERS: Self = Self::enters_you(EntryPredicate::SourceOr(
+        &EntryPredicate::kinds(CREATURE_KIND),
+    ));
+    pub const SELF_OR_YOUR_ARTIFACT_ENTERS: Self = Self::enters_you(EntryPredicate::SourceOr(
+        &EntryPredicate::kinds(ARTIFACT_KIND),
+    ));
+    pub const SELF_OR_YOUR_ENCHANTMENT_ENTERS: Self = Self::enters_you(EntryPredicate::SourceOr(
+        &EntryPredicate::kinds(ENCHANTMENT_KIND),
+    ));
     pub const YOUR_OTHER_CREATURE_ENTERS: Self =
         Self::other_enters_you(EntryPredicate::kinds(CREATURE_KIND));
 
@@ -16051,6 +16105,10 @@ impl TriggeredAbility {
 
     pub const fn dies(program: &'static [Instruction]) -> Self {
         Self::untargeted(TriggerCondition::SelfDies, program)
+    }
+
+    pub const fn on_departure(rule: DepartureRule, program: &'static [Instruction]) -> Self {
+        Self::untargeted(TriggerCondition::BattlefieldDeparture(rule), program)
     }
 
     pub const fn attacks(program: &'static [Instruction]) -> Self {

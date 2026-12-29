@@ -17,11 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                subject: DepartureSubject::AttachedToSource,
-                ..DepartureRule::CREATURE_DIES
-            }),
+        TriggeredAbility::on_departure(
+            DepartureRule::ATTACHED_CREATURE_DIES,
             &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Amount(AmountValue::DeathEventPower),
                 LibrarySelectionSpec {

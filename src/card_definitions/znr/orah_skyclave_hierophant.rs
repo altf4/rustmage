@@ -4,9 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             subtypes: &["Cleric"],
-            relation: CastRelation::You,
             subject: DepartureSubject::SelfOrOtherMatching,
-            ..DepartureRule::DIES
+            ..DepartureRule::YOUR_PERMANENT_DIES
         }),
         targets: one(TargetRule::Filtered {
             base: &TargetRule::Filtered {

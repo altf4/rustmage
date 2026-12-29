@@ -23,12 +23,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                relation: CastRelation::Opponent,
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 counters: DepartureCounters::Kind(CounterKind::Slime),
-                ..DepartureRule::CREATURE_DIES
-            }),
+                ..DepartureRule::OPPOSING_CREATURE_DIES
+            },
             &[Instruction::create_tokens(Card::from_catalogue_id(7801), 1)],
         ),
     ],

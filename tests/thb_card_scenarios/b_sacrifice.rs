@@ -240,7 +240,7 @@ fn shaman_may_pay_and_sacrifice_itself_to_reveal_until_the_next_nonland_permanen
             let artifact = put(&mut child, p, "Swiftfoot Boots", Zone::Library);
             (untouched, artifact)
         });
-        let skipped = put(&mut child, p, "Mountain", Zone::Library);
+        let skipped = put(&mut child, p, "Valgavoth's Lair", Zone::Library);
         let instant = put(&mut child, p, "Opt", Zone::Library);
         let rng = child.state.rng;
         child.state.players[p.index()].mana = payment;

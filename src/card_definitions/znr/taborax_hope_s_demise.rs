@@ -11,11 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         )],
     }],
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
-            nontoken: true,
-            ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-        }),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::YOUR_OTHER_CREATURE_DIES.nontoken(),
         &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::IfEventObjectSubtype {

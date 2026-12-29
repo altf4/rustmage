@@ -18,11 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                nontoken: true,
-                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-            }),
+        TriggeredAbility::on_departure(
+            DepartureRule::YOUR_OTHER_CREATURE_DIES.nontoken(),
             &[Instruction::ExileDeathAndCopyWithLinkedTrigger {
                 exceptions: &CopyExceptions {
                     add_spirit_subtype: true,

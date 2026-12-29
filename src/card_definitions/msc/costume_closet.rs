@@ -15,13 +15,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         )
     }],
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             kinds: CREATURE_KIND,
             relation: CastRelation::You,
             modified: true,
             ..DepartureRule::ANY
-        }),
+        },
         &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,

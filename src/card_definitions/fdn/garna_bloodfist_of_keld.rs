@@ -4,18 +4,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     // Disjoint predicates select the printed ability's branch at the event.
     // Only one packet exists per death; no extra death facts live in game state.
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 attacking: Some(true),
                 ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-            }),
+            },
             &[Instruction::draw(1)],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 attacking: Some(false),
                 ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-            }),
+            },
             &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         ),
     ],

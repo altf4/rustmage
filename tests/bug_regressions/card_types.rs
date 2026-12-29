@@ -44,6 +44,98 @@ fn catalogue_and_fixture_extras_share_the_same_lookup() {
 }
 
 #[test]
+fn permanent_spell_filter_excludes_lands_even_with_another_permanent_type() {
+    for (name, matches) in [
+        ("Invasion of Kaladesh", true),
+        ("Boggart Mischief", true),
+        ("Tarfire", false),
+        ("Forest", false),
+        ("Treasure Vault", false),
+        ("Valgavoth's Lair", false),
+    ] {
+        assert_eq!(
+            CastFilter::Permanent.matches(Card::from_name(name).unwrap()),
+            matches,
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn genesis_wave_includes_battles_within_x_and_leaves_higher_costs_in_the_graveyard() {
+    use crate::support::{act, pay, put, reject, scenario, settle};
+    use rustmage_core::engine::{Action, Player, Zone};
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let below = put(&mut g, p, "Forest", Zone::Library);
+    let expensive = put(&mut g, p, "Invasion of Zendikar", Zone::Library);
+    let siege = put(&mut g, p, "Invasion of Kaladesh", Zone::Library);
+    let spell = put(&mut g, p, "Genesis Wave", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: spell });
+    act(&mut g, Action::ChooseX { value: 2 });
+    pay(&mut g);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    let pick = Action::SelectLibrary { card: siege };
+    assert!(g.legal_actions().contains(&pick));
+    assert_eq!(
+        g.observe(p.other())
+            .library_selection
+            .unwrap()
+            .remaining
+            .len(),
+        2
+    );
+    reject(&mut g, Action::SelectLibrary { card: expensive });
+    let mut declined = g.clone();
+    act(&mut declined, Action::FinishLibrarySelection);
+    settle(&mut declined);
+    assert_eq!(declined.object_view(siege).zone, Zone::Graveyard);
+    act(&mut g, pick);
+    if g.legal_actions().contains(&Action::FinishLibrarySelection) {
+        act(&mut g, Action::FinishLibrarySelection);
+    }
+    settle(&mut g);
+    assert!(g.on_battlefield(siege));
+    assert_eq!(g.counter_count(siege, CounterKind::Defense), 4);
+    assert_eq!(g.object_view(siege).battle_protector, Some(p.other()));
+    assert_eq!(g.controlled_token_ids(p).count(), 1);
+    assert_eq!(g.object_view(expensive).zone, Zone::Graveyard);
+    assert_eq!(g.top_library_card(p), Some(below));
+}
+
+#[test]
+fn vaultborn_tyrant_applies_the_power_threshold_only_to_other_entrants() {
+    use crate::support::{cast, put, scenario, settle};
+    use rustmage_core::engine::{Player, Zone};
+    let p = Player::P0;
+    let mut g = scenario(p);
+    for _ in 0..3 {
+        put(&mut g, p.other(), "Waker of Waves", Zone::Battlefield);
+    }
+    for (name, power, draws) in [
+        ("Vaultborn Tyrant", 3, 1),
+        ("Colossal Dreadmaw", 3, 1),
+        ("Waker of Waves", 4, 2),
+    ] {
+        let card = put(&mut g, p, name, Zone::Hand);
+        cast(&mut g, card, None);
+        settle(&mut g);
+        assert_eq!(g.object_view(card).power, power);
+        assert_eq!(g.state.players[0].cards_drawn_this_turn, draws, "{name}");
+        assert_eq!(g.state.players[0].life, 20 + i128::from(draws) * 3);
+    }
+    // One entry trigger and one separate death trigger.
+    assert_eq!(
+        Card::from_name("Vaultborn Tyrant")
+            .unwrap()
+            .triggers()
+            .len(),
+        2
+    );
+}
+
+#[test]
 fn identical_creature_bonuses_use_the_same_fragment_across_sets() {
     for family in [
         &[
@@ -291,6 +383,8 @@ fn matching_printed_abilities_share_the_same_typed_rules_across_sets() {
         ],
         &["Insatiable Skittermaw", "Interceptor Mechan"],
         &["Mortus Strider", "Immortal Phoenix"],
+        &["Bogwater Lumaret", "Kor Celebrant"],
+        &["Odric's Outrider", "Excalbian Gamemaster"],
         &["Prying Blade", "Goldvein Pick"],
         &["Aerial Guide", "Pegasus Courser"],
         &["Fissure Wizard", "Viashino Racketeer"],

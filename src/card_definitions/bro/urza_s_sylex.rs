@@ -21,12 +21,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         )
     }],
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             subject: DepartureSubject::SelfOnly,
             destinations: &[crate::engine::Zone::Exile],
             ..DepartureRule::ANY
-        }),
+        },
         &[
             Instruction::may_pay_generic::<2>(1),
             Instruction::search(SearchSpec::reveal_to_hand(

@@ -4,11 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility::enters(CREATE_SERVO),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 subject: DepartureSubject::SelfOnly,
                 ..DepartureRule::DIES
-            }),
+            },
             CREATE_SERVO,
         ),
     ],

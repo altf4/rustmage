@@ -13,13 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::damage_players(PlayerSet::EventPlayer, 2),
             ],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 kinds: ARTIFACT_KIND,
                 subject: DepartureSubject::AttachedToSource,
                 destinations: &[rustmage_card_types::engine::Zone::Graveyard],
                 ..DepartureRule::ANY
-            }),
+            },
             &[Instruction::create_tokens(
                 Card::from_catalogue_id(17718),
                 1,

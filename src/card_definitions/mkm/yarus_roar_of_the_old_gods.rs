@@ -17,11 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             &[Instruction::draw(1)],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 face_down: true,
                 ..DepartureRule::YOUR_CREATURE_DIES
-            }),
+            },
             &[
                 Instruction::CaptureEntryResult,
                 Instruction::ReturnDepartedPermanentFaceDown,

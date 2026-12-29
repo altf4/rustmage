@@ -13,11 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 multicolored: true,
                 ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-            }),
+            },
             &[Instruction::ScheduleNextEndStepWithDeathCards { ability: 1 }],
         ),
         TriggeredAbility::untargeted(

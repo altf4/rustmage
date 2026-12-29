@@ -5,12 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TriggerCondition::enters_you(EntryPredicate::subtypes(&["Angel"])),
             &[Instruction::gain_life(4)],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 subtypes: &["Angel"],
-                relation: CastRelation::You,
-                ..DepartureRule::DIES
-            }),
+                ..DepartureRule::YOUR_PERMANENT_DIES
+            },
             &[Instruction::create_tokens(Card::from_catalogue_id(5342), 1)],
         ),
     ],

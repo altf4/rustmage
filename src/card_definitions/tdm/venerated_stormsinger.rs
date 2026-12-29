@@ -6,8 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             token: Card(5255),
             amount: AmountValue::Fixed(1),
         }]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
+        TriggeredAbility::on_departure(
+            DepartureRule::SELF_OR_YOUR_CREATURE_DIES,
             &[Instruction::lose_and_gain_life(1)],
         ),
     ],

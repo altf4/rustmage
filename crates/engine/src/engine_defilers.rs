@@ -74,9 +74,9 @@ impl Game {
         mut visit: impl FnMut(DefilerOffer) -> bool,
     ) -> bool {
         if colors == 0
-            || self.spell_face_kinds_for(actor, object, definition)
-                & (crate::cards::PERMANENT_KINDS & !2)
-                == 0
+            || !crate::cards::nonland_permanent(
+                self.spell_face_kinds_for(actor, object, definition),
+            )
         {
             return false;
         }

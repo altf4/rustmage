@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     )],
     triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::When {
+        TriggerCondition::InterveningIf {
             guard: StepGuard::AnyPlayerLifeLostAtLeast(4),
             event: &TriggerCondition::YOUR_END_STEP,
         },

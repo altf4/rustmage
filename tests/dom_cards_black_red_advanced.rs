@@ -259,13 +259,17 @@ fn attacking_hound_and_warcaller_qualify_different_exact_objects() {
     let mut g = scenario(P);
     let hound = put(&mut g, P, "Karplusan Hound", Zone::Battlefield);
     let caller = put(&mut g, P, "Keldon Warcaller", Zone::Battlefield);
-    walker(&mut g, P, "Chandra, Bold Pyromancer", 5);
+    let chandra = walker(&mut g, P, "Chandra, Bold Pyromancer", 5);
     let saga = put(&mut g, P, "The Flame of Keld", Zone::Battlefield);
     g.add_counter(saga, CounterKind::Lore, 1);
     let mut hound_attack = g.clone();
     declare(&mut hound_attack, &[hound]);
     pick_target(&mut hound_attack, Target::Player(Q));
     finish(&mut hound_attack);
+    let mut response = hound_attack.clone();
+    response.move_object(chandra, Zone::Exile);
+    settle(&mut response);
+    assert_eq!(response.state.players[Q.index()].life, 20);
     settle(&mut hound_attack);
     assert_eq!(hound_attack.state.players[Q.index()].life, 18);
 

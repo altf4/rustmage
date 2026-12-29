@@ -25,15 +25,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::DynamicStats(DEVOTION)],
     }],
     // The nontoken qualification belongs only to the other-creature branch.
-    triggers: &[
-        TriggeredAbility::dies(SATYRS),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                nontoken: true,
-                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-            }),
-            SATYRS,
-        ),
-    ],
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::SELF_OR_YOUR_CREATURE_DIES.nontoken(),
+        SATYRS,
+    )],
     ..CardRules::EMPTY
 };

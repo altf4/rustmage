@@ -16,12 +16,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 relation: CastRelation::Opponent,
                 counters: DepartureCounters::Kind(CounterKind::Bounty),
                 ..DepartureRule::DIES
-            }),
+            },
             &[Instruction::gain_life(3), Instruction::draw(1)],
         ),
     ],

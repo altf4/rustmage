@@ -2,10 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(DepartureRule {
-            relation: CastRelation::Opponent,
-            ..DepartureRule::CREATURE_DIES
-        })),
+        TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
+            DepartureRule::OPPOSING_CREATURE_DIES,
+        )),
         &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,

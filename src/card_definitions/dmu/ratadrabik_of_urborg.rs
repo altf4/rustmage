@@ -14,11 +14,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[
         WARD,
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 legendary: true,
                 ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-            }),
+            },
             &[Instruction::CopyCreatureFromDeathEvent(&CopyExceptions {
                 base: Some((2, 2)),
                 add_colors: colors::BLACK,

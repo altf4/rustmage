@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(2),
                 filter: LibrarySelectionFilter::AllOf(&[
-                    LibrarySelectionFilter::Kinds(PERMANENT_KINDS),
+                    LibrarySelectionFilter::Permanent,
                     LibrarySelectionFilter::ExcludingKinds(CREATURE_KIND | LAND_KIND),
                 ]),
                 optional: true,

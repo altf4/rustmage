@@ -4,12 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: ARTIFACT_KIND,
         relation: CastRelation::Any,
     }),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             kinds: ARTIFACT_KIND,
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::DIES
-        }),
+        },
         &[Instruction::gain_life(6)],
     )],
 

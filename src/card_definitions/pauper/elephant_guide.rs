@@ -1,11 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
-            subject: DepartureSubject::AttachedToSource,
-            ..DepartureRule::CREATURE_DIES
-        }),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::ATTACHED_CREATURE_DIES,
         &[Instruction::create_tokens(Card(5301), 1)],
     )],
     static_groups: &[StaticAbilityGroup {

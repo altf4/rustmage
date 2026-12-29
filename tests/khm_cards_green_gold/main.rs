@@ -45,6 +45,23 @@ fn creature_tokens(g: &Game, p: Player, definition: u16) -> Vec<ObjectView> {
 
 mod saga_cohorts;
 
+fn snow_battle() -> (Card, fixture_rules::Guard) {
+    // Exercise the type mask independently of which types have been
+    // printed on snow cards so far.
+    use rustmage_core::cards::authored::{CardExtras, CardRules};
+    const SNOW_BATTLE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        extras: &CardExtras {
+            snow: true,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let siege = Card::from_name("@fixture/siege-front").unwrap();
+    let rules = fixture_rules::activate(&[(siege, &SNOW_BATTLE)]);
+    (siege, rules)
+}
+
 fn chapter(g: &mut Game, saga: CardId) {
     let lore = g.counter_count(saga, CounterKind::Lore);
     g.begin_step(Step::Main1);

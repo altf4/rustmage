@@ -227,6 +227,12 @@ fn wheel_choices_are_public_before_either_hand_moves() {
             t.act(Action::ChooseOptional {
                 accept: !accept && !discard,
             });
+            if accept && discard {
+                for _ in 0..old_count {
+                    t.first(K::EffectDiscard);
+                    assert!(t.game().observe(P1).effect_discards.is_empty());
+                }
+            }
             let view = t.game().observe(P0);
             assert_eq!(view.optional_wheel_choices, None);
             if accept && discard {

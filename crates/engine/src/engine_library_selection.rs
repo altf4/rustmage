@@ -254,7 +254,7 @@ impl Game {
                     self.current_kinds(id) & crate::cards::PERMANENT_KINDS != 0
                 }
                 LibrarySelectionFilter::NonlandPermanent => {
-                    crate::cards::CastFilter::Permanent.matches(c)
+                    crate::cards::nonland_permanent(self.current_kinds(id))
                 }
                 LibrarySelectionFilter::ManaValueAtMost(maximum) => {
                     self.object_mana_value(id) <= maximum

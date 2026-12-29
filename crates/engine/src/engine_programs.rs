@@ -6749,6 +6749,13 @@ impl Game {
         players.into_iter().flatten()
     }
 
+    /// CR 404.3. Even when discarding a whole hand, the owner chooses
+    /// the order privately before all players' cards move together.
+    fn schedule_discards(&mut self, player: Player, count: Option<usize>) {
+        let n = count.unwrap_or_else(|| self.hand_count(player));
+        self.state.active_resolution_mut().discards[player.index()] = n;
+    }
+
     /// Move chosen hands together, then draw in APNAP order.
     /// Entry replacements and interrupted draws suspend between stages.
     fn advance_optional_wheel(&mut self, wheel: OptionalWheel) -> bool {
@@ -6763,26 +6770,15 @@ impl Game {
             .or_rollback("optional wheel")
             .next += 1;
         if wheel.next == 0 {
+            let players = [wheel.first, wheel.first.other()]
+                .into_iter()
+                .filter(|player| wheel.choices[player.index()] == Some(true));
             if wheel.shuffle {
-                let players = [wheel.first, wheel.first.other()]
-                    .into_iter()
-                    .filter(|player| wheel.choices[player.index()] == Some(true));
                 self.shuffle_owned_zones_into_libraries(players, true);
             } else {
-                let cause = self.state.active_resolution().item.controller;
-                let cards: Vec<_> = self
-                    .state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter_map(|(id, object)| {
-                        (object.zone == Zone::Hand
-                            && object.is_card()
-                            && wheel.choices[object.owner.index()] == Some(true))
-                        .then_some(id as CardId)
-                    })
-                    .collect();
-                self.discard_batch_with_after(&cards, None, Some(cause), None);
+                for player in players {
+                    self.schedule_discards(player, None);
+                }
             }
         } else {
             let player = if wheel.next == 1 {
@@ -6933,36 +6929,6 @@ impl Game {
                 }
                 continue;
             }
-            if let Some(wheel) = self.state.active_resolution().optional_wheel {
-                if let Some(player) = [wheel.first, wheel.first.other()]
-                    .into_iter()
-                    .find(|player| wheel.choices[player.index()].is_none())
-                {
-                    // A combined optional discard and draw must be possible.
-                    // An independent shuffle can still be chosen.
-                    if !wheel.shuffle
-                        && (self.draw_amount_prohibited(player, u128::from(wheel.amount))
-                            || (self.hand_count(player) != 0
-                                && self.resolution_discard_or_sacrifice_prohibited(player)))
-                    {
-                        self.state
-                            .active_resolution_mut()
-                            .optional_wheel
-                            .as_mut()
-                            .or_rollback("optional wheel")
-                            .choices[player.index()] = Some(false);
-                        continue;
-                    }
-                    self.state.pending = Pending::EffectOptional {
-                        player,
-                        skip_to: self.state.active_resolution().pc,
-                    };
-                    return Ok(());
-                }
-                if self.advance_optional_wheel(wheel) {
-                    continue;
-                }
-            }
             if self.resume_exile_continuation() {
                 continue;
             }
@@ -7063,6 +7029,38 @@ impl Game {
                     || self.miracle_choice_pending()
                 {
                     return Ok(());
+                }
+            }
+            // Both public choices precede private discards. Finish the discard
+            // batch above, including any redirected entries, before drawing.
+            if let Some(wheel) = self.state.active_resolution().optional_wheel {
+                if let Some(player) = [wheel.first, wheel.first.other()]
+                    .into_iter()
+                    .find(|player| wheel.choices[player.index()].is_none())
+                {
+                    // A combined optional discard and draw must be possible.
+                    // An independent shuffle can still be chosen.
+                    if !wheel.shuffle
+                        && (self.draw_amount_prohibited(player, u128::from(wheel.amount))
+                            || (self.hand_count(player) != 0
+                                && self.resolution_discard_or_sacrifice_prohibited(player)))
+                    {
+                        self.state
+                            .active_resolution_mut()
+                            .optional_wheel
+                            .as_mut()
+                            .or_rollback("optional wheel")
+                            .choices[player.index()] = Some(false);
+                        continue;
+                    }
+                    self.state.pending = Pending::EffectOptional {
+                        player,
+                        skip_to: self.state.active_resolution().pc,
+                    };
+                    return Ok(());
+                }
+                if self.advance_optional_wheel(wheel) {
+                    continue;
                 }
             }
             let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
@@ -18559,10 +18557,7 @@ impl Game {
                         ),
                     };
                     for player in self.program_players(players, &item) {
-                        // CR 404.3. A whole hand can still have a private
-                        // order. Commit all selected cards as one batch.
-                        let n = count.unwrap_or_else(|| self.hand_count(player));
-                        self.state.active_resolution_mut().discards[player.index()] = n;
+                        self.schedule_discards(player, count);
                     }
                     if let Some(result) = remember {
                         // An empty or prohibited discard must replace any

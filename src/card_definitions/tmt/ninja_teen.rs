@@ -1,12 +1,12 @@
 // Direct typed behavior from complete pinned Oracle/XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             kinds: CREATURE_KIND,
             relation: CastRelation::You,
             ..DepartureRule::ANY
-        }),
+        },
         &[Instruction::LoseLife(
             PlayerSet::Opponent,
             AmountValue::Fixed(1),

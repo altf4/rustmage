@@ -1,11 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             kinds: ENCHANTMENT_KIND,
-            relation: CastRelation::You,
-            ..DepartureRule::DIES
-        }),
+            ..DepartureRule::YOUR_PERMANENT_DIES
+        },
         &[Instruction::LoseLife(
             PlayerSet::Opponent,
             AmountValue::Fixed(1),

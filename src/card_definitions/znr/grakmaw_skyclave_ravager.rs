@@ -5,11 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardRules::EMPTY.enters
     },
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 counters: DepartureCounters::Kind(CounterKind::PlusOne),
                 ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-            }),
+            },
             &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,

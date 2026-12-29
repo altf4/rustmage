@@ -27,10 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::All,
-                    filter: LibrarySelectionFilter::AllOf(&[
-                        LibrarySelectionFilter::Kinds(PERMANENT_KINDS & !LAND_KIND),
-                        LibrarySelectionFilter::ExcludingKinds(LAND_KIND),
-                    ]),
+                    filter: LibrarySelectionFilter::NonlandPermanent,
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::Shuffle,

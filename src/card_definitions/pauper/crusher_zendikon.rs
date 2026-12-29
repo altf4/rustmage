@@ -1,12 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::LAND)),
     aura: Some(AuraSpec::LAND),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             kinds: LAND_KIND,
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::DIES
-        }),
+        },
         &[Instruction::ReturnEventCardToHand],
     )],
     static_groups: &[StaticAbilityGroup {

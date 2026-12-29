@@ -17,12 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 nontoken: true,
                 counters: DepartureCounters::Kind(CounterKind::PlusOne),
                 ..DepartureRule::YOUR_CREATURE_DIES
-            }),
+            },
             &[Instruction::create_tokens(Card(5241), 1)],
         ),
     ],

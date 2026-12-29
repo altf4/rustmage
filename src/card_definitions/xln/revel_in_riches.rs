@@ -1,11 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                relation: CastRelation::Opponent,
-                ..DepartureRule::CREATURE_DIES
-            }),
+        TriggeredAbility::on_departure(
+            DepartureRule::OPPOSING_CREATURE_DIES,
             &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
         ),
         TriggeredAbility::untargeted(

@@ -125,6 +125,8 @@ that applies to the new card. Keep the new card's own source records.
 
 | Examples | Shared behavior | What the card supplies |
 | --- | --- | --- |
+| [Odric’s Outrider](../src/card_definitions/mid/odric_s_outrider.rs) and [Excalbian Gamemaster](../src/card_definitions/trk/excalbian_gamemaster.rs) | `DepartureRule::SELF_OR_YOUR_CREATURE_DIES` covers one printed ability. | “This creature” refers to the source even after it loses the creature type. Other objects must still be creatures you control. |
+| [Boggart Cursecrafter](../src/card_definitions/ecl/boggart_cursecrafter.rs) and [Boggart Mischief](../src/card_definitions/ecl/boggart_mischief.rs) | Use `TriggeredAbility::on_departure` with the Goblin subtype. | Cursecrafter sees another Goblin such as an unanimated Firdoch Core. Mischief requires a Goblin creature. |
 | [Dross Scorpion](../src/card_definitions/pauper/dross_scorpion.rs) and [Morbid Opportunist](../src/card_definitions/mid/morbid_opportunist.rs) | `DepartureRule` examines the battlefield immediately before the event | The Scorpion sees itself by identity and other artifact creatures individually. The Opportunist sees one or more other creatures and triggers only once per turn. |
 | [Murderous Rider](../src/card_definitions/eld/murderous_rider.rs) and [The Cauldron of Eternity](../src/card_definitions/eld/the_cauldron_of_eternity.rs) | `PutDeathOnLibraryBottom` | Choose the source’s own death or the independent event. If both trigger, the second one cannot move the same card again, even if the card has returned to the graveyard. |
 | [Mortus Strider](../src/card_definitions/pauper/mortus_strider.rs) and [Immortal Phoenix](../src/card_definitions/m20/immortal_phoenix.rs) | `ReturnEventCardToHand` | Follow the death event to its exact resulting card. Moving that card again can break the link. |
@@ -138,10 +140,12 @@ that applies to the new card. Keep the new card's own source records.
 
 | Examples | Shared behavior | What the card supplies |
 | --- | --- | --- |
+| [Genesis Wave](../src/card_definitions/fdn/genesis_wave.rs) and [Ajani, Outland Chaperone](../src/card_definitions/ecl/ajani_outland_chaperone.rs) | Both use `SelectLibrary` with a mana value limit. | `Permanent` includes Battles and lands. `NonlandPermanent` excludes every land, including artifact lands. Preserve the public reveal or private look. |
 | [Dark Confidant](../src/card_definitions/fin/dark_confidant.rs) and [Caustic Bronco](../src/card_definitions/otj/caustic_bronco.rs) | `RevealTopToHandLoseManaValue` | Both take the controller’s revealed card without drawing. A saddled Bronco charges opponents the life. |
 | [Fissure Wizard](../src/card_definitions/znr/fissure_wizard.rs) and [Bitter Reunion](../src/card_definitions/bro/bitter_reunion.rs) | `may_discard_to_draw` makes a fixed draw contingent on paying the full discard. | Draw one or two respectively. `discard_up_to_draw` is for a variable number drawn according to how many cards the player discarded. |
 | [Alpharael, Dreaming Acolyte](../src/card_definitions/eoe/alpharael_dreaming_acolyte.rs) and [Thirst for Knowledge](../src/card_definitions/msh/thirst_for_knowledge.rs) | Use `DiscardOneMatchingOr` with the artifact filter. The controller can choose to discard any two cards instead. | Draw two or three first. [Winternight Stories](../src/card_definitions/tdm/winternight_stories.rs) accepts a creature instead, even when cast via harmonize. |
 | [Dangerous Wager](../src/card_definitions/pauper/dangerous_wager.rs) and [Tolarian Winds](../src/card_definitions/pauper/tolarian_winds.rs) | Both discard the whole hand simultaneously, preserving each player's private order. | Wager draws two cards. Winds and the second mode of [Borrowed Knowledge](../src/card_definitions/sos/borrowed_knowledge.rs) read the number actually discarded. [Queen Kayla bin-Kroog](../src/card_definitions/bro/queen_kayla_bin_kroog.rs) also needs the exact discarded cards. [Awaken the Erstwhile](../src/card_definitions/rna/awaken_the_erstwhile.rs) needs one count per player. |
+| [Raphael’s Technique](../src/card_definitions/tmt/raphael_s_technique.rs) and [Step Between Worlds](../src/card_definitions/otj/step_between_worlds.rs) | `OptionalWheel` collects the public decisions first. | Raphael’s Technique lets the players who accepted order their discards privately. Step Between Worlds shuffles each participant’s hand and graveyard into their library. |
 | [Skullcap Snail](../src/card_definitions/lci/skullcap_snail.rs) and [Yarok's Fenlurker](../src/card_definitions/m20/yarok_s_fenlurker.rs) | Both use `Instruction::exile_from_hand` for the opponent's private choice. | Only Snail requires a legal target. [Nicol Bolas, God-Pharaoh](../src/card_definitions/hou/nicol_bolas_god_pharaoh.rs) asks for two cards and moves both together. |
 | [Daggerfang Duo](../src/card_definitions/blb/daggerfang_duo.rs) and [Stitcher’s Supplier](../src/card_definitions/m19/stitcher_s_supplier.rs) | Mill the stated number of cards | The Duo’s optional mill needs the full amount available. The Supplier’s mandatory mill moves as many as possible. |
 | [Feldon's Cane](../src/card_definitions/fdn/feldon_s_cane.rs) and [Clear the Mind](../src/card_definitions/rna/clear_the_mind.rs) | Shuffle the graveyard into the library as one event | The Cane shuffles the controller's graveyard. Clear the Mind targets a player and draws a card afterward. |
@@ -307,7 +311,10 @@ the proposed payment.
   that applies only on resolution in `Instruction::If`. For instance,
   [Case of the Shattered Pact](../src/card_definitions/mkm/case_of_the_shattered_pact.rs)
   checks whether it is solved when combat starts. The ability still resolves if
-  the Case leaves play. [Ashen Reaper](../src/card_definitions/mom/ashen_reaper.rs)
+  the Case leaves play. [Ghitu Journeymage](../src/card_definitions/dom/ghitu_journeymage.rs)
+  checks for another Wizard at both points. Remove the only other Wizard
+  [in response](../tests/dom_cards_black_red_interactions.rs) to test the second check.
+  [Ashen Reaper](../src/card_definitions/mom/ashen_reaper.rs)
   triggers even if nothing has gone to the graveyard yet. Its condition can be
   satisfied by a spell in response. An optional
   modal trigger with no selected modes leaves the stack. Use
@@ -333,7 +340,8 @@ current legal actions and the matching engine and catalogue revision.
 | --- | --- |
 | Exiling from one's own hand | Read `effect_choice` and send `SelectResolutionExile` for each exact card. Only the chooser sees the candidates and picks. A revealed opponent's hand still uses `ChooseHandCard` for the first part of Specter's Shriek. |
 | Discarding one matching card or two | Alpharael now uses `Discard` or `DeclineEffectPayment` like Thirst for Knowledge. The single-card choice has kind `DiscardOneMatchingOr`. The fallback uses mandatory discards. |
-| Discarding a hand | Choose each card privately with `Discard`. The whole batch changes zones after both players finish their choices. This includes effects that record discarded cards, counts or both. |
+| Discarding a hand | Choose each card privately with `Discard`. Both players finish choosing before any cards move. This also applies when the effect remembers discarded cards or counts. |
+| Optional hand replacement | Complete the public `ChooseOptional` decisions in active player order. For Raphael's Technique, only players who accepted then use private `Discard` actions. Shuffle effects skip that step. |
 | Optional one-card discard followed by a draw, as on Fissure Wizard | The required payment is visible to the chooser as `required[player]`. The chooser uses `Discard` or `DeclineEffectPayment` in a private discard choice. |
 | Paying life during resolution, as on Voracious Tome-Skimmer | The payer uses `PayResolutionLife` or `DeclineResolutionLife`. A player unable to pay skips the paid instructions. |
 | Recovering one already public milled card, as on Seed of Hope | `RecoverMilled` carries the exact object or `None`. Both players see the public cards in `recovery_choice`. Multi-card selections still use `milled_choice`. |

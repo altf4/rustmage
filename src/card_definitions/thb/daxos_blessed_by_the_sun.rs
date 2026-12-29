@@ -18,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
             &[Instruction::gain_life(1)],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_OTHER_CREATURE_DIES),
+        TriggeredAbility::on_departure(
+            DepartureRule::YOUR_OTHER_CREATURE_DIES,
             &[Instruction::gain_life(1)],
         ),
     ],

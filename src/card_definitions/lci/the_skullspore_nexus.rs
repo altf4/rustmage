@@ -18,10 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
     triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
-            nontoken: true,
-            ..DepartureRule::YOUR_CREATURE_DIES
-        }),
+        TriggerCondition::BattlefieldDepartureBatch(DepartureRule::YOUR_CREATURE_DIES.nontoken()),
         &[Instruction::CreateSizedTokenFromDeathBatchPower { token: Card(5572) }],
     )],
     activated: &[ActivatedAbility::battlefield(

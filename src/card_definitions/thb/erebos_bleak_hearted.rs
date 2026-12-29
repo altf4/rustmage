@@ -9,8 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             minimum: 5,
         }],
     }],
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_OTHER_CREATURE_DIES),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::YOUR_OTHER_CREATURE_DIES,
         &[Instruction::may_pay_life(2, 1), Instruction::draw(1)],
     )],
     activated: &[ActivatedAbility::battlefield(

@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(
                 StatValue::Count(CountFilter {
                     subtype: Some("Chandra"),

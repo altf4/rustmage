@@ -3,10 +3,7 @@ const HIT: &[Instruction] = &[Instruction::damage_players(PlayerSet::Opponent, 1
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule::OTHER_CREATURE_DIES),
-            HIT,
-        ),
+        TriggeredAbility::on_departure(DepartureRule::OTHER_CREATURE_DIES, HIT),
         TriggeredAbility::untargeted(
             TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield,
             HIT,

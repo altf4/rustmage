@@ -14,11 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::prevent_blocking(Subject::Targets)],
         },
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                relation: CastRelation::Opponent,
-                ..DepartureRule::CREATURE_DIES
-            }),
+        TriggeredAbility::on_departure(
+            DepartureRule::OPPOSING_CREATURE_DIES,
             &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         ),
     ],

@@ -1,12 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 1),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             subtypes: &["Dragon"],
-            relation: CastRelation::You,
             subject: DepartureSubject::SelfOrOtherMatching,
-            ..DepartureRule::DIES
-        }),
+            ..DepartureRule::YOUR_PERMANENT_DIES
+        },
         &[Instruction::CastOwnedCounteredExileFree {
             counter: CounterKind::Hatching,
             spell_kinds: CREATURE_KIND,

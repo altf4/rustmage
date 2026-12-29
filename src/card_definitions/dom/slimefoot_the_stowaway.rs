@@ -1,12 +1,11 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             subtypes: &["Saproling"],
-            relation: CastRelation::You,
-            ..DepartureRule::DIES
-        }),
+            ..DepartureRule::YOUR_PERMANENT_DIES
+        },
         &[
             Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::gain_life(1),

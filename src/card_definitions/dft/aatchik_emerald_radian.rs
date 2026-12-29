@@ -10,11 +10,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ))),
             tapped: false,
         }]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 subtypes: &["Insect"],
-                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-            }),
+                ..DepartureRule::YOUR_OTHER_PERMANENT_DIES
+            },
             &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),

@@ -14,18 +14,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::NONE,
             },
         )]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
+        TriggeredAbility::on_departure(
+            DepartureRule::YOUR_CREATURE_DIES,
             &[Instruction::LoseLife(
                 PlayerSet::Opponent,
                 AmountValue::Fixed(1),
             )],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                relation: CastRelation::Opponent,
-                ..DepartureRule::CREATURE_DIES
-            }),
+        TriggeredAbility::on_departure(
+            DepartureRule::OPPOSING_CREATURE_DIES,
             &[Instruction::gain_life(1)],
         ),
     ],

@@ -16,13 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility::enters(OIL),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 kinds: CREATURE_KIND | ARTIFACT_KIND,
-                relation: CastRelation::You,
-                subject: DepartureSubject::Other,
-                ..DepartureRule::DIES
-            }),
+                ..DepartureRule::YOUR_OTHER_PERMANENT_DIES
+            },
             OIL,
         ),
     ],

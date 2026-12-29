@@ -14,11 +14,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
             }],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 subtypes: &["Food"],
                 ..DepartureRule::DIES
-            }),
+            },
             &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,

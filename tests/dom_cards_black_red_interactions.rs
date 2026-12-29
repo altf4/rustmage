@@ -189,6 +189,17 @@ fn firefist_and_journeymage_count_controlled_wizards_with_different_thresholds()
     cast(&mut g, journeymage, None);
     settle(&mut g);
     assert_eq!(g.state.players[p.other().index()].life, 20);
+    let mut response = g.clone();
+    let second = put(&mut response, p, "Ghitu Journeymage", Zone::Hand);
+    let removal = put(&mut response, p, "Shock", Zone::Hand);
+    cast(&mut response, second, None);
+    passes(&mut response);
+    assert_eq!(response.state.stack.len(), 1);
+    cast(&mut response, removal, Some(Target::Card(journeymage)));
+    settle(&mut response);
+    assert_eq!(response.object_view(journeymage).zone, Zone::Graveyard);
+    assert_eq!(response.state.players[p.other().index()].life, 20);
+
     let adept = put(&mut g, p, "Firefist Adept", Zone::Hand);
     cast(&mut g, adept, None);
     passes(&mut g);

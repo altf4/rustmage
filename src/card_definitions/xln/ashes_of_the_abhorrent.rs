@@ -8,8 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::GraveyardActivationsProhibited,
         ],
     }],
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule::CREATURE_DIES),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::CREATURE_DIES,
         &[Instruction::gain_life(1)],
     )],
     ..CardRules::EMPTY

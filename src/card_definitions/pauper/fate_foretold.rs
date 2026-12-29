@@ -3,11 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     triggers: &[
         TriggeredAbility::enters(&[Instruction::draw(1)]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                subject: DepartureSubject::AttachedToSource,
-                ..DepartureRule::CREATURE_DIES
-            }),
+        TriggeredAbility::on_departure(
+            DepartureRule::ATTACHED_CREATURE_DIES,
             &[Instruction::Draw(
                 PlayerSet::EventPlayer,
                 AmountValue::Fixed(1),

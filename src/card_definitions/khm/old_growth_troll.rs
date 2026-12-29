@@ -7,11 +7,8 @@ const LAND_AURA: LandAuraSpec = LandAuraSpec {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
-            subject: DepartureSubject::SelfOnly,
-            ..DepartureRule::CREATURE_DIES
-        }),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::SELF_DIES_AS_CREATURE,
         &[Instruction::ReturnSourceAsLandAura(&LAND_AURA)],
     )],
     activated: &[ActivatedAbility::untargeted(

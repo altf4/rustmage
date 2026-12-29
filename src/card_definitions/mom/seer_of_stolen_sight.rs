@@ -4,8 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
             kinds: CREATURE_KIND | ARTIFACT_KIND,
-            relation: CastRelation::You,
-            ..DepartureRule::DIES
+            ..DepartureRule::YOUR_PERMANENT_DIES
         }),
         &[Instruction::surveil(1)],
     )],

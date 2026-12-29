@@ -10,11 +10,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::CounterRelated,
             ],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 keywords: Keywords::DEATHTOUCH,
                 ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-            }),
+            },
             &[Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter {

@@ -1,9 +1,9 @@
-const RETURN: TriggeredAbility = TriggeredAbility::untargeted(
-    TriggerCondition::BattlefieldDeparture(DepartureRule {
+const RETURN: TriggeredAbility = TriggeredAbility::on_departure(
+    DepartureRule {
         subject: DepartureSubject::SelfOnly,
         destinations: &[crate::engine::Zone::Graveyard, crate::engine::Zone::Exile],
         ..DepartureRule::ANY
-    }),
+    },
     &[
         Instruction::may_if(OptionalCondition::DepartedSourceInGraveyardOrExile, 1),
         Instruction::PutDepartedSourceNthFromTop(3),

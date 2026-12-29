@@ -4,8 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             keywords: Keywords::FLYING,
-            subject: DepartureSubject::SelfOrOtherMatching,
-            ..DepartureRule::YOUR_CREATURE_DIES
+            ..DepartureRule::SELF_OR_YOUR_CREATURE_DIES
         }),
         targets: one(TargetRule::Filtered {
             base: &TargetRule::in_your_graveyard(CREATURE_KIND),

@@ -16,11 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     )],
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             kinds: ARTIFACT_KIND,
             ..DepartureRule::DIES
-        }),
+        },
         &[
             Instruction::may_pay(&[ResolutionCost::mana(ManaCost::RED)], 1),
             Instruction::CreateTemporaryTokens {

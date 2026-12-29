@@ -2,11 +2,8 @@ use crate::engine::Zone;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
-            nontoken: true,
-            ..DepartureRule::YOUR_CREATURE_DIES
-        }),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::YOUR_CREATURE_DIES.nontoken(),
         &[
             Instruction::mill(PlayerSet::Controller, 2),
             Instruction::ReturnGraveyardCreatureBelowDepartureManaValue,

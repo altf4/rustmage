@@ -7,11 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
             &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                subject: DepartureSubject::AttachedToSource,
-                ..DepartureRule::CREATURE_DIES
-            }),
+        TriggeredAbility::on_departure(
+            DepartureRule::ATTACHED_CREATURE_DIES,
             &[Instruction::draw(1)],
         ),
     ],

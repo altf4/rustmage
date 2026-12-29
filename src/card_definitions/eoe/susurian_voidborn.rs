@@ -3,9 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: CREATURE_KIND | ARTIFACT_KIND,
-            relation: CastRelation::You,
             subject: DepartureSubject::SelfOrOtherMatching,
-            ..DepartureRule::DIES
+            ..DepartureRule::YOUR_PERMANENT_DIES
         }),
         targets: one(TargetRule::OPPONENT),
         program: &[

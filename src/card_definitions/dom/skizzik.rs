@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 3),
     keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
     triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::When {
+        TriggerCondition::InterveningIf {
             guard: StepGuard::SourceEnteredKicked(false),
             event: &TriggerCondition::EACH_END_STEP,
         },

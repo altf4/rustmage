@@ -11,11 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
-                subject: DepartureSubject::SelfOnly,
-                ..DepartureRule::CREATURE_DIES
-            }),
+        TriggeredAbility::on_departure(
+            DepartureRule::SELF_DIES_AS_CREATURE,
             &[Instruction::ReturnSourceAsEnchantment],
         ),
     ],

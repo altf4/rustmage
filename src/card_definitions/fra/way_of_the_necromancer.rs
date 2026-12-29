@@ -6,8 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::EnsureJaceToken,
             Instruction::EmpowerJace(AmountValue::Fixed(2)),
         ]),
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
+        TriggeredAbility::on_departure(
+            DepartureRule::YOUR_CREATURE_DIES,
             &[Instruction::put_group_counters(
                 BattlefieldGroup::YOUR_PLANESWALKERS,
                 CounterKind::Loyalty,

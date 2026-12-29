@@ -46,6 +46,8 @@ mod card_types;
 mod decision_forks;
 mod decision_interruptions;
 mod decision_payments;
+#[path = "bug_regressions/departures.rs"]
+mod departures;
 #[path = "bug_regressions/outside_forks.rs"]
 mod outside_forks;
 #[path = "bug_regressions/search_concession.rs"]

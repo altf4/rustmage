@@ -1,11 +1,8 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
-            nontoken: true,
-            ..DepartureRule::YOUR_CREATURE_DIES
-        }),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::YOUR_CREATURE_DIES.nontoken(),
         &[Instruction::create_tokens(Card::from_catalogue_id(5258), 1)],
     )],
     ..CardRules::EMPTY

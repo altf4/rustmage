@@ -1,11 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 counters: DepartureCounters::Kind(CounterKind::MinusOne),
                 ..DepartureRule::CREATURE_DIES
-            }),
+            },
             &[Instruction::draw(1)],
         ),
         TriggeredAbility::dies(&[Instruction::ScheduleNextEndStepWithDeathCards { ability: 2 }]),

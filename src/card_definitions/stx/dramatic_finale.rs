@@ -22,10 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
-            DepartureRule {
-                nontoken: true,
-                ..DepartureRule::YOUR_CREATURE_DIES
-            },
+            DepartureRule::YOUR_CREATURE_DIES.nontoken(),
         )),
         &[Instruction::create_tokens(Card::from_catalogue_id(8984), 1)],
     )],

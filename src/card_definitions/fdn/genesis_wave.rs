@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(u16::MAX),
-                filter: LibrarySelectionFilter::Kinds(PERMANENT_KINDS & !BATTLE_KIND),
+                filter: LibrarySelectionFilter::Permanent,
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::Graveyard,

@@ -9,12 +9,12 @@ const GRANT: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GRANT,
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             kinds: CREATURE_KIND | ARTIFACT_KIND,
             subject: DepartureSubject::Other,
             ..DepartureRule::DIES
-        }),
+        },
         &[Instruction::put_counters(
             Subject::Attached,
             CounterKind::PlusOne,

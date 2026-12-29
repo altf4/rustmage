@@ -1,10 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             subtypes: &["Goblin"],
-            ..DepartureRule::YOUR_OTHER_CREATURE_DIES
-        }),
+            ..DepartureRule::YOUR_OTHER_PERMANENT_DIES
+        },
         &[Instruction::damage_players(PlayerSet::Opponent, 1)],
     )],
     keywords: Keywords::DEATHTOUCH,

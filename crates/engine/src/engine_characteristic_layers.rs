@@ -6,6 +6,7 @@ pub use crate::cards::AnimationTypeMode;
 use crate::cards::{
     AnimationCreatureTypes, AnimationDuration, AnimationSpec, AttachedCharacteristics,
     CharacteristicAddition, PermanentForm, SourceCreatureForm, StaticAbilityFragment,
+    nonland_permanent,
 };
 use std::rc::Rc;
 
@@ -567,10 +568,6 @@ pub(super) fn original_kinds<W: CharacteristicWorld + ?Sized>(
         return recipe.kinds();
     }
     definition.kind_mask()
-}
-
-fn nonland_permanent(kinds: u16) -> bool {
-    kinds & 2 == 0 && kinds & crate::cards::PERMANENT_KINDS != 0
 }
 
 /// Providers are shared by all recipients of a single immutable world.

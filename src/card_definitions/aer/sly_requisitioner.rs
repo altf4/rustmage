@@ -5,14 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         has_improvise: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             kinds: ARTIFACT_KIND,
             relation: CastRelation::You,
             destinations: &[rustmage_card_types::engine::Zone::Graveyard],
             nontoken: true,
             ..DepartureRule::ANY
-        }),
+        },
         &[Instruction::create_tokens(Card::from_catalogue_id(5487), 1)],
     )],
     ..CardRules::EMPTY

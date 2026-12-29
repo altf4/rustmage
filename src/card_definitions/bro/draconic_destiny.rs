@@ -6,11 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivationCost::mana(generic(1)),
         &[Instruction::grow(Subject::Source, 1, 0)],
     )],
-    triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::BattlefieldDeparture(DepartureRule {
-            subject: DepartureSubject::AttachedToSource,
-            ..DepartureRule::CREATURE_DIES
-        }),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::ATTACHED_CREATURE_DIES,
         &[Instruction::ReturnSourceFromFirstPublicZoneToHand],
     )],
     static_groups: &[StaticAbilityGroup {
