@@ -30,15 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: 0,
             excluded: 1,
         }),
-        program: &[Instruction::CounterUnlessPay {
-            cost: ManaCost {
-                colored: [0; 6],
-                generic: 1,
-            },
-            subject: CounterSubject::Targets,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 1)],
         cycling: false,
         exhaust: false,
         once_per_turn: false,

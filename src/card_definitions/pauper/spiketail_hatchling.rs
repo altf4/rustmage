@@ -9,15 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::SPELL),
-        program: &[Instruction::CounterUnlessPay {
-            cost: ManaCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 1,
-            },
-            subject: CounterSubject::Targets,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 1)],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

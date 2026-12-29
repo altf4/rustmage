@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::spell(1 | BATTLE_KIND)),
         &[
             Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    colored: [0; 6],
-                    generic: 4,
-                },
+                amount: AmountValue::Fixed(4),
                 subject: CounterSubject::Targets,
                 exile: false,
                 unpaid_skip: 1,

@@ -9,12 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OpponentTargetsControllerOrOtherPermanent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPay {
-            cost: generic(1),
-            subject: CounterSubject::RelatedAbilityController,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        program: &[Instruction::counter_unless_pay(
+            CounterSubject::RelatedAbilityController,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

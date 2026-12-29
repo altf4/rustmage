@@ -1,12 +1,4 @@
-const WARD: &[Instruction] = &[Instruction::CounterUnlessPay {
-    cost: ManaCost {
-        colored: [0; 6],
-        generic: 1,
-    },
-    subject: CounterSubject::Related,
-    exile: false,
-    unpaid_skip: 0,
-}];
+const WARD: &[Instruction] = &[Instruction::counter_unless_pay(CounterSubject::Related, 1)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),

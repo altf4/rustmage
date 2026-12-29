@@ -12,9 +12,11 @@ const AURA: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutXCountersOnAttachedPermanent(
-            CounterKind::PlusOne,
-        )],
+        program: &[Instruction::PutCounters {
+            subject: Subject::Attached,
+            kind: CounterKind::PlusOne,
+            amount: AmountValue::ChosenX,
+        }],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 2,
@@ -27,15 +29,7 @@ const AURA: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
-const WARD: &[Instruction] = &[Instruction::CounterUnlessPay {
-    cost: ManaCost {
-        colored: [0; 6],
-        generic: 2,
-    },
-    subject: CounterSubject::Related,
-    exile: false,
-    unpaid_skip: 0,
-}];
+const WARD: &[Instruction] = &[Instruction::counter_unless_pay(CounterSubject::Related, 2)];
 const EQUIPMENT: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[

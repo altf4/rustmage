@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::SPELL),
         &[
             Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 0, 0, 0],
-                    generic: 2,
-                },
+                amount: AmountValue::Fixed(2),
                 subject: CounterSubject::Targets,
                 exile: false,
                 unpaid_skip: 1,

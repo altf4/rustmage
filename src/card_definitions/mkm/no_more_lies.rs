@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::SPELL),
         &[Instruction::CounterUnlessPay {
-            cost: ManaCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 3,
-            },
+            amount: AmountValue::Fixed(3),
             subject: CounterSubject::Targets,
             exile: true,
             unpaid_skip: 0,

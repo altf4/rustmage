@@ -21,15 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: one(TargetRule::spell(4 | 8)),
-        program: &[Instruction::CounterUnlessPay {
-            cost: ManaCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 3,
-            },
-            subject: CounterSubject::Targets,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
         sorcery: false,
         once_per_turn: false,
     }],

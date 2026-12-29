@@ -9,12 +9,7 @@ const BLUE: TargetSpellReduction = TargetSpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::SPELL),
-        &[Instruction::CounterUnlessPay {
-            subject: CounterSubject::Targets,
-            cost: generic(3),
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,

@@ -4,12 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Interfere",
             targets: one(TargetRule::SPELL),
-            program: &[Instruction::CounterUnlessPay {
-                cost: generic(3),
-                subject: CounterSubject::Targets,
-                exile: false,
-                unpaid_skip: 0,
-            }],
+            program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
         },
         SpellMode {
             text: "Observe",

@@ -5,12 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Ward,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPay {
-                cost: generic(3),
-                subject: CounterSubject::Related,
-                exile: false,
-                unpaid_skip: 0,
-            }],
+            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::CastFromHand(&TriggerCondition::SpellCast {

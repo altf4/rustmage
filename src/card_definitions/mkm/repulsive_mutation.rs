@@ -11,9 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::ChosenX,
             },
             Instruction::SelectGroup(1),
-            Instruction::CounterUnlessPayScaled {
+            Instruction::CounterUnlessPay {
                 amount: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
+                subject: CounterSubject::Targets,
                 exile: false,
+                unpaid_skip: 0,
             },
         ],
     ),

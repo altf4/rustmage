@@ -3,12 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Ward,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPay {
-            cost: generic(3),
-            subject: CounterSubject::Related,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        program: &[Instruction::counter_unless_pay(CounterSubject::Related, 3)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -19,12 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Union(&[TargetRule::SPELL, TargetRule::ABILITY])),
-        program: &[Instruction::CounterUnlessPay {
-            cost: generic(3),
-            subject: CounterSubject::Targets,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
         origin: ActivationOrigin::Hand,
         guard: ActivationGuard::Always,
         sorcery: false,

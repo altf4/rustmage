@@ -2,15 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::SPELL),
-        &[Instruction::CounterUnlessPay {
-            cost: ManaCost {
-                colored: [0; 6],
-                generic: 3,
-            },
-            subject: CounterSubject::Targets,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(17696)),

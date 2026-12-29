@@ -17,12 +17,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Counter target spell unless its controller pays twice {X}.",
             targets: one(TargetRule::SPELL),
-            program: &[Instruction::CounterUnlessPayScaled {
+            program: &[Instruction::CounterUnlessPay {
                 amount: AmountValue::Multiple {
                     value: &AmountValue::ChosenX,
                     factor: 2,
                 },
+                subject: CounterSubject::Targets,
                 exile: false,
+                unpaid_skip: 0,
             }],
         },
     ]),

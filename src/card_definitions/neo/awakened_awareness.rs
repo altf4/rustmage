@@ -7,9 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutXCountersOnAttachedPermanent(
-            CounterKind::PlusOne,
-        )],
+        program: &[Instruction::PutCounters {
+            subject: Subject::Attached,
+            kind: CounterKind::PlusOne,
+            amount: AmountValue::ChosenX,
+        }],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 2,

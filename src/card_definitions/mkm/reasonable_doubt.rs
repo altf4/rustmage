@@ -6,15 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::up_to(1, TargetRule::CREATURE),
         ]),
         &[
-            Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 0, 0, 0],
-                    generic: 2,
-                },
-                subject: CounterSubject::Targets,
-                exile: false,
-                unpaid_skip: 0,
-            },
+            Instruction::counter_unless_pay(CounterSubject::Targets, 2),
             Instruction::SelectGroup(1),
             Instruction::Suspect {
                 subject: Subject::Targets,

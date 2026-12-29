@@ -1,12 +1,4 @@
-const WARD_TWO: &[Instruction] = &[Instruction::CounterUnlessPay {
-    cost: ManaCost {
-        colored: [0; 6],
-        generic: 2,
-    },
-    subject: CounterSubject::Related,
-    exile: false,
-    unpaid_skip: 0,
-}];
+const WARD_TWO: &[Instruction] = &[Instruction::counter_unless_pay(CounterSubject::Related, 2)];
 const WARD_DRAGON_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Ability,

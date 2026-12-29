@@ -12279,29 +12279,10 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::CounterUnlessPayScaled { amount, exile } => {
+                Instruction::CounterUnlessPay { amount, subject, exile, unpaid_skip } => {
                     let generic = u32::try_from(self.item_amount(amount, &item))
                         .capacity("counter payment exhausted");
-                    if self.start_resolution_payment(
-                        &item,
-                        ManaCost {
-                            colored: [0; 6],
-                            generic,
-                        },
-                        CounterSubject::Targets,
-                        exile,
-                        0,
-                    ) {
-                        return Ok(());
-                    }
-                }
-                Instruction::CounterUnlessPay {
-                    cost,
-                    subject,
-                    exile,
-                    unpaid_skip,
-                } => {
-                    if self.start_resolution_payment(&item, cost, subject, exile, unpaid_skip) {
+                    if self.start_resolution_payment(&item, crate::cards::authored::generic(generic), subject, exile, unpaid_skip) {
                         return Ok(());
                     }
                 }
@@ -21790,15 +21771,6 @@ impl Game {
                         })
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
-                }
-                Instruction::PutXCountersOnAttachedPermanent(kind) => {
-                    if let Some(host) = self.attached_permanent(&item) {
-                        let counters = Counters::of(kind, u64::from(item.x.unwrap_or(0)));
-                        self.effect_counters(
-                            vec![(self.object_ref(host), counters)],
-                            replacements::ResumeMode::Program,
-                        );
-                    }
                 }
                 Instruction::PutCounterOnAttackersWithCounter(kind) => {
                     let placements = self

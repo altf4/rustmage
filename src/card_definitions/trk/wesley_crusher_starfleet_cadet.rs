@@ -12,12 +12,7 @@ const SMALL: TargetRule = TargetRule::Object(ObjectTarget {
 });
 const CREATURE: TargetRule = TargetRule::CREATURE;
 const PLAYER: TargetRule = TargetRule::PLAYER;
-const UNLESS_TWO: Instruction = Instruction::CounterUnlessPay {
-    cost: generic(2),
-    subject: CounterSubject::Targets,
-    exile: false,
-    unpaid_skip: 0,
-};
+const UNLESS_TWO: Instruction = Instruction::counter_unless_pay(CounterSubject::Targets, 2);
 const BOUNCE: Instruction = Instruction::ReturnToHand;
 const UNBLOCK: Instruction = Instruction::GrantKeywords {
     subject: Subject::Targets,

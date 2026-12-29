@@ -4,15 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Counter target creature or legendary spell unless its controller pays {3}.",
             targets: one(TargetRule::CreatureOrLegendarySpell),
-            program: &[Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 0, 0, 0],
-                    generic: 3,
-                },
-                subject: CounterSubject::Targets,
-                exile: false,
-                unpaid_skip: 0,
-            }],
+            program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
         },
         SpellMode {
             text: "Target creature gets -5/-0 until end of turn.",

@@ -18,15 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Counter target spell unless its controller pays {4}.",
             targets: one(TargetRule::SPELL),
-            program: &[Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 0, 0, 0],
-                    generic: 4,
-                },
-                subject: CounterSubject::Targets,
-                exile: false,
-                unpaid_skip: 0,
-            }],
+            program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 4)],
         },
     ]),
     triggers: &[],

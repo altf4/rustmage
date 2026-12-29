@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::IfKicked { skip: 1 },
             Instruction::create_tokens(Card::from_catalogue_id(5318), 1),
-            Instruction::CounterUnlessPayScaled {
+            Instruction::CounterUnlessPay {
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
@@ -15,7 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     other: false,
                     cards_only: false,
                 })),
+                subject: CounterSubject::Targets,
                 exile: false,
+                unpaid_skip: 0,
             },
         ],
     ),

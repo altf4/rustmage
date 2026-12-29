@@ -5,12 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: 0,
             excluded: 1,
         }),
-        &[Instruction::CounterUnlessPayScaled {
+        &[Instruction::CounterUnlessPay {
             amount: AmountValue::Sum(&[
                 AmountValue::Fixed(1),
                 AmountValue::Stat(StatValue::PartySize),
             ]),
+            subject: CounterSubject::Targets,
             exile: false,
+            unpaid_skip: 0,
         }],
     ),
     ..CardRules::EMPTY

@@ -148,7 +148,6 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::RemoveAllCountersFrom(subject) => *subject == Subject::Attached,
         Instruction::CreateNonlegendaryEquippedCopyWithKeywords(_)
         | Instruction::FightAttached
-        | Instruction::PutXCountersOnAttachedPermanent(_)
         | Instruction::DestroyAttached
         | Instruction::TapAttached
         | Instruction::UntapAttached

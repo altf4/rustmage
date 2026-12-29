@@ -9,15 +9,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::SPELL),
-        &[Instruction::CounterUnlessPay {
-            cost: ManaCost {
-                generic: 4,
-                colored: [0; 6],
-            },
-            subject: CounterSubject::Targets,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        &[Instruction::counter_unless_pay(CounterSubject::Targets, 4)],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,

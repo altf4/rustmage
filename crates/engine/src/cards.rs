@@ -7756,14 +7756,9 @@ pub enum Instruction {
         subject: Subject,
         amount: AmountValue,
     },
-    CounterUnlessPayScaled {
-        amount: AmountValue,
-        exile: bool,
-    },
-    /// Put X counters on the exact permanent enchanted by the source.
-    PutXCountersOnAttachedPermanent(CounterKind),
+    /// A single generic payment. Compound and alternative costs use CounterUnlessPayCosts.
     CounterUnlessPay {
-        cost: ManaCost,
+        amount: AmountValue,
         subject: CounterSubject,
         exile: bool,
         unpaid_skip: usize,
@@ -10429,6 +10424,15 @@ pub enum Instruction {
 }
 
 impl Instruction {
+    pub const fn counter_unless_pay(subject: CounterSubject, generic: u16) -> Self {
+        Self::CounterUnlessPay {
+            subject,
+            amount: AmountValue::Fixed(generic),
+            exile: false,
+            unpaid_skip: 0,
+        }
+    }
+
     /// Copy the captured spell once, allowing its controller to choose new targets.
     pub const COPY_SPELL: Self = Self::copy_spell(SpellCopyCount::Fixed(1));
 
@@ -10750,7 +10754,7 @@ impl Instruction {
             | Self::ChooseGraveyardPermanentReturnAtMost { amount: value, .. }
             | Self::ChooseGraveyardReturnCount(value)
             | Self::Connive { amount: value, .. }
-            | Self::CounterUnlessPayScaled { amount: value, .. }
+            | Self::CounterUnlessPay { amount: value, .. }
             | Self::CreateCopiesOfEachTarget(value)
             | Self::CreateCopyTokensScaled { amount: value, .. }
             | Self::CreateHastyCopiesWithDelayedSacrifice(value)

@@ -7,15 +7,10 @@ const TAX: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PermanentEntryCausedAbilityToTrigger,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPay {
-            cost: ManaCost {
-                colored: [0; 6],
-                generic: 2,
-            },
-            subject: CounterSubject::RelatedAbilityController,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        program: &[Instruction::counter_unless_pay(
+            CounterSubject::RelatedAbilityController,
+            2,
+        )],
     }],
     ..CardRules::EMPTY
 };
