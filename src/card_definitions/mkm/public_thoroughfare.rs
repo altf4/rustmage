@@ -25,22 +25,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SacrificeSource,
         ],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Choice {
-            mask: 31,
-            amount: 1,
-        })],
-    }],
+    activated: &[ActivatedAbility::TAP_ANY_COLOR],
     ..CardRules::EMPTY
 };

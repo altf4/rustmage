@@ -3,22 +3,7 @@ const YOUR_PERMANENT_CARD: TargetRule = TargetRule::in_your_graveyard(PERMANENT_
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility {
             exhaust: false,
             guard: ActivationGuard::Always,

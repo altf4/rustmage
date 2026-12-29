@@ -497,9 +497,7 @@ impl Game {
                 .iter()
                 .enumerate()
                 .any(|(index, ability)| {
-                    has_unearth(ability)
-                        && !card.grants_activation(index as u16)
-                        && !card.self_granted_activation_template(index as u16)
+                    has_unearth(ability) && !card.activation_is_template(index as u16)
                 })
         {
             return true;

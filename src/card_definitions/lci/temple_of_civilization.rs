@@ -1,20 +1,5 @@
 // The transform condition reads actual declared attackers this turn.
-const MANA: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::Fixed([
-        1, 0, 0, 0, 0, 0,
-    ]))],
-    sorcery: false,
-    once_per_turn: false,
-};
+const MANA: ActivatedAbility = ActivatedAbility::TAP_WHITE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[

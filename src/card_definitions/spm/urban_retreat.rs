@@ -3,23 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 19,
-                amount: 1,
-            })],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ActivatedAbility::tap_for_colors::<19>(),
         ActivatedAbility {
             cost: ActivationCost {
                 generic: 2,

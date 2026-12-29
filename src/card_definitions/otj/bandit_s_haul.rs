@@ -10,23 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 31,
-                amount: 1,
-            })],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::TAP_ANY_COLOR,
         ActivatedAbility {
             origin: ActivationOrigin::Battlefield,
             cycling: false,

@@ -771,8 +771,6 @@ pub struct CardExtras {
     pub guarded_graveyard_alternative: Option<GuardedGraveyardAlternative>,
     /// Mandatory alternative to the printed nonmana additional cost, independent of the spell's mana base.
     pub additional_mana_alternative: Option<ManaCost>,
-    /// Legacy reminder-text activation replaced by rules-derived basic-land mana.
-    pub legacy_subtype_mana_activation: Option<u16>,
     pub kicked_targets: Option<TargetPlan>,
     /// The spell's complete target plan when its optional Bargain cost was paid.
     pub bargain_targets: Option<TargetPlan>,
@@ -957,7 +955,6 @@ impl CardExtras {
         self_graveyard_alternative_mana: None,
         guarded_graveyard_alternative: None,
         additional_mana_alternative: None,
-        legacy_subtype_mana_activation: None,
         kicked_targets: None,
         bargain_targets: None,
         entry_counter_rules: &[],

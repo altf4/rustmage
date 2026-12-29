@@ -50,20 +50,7 @@ const CUBE_RULE: CardRules = CardRules {
         },
     ],
     // Retain the source in speculative funding worlds for a real mana action.
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::TAP_ANY_COLOR],
     ..CardRules::EMPTY
 };
 const ADD_CHARGE: CardRules = CardRules {

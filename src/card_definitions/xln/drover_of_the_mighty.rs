@@ -27,19 +27,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(DINOSAUR_BONUS)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-        sorcery: false,
-        cycling: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::TAP_ANY_COLOR],
     ..CardRules::EMPTY
 };

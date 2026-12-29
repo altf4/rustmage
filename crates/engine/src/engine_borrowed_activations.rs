@@ -227,10 +227,7 @@ pub(super) fn shared_capabilities<W: CharacteristicWorld + ?Sized>(
         if printed.entry(provider).insert(card.index() as u128) {
             for (index, ability) in legality_work::rows(card.activations()).iter().enumerate() {
                 let index = index as u16;
-                if card.legacy_subtype_mana_activation(index)
-                    || card.grants_activation(index)
-                    || card.self_granted_activation_template(index)
-                {
+                if card.activation_is_template(index) {
                     continue;
                 }
                 match ability.mana_production().map(ManaProduction::base) {
@@ -667,9 +664,7 @@ fn inventory_with_shared<W: CharacteristicWorld + ?Sized>(
         // A permanent may acquire a zone-restricted ability. Its source zone is
         // checked when enumerating activations, independently of possessing it.
         for index in 0..card.card.activations().len() {
-            if card.card.legacy_subtype_mana_activation(index as u16)
-                || card.card.grants_activation(index as u16)
-                || card.card.self_granted_activation_template(index as u16)
+            if card.card.activation_is_template(index as u16)
                 || mana_only
                     && card
                         .card

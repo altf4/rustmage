@@ -3,22 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::UnlessControlsEitherSubtype("Mountain", "Forest"),
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 1, 0, 0, 0, 0,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::TAP_BLUE,
         ActivatedAbility {
             exhaust: false,
             guard: ActivationGuard::Always,

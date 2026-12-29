@@ -6,21 +6,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::OPPOSING_CREATURE),
         program: &[Instruction::PreventNextControllerUntap(Subject::Targets)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Fixed([
-            0, 1, 0, 0, 0, 0,
-        ]))],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::TAP_BLUE],
     ..CardRules::EMPTY
 };

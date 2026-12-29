@@ -1,19 +1,4 @@
-const GREEN: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::Fixed([
-        0, 0, 0, 0, 1, 0,
-    ]))],
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    exhaust: false,
-    cycling: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const GREEN: ActivatedAbility = ActivatedAbility::TAP_GREEN;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,

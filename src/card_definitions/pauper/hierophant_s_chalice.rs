@@ -8,21 +8,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::gain_life(1),
         ],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Fixed([
-            0, 0, 0, 0, 0, 1,
-        ]))],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::TAP_COLORLESS],
     ..CardRules::EMPTY
 };

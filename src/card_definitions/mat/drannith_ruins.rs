@@ -9,22 +9,7 @@ const NEW_NON_HUMAN: TargetRule = TargetRule::Filtered {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility {
             exhaust: false,
             guard: ActivationGuard::Always,

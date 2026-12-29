@@ -8,22 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::AddCombatRed(AmountValue::Fixed(4))],
     }],
     activated: &[
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 1, 0, 0,
-            ]))],
-        },
+        ActivatedAbility::TAP_RED,
         ActivatedAbility {
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,

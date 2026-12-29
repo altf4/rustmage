@@ -2253,7 +2253,6 @@ impl<'g> FundingState<'g> {
             .enumerate()
             .filter(move |(index, ability)| {
                 !object.card.self_granted_activation_template(*index as u16)
-                    && !object.card.legacy_subtype_mana_activation(*index as u16)
                     && ability.mana_production().is_some()
                     && ability.source_zone() == object.zone
                     && if object.card.grants_activation(*index as u16) {
@@ -2614,7 +2613,6 @@ impl<'g> FundingState<'g> {
             for (index, ability) in definition.activations().iter().enumerate() {
                 let index = index as u16;
                 if definition.self_granted_activation_template(index)
-                    || definition.legacy_subtype_mana_activation(index)
                     || !ordinary_mana::activation(definition, index, ability)
                     || ability.cost.tap && !tap_ready
                     || ability.cost.sacrifice && self.sacrifice_payment_prohibited(id)

@@ -158,10 +158,18 @@ fn missing_intrinsic_mana_cannot_create_a_mana_ability() {
     let slot = activation_slots::INTRINSIC_FALLBACK;
     assert_eq!(Card::Shock.activation(slot).mana_production(), None);
     assert_eq!(Card::Shock.activation_cost_options(slot).next(), None);
+    let green = Card::LlanowarElves.activation(slot);
     assert_eq!(
-        Card::LlanowarElves.activation(slot).mana_production(),
+        green.mana_production(),
         Some(ManaProduction::Fixed([0, 0, 0, 0, 1, 0]))
     );
+    for name in ["Druid of the Cowl", "Elvish Mystic", "Goobbue Gardener"] {
+        assert_eq!(
+            Card::from_name(name).unwrap().activation(0),
+            green,
+            "{name}"
+        );
+    }
 }
 
 #[test]

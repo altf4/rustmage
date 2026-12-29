@@ -17,23 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(BOOST)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Choice {
-            mask: 31,
-            amount: 1,
-        })],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::TAP_ANY_COLOR],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesTapped,
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),

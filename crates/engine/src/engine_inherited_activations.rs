@@ -267,9 +267,7 @@ pub(super) fn seed_merged_activations<W: CharacteristicWorld + ?Sized>(
                     ActivationOrigin::Battlefield
                         | ActivationOrigin::BattlefieldBottomLibrary
                         | ActivationOrigin::BattlefieldAnyPlayer
-                ) || definition.grants_activation(ability)
-                    || definition.self_granted_activation_template(ability)
-                    || definition.legacy_subtype_mana_activation(ability)
+                ) || definition.activation_is_template(ability)
                 {
                     continue;
                 }
@@ -547,10 +545,8 @@ impl DonorInventory {
             .enumerate()
             .filter_map(|(index, _)| {
                 let ability = index as u16;
-                (!definition.grants_activation(ability)
-                    && !definition.self_granted_activation_template(ability)
-                    && !definition.legacy_subtype_mana_activation(ability))
-                .then(|| Template::new(definition, ability, DonorAbility::Printed(origin)))
+                (!definition.activation_is_template(ability))
+                    .then(|| Template::new(definition, ability, DonorAbility::Printed(origin)))
             })
             .collect();
         if definition.mana_color().is_some()

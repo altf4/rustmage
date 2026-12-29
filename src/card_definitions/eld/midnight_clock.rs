@@ -6,22 +6,7 @@ const TICK: &[Instruction] = &[Instruction::put_counters(
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 1, 0, 0, 0, 0,
-            ]))],
-            cycling: false,
-            sorcery: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::TAP_BLUE,
         ActivatedAbility {
             origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::Always,

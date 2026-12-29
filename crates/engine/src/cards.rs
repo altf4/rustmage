@@ -2610,8 +2610,7 @@ impl SearchFilter {
                             .enumerate()
                             .any(|(index, ability)| {
                                 ability.is_embalm_or_eternalize()
-                                    && !card.grants_activation(index as u16)
-                                    && !card.self_granted_activation_template(index as u16)
+                                    && !card.activation_is_template(index as u16)
                             })
                 }
                 Self::CreaturePowerOrToughnessAtLeast(minimum) => {
@@ -15442,6 +15441,10 @@ pub struct ActivationCost {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ActivationCost {
+    pub const TAP: Self = Self {
+        tap: true,
+        ..Self::ZERO
+    };
     pub const ZERO: Self = Self {
         colored: [0; 6],
         generic: 0,
@@ -15726,6 +15729,64 @@ impl ManaFollowup {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ActivatedAbility {
+    pub const fn battlefield(
+        cost: ActivationCost,
+        targets: TargetPlan,
+        program: &'static [Instruction],
+    ) -> Self {
+        Self {
+            cost,
+            targets,
+            program,
+            guard: ActivationGuard::Always,
+            origin: ActivationOrigin::Battlefield,
+            exhaust: false,
+            cycling: false,
+            sorcery: false,
+            once_per_turn: false,
+        }
+    }
+
+    pub const fn untargeted(cost: ActivationCost, program: &'static [Instruction]) -> Self {
+        Self::battlefield(cost, TargetPlan::NONE, program)
+    }
+
+    pub const fn tap(program: &'static [Instruction]) -> Self {
+        Self::untargeted(ActivationCost::TAP, program)
+    }
+
+    pub const TAP_WHITE: Self = Self::tap(&[Instruction::AddMana(ManaProduction::Fixed([
+        1, 0, 0, 0, 0, 0,
+    ]))]);
+    pub const TAP_BLUE: Self = Self::tap(&[Instruction::AddMana(ManaProduction::Fixed([
+        0, 1, 0, 0, 0, 0,
+    ]))]);
+    pub const TAP_BLACK: Self = Self::tap(&[Instruction::AddMana(ManaProduction::Fixed([
+        0, 0, 1, 0, 0, 0,
+    ]))]);
+    pub const TAP_RED: Self = Self::tap(&[Instruction::AddMana(ManaProduction::Fixed([
+        0, 0, 0, 1, 0, 0,
+    ]))]);
+    pub const TAP_GREEN: Self = Self::tap(&[Instruction::AddMana(ManaProduction::Fixed([
+        0, 0, 0, 0, 1, 0,
+    ]))]);
+    pub const TAP_COLORLESS: Self = Self::tap(&[Instruction::AddMana(ManaProduction::Fixed([
+        0, 0, 0, 0, 0, 1,
+    ]))]);
+    pub const TAP_ANY_COLOR: Self =
+        Self::tap(&[Instruction::AddMana(ManaProduction::any_color(1))]);
+    pub const TAP_CHOSEN_COLOR: Self =
+        Self::tap(&[Instruction::AddMana(ManaProduction::ChosenColor)]);
+
+    /// One mana from the listed colors. The constant mask allows the
+    /// instruction slice to live with the card's other static rules.
+    pub const fn tap_for_colors<const MASK: u8>() -> Self {
+        Self::tap(&[Instruction::AddMana(ManaProduction::Choice {
+            mask: MASK,
+            amount: 1,
+        })])
+    }
+
     #[doc(hidden)]
     pub const fn puts_source_on_library_bottom(&self) -> bool {
         matches!(
@@ -17161,6 +17222,13 @@ impl Card {
     pub fn graveyard_counter_cost(self) -> Option<u16> {
         authored::rules(self).and_then(|r| r.extras.graveyard_counter_cost)
     }
+    /// A template must be granted by its effect before it can be used.
+    /// It is not a printed activation of the card that stores it.
+    #[doc(hidden)]
+    pub fn activation_is_template(self, index: u16) -> bool {
+        self.self_granted_activation_template(index) || self.grants_activation(index)
+    }
+
     #[doc(hidden)]
     pub fn self_granted_activation_template(self, index: u16) -> bool {
         authored::extras(self)
@@ -17328,14 +17396,7 @@ impl Card {
         // A stale descriptor must not manufacture a mana color or a payable action.
         const UNAVAILABLE: ActivatedAbility = ActivatedAbility {
             guard: ActivationGuard::Never,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[],
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
         };
         self.try_activation(index).unwrap_or(&UNAVAILABLE)
     }
@@ -17345,21 +17406,9 @@ impl Card {
             return Some(&crate::engine::embalm::TEMPLATE);
         }
         if matches!(index, Self::GRANTED_TAP_MANA | Self::GRANTED_SACRIFICE_MANA) {
-            const TAP: ActivatedAbility = ActivatedAbility {
-                exhaust: false,
-                guard: ActivationGuard::Always,
-                origin: ActivationOrigin::Battlefield,
-                cycling: false,
-                cost: ActivationCost {
-                    tap: true,
-                    ..ActivationCost::ZERO
-                },
-                targets: TargetPlan::NONE,
-                // The concrete production belongs to the frozen grant receipt.
-                program: &[Instruction::AddMana(ManaProduction::Fixed([0; 6]))],
-                sorcery: false,
-                once_per_turn: false,
-            };
+            // The concrete production belongs to the frozen grant receipt.
+            const TAP: ActivatedAbility =
+                ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Fixed([0; 6]))]);
             const SACRIFICE: ActivatedAbility = ActivatedAbility {
                 cost: ActivationCost {
                     tap: true,
@@ -17376,162 +17425,12 @@ impl Card {
         }
         if index >= activation_slots::INTRINSIC_COLORLESS {
             static INTRINSIC: [ActivatedAbility; 6] = [
-                ActivatedAbility {
-                    exhaust: false,
-                    guard: ActivationGuard::Always,
-                    origin: ActivationOrigin::Battlefield,
-                    cycling: false,
-                    cost: ActivationCost {
-                        colored: [0; 6],
-                        generic: 0,
-                        alternatives: &[],
-                        additional: None,
-                        mana_component: false,
-                        tap: true,
-                        sacrifice: false,
-                        exile_self: false,
-                        discard: false,
-                        life: 0,
-                        remove: None,
-                        loyalty: None,
-                    },
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::AddMana(ManaProduction::Fixed([
-                        1, 0, 0, 0, 0, 0,
-                    ]))],
-                    sorcery: false,
-                    once_per_turn: false,
-                },
-                ActivatedAbility {
-                    exhaust: false,
-                    guard: ActivationGuard::Always,
-                    origin: ActivationOrigin::Battlefield,
-                    cycling: false,
-                    cost: ActivationCost {
-                        colored: [0; 6],
-                        generic: 0,
-                        alternatives: &[],
-                        additional: None,
-                        mana_component: false,
-                        tap: true,
-                        sacrifice: false,
-                        exile_self: false,
-                        discard: false,
-                        life: 0,
-                        remove: None,
-                        loyalty: None,
-                    },
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::AddMana(ManaProduction::Fixed([
-                        0, 1, 0, 0, 0, 0,
-                    ]))],
-                    sorcery: false,
-                    once_per_turn: false,
-                },
-                ActivatedAbility {
-                    exhaust: false,
-                    guard: ActivationGuard::Always,
-                    origin: ActivationOrigin::Battlefield,
-                    cycling: false,
-                    cost: ActivationCost {
-                        colored: [0; 6],
-                        generic: 0,
-                        alternatives: &[],
-                        additional: None,
-                        mana_component: false,
-                        tap: true,
-                        sacrifice: false,
-                        exile_self: false,
-                        discard: false,
-                        life: 0,
-                        remove: None,
-                        loyalty: None,
-                    },
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::AddMana(ManaProduction::Fixed([
-                        0, 0, 1, 0, 0, 0,
-                    ]))],
-                    sorcery: false,
-                    once_per_turn: false,
-                },
-                ActivatedAbility {
-                    exhaust: false,
-                    guard: ActivationGuard::Always,
-                    origin: ActivationOrigin::Battlefield,
-                    cycling: false,
-                    cost: ActivationCost {
-                        colored: [0; 6],
-                        generic: 0,
-                        alternatives: &[],
-                        additional: None,
-                        mana_component: false,
-                        tap: true,
-                        sacrifice: false,
-                        exile_self: false,
-                        discard: false,
-                        life: 0,
-                        remove: None,
-                        loyalty: None,
-                    },
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::AddMana(ManaProduction::Fixed([
-                        0, 0, 0, 1, 0, 0,
-                    ]))],
-                    sorcery: false,
-                    once_per_turn: false,
-                },
-                ActivatedAbility {
-                    exhaust: false,
-                    guard: ActivationGuard::Always,
-                    origin: ActivationOrigin::Battlefield,
-                    cycling: false,
-                    cost: ActivationCost {
-                        colored: [0; 6],
-                        generic: 0,
-                        alternatives: &[],
-                        additional: None,
-                        mana_component: false,
-                        tap: true,
-                        sacrifice: false,
-                        exile_self: false,
-                        discard: false,
-                        life: 0,
-                        remove: None,
-                        loyalty: None,
-                    },
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::AddMana(ManaProduction::Fixed([
-                        0, 0, 0, 0, 1, 0,
-                    ]))],
-                    sorcery: false,
-                    once_per_turn: false,
-                },
-                ActivatedAbility {
-                    exhaust: false,
-                    guard: ActivationGuard::Always,
-                    origin: ActivationOrigin::Battlefield,
-                    cycling: false,
-                    cost: ActivationCost {
-                        colored: [0; 6],
-                        generic: 0,
-                        alternatives: &[],
-                        additional: None,
-                        mana_component: false,
-                        tap: true,
-                        sacrifice: false,
-                        exile_self: false,
-                        discard: false,
-                        life: 0,
-                        remove: None,
-                        loyalty: None,
-                    },
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::AddMana(ManaProduction::Fixed([
-                        0, 0, 0, 0, 0, 1,
-                    ]))],
-                    sorcery: false,
-                    once_per_turn: false,
-                },
+                ActivatedAbility::TAP_WHITE,
+                ActivatedAbility::TAP_BLUE,
+                ActivatedAbility::TAP_BLACK,
+                ActivatedAbility::TAP_RED,
+                ActivatedAbility::TAP_GREEN,
+                ActivatedAbility::TAP_COLORLESS,
             ];
             let color = if index == u16::MAX {
                 self.mana_color()?
@@ -17552,10 +17451,7 @@ impl Card {
                 .enumerate()
                 .any(|(index, ability)| {
                     let index = index as u16;
-                    ability.mana_production().is_some()
-                        && !self.grants_activation(index)
-                        && !self.self_granted_activation_template(index)
-                        && !self.legacy_subtype_mana_activation(index)
+                    ability.mana_production().is_some() && !self.activation_is_template(index)
                 })
             || self.static_fragments().any(|fragment| {
                 matches!(
@@ -17588,9 +17484,7 @@ impl Card {
             .enumerate()
             .any(|(index, ability)| {
                 (!nonmana_only || ability.mana_production().is_none())
-                    && !self.grants_activation(index as u16)
-                    && !self.self_granted_activation_template(index as u16)
-                    && !self.legacy_subtype_mana_activation(index as u16)
+                    && !self.activation_is_template(index as u16)
             })
     }
 
@@ -17841,11 +17735,6 @@ impl Card {
     /// Printed starting loyalty of the represented face; zero for non-walkers.
     pub fn starting_loyalty(self) -> u64 {
         generated::starting_loyalty(self)
-    }
-    #[doc(hidden)]
-    pub fn legacy_subtype_mana_activation(self, index: u16) -> bool {
-        authored::rules(self)
-            .is_some_and(|r| r.extras.legacy_subtype_mana_activation == Some(index))
     }
     /// Printed intrinsic mana abilities include all basic land subtypes, even in exile.
     #[doc(hidden)]

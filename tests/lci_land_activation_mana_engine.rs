@@ -6,20 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const BLUE: Mana = [0, 1, 0, 0, 0, 0];
 const TWO_BLUE: Mana = [0, 2, 0, 0, 0, 0];
-const BASIC: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::ChosenColor)],
-    sorcery: false,
-    once_per_turn: false,
-};
+const BASIC: ActivatedAbility = ActivatedAbility::TAP_CHOSEN_COLOR;
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[

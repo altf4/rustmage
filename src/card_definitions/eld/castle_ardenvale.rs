@@ -1,20 +1,5 @@
 const HUMAN: Card = Card::from_catalogue_id(5254);
-const WHITE: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::Fixed([
-        1, 0, 0, 0, 0, 0,
-    ]))],
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    exhaust: false,
-    cycling: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const WHITE: ActivatedAbility = ActivatedAbility::TAP_WHITE;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,

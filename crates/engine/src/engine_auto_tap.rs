@@ -460,8 +460,7 @@ impl Game {
                 let cost = ability.cost;
                 if ability.origin != ActivationOrigin::Battlefield
                     || ability.guard != crate::cards::ActivationGuard::Always
-                    || object.card.self_granted_activation_template(index)
-                    || object.card.grants_activation(index)
+                    || object.card.activation_is_template(index)
                 {
                     continue;
                 }
@@ -488,8 +487,7 @@ impl Game {
                     }
                     continue;
                 };
-                if object.card.legacy_subtype_mana_activation(index)
-                    || !ordinary_mana::activation(object.card, index, ability)
+                if !ordinary_mana::activation(object.card, index, ability)
                     || (cost.life != 0
                         && (!allow_life || life_available <= extra_life + i128::from(cost.life)))
                     || !deterministic_output(*recipe)

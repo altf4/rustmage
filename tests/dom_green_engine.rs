@@ -533,20 +533,7 @@ const TIMED_MANA_SAGA: CardRules = CardRules {
             program: &[],
         },
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::TAP_ANY_COLOR],
     extras: &CardExtras {
         self_granted_activation_templates: &[0],
         ..CardExtras::EMPTY
