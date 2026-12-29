@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(CREATURE_OR_BATTLE),
-            program: &[Instruction::TopLibrary],
+            program: &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
         },
     ],
     ..CardRules::EMPTY

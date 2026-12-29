@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::up_to(1, TargetRule::YOUR_CREATURE),
         ]),
         &[
-            Instruction::OwnerLibrarySecondFromTop,
+            Instruction::OwnerLibrary(OwnerLibraryChoice::SecondOrBottom),
             Instruction::SelectGroup(1),
             Instruction::connive(Subject::Targets, 1),
         ],

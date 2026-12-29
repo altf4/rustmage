@@ -89,7 +89,10 @@ const FOOD_SEARCH: CardRules = CardRules {
                 1,
                 true,
             )),
-            Instruction::PutSourceOnLibraryBottom,
+            Instruction::PutSourceInLibrary {
+                origin: Zone::Battlefield,
+                position: LibraryPosition::Bottom,
+            },
             Instruction::ShuffleAfterSearches,
         ],
     }],

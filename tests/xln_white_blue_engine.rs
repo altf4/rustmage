@@ -13,7 +13,10 @@ const BOTTOM_SPELL: CardRules = CardRules {
                     factor: 2,
                 },
             ),
-            Instruction::PutSourceOnLibraryBottom,
+            Instruction::PutSourceInLibrary {
+                origin: Zone::Stack,
+                position: LibraryPosition::Bottom,
+            },
         ],
     ),
     extras: &CardExtras {

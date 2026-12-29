@@ -13,7 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..ObjectTarget::OPPONENTS
                 }),
             ),
-            program: &[Instruction::OwnerLibraryNthFromTop(3)],
+            program: &[Instruction::PutTargetsInLibrary(LibraryPosition::FromTop(
+                3,
+            ))],
         },
     ],
     ..CardRules::EMPTY

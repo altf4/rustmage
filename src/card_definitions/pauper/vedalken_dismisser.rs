@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::TopLibrary],
+        program: &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
     }],
     ..CardRules::EMPTY
 };

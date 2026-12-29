@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(CREATURE_KIND | ENCHANTMENT_KIND)),
         &[
-            Instruction::OwnerLibrarySecondFromTop,
+            Instruction::OwnerLibrary(OwnerLibraryChoice::SecondOrBottom),
             Instruction::create_tokens(Card(5296), 1),
         ],
     ),

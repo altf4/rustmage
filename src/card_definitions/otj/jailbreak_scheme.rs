@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Owner chooses library end",
             targets: one(TargetRule::ARTIFACT_OR_CREATURE),
-            program: &[Instruction::OwnerLibrary],
+            program: &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
         },
         SpellMode {
             text: "Counter and evasion + Owner chooses library end",
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::cannot_be_blocked(Subject::Targets),
                 Instruction::SelectGroup(1),
-                Instruction::OwnerLibrary,
+                Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom),
             ],
         },
     ]),

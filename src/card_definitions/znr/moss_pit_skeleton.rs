@@ -15,8 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         &[
             Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Graveyard), 1),
-            Instruction::PutSourceOnLibraryTop {
-                origin: TargetZone::Graveyard,
+            Instruction::PutSourceInLibrary {
+                origin: crate::engine::Zone::Graveyard,
+                position: LibraryPosition::TOP,
             },
         ],
     )],

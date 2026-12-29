@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..ObjectTarget::ANY
                 }),
             ),
-            program: &[Instruction::OwnerLibrary],
+            program: &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
         },
         TriggeredAbility::untargeted(
             TriggerCondition::SpellCast {

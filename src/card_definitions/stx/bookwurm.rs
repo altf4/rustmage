@@ -9,7 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         origin: ActivationOrigin::Graveyard,
         ..ActivatedAbility::untargeted(
             ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
-            &[Instruction::PutGraveyardSourceNthFromTop(3)],
+            &[Instruction::PutSourceInLibrary {
+                origin: crate::engine::Zone::Graveyard,
+                position: LibraryPosition::FromTop(3),
+            }],
         )
     }],
     ..CardRules::EMPTY

@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Put a creature card on top of your library",
             targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
-            program: &[Instruction::TopLibrary],
+            program: &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
         },
     ])])],
     ..CardRules::EMPTY

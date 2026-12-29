@@ -94,7 +94,10 @@ const RETURN: ActivatedAbility = ActivatedAbility {
     cycling: false,
     once_per_turn: false,
     sorcery: false,
-    program: &[Instruction::PutGraveyardSourceNthFromTop(3)],
+    program: &[Instruction::PutSourceInLibrary {
+        origin: Zone::Graveyard,
+        position: LibraryPosition::FromTop(3),
+    }],
 };
 const RETURNER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

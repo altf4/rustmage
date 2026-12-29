@@ -11,8 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     maximum: 9,
                     skip: 1,
                 },
-                Instruction::PutSourceOnLibraryTop {
-                    origin: TargetZone::Graveyard,
+                Instruction::PutSourceInLibrary {
+                    origin: crate::engine::Zone::Graveyard,
+                    position: LibraryPosition::TOP,
                 },
                 Instruction::IfDieResult {
                     minimum: 10,

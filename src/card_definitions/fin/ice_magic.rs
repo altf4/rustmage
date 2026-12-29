@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Blizzara — {2} — Target creature's owner puts it on their choice of the top or bottom of their library.",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::OwnerLibrary],
+            program: &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
         },
         SpellMode {
             text: "Blizzaga — {5}{U} — Target creature's owner shuffles it into their library.",

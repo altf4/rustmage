@@ -384,7 +384,7 @@ const COPY: CardRules = CardRules {
 const TOP: CardRules = CardRules {
     effect: Effect::Spell(
         rustmage_core::cards::authored::one(TargetRule::CREATURE),
-        &[Instruction::TopLibrary],
+        &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
     ),
     ..CardRules::EMPTY
 };

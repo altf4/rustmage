@@ -61,7 +61,7 @@ const fn one_creature(program: &'static [Instruction]) -> CardRules {
 
 const COPY: CardRules = one_creature(&[Instruction::copy_tokens(Subject::Targets, 1)]);
 const DESTROY: CardRules = one_creature(&[Instruction::DESTROY]);
-const TOP: CardRules = one_creature(&[Instruction::TopLibrary]);
+const TOP: CardRules = one_creature(&[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)]);
 
 fn begin_first_main(game: &mut Game) {
     game.state.step = Step::Draw;

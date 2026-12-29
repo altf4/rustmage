@@ -12,7 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     1,
                     true,
                 )),
-                Instruction::PutSourceOnLibraryBottom,
+                Instruction::PutSourceInLibrary {
+                    origin: crate::engine::Zone::Battlefield,
+                    position: LibraryPosition::Bottom,
+                },
                 Instruction::ShuffleAfterSearches,
             ],
         ),

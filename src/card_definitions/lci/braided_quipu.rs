@@ -12,7 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(ARTIFACTS)),
             ),
-            Instruction::PutSourceThirdFromTop,
+            Instruction::PutSourceInLibrary {
+                origin: crate::engine::Zone::Battlefield,
+                position: LibraryPosition::FromTop(3),
+            },
         ],
     )],
     ..CardRules::EMPTY

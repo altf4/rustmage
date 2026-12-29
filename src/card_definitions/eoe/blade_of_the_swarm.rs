@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Put target exiled card with warp on the bottom of its owner's library.",
             targets: one(TargetRule::ExileWithWarp),
-            program: &[Instruction::BottomLibrary],
+            program: &[Instruction::PutTargetsInLibrary(LibraryPosition::Bottom)],
         },
     ])])],
     ..CardRules::EMPTY

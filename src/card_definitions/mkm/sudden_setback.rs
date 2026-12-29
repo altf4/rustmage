@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetRule::SPELL,
             TargetRule::NONLAND_PERMANENT,
         ])),
-        &[Instruction::OwnerLibrary],
+        &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
     ),
     ..CardRules::EMPTY
 };

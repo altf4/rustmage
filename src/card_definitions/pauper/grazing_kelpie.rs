@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
         },
         one(TargetRule::graveyard(0, TargetRelation::Any)),
-        &[Instruction::BottomLibrary],
+        &[Instruction::PutTargetsInLibrary(LibraryPosition::Bottom)],
     )],
     extras: &CardExtras {
         cost_alternatives: &[ManaCost::with_symbols(3, &[ChoiceColor::Blue])],

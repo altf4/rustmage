@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
             },
         ),
-        program: &[Instruction::TopLibrary],
+        program: &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
     }],
     keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
     extras: &CardExtras {

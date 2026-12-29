@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Library",
             targets: one(NONLAND),
-            program: &[Instruction::OwnerLibrary],
+            program: &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
         },
         SpellMode {
             text: "Hand",
@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[TargetSpec::one(NONLAND), TargetSpec::one(NONLAND)]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::OwnerLibrary,
+                Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom),
                 Instruction::SelectGroup(1),
                 Instruction::RETURN_TO_HAND,
             ],

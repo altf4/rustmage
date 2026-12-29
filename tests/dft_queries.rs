@@ -112,7 +112,9 @@ const REVEAL_LANDS: CardRules = CardRules {
 const THIRD_FROM_TOP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(ANY_PERMANENT)),
-        &[Instruction::OwnerLibraryNthFromTop(3)],
+        &[Instruction::PutTargetsInLibrary(LibraryPosition::FromTop(
+            3,
+        ))],
     ),
     ..CardRules::EMPTY
 };
@@ -426,6 +428,40 @@ fn reveal_until_second_land_preserves_lower_library_and_handles_shortage() {
         assert_eq!(g.state.objects[nonland as usize].zone, Zone::Library);
         assert_eq!(g.state.objects[top_nonland as usize].zone, Zone::Library);
         assert_eq!(g.state.objects[untouched as usize].zone, Zone::Library);
+    }
+}
+
+#[test]
+fn target_library_moves_agree_on_position_and_owner_after_control_changes() {
+    let p = Player::P0;
+    let owner = p.other();
+    for (name, depth, destination) in [
+        ("Totally Lost", 1, LibraryDestination::Top),
+        ("Excommunicate", 1, LibraryDestination::Top),
+        ("Bury in Books", 2, LibraryDestination::NthFromTop(2)),
+    ] {
+        let mut g = scenario(p);
+        let victim = put(&mut g, owner, "Savannah Lions", Zone::Battlefield);
+        let before = g.object_ref(victim);
+        g.change_controller(before, p);
+        let spell = put(&mut g, p, name, Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(victim)));
+        let mut lost = g.clone();
+        lost.move_object(victim, Zone::Exile);
+        lost.move_object(victim, Zone::Battlefield);
+        settle(&mut lost);
+        assert_eq!(lost.object_view(victim).zone, Zone::Battlefield);
+        assert!(lost.observe(owner).last_target_library_move.is_none());
+        settle(&mut g);
+        let library = &g.state.players[owner.index()].library;
+        assert_eq!(library[library.len() - depth], victim, "{name}");
+        for viewer in [p, owner] {
+            let movement = g.observe(viewer).last_target_library_move.unwrap();
+            assert_eq!(movement.owner, owner);
+            assert_eq!(movement.target_before, before);
+            assert_eq!(movement.target_after, g.object_ref(victim));
+            assert_eq!(movement.destination, destination, "{name}");
+        }
     }
 }
 

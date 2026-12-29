@@ -15,7 +15,7 @@ const RECLUSE: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::BottomLibrary],
+        program: &[Instruction::PutTargetsInLibrary(LibraryPosition::Bottom)],
     }],
     ..CardRules::EMPTY
 };

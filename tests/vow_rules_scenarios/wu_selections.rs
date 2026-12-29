@@ -98,7 +98,10 @@ const LIBRARY: CardRules = CardRules {
         origin: ActivationOrigin::Graveyard,
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutGraveyardSourceSecondFromTop],
+        program: &[Instruction::PutSourceInLibrary {
+            origin: Zone::Graveyard,
+            position: LibraryPosition::FromTop(2),
+        }],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

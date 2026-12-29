@@ -253,7 +253,10 @@ fn continuous_reveal_exposes_each_top_during_a_resolving_draw() {
 }
 
 const TOP_OR_BOTTOM: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::OwnerLibrary]),
+    effect: Effect::Spell(
+        one(TargetRule::CREATURE),
+        &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
+    ),
     ..CardRules::EMPTY
 };
 

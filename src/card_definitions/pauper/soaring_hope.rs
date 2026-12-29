@@ -4,8 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::enters(&[Instruction::gain_life(3)])],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White])),
-        &[Instruction::PutSourceOnLibraryTop {
-            origin: TargetZone::Battlefield,
+        &[Instruction::PutSourceInLibrary {
+            origin: crate::engine::Zone::Battlefield,
+            position: LibraryPosition::TOP,
         }],
     )],
     static_groups: &[StaticAbilityGroup {

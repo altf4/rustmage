@@ -5067,6 +5067,27 @@ pub enum ModeSelection {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LibraryPosition {
+    /// One-based position. A short library receives the card on the bottom.
+    FromTop(u16),
+    Bottom,
+}
+
+impl LibraryPosition {
+    pub const TOP: Self = Self::FromTop(1);
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OwnerLibraryChoice {
+    TopOrBottom,
+    SecondOrBottom,
+    /// Deal damage to the owner only if they put the card on top.
+    TopOrBottomWithDamage(u16),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum LibraryArrangement {
     #[default]
@@ -8020,9 +8041,6 @@ pub enum Instruction {
     BottomDepartedSourceAndReturnLinkedExile,
     /// Return the exact card(s) produced by the triggering zone change.
     ReturnEventCard(ReturnSpec),
-    PutSourceOnLibraryTop {
-        origin: TargetZone,
-    },
     ReturnSourceWithCounterAndEquipment(CounterKind),
     /// Return the exact death-event card, then modify only its actual entrant.
     ReturnSourceBlankWithHaste,
@@ -9808,12 +9826,19 @@ pub enum Instruction {
         token: Card,
     },
     ResolveDelayedTokenCreation,
-    /// Capture a legal graveyard target's subtype, return it, then draw for a match.
-    /// Capture token status before the return; draw even if its destination is replaced.
+    /// Capture token status before the return. Draw even if its destination is replaced.
     ReturnToHandDrawForTokens,
+    /// Capture a legal graveyard target's subtype, return it, then draw for a match.
     ReturnToHandDrawForSubtype(&'static str),
-    BottomLibrary,
-    TopLibrary,
+    /// A fixed position in the target's owner's library.
+    PutTargetsInLibrary(LibraryPosition),
+    /// Choose for each surviving target before moving it.
+    OwnerLibrary(OwnerLibraryChoice),
+    /// Move this exact source only if it is still in the named zone.
+    PutSourceInLibrary {
+        origin: Zone,
+        position: LibraryPosition,
+    },
     /// Simultaneously put the surviving targets on top in their owner's private order.
     PutOwnGraveyardTargetsOnTop,
     AdditionalLandPlays(AmountValue),
@@ -9823,21 +9848,6 @@ pub enum Instruction {
     ControlledLandsEnterTappedUntilCleanup,
     /// Exile nontoken creature entrants that were not cast, through cleanup.
     ExileUncastCreatureEntriesUntilCleanup,
-    OwnerLibrary,
-    /// Its owner chooses top or bottom; successful top movement deals damage.
-    OwnerLibraryTopOrBottomDamage(u16),
-    OwnerLibrarySecondFromTop,
-    OwnerLibraryNthFromTop(u16),
-    /// Put the exact live source in its owner’s library below its top two cards.
-    PutSourceThirdFromTop,
-    /// Put this exact stack card at the given one-based position or on the bottom.
-    PutStackSourceNthFromTop(u16),
-    /// Put this exact graveyard source below the first card of its owner’s library.
-    PutGraveyardSourceSecondFromTop,
-    /// Move this same graveyard incarnation below the first n - 1 library cards.
-    PutGraveyardSourceNthFromTop(u16),
-    /// Put the exact live source on the bottom of its owner's library.
-    PutSourceOnLibraryBottom,
     ChooseManaValueParityDestroyOthers,
     ChooseManaValueParityDestroyCreatures,
     ChooseManaValueParityExileCreatures,

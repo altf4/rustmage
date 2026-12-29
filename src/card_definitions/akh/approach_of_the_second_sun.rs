@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfRepeatedApproachFromOwnHand { skip: 2 },
             Instruction::WinGame,
             Instruction::Skip(2),
-            Instruction::PutStackSourceNthFromTop(7),
+            Instruction::PutSourceInLibrary {
+                origin: crate::engine::Zone::Stack,
+                position: LibraryPosition::FromTop(7),
+            },
             Instruction::gain_life(7),
         ],
     ),

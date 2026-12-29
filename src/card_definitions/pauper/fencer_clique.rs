@@ -3,8 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     activated: &[ActivatedAbility::untargeted(
         ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue])),
-        &[Instruction::PutSourceOnLibraryTop {
-            origin: TargetZone::Battlefield,
+        &[Instruction::PutSourceInLibrary {
+            origin: crate::engine::Zone::Battlefield,
+            position: LibraryPosition::TOP,
         }],
     )],
     ..CardRules::EMPTY

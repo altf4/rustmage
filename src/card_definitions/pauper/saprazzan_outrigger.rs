@@ -11,8 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::Reflexive,
-            &[Instruction::PutSourceOnLibraryTop {
-                origin: TargetZone::Battlefield,
+            &[Instruction::PutSourceInLibrary {
+                origin: crate::engine::Zone::Battlefield,
+                position: LibraryPosition::TOP,
             }],
         ),
     ],

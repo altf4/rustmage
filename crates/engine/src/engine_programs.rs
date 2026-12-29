@@ -8464,23 +8464,6 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::TopLibrary | Instruction::BottomLibrary => {
-                    for bound in &item.targets {
-                        if self.valid_library_target(&item, *bound) {
-                            self.move_target_to_library(
-                                item.source
-                                    .ok_or("instruction requires an object source")?
-                                    .object,
-                                bound.object.ok_or("object")?,
-                                if instruction == Instruction::TopLibrary {
-                                    LibraryDestination::Top
-                                } else {
-                                    LibraryDestination::Bottom
-                                },
-                            );
-                        }
-                    }
-                }
                 Instruction::PreventNextSourceDamageToController { color } => {
                     if self.choose_source_prevention_recipients(color, false) {
                         return Ok(());
@@ -8655,49 +8638,17 @@ impl Game {
                 Instruction::ShuffleSourceAndTargetIntoLibraries => {
                     self.shuffle_source_and_target_into_libraries(&item)
                 }
-                Instruction::OwnerLibrary => {
-                    if self.start_target_library(&item, false) {
+                Instruction::OwnerLibrary(choice) => {
+                    if self.start_target_library(&item,choice) {
                         return Ok(());
                     }
                 }
-                Instruction::OwnerLibraryTopOrBottomDamage(amount) => {
-                    if self.start_target_library_damage(&item, amount) {
-                        return Ok(());
-                    }
+                Instruction::PutTargetsInLibrary(position) => {
+                    self.put_targets_in_library(&item,position);
                 }
-                Instruction::OwnerLibrarySecondFromTop => {
-                    if self.start_target_library(&item, true) {
-                        return Ok(());
-                    }
+                Instruction::PutSourceInLibrary{origin,position} => {
+                    self.put_source_at_library_position(&item,origin,position);
                 }
-                Instruction::OwnerLibraryNthFromTop(n) => self.put_targets_nth_from_top(&item, n),
-                Instruction::PutSourceThirdFromTop => self.put_source_at_library_position(
-                    &item,
-                    Zone::Battlefield,
-                    LibraryDestination::NthFromTop(3),
-                ),
-                Instruction::PutStackSourceNthFromTop(n) => {
-                    if !item.is_copy {
-                        self.put_source_at_library_position(
-                            &item,
-                            Zone::Stack,
-                            LibraryDestination::NthFromTop(n),
-                        );
-                    }
-                }
-                Instruction::PutGraveyardSourceNthFromTop(n) => self
-                    .put_source_at_library_position(
-                        &item,
-                        Zone::Graveyard,
-                        LibraryDestination::NthFromTop(n),
-                    ),
-                Instruction::PutGraveyardSourceSecondFromTop => self
-                    .put_source_at_library_position(
-                        &item,
-                        Zone::Graveyard,
-                        LibraryDestination::SecondFromTop,
-                    ),
-                Instruction::PutSourceOnLibraryBottom => self.put_source_on_library_bottom(&item),
                 Instruction::TakeCreaturesUntilEndTurn => self.take_creatures(&item),
                 Instruction::ChooseManaValueParityDestroyOthers
                 | Instruction::ChooseManaValueParityDestroyCreatures
@@ -10497,21 +10448,6 @@ impl Game {
                     {
                         let controller = self.state.objects[grant.grantor.card as usize].controller;
                         self.sacrifice_batch(&[(controller, grant.grantor.card)]);
-                    }
-                }
-                Instruction::PutSourceOnLibraryTop { origin } => {
-                    let zone = match origin {
-                        TargetZone::Battlefield => Zone::Battlefield,
-                        TargetZone::Graveyard => Zone::Graveyard,
-                    };
-                    let source = item.source.ok_or("instruction requires an object source")?;
-                    if self.object_ref(source.id) == source.object
-                        && self.state.objects[source.id as usize].zone == zone
-                    {
-                        let _ = self.move_object_to_library_position(
-                            source.object,
-                            LibraryDestination::Top,
-                        );
                     }
                 }
                 Instruction::ReturnSourceBlankWithHaste => {

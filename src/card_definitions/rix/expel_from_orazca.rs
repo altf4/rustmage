@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::may(2),
-            Instruction::TopLibrary,
+            Instruction::PutTargetsInLibrary(LibraryPosition::TOP),
             Instruction::Skip(1),
             Instruction::RETURN_TO_HAND,
         ],

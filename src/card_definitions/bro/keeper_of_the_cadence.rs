@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ARTIFACT_KIND | INSTANT_OR_SORCERY,
             TargetRelation::Any,
         )),
-        &[Instruction::BottomLibrary],
+        &[Instruction::PutTargetsInLibrary(LibraryPosition::Bottom)],
     )],
     ..CardRules::EMPTY
 };

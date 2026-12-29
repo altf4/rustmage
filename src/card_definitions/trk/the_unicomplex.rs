@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Put target creature card from your graveyard on top of your library.",
                 targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
-                program: &[Instruction::TopLibrary],
+                program: &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
             },
             SpellMode::untargeted("Surveil 1.", &[Instruction::surveil(1)]),
         ])],

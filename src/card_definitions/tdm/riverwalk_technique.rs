@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "The owner of target nonland permanent puts it on their choice of the top or bottom of their library.",
             targets: one(TargetRule::NONLAND_PERMANENT),
-            program: &[Instruction::OwnerLibrary],
+            program: &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
         },
         SpellMode {
             text: "Counter target noncreature spell.",

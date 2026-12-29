@@ -6,7 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::TAP
         },
         TargetPlan::up_to(1, TargetRule::in_your_graveyard(0)),
-        &[Instruction::BottomLibrary, Instruction::draw(1)],
+        &[
+            Instruction::PutTargetsInLibrary(LibraryPosition::Bottom),
+            Instruction::draw(1),
+        ],
     )],
     ..CardRules::EMPTY
 };

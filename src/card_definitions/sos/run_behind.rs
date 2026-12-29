@@ -1,5 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::OwnerLibrary]),
+    effect: Effect::Spell(
+        one(TargetRule::CREATURE),
+        &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
+    ),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

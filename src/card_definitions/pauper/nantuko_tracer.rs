@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[Instruction::may(1), Instruction::BottomLibrary],
+        program: &[
+            Instruction::may(1),
+            Instruction::PutTargetsInLibrary(LibraryPosition::Bottom),
+        ],
     }],
     ..CardRules::EMPTY
 };

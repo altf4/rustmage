@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     predicate: &TargetPredicate::HasCounter(CounterKind::Rejection),
                 },
             ),
-            program: &[Instruction::OwnerLibrary],
+            program: &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
         },
     ],
     ..CardRules::EMPTY

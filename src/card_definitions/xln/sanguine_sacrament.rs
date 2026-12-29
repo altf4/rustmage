@@ -9,7 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     factor: 2,
                 },
             ),
-            Instruction::PutSourceOnLibraryBottom,
+            Instruction::PutSourceInLibrary {
+                origin: crate::engine::Zone::Stack,
+                position: LibraryPosition::Bottom,
+            },
         ],
     ),
     extras: &CardExtras {

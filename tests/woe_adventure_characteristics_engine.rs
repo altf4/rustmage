@@ -37,7 +37,7 @@ const RETURN_EXILED_ADVENTURE: CardRules = CardRules {
 const BOTTOM_EXILED_ADVENTURE: CardRules = CardRules {
     effect: Effect::Spell(
         adventure_targets(&OTHER_EXILE),
-        &[Instruction::BottomLibrary],
+        &[Instruction::PutTargetsInLibrary(LibraryPosition::Bottom)],
     ),
     ..CardRules::EMPTY
 };

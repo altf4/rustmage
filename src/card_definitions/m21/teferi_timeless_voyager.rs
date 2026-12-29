@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: ActivationCost::loyalty(-3),
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::TopLibrary],
+            program: &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
             ..LOYALTY
         },
         ActivatedAbility {

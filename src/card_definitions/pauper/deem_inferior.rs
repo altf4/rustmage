@@ -1,7 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::NONLAND_PERMANENT),
-        &[Instruction::OwnerLibrarySecondFromTop],
+        &[Instruction::OwnerLibrary(
+            OwnerLibraryChoice::SecondOrBottom,
+        )],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,

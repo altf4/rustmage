@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 excluded: None,
             },
         ),
-        program: &[Instruction::BottomLibrary],
+        program: &[Instruction::PutTargetsInLibrary(LibraryPosition::Bottom)],
     }],
     ..CardRules::EMPTY
 };

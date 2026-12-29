@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
             },
             one(TargetRule::YOUR_CREATURE),
-            &[Instruction::TopLibrary],
+            &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
         ),
         ActivatedAbility::battlefield(
             ActivationCost {

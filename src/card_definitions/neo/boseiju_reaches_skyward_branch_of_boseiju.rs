@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(LAND_KIND)),
-            program: &[Instruction::TopLibrary],
+            program: &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
         },
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 3 },

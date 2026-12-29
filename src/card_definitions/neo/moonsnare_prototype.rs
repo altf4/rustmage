@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Blue]))
                 },
                 one(TargetRule::NONLAND_PERMANENT),
-                &[Instruction::OwnerLibrary],
+                &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
             )
         },
     ],

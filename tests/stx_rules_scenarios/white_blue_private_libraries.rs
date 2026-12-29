@@ -19,7 +19,9 @@ const REVEAL: CardRules = CardRules {
 const BURY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::OwnerLibraryNthFromTop(2)],
+        &[Instruction::PutTargetsInLibrary(LibraryPosition::FromTop(
+            2,
+        ))],
     ),
     ..CardRules::EMPTY
 };

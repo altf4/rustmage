@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 2,
             },
             Instruction::may(1),
-            Instruction::TopLibrary,
+            Instruction::PutTargetsInLibrary(LibraryPosition::TOP),
             Instruction::IfDieResult {
                 minimum: 10,
                 maximum: 20,

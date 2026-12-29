@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::graveyard(0, TargetRelation::Opponent)),
-        program: &[Instruction::BottomLibrary],
+        program: &[Instruction::PutTargetsInLibrary(LibraryPosition::Bottom)],
     }],
     activated: &[ActivatedAbility::cycling_with(
         ManaCost::with_symbols(1, &[ChoiceColor::White]),

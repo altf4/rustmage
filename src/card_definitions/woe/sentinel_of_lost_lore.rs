@@ -24,7 +24,7 @@ const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Put an exiled Adventure card you don't own on the bottom of its owner's library",
         targets: TargetPlan::Single(FOREIGN_ADVENTURE),
-        program: &[Instruction::BottomLibrary],
+        program: &[Instruction::PutTargetsInLibrary(LibraryPosition::Bottom)],
     },
     SpellMode {
         text: "Exile a player's graveyard",
@@ -37,7 +37,7 @@ const MODES: &[SpellMode] = &[
         program: &[
             Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
-            Instruction::BottomLibrary,
+            Instruction::PutTargetsInLibrary(LibraryPosition::Bottom),
         ],
     },
     SpellMode {
@@ -53,7 +53,7 @@ const MODES: &[SpellMode] = &[
         text: "Put the other exiled Adventure card on the bottom and exile a player's graveyard",
         targets: TargetPlan::Groups(&[FOREIGN_ADVENTURE, GRAVEYARD_OWNER]),
         program: &[
-            Instruction::BottomLibrary,
+            Instruction::PutTargetsInLibrary(LibraryPosition::Bottom),
             Instruction::SelectGroup(1),
             EXILE_GRAVEYARD,
         ],
@@ -64,7 +64,7 @@ const MODES: &[SpellMode] = &[
         program: &[
             Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
-            Instruction::BottomLibrary,
+            Instruction::PutTargetsInLibrary(LibraryPosition::Bottom),
             Instruction::SelectGroup(2),
             EXILE_GRAVEYARD,
         ],

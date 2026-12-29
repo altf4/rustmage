@@ -34,7 +34,7 @@ const LIBRARY: CardRules = CardRules {
             TargetRule::SPELL,
             TargetRule::CREATURE,
         ]))),
-        &[Instruction::OwnerLibrary],
+        &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
     ),
     ..CardRules::EMPTY
 };

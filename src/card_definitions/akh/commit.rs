@@ -4,7 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetRule::SPELL,
             TargetRule::NONLAND_PERMANENT,
         ])),
-        &[Instruction::OwnerLibraryNthFromTop(2)],
+        &[Instruction::PutTargetsInLibrary(LibraryPosition::FromTop(
+            2,
+        ))],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(17557)),

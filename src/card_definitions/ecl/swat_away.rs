@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetRule::SPELL,
             TargetRule::CREATURE,
         ])),
-        &[Instruction::OwnerLibrary],
+        &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
     ),
     static_groups: GROUPS,
     ..CardRules::EMPTY

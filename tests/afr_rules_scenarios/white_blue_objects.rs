@@ -322,7 +322,7 @@ const PERSUASION: CardRules = CardRules {
                 maximum: 19,
                 skip: 1,
             },
-            Instruction::OwnerLibrary,
+            Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom),
             Instruction::IfDieResult {
                 minimum: 20,
                 maximum: 20,

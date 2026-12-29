@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[
-            Instruction::BottomLibrary,
+            Instruction::PutTargetsInLibrary(LibraryPosition::Bottom),
             Instruction::If {
                 guard: StepGuard::at_most(
                     StatValue::Count(CountFilter {

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(generic(2))
         },
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[Instruction::BottomLibrary],
+        program: &[Instruction::PutTargetsInLibrary(LibraryPosition::Bottom)],
         ..ACTIVATION
     }],
     ..CardRules::EMPTY

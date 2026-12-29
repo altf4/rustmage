@@ -24,7 +24,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     activated: &[ActivatedAbility {
         cost: ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
-        program: &[Instruction::PutSourceThirdFromTop],
+        program: &[Instruction::PutSourceInLibrary {
+            origin: crate::engine::Zone::Battlefield,
+            position: LibraryPosition::FromTop(3),
+        }],
         ..ACTIVATION
     }],
     ..CardRules::EMPTY

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Colors(colors::RED | colors::GREEN),
         }),
-        program: &[Instruction::TopLibrary],
+        program: &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
     }],
     ..CardRules::EMPTY
 };

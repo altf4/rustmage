@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ),
         &[
-            Instruction::TopLibrary,
+            Instruction::PutTargetsInLibrary(LibraryPosition::TOP),
             Instruction::may(1),
             Instruction::SearchLibraryAndOrGraveyardToHand(SearchFilter::Name(
                 "Dovin, Architect of Law",

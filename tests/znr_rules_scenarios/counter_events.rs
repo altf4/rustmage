@@ -62,8 +62,9 @@ const GRAVEYARD_OBSERVER: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Graveyard), 1),
-            Instruction::PutSourceOnLibraryTop {
-                origin: TargetZone::Graveyard,
+            Instruction::PutSourceInLibrary {
+                origin: Zone::Graveyard,
+                position: LibraryPosition::TOP,
             },
         ],
     }],

@@ -476,32 +476,55 @@ fn stock_up_keeps_the_look_private_selects_two_and_orders_the_other_three_with_r
 
 #[test]
 fn trip_up_lets_the_owner_choose_top_or_bottom_even_under_foreign_control() {
-    for destination in [LibraryDestination::Top, LibraryDestination::Bottom] {
-        let mut g = scenario(Player::P0);
-        let target = put(&mut g, Player::P1, "Swiftfoot Boots", Zone::Battlefield);
-        g.state.objects[target as usize].controller = Player::P0;
-        let source = put(&mut g, Player::P0, "Trip Up", Zone::Hand);
-        cast(&mut g, source, Some(Target::Card(target)));
-        reach_choice(&mut g);
-        assert_eq!(g.actor(), Some(Player::P1));
-        let object = g.object_ref(target);
-        act(
-            &mut g,
-            Action::ChooseLibraryDestination {
-                object,
-                destination,
-            },
-        );
-        drain(&mut g);
-        assert_eq!(g.object_view(target).zone, Zone::Library);
-        let library = &g.state.players[1].library;
-        assert_eq!(
-            if destination == LibraryDestination::Top {
-                library.last()
+    for (name, upper, damage) in [
+        ("Trip Up", LibraryDestination::Top, 0),
+        ("Clash of Elements", LibraryDestination::Top, 2),
+        ("Deem Inferior", LibraryDestination::SecondFromTop, 0),
+    ] {
+        for destination in [upper, LibraryDestination::Bottom] {
+            let mut g = scenario(Player::P0);
+            let target = put(&mut g, Player::P1, "Swiftfoot Boots", Zone::Battlefield);
+            g.state.objects[target as usize].controller = Player::P0;
+            let source = put(&mut g, Player::P0, name, Zone::Hand);
+            cast(&mut g, source, Some(Target::Card(target)));
+            reach_choice(&mut g);
+            assert_eq!(g.actor(), Some(Player::P1));
+            let object = g.object_ref(target);
+            reject(
+                &mut g,
+                Action::ChooseLibraryDestination {
+                    object,
+                    destination: if upper == LibraryDestination::Top {
+                        LibraryDestination::SecondFromTop
+                    } else {
+                        LibraryDestination::Top
+                    },
+                },
+            );
+            act(
+                &mut g,
+                Action::ChooseLibraryDestination {
+                    object,
+                    destination,
+                },
+            );
+            drain(&mut g);
+            assert_eq!(g.object_view(target).zone, Zone::Library);
+            let library = &g.state.players[1].library;
+            let ix = match destination {
+                LibraryDestination::Top => library.len() - 1,
+                LibraryDestination::SecondFromTop => library.len() - 2,
+                LibraryDestination::Bottom => 0,
+                _ => unreachable!(),
+            };
+            assert_eq!(library[ix], target);
+            let loss = if destination == LibraryDestination::Top {
+                damage
             } else {
-                library.first()
-            },
-            Some(&target)
-        );
+                0
+            };
+            assert_eq!(g.state.players[1].life, 20 - loss, "{name}");
+            assert_eq!(g.state.players[0].life, 20);
+        }
     }
 }

@@ -597,8 +597,9 @@ const CRAFT_SOURCE: CardRules = CardRules {
 const TOP_SOURCE: CardRules = CardRules {
     activated: &[source_action(
         false,
-        &[Instruction::PutSourceOnLibraryTop {
-            origin: TargetZone::Battlefield,
+        &[Instruction::PutSourceInLibrary {
+            origin: Zone::Battlefield,
+            position: LibraryPosition::TOP,
         }],
     )],
     ..CRAFT_SOURCE
