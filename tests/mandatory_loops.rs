@@ -135,7 +135,7 @@ fn inert_departed_entry_history_does_not_create_an_escape_from_the_closed_cycle(
 
 #[test]
 fn entry_history_damage_replacement_observer_excludes_the_closed_loop_proof() {
-    use rustmage_core::cards::authored::{CardExtras, CardRules};
+    use rustmage_core::cards::authored::CardRules;
     use rustmage_core::cards::*;
     const REPLACEMENT: ReplacementSpec = ReplacementSpec::DoubleEnteredCreatureDamage;
     const NERIV: CardRules = CardRules {
@@ -161,7 +161,7 @@ fn entry_history_damage_replacement_observer_excludes_the_closed_loop_proof() {
 
 #[test]
 fn a_spell_that_gets_cheaper_after_artifact_entries_can_interrupt_a_cycle() {
-    use rustmage_core::cards::authored::{CardExtras, CardRules};
+    use rustmage_core::cards::authored::CardRules;
     use rustmage_core::cards::*;
 
     const REDUCTION: SpellReduction = SpellReduction {
