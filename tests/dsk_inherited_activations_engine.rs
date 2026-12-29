@@ -773,8 +773,7 @@ fn inherited_link_action(game: &Game, source: CardId, donor: CardId, ability: u1
     )
 }
 
-#[test]
-fn inherited_crew_requires_an_untapped_pilot_other_than_the_mimic() {
+fn mimic_and_animated_buggy() -> (Game, CardId, CardId, Action) {
     let mut game = scenario(PLAYER);
     let mimic = put(
         &mut game,
@@ -796,6 +795,12 @@ fn inherited_crew_requires_an_untapped_pilot_other_than_the_mimic() {
     settle(&mut game);
     assert!(game.is_creature(buggy));
 
+    (game, mimic, buggy, printed)
+}
+
+#[test]
+fn inherited_crew_requires_an_untapped_pilot_other_than_the_mimic() {
+    let (mut game, mimic, buggy, printed) = mimic_and_animated_buggy();
     // The animated vehicle can crew Marvin, but cannot crew itself.
     reject(&mut game, printed.clone());
     let copied = inherited_link_action(&game, mimic, buggy, 1);
@@ -818,8 +823,7 @@ fn inherited_crew_requires_an_untapped_pilot_other_than_the_mimic() {
     assert!(menu.contains(&copied));
 }
 
-#[test]
-fn inherited_saddle_requires_enough_combined_power_without_the_mimic() {
+fn mimic_and_tapped_beaver() -> (Game, CardId, CardId, Action) {
     let mut game = scenario(PLAYER);
     let mimic = put(
         &mut game,
@@ -836,6 +840,12 @@ fn inherited_saddle_requires_enough_combined_power_without_the_mimic() {
     settle(&mut game);
     assert!(game.object_view(beaver).tapped);
 
+    (game, mimic, beaver, copied)
+}
+
+#[test]
+fn inherited_saddle_requires_enough_combined_power_without_the_mimic() {
+    let (mut game, _, _, copied) = mimic_and_tapped_beaver();
     // The two-power Cub alone is short of saddle 3, even with Marvin untapped.
     let bear = put(&mut game, PLAYER, "Bear Cub", Zone::Battlefield);
     assert!(!game.legal_actions().contains(&copied));
@@ -850,6 +860,96 @@ fn inherited_saddle_requires_enough_combined_power_without_the_mimic() {
     act(&mut game, Action::FinishSaddle);
     settle(&mut game);
     assert!(game.object_view(bear).tapped && game.object_view(elf).tapped);
+}
+
+#[test]
+fn inherited_saddle_only_uses_interface_aces_toughness_for_a_mount() {
+    let (mut game, mimic, beaver, copied) = mimic_and_tapped_beaver();
+    let ace = put(&mut game, PLAYER, "Interface Ace", Zone::Battlefield);
+    let object = game.object_ref(ace);
+    assert!(!game.legal_actions().contains(&copied));
+    reject(&mut game, copied.clone());
+
+    // The tapped Beaver is still a Mount. The Ace can saddle it alone.
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: beaver,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(&mut game, Action::ChooseSaddler { object });
+    act(&mut game, Action::FinishSaddle);
+    settle(&mut game);
+    assert!(game.is_saddled(game.object_ref(beaver)));
+    assert!(!game.object_view(ace).tapped);
+
+    put(&mut game, PLAYER, "Maskwood Nexus", Zone::Battlefield);
+    assert!(game.has_subtype(mimic, "Mount"));
+    assert!(game.legal_actions().contains(&copied));
+    act(&mut game, copied);
+    act(&mut game, Action::ChooseSaddler { object });
+    act(&mut game, Action::FinishSaddle);
+    settle(&mut game);
+    assert!(game.object_view(ace).tapped);
+}
+
+#[test]
+fn inherited_saddle_gives_the_vaulter_trigger_only_for_an_actual_mount() {
+    for mount in [false, true] {
+        let mut game = scenario(PLAYER);
+        let mimic = put(
+            &mut game,
+            PLAYER,
+            "Marvin, Murderous Mimic",
+            Zone::Battlefield,
+        );
+        let donor = put(&mut game, PLAYER, "Giant Beaver", Zone::Battlefield);
+        let rider = put(&mut game, PLAYER, "Canyon Vaulter", Zone::Battlefield);
+        if mount {
+            put(&mut game, PLAYER, "Maskwood Nexus", Zone::Battlefield);
+        }
+        let action = inherited_link_action(&game, mimic, donor, 0);
+        act(&mut game, action);
+        let object = game.object_ref(rider);
+        act(&mut game, Action::ChooseSaddler { object });
+        act(&mut game, Action::FinishSaddle);
+        assert!(game.object_view(rider).tapped);
+        assert_eq!(game.saddle_contributors(game.object_ref(mimic)), &[object]);
+        assert_eq!(game.state.stack.len(), if mount { 2 } else { 1 });
+        settle(&mut game);
+        assert!(game.is_saddled(game.object_ref(mimic)));
+        assert_eq!(game.keywords(mimic).contains(Keywords::FLYING), mount);
+    }
+}
+
+#[test]
+fn inherited_crew_of_a_mount_does_not_trigger_vehicle_bonuses() {
+    let (mut game, mimic, buggy, printed) = mimic_and_animated_buggy();
+    put(&mut game, PLAYER, "Maskwood Nexus", Zone::Battlefield);
+    assert!(game.has_subtype(mimic, "Mount"));
+    assert!(!game.has_subtype(mimic, "Vehicle"));
+    let copied = inherited_link_action(&game, mimic, buggy, 1);
+    for (action, recipient, vehicle) in [(copied, mimic, false), (printed, buggy, true)] {
+        let pilot = put(&mut game, PLAYER, "Reckless Velocitaur", Zone::Battlefield);
+        let object = game.object_ref(pilot);
+        let power = stats(&game, recipient).0;
+        act(&mut game, action);
+        act(&mut game, Action::ChooseCrewer { object });
+        act(&mut game, Action::FinishCrew);
+        assert!(game.object_view(pilot).tapped);
+        assert_eq!(game.state.stack.len(), if vehicle { 2 } else { 1 });
+        settle(&mut game);
+        assert_eq!(
+            game.keywords(recipient).contains(Keywords::TRAMPLE),
+            vehicle
+        );
+        assert_eq!(
+            stats(&game, recipient).0,
+            power + if vehicle { 2 } else { 0 }
+        );
+    }
 }
 
 fn queue_inherited_exile(game: &mut Game, source: CardId, donor: CardId, victim: CardId) {

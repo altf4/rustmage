@@ -736,7 +736,8 @@ pub(super) trait CharacteristicWorld {
             ) || (subject == crew::ContributorSubject::Vehicle
                 && matches!(fragment, StaticAbilityFragment::CrewVehiclesWithToughness))
         };
-        if self.definition(card).static_fragments().any(uses_toughness)
+        if subject != crew::ContributorSubject::Other
+            && self.definition(card).static_fragments().any(uses_toughness)
             && query.continuous_fragment_available(card, uses_toughness)
         {
             return (query.stats(card).toughness, 0);

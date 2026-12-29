@@ -164,6 +164,39 @@ fn smoke_play_leaves_repeatable_team_boosts_available_to_the_player() {
 }
 
 #[test]
+fn smoke_play_tracks_printed_and_inherited_team_boosts_separately() {
+    use crate::support::{act, pay, put, scenario, settle, stats};
+    use rustmage::{Action, Player, Zone, policy};
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let mimic = put(
+        &mut game,
+        player,
+        "Marvin, Murderous Mimic",
+        Zone::Battlefield,
+    );
+    let pegasus = put(&mut game, player, "Shatterwing Pegasus", Zone::Battlefield);
+    game.state.players[player.index()].mana = [20, 0, 0, 0, 0, 0];
+    let pick = |game: &rustmage::Game| {
+        let menu = game.legal_actions();
+        menu[policy::smoke_index(game, &menu)].clone()
+    };
+    let first = pick(&game);
+    assert!(matches!(first, Action::Activate { card, .. } if card == pegasus));
+    act(&mut game, first);
+    let copied = pick(&game);
+    assert!(
+        matches!(copied, Action::AnnounceInheritedAbility { source, .. } if source == game.object_ref(mimic))
+    );
+    act(&mut game, copied.clone());
+    pay(&mut game);
+    assert!(game.legal_actions().contains(&copied));
+    assert_eq!(pick(&game), Action::Pass);
+    settle(&mut game);
+    assert_eq!(stats(&game, mimic), (4, 4));
+}
+
+#[test]
 fn smoke_play_does_not_repeat_an_unfunded_attack_after_cancellation() {
     use crate::support::{put, scenario};
     use rustmage::{Action, Player, Step, Zone, policy};

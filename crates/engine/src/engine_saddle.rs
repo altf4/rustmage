@@ -381,22 +381,14 @@ impl Game {
         self.state.pending = Pending::PayCosts { player: actor };
     }
     pub(super) fn finish_paid_saddle(&mut self, item: SpellView, selected: Vec<ObjectRef>) {
-        let mount = item
-            .source
-            .or_rollback("Saddle has an object source")
-            .object;
+        let source = item.source.or_rollback("Saddle has an object source");
         if !selected.is_empty() {
-            // CR 702.171c: the tap cost relates the two incarnations even
-            // when the activation never resolves or the mount leaves play.
-            let history = &mut self.saddle_history_mut(mount).contributors;
+            // CR 702.171c relates the rider to any permanent it saddles,
+            // even if the activation never resolves or the permanent leaves.
+            let history = &mut self.saddle_history_mut(source.object).contributors;
             crew_participants::remember_paid_contributors(history, &selected);
         }
-        self.tap_objects_as(
-            item.controller,
-            &selected.iter().map(|r| r.card).collect::<Vec<_>>(),
-        );
-        let participants = self.capture_crew_saddle_participants(&selected);
-        self.queue_crew_saddle_participant_triggers(participants, mount);
+        self.tap_crew_saddle_participants(item.controller, source, &selected, "Mount");
         self.state.priority = item.controller;
         self.push_stack_item(item);
         self.state.pending = Pending::Priority;

@@ -106,6 +106,29 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
     AttackAttempts::default().smoke_index_from_observation(observation, actions)
 }
 
+// Match the use record of the specific activation. A creature inheriting
+// an ability does not share the donor's printed activation bit.
+fn used_activation(observation: &Observation, action: &Action) -> Option<&'static [Instruction]> {
+    let (definition, index) = match *action {
+        Action::Activate { card, ability, .. }
+        | Action::BeginActivate { card, ability, .. }
+        | Action::AnnounceActivate { card, ability, .. } => {
+            let object = observation.objects.iter().find(|o| o.id == card)?;
+            let bit = 1u64.checked_shl(u32::from(ability))?;
+            (object.used_abilities & bit != 0).then_some((object.card, ability))?
+        }
+        Action::AnnounceInheritedAbility { source, slot, .. } => {
+            let row = observation
+                .inherited_abilities
+                .iter()
+                .find(|r| r.source == source && r.slot == slot && r.used)?;
+            (row.definition, row.ability)
+        }
+        _ => return None,
+    };
+    Some(definition.activations().get(usize::from(index))?.program)
+}
+
 fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttempts) -> usize {
     let Some(actor) = observation.actor else {
         return actions.len();
@@ -290,12 +313,8 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
     let score = |action: &Action| -> i128 {
         // Re-equipping for free or spending a huge pool on repeated team
         // boosts can consume an entire game budget. Try each once per turn.
-        if let Action::Activate { card, ability, .. }
-        | Action::BeginActivate { card, ability, .. }
-        | Action::AnnounceActivate { card, ability, .. } = action
-            && let Some(object) = observation.objects.iter().find(|o| o.id == *card)
-            && let Some(activation) = object.card.activations().get(usize::from(*ability))
-            && activation.program.iter().any(|instruction| {
+        if let Some(program) = used_activation(observation, action)
+            && program.iter().any(|instruction| {
                 matches!(
                     instruction,
                     Instruction::AttachSource
@@ -307,8 +326,6 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
                         }
                 )
             })
-            && u32::from(*ability) < u64::BITS
-            && object.used_abilities & (1u64 << ability) != 0
         {
             return -10;
         }

@@ -1,4 +1,5 @@
 //! Committed Crew/Saddle contribution events retain post-tap effective abilities.
+use super::ability_world::CharacteristicWorld;
 use super::*;
 
 pub(super) fn remember_paid_contributors(history: &mut Vec<ObjectRef>, contributors: &[ObjectRef]) {
@@ -15,7 +16,7 @@ pub(super) fn remember_paid_contributors(history: &mut Vec<ObjectRef>, contribut
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn capture_crew_saddle_participants(
+    fn capture_crew_saddle_participants(
         &self,
         selected: &[ObjectRef],
     ) -> Vec<(ObjectView, Option<AttachmentTriggerView>)> {
@@ -57,12 +58,23 @@ impl Game {
             .collect()
     }
 
-    pub(super) fn queue_crew_saddle_participant_triggers(
+    pub(super) fn tap_crew_saddle_participants(
         &mut self,
-        sources: Vec<(ObjectView, Option<AttachmentTriggerView>)>,
-        recipient: ObjectRef,
+        actor: Player,
+        source: StackSourceView,
+        selected: &[ObjectRef],
+        subtype: &str,
     ) {
-        for (source, grant) in sources {
+        self.tap_objects_as(actor, &selected.iter().map(|r| r.card).collect::<Vec<_>>());
+        // Paying an inherited ability still taps its contributors. The
+        // pilots' triggers specifically require a Vehicle or a Mount, so
+        // check the recipient's types, not the donor's printed definition.
+        let recipient = source.object;
+        if !self.crew_saddle_subject_matches(recipient, subtype, source.facts.has_subtype(subtype))
+        {
+            return;
+        }
+        for (source, grant) in self.capture_crew_saddle_participants(selected) {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 if ability.condition.event() == TriggerCondition::SelfCrewsOrSaddles
                     && self.queue_trigger_from(&source, index, grant.map(Box::new))
