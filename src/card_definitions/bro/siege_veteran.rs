@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,

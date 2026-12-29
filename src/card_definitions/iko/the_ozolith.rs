@@ -14,10 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceHasCounters,
+                event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::may(1), Instruction::MoveAllCountersFromSource],

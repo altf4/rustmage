@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card::from_catalogue_id(8985), 1)],
     }],

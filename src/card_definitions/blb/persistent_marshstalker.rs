@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: Some(7),
                     maximum: None,
                 },
-                event: &TriggerCondition::ControlledSubtypeAttackDeclaration("Rat"),
+                event: &TriggerCondition::attack_with(1, AttackerFilter::Subtype("Rat")),
             },
         },
         targets: TargetPlan::NONE,

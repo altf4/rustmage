@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::SourceEnteredKicked(false),
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::EACH_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::SacrificeSource],

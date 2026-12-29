@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main1,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_FIRST_MAIN,
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[
             Instruction::exile_checking_type(2),

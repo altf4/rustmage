@@ -1,11 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: one(object(16)),
         program: &[
             Instruction::may(1),

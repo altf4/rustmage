@@ -46,7 +46,6 @@ const CROWD: CardRules = CardRules {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::Main1,
             relation: CastRelation::Any,
-            guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
         program: &[

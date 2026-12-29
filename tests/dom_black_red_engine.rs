@@ -354,14 +354,13 @@ const BOMBARDMENT: CardRules = CardRules {
             program: BOMBARDMENT_ENTRY,
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::Expression {
                     value: StatValue::OpposingPermanentsWithCounter(CounterKind::Aim),
                     minimum: Some(2),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::DestroyRandomOpposingPermanentWithCounter(
@@ -577,11 +576,7 @@ fn mandatory_other_creature_sacrifice_uses_the_unable_branch_only_when_it_fails(
     const DEMON: CardRules = CardRules {
         effect: Effect::Creature(6, 6),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ChooseObjects {
@@ -894,11 +889,7 @@ const KICKED_PERMANENT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::SourceEnteredKicked(false),
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::EACH_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::SacrificeSource],
@@ -1467,11 +1458,7 @@ fn attached_token_quantity_uses_live_or_departure_facts_and_exiles_only_created_
         effect: Effect::Creature(3, 2),
         triggers: &[
             TriggeredAbility {
-                condition: TriggerCondition::AtStep {
-                    step: TriggerStep::BeginCombat,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
                 targets: TargetPlan::NONE,
                 program: &[Instruction::CreateTemporaryTokensThenCleanup {
                     token: Card::DrakeToken,

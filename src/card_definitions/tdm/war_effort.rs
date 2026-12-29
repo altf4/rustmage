@@ -16,11 +16,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YouAttack,
         targets: TargetPlan::NONE,
         program: &[Instruction::Mobilize {
             token: Card(5255),

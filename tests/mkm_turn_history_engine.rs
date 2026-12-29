@@ -246,10 +246,9 @@ fn pass_pair(game: &mut Game) {
 const COMBAT_UPKEEP: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::NoCombatDamageSinceLastOwnTurn,
+            event: &TriggerCondition::YOUR_UPKEEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(3)],

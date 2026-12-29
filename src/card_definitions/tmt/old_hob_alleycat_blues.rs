@@ -35,11 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateHastyTokensDestroyedAtEnd {
             token: Card(5245),

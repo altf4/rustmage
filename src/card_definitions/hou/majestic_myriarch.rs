@@ -25,11 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::DynamicStats(MYRIARCH_STATS)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::GrantSourceKeywordsFromControlledCreatures(
             Keywords::FLYING.union(Keywords::FIRST_STRIKE.union(Keywords::DOUBLE_STRIKE.union(

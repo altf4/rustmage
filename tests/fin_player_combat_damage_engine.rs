@@ -30,7 +30,6 @@ const QUEST: CardRules = CardRules {
             event: &TriggerCondition::AtStep {
                 step: TriggerStep::EndCombat,
                 relation: CastRelation::You,
-                guard: StepGuard::Always,
             },
         },
         targets: TargetPlan::NONE,

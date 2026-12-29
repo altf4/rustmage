@@ -201,11 +201,7 @@ fn other_enchantments_get_upkeep_triggers_for_their_own_controllers() {
             fragments: &[StaticAbilityFragment::OtherEnchantmentStepTrigger(0)],
         }],
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            }),
+            condition: TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],
         }],

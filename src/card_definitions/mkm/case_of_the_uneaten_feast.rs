@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YOUR_END_STEP,
                 guard: StepGuard::UnsolvedLifeGainedAtLeast(5),
             },
             targets: TargetPlan::NONE,

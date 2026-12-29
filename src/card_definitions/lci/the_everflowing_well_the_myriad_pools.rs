@@ -25,10 +25,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: DESCEND_EIGHT,
+                event: &TriggerCondition::YOUR_UPKEEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::TransformSource],

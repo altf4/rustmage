@@ -2,14 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Threshold {
                 value: StepValue::GreatestCreaturePower,
                 minimum: Some(4),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(

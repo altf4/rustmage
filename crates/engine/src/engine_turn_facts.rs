@@ -786,7 +786,6 @@ fn condition_uses_facts(condition: TriggerCondition) -> bool {
         .clauses()
         .take_while(|c| !matches!(c, TriggerCondition::CopiedTemplate(_)))
         .any(|clause| match clause {
-            TriggerCondition::AtStep { guard, .. } => guard_uses_facts(guard),
             TriggerCondition::SpellCast {
                 filter: CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked,
                 ..

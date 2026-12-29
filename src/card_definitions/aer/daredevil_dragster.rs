@@ -8,10 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::EndCombat,
-            relation: CastRelation::Any,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::SourceDeclaredAttackOrBlockThisCombat,
+            event: &TriggerCondition::AtStep {
+                step: TriggerStep::EndCombat,
+                relation: CastRelation::Any,
+            },
         },
         targets: TargetPlan::NONE,
         program: &[

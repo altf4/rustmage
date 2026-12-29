@@ -164,11 +164,7 @@ const LAND_OR_SPELL: CardRules = CardRules {
             program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::NONE,
             program: &[Instruction::SetControllerLifeToHalfStarting],
         },

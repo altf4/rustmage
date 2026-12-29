@@ -7,14 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::create_tokens(Card(6681), 2)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::Expression {
                     value: StatValue::OpponentPoisonCounters,
                     minimum: Some(3),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_UPKEEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::DrawChosenCreatureToxic],

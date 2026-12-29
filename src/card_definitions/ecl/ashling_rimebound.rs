@@ -17,20 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: MANA,
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Main1,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_FIRST_MAIN,
             targets: TargetPlan::NONE,
             program: MANA,
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Main1,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_FIRST_MAIN,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::MayPayMana {

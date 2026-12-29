@@ -2,9 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::TRAMPLE,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::Any,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::ControlledCreaturePowerAtLeast {
                     minimum: 4,
@@ -13,6 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: Some(1),
                 maximum: None,
             },
+            event: &TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::grow(Subject::Source, 1, 1)],

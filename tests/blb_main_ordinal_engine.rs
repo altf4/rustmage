@@ -10,10 +10,9 @@ const SECOND_MAIN: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::SecondMainPhase,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::Main2,
-                relation: CastRelation::You,
+            event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::OpponentLostLife,
+                event: &TriggerCondition::YOUR_SECOND_MAIN,
             },
         },
         targets: TargetPlan::NONE,

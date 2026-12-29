@@ -42,9 +42,7 @@ const DEATH_OBSERVER: CardRules = CardRules {
 const FLYING_ATTACKS: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(
-            Keywords::FLYING,
-        ),
+        condition: TriggerCondition::attack_with(1, AttackerFilter::Keywords(Keywords::FLYING)),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],
@@ -72,11 +70,7 @@ const COMPANION_ATTACKS: CardRules = CardRules {
 const FRONT: &str = "Brigid, Clachan's Heart";
 const BACK: &str = "Brigid, Doun's Mind";
 const OPTIONAL: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::AtStep {
-        step: TriggerStep::Upkeep,
-        relation: CastRelation::You,
-        guard: StepGuard::Always,
-    },
+    condition: TriggerCondition::YOUR_UPKEEP,
     targets: TargetPlan::NONE,
     program: &[
         Instruction::may_if(OptionalCondition::TransformableSource, 2),

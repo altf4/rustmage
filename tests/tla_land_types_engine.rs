@@ -56,11 +56,7 @@ const ANIMATE_AT_COMBAT: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: TargetPlan::Single(TargetSpec {
                 rule: TargetRule::your_permanent(2),
                 min: 0,

@@ -24,10 +24,9 @@ const LINKED_EXILE: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::AnyPlayerControlsNoCreatures,
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[

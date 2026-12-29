@@ -243,14 +243,13 @@ fn halving_applies_to_entry_and_a_positive_loyalty_cost_that_becomes_zero() {
 const SWEEP: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::SourceCounters(CounterKind::PlusOne),
                 minimum: Some(1),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_UPKEEP,
         },
         targets: TargetPlan::NONE,
         program: &[
@@ -580,11 +579,7 @@ const RING_TOKEN: Card = Card::from_catalogue_id(5302);
 const RING: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::Night, 1),

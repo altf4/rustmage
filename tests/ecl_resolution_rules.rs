@@ -704,10 +704,9 @@ fn counter_history_records_the_recipient_as_a_creature_at_the_event() {
     const OBSERVER: CardRules = CardRules {
         effect: Effect::Permanent,
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::PutCounterOnCreatureThisTurn,
+                event: &TriggerCondition::EACH_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],

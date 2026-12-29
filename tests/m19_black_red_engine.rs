@@ -234,10 +234,9 @@ fn attack_or_block_end_step_guard_uses_the_exact_incarnation_on_both_turns() {
     const HELLION_GUARD: CardRules = CardRules {
         effect: Effect::Creature(7, 3),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceAttackedOrBlockedThisTurn,
+                event: &TriggerCondition::EACH_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::ShuffleSourceIntoOwnerLibrary],

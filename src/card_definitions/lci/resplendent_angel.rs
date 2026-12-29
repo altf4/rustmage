@@ -3,14 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::LifeGainedThisTurn,
                 minimum: Some(5),
                 maximum: None,
             },
+            event: &TriggerCondition::EACH_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card::from_catalogue_id(5569), 1)],

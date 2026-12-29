@@ -2,11 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeAttacks {
-            subtype: "Lizard",
-            exclude: false,
-            one_or_more: true,
-        },
+        condition: TriggerCondition::attack_with(1, AttackerFilter::Subtype("Lizard")),
         targets: one(TargetRule::OPPONENT),
         program: &[Instruction::damage(1)],
     }],

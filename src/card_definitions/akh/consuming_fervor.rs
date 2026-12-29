@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        }),
+        condition: TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(
             Subject::Source,

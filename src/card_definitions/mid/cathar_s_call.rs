@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        }),
+        condition: TriggerCondition::Granted(&TriggerCondition::YOUR_END_STEP),
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5254), 1)],
     }],

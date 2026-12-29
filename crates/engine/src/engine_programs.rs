@@ -1541,7 +1541,10 @@ impl Game {
                         same && event.cast_event.as_ref().is_some_and(|cast| cast.escaped)
                     }
                     TriggerCondition::SelfEntersMadnessPaid => {
-                        same && event.cast_event.as_ref().is_some_and(|cast| cast.madness_paid)
+                        same && event
+                            .cast_event
+                            .as_ref()
+                            .is_some_and(|cast| cast.madness_paid)
                     }
                     TriggerCondition::SelfEntersIfCastByController => {
                         same && event.was_cast
@@ -1884,15 +1887,14 @@ impl Game {
                     | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
                     | TriggerCondition::CountersPlacedOnRecipientByYou
                     | TriggerCondition::CreatureCountersPutByYou
-                    | TriggerCondition::AttackDeclared { .. }
-                    | TriggerCondition::CreaturesAttackDeclared { .. }
+                    | TriggerCondition::YouAttack
+                    | TriggerCondition::AttackWith { .. }
                     | TriggerCondition::FirstAttackWithTotalPowerAtLeast(_)
                     | TriggerCondition::AttackPlayer(_)
                     | TriggerCondition::AttackPlayerExcludingSubtype(_)
                     | TriggerCondition::AttackPlayerWithPowerAtLeast(_)
                     | TriggerCondition::AttackPlayerWithEquippedCreatures
                     | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
-                    | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
                     | TriggerCondition::SelfMutates
                     | TriggerCondition::ControlledCreatureMutates
                     | TriggerCondition::SelfAttacks
@@ -1914,10 +1916,6 @@ impl Game {
                     | TriggerCondition::SelfTrains
                     | TriggerCondition::SelfAttacksWithCreatureToken
                     | TriggerCondition::ControlledCreatureAttacksAlone
-                    | TriggerCondition::ControlledAttackWithExactly(_)
-                    | TriggerCondition::ControlledAttackWithAtLeastExceptPlaneswalkerSubtype {
-                        ..
-                    }
                     | TriggerCondition::SelfAttacksWithOneCompanion
                     | TriggerCondition::ControlledSubtypeAttacksAlone(_)
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks
@@ -1947,25 +1945,15 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacks
                     | TriggerCondition::OtherControlledToxicCreatureAttacks
                     | TriggerCondition::OtherControlledCreatureAttacks
-                    | TriggerCondition::ControlledSuspectedCreaturesAttack
                     | TriggerCondition::CrewedVehicleAttacks
-                    | TriggerCondition::ControlledSubtypeAttackDeclaration(_)
                     | TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(_)
                     | TriggerCondition::ControlledSubtypeAttacks { .. }
                     | TriggerCondition::ControlledSubtypeAttacksAny(_)
-                    | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
                     | TriggerCondition::CreatureAttacksWithKeyword { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
-                    | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
-                    | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast {
-                        ..
-                    }
-                    | TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast {
-                        ..
-                    }
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
                     | TriggerCondition::OpponentCreatureBlocksSmall
@@ -2012,7 +2000,11 @@ impl Game {
                     | TriggerCondition::DayNightChanged
                     | TriggerCondition::AtStep { .. }
                     | TriggerCondition::AtStepWithLinkedExile { .. } => false,
-                    TriggerCondition::Enters { relation, other, predicate } => {
+                    TriggerCondition::Enters {
+                        relation,
+                        other,
+                        predicate,
+                    } => {
                         relation.matches(source.controller, entered.controller)
                             && (!other || !same)
                             && self.entry_predicate_matches(predicate, source, &entered)
@@ -2065,9 +2057,7 @@ impl Game {
                                 minimum,
                             )
                     }
-                    TriggerCondition::Eerie => {
-                        yours && entered.kinds & 32 != 0
-                    }
+                    TriggerCondition::Eerie => yours && entered.kinds & 32 != 0,
                     TriggerCondition::FaceDownPermanentEntersOrTurnsUpYou => {
                         yours && self.is_face_down(event.after)
                     }
@@ -4307,6 +4297,13 @@ impl Game {
                 .map(|id| self.object_view(id))
                 .collect();
         let mut keyword_facts = None::<Vec<Option<(bool, Keywords)>>>;
+        let mut attack_keywords = |game: &Self, slot: usize| {
+            *keyword_facts.get_or_insert_with(|| legality_work::table(None, declared.len()))[slot]
+                .get_or_insert_with(|| {
+                    let attacker = declared[slot].card;
+                    (game.is_creature(attacker), game.keywords(attacker))
+                })
+        };
         let mut nontoken_attacker_types = None;
         for source in sources {
             for (index, ability) in source.trigger_templates() {
@@ -4335,37 +4332,6 @@ impl Game {
                     let objects: Vec<_> =
                         declared.iter().map(|a| self.object_ref(a.card)).collect();
                     self.state.pending_trigger_mut().refer_objects(objects);
-                }
-                if let TriggerCondition::ControlledAttackWithExactly(count) = condition
-                    && !declared.is_empty()
-                    && declared.len() == usize::from(count)
-                    && self.queue_attack_trigger(&source, index)
-                {
-                    let attackers: Vec<_> = declared
-                        .iter()
-                        .map(|attack| self.object_ref(attack.card))
-                        .collect();
-                    self.state.pending_trigger_mut().refer_objects(attackers);
-                }
-                if let TriggerCondition::ControlledAttackWithAtLeastExceptPlaneswalkerSubtype {
-                    subtype,
-                    minimum,
-                } = condition
-                {
-                    let attackers: Vec<_> = declared
-                        .iter()
-                        .filter(|attack| {
-                            self.current_kinds(attack.card) & 64 == 0
-                                || !self.has_subtype(attack.card, subtype)
-                        })
-                        .map(|attack| self.object_ref(attack.card))
-                        .collect();
-                    if attackers.len() >= usize::from(minimum)
-                        && !attackers.is_empty()
-                        && self.queue_attack_trigger(&source, index)
-                    {
-                        self.state.pending_trigger_mut().refer_objects(attackers);
-                    }
                 }
                 let event_subject = match condition {
                     TriggerCondition::SelfAttacksWithOneCompanion => match declared {
@@ -4402,16 +4368,6 @@ impl Game {
                             conniver_creature: None,
                             subtype_lki: None,
                         });
-                    }
-                }
-                if condition == TriggerCondition::ControlledSuspectedCreaturesAttack {
-                    let attackers: Vec<_> = declared
-                        .iter()
-                        .filter(|attack| self.is_suspected(attack.card))
-                        .map(|attack| self.object_ref(attack.card))
-                        .collect();
-                    if !attackers.is_empty() && self.queue_attack_trigger(&source, index) {
-                        self.state.pending_trigger_mut().refer_objects(attackers);
                     }
                 }
                 enum AttackRequirement {
@@ -4475,11 +4431,9 @@ impl Game {
                     TriggerCondition::ControlledCreatureAttacksWithCounter(kind) => {
                         Some(AttackRequirement::Counter(kind))
                     }
-                    TriggerCondition::ControlledSubtypeAttacks {
-                        subtype,
-                        exclude,
-                        one_or_more: false,
-                    } => Some(AttackRequirement::Subtype { subtype, exclude }),
+                    TriggerCondition::ControlledSubtypeAttacks { subtype, exclude } => {
+                        Some(AttackRequirement::Subtype { subtype, exclude })
+                    }
                     TriggerCondition::ControlledSubtypeAttacksAny(subtypes) => {
                         Some(AttackRequirement::AnySubtype(subtypes))
                     }
@@ -4521,16 +4475,8 @@ impl Game {
                                 if keyword == Keywords::NONE && !creature_only {
                                     true
                                 } else {
-                                    let (is_creature, keywords) = *keyword_facts
-                                        .get_or_insert_with(|| {
-                                            legality_work::table(None, declared.len())
-                                        })[declaration]
-                                        .get_or_insert_with(|| {
-                                            (
-                                                self.is_creature(attacker.card),
-                                                self.keywords(attacker.card),
-                                            )
-                                        });
+                                    let (is_creature, keywords) =
+                                        attack_keywords(self, declaration);
                                     (!creature_only || is_creature) && keywords.contains(keyword)
                                 }
                             }
@@ -4683,48 +4629,6 @@ impl Game {
                 {
                     self.small_creature_defender_group_triggers(&source, index, declared, maximum);
                 }
-                let cohort_filter = match condition {
-                    TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(keyword) => {
-                        Some((Some((keyword, false)), 1))
-                    }
-                    TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast {
-                        keyword,
-                        minimum,
-                    } => Some((Some((keyword, false)), usize::from(minimum))),
-                    TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast {
-                        keywords,
-                        minimum,
-                    } => Some((Some((keywords, true)), usize::from(minimum))),
-                    TriggerCondition::ControlledCounteredCreaturesAttackDeclaration => {
-                        Some((None, 1))
-                    }
-                    _ => None,
-                };
-                if let Some((keyword, minimum)) = cohort_filter {
-                    let matching: Vec<_> = declared
-                        .iter()
-                        .filter(|attack| {
-                            keyword.map_or_else(
-                                || self.counter_amounts(attack.card).has_any(),
-                                |(keywords, any)| {
-                                    let available = self.keywords(attack.card);
-                                    if any {
-                                        available.intersects(keywords)
-                                    } else {
-                                        available.contains(keywords)
-                                    }
-                                },
-                            )
-                        })
-                        .map(|attack| self.object_ref(attack.card))
-                        .collect();
-                    if !matching.is_empty()
-                        && matching.len() >= minimum
-                        && self.queue_attack_trigger(&source, index)
-                    {
-                        self.state.pending_trigger_mut().refer_objects(matching);
-                    }
-                }
                 if let TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(kind) =
                     condition
                 {
@@ -4745,78 +4649,58 @@ impl Game {
                         self.queue_attack_trigger(&source, index);
                     }
                 }
-                let subtype_attack = match ability.condition.event() {
-                    TriggerCondition::ControlledSubtypeAttacks {
-                        subtype,
-                        exclude,
-                        one_or_more: true,
-                    } => Some((subtype, exclude, 1)),
-                    TriggerCondition::ControlledSubtypeAttackDeclaration(subtype) => {
-                        Some((subtype, false, 1))
+                match condition {
+                    // The caller has already committed a nonempty declaration. A player's
+                    // attack does not name its individual creatures (CR 508.3).
+                    TriggerCondition::YouAttack => {
+                        self.queue_attack_trigger(&source, index);
                     }
-                    TriggerCondition::ControlledSubtypeAttackAtLeast { subtype, minimum } => {
-                        Some((subtype, false, usize::from(minimum)))
-                    }
-                    _ => None,
-                };
-                if let Some((subtype, exclude, minimum)) = subtype_attack {
-                    let matching: Vec<_> = declared
-                        .iter()
-                        .filter(|attack| self.has_subtype(attack.card, subtype) != exclude)
-                        .map(|attack| self.object_ref(attack.card))
-                        .collect();
-                    if matching.len() >= minimum
-                        && let Some((&object, rest)) = matching.split_first()
-                        && self.queue_attack_trigger(&source, index)
-                    {
-                        self.state.pending_trigger_mut().reflexive_subject =
-                            Some(Box::new(ReflexiveSubjectView {
-                                object,
-                                action: false,
-                                additional_objects: rest.to_vec(),
-                            }));
-                    }
-                }
-                if let TriggerCondition::AttackDeclared {
-                    minimum,
-                    power_min,
-                    guard,
-                }
-                | TriggerCondition::CreaturesAttackDeclared {
-                    minimum,
-                    power_min,
-                    guard,
-                } = ability.condition.event()
-                {
-                    let explicit_creatures = matches!(
-                        ability.condition.event(),
-                        TriggerCondition::CreaturesAttackDeclared { .. }
-                    );
-                    let mut count = 0usize;
-                    let mut objects = Vec::new();
-                    for attack in declared {
-                        let object = &self.state.objects[attack.card as usize];
-                        if object.controller == actor
-                            && object.zone == Zone::Battlefield
-                            && self.is_creature(attack.card)
-                            && power_min.is_none_or(|power| {
-                                self.object_view(attack.card).power >= i128::from(power)
-                            })
-                        {
-                            count += 1;
-                            if explicit_creatures {
-                                objects.push(self.object_ref(attack.card));
+                    TriggerCondition::AttackWith {
+                        filter,
+                        minimum,
+                        exact,
+                    } => {
+                        use crate::cards::AttackerFilter;
+                        let minimum = usize::from(minimum);
+                        if declared.len() < minimum {
+                            continue;
+                        }
+                        let mut matching = Vec::new();
+                        for (slot, attack) in declared.iter().enumerate() {
+                            let id = attack.card;
+                            let accepted = match filter {
+                                AttackerFilter::Any => true,
+                                AttackerFilter::PowerAtLeast(power) => {
+                                    self.stats(id).power >= i128::from(power)
+                                }
+                                AttackerFilter::Subtype(kind) => self.has_subtype(id, kind),
+                                AttackerFilter::WithoutSubtype(kind) => !self.has_subtype(id, kind),
+                                AttackerFilter::ExceptPlaneswalkerSubtype(kind) => {
+                                    self.current_kinds(id) & crate::cards::PLANESWALKER_KIND == 0
+                                        || !self.has_subtype(id, kind)
+                                }
+                                AttackerFilter::Suspected => self.is_suspected(id),
+                                AttackerFilter::WithCounters => self.counter_amounts(id).has_any(),
+                                AttackerFilter::Keywords(set) => {
+                                    attack_keywords(self, slot).1.contains(set)
+                                }
+                                AttackerFilter::AnyKeyword(set) => {
+                                    attack_keywords(self, slot).1.intersects(set)
+                                }
+                            };
+                            if accepted {
+                                matching.push(self.object_ref(id));
                             }
                         }
+                        if !matching.is_empty()
+                            && matching.len() >= minimum
+                            && (!exact || matching.len() == minimum)
+                            && self.queue_attack_trigger(&source, index)
+                        {
+                            self.state.pending_trigger_mut().refer_objects(matching);
+                        }
                     }
-                    // This is an event qualification, never an intervening-if recheck.
-                    // Player-only clauses do not allocate or retain a creature roster.
-                    if count >= usize::from(minimum)
-                        && self.step_guard(guard, actor, source.reference, source.tapped)
-                        && self.queue_attack_trigger(&source, index)
-                    {
-                        self.state.pending_trigger_mut().refer_objects(objects);
-                    }
+                    _ => {}
                 }
             }
         }

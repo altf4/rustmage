@@ -85,7 +85,6 @@ const ATTACKER_DEALS_DAMAGE: CardRules = CardRules {
         condition: TriggerCondition::ControlledSubtypeAttacks {
             subtype: "Dragon",
             exclude: false,
-            one_or_more: false,
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         program: &[Instruction::EventObjectDamageTargets(2)],
@@ -1519,11 +1518,7 @@ fn backup_copy_preserves_source_and_frozen_grants_when_retargeted() {
 const ATTACK_HISTORY_REWARD: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::PutCountersOnCreaturesThatAttackedThisTurn {
             kind: CounterKind::PlusOne,

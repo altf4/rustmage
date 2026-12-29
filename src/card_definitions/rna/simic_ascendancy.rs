@@ -37,11 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: Some(20),
                     maximum: None,
                 },
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::Upkeep,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YOUR_UPKEEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::WinGame],

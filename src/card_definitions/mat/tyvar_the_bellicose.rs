@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttackDeclaration("Elf"),
+            condition: TriggerCondition::attack_with(1, AttackerFilter::Subtype("Elf")),
             targets: TargetPlan::NONE,
             program: &[Instruction::GrowDeclaredAttackers {
                 power: 0,

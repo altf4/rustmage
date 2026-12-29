@@ -8,9 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::draw(4), Instruction::lose_life(4)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::Expression {
                     value: StatValue::DistinctNames(CountFilter {
                         zone: CountZone::Battlefield,
@@ -25,6 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: Some(4),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_UPKEEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::WinGame],

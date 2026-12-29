@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Opponent,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::OPPONENT_UPKEEP,
             targets: TargetPlan::NONE,
             program: &[Instruction::discard_up_to_draw(1)],
         },

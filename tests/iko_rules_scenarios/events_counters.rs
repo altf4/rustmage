@@ -49,11 +49,7 @@ const RANDOM: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::PutRandomMissingCounter(RANDOM_KINDS)],
     }],
@@ -111,10 +107,9 @@ const REMEMBER: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceHasCounters,
+                event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::may(1), Instruction::MoveAllCountersFromSource],
@@ -126,10 +121,9 @@ const BOUNTY: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::OpponentControlsNoCounter(CounterKind::Bounty),
+                event: &TriggerCondition::YOUR_UPKEEP,
             },
             targets: one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
             program: &[Instruction::put_counters(

@@ -419,11 +419,7 @@ fn spell_damage_reads_the_exact_target_stack_face_x_and_controller_without_count
 const COLLECT_KEYWORDS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::GrantSourceKeywordsFromControlledCreatures(
             Keywords::FLYING

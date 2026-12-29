@@ -100,7 +100,7 @@ const SACRIFICE_OBSERVER: CardRules = CardRules {
 const ATTACK_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSuspectedCreaturesAttack,
+        condition: TriggerCondition::attack_with(1, AttackerFilter::Suspected),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

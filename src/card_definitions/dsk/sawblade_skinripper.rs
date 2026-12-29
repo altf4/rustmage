@@ -26,14 +26,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::PermanentsSacrificedThisTurn,
                 minimum: Some(1),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: one(TargetRule::Any),
         program: &[Instruction::Damage(AmountValue::Stat(

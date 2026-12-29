@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::AttachedControllerTurn,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Any,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::EACH_UPKEEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::Draw(PlayerSet::Active, AmountValue::Fixed(1))],

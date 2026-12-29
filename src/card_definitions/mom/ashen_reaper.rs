@@ -2,17 +2,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::MENACE,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::PermanentPutIntoGraveyardThisTurn,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
-            Subject::Source,
-            CounterKind::PlusOne,
-            1,
-        )],
+        program: &[
+            Instruction::If {
+                guard: StepGuard::PermanentPutIntoGraveyardThisTurn,
+                skip: 1,
+            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+        ],
     }],
     ..CardRules::EMPTY
 };

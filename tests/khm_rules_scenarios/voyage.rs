@@ -6,11 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 const TRAVELER: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Battlefield), 1),

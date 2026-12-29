@@ -3,14 +3,13 @@ const VAMPIRE_DEMON: Card = Card::from_catalogue_id(5578);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::DescendedThisTurn,
                 minimum: Some(1),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::put_counters(

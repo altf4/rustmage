@@ -2,11 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreaturesAttackDeclared {
-            minimum: 1,
-            power_min: Some(4),
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::attack_with(1, AttackerFilter::PowerAtLeast(4)),
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5302), 1)],
     }],

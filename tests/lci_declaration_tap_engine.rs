@@ -31,11 +31,7 @@ fn non_gnome_attack_group_creates_scaled_attackers_from_live_or_departure_counte
     const ANIM: CardRules = CardRules {
         effect: Effect::Creature(1, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttacks {
-                subtype: "Gnome",
-                exclude: true,
-                one_or_more: true,
-            },
+            condition: TriggerCondition::attack_with(1, AttackerFilter::WithoutSubtype("Gnome")),
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
@@ -73,9 +69,13 @@ fn non_gnome_attack_group_creates_scaled_attackers_from_live_or_departure_counte
     assert_eq!(game.state.stack.len(), 1);
     let trigger = &game.state.stack[0];
     assert_eq!(trigger.source.unwrap().id, source);
-    let declared = trigger.reflexive_subject.as_ref().unwrap();
+    assert_eq!(trigger.declared_attacker_count(), 2);
+    let declared = trigger.event_object.as_ref().unwrap();
     assert_eq!(declared.object, game.object_ref(first));
-    assert_eq!(declared.additional_objects, vec![game.object_ref(second)]);
+    assert_eq!(
+        declared.semantic_objects.as_deref().map(Vec::as_slice),
+        Some(&[DamageSourceRef::Object(game.object_ref(second))][..])
+    );
 
     let mut departed = game.clone();
     departed.add_counter(source, CounterKind::PlusOne, 3);
@@ -163,7 +163,6 @@ fn each_declared_pirate_reserves_a_separate_unused_mode() {
             condition: TriggerCondition::ControlledSubtypeAttacks {
                 subtype: "Pirate",
                 exclude: false,
-                one_or_more: false,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::Modal {

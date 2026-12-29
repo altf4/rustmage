@@ -9,10 +9,12 @@ use rustmage_core::{
 const DRAGSTER: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::EndCombat,
-            relation: CastRelation::Any,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::SourceDeclaredAttackOrBlockThisCombat,
+            event: &TriggerCondition::AtStep {
+                step: TriggerStep::EndCombat,
+                relation: CastRelation::Any,
+            },
         },
         targets: TargetPlan::NONE,
         program: &[

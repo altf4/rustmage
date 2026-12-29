@@ -173,6 +173,23 @@ fn missing_intrinsic_mana_cannot_create_a_mana_ability() {
 }
 
 #[test]
+fn matching_modal_spells_share_their_labels_targets_and_effects() {
+    for (a, b) in [
+        ("Unbury", "Raise the Draugr"),
+        ("Unbury", "Return from Extinction"),
+        ("Azula Always Lies", "Subtle Strike"),
+    ] {
+        let card = Card::from_name(a).unwrap();
+        assert!(matches!(card.effect(), Effect::Modal(_)));
+        assert_eq!(
+            card.effect(),
+            Card::from_name(b).unwrap().effect(),
+            "{a} and {b}"
+        );
+    }
+}
+
+#[test]
 fn mixed_counter_payment_rejects_overdraw_atomically() {
     let initial = Counters::of(CounterKind::PlusOne, 2).with(CounterKind::Time, 1);
     let mut current = initial.clone();

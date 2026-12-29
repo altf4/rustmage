@@ -45,10 +45,9 @@ fn conditional_flash_and_as_though_timing_use_the_same_live_subtype_condition() 
 const HAND_HISTORY: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::NoSpellCastFromOwnHandThisTurn,
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(3)],
@@ -61,10 +60,9 @@ const NONCREATURE_HISTORY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::SourceNoncreature,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::NoSpellCastFromOwnHandThisTurn,
+                event: &TriggerCondition::YOUR_END_STEP,
             },
         },
         targets: TargetPlan::NONE,

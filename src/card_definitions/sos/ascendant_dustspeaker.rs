@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: TargetPlan::up_to(1, TargetRule::graveyard(0, TargetRelation::Any)),
             program: &[Instruction::EXILE],
         },

@@ -9,11 +9,7 @@ const INSERT_COMBAT: CardRules = CardRules {
         &[Instruction::AdditionalCombatAfterCurrentMainWithTrigger { ability: 0 }],
     ),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::YOUR_CREATURES,
@@ -35,14 +31,13 @@ const INSERT_PAIR: CardRules = CardRules {
 const ATTACKED_PLAYERS_LOSE: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::ControllerLifeAboveStarting { minimum: 15 },
                 minimum: Some(1),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::LoseGame(PlayerSet::PlayersAttackedBySource)],

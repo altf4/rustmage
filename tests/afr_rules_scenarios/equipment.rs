@@ -29,11 +29,7 @@ const EQUIPMENT: CardRules = CardRules {
         },
     ],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::GrowEquippedOrControlledNamedByHand("Vecna"),

@@ -49,14 +49,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[STATION],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
+        condition: TriggerCondition::When {
             guard: StepGuard::Expression {
                 value: StatValue::SourceCounters(CounterKind::Charge),
                 minimum: Some(10),
                 maximum: None,
             },
+            event: &TriggerCondition::YouAttack,
         },
         targets: TargetPlan::up_to(1, object(1 | PLANESWALKER_KIND)),
         program: &[Instruction::damage(100)],

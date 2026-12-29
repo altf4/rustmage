@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: Some(3),
                 maximum: None,
             },
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
         targets: TargetPlan::NONE,
         program: &[

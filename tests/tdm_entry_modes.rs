@@ -59,11 +59,7 @@ const SIEGE: CardRules = CardRules {
     static_groups: STATIC,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },

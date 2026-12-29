@@ -37,11 +37,7 @@ const WARD_AND_DRAW: CardRules = CardRules {
 const ATTACK_REWARD: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YouAttack,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Attacking,

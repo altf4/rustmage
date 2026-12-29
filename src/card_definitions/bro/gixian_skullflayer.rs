@@ -1,9 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::Count(CountFilter {
                     zone: CountZone::Graveyard,
@@ -18,6 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: Some(3),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_UPKEEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(

@@ -2,14 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::Any,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Threshold {
                 value: StepValue::SpellsCast,
                 minimum: Some(2),
                 maximum: None,
             },
+            event: &TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::AnimateSource(AnimationSpec {

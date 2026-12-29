@@ -186,10 +186,7 @@ fn declaration_qualifies_flying_and_self_membership_only_when_attackers_commit()
         effect: Effect::Creature(2, 3),
         keywords: Keywords::FLYING,
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast {
-                keyword: Keywords::FLYING,
-                minimum: 2,
-            },
+            condition: TriggerCondition::attack_with(2, AttackerFilter::Keywords(Keywords::FLYING)),
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         }],

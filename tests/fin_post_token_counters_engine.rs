@@ -47,11 +47,7 @@ const SIZED_TOKEN_RULES: CardRules = CardRules {
 const SIZED_TOKEN_SOURCE: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::Charge, 1),

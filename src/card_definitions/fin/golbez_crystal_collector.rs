@@ -18,14 +18,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::surveil(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::Expression {
                     value: ARTIFACTS,
                     minimum: Some(4),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: one(TargetRule::in_your_graveyard(1)),
             program: &[

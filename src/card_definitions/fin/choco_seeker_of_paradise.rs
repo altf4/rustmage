@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttackDeclaration("Bird"),
+            condition: TriggerCondition::attack_with(1, AttackerFilter::Subtype("Bird")),
             targets: TargetPlan::NONE,
             program: &[Instruction::LookTopOneToHandThenLandsTapped(
                 AmountValue::DeclaredAttackerCount,

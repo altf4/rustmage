@@ -19,11 +19,7 @@ const EXTRA_UPKEEP: CardRules = CardRules {
 const WATCH_UPKEEP: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::SetControllerLife(ResolvedStatValue::Fixed(15))],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_UPKEEP,
             targets: one(TargetRule::OPPOSING_CREATURE),
             program: &[Instruction::DamageTargetAndTakeItsPowerDamage(15)],
         },

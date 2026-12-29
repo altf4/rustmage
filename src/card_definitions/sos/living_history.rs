@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: Some(1),
                     maximum: None,
                 },
-                event: &TriggerCondition::AttackDeclared {
-                    minimum: 1,
-                    power_min: None,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YouAttack,
             },
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::CREATURE,

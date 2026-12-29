@@ -472,11 +472,7 @@ const UPKEEP_AURA: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        }),
+        condition: TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
         targets: TargetPlan::NONE,
         program: &[Instruction::MaySacrificeOrLoseLife {
             players: PlayerSet::Controller,
@@ -1060,11 +1056,7 @@ const ATTACHMENT_TARGET: TargetRule = TargetRule::Filtered {
 const MOVE_ATTACHMENT: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         targets: TargetPlan::Groups(&[
             TargetSpec::one(ATTACHMENT_TARGET),
             TargetSpec::one(TargetRule::YOUR_CREATURE),

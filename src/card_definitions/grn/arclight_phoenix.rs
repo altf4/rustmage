@@ -4,14 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
+            event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::Expression {
                     value: StatValue::InstantSorcerySpellsCastThisTurn,
                     minimum: Some(3),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
         },
         targets: TargetPlan::NONE,

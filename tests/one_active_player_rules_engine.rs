@@ -62,11 +62,7 @@ const BASIC_LANDS: StatValue = StatValue::Count(CountFilter {
 const UPKEEP_DAMAGE: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfResolvedStatAtLeast {

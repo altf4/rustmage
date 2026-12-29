@@ -6,10 +6,9 @@ use rustmage_core::{cards::*, engine::*};
 
 const fn end_step(guard: StepGuard, program: &'static [Instruction]) -> TriggeredAbility {
     TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard,
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program,

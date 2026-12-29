@@ -65,11 +65,7 @@ const LOWER_CREATURE: LibrarySelectionFilter = LibrarySelectionFilter::AllOf(&[
 const KETHEK: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may_sacrifice_remembering(

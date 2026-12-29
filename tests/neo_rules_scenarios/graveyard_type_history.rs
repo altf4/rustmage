@@ -8,10 +8,9 @@ const RECUR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
+            event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::OwnedPermanentTypePutIntoGraveyardThisTurn(32),
+                event: &TriggerCondition::EACH_END_STEP,
             },
         },
         targets: TargetPlan::NONE,

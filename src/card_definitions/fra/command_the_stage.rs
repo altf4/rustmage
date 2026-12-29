@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::InterveningIf {
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::Upkeep,
-                    relation: CastRelation::Any,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::EACH_UPKEEP,
                 guard: StepGuard::OpponentNoncombatDamageLastTurn,
             },
         },

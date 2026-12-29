@@ -322,11 +322,7 @@ const GOBLIN: Card = Card::from_catalogue_id(5324);
 const BEGIN_COMBAT_TOKENS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokensWithKeywordsAttackThisCombat {
             token: GOBLIN,

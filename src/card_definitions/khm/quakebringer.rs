@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_players(PlayerSet::Opponent, 2)],
         },
@@ -20,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 zone: TargetZone::Graveyard,
                 event: &TriggerCondition::When {
                     guard: StepGuard::ControlsPermanentSubtypeAny(&["Giant"]),
-                    event: &TriggerCondition::AtStep {
-                        step: TriggerStep::Upkeep,
-                        relation: CastRelation::You,
-                        guard: StepGuard::Always,
-                    },
+                    event: &TriggerCondition::YOUR_UPKEEP,
                 },
             },
             targets: TargetPlan::NONE,

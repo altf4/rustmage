@@ -7,11 +7,7 @@ const RETURN: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
                 base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::Subtype("Vehicle"),

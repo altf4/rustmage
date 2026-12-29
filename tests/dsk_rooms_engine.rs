@@ -398,11 +398,7 @@ const IMPENDING_ROOM_FIXTURE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const EACH_END: TriggerCondition = TriggerCondition::AtStep {
-    step: TriggerStep::End,
-    relation: CastRelation::Any,
-    guard: StepGuard::Always,
-};
+const EACH_END: TriggerCondition = TriggerCondition::EACH_END_STEP;
 
 const LIMITED_TRIGGERS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

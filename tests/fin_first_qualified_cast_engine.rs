@@ -299,11 +299,7 @@ const LEGENDARY_COMBAT: CardRules = CardRules {
                 minimum: Some(2),
                 maximum: None,
             },
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::may(1), Instruction::TransformSource],

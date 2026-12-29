@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceFromFirstPublicZoneToHand],
+        program: &[Instruction::ReturnEventCardToHand],
     }],
     ..CardRules::EMPTY
 };

@@ -17,10 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledAttackWithAtLeastExceptPlaneswalkerSubtype {
-            subtype: "Gideon",
-            minimum: 2,
-        },
+        condition: TriggerCondition::attack_with(
+            2,
+            AttackerFilter::ExceptPlaneswalkerSubtype("Gideon"),
+        ),
         targets: TargetPlan::NONE,
         program: &[Instruction::PutCountersOnDeclaredAttackers {
             kind: CounterKind::PlusOne,

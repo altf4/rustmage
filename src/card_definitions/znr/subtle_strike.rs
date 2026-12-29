@@ -5,17 +5,17 @@ const COUNTER: Instruction = Instruction::put_counters(Subject::Targets, Counter
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
-            text: "Shrink a creature",
+            text: "Target creature gets -1/-1 until end of turn.",
             targets: TargetPlan::Single(CREATURE),
             program: &[SHRINK],
         },
         SpellMode {
-            text: "Add a creature counter",
+            text: "Put a +1/+1 counter on target creature.",
             targets: TargetPlan::Single(CREATURE),
             program: &[COUNTER],
         },
         SpellMode {
-            text: "Shrink and add a creature counter",
+            text: "Both modes",
             targets: TargetPlan::Groups(&[CREATURE, CREATURE]),
             program: &[SHRINK, Instruction::SelectGroup(1), COUNTER],
         },

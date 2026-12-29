@@ -19,9 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     partner: PAIR.partner,
                     kind: rustmage_core::PermanentType::Land,
                 },
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::Upkeep,
-                    relation: CastRelation::You,
+                event: &TriggerCondition::InterveningIf {
                     guard: StepGuard::Expression {
                         value: StatValue::Count(CountFilter {
                             zone: CountZone::Graveyard,
@@ -36,6 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         minimum: Some(4),
                         maximum: None,
                     },
+                    event: &TriggerCondition::YOUR_UPKEEP,
                 },
             },
             targets: TargetPlan::NONE,

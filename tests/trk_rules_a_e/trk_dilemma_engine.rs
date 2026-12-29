@@ -34,11 +34,7 @@ const OBSERVER: CardRules = CardRules {
             program: &[Instruction::gain_life(3)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::NONE,
             program: &[Instruction::modal(&[ONE, TWO])],
         },

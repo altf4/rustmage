@@ -8,10 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::CreatureDied,
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(

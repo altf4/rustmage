@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     keywords: Keywords::HASTE,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreaturesAttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::attack_with(1, AttackerFilter::Any),
         targets: TargetPlan::NONE,
         program: &[Instruction::AddTurnRetainedManaSplitScaled {
             first: ChoiceColor::Red,

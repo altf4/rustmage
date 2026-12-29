@@ -19,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype("Mercenary")],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: one(TargetRule::OPPONENT),
         program: &[
             Instruction::ExileTopLibraryRemember {

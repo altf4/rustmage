@@ -27,14 +27,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
+        condition: TriggerCondition::When {
             guard: StepGuard::Expression {
                 value: StatValue::SourceCounters(CounterKind::Charge),
                 minimum: Some(3),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokensThenCleanup {

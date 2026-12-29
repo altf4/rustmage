@@ -23,11 +23,7 @@ const RETURN_ANOTHER: CardRules = CardRules {
 const RETURN_LAND: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::return_controlled(
             SacrificeFilter { kinds: 2, ..ANY },

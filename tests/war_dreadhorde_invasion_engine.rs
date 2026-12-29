@@ -48,11 +48,7 @@ const CHANGE_TYPES: CardRules = CardRules {
 const ATTACKING_ENTRANT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YouAttack,
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateSizedAttackingToken {
             token: ZOMBIE,

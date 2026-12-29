@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::ControlledSuspectedCreaturesAttack,
+            condition: TriggerCondition::attack_with(1, AttackerFilter::Suspected),
             targets: TargetPlan::NONE,
             program: &[Instruction::surveil(1)],
         },

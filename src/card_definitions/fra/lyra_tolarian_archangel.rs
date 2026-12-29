@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::Any,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::EACH_END_STEP,
                 guard: StepGuard::Expression {
                     value: StatValue::CardsDrawnThisTurn,
                     minimum: Some(3),

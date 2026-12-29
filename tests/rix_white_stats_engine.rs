@@ -17,10 +17,9 @@ const HOPE: CardRules = CardRules {
 const UPKEEP_LOSS: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::Any,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::LostLifeLastTurn,
+            event: &TriggerCondition::EACH_UPKEEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(

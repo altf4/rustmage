@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttackDeclaration("Faerie"),
+            condition: TriggerCondition::attack_with(1, AttackerFilter::Subtype("Faerie")),
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::draw(1),

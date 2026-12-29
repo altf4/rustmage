@@ -4231,10 +4231,9 @@ pub struct ImpendingSpec {
 
 impl ImpendingSpec {
     pub const END_STEP: TriggeredAbility = TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::ImpendingHasTimeCounters,
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::RemoveSourceCounterIfAny {
@@ -14366,6 +14365,22 @@ impl DepartureRule {
     };
 }
 
+/// Filter the creatures declared in this attack. Creatures entering
+/// attacking are not part of the declaration.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AttackerFilter {
+    Any,
+    PowerAtLeast(i32),
+    Subtype(&'static str),
+    WithoutSubtype(&'static str),
+    ExceptPlaneswalkerSubtype(&'static str),
+    Keywords(Keywords),
+    AnyKeyword(Keywords),
+    WithCounters,
+    Suspected,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TriggerCondition {
@@ -14651,6 +14666,7 @@ pub enum TriggerCondition {
         guard: StepGuard,
         event: &'static TriggerCondition,
     },
+    /// Must hold both at trigger time and when the ability resolves.
     InterveningIf {
         guard: StepGuard,
         event: &'static TriggerCondition,
@@ -14910,10 +14926,11 @@ pub enum TriggerCondition {
         relation: CastRelation,
         maximum: i32,
     },
+    /// The step and whose turn it is. Use When for event-time checks or
+    /// InterveningIf for a condition checked again at resolution.
     AtStep {
         step: TriggerStep,
         relation: CastRelation,
-        guard: StepGuard,
     },
     /// Require an exact remaining linked exile at trigger time and at resolution.
     AtStepWithLinkedExile {
@@ -15136,13 +15153,6 @@ pub enum TriggerCondition {
     SelfTrains,
     /// Capture the exact other attacker when this creature attacks with one companion.
     SelfAttacksWithOneCompanion,
-    /// One event for the controller's entire declaration, with its exact attackers.
-    ControlledAttackWithExactly(u16),
-    /// Once per declaration containing enough creatures other than planeswalkers of this type.
-    ControlledAttackWithAtLeastExceptPlaneswalkerSubtype {
-        subtype: &'static str,
-        minimum: u16,
-    },
     /// This creature and at least one distinct creature token were declared as attackers.
     SelfAttacksWithCreatureToken,
     /// A completed declaration with exactly one controlled creature, whether this source attacked or not.
@@ -15162,8 +15172,6 @@ pub enum TriggerCondition {
     OtherControlledToxicCreatureAttacks,
     /// Each other creature this controller actually declared as an attacker.
     OtherControlledCreatureAttacks,
-    /// Once per declaration containing at least one suspected attacker.
-    ControlledSuspectedCreaturesAttack,
     /// One event for each declared attacker with the live keyword.
     ControlledCreatureAttacksWithKeyword(Keywords),
     /// One event per creature with the effective keyword that is actually declared as an attacker.
@@ -15179,38 +15187,19 @@ pub enum TriggerCondition {
     },
     /// One event for each controlled attacker with at most this signed power at declaration.
     ControlledCreatureAttacksWithPowerAtMost(i32),
-    /// Once per declaration with a qualifying attacker, retaining the cohort.
-    ControlledCreatureWithKeywordAttackDeclaration(Keywords),
-    /// Once per declaration with at least this many creatures with the effective keyword.
-    ControlledCreatureWithKeywordAttackDeclarationAtLeast {
-        keyword: Keywords,
-        minimum: u16,
-    },
-    /// Once per declaration with at least this many creatures with any of the effective keywords.
-    ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast {
-        keywords: Keywords,
-        minimum: u16,
-    },
     /// One event for each declared attacker carrying at least one counter of this kind.
     ControlledCreatureAttacksWithCounter(CounterKind),
     /// One attack by a Vehicle whose Crew cost this exact source paid this turn.
     CrewedVehicleAttacks,
-    /// Each declared attacker, or one group of declared attackers, matching this subtype test.
+    /// One event for each declared attacker matching this subtype test.
     ControlledSubtypeAttacks {
         subtype: &'static str,
         exclude: bool,
-        one_or_more: bool,
     },
     /// One event for each attacker declared by the controller with any of these subtypes.
     ControlledSubtypeAttacksAny(&'static [&'static str]),
-    /// Once per declaration, retaining the exact declared attackers of this subtype.
-    ControlledSubtypeAttackDeclaration(&'static str),
     /// Once when at least one nontoken attacker of this effective creature type is declared.
     ControlledNontokenCreatureTypeAttackDeclaration(CreatureType),
-    ControlledSubtypeAttackAtLeast {
-        subtype: &'static str,
-        minimum: u16,
-    },
     ControlledCreatureAttacksPlayerAlone,
     /// Once per opponent-controlled blocker meeting either stat ceiling.
     OpponentCreatureBlocksSmall,
@@ -15229,8 +15218,6 @@ pub enum TriggerCondition {
     AttackPlayerWithEquippedCreatures,
     /// One event per player or planeswalker attacked by any declared creature at or below this power.
     AttackPlayerOrPlaneswalkerWithPowerAtMost(i32),
-    /// One event for the controller's declaration if any of its creatures had a counter.
-    ControlledCounteredCreaturesAttackDeclaration,
     AttachedAttacks,
     AttachedBlocks,
     AttachedAttacksOrBlocks,
@@ -15266,17 +15253,14 @@ pub enum TriggerCondition {
     AttachedCreatureTargeted {
         spells_only: bool,
     },
-    /// Player event: the literal "Whenever you attack" clause.
-    AttackDeclared {
+    /// "Whenever you attack" refers to the player's action, not a list of creatures.
+    YouAttack,
+    /// One trigger for the group of qualifying attackers in this declaration.
+    /// Keep the matching objects for effects that refer to them or count them.
+    AttackWith {
+        filter: AttackerFilter,
         minimum: u16,
-        power_min: Option<i32>,
-        guard: StepGuard,
-    },
-    /// Explicitly refers to the qualifying creatures in this declaration.
-    CreaturesAttackDeclared {
-        minimum: u16,
-        power_min: Option<i32>,
-        guard: StepGuard,
+        exact: bool,
     },
     SelfEntersOrAttacks,
     /// One trigger per qualifying entrant. Use SourceOr for "this or
@@ -15328,6 +15312,51 @@ pub enum TriggerLimit {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TriggerCondition {
+    pub const fn attack_with(minimum: u16, filter: AttackerFilter) -> Self {
+        Self::AttackWith {
+            filter,
+            minimum,
+            exact: false,
+        }
+    }
+
+    pub const YOUR_END_STEP: Self = Self::AtStep {
+        step: TriggerStep::End,
+        relation: CastRelation::You,
+    };
+    pub const EACH_END_STEP: Self = Self::AtStep {
+        step: TriggerStep::End,
+        relation: CastRelation::Any,
+    };
+    pub const YOUR_UPKEEP: Self = Self::AtStep {
+        step: TriggerStep::Upkeep,
+        relation: CastRelation::You,
+    };
+    pub const EACH_UPKEEP: Self = Self::AtStep {
+        step: TriggerStep::Upkeep,
+        relation: CastRelation::Any,
+    };
+    pub const OPPONENT_UPKEEP: Self = Self::AtStep {
+        step: TriggerStep::Upkeep,
+        relation: CastRelation::Opponent,
+    };
+    pub const YOUR_BEGINNING_OF_COMBAT: Self = Self::AtStep {
+        step: TriggerStep::BeginCombat,
+        relation: CastRelation::You,
+    };
+    pub const EACH_BEGINNING_OF_COMBAT: Self = Self::AtStep {
+        step: TriggerStep::BeginCombat,
+        relation: CastRelation::Any,
+    };
+    pub const YOUR_FIRST_MAIN: Self = Self::AtStep {
+        step: TriggerStep::Main1,
+        relation: CastRelation::You,
+    };
+    pub const YOUR_SECOND_MAIN: Self = Self::AtStep {
+        step: TriggerStep::Main2,
+        relation: CastRelation::You,
+    };
+
     /// One occurrence per player this source damages in combat.
     pub const COMBAT_DAMAGE_TO_PLAYER: Self = Self::PlayerDamaged {
         subject: DamageSubject::Source,
@@ -15396,10 +15425,12 @@ impl TriggerCondition {
     /// tapped intervening-if also checks the source at resolution.
     pub const SURVIVAL: Self = Self::When {
         guard: StepGuard::SecondMainPhase,
-        event: &Self::AtStep {
-            step: TriggerStep::MainPhases,
-            relation: CastRelation::You,
+        event: &Self::InterveningIf {
             guard: StepGuard::SourceTapped,
+            event: &Self::AtStep {
+                step: TriggerStep::MainPhases,
+                relation: CastRelation::You,
+            },
         },
     };
 

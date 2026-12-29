@@ -3,10 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::SourceNoncreature,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::NoSpellCastFromOwnHandThisTurn,
+                event: &TriggerCondition::YOUR_END_STEP,
             },
         },
         targets: TargetPlan::NONE,

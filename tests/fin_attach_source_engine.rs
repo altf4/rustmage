@@ -9,7 +9,6 @@ const EQUIPMENT: CardRules = CardRules {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::EndCombat,
             relation: CastRelation::You,
-            guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
         program: &[

@@ -4,7 +4,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::ControlledSubtypeAttacks {
             subtype: "Knight",
             exclude: false,
-            one_or_more: false,
         },
         targets: TargetPlan::NONE,
         program: &[

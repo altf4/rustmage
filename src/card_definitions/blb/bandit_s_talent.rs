@@ -46,11 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::ClassLevelAtLeast(2),
                 event: &TriggerCondition::InterveningIf {
                     guard: SMALL_HAND,
-                    event: &TriggerCondition::AtStep {
-                        step: TriggerStep::Upkeep,
-                        relation: CastRelation::Opponent,
-                        guard: StepGuard::Always,
-                    },
+                    event: &TriggerCondition::OPPONENT_UPKEEP,
                 },
             },
             targets: TargetPlan::NONE,
@@ -65,7 +61,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::AtStep {
                     step: TriggerStep::Draw,
                     relation: CastRelation::You,
-                    guard: StepGuard::Always,
                 },
             },
             targets: TargetPlan::NONE,

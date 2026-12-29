@@ -66,11 +66,7 @@ const FEARLESS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::DeclaredAttackSubtypesAll(&["Pirate", "Vehicle"]),
-            event: &TriggerCondition::AttackDeclared {
-                minimum: 1,
-                power_min: None,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YouAttack,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],

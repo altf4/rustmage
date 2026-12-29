@@ -35,10 +35,9 @@ const GOWRON_CONDITION: CardRules = CardRules {
 const MILES_HISTORY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::PermanentReturnedToYourHandThisTurn,
+            event: &TriggerCondition::EACH_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],

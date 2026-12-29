@@ -8,14 +8,13 @@ use rustmage_core::{cards::*, engine::*};
 const SCROUNGER: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::CreaturesDiedThisTurn,
                 minimum: Some(1),
                 maximum: None,
             },
+            event: &TriggerCondition::EACH_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::ChooseObjects {

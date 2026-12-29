@@ -954,11 +954,7 @@ fn yathan_shuffle_in_place_is_no_completed_fourth_mill_and_direct_entry_does_not
 const STILLNESS: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),

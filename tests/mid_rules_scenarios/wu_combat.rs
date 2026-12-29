@@ -134,11 +134,7 @@ fn private_top_reveal_transforms_only_if_a_qualifying_card_is_actually_revealed(
             ..CardExtras::EMPTY
         },
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::LookAtLibraryTops(PlayerSet::Controller),

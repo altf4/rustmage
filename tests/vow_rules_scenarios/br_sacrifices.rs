@@ -3,11 +3,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const CREATURE: SacrificeFilter = SacrificeFilter::CREATURE;
-const END: TriggerCondition = TriggerCondition::AtStep {
-    step: TriggerStep::End,
-    relation: CastRelation::You,
-    guard: StepGuard::Always,
-};
+const END: TriggerCondition = TriggerCondition::YOUR_END_STEP;
 const COPY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {

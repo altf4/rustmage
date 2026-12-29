@@ -6,27 +6,25 @@ const GUARDS: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::Threshold {
                     value: StepValue::ControlledCreaturesWithToughnessGreaterThanPower,
                     minimum: Some(3),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(4)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::Threshold {
                     value: StepValue::CardsDiscardedThisTurn,
                     minimum: Some(1),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(2)],

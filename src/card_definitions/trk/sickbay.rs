@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::PutCounters {
                 subject: Subject::Targets,

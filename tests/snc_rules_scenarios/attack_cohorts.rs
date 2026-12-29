@@ -15,7 +15,7 @@ const BY_DEFENDER: CardRules = CardRules {
 const WITH_COUNTERS: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCounteredCreaturesAttackDeclaration,
+        condition: TriggerCondition::attack_with(1, AttackerFilter::WithCounters),
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
     }],
@@ -137,6 +137,57 @@ fn putting_a_small_creature_onto_the_battlefield_attacking_does_not_count() {
     settle(&mut game);
     assert_eq!(game.state.attackers.len(), 2);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+}
+
+#[test]
+fn attack_groups_share_the_declared_objects_while_player_triggers_name_none() {
+    for p in [Player::P0, Player::P1] {
+        let mut game = scenario(p);
+        let [sloop, teo, choco, angel] = [
+            "Boosted Sloop",
+            "Teo, Spirited Glider",
+            "Choco, Seeker of Paradise",
+            "Metropolis Angel",
+        ]
+        .map(|card| put(&mut game, p, card, Zone::Battlefield));
+        let [a, b] = [(); 2].map(|_| put(&mut game, p, "Healer's Hawk", Zone::Battlefield));
+        let bear = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        game.add_counter(bear, CounterKind::PlusOne, 1);
+        let defender = walker(&mut game, p.other(), "Ajani, Caller of the Pride");
+        declare(
+            &mut game,
+            &[
+                Action::Attack { card: a },
+                Action::AttackPlaneswalker { card: b, defender },
+                Action::Attack { card: bear },
+            ],
+        );
+        for (source, count) in [(sloop, 0), (teo, 2), (choco, 2), (angel, 1)] {
+            let triggers = own_triggers(&game, source);
+            assert_eq!(triggers.len(), 1);
+            let trigger = triggers[0];
+            assert_eq!(
+                trigger.declared_attacker_count(),
+                count,
+                "{}",
+                game.object_view(source).card.name()
+            );
+            assert!(trigger.reflexive_subject.is_none());
+            let attackers = trigger.event_object.as_deref();
+            if source == sloop {
+                assert!(attackers.is_none());
+            } else if source == angel {
+                assert_eq!(attackers.unwrap().object, game.object_ref(bear));
+            } else {
+                let event = attackers.unwrap();
+                assert_eq!(event.object, game.object_ref(a));
+                assert_eq!(
+                    event.semantic_objects.as_deref().map(Vec::as_slice),
+                    Some(&[DamageSourceRef::Object(game.object_ref(b))][..])
+                );
+            }
+        }
+    }
 }
 
 #[test]

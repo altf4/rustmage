@@ -96,8 +96,9 @@ pub(super) fn condition_refers_to_attachment(condition: TriggerCondition) -> boo
         })
         .any(|clause| match clause {
             TriggerCondition::When { guard, .. }
-            | TriggerCondition::InterveningIf { guard, .. }
-            | TriggerCondition::AtStep { guard, .. } => guard == StepGuard::AttachedControllerTurn,
+            | TriggerCondition::InterveningIf { guard, .. } => {
+                guard == StepGuard::AttachedControllerTurn
+            }
             _ => false,
         })
 }

@@ -5,9 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
@@ -22,6 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: Some(7),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::TransformSource],

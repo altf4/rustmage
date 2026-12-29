@@ -241,7 +241,6 @@ const ATTACK: CardRules = CardRules {
         condition: TriggerCondition::ControlledSubtypeAttacks {
             subtype: "Human",
             exclude: true,
-            one_or_more: false,
         },
         targets: TargetPlan::NONE,
         program: &[

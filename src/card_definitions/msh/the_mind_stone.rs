@@ -35,11 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        }),
+        condition: TriggerCondition::Granted(&TriggerCondition::YOUR_END_STEP),
         targets: TargetPlan::up_to(1, TargetRule::OTHER_NONLAND_PERMANENT_YOU_CONTROL),
         program: &[Instruction::BlinkImmediately {
             counter: None,

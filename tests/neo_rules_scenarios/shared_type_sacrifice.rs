@@ -6,11 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 const CALL: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(
             PERMANENT_KINDS,
         ))),

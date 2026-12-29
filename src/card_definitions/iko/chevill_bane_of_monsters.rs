@@ -3,10 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEATHTOUCH,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::OpponentControlsNoCounter(CounterKind::Bounty),
+                event: &TriggerCondition::YOUR_UPKEEP,
             },
             targets: one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
             program: &[Instruction::put_counters(

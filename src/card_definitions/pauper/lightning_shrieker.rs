@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::TRAMPLE)
         .union(Keywords::HASTE),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_END_STEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::ShuffleSourceIntoOwnerLibrary],
     }],

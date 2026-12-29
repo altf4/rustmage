@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeAttackDeclaration("Vehicle"),
+        condition: TriggerCondition::attack_with(1, AttackerFilter::Subtype("Vehicle")),
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(7491), 1)],
     }],

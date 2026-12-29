@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::SKULK,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YOUR_UPKEEP,
             guard: StepGuard::Expression {
                 value: StatValue::SourceCounters(CounterKind::PlusOne),
                 minimum: Some(1),

@@ -71,11 +71,7 @@ const ARCHIVE: CardRules = CardRules {
         once_per_turn: false,
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_END_STEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

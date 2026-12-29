@@ -107,6 +107,22 @@ fn blacksmiths_talent_creates_and_attaches_sword_and_grants_own_turn_keywords() 
     assert_eq!(declined.object_view(sword.id).attached_to, None);
 
     act(&mut game, target(creature));
+    let mut removed = game.clone();
+    let spell = put(&mut removed, player, "Disenchant", Zone::Hand);
+    cast(&mut removed, spell, Some(Target::Card(talent)));
+    settle(&mut removed);
+    assert_eq!(removed.object_view(talent).zone, Zone::Graveyard);
+    assert_eq!(
+        removed.object_view(sword.id).attached_to,
+        Some(removed.object_ref(creature))
+    );
+    assert_eq!(stats(&removed, creature), (3, 3));
+    assert!(
+        !removed
+            .keywords(creature)
+            .intersects(Keywords::DOUBLE_STRIKE.union(Keywords::HASTE))
+    );
+
     settle(&mut game);
     assert_eq!(
         game.object_view(sword.id).attached_to,

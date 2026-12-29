@@ -6,14 +6,13 @@ use rustmage_core::{cards::*, engine::*};
 const WATCH: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Threshold {
                 value: StepValue::ControlledCreaturesWithKeyword(Keywords::DECAYED),
                 minimum: None,
                 maximum: Some(0),
             },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],

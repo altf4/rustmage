@@ -12,11 +12,7 @@ const LAND_NAMES: StatValue = StatValue::DistinctNames(CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main1,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_FIRST_MAIN,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::draw(1),

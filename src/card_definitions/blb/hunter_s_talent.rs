@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(2),
-                event: &TriggerCondition::AttackDeclared {
-                    minimum: 1,
-                    power_min: None,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YouAttack,
             },
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::CREATURE,
@@ -40,11 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         minimum: Some(4),
                         maximum: None,
                     },
-                    event: &TriggerCondition::AtStep {
-                        step: TriggerStep::End,
-                        relation: CastRelation::You,
-                        guard: StepGuard::Always,
-                    },
+                    event: &TriggerCondition::YOUR_END_STEP,
                 },
             },
             targets: TargetPlan::NONE,

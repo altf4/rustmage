@@ -8,11 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const SPLITTER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main1,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_FIRST_MAIN,
         targets: TargetPlan::NONE,
         program: &[Instruction::AddManaSplitScaled {
             first: ChoiceColor::Red,

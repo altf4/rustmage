@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttackAtLeast {
-                subtype: "Spider",
-                minimum: 2,
-            },
+            condition: TriggerCondition::attack_with(2, AttackerFilter::Subtype("Spider")),
             targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(
                 Subject::Source,

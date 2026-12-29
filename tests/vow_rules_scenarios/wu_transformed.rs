@@ -3,11 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const UPKEEP: TriggerCondition = TriggerCondition::AtStep {
-    step: TriggerStep::Upkeep,
-    relation: CastRelation::You,
-    guard: StepGuard::Always,
-};
+const UPKEEP: TriggerCondition = TriggerCondition::YOUR_UPKEEP;
 const JUDGE: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {

@@ -10,11 +10,7 @@ const IROH: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::OPPONENT),
                 TargetSpec::one(TargetRule::your_permanent(0)),
@@ -49,11 +45,7 @@ const IROH: CardRules = CardRules {
 const ZUKO: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main1,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_FIRST_MAIN,
         targets: TargetPlan::NONE,
         program: &[Instruction::Modal {
             modes: &[

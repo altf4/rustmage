@@ -7,11 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 const ADMIRAL: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
             base: &TargetRule::NONLAND_PERMANENT,
             predicate: &TargetPredicate::ControllerCombatDamagedByThreePirates,

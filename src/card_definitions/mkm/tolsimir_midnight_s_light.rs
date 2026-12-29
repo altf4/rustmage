@@ -13,7 +13,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::ControlledSubtypeAttacks {
                     subtype: "Wolf",
                     exclude: false,
-                    one_or_more: false,
                 },
             },
             targets: one(TargetRule::OPPOSING_CREATURE),

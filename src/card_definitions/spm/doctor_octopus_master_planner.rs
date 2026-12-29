@@ -26,14 +26,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Threshold {
                 value: StepValue::Hand,
                 minimum: None,
                 maximum: Some(7),
             },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::Draw(

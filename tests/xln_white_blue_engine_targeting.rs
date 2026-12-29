@@ -145,11 +145,7 @@ fn sacrificing_the_only_qualifying_creature_unbinds_the_counter_but_the_second_t
 
 const AXIS_EXCHANGE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::PLAYER,
             min: 2,

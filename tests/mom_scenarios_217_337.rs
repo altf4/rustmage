@@ -993,6 +993,39 @@ fn amonkhet_mills_and_reuses_the_exact_opposing_graveyard_creature() {
 }
 
 #[test]
+fn ashen_reaper_checks_the_graveyard_event_on_resolution() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let reaper = cast_siege(&mut game, p, "Invasion of Azgol // Ashen Reaper");
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    settle(&mut game);
+    announce_transformed(&mut game, reaper);
+    pay_transformed(&mut game);
+    settle(&mut game);
+    let artifact = put(&mut game, p.other(), "Ornithopter", Zone::Battlefield);
+    let spell = put(&mut game, p, "Disenchant", Zone::Hand);
+    game.begin_step(Step::End);
+    game.give_priority();
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+
+    let mut no_departure = game.clone();
+    settle(&mut no_departure);
+    assert_eq!(stats(&no_departure, reaper), (2, 1));
+
+    cast(&mut game, spell, Some(Target::Card(artifact)));
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
+    assert_eq!(game.counter_count(reaper, CounterKind::PlusOne), 1);
+    assert_eq!(stats(&game, reaper), (3, 2));
+}
+
+#[test]
 fn azgol_and_moag_use_live_sacrifices_and_controller_relative_counters() {
     let p = Player::P0;
     let mut game = scenario(p);

@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Opponent,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::OPPONENT_UPKEEP,
             guard: StepGuard::Expression {
                 value: StatValue::OpponentHandSize,
                 minimum: None,

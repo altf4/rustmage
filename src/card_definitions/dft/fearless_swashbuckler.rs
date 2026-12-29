@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            event: &TriggerCondition::AttackDeclared {
-                minimum: 1,
-                power_min: None,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YouAttack,
             guard: StepGuard::DeclaredAttackSubtypesAll(&["Pirate", "Vehicle"]),
         },
         targets: TargetPlan::NONE,

@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: None,
                     maximum: Some(0),
                 }),
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::SolveSource],

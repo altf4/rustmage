@@ -29,14 +29,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::Any,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: OWN_GRAVEYARD_CARDS,
                 minimum: Some(7),
                 maximum: None,
             },
+            event: &TriggerCondition::EACH_UPKEEP,
         },
         targets: TargetPlan::NONE,
         program: &[

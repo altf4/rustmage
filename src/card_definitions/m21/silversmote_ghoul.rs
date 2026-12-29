@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::InterveningIf {
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YOUR_END_STEP,
                 guard: StepGuard::Expression {
                     value: StatValue::LifeGainedThisTurn,
                     minimum: Some(3),

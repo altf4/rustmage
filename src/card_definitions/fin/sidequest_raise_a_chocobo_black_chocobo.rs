@@ -23,11 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: Some(4),
                     maximum: None,
                 },
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::Main1,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YOUR_FIRST_MAIN,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::TransformSource],

@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeAttackDeclaration("Rogue"),
+        condition: TriggerCondition::attack_with(1, AttackerFilter::Subtype("Rogue")),
         targets: TargetPlan::NONE,
         program: &[Instruction::Mill(PlayerSet::Opponent, MillAmount::Fixed(2))],
     }],

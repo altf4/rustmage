@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceUntapped,
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::BeginCombat,
-                    relation: CastRelation::Any,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::EACH_BEGINNING_OF_COMBAT,
             },
             targets: TargetPlan::NONE,
             program: &[

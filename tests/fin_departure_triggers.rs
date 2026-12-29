@@ -59,11 +59,7 @@ const SELF_OR_GOBLIN: CardRules = CardRules {
 const EXCLUSION_SWEEP: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::DestroyOtherPermanentsExcept {
             kinds: 2 | 16,

@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: SCALES,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::EACH_END_STEP,
             targets: TargetPlan::NONE,
             program: &[Instruction::put_group_counters(
                 BattlefieldGroup::OPPOSING_CREATURES,

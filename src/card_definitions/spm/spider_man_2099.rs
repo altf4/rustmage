@@ -3,10 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::DOUBLE_STRIKE.union(Keywords::VIGILANCE),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::PlayedFromOutsideOwnHandThisTurn,
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: one(TargetRule::Any),
         program: &[Instruction::Damage(AmountValue::SourcePower)],

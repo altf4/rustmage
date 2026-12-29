@@ -37,11 +37,7 @@ const PLACEMENT: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            }),
+            condition: TriggerCondition::Granted(&TriggerCondition::YOUR_END_STEP),
             targets: TargetPlan::NONE,
             program: &[Instruction::SacrificeSource],
         },

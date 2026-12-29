@@ -2,11 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreaturesAttackDeclared {
-            minimum: 3,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::attack_with(3, AttackerFilter::Any),
         targets: TargetPlan::NONE,
         program: &[Instruction::grow(Subject::Source, 2, 0)],
     }],

@@ -10,11 +10,7 @@ const FROM_GRAVEYARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
-            event: &TriggerCondition::CreaturesAttackDeclared {
-                minimum: 3,
-                power_min: None,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::attack_with(3, AttackerFilter::Any),
         },
         targets: TargetPlan::NONE,
         program: &[

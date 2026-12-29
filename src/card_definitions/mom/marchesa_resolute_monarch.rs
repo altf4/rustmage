@@ -8,10 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::RemoveAllCounters],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::NoCombatDamageSinceLastOwnTurn,
+                event: &TriggerCondition::YOUR_UPKEEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1), Instruction::lose_life(1)],

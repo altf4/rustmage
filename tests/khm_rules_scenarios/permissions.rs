@@ -346,11 +346,7 @@ const GREATEST_OTHER: AmountValue = AmountValue::Sum(&[
 const GREATNESS: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::CastHandPermanentFreeAtManaValue(GREATEST_OTHER),

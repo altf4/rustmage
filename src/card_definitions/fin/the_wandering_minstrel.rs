@@ -2,9 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
@@ -19,6 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: Some(5),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5307), 1)],

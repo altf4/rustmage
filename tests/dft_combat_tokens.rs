@@ -45,11 +45,7 @@ fn heavy() -> &'static CardRules {
         extras: &HASTE_EXTRAS,
         triggers: Box::leak(
             vec![TriggeredAbility {
-                condition: TriggerCondition::AtStep {
-                    step: TriggerStep::BeginCombat,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
                 targets: TargetPlan::NONE,
                 program: Box::leak(
                     vec![Instruction::CreateTokensAttackThisCombat {

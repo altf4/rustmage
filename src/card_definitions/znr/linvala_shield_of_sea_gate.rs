@@ -2,14 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::PartySize,
                 minimum: Some(4),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
         targets: one(TargetRule::Object(ObjectTarget {
             nonland: true,

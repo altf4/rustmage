@@ -761,11 +761,7 @@ fn harmonize_chosen_x_survives_power_discount_and_zero_x_finds_zero_mana_value_c
 const CALL: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::PutColorCountersAndWin { subtype: "Dragon" }],
     }],

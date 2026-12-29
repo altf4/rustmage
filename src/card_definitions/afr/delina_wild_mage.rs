@@ -1,7 +1,6 @@
 const END_EXILE: TriggerCondition = TriggerCondition::AtStep {
     step: TriggerStep::EndCombat,
     relation: CastRelation::Any,
-    guard: StepGuard::Always,
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

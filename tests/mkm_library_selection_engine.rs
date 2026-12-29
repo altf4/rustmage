@@ -562,11 +562,7 @@ fn chosen_x_caps_a_search_of_selected_zones_without_adding_entry_counters() {
 const TOP_MANA: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main1,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_FIRST_MAIN,
         targets: TargetPlan::NONE,
         program: &[Instruction::LookTopMayRevealForManaThenHand {
             minimum_colored_symbols: 3,

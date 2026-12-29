@@ -22,10 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast {
-                keywords: QUALIFYING,
-                minimum: 2,
-            },
+            condition: TriggerCondition::attack_with(2, AttackerFilter::AnyKeyword(QUALIFYING)),
             targets: TargetPlan::NONE,
             program: &[Instruction::TransformSource],
         },

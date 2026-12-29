@@ -9,14 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: CREATE_GOLEM,
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::Expression {
                     value: StatValue::ArtifactEntriesThisTurn,
                     minimum: Some(3),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: CREATE_GOLEM,

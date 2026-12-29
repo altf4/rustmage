@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YOUR_END_STEP,
                 guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
                     value: StatValue::Colors(CountFilter {
                         zone: CountZone::Battlefield,
@@ -36,10 +32,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::SolveSource],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
+            condition: TriggerCondition::When {
                 guard: StepGuard::SourceSolved,
+                event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::GrantKeywords {

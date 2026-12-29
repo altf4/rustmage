@@ -351,11 +351,7 @@ fn attack_damage_keeps_the_defending_player_and_counts_current_equipped_creature
 const POWER_DECLARATION_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreaturesAttackDeclared {
-            minimum: 1,
-            power_min: Some(4),
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::attack_with(1, AttackerFilter::PowerAtLeast(4)),
         targets: TargetPlan::NONE,
         program: &[Instruction::Draw(
             PlayerSet::Controller,
@@ -390,7 +386,7 @@ const BIRD_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttackDeclaration("Bird"),
+            condition: TriggerCondition::attack_with(1, AttackerFilter::Subtype("Bird")),
             targets: TargetPlan::NONE,
             program: &[Instruction::LookTopOneToHandThenLandsTapped(
                 AmountValue::DeclaredAttackerCount,
@@ -421,6 +417,13 @@ fn declared_birds_freeze_one_private_look_then_land_choices_commit_together() {
         &[birds[0], birds[1], birds[2], birds[3], nonbird],
     );
     assert_eq!(game.state.stack.len(), 1);
+    let trigger = &game.state.stack[0];
+    assert!(trigger.reflexive_subject.is_none());
+    assert_eq!(
+        trigger.event_object.as_ref().unwrap().object,
+        game.object_ref(birds[0])
+    );
+    assert_eq!(trigger.declared_attacker_count(), 4);
     game.move_object(birds[1], Zone::Graveyard);
     pass_pair(&mut game);
     let view = game.observe(player).library_selection.unwrap();

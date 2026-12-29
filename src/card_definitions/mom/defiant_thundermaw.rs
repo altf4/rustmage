@@ -7,7 +7,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::ControlledSubtypeAttacks {
             subtype: "Dragon",
             exclude: false,
-            one_or_more: false,
         },
         targets: one(TargetRule::Any),
         program: &[Instruction::EventObjectDamageTargets(2)],

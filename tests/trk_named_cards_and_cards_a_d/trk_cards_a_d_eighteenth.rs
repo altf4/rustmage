@@ -72,6 +72,36 @@ fn d7_station_uses_actual_tapped_power_and_levels_are_live() {
     assert_eq!(game.counter_count(ship, CounterKind::Charge), 3);
     assert!(game.object_view(three).tapped);
     assert!(!game.is_creature(ship));
+
+    // The station level grants the ability. Dropping below the level in
+    // response does not remove the ability that is already on the stack.
+    let mut lowered = game.clone();
+    put(
+        &mut lowered,
+        Player::P0,
+        "High Fae Trickster",
+        Zone::Battlefield,
+    );
+    let render = put(&mut lowered, Player::P0, "Render Inert", Zone::Hand);
+    lowered.begin_step(Step::BeginCombat);
+    lowered.give_priority();
+    lowered.prepare_triggers();
+    assert_eq!(lowered.state.stack.len(), 1);
+    cast(&mut lowered, render, Some(Target::Card(ship)));
+    act(&mut lowered, Action::Pass);
+    act(&mut lowered, Action::Pass);
+    act(
+        &mut lowered,
+        Action::ChooseCounterRemoval {
+            counters: Counters::of(CounterKind::Charge, 3),
+        },
+    );
+    assert_eq!(lowered.counter_count(ship, CounterKind::Charge), 0);
+    drain(&mut lowered);
+    assert_eq!(klingons(&lowered).len(), 1);
+    begin_step(&mut lowered, Step::End);
+    assert!(klingons(&lowered).is_empty());
+
     begin_step(&mut game, Step::BeginCombat);
     let created = klingons(&game);
     assert_eq!(created.len(), 1);

@@ -6,11 +6,7 @@ use rustmage_core::engine::*;
 const OPPONENT_UPKEEP: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::Opponent,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::OPPONENT_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::ReplaceNextDrawWithTopExilePlay(
             PlayerSet::Opponent,

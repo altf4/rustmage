@@ -9,7 +9,6 @@ use rustmage_core::{cards::*, engine::*};
 const END_EXILE: TriggerCondition = TriggerCondition::AtStep {
     step: TriggerStep::EndCombat,
     relation: CastRelation::Any,
-    guard: StepGuard::Always,
 };
 const ATTACK: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
@@ -79,11 +78,7 @@ const BOOK: CardRules = CardRules {
         exhaust: false,
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],
@@ -98,11 +93,7 @@ const EYE: CardRules = CardRules {
             program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(3)],
         },
@@ -112,11 +103,7 @@ const EYE: CardRules = CardRules {
 const HAND: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(5)],
     }],
@@ -192,14 +179,13 @@ const fn book_trigger(
     program: &'static [Instruction],
 ) -> TriggeredAbility {
     TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value,
                 minimum: Some(minimum),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program,

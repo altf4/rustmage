@@ -68,10 +68,10 @@ const ANIMATED_WALKER: CardRules = CardRules {
 const LED_COHORT: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledAttackWithAtLeastExceptPlaneswalkerSubtype {
-            subtype: "Ajani",
-            minimum: 2,
-        },
+        condition: TriggerCondition::attack_with(
+            2,
+            AttackerFilter::ExceptPlaneswalkerSubtype("Ajani"),
+        ),
         targets: TargetPlan::NONE,
         program: &[Instruction::PutCountersOnDeclaredAttackers {
             kind: CounterKind::PlusOne,

@@ -48,11 +48,7 @@ fn revealed_library_mana_value_is_shared_by_drain_without_a_draw() {
 const NAMED_RETURN: CardRules = CardRules {
     effect: Effect::Creature(0, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
             base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::Name("Shivan Dragon"),
@@ -126,11 +122,7 @@ const RAID_END: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::DidNotAttackThisTurn,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::SacrificeSource],

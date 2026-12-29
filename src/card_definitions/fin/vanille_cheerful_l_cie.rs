@@ -25,10 +25,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Main1,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::OwnSourceAndNamedCreature(PAIR.partner),
+                event: &TriggerCondition::YOUR_FIRST_MAIN,
             },
             targets: TargetPlan::NONE,
             program: &[

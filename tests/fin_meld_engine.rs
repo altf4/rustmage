@@ -13,10 +13,9 @@ const PAIR: MeldPair = MeldPair {
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main1,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::OwnSourceAndNamedCreature(PAIR.partner),
+            event: &TriggerCondition::YOUR_FIRST_MAIN,
         },
         targets: TargetPlan::NONE,
         program: &[

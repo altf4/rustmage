@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             guard: StepGuard::CardExiledThisTurn,
         },
         targets: TargetPlan::NONE,

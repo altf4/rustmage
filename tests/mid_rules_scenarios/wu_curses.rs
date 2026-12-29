@@ -24,11 +24,7 @@ const AURA: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::EnchantedPlayerTurn,
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::Upkeep,
-                    relation: CastRelation::Any,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::EACH_UPKEEP,
             },
             targets: TargetPlan::Single(TargetSpec {
                 min: 0,

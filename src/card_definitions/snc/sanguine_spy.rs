@@ -19,9 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::DistinctManaValues(CountFilter {
                     zone: CountZone::Graveyard,
@@ -36,6 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: Some(5),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::may_pay_life(2, 1), Instruction::draw(1)],

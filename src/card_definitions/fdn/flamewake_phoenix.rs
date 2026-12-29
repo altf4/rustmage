@@ -10,14 +10,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
+            event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::Threshold {
                     value: StepValue::GreatestCreaturePower,
                     minimum: Some(4),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
         },
         targets: TargetPlan::NONE,

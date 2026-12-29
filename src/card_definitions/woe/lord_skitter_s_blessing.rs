@@ -11,13 +11,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Draw,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::Threshold {
                     value: StepValue::EnchantedCreatures,
                     minimum: Some(1),
                     maximum: None,
+                },
+                event: &TriggerCondition::AtStep {
+                    step: TriggerStep::Draw,
+                    relation: CastRelation::You,
                 },
             },
             targets: TargetPlan::NONE,

@@ -2,14 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
+        condition: TriggerCondition::When {
             guard: StepGuard::Threshold {
                 value: StepValue::TotalCreaturePower,
                 minimum: Some(8),
                 maximum: None,
             },
+            event: &TriggerCondition::YouAttack,
         },
         targets: TargetPlan::NONE,
         program: &[

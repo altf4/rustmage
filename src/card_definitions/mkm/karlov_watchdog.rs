@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::VIGILANCE,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreaturesAttackDeclared {
-            minimum: 3,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::attack_with(3, AttackerFilter::Any),
         targets: TargetPlan::NONE,
         program: &[Instruction::grow_group(
             BattlefieldGroup::YOUR_CREATURES,

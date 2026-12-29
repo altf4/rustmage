@@ -55,7 +55,6 @@ const BEAR_OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::ControlledSubtypeAttacks {
                 subtype: "Bear",
                 exclude: false,
-                one_or_more: false,
             },
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE)),

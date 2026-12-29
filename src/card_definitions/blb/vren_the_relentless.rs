@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::EACH_END_STEP,
             targets: TargetPlan::NONE,
             program: &[Instruction::CreateTokens {
                 players: PlayerSet::Controller,

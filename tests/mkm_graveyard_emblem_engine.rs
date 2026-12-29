@@ -330,11 +330,7 @@ fn command_emblem_filters_the_selected_face_and_preserves_flash_timing() {
 const OPPONENT_EMBLEM: CardRules = CardRules {
     effect: Effect::Emblem,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::damage_players(PlayerSet::Controller, 1)],
     }],

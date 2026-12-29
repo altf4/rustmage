@@ -54,11 +54,7 @@ const ADD: CardRules = CardRules {
 const DOUBLE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YouAttack,
         targets: TargetPlan::NONE,
         program: &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::ControlledPermanents(SPIDER_OR_LEGENDARY_CREATURE),

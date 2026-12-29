@@ -5,11 +5,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const END_TRIGGER: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::AtStep {
-        step: TriggerStep::End,
-        relation: CastRelation::Any,
-        guard: StepGuard::Always,
-    },
+    condition: TriggerCondition::EACH_END_STEP,
     targets: TargetPlan::NONE,
     program: &[Instruction::gain_life(1)],
 };

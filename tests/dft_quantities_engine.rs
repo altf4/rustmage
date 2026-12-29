@@ -36,11 +36,7 @@ const COUNTER_PARITY: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CombatRestriction(PARITY_RESTRICTION)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main1,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_FIRST_MAIN,
         targets: TargetPlan::NONE,
         program: PARITY_DRAW,
     }],

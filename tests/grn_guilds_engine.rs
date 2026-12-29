@@ -402,11 +402,7 @@ fn mill_can_choose_either_old_or_fresh_owned_land_without_targeting() {
 const QUALIFYING_UPKEEP_EXILE: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ExileGraveyardCardsOfKindsThenSkip {

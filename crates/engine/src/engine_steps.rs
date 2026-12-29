@@ -285,7 +285,7 @@ impl Game {
         controller: Player,
     ) -> bool {
         let (wanted, relation) = match condition.event() {
-            TriggerCondition::AtStep { step, relation, .. }
+            TriggerCondition::AtStep { step, relation }
             | TriggerCondition::AtStepWithLinkedExile { step, relation } => (step, relation),
             _ => return false,
         };
@@ -511,8 +511,7 @@ impl Game {
         };
         for clause in condition.clauses() {
             match clause {
-                TriggerCondition::InterveningIf { guard, .. }
-                | TriggerCondition::AtStep { guard, .. } => {
+                TriggerCondition::InterveningIf { guard, .. } => {
                     if !guard_holds(guard) {
                         return false;
                     }

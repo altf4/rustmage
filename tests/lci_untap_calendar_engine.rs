@@ -71,11 +71,7 @@ const LOCKED: CardRules = CardRules {
 const UPKEEP: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

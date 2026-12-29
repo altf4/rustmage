@@ -3,11 +3,7 @@ use rustmage_core::engine::SelfGrantedAbilityKind;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: one(TargetRule::in_your_graveyard(PERMANENT_KINDS)),
         program: &[
             Instruction::MaySacrificeMatchingTargetCardType { skip: 3 },

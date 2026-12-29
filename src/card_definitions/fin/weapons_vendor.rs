@@ -18,14 +18,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::Expression {
                     value: EQUIPMENT,
                     minimum: Some(1),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
             targets: TargetPlan::NONE,
             program: &[

@@ -9,11 +9,7 @@ fn optional_two_player_exchange(audit: &mut Audit) {
     const AXIS: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::Single(TargetSpec {
                 rule: TargetRule::PLAYER,
                 min: 2,

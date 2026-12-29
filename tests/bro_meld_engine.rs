@@ -37,9 +37,7 @@ const LAND_SOURCE: CardRules = CardRules {
                 partner: LAND.partner,
                 kind: PermanentType::Land,
             },
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
+            event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::Expression {
                     value: StatValue::Count(CountFilter {
                         zone: CountZone::Graveyard,
@@ -54,6 +52,7 @@ const LAND_SOURCE: CardRules = CardRules {
                     minimum: Some(4),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_UPKEEP,
             },
         },
         targets: TargetPlan::NONE,

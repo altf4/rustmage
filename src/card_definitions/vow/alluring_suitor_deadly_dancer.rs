@@ -1,7 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledAttackWithExactly(2),
+        condition: TriggerCondition::AttackWith {
+            filter: AttackerFilter::Any,
+            minimum: 2,
+            exact: true,
+        },
         targets: TargetPlan::NONE,
         program: &[Instruction::TransformSource],
     }],

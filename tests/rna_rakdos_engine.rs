@@ -350,11 +350,7 @@ const LINKED_PLAY: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::PlayLinkedExileOnOwnTurnAfterOpponentLifeLoss],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::ExileTopLibraryRememberLinked {
             players: PlayerSet::Controller,
@@ -1769,11 +1765,7 @@ fn repeated_coin_wins_use_the_departing_entrant_blueprint_and_exile_exact_tokens
 const LIBRARY_POWER: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::RevealUntilCreatureSetSourceBaseUntilNextTurn { multiplier: 2 }],
     }],

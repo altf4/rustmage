@@ -72,11 +72,7 @@ fn dying_creature_returns_as_an_aura_on_the_exact_opposing_permanent_under_the_t
 
 const TAX: CardRules = CardRules {
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::RememberAttachedController { skip: 2 },

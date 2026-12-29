@@ -9,10 +9,7 @@ const PATH_KEYWORDS: Keywords = Keywords::FIRST_STRIKE
 const WATCH: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast {
-            keywords: PATH_KEYWORDS,
-            minimum: 2,
-        },
+        condition: TriggerCondition::attack_with(2, AttackerFilter::AnyKeyword(PATH_KEYWORDS)),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

@@ -714,11 +714,7 @@ fn opponent_chooses_between_two_public_cards_and_the_other_gets_a_silver_counter
 const EQUIPPED_COPY: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateNonlegendaryEquippedCopyWithKeywords(
             Keywords::HASTE,

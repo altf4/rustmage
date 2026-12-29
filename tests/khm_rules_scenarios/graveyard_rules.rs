@@ -27,11 +27,7 @@ const CHOSEN_TYPE_RETURN: CardRules = CardRules {
 const UPKEEP_EXILE: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ExileGraveyardCardsThenSkip { amount: 2, skip: 2 },
@@ -42,11 +38,7 @@ const UPKEEP_EXILE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const OWN_UPKEEP: TriggerCondition = TriggerCondition::AtStep {
-    step: TriggerStep::Upkeep,
-    relation: CastRelation::You,
-    guard: StepGuard::Always,
-};
+const OWN_UPKEEP: TriggerCondition = TriggerCondition::YOUR_UPKEEP;
 const DAMAGE_OPPONENT: &[Instruction] = &[Instruction::damage_players(PlayerSet::Opponent, 2)];
 const GIANT_UPKEEP: CardRules = CardRules {
     effect: Effect::Creature(5, 4),

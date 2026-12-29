@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttackDeclaration("Dinosaur"),
+            condition: TriggerCondition::attack_with(1, AttackerFilter::Subtype("Dinosaur")),
             targets: TargetPlan::NONE,
             program: &[Instruction::CreateTokens {
                 players: PlayerSet::Controller,

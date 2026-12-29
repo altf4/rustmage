@@ -34,11 +34,7 @@ const COPY_ABILITY: CardRules = CardRules {
 const END_TRIGGER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_END_STEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(7)],
     }],
@@ -390,11 +386,7 @@ fn optional_copy_keeps_the_source_name_counters_and_incarnation_after_the_entran
 const TOP_COPY: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may(1),

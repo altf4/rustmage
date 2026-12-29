@@ -15,10 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::PermanentReturnedToYourHandThisTurn,
+                event: &TriggerCondition::EACH_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],

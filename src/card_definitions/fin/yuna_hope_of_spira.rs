@@ -25,11 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(32)),
             program: &[Instruction::return_targets(
                 ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),

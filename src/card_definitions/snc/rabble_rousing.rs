@@ -19,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreaturesAttackDeclared {
-                minimum: 1,
-                power_min: None,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::attack_with(1, AttackerFilter::Any),
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::CreateTokens {

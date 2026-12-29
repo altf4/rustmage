@@ -129,9 +129,7 @@ impl Game {
             ability.condition.origin() == Some(TargetZone::Graveyard)
                 && matches!(
                     ability.condition.event(),
-                    TriggerCondition::ControlledSubtypeAttackDeclaration(_)
-                        | TriggerCondition::CreaturesAttackDeclared { .. }
-                        | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
+                    TriggerCondition::AttackWith { .. }
                         | TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(_)
                         | TriggerCondition::ControlledSubtypeAttacks { .. }
                         | TriggerCondition::ControlledSubtypeAttacksAny(_)
@@ -310,18 +308,15 @@ impl Game {
                     | TriggerCondition::PlayerAttacksWithAtLeast(_)
                     | TriggerCondition::OwnedCommanderEntersOrAttacks
                     | TriggerCondition::OpponentAttacked
-                    | TriggerCondition::AttackDeclared { .. }
-                    | TriggerCondition::CreaturesAttackDeclared { .. }
+                    | TriggerCondition::YouAttack
+                    | TriggerCondition::AttackWith { .. }
                     | TriggerCondition::FirstAttackWithTotalPowerAtLeast(_)
                     | TriggerCondition::AttackPlayer(_)
                     | TriggerCondition::AttackPlayerExcludingSubtype(_)
                     | TriggerCondition::AttackPlayerWithPowerAtLeast(_)
                     | TriggerCondition::AttackPlayerWithEquippedCreatures
                     | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
-                    | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
                     | TriggerCondition::ControlledCreatureAttacksAlone
-                    | TriggerCondition::ControlledAttackWithExactly(_)
-                    | TriggerCondition::ControlledAttackWithAtLeastExceptPlaneswalkerSubtype { .. }
                     | TriggerCondition::SelfAttacksWithOneCompanion
                     | TriggerCondition::ControlledSubtypeAttacksAlone(_)
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks
@@ -329,20 +324,14 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksOrEntersAttacking
                     | TriggerCondition::OtherControlledToxicCreatureAttacks
                     | TriggerCondition::OtherControlledCreatureAttacks
-                    | TriggerCondition::ControlledSuspectedCreaturesAttack
-                    | TriggerCondition::ControlledSubtypeAttackDeclaration(_)
                     | TriggerCondition::ControlledNontokenCreatureTypeAttackDeclaration(_)
                     | TriggerCondition::ControlledSubtypeAttacks { .. }
                     | TriggerCondition::ControlledSubtypeAttacksAny(_)
-                    | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
                     | TriggerCondition::CreatureAttacksWithKeyword { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureAttacksMatching { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
-                    | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
-                    | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast { .. }
-            | TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
                     | TriggerCondition::OpponentCreatureBlocksSmall

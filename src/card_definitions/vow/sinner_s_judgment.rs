@@ -1,8 +1,4 @@
-const UPKEEP: TriggerCondition = TriggerCondition::AtStep {
-    step: TriggerStep::Upkeep,
-    relation: CastRelation::You,
-    guard: StepGuard::Always,
-};
+const UPKEEP: TriggerCondition = TriggerCondition::YOUR_UPKEEP;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::PLAYER)),

@@ -238,11 +238,7 @@ const BANDAR: CardRules = CardRules {
         ..CardRules::EMPTY.enters
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE)),
         program: &[Instruction::ChooseAmountToMoveCountersFromSource(
             CounterKind::PlusOne,

@@ -7,10 +7,9 @@ const BONUS: Stats = Stats {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::VoidActive,
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: EQUIP_TARGET,
         program: &[Instruction::AttachSource],

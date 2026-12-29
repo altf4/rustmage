@@ -8,10 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::draw(1), Instruction::lose_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::VoidActive,
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5309), 1)],

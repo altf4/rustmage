@@ -336,10 +336,7 @@ const COMBAT_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttackAtLeast {
-                subtype: "Bird",
-                minimum: 2,
-            },
+            condition: TriggerCondition::attack_with(2, AttackerFilter::Subtype("Bird")),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(3)],
         },
@@ -572,11 +569,7 @@ const GROUP_PLAY: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::NONE,
             program: &[Instruction::ExileEachTopPlayUntilControllersNextEndStep],
         },
