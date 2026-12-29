@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::IfCastDuringYourMainPhase { skip: 1 },
-            Instruction::GrowTargetGroup {
-                group: 0,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 1),
             Instruction::Fight {
                 source: 0,
                 recipient: 1,

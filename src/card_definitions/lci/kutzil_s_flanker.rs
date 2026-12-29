@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Put a +1/+1 counter on this creature for each creature that left the battlefield under your control this turn.",
                 targets: TargetPlan::NONE,

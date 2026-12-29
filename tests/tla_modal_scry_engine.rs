@@ -17,17 +17,7 @@ const MODE_CAP: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToStat {
-            maximum: StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: Some("Lesson"),
-                basic: false,
-                other: false,
-                cards_only: true,
-            }),
+        program: &[Instruction::Modal {
             modes: &[
                 SpellMode {
                     text: "Choose no modes",
@@ -56,7 +46,19 @@ const MODE_CAP: CardRules = CardRules {
                     ],
                 },
             ],
-            counts: &[0, 1, 1, 2],
+            selection: ModeSelection::UpToStat {
+                counts: &[0, 1, 1, 2],
+                maximum: StatValue::Count(CountFilter {
+                    zone: CountZone::Graveyard,
+                    relation: 0,
+                    kind: 0,
+                    exclude: 0,
+                    subtype: Some("Lesson"),
+                    basic: false,
+                    other: false,
+                    cards_only: true,
+                }),
+            },
         }],
     }],
     ..CardRules::EMPTY

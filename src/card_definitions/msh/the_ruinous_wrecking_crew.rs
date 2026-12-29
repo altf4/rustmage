@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToX {
+        program: &[Instruction::Modal {
             modes: &[
                 SpellMode {
                     text: "Choose no modes",
@@ -195,7 +195,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ],
                 },
             ],
-            counts: &[0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4],
+            selection: ModeSelection::UpToX(&[0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4]),
         }],
     }],
     ..CardRules::EMPTY

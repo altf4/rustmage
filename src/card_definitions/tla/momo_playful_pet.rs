@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfLeaves,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Create a Food token.",
                 targets: TargetPlan::NONE,

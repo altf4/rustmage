@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Opponent loses life",
                 targets: TargetPlan::NONE,

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Put a +1/+1 counter on target creature you control.",
                 targets: one(TargetRule::YOUR_CREATURE),

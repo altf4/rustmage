@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Deal 3 damage to each creature and planeswalker",
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
-                BattlefieldGroup::Matching(&[BattlefieldFilter::CREATURE_OR_PLANESWALKER]),
+                BattlefieldGroup::CREATURES_OR_PLANESWALKERS,
                 AmountValue::Fixed(3),
             )],
         },

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Destroy enchanted permanent.",
                 targets: TargetPlan::NONE,

@@ -23,10 +23,7 @@ const SPECTER: CardRules = CardRules {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
             program: &[Instruction::AffectBattlefieldGroup {
-                group: BattlefieldGroup::Creatures(&[CreatureFilter {
-                    other: true,
-                    ..CreatureFilter::ANY
-                }]),
+                group: BattlefieldGroup::OTHER_CREATURES,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Modify {
                     power: -1,

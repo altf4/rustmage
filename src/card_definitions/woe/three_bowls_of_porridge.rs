@@ -15,23 +15,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalOnce(&[
-            SpellMode {
-                text: "Deal 2 damage to target creature",
-                targets: one(TargetRule::CREATURE),
-                program: &[Instruction::damage(2)],
-            },
-            SpellMode {
-                text: "Tap target creature",
-                targets: one(TargetRule::CREATURE),
-                program: &[Instruction::Tap],
-            },
-            SpellMode {
-                text: "Sacrifice this artifact and gain 3 life",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::SacrificeSource, Instruction::gain_life(3)],
-            },
-        ])],
+        program: &[Instruction::Modal {
+            modes: &[
+                SpellMode {
+                    text: "Deal 2 damage to target creature",
+                    targets: one(TargetRule::CREATURE),
+                    program: &[Instruction::damage(2)],
+                },
+                SpellMode {
+                    text: "Tap target creature",
+                    targets: one(TargetRule::CREATURE),
+                    program: &[Instruction::Tap],
+                },
+                SpellMode {
+                    text: "Sacrifice this artifact and gain 3 life",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::SacrificeSource, Instruction::gain_life(3)],
+                },
+            ],
+            selection: ModeSelection::Once,
+        }],
     }],
     ..CardRules::EMPTY
 };

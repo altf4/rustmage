@@ -25,39 +25,35 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToStat {
-            modes: &[
-                SpellMode {
-                    text: "Choose no modes.",
-                    targets: TargetPlan::NONE,
-                    program: &[],
-                },
-                SpellMode {
-                    text: "Return target Saga or enchantment creature you control.",
-                    targets: one(TargetRule::Union(&[
-                        TargetRule::Filtered {
-                            base: &TargetRule::your_permanent(32),
-                            predicate: &TargetPredicate::Subtype("Saga"),
-                        },
-                        TargetRule::Filtered {
-                            base: &TargetRule::YOUR_CREATURE,
-                            predicate: &TargetPredicate::Kinds(32),
-                        },
-                    ])),
-                    program: &[Instruction::RETURN_TO_HAND],
-                },
-                SpellMode {
-                    text: "Return target Saga card from your graveyard.",
-                    targets: one(TargetRule::Filtered {
-                        base: &TargetRule::in_your_graveyard(0),
+        program: &[Instruction::optional_modes(&[
+            SpellMode {
+                text: "Choose no modes.",
+                targets: TargetPlan::NONE,
+                program: &[],
+            },
+            SpellMode {
+                text: "Return target Saga or enchantment creature you control.",
+                targets: one(TargetRule::Union(&[
+                    TargetRule::Filtered {
+                        base: &TargetRule::your_permanent(32),
                         predicate: &TargetPredicate::Subtype("Saga"),
-                    }),
-                    program: &[Instruction::RETURN_TO_HAND],
-                },
-            ],
-            counts: &[0, 1, 1],
-            maximum: StatValue::Fixed(1),
-        }],
+                    },
+                    TargetRule::Filtered {
+                        base: &TargetRule::YOUR_CREATURE,
+                        predicate: &TargetPredicate::Kinds(32),
+                    },
+                ])),
+                program: &[Instruction::RETURN_TO_HAND],
+            },
+            SpellMode {
+                text: "Return target Saga card from your graveyard.",
+                targets: one(TargetRule::Filtered {
+                    base: &TargetRule::in_your_graveyard(0),
+                    predicate: &TargetPredicate::Subtype("Saga"),
+                }),
+                program: &[Instruction::RETURN_TO_HAND],
+            },
+        ])],
     }],
     ..CardRules::EMPTY
 };

@@ -2683,7 +2683,10 @@ impl Game {
             None => {}
         }
         let modal_x = match definition.triggers()[index].program.first() {
-            Some(Instruction::ModalUpToStat { maximum, .. }) => Some(
+            Some(Instruction::Modal {
+                selection: ModeSelection::UpToStat { maximum, .. },
+                ..
+            }) => Some(
                 u32::try_from(
                     self.stat_value(*maximum, source.reference, source.controller)
                         .max(0),
@@ -7257,7 +7260,6 @@ impl Game {
                     | Instruction::CopyTargetAbility { .. }
                     | Instruction::CopyTargetSpellOrAbility { .. }
                     | Instruction::CopyTargetAbilityX { .. }
-                    | Instruction::GrowTargetGroup { .. }
                     | Instruction::MoveCounterBetweenTargets { .. }
                     | Instruction::DamageByGroup { .. }
                     | Instruction::DamageAllTargetsScaled(_)
@@ -9056,12 +9058,7 @@ impl Game {
                         trigger.reflexive_target_limit = Some(limit);
                     }
                 }
-                Instruction::Modal(_)
-                | Instruction::ModalRandom(_)
-                | Instruction::ModalOnce(_)
-                | Instruction::ModalOncePerTurn(_)
-                | Instruction::ModalUpToX { .. }
-                | Instruction::ModalUpToStat { .. } => {
+                Instruction::Modal { .. } => {
                     unreachable!("unselected modal ability executed")
                 }
                 Instruction::DestroyOthersIfSourcePowerTwenty => {
@@ -20425,25 +20422,6 @@ impl Game {
                         }
                     }
                 }
-                Instruction::GrowTargetGroup {
-                    group,
-                    power,
-                    toughness,
-                } => {
-                    let stats = Stats {
-                        power: i128::from(power),
-                        toughness: i128::from(toughness),
-                    };
-                    for &target in &item.targets {
-                        if target.group == group
-                            && let Target::Card(id) = target.target
-                            && self.same_target_object(target)
-                            && self.on_battlefield(id)
-                        {
-                            self.state.objects[id as usize].growth += stats;
-                        }
-                    }
-                }
                 Instruction::GrowEventPowerToughnessDifference => {
                     let event = item
                         .entering_object
@@ -20836,18 +20814,11 @@ impl Game {
                         keywords,
                     );
                 }
-                Instruction::GrantChosenColorHexproof(subject)
-                | Instruction::GrantChosenColorProtection(subject) => {
+                Instruction::GrantChosenColorHexproof(subject) => {
                     let color = self.resolution_chosen_color().ok_or("grant color chosen")?;
                     let ids = self.keyword_subjects(&item, subject);
                     let source = item.source.ok_or("keyword grant source")?.object;
-                    let keywords =
-                        if matches!(instruction, Instruction::GrantChosenColorProtection(_)) {
-                            Keywords::protection_from_color(color)
-                        } else {
-                            Keywords::hexproof_from_color(color)
-                        };
-                    self.grant_keyword_effects(&ids, source, keywords);
+                    self.grant_keyword_effects(&ids, source, Keywords::hexproof_from_color(color));
                 }
                 Instruction::CannotBeBlockedByChosenColor(subject) => {
                     let color = self

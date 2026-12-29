@@ -7,10 +7,10 @@ const TAP_OPPOSING_LANDS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
+            group: BattlefieldGroup::ControlledBy {
+                players: PlayerSet::Opponent,
                 kinds: 2,
-                ..BattlefieldFilter::OPPONENTS
-            }]),
+            },
             predicates: &[],
             effect: BattlefieldGroupEffect::Tap,
         }],

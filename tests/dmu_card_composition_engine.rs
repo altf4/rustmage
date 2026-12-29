@@ -67,39 +67,42 @@ const MODAL: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalOnce(&[
-            SpellMode {
-                text: "Draw a card.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::draw(1)],
-            },
-            SpellMode {
-                text: "Each opponent loses 2 life and you gain 2 life.",
-                targets: TargetPlan::NONE,
-                program: &[
-                    Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
-                    Instruction::gain_life(2),
-                ],
-            },
-            SpellMode {
-                text: "This creature deals 3 damage to up to one other target creature or planeswalker.",
-                targets: TargetPlan::Single(TargetSpec {
-                    rule: TargetRule::Object(ObjectTarget {
-                        kinds: 1 | PLANESWALKER_KIND,
-                        other: true,
-                        ..ObjectTarget::ANY
+        program: &[Instruction::Modal {
+            modes: &[
+                SpellMode {
+                    text: "Draw a card.",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::draw(1)],
+                },
+                SpellMode {
+                    text: "Each opponent loses 2 life and you gain 2 life.",
+                    targets: TargetPlan::NONE,
+                    program: &[
+                        Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
+                        Instruction::gain_life(2),
+                    ],
+                },
+                SpellMode {
+                    text: "This creature deals 3 damage to up to one other target creature or planeswalker.",
+                    targets: TargetPlan::Single(TargetSpec {
+                        rule: TargetRule::Object(ObjectTarget {
+                            kinds: 1 | PLANESWALKER_KIND,
+                            other: true,
+                            ..ObjectTarget::ANY
+                        }),
+                        min: 0,
+                        max: 1,
                     }),
-                    min: 0,
-                    max: 1,
-                }),
-                program: &[Instruction::damage(3)],
-            },
-            SpellMode {
-                text: "Exile this creature, then return it under an opponent's control.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::ExileBattlefieldSourceReturnToOpponent],
-            },
-        ])],
+                    program: &[Instruction::damage(3)],
+                },
+                SpellMode {
+                    text: "Exile this creature, then return it under an opponent's control.",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::ExileBattlefieldSourceReturnToOpponent],
+                },
+            ],
+            selection: ModeSelection::Once,
+        }],
     }],
     ..CardRules::EMPTY
 };

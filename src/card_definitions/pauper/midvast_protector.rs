@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::YOUR_CREATURE),
-        program: &[
-            Instruction::ChooseColor,
-            Instruction::GrantChosenColorProtection(Subject::Targets),
-        ],
+        program: &[Instruction::PROTECTION_FROM_COLOR],
     }],
     ..CardRules::EMPTY
 };

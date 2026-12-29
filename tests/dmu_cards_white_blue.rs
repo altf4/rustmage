@@ -2273,7 +2273,10 @@ fn ertai_may_decline_or_counter_a_stack_item_or_destroy_another_permanent_with_a
                 );
                 target(&mut game, Target::Card(enemy));
             }
-            _ => (),
+            _ => {
+                assert_eq!(game.state.stack.len(), 1);
+                assert_eq!(game.state.stack[0].source.unwrap().id, shock);
+            }
         }
         settle(&mut game);
         assert_eq!(game.hand_count(foe), usize::from(mode != 0));

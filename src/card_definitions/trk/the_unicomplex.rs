@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersUntapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Put target creature card from your graveyard on top of your library.",
                 targets: one(TargetRule::in_your_graveyard(1)),

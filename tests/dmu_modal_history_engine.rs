@@ -13,18 +13,21 @@ const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalOnce(&[
-            SpellMode {
-                text: "Draw a card.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::draw(1)],
-            },
-            SpellMode {
-                text: "You gain 2 life.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::gain_life(2)],
-            },
-        ])],
+        program: &[Instruction::Modal {
+            modes: &[
+                SpellMode {
+                    text: "Draw a card.",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::draw(1)],
+                },
+                SpellMode {
+                    text: "You gain 2 life.",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::gain_life(2)],
+                },
+            ],
+            selection: ModeSelection::Once,
+        }],
     }],
     ..CardRules::EMPTY
 };

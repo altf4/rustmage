@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Put a +1/+1 counter on target Wolf you control.",
                 targets: one(TargetRule::Filtered {

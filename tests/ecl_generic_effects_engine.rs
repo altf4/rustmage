@@ -218,10 +218,7 @@ const DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         &[Instruction::AffectBattlefieldGroup {
-            group: BattlefieldGroup::ControlledBy {
-                players: PlayerSet::Targeted,
-                kinds: 1,
-            },
+            group: BattlefieldGroup::TARGET_PLAYERS_CREATURES,
             predicates: &[],
             effect: BattlefieldGroupEffect::Damage {
                 amount: AmountValue::Fixed(2),

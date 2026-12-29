@@ -1814,6 +1814,10 @@ fn rankle_chooses_all_three_and_amplifies_later_player_and_battle_damage() {
     let battle = put(&mut game, p, "@fixture/siege-front", Zone::Battlefield);
     game.add_counter(battle, CounterKind::Defense, 6);
     combat_hit(&mut game, rankle, p.other());
+    let mut none = game.clone();
+    act(&mut none, Action::ChooseMode { mode: 0 });
+    assert!(none.state.stack.is_empty());
+    assert_eq!(treasure_count(&none, p), 0);
     act(&mut game, Action::ChooseMode { mode: 7 });
     pass_pair(&mut game);
     for card in [friendly, hostile] {

@@ -55,7 +55,7 @@ const SUM: CardRules = observer!(&[Instruction::LoseLife(
         AmountValue::Fixed(1),
     ]),
 )]);
-const MODAL: CardRules = observer!(&[Instruction::Modal(&[
+const MODAL: CardRules = observer!(&[Instruction::modal(&[
     SpellMode {
         text: "Lose the triggering spell's mana value",
         targets: TargetPlan::NONE,

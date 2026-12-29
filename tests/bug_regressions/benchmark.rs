@@ -31,6 +31,35 @@ fn smoke_policy_distinguishes_cannot_block_from_cannot_be_blocked() {
 }
 
 #[test]
+fn smoke_policy_scores_growth_and_bounce_in_their_own_target_groups() {
+    use crate::support::{act, put, scenario};
+    use rustmage::{Action, Player, Target, Zone, policy};
+
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let friendly = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let opposing = put(
+            &mut game,
+            player.other(),
+            "Grizzly Bears",
+            Zone::Battlefield,
+        );
+        let card = put(&mut game, player, "Applied Biomancy", Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card });
+        act(&mut game, Action::ChooseMode { mode: 2 });
+        for target in [friendly, opposing] {
+            let view = game.observe(player);
+            let selected = policy::smoke_index_from_observation(&view, &view.actions);
+            let choice = Action::ChooseTarget {
+                target: Target::Card(target),
+            };
+            assert_eq!(view.actions[selected], choice);
+            act(&mut game, choice);
+        }
+    }
+}
+
+#[test]
 fn smoke_policy_handles_empty_and_terminal_menus() {
     use rustmage::{Action, Player, Target, policy};
     let mut game = crate::support::scenario(Player::P0);

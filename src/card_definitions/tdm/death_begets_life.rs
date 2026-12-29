@@ -4,10 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::affect_group(
-                BattlefieldGroup::Matching(&[BattlefieldFilter {
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Each,
                     kinds: 33,
-                    ..BattlefieldFilter::ANY
-                }]),
+                },
                 BattlefieldGroupEffect::Destroy,
             ),
             Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),

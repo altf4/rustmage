@@ -8,16 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::ChooseGrantKeywords {
-            subject: Subject::Targets,
-            choices: &[
-                Keywords::PROTECTION_WHITE,
-                Keywords::PROTECTION_BLUE,
-                Keywords::PROTECTION_BLACK,
-                Keywords::PROTECTION_RED,
-                Keywords::PROTECTION_GREEN,
-            ],
-        }],
+        program: &[Instruction::PROTECTION_FROM_COLOR],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

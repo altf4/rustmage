@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::SelectGroup(1),
             Instruction::affect_group(
-                BattlefieldGroup::ControlledBy {
-                    players: PlayerSet::Targeted,
-                    kinds: 1,
-                },
+                BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                 BattlefieldGroupEffect::RemoveKeywords(
                     Keywords::FIRST_STRIKE.union(Keywords::DOUBLE_STRIKE),
                 ),

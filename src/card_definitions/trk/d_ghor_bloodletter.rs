@@ -4,15 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "All other creatures get -1/-1 until end of turn.",
                 targets: TargetPlan::NONE,
                 program: &[Instruction::grow_group(
-                    BattlefieldGroup::Creatures(&[CreatureFilter {
-                        other: true,
-                        ..CreatureFilter::ANY
-                    }]),
+                    BattlefieldGroup::OTHER_CREATURES,
                     -1,
                     -1,
                 )],

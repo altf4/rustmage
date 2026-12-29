@@ -292,7 +292,7 @@ fn total_counter_departure_lki_is_latest_exact_and_owned_across_new_incarnation(
 
 #[test]
 fn total_counter_quantity_opts_in_through_conditional_headers_and_nested_modal_programs() {
-    let program = &[Instruction::Modal(&[SpellMode {
+    let program = &[Instruction::modal(&[SpellMode {
         text: "parity",
         targets: TargetPlan::NONE,
         program: &[Instruction::IfAmountParity {

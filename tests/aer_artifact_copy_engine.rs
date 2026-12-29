@@ -116,7 +116,7 @@ fn simultaneous_departure_preserves_the_copiable_exact_attachment() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[Instruction::AffectBattlefieldGroup {
-                group: BattlefieldGroup::Matching(&[BattlefieldFilter::NONLAND]),
+                group: BattlefieldGroup::NONLAND_PERMANENTS,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Destroy,
             }],

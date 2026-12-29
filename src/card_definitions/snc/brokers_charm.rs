@@ -6,11 +6,7 @@ const MODES: &[SpellMode] = &[
             TargetSpec::one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
         ]),
         program: &[
-            Instruction::GrowTargetGroup {
-                group: 0,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 1, 0),
             Instruction::power_damage(&[0], 1),
         ],
     },

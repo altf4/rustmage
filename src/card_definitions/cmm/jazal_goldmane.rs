@@ -23,10 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::affect_group(
-            BattlefieldGroup::Creatures(&[CreatureFilter {
-                attacking: true,
-                ..CreatureFilter::YOURS
-            }]),
+            BattlefieldGroup::YOUR_ATTACKERS,
             BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 1,

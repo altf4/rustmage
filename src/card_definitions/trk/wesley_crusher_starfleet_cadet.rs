@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Counter a noncreature spell unless its controller pays two; return a small creature",
                 targets: TargetPlan::Groups(&[TargetSpec::one(COUNTER), TargetSpec::one(SMALL)]),

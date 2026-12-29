@@ -52,7 +52,7 @@ const MODAL_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Gain one life",
                 targets: TargetPlan::NONE,
@@ -100,7 +100,7 @@ const BUDGETED_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Gain life",
                 targets: TargetPlan::NONE,

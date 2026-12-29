@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Modal(&[
+            program: &[Instruction::modal(&[
                 SpellMode {
                     text: "Target creature gets +2/+2 until end of turn.",
                     targets: one(TargetRule::CREATURE),
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Modal(&[
+            program: &[Instruction::modal(&[
                 SpellMode {
                     text: "Target creature gets +2/+2 until end of turn.",
                     targets: one(TargetRule::CREATURE),

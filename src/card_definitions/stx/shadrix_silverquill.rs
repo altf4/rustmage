@@ -15,10 +15,7 @@ const INKLING: Instruction = Instruction::CreateTokens {
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1));
 const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1));
 const COUNTERS: Instruction = Instruction::put_group_counters(
-    BattlefieldGroup::ControlledBy {
-        players: PlayerSet::Targeted,
-        kinds: 1,
-    },
+    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
     CounterKind::PlusOne,
     1,
 );
@@ -33,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::optional_modes(&[
             SpellMode {
                 text: "Choose neither benefit",
                 targets: TargetPlan::NONE,

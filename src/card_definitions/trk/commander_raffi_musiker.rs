@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Exile up to one target card from a graveyard. You gain 2 life.",
                 targets: TargetPlan::up_to(1, TargetRule::graveyard(0, TargetRelation::Any)),

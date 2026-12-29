@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Modal(&[
+            program: &[Instruction::modal(&[
                 SpellMode {
                     text: "Create a 4/4 white and blue Elemental creature token.",
                     targets: TargetPlan::NONE,

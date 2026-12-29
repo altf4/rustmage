@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::DESTROY,
             Instruction::damage_group(
-                BattlefieldGroup::Matching(&[BattlefieldFilter::CREATURE_OR_PLANESWALKER]),
+                BattlefieldGroup::CREATURES_OR_PLANESWALKERS,
                 AmountValue::Fixed(20),
             ),
         ],

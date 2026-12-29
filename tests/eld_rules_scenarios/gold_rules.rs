@@ -617,11 +617,14 @@ const ROLL_ON_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalRandom(&[
-            random_mode("One", &[Instruction::gain_life(1)]),
-            random_mode("Two", &[Instruction::gain_life(2)]),
-            random_mode("Three", &[Instruction::gain_life(3)]),
-        ])],
+        program: &[Instruction::Modal {
+            modes: &[
+                random_mode("One", &[Instruction::gain_life(1)]),
+                random_mode("Two", &[Instruction::gain_life(2)]),
+                random_mode("Three", &[Instruction::gain_life(3)]),
+            ],
+            selection: ModeSelection::Random,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -684,14 +687,17 @@ const RANDOM_WITH_TARGET: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalRandom(&[
-            SpellMode {
-                text: "Counter a spell",
-                targets: one(TargetRule::SPELL),
-                program: &[Instruction::Counter],
-            },
-            random_mode("One", &[Instruction::gain_life(1)]),
-        ])],
+        program: &[Instruction::Modal {
+            modes: &[
+                SpellMode {
+                    text: "Counter a spell",
+                    targets: one(TargetRule::SPELL),
+                    program: &[Instruction::Counter],
+                },
+                random_mode("One", &[Instruction::gain_life(1)]),
+            ],
+            selection: ModeSelection::Random,
+        }],
     }],
     ..CardRules::EMPTY
 };

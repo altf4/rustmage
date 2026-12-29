@@ -317,6 +317,7 @@ fn the_optional_shadrix_trigger_uses_distinct_players_and_exposes_every_ordering
         let mut selected = g.clone();
         checked(&mut selected, mode);
         if !matches!(selected.state.pending, Pending::Targets { .. }) {
+            assert!(selected.state.stack.is_empty());
             finish(&mut selected);
             none += 1;
             assert!(factory(&selected, p, 8984).is_empty());

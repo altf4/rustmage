@@ -266,11 +266,11 @@ use crate::cards::{
     DamageQualification, DamageSubject, Effect, EffectChoiceKind, EmblemInfo, EntryChoiceKind,
     EntryChoiceValue, EntryCounterAmount, EntryTapped, InitialCounters, Instruction, ManaCost,
     ManaProduction, MillAmount, MilledCount, MilledDestination, MilledFilter, MilledSelectionSpec,
-    NamedCounters, ObjectTarget, PaymentRows, PlayerSet, RecoveryFilter, ResolvedStatValue,
-    ReturnKind, RoomDoor, SacrificeFilter, SaddleRiderEffect, SearchSpec, SpellMode, StatExpr,
-    StatValue, Stats, StepGuard, StepValue, Subject, TargetGroupConstraint, TargetPlan,
-    TargetPredicate, TargetRelation, TargetRule, TargetSpec, TargetZone, TriggerCondition,
-    TriggerStep,
+    ModeSelection, NamedCounters, ObjectTarget, PaymentRows, PlayerSet, RecoveryFilter,
+    ResolvedStatValue, ReturnKind, RoomDoor, SacrificeFilter, SaddleRiderEffect, SearchSpec,
+    SpellMode, StatExpr, StatValue, Stats, StepGuard, StepValue, Subject, TargetGroupConstraint,
+    TargetPlan, TargetPredicate, TargetRelation, TargetRule, TargetSpec, TargetZone,
+    TriggerCondition, TriggerStep,
 };
 use transaction::Rollback;
 #[doc(hidden)]
@@ -2372,14 +2372,7 @@ impl SpellView {
                 .program
                 .first()
             {
-                Some(
-                    Instruction::Modal(modes)
-                    | Instruction::ModalRandom(modes)
-                    | Instruction::ModalOnce(modes)
-                    | Instruction::ModalOncePerTurn(modes)
-                    | Instruction::ModalUpToX { modes, .. }
-                    | Instruction::ModalUpToStat { modes, .. },
-                ) => Some(modes),
+                Some(Instruction::Modal { modes, .. }) => Some(modes),
                 _ => None,
             },
             StackKind::ActivatedAbility { ability } => {
@@ -2405,17 +2398,16 @@ impl SpellView {
         }
     }
     pub(crate) fn mode_count_and_limit(&self, mode: usize) -> Option<(u8, u32)> {
-        let StackKind::TriggeredAbility { ability } = self.kind else {
+        if !matches!(self.kind, StackKind::TriggeredAbility { .. }) {
+            return None;
+        }
+        let Instruction::Modal { selection, .. } = self.triggered_ability().program.first()? else {
             return None;
         };
-        match self.trigger_definition().triggers()[ability as usize]
-            .program
-            .first()
-        {
-            Some(Instruction::ModalUpToX { counts, .. }) => {
-                Some((counts[mode], self.x.unwrap_or(0)))
-            }
-            Some(Instruction::ModalUpToStat { counts, .. }) => Some((
+        match selection {
+            ModeSelection::MayDecline if mode == 0 => Some((0, 0)),
+            ModeSelection::UpToX(counts) => Some((counts[mode], self.x.unwrap_or(0))),
+            ModeSelection::UpToStat { counts, .. } => Some((
                 counts[mode],
                 self.modal_choice_limit
                     .map(u32::from)

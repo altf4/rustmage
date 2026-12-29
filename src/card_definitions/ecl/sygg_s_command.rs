@@ -19,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::SelectGroup(1),
                 Instruction::grant_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     Keywords::LIFELINK,
                 ),
             ],
@@ -75,10 +72,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::SelectGroup(0),
                 Instruction::grant_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     Keywords::LIFELINK,
                 ),
                 Instruction::SelectGroup(1),
@@ -94,10 +88,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::SelectGroup(0),
                 Instruction::grant_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     Keywords::LIFELINK,
                 ),
                 Instruction::SelectGroup(1),

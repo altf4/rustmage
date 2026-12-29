@@ -55,21 +55,24 @@ const ZUKO: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalOnce(&[
-            SpellMode {
-                text: "Draw a card.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::draw(1), Instruction::lose_life(2)],
-            },
-            SpellMode {
-                text: "Exile the source and return it under an opponent's control.",
-                targets: TargetPlan::NONE,
-                program: &[
-                    Instruction::ExileBattlefieldSourceReturnToOpponent,
-                    Instruction::lose_life(2),
-                ],
-            },
-        ])],
+        program: &[Instruction::Modal {
+            modes: &[
+                SpellMode {
+                    text: "Draw a card.",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::draw(1), Instruction::lose_life(2)],
+                },
+                SpellMode {
+                    text: "Exile the source and return it under an opponent's control.",
+                    targets: TargetPlan::NONE,
+                    program: &[
+                        Instruction::ExileBattlefieldSourceReturnToOpponent,
+                        Instruction::lose_life(2),
+                    ],
+                },
+            ],
+            selection: ModeSelection::Once,
+        }],
     }],
     ..CardRules::EMPTY
 };

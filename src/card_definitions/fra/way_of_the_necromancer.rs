@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
             targets: TargetPlan::NONE,
             program: &[Instruction::put_group_counters(
-                BattlefieldGroup::Matching(&[BattlefieldFilter {
-                    kinds: 64,
-                    ..BattlefieldFilter::YOURS
-                }]),
+                BattlefieldGroup::YOUR_PLANESWALKERS,
                 CounterKind::Loyalty,
                 1,
             )],

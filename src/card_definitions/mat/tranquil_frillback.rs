@@ -70,9 +70,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ModalUpToX {
+            program: &[Instruction::Modal {
                 modes: MODES,
-                counts: &[0, 1, 1, 2, 1, 2, 2, 3],
+                selection: ModeSelection::UpToX(&[0, 1, 1, 2, 1, 2, 2, 3]),
             }],
         },
     ],

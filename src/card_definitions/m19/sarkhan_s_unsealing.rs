@@ -22,10 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
-                BattlefieldGroup::Matching(&[BattlefieldFilter {
-                    kinds: 1 | PLANESWALKER_KIND,
-                    ..BattlefieldFilter::OPPONENTS
-                }]),
+                BattlefieldGroup::OPPOSING_CREATURES_OR_PLANESWALKERS,
                 BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(4),
                     players: GroupDamagePlayers::AfterPermanents(PlayerSet::Opponent),

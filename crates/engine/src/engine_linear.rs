@@ -22,12 +22,7 @@ pub(super) fn printed(mut program: &[super::Instruction]) -> impl Iterator<Item 
             if let Some((first, tail)) = program.split_first() {
                 program = tail;
                 match first {
-                    Instruction::Modal(modes)
-                    | Instruction::ModalRandom(modes)
-                    | Instruction::ModalOnce(modes)
-                    | Instruction::ModalOncePerTurn(modes)
-                    | Instruction::ModalUpToX { modes, .. }
-                    | Instruction::ModalUpToStat { modes, .. } => {
+                    Instruction::Modal { modes, .. } => {
                         rest.push(Rest::Program(tail));
                         rest.extend(modes.iter().rev().map(Rest::Mode));
                         program = &[];

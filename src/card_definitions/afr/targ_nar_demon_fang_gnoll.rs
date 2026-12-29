@@ -3,14 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWithTotalPowerAtLeast(6),
         targets: TargetPlan::NONE,
-        program: &[Instruction::grow_group(
-            BattlefieldGroup::Creatures(&[CreatureFilter {
-                attacking: true,
-                ..CreatureFilter::ANY
-            }]),
-            1,
-            0,
-        )],
+        program: &[Instruction::grow_group(BattlefieldGroup::ATTACKERS, 1, 0)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

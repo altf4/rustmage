@@ -38,10 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::SelectGroup(1),
                 Instruction::damage_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     AmountValue::Fixed(2),
                 ),
             ],
@@ -81,10 +78,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
                 Instruction::SelectGroup(1),
                 Instruction::damage_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     AmountValue::Fixed(2),
                 ),
             ],
@@ -116,10 +110,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::SelectGroup(0),
                 Instruction::damage_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     AmountValue::Fixed(2),
                 ),
                 Instruction::SelectGroup(1),

@@ -31,10 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::grant_group(
-            BattlefieldGroup::Creatures(&[CreatureFilter {
-                tokens: Some(true),
-                ..CreatureFilter::YOURS
-            }]),
+            BattlefieldGroup::YOUR_CREATURE_TOKENS,
             Keywords::HASTE,
         )],
         sorcery: false,

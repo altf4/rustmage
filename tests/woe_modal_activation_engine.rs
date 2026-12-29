@@ -15,23 +15,26 @@ const MODAL: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalOnce(&[
-            SpellMode {
-                text: "Deal damage",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-                program: &[Instruction::damage(1)],
-            },
-            SpellMode {
-                text: "Tap",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-                program: &[Instruction::Tap],
-            },
-            SpellMode {
-                text: "Gain life",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::gain_life(3)],
-            },
-        ])],
+        program: &[Instruction::Modal {
+            modes: &[
+                SpellMode {
+                    text: "Deal damage",
+                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+                    program: &[Instruction::damage(1)],
+                },
+                SpellMode {
+                    text: "Tap",
+                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+                    program: &[Instruction::Tap],
+                },
+                SpellMode {
+                    text: "Gain life",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::gain_life(3)],
+                },
+            ],
+            selection: ModeSelection::Once,
+        }],
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         cycling: false,

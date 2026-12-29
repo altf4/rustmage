@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "This artifact deals 2 damage to target opponent.",
                 targets: one(TargetRule::OPPONENT),

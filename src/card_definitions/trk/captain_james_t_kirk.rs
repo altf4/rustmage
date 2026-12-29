@@ -44,14 +44,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToStat {
+        program: &[Instruction::Modal {
             modes: MODES,
-            counts: &[1, 1, 1, 2, 2, 2, 3],
-            maximum: StatValue::Sum(&[
-                StatValue::Fixed(1),
-                StatValue::Not(&StatValue::ControllerHandSize),
-                StatValue::Not(&StatValue::ControllerHandSize),
-            ]),
+            selection: ModeSelection::UpToStat {
+                counts: &[1, 1, 1, 2, 2, 2, 3],
+                maximum: StatValue::Sum(&[
+                    StatValue::Fixed(1),
+                    StatValue::Not(&StatValue::ControllerHandSize),
+                    StatValue::Not(&StatValue::ControllerHandSize),
+                ]),
+            },
         }],
     }],
     ..CardRules::EMPTY

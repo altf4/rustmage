@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Fulminous Forte deals 1 damage to each creature and planeswalker your opponents control.",
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
-                BattlefieldGroup::Matching(&[BattlefieldFilter {
-                    kinds: 1 | PLANESWALKER_KIND,
-                    ..BattlefieldFilter::OPPONENTS
-                }]),
+                BattlefieldGroup::OPPOSING_CREATURES_OR_PLANESWALKERS,
                 AmountValue::Fixed(1),
             )],
         },

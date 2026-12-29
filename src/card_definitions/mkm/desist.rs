@@ -2,10 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::affect_group(
-            BattlefieldGroup::Matching(&[BattlefieldFilter {
+            BattlefieldGroup::ControlledBy {
+                players: PlayerSet::Each,
                 kinds: 16 | 32,
-                ..BattlefieldFilter::ANY
-            }]),
+            },
             BattlefieldGroupEffect::Destroy,
         )],
     ),

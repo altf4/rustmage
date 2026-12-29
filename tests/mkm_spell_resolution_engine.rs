@@ -940,7 +940,7 @@ fn an_enters_trigger_can_destroy_one_legendary_group_or_both_in_order() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Modal(&[
+            program: &[Instruction::modal(&[
                 SpellMode {
                     text: "Legendary group",
                     targets: TargetPlan::NONE,

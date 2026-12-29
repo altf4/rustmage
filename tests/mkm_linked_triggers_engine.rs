@@ -14,7 +14,7 @@ const CAST_KEYWORDS: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Give that spell deathtouch and lifelink.",
                 targets: TargetPlan::NONE,

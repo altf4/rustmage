@@ -24,7 +24,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
-                BattlefieldGroup::Matching(&[BattlefieldFilter::OPPONENTS]),
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Opponent,
+                    kinds: 0,
+                },
                 BattlefieldGroupEffect::RemoveKeywords(
                     Keywords::HEXPROOF_ABILITIES.union(Keywords::INDESTRUCTIBLE),
                 ),

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         // Each entry is exactly one of the three possible pairs, in printed order.
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Deal 4 damage to target creature or planeswalker; create a Cadet.",
                 targets: DAMAGE_TARGET,

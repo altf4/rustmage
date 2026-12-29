@@ -4,10 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Damage creatures, planeswalkers, and battles",
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
-                BattlefieldGroup::Matching(&[BattlefieldFilter {
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Each,
                     kinds: 1 | 64 | 256,
-                    ..BattlefieldFilter::ANY
-                }]),
+                },
                 AmountValue::Fixed(2),
             )],
         },

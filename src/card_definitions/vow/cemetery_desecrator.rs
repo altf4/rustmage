@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Modal(&[
+            program: &[Instruction::modal(&[
                 SpellMode {
                     text: "Remove X counters from target permanent.",
                     targets: one(object(0)),

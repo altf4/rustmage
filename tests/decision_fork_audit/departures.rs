@@ -256,11 +256,14 @@ fn a_public_random_trigger_survives_reconstruction_with_new_future_randomness() 
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[ModalRandom(&[
-                mode("One", &[Instruction::gain_life(1)]),
-                mode("Two", &[Instruction::gain_life(2)]),
-                mode("Three", &[Instruction::gain_life(3)]),
-            ])],
+            program: &[Instruction::Modal {
+                modes: &[
+                    mode("One", &[Instruction::gain_life(1)]),
+                    mode("Two", &[Instruction::gain_life(2)]),
+                    mode("Three", &[Instruction::gain_life(3)]),
+                ],
+                selection: ModeSelection::Random,
+            }],
         }],
         ..CardRules::EMPTY
     };
@@ -327,14 +330,7 @@ fn a_public_random_trigger_survives_reconstruction_with_new_future_randomness() 
 }
 
 fn order_deaths_after_a_registered_sweep(audit: &mut Audit) {
-    const SWEEP: Instruction = Instruction::grow_group(
-        BattlefieldGroup::Creatures(&[CreatureFilter {
-            other: true,
-            ..CreatureFilter::ANY
-        }]),
-        -1,
-        -1,
-    );
+    const SWEEP: Instruction = Instruction::grow_group(BattlefieldGroup::OTHER_CREATURES, -1, -1);
     const SOURCE: CardRules = CardRules {
         effect: Effect::Creature(4, 4),
         triggers: &[

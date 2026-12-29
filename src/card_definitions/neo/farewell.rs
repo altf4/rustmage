@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Artifacts",
             targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
-                BattlefieldGroup::Matching(&[BattlefieldFilter::ARTIFACT]),
+                BattlefieldGroup::ARTIFACTS,
                 BattlefieldGroupEffect::Exile,
             )],
         },
@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Enchantments",
             targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
-                BattlefieldGroup::Matching(&[BattlefieldFilter::ENCHANTMENT]),
+                BattlefieldGroup::ENCHANTMENTS,
                 BattlefieldGroupEffect::Exile,
             )],
         },
@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ARTIFACT]),
+                    BattlefieldGroup::ARTIFACTS,
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::affect_group(
@@ -48,11 +48,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ARTIFACT]),
+                    BattlefieldGroup::ARTIFACTS,
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ENCHANTMENT]),
+                    BattlefieldGroup::ENCHANTMENTS,
                     BattlefieldGroupEffect::Exile,
                 ),
             ],
@@ -62,7 +62,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ARTIFACT]),
+                    BattlefieldGroup::ARTIFACTS,
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::ExileGraveyard(PlayerSet::Each),
@@ -77,7 +77,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ENCHANTMENT]),
+                    BattlefieldGroup::ENCHANTMENTS,
                     BattlefieldGroupEffect::Exile,
                 ),
             ],
@@ -98,7 +98,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ENCHANTMENT]),
+                    BattlefieldGroup::ENCHANTMENTS,
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::ExileGraveyard(PlayerSet::Each),
@@ -109,7 +109,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ARTIFACT]),
+                    BattlefieldGroup::ARTIFACTS,
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::affect_group(
@@ -117,7 +117,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ENCHANTMENT]),
+                    BattlefieldGroup::ENCHANTMENTS,
                     BattlefieldGroupEffect::Exile,
                 ),
             ],
@@ -127,7 +127,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ARTIFACT]),
+                    BattlefieldGroup::ARTIFACTS,
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::affect_group(
@@ -142,11 +142,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ARTIFACT]),
+                    BattlefieldGroup::ARTIFACTS,
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ENCHANTMENT]),
+                    BattlefieldGroup::ENCHANTMENTS,
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::ExileGraveyard(PlayerSet::Each),
@@ -161,7 +161,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ENCHANTMENT]),
+                    BattlefieldGroup::ENCHANTMENTS,
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::ExileGraveyard(PlayerSet::Each),
@@ -172,7 +172,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ARTIFACT]),
+                    BattlefieldGroup::ARTIFACTS,
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::affect_group(
@@ -180,7 +180,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::ENCHANTMENT]),
+                    BattlefieldGroup::ENCHANTMENTS,
                     BattlefieldGroupEffect::Exile,
                 ),
                 Instruction::ExileGraveyard(PlayerSet::Each),

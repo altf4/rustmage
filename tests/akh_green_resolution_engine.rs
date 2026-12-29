@@ -95,10 +95,7 @@ const GROUND_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
-                without: Keywords::FLYING,
-                ..BattlefieldFilter::CREATURE
-            }]),
+            group: BattlefieldGroup::CREATURES_WITHOUT_FLYING,
             predicates: &[],
             effect: BattlefieldGroupEffect::Damage {
                 amount: AmountValue::Fixed(1),

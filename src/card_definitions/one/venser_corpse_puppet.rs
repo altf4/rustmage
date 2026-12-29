@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Proliferated(CastRelation::You),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "If you don't control a creature named The Hollow Sentinel, create The Hollow Sentinel.",
                 targets: TargetPlan::NONE,

@@ -1452,7 +1452,7 @@ const ENTRY_LAND_OR_FIGHT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToStat {
+        program: &[Instruction::Modal {
             modes: &[
                 SpellMode {
                     text: "Choose no mode",
@@ -1470,8 +1470,10 @@ const ENTRY_LAND_OR_FIGHT: CardRules = CardRules {
                     program: &[Instruction::DESTROY],
                 },
             ],
-            counts: &[0, 1, 1],
-            maximum: StatValue::Fixed(1),
+            selection: ModeSelection::UpToStat {
+                counts: &[0, 1, 1],
+                maximum: StatValue::Fixed(1),
+            },
         }],
     }],
     ..CardRules::EMPTY

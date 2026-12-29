@@ -9,52 +9,48 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToStat {
-            modes: &[
-                SpellMode {
-                    text: "Choose no modes.",
-                    targets: TargetPlan::NONE,
-                    program: &[],
-                },
-                SpellMode {
-                    text: "Each player discards a card.",
-                    targets: TargetPlan::NONE,
-                    program: &[DISCARD],
-                },
-                SpellMode {
-                    text: "Each player loses 1 life and draws a card.",
-                    targets: TargetPlan::NONE,
-                    program: &[LOSE, DRAW],
-                },
-                SpellMode {
-                    text: "Each player discards a card, loses 1 life and draws a card.",
-                    targets: TargetPlan::NONE,
-                    program: &[DISCARD, LOSE, DRAW],
-                },
-                SpellMode {
-                    text: "Each player sacrifices a creature.",
-                    targets: TargetPlan::NONE,
-                    program: &[SACRIFICE],
-                },
-                SpellMode {
-                    text: "Each player discards a card and sacrifices a creature.",
-                    targets: TargetPlan::NONE,
-                    program: &[DISCARD, SACRIFICE],
-                },
-                SpellMode {
-                    text: "Each player loses 1 life, draws a card and sacrifices a creature.",
-                    targets: TargetPlan::NONE,
-                    program: &[LOSE, DRAW, SACRIFICE],
-                },
-                SpellMode {
-                    text: "Each player discards a card, loses 1 life, draws a card and sacrifices a creature.",
-                    targets: TargetPlan::NONE,
-                    program: &[DISCARD, LOSE, DRAW, SACRIFICE],
-                },
-            ],
-            counts: &[0, 1, 1, 2, 1, 2, 2, 3],
-            maximum: StatValue::Fixed(3),
-        }],
+        program: &[Instruction::optional_modes(&[
+            SpellMode {
+                text: "Choose no modes.",
+                targets: TargetPlan::NONE,
+                program: &[],
+            },
+            SpellMode {
+                text: "Each player discards a card.",
+                targets: TargetPlan::NONE,
+                program: &[DISCARD],
+            },
+            SpellMode {
+                text: "Each player loses 1 life and draws a card.",
+                targets: TargetPlan::NONE,
+                program: &[LOSE, DRAW],
+            },
+            SpellMode {
+                text: "Each player discards a card, loses 1 life and draws a card.",
+                targets: TargetPlan::NONE,
+                program: &[DISCARD, LOSE, DRAW],
+            },
+            SpellMode {
+                text: "Each player sacrifices a creature.",
+                targets: TargetPlan::NONE,
+                program: &[SACRIFICE],
+            },
+            SpellMode {
+                text: "Each player discards a card and sacrifices a creature.",
+                targets: TargetPlan::NONE,
+                program: &[DISCARD, SACRIFICE],
+            },
+            SpellMode {
+                text: "Each player loses 1 life, draws a card and sacrifices a creature.",
+                targets: TargetPlan::NONE,
+                program: &[LOSE, DRAW, SACRIFICE],
+            },
+            SpellMode {
+                text: "Each player discards a card, loses 1 life, draws a card and sacrifices a creature.",
+                targets: TargetPlan::NONE,
+                program: &[DISCARD, LOSE, DRAW, SACRIFICE],
+            },
+        ])],
     }],
     ..CardRules::EMPTY
 };

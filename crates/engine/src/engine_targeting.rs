@@ -3411,9 +3411,7 @@ impl Game {
                     .source
                     .and_then(|source| source.card.selected_mode_count(mode))
                     .is_some_and(|count| count > 0),
-                StackKind::ActivatedAbility { .. } | StackKind::TriggeredAbility { .. } => {
-                    !matches!(item.mode_count_and_limit(usize::from(mode)), Some((0, _)))
-                }
+                StackKind::ActivatedAbility { .. } | StackKind::TriggeredAbility { .. } => true,
                 _ => false,
             };
         let dilemma_player = item.controller;
@@ -5701,7 +5699,10 @@ impl Game {
             && !item.is_copy
             && item.mode.is_none()
             && matches!(item.kind, StackKind::TriggeredAbility { .. })
-            && let Some(Instruction::ModalRandom(modes)) = item.triggered_ability().program.first()
+            && let Some(Instruction::Modal {
+                modes,
+                selection: ModeSelection::Random,
+            }) = item.triggered_ability().program.first()
         {
             // CR 603.3c and 700.2b: choose from legal modes before announcing
             // targets. A copied ability retains the public result of this roll.

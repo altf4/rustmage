@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(MODES)],
+        program: &[Instruction::modal(MODES)],
     }],
     ..CardRules::EMPTY
 };

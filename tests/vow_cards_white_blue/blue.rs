@@ -231,10 +231,14 @@ fn dreamshackle_and_hullbreaker_allow_zero_or_one_independent_targeted_mode() {
         g.begin_step(Step::BeginCombat);
         g.give_priority();
         g.prepare_triggers();
-        resolve(&mut g, |a| {
-            matches!(a,Action::ChooseMode{mode:m} if *m==mode)
-                || matches!(a,Action::ChooseTarget{target:Target::Card(id)} if *id==foe)
-        });
+        act(&mut g, Action::ChooseMode { mode });
+        if mode == 0 {
+            assert_eq!(g.state.stack.len(), 0);
+        }
+        resolve(
+            &mut g,
+            |a| matches!(a,Action::ChooseTarget{target:Target::Card(id)} if *id==foe),
+        );
         assert_eq!(g.object_view(foe).tapped, mode == 1);
         if mode == 2 {
             g.state.objects[foe as usize].tapped = true;
@@ -252,9 +256,12 @@ fn dreamshackle_and_hullbreaker_allow_zero_or_one_independent_targeted_mode() {
         act(&mut g, Action::Pass);
         let spell = put(&mut g, p, "Giant Growth", Zone::Hand);
         cast(&mut g, spell, Some(Target::Card(hull)));
+        act(&mut g, Action::ChooseMode { mode });
+        if mode == 0 {
+            assert_eq!(g.state.stack.len(), 2);
+        }
         resolve(&mut g, |a| {
-            matches!(a,Action::ChooseMode{mode:m}if *m==mode)
-                || matches!(a,Action::ChooseTarget{target:Target::Card(id)}if *id==foe)
+            matches!(a,Action::ChooseTarget{target:Target::Card(id)}if *id==foe)
                 || matches!(a,Action::ChooseTarget{target:Target::Spell(id)}if *id==creature)
         });
         assert_eq!(

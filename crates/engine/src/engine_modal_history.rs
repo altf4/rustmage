@@ -59,8 +59,14 @@ pub(super) fn key(item: &SpellView) -> Option<Key> {
         _ => return None,
     };
     let per_turn = match program.first() {
-        Some(Instruction::ModalOnce(_)) => false,
-        Some(Instruction::ModalOncePerTurn(_)) => true,
+        Some(Instruction::Modal {
+            selection: ModeSelection::Once,
+            ..
+        }) => false,
+        Some(Instruction::Modal {
+            selection: ModeSelection::OncePerTurn,
+            ..
+        }) => true,
         _ => return None,
     };
     Some(Key {

@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
             program: &[Instruction::grow_group(
-                BattlefieldGroup::Creatures(&[CreatureFilter {
-                    other: true,
-                    attacking: true,
-                    ..CreatureFilter::ANY
-                }]),
+                BattlefieldGroup::OTHER_ATTACKERS,
                 1,
                 0,
             )],

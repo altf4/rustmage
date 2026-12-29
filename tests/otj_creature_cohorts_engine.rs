@@ -14,10 +14,7 @@ const REMOVE: CardRules = CardRules {
         &[
             Instruction::SelectGroup(1),
             Instruction::AffectBattlefieldGroup {
-                group: BattlefieldGroup::ControlledBy {
-                    players: PlayerSet::Targeted,
-                    kinds: 1,
-                },
+                group: BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::RemoveKeywords(
                     Keywords::FIRST_STRIKE.union(Keywords::DOUBLE_STRIKE),

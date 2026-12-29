@@ -3,10 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::affect_group(
-                BattlefieldGroup::Matching(&[BattlefieldFilter {
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Opponent,
                     kinds: 16,
-                    ..BattlefieldFilter::OPPONENTS
-                }]),
+                },
                 BattlefieldGroupEffect::Destroy,
             ),
             Instruction::ExileTopLibraryRemember {

@@ -18,10 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
-                BattlefieldGroup::Creatures(&[CreatureFilter {
-                    other: true,
-                    ..CreatureFilter::ANY
-                }]),
+                BattlefieldGroup::OTHER_CREATURES,
                 BattlefieldGroupEffect::Modify {
                     power: -1,
                     toughness: -1,

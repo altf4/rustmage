@@ -28,10 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             0,
             TargetPlan::NONE,
             &[Instruction::AffectBattlefieldGroup {
-                group: BattlefieldGroup::Matching(&[BattlefieldFilter {
-                    kinds: PLANESWALKER_KIND,
-                    ..BattlefieldFilter::YOURS
-                }]),
+                group: BattlefieldGroup::YOUR_PLANESWALKERS,
                 predicates: &[TargetPredicate::Colors(8)],
                 effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::Loyalty,

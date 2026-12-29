@@ -68,12 +68,7 @@ fn protection_color_is_chosen_at_resolution_and_again_on_rebound() {
         }
         choose_targets(&mut g, &[Target::Card(target)]);
         pay(&mut g);
-        choose_when_ready(
-            &mut g,
-            Action::ChooseResolutionColor {
-                color: ChoiceColor::Red,
-            },
-        );
+        choose_when_ready(&mut g, Action::ChooseKeyword { index: 3 });
         settle(&mut g);
         assert!(g.keywords(target).contains(Keywords::PROTECTION_RED));
         assert_eq!(
@@ -121,12 +116,7 @@ fn protection_color_is_chosen_at_resolution_and_again_on_rebound() {
             if g.legal_actions().contains(&Action::FinishResolutionCasts) {
                 act(&mut g, Action::FinishResolutionCasts);
             }
-            choose_when_ready(
-                &mut g,
-                Action::ChooseResolutionColor {
-                    color: ChoiceColor::Blue,
-                },
-            );
+            choose_when_ready(&mut g, Action::ChooseKeyword { index: 1 });
             settle(&mut g);
             assert_eq!(g.keywords(second), Keywords::PROTECTION_BLUE);
             assert_eq!(g.object_view(card).zone, Zone::Graveyard);

@@ -105,7 +105,7 @@ const CAST_LESSON_MODE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: CAST_NONCREATURE,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "You gain 2 life if that spell is a Lesson.",
                 targets: TargetPlan::NONE,

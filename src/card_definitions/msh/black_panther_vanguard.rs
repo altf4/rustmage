@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::other_enters_you(EntryPredicate::nontoken_subtypes(&["Hero"])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Create a 1/1 white Soldier creature token.",
                 targets: TargetPlan::NONE,

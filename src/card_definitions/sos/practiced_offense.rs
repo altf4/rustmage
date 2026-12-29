@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::SelectGroup(0),
             Instruction::put_group_counters(
-                BattlefieldGroup::ControlledBy {
-                    players: PlayerSet::Targeted,
-                    kinds: 1,
-                },
+                BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                 CounterKind::PlusOne,
                 1,
             ),

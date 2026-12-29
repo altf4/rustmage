@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksOrBlocks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(MODES)],
+        program: &[Instruction::modal(MODES)],
     }],
     ..CardRules::EMPTY
 };

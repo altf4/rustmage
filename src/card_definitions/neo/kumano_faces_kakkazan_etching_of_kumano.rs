@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
-                BattlefieldGroup::ControlledBy {
-                    players: PlayerSet::Opponent,
-                    kinds: 64,
-                },
+                BattlefieldGroup::OPPOSING_PLANESWALKERS,
                 BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(1),
                     players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),

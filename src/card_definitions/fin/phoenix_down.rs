@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Return your target creature card with mana value 4 or less tapped.",
                 targets: one(TargetRule::Object(ObjectTarget {

@@ -60,19 +60,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::grow_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
-                    3,
-                    3,
-                ),
+                Instruction::grow_group(BattlefieldGroup::TARGET_PLAYERS_CREATURES, 3, 3),
                 Instruction::affect_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     BattlefieldGroupEffect::UNTAP,
                 ),
             ],
@@ -108,19 +98,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(0),
                 Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::grow_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
-                    3,
-                    3,
-                ),
+                Instruction::grow_group(BattlefieldGroup::TARGET_PLAYERS_CREATURES, 3, 3),
                 Instruction::affect_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     BattlefieldGroupEffect::UNTAP,
                 ),
             ],
@@ -135,19 +115,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(0),
                 Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::grow_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
-                    3,
-                    3,
-                ),
+                Instruction::grow_group(BattlefieldGroup::TARGET_PLAYERS_CREATURES, 3, 3),
                 Instruction::affect_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     BattlefieldGroupEffect::UNTAP,
                 ),
             ],

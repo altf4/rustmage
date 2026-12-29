@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Destroy an artifact or enchantment; target player gains 5 life",
                 targets: TargetPlan::Groups(&[ARTIFACT_OR_ENCHANTMENT, PLAYER]),

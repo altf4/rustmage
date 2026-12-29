@@ -28,10 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Counters on selected player creatures",
             targets: one(TargetRule::PLAYER),
             program: &[Instruction::put_group_counters(
-                BattlefieldGroup::ControlledBy {
-                    players: PlayerSet::Targeted,
-                    kinds: 1,
-                },
+                BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                 CounterKind::PlusOne,
                 1,
             )],
@@ -46,10 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::DESTROY,
                 Instruction::SelectGroup(1),
                 Instruction::put_group_counters(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     CounterKind::PlusOne,
                     1,
                 ),
@@ -65,10 +59,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::DESTROY,
                 Instruction::SelectGroup(1),
                 Instruction::put_group_counters(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     CounterKind::PlusOne,
                     1,
                 ),
@@ -87,10 +78,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::DESTROY,
                 Instruction::SelectGroup(2),
                 Instruction::put_group_counters(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     CounterKind::PlusOne,
                     1,
                 ),

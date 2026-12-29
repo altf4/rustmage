@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SourceCombatDamagePlayerOrBattle,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::optional_modes(&[
             SpellMode {
                 text: "No modes",
                 targets: TargetPlan::NONE,

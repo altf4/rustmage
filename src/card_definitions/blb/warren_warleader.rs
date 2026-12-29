@@ -12,10 +12,7 @@ const ATTACK_MODES: &[SpellMode] = &[
         text: "Attacking creatures you control get +1/+1 until end of turn",
         targets: TargetPlan::NONE,
         program: &[Instruction::grow_group(
-            BattlefieldGroup::Creatures(&[CreatureFilter {
-                attacking: true,
-                ..CreatureFilter::YOURS
-            }]),
+            BattlefieldGroup::YOUR_ATTACKERS,
             1,
             1,
         )],
@@ -44,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Modal(ATTACK_MODES)],
+            program: &[Instruction::modal(ATTACK_MODES)],
         },
     ],
     extras: &CardExtras {

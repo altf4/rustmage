@@ -35,9 +35,9 @@ const MODE_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ModalSpellCastByYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToX {
+        program: &[Instruction::Modal {
             modes: &[ZERO, ONE, TWO, THREE],
-            counts: &[0, 1, 2, 3],
+            selection: ModeSelection::UpToX(&[0, 1, 2, 3]),
         }],
     }],
     ..CardRules::EMPTY

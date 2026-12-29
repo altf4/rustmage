@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ModalSpellCastByYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToX {
+        program: &[Instruction::Modal {
             modes: &[
                 SpellMode {
                     text: "Choose no modes",
@@ -55,7 +55,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     program: &[EXILE, COUNTER, TRAMPLE, BIRD],
                 },
             ],
-            counts: &[0, 1, 1, 2, 1, 2, 2, 3],
+            selection: ModeSelection::UpToX(&[0, 1, 1, 2, 1, 2, 2, 3]),
         }],
     }],
     ..CardRules::EMPTY

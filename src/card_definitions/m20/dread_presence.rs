@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Swamp"])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "You draw a card and you lose 1 life.",
                 targets: TargetPlan::NONE,

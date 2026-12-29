@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::damage_group(
-                BattlefieldGroup::Matching(&[BattlefieldFilter {
-                    without: Keywords::FLYING,
-                    ..BattlefieldFilter::CREATURE
-                }]),
+                BattlefieldGroup::CREATURES_WITHOUT_FLYING,
                 AmountValue::Fixed(5),
             ),
         ],

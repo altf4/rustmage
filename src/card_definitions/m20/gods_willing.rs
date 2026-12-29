@@ -1,19 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::YOUR_CREATURE),
-        &[
-            Instruction::ChooseGrantKeywords {
-                subject: Subject::Targets,
-                choices: &[
-                    Keywords::PROTECTION_WHITE,
-                    Keywords::PROTECTION_BLUE,
-                    Keywords::PROTECTION_BLACK,
-                    Keywords::PROTECTION_RED,
-                    Keywords::PROTECTION_GREEN,
-                ],
-            },
-            Instruction::scry(1),
-        ],
+        &[Instruction::PROTECTION_FROM_COLOR, Instruction::scry(1)],
     ),
     ..CardRules::EMPTY
 };

@@ -8,16 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Each other creature gets -X/-X until end of turn. You lose X life.",
                 targets: TargetPlan::NONE,
                 program: &[
                     Instruction::affect_group(
-                        BattlefieldGroup::Creatures(&[CreatureFilter {
-                            other: true,
-                            ..CreatureFilter::ANY
-                        }]),
+                        BattlefieldGroup::OTHER_CREATURES,
                         BattlefieldGroupEffect::Modify {
                             power: -1,
                             toughness: -1,

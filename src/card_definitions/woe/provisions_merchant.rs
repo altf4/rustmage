@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::may_sacrifice(SacrificeFilter::FOOD, 1),
                 Instruction::affect_group(
-                    BattlefieldGroup::Creatures(&[CreatureFilter {
-                        attacking: true,
-                        ..CreatureFilter::ANY
-                    }]),
+                    BattlefieldGroup::ATTACKERS,
                     BattlefieldGroupEffect::Modify {
                         power: 1,
                         toughness: 1,

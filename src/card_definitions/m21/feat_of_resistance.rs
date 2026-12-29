@@ -3,16 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::YOUR_CREATURE),
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
-            Instruction::ChooseGrantKeywords {
-                subject: Subject::Targets,
-                choices: &[
-                    Keywords::protection_from_color(ChoiceColor::White),
-                    Keywords::protection_from_color(ChoiceColor::Blue),
-                    Keywords::protection_from_color(ChoiceColor::Black),
-                    Keywords::protection_from_color(ChoiceColor::Red),
-                    Keywords::protection_from_color(ChoiceColor::Green),
-                ],
-            },
+            Instruction::PROTECTION_FROM_COLOR,
         ],
     ),
     ..CardRules::EMPTY

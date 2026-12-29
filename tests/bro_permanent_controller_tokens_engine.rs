@@ -15,10 +15,10 @@ const CREATE_AND_SWEEP: CardRules = CardRules {
                 tapped: false,
             },
             Instruction::AffectBattlefieldGroup {
-                group: BattlefieldGroup::Matching(&[BattlefieldFilter {
+                group: BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Each,
                     kinds: 16 | 32,
-                    ..BattlefieldFilter::ANY
-                }]),
+                },
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Destroy,
             },

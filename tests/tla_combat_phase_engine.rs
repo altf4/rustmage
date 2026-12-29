@@ -19,10 +19,7 @@ const LAND_COMBAT: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::AffectBattlefieldGroup {
-                group: BattlefieldGroup::Matching(&[BattlefieldFilter {
-                    kinds: 2,
-                    ..BattlefieldFilter::YOURS
-                }]),
+                group: BattlefieldGroup::YOUR_LANDS,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::UNTAP,
             },

@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::PLAYER),
         program: &[Instruction::affect_group(
-            BattlefieldGroup::ControlledBy {
-                players: PlayerSet::Targeted,
-                kinds: 1,
-            },
+            BattlefieldGroup::TARGET_PLAYERS_CREATURES,
             BattlefieldGroupEffect::Tap,
         )],
         once_per_turn: false,

@@ -200,7 +200,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(MODES)],
+        program: &[Instruction::modal(MODES)],
     }],
     deck_limit: None,
     extras: &CardExtras {

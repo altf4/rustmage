@@ -16,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::grow_group(
-            BattlefieldGroup::Creatures(&[CreatureFilter {
-                other: true,
-                ..CreatureFilter::ANY
-            }]),
+            BattlefieldGroup::OTHER_CREATURES,
             -1,
             -1,
         )],

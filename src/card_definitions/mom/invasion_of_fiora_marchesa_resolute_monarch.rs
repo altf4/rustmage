@@ -6,27 +6,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToStat {
-            modes: &[
-                SpellMode {
-                    text: "Destroy legendary creatures",
-                    targets: TargetPlan::NONE,
-                    program: &[LEGENDARY],
-                },
-                SpellMode {
-                    text: "Destroy nonlegendary creatures",
-                    targets: TargetPlan::NONE,
-                    program: &[NONLEGENDARY],
-                },
-                SpellMode {
-                    text: "Destroy both groups",
-                    targets: TargetPlan::NONE,
-                    program: &[LEGENDARY, NONLEGENDARY],
-                },
-            ],
-            counts: &[1, 1, 2],
-            maximum: StatValue::Fixed(2),
-        }],
+        program: &[Instruction::modal(&[
+            SpellMode {
+                text: "Destroy legendary creatures",
+                targets: TargetPlan::NONE,
+                program: &[LEGENDARY],
+            },
+            SpellMode {
+                text: "Destroy nonlegendary creatures",
+                targets: TargetPlan::NONE,
+                program: &[NONLEGENDARY],
+            },
+            SpellMode {
+                text: "Destroy both groups",
+                targets: TargetPlan::NONE,
+                program: &[LEGENDARY, NONLEGENDARY],
+            },
+        ])],
     }],
     extras: &CardExtras {
         transforming_double_face: true,

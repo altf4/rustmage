@@ -12,28 +12,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalOnce(&[
-            SpellMode {
-                text: "Your life total becomes 4.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::SetControllerLife(ResolvedStatValue::Fixed(4))],
-            },
-            SpellMode {
-                text: "Discard your hand.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::DiscardHand(PlayerSet::Controller)],
-            },
-            SpellMode {
-                text: "Each opponent creates five 2/2 black Zombie creature tokens.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokens {
-                    players: PlayerSet::Opponent,
-                    token: Card::from_catalogue_id(5258),
-                    amount: AmountValue::Fixed(5),
-                    tapped: false,
-                }],
-            },
-        ])],
+        program: &[Instruction::Modal {
+            modes: &[
+                SpellMode {
+                    text: "Your life total becomes 4.",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::SetControllerLife(ResolvedStatValue::Fixed(4))],
+                },
+                SpellMode {
+                    text: "Discard your hand.",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::DiscardHand(PlayerSet::Controller)],
+                },
+                SpellMode {
+                    text: "Each opponent creates five 2/2 black Zombie creature tokens.",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::CreateTokens {
+                        players: PlayerSet::Opponent,
+                        token: Card::from_catalogue_id(5258),
+                        amount: AmountValue::Fixed(5),
+                        tapped: false,
+                    }],
+                },
+            ],
+            selection: ModeSelection::Once,
+        }],
     }],
     ..CardRules::EMPTY
 };

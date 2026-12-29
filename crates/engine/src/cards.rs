@@ -4481,6 +4481,64 @@ pub enum BattlefieldGroup {
 }
 
 impl BattlefieldGroup {
+    pub const ARTIFACTS: Self = Self::ControlledBy {
+        players: PlayerSet::Each,
+        kinds: 16,
+    };
+    pub const ENCHANTMENTS: Self = Self::ControlledBy {
+        players: PlayerSet::Each,
+        kinds: 32,
+    };
+    pub const YOUR_LANDS: Self = Self::ControlledBy {
+        players: PlayerSet::Controller,
+        kinds: 2,
+    };
+    pub const YOUR_PLANESWALKERS: Self = Self::ControlledBy {
+        players: PlayerSet::Controller,
+        kinds: PLANESWALKER_KIND,
+    };
+    pub const CREATURES_OR_PLANESWALKERS: Self = Self::ControlledBy {
+        players: PlayerSet::Each,
+        kinds: 1 | PLANESWALKER_KIND,
+    };
+    pub const OPPOSING_CREATURES_OR_PLANESWALKERS: Self = Self::ControlledBy {
+        players: PlayerSet::Opponent,
+        kinds: 1 | PLANESWALKER_KIND,
+    };
+    pub const OPPOSING_PLANESWALKERS: Self = Self::ControlledBy {
+        players: PlayerSet::Opponent,
+        kinds: PLANESWALKER_KIND,
+    };
+    pub const TARGET_PLAYERS_CREATURES: Self = Self::ControlledBy {
+        players: PlayerSet::Targeted,
+        kinds: 1,
+    };
+    pub const NONLAND_PERMANENTS: Self = Self::Matching(&[BattlefieldFilter::NONLAND]);
+    pub const CREATURES_WITHOUT_FLYING: Self = Self::Matching(&[BattlefieldFilter {
+        without: Keywords::FLYING,
+        ..BattlefieldFilter::CREATURE
+    }]);
+    pub const ATTACKERS: Self = Self::Creatures(&[CreatureFilter {
+        attacking: true,
+        ..CreatureFilter::ANY
+    }]);
+    pub const YOUR_ATTACKERS: Self = Self::Creatures(&[CreatureFilter {
+        attacking: true,
+        ..CreatureFilter::YOURS
+    }]);
+    pub const OTHER_CREATURES: Self = Self::Creatures(&[CreatureFilter {
+        other: true,
+        ..CreatureFilter::ANY
+    }]);
+    pub const OTHER_ATTACKERS: Self = Self::Creatures(&[CreatureFilter {
+        other: true,
+        attacking: true,
+        ..CreatureFilter::ANY
+    }]);
+    pub const YOUR_CREATURE_TOKENS: Self = Self::Creatures(&[CreatureFilter {
+        tokens: Some(true),
+        ..CreatureFilter::YOURS
+    }]);
     pub const CREATURES: Self = Self::ControlledBy {
         players: PlayerSet::Each,
         kinds: 1,
@@ -4837,6 +4895,26 @@ pub enum TargetMove {
     Battlefield(ReturnSpec),
 }
 
+/// How an ability selects an entry in its printed list of legal mode combinations.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ModeSelection {
+    Choose,
+    /// Entry zero declines the trigger. No ability remains on the stack.
+    MayDecline,
+    /// Roll uniformly among legal choices before targets. Copies keep the result.
+    Random,
+    Once,
+    OncePerTurn,
+    /// Counts are the number of printed modes selected by each combination.
+    UpToX(&'static [u8]),
+    /// Capture the limit as the ability triggers, independently of the spell's X.
+    UpToStat {
+        counts: &'static [u8],
+        maximum: StatValue,
+    },
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instruction {
@@ -4940,8 +5018,6 @@ pub enum Instruction {
     },
     /// Grant hexproof from the chosen color to the exact subjects until cleanup.
     GrantChosenColorHexproof(Subject),
-    /// Grant protection from the chosen color to the exact subjects until cleanup.
-    GrantChosenColorProtection(Subject),
     /// This turn the exact subjects cannot be blocked by creatures of the chosen color.
     CannotBeBlockedByChosenColor(Subject),
     OnlyBlockedBySubtypeThisTurn {
@@ -7268,24 +7344,6 @@ pub enum Instruction {
         ability: u16,
         limit: AmountValue,
     },
-    /// Choose one legal mode uniformly when this trigger is put on the stack.
-    /// The choice is public and copied with the rest of the ability.
-    ModalRandom(&'static [SpellMode]),
-    /// Definition-only triggered header whose modes may each be chosen once per source incarnation.
-    ModalOnce(&'static [SpellMode]),
-    /// Finite, nonrepeating combinations bounded by the packet's captured X.
-    ModalUpToX {
-        modes: &'static [SpellMode],
-        counts: &'static [u8],
-    },
-    /// Nonrepeating modal combinations bounded by a stat captured when this ability triggers.
-    ModalUpToStat {
-        modes: &'static [SpellMode],
-        counts: &'static [u8],
-        maximum: StatValue,
-    },
-    /// Triggered modes each available once during the current actual turn.
-    ModalOncePerTurn(&'static [SpellMode]),
     /// Immediately lose the game, independently of life total or state-based actions.
     LoseGame(PlayerSet),
     /// The controller exiles one owned hand or graveyard card or controlled permanent per unit.
@@ -7310,8 +7368,11 @@ pub enum Instruction {
         minimum: u16,
     },
     EndTurn,
-    /// Definition-only modal trigger header; selected before targets, never executed.
-    Modal(&'static [SpellMode]),
+    /// Definition-only ability header selected before targets.
+    Modal {
+        modes: &'static [SpellMode],
+        selection: ModeSelection,
+    },
     /// Skip the following block when its live condition is false.
     If {
         guard: StepGuard,
@@ -9373,12 +9434,6 @@ pub enum Instruction {
         threshold: i32,
         ability: u16,
     },
-    /// Apply a temporary stat bonus only to the surviving exact targets in this group.
-    GrowTargetGroup {
-        group: u16,
-        power: i32,
-        toughness: i32,
-    },
     /// Count this exact activated ability's resolutions this turn, then give its bearer +X/+0.
     GrowAttachedByAbilityResolutions,
     /// Replace creature types until the affected permanent changes zones.
@@ -10348,6 +10403,18 @@ pub enum Instruction {
 }
 
 impl Instruction {
+    /// Targeted protection from a color of the controller's choice until cleanup.
+    pub const PROTECTION_FROM_COLOR: Self = Self::ChooseGrantKeywords {
+        subject: Subject::Targets,
+        choices: &[
+            Keywords::PROTECTION_WHITE,
+            Keywords::PROTECTION_BLUE,
+            Keywords::PROTECTION_BLACK,
+            Keywords::PROTECTION_RED,
+            Keywords::PROTECTION_GREEN,
+        ],
+    };
+
     const fn selected_targets(movement: TargetMove) -> Self {
         Self::MoveTargets {
             movement,
@@ -10394,6 +10461,28 @@ impl Instruction {
             value: AmountValue::MovedCount,
             minimum: 1,
             skip,
+        }
+    }
+
+    pub const fn modal(modes: &'static [SpellMode]) -> Self {
+        Self::Modal {
+            modes,
+            selection: ModeSelection::Choose,
+        }
+    }
+
+    /// The first entry represents choosing no modes (CR 603.3c).
+    pub const fn optional_modes(modes: &'static [SpellMode]) -> Self {
+        assert!(
+            modes[0].program.is_empty()
+                && matches!(
+                    modes[0].targets,
+                    TargetPlan::Single(TargetSpec { max: 0, .. })
+                )
+        );
+        Self::Modal {
+            modes,
+            selection: ModeSelection::MayDecline,
         }
     }
 
@@ -15969,11 +16058,10 @@ impl ActivatedAbility {
     #[doc(hidden)]
     pub fn modes(&self) -> Option<&'static [SpellMode]> {
         match self.program.first() {
-            Some(
-                Instruction::Modal(modes)
-                | Instruction::ModalOnce(modes)
-                | Instruction::ModalOncePerTurn(modes),
-            ) => Some(modes),
+            Some(Instruction::Modal {
+                modes,
+                selection: ModeSelection::Choose | ModeSelection::Once | ModeSelection::OncePerTurn,
+            }) => Some(modes),
             _ => None,
         }
     }

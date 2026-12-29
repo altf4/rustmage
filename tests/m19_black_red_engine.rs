@@ -462,10 +462,7 @@ fn creature_spell_power_ranges_dispatch_one_trigger_at_each_committed_boundary()
                 },
                 targets: TargetPlan::NONE,
                 program: &[Instruction::AffectBattlefieldGroup {
-                    group: BattlefieldGroup::Matching(&[BattlefieldFilter {
-                        kinds: 1 | PLANESWALKER_KIND,
-                        ..BattlefieldFilter::OPPONENTS
-                    }]),
+                    group: BattlefieldGroup::OPPOSING_CREATURES_OR_PLANESWALKERS,
                     predicates: &[],
                     effect: BattlefieldGroupEffect::Damage {
                         amount: AmountValue::Fixed(4),

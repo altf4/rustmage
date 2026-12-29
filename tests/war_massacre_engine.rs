@@ -8,14 +8,7 @@ use rustmage_core::{
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
-const SWEEP: Instruction = Instruction::grow_group(
-    BattlefieldGroup::Creatures(&[CreatureFilter {
-        other: true,
-        ..CreatureFilter::ANY
-    }]),
-    -1,
-    -1,
-);
+const SWEEP: Instruction = Instruction::grow_group(BattlefieldGroup::OTHER_CREATURES, -1, -1);
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[

@@ -19,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::SelectGroup(1),
                 Instruction::affect_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     BattlefieldGroupEffect::Modify {
                         power: 1,
                         toughness: 1,
@@ -87,10 +84,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::SelectGroup(0),
                 Instruction::affect_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     BattlefieldGroupEffect::Modify {
                         power: 1,
                         toughness: 1,
@@ -111,10 +105,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::SelectGroup(0),
                 Instruction::affect_group(
-                    BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Targeted,
-                        kinds: 1,
-                    },
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                     BattlefieldGroupEffect::Modify {
                         power: 1,
                         toughness: 1,

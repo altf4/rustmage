@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[
-            Instruction::GrowTargetGroup {
-                group: 0,
-                power: -3,
-                toughness: -3,
-            },
+            Instruction::grow(Subject::Targets, -3, -3),
             Instruction::SelectGroup(1),
             Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
         ],

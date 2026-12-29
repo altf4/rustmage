@@ -1,4 +1,4 @@
-const MODES: &[Instruction] = &[Instruction::Modal(&[
+const MODES: &[Instruction] = &[Instruction::modal(&[
     SpellMode {
         text: "This creature deals 3 damage to each opponent.",
         targets: TargetPlan::NONE,

@@ -67,10 +67,17 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 -2
             }
         };
-    let target_score = |program: &[Instruction], target: Target| -> i128 {
+    let target_score = |program: &[Instruction], target: Target, selected: u16| -> i128 {
+        // The same card can help one group and harm the next.
+        let mut group = 0;
         let beneficial = program
             .iter()
             .find_map(|instruction| match instruction {
+                Instruction::SelectGroup(next) => {
+                    group = *next;
+                    None
+                }
+                _ if group != selected => None,
                 Instruction::PutCounters { kind, .. }
                 | Instruction::DistributeCounters { kind, .. }
                 | Instruction::DoubleCounterKind { kind, .. } => {
@@ -403,7 +410,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::PayResolutionMana { .. } | Action::PayResolutionLife => 100,
             Action::DeclineResolutionMana | Action::DeclineResolutionLife => -1,
             Action::ChooseAuraPlayerAttachment { player } => {
-                target_score(&[], Target::Player(*player))
+                target_score(&[], Target::Player(*player), 0)
             }
             Action::ChooseAuraAttachment { object } => observation
                 .aura_entry
@@ -803,10 +810,11 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 .retarget
                 .as_ref()
                 .and_then(|r| {
-                    let previous = r.item.targets.get(*index as usize)?.target;
-                    r.item
-                        .program()
-                        .map(|(_, p)| target_score(p, *target) - target_score(p, previous))
+                    let previous = r.item.targets.get(*index as usize)?;
+                    r.item.program().map(|(_, p)| {
+                        target_score(p, *target, previous.group)
+                            - target_score(p, previous.target, previous.group)
+                    })
                 })
                 .unwrap_or(0),
             Action::ChooseTarget { target }
@@ -822,7 +830,11 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     return aura_score(source.card, *target);
                 }
                 let program = item.program().map(|(_, program)| program).unwrap_or(&[]);
-                target_score(program, *target)
+                target_score(
+                    program,
+                    *target,
+                    observation.targeting_group.unwrap_or_default(),
+                )
             }
             Action::FinishTargets => 0,
             Action::ChooseMana { production } => mana_score(observation, *production),
@@ -882,7 +894,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 };
                 let program = activation.program;
                 target
-                    .map(|target| target_score(program, target) - 25)
+                    .map(|target| target_score(program, target, 0) - 25)
                     .unwrap_or(35)
             }
             Action::Cast { card, target, .. } => {
@@ -913,7 +925,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                         _ => &[],
                     };
                     target
-                        .map(|target| target_score(program, target))
+                        .map(|target| target_score(program, target, 0))
                         .unwrap_or(70)
                 }
             }

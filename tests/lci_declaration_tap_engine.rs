@@ -166,7 +166,10 @@ fn each_declared_pirate_reserves_a_separate_unused_mode() {
                 one_or_more: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ModalOncePerTurn(MODES)],
+            program: &[Instruction::Modal {
+                modes: MODES,
+                selection: ModeSelection::OncePerTurn,
+            }],
         }],
         ..CardRules::EMPTY
     };

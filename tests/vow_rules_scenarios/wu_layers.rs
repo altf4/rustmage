@@ -16,21 +16,11 @@ const DISJOINT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[TargetSpec::one(TargetRule::CREATURE), OPTIONAL, OPTIONAL]),
         &[
-            Instruction::GrowTargetGroup {
-                group: 0,
-                power: 3,
-                toughness: 3,
-            },
-            Instruction::GrowTargetGroup {
-                group: 1,
-                power: 2,
-                toughness: 2,
-            },
-            Instruction::GrowTargetGroup {
-                group: 2,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 3, 3),
+            Instruction::SelectGroup(1),
+            Instruction::grow(Subject::Targets, 2, 2),
+            Instruction::SelectGroup(2),
+            Instruction::grow(Subject::Targets, 1, 1),
         ],
     ),
     ..CardRules::EMPTY

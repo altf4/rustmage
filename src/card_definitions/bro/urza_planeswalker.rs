@@ -75,14 +75,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::grant_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter {
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Controller,
                         kinds: 80,
-                        ..BattlefieldFilter::YOURS
-                    }]),
+                    },
                     Keywords::INDESTRUCTIBLE,
                 ),
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter::NONLAND]),
+                    BattlefieldGroup::NONLAND_PERMANENTS,
                     BattlefieldGroupEffect::Destroy,
                 ),
             ],

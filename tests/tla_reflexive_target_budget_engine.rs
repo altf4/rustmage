@@ -52,7 +52,7 @@ const COLORED_MODES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ModalUpToX {
+            program: &[Instruction::Modal {
                 modes: &[
                     SpellMode {
                         text: "Choose no modes",
@@ -75,7 +75,7 @@ const COLORED_MODES: CardRules = CardRules {
                         program: &[Instruction::DESTROY, Instruction::gain_life(1)],
                     },
                 ],
-                counts: &[0, 1, 1, 2],
+                selection: ModeSelection::UpToX(&[0, 1, 1, 2]),
             }],
         },
     ],

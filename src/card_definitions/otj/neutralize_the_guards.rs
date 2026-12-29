@@ -3,14 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::OPPONENT),
         &[
-            Instruction::grow_group(
-                BattlefieldGroup::ControlledBy {
-                    players: PlayerSet::Targeted,
-                    kinds: 1,
-                },
-                -1,
-                -1,
-            ),
+            Instruction::grow_group(BattlefieldGroup::TARGET_PLAYERS_CREATURES, -1, -1),
             Instruction::surveil(2),
         ],
     ),

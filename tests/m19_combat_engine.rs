@@ -768,10 +768,7 @@ fn pauper_tap_creatures_follows_the_target_players_live_team() {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
             &[Instruction::AffectBattlefieldGroup {
-                group: BattlefieldGroup::ControlledBy {
-                    players: PlayerSet::Targeted,
-                    kinds: 1,
-                },
+                group: BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                 predicates: &[],
                 effect: BattlefieldGroupEffect::Tap,
             }],

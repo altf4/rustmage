@@ -160,7 +160,7 @@ const OTHER_GRAVE: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Modal(&[
+            program: &[Instruction::modal(&[
                 SpellMode {
                     text: "Remove counters.",
                     targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),

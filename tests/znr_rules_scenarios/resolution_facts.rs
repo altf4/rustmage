@@ -359,10 +359,7 @@ const LANDFALL_ORDINAL: CardRules = CardRules {
                 Instruction::AddMana(ManaProduction::Fixed([1, 1, 0, 1, 1, 0])),
                 Instruction::IfThisAbilityResolutionNumber { number: 3, skip: 1 },
                 Instruction::AffectBattlefieldGroup {
-                    group: BattlefieldGroup::ControlledBy {
-                        players: PlayerSet::Opponent,
-                        kinds: 64,
-                    },
+                    group: BattlefieldGroup::OPPOSING_PLANESWALKERS,
                     predicates: &[],
                     effect: BattlefieldGroupEffect::Damage {
                         amount: AmountValue::Fixed(4),

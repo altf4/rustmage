@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::damage_group(
-            BattlefieldGroup::Matching(&[BattlefieldFilter::CREATURE_OR_PLANESWALKER]),
+            BattlefieldGroup::CREATURES_OR_PLANESWALKERS,
             AmountValue::ChosenCostCreaturePower,
         )],
     ),

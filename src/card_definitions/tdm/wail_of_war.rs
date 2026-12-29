@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Creatures target opponent controls get -1/-1 until end of turn.",
             targets: one(TargetRule::OPPONENT),
             program: &[Instruction::grow_group(
-                BattlefieldGroup::ControlledBy {
-                    players: PlayerSet::Targeted,
-                    kinds: 1,
-                },
+                BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                 -1,
                 -1,
             )],

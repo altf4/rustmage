@@ -16,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::affect_group(
-                    BattlefieldGroup::Matching(&[BattlefieldFilter {
-                        kinds: 2,
-                        ..BattlefieldFilter::YOURS
-                    }]),
+                    BattlefieldGroup::YOUR_LANDS,
                     BattlefieldGroupEffect::UNTAP,
                 ),
                 Instruction::AdditionalLandCreatureCombat,

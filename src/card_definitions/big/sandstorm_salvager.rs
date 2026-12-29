@@ -27,20 +27,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::put_group_counters(
-                BattlefieldGroup::Creatures(&[CreatureFilter {
-                    tokens: Some(true),
-                    ..CreatureFilter::YOURS
-                }]),
+                BattlefieldGroup::YOUR_CREATURE_TOKENS,
                 CounterKind::PlusOne,
                 1,
             ),
-            Instruction::grant_group(
-                BattlefieldGroup::Creatures(&[CreatureFilter {
-                    tokens: Some(true),
-                    ..CreatureFilter::YOURS
-                }]),
-                Keywords::TRAMPLE,
-            ),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURE_TOKENS, Keywords::TRAMPLE),
         ],
         sorcery: false,
         once_per_turn: false,

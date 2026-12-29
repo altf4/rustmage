@@ -35,10 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             -8,
             one(TargetRule::PLAYER),
             &[Instruction::affect_group(
-                BattlefieldGroup::ControlledBy {
-                    players: PlayerSet::Targeted,
-                    kinds: 1,
-                },
+                BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                 BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(10),
                     players: GroupDamagePlayers::BeforePermanents(PlayerSet::Targeted),

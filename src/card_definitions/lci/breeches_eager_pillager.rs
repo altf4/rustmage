@@ -27,7 +27,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalOncePerTurn(MODES)],
+        program: &[Instruction::Modal {
+            modes: MODES,
+            selection: ModeSelection::OncePerTurn,
+        }],
     }],
     ..CardRules::EMPTY
 };

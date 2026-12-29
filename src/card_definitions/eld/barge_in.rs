@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::grow(Subject::Targets, 2, 2),
             Instruction::AffectBattlefieldGroup {
-                group: BattlefieldGroup::Creatures(&[CreatureFilter {
-                    attacking: true,
-                    ..CreatureFilter::ANY
-                }]),
+                group: BattlefieldGroup::ATTACKERS,
                 predicates: &[TargetPredicate::WithoutSubtype("Human")],
                 effect: BattlefieldGroupEffect::Grant(Keywords::TRAMPLE),
             },
