@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cost: loyalty(0),
             targets: one(object(1 | 16)),
             program: &[
-                Instruction::Untap,
+                Instruction::Untap(Subject::Targets),
                 Instruction::PutCountersOnTargetAllKinds {
                     kinds: 1 | 16,
                     kind: CounterKind::PlusOne,

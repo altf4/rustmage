@@ -3,11 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[
-            Instruction::may(2),
-            Instruction::Tap,
-            Instruction::Skip(2),
             Instruction::may(1),
-            Instruction::Untap,
+            Instruction::TapOrUntap,
             Instruction::draw(1),
         ],
     ),

@@ -573,7 +573,10 @@ const OBSERVE_TAP: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const TAP: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Tap]),
+    effect: Effect::Spell(
+        one(TargetRule::CREATURE),
+        &[Instruction::Tap(Subject::Targets)],
+    ),
     ..CardRules::EMPTY
 };
 

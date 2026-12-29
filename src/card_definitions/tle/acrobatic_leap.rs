@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,
             },
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
         ],
     ),
     triggers: &[],

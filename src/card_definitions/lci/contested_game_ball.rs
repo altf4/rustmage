@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 controller: PlayerSet::EventPlayer,
             },
-            Instruction::UntapSource,
+            Instruction::Untap(Subject::Source),
         ],
     }],
     activated: &[ActivatedAbility {

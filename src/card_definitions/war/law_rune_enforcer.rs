@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 2,
             ..ObjectTarget::ANY
         })),
-        program: &[Instruction::Tap],
+        program: &[Instruction::Tap(Subject::Targets)],
         sorcery: false,
         exhaust: false,
         cycling: false,

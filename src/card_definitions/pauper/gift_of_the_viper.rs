@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     (CounterKind::Deathtouch, 1),
                 ],
             },
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY

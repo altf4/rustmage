@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::UntapSource,
+                Instruction::Untap(Subject::Source),
                 Instruction::BecomeSourceLandUntilNextTurn,
             ],
         },

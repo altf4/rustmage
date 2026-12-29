@@ -29,7 +29,7 @@ const WATCHER: CardRules = CardRules {
                 costs: &[TAP_CREATURE],
                 skip: 2,
             },
-            Instruction::TapSource,
+            Instruction::Tap(Subject::Source),
             Instruction::create_tokens(SPIRIT, 1),
         ],
     }],

@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 other: true,
                 ..ObjectTarget::YOURS
             })),
-            program: &[Instruction::Untap],
+            program: &[Instruction::Untap(Subject::Targets)],
         },
         ActivatedAbility {
             origin: ActivationOrigin::Battlefield,
@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(object(0)),
-            program: &[Instruction::Tap],
+            program: &[Instruction::Tap(Subject::Targets)],
         },
     ],
     ..CardRules::EMPTY

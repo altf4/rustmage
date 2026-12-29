@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &ANY_PERMANENT,
             predicate: &TargetPredicate::WithoutName("Clever Conjurer"),
         }),
-        program: &[Instruction::Untap],
+        program: &[Instruction::Untap(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

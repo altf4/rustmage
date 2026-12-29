@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power: 1,
                 toughness: 1,
             },
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY

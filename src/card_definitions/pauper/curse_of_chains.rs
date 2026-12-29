@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::EACH_UPKEEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::TapAttached],
+        program: &[Instruction::Tap(Subject::Attached)],
     }],
     extras: &CardExtras {
         cost_alternatives: &[ManaCost {

@@ -91,7 +91,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cost: loyalty(-2),
             targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
             ],
             sorcery: true,

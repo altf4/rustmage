@@ -201,6 +201,23 @@ fn anatomist_and_insight_proliferate_after_tap_and_draw() {
     game.state.players[opponent.index()].poison_counters = 1;
     cast(&mut game, anatomist, None);
     passes(&mut game);
+    for spell in ["Twiddle", "Unsummon"] {
+        let mut interrupted = game.clone();
+        let response = put(&mut interrupted, player, spell, Zone::Hand);
+        cast(&mut interrupted, response, Some(Target::Card(anatomist)));
+        passes(&mut interrupted);
+        if spell == "Twiddle" {
+            act(&mut interrupted, Action::ChooseOptional { accept: true });
+            assert!(interrupted.object_view(anatomist).tapped);
+        }
+        passes(&mut interrupted);
+        assert_eq!(interrupted.state.pending, Pending::Priority);
+        assert!(interrupted.state.stack.is_empty());
+        assert_eq!(
+            interrupted.state.players[opponent.index()].poison_counters,
+            1
+        );
+    }
     passes(&mut game);
     let mut decline = game.clone();
     act(&mut decline, Action::ChooseOptional { accept: false });

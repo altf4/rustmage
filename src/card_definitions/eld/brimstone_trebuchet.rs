@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Knight"])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSource],
+        program: &[Instruction::Untap(Subject::Source)],
     }],
     ..CardRules::EMPTY
 };

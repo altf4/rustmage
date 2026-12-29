@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(object(2)),
-            program: &[Instruction::Untap],
+            program: &[Instruction::Untap(Subject::Targets)],
             cycling: false,
             exhaust: false,
             sorcery: false,
@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 2,
                 max: 2,
             }),
-            program: &[Instruction::ExertCost, Instruction::Untap],
+            program: &[Instruction::ExertCost, Instruction::Untap(Subject::Targets)],
             cycling: false,
             exhaust: false,
             sorcery: false,

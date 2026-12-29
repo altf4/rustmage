@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::TapAttached, Instruction::scry(2)],
+        program: &[Instruction::Tap(Subject::Attached), Instruction::scry(2)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 2,

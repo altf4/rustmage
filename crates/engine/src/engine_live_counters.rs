@@ -287,7 +287,7 @@ impl Game {
             return;
         }
         let Some(target) = self
-            .keyword_subjects(item, Subject::Targets)
+            .permanent_subjects(item, Subject::Targets)
             .first()
             .copied()
         else {

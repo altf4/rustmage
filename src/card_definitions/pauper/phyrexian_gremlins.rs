@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(object(16)),
         program: &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PreventTargetControllerUntapWhileSourceTapped,
         ],
         once_per_turn: false,

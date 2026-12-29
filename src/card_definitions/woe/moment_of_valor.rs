@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Untap target creature. It gets +1/+0 and gains indestructible until end of turn.",
             targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::Untap,
+                Instruction::Untap(Subject::Targets),
                 Instruction::grow(Subject::Targets, 1, 0),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,

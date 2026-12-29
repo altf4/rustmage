@@ -8,12 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Tap target creature an opponent controls.",
                 targets: one(TargetRule::OPPOSING_CREATURE),
-                program: &[Instruction::Tap],
+                program: &[Instruction::Tap(Subject::Targets)],
             },
             SpellMode {
                 text: "Untap target creature you control.",
                 targets: one(TargetRule::YOUR_CREATURE),
-                program: &[Instruction::Untap],
+                program: &[Instruction::Untap(Subject::Targets)],
             },
         ])],
     }],

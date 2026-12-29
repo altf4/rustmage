@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(2, TargetRule::CREATURE),
             program: &[
                 Instruction::UpToTargets(AmountValue::ReflexiveTargetLimit),
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             ],
         },

@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::PreventNextDamageToTarget {
                 amount: AmountValue::Fixed(4),
             },
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PreventUntapInYourNextStep(Subject::Targets),
         ],
         once_per_turn: false,

@@ -127,7 +127,7 @@ const TARGETED_CREATURE: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            &[Instruction::Tap],
+            &[Instruction::Tap(Subject::Targets)],
         )
     }],
     extras: &CardExtras {

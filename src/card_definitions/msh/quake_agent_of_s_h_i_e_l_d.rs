@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: one(object(3)),
-        program: &[Instruction::Tap],
+        program: &[Instruction::Tap(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

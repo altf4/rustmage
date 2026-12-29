@@ -4700,7 +4700,7 @@ impl Game {
         item: &SpellView,
         subject: Subject,
     ) -> Option<ObjectRef> {
-        let ids = self.keyword_subjects(item, subject);
+        let ids = self.permanent_subjects(item, subject);
         let [id] = ids.as_slice() else {
             return None;
         };

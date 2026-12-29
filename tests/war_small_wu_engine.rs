@@ -34,7 +34,7 @@ const TOPPLE: CardRules = CardRules {
     effect: Effect::Spell(
         PERMANENT,
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::Kinds(16),
                 skip: 1,

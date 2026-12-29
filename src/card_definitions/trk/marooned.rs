@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 cost: generic(3),
                 skip: 1,
             },
-            Instruction::TapAttached,
+            Instruction::Tap(Subject::Attached),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

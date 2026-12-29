@@ -77,7 +77,7 @@ impl Game {
         subject: Subject,
         suspected: bool,
     ) {
-        for id in self.keyword_subjects(item, subject) {
+        for id in self.permanent_subjects(item, subject) {
             self.set_suspected(self.object_ref(id), suspected);
         }
     }

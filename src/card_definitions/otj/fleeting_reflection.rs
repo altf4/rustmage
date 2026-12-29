@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::HEXPROOF,
             },
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::BecomeCopy(InPlaceCopySpec {
                 recipient_group: Some(0),
                 blueprint_group: 1,

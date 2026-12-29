@@ -44,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(2),
             },
             targets: TargetPlan::up_to(2, object(2)),
-            program: &[Instruction::Untap],
+            program: &[Instruction::Untap(Subject::Targets)],
         },
         ActivatedAbility {
             exhaust: false,

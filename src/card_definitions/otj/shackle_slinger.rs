@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             Instruction::Skip(1),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
         ],
     }],
     ..CardRules::EMPTY

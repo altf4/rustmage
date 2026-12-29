@@ -18,7 +18,7 @@ const DEPLOYER: CardRules = CardRules {
 const OBSERVE_ATTACHMENT: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::SelfEnters,
     targets: TargetPlan::NONE,
-    program: &[Instruction::TapAttached],
+    program: &[Instruction::Tap(Subject::Attached)],
 };
 const EQUIPMENT: CardRules = CardRules {
     effect: Effect::Permanent,

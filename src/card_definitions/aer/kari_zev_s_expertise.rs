@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CreatureOrVehicle(CastRelation::Any)),
         &[
             Instruction::GainControlUntilEndTurn,
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,

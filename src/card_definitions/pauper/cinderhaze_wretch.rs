@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: ActivationGuard::Always,
             cost: ActivationCost::ZERO,
             targets: TargetPlan::NONE,
-            program: &[Instruction::UntapSource],
+            program: &[Instruction::Untap(Subject::Source)],
             once_per_turn: false,
             sorcery: false,
             cycling: false,

@@ -255,7 +255,7 @@ const ACTIVATION_LOCK: CardRules = CardRules {
     effect: Effect::Spell(
         one(rustmage_core::cards::authored::object(0)),
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PreventTargetActivationsUntilCleanup,
         ],
     ),
@@ -403,7 +403,7 @@ const BINDING_AURA: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::TapAttached,
+            Instruction::Tap(Subject::Attached),
             Instruction::AttachedCreaturePowerDamagePlayers(PlayerSet::Controller),
         ],
     }],

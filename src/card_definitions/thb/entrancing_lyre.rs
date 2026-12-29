@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::ActivationX,
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PreventTargetControllerUntapWhileSourceTapped,
         ],
         sorcery: false,

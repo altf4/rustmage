@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Attacking,
             }),
-            program: &[Instruction::Untap],
+            program: &[Instruction::Untap(Subject::Targets)],
         },
     ],
     activated: &[ActivatedAbility {

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::Oil,
                 skip: 2,
             },
-            Instruction::UntapSource,
+            Instruction::Untap(Subject::Source),
             Instruction::grow(Subject::Source, 1, 1),
         ],
     }],

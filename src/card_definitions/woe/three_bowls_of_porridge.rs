@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Tap target creature",
                     targets: one(TargetRule::CREATURE),
-                    program: &[Instruction::Tap],
+                    program: &[Instruction::Tap(Subject::Targets)],
                 },
                 SpellMode {
                     text: "Sacrifice this artifact and gain 3 life",

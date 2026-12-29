@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::TapSource,
+            Instruction::Tap(Subject::Source),
         ],
     }],
     activated: &[ActivatedAbility::unearth(ManaCost {

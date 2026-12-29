@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Take 59 Flights of Stairs — Tap up to three target creatures. Put a stun counter on one of them.",
             targets: TargetPlan::up_to(3, TargetRule::CREATURE),
             program: &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::CountersOnTarget {
                         group: 0,

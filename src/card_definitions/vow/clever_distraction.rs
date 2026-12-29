@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
         targets: one(TargetRule::DEFENDING_CREATURE),
-        program: &[Instruction::Tap],
+        program: &[Instruction::Tap(Subject::Targets)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: one(TargetRule::OPPOSING_CREATURE),
         program: &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::may_sacrifice(SacrificeFilter::ARTIFACT_OR_CREATURE, 1),
             Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
         ],

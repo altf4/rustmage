@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: one(TargetRule::OPPOSING_CREATURE),
-        program: &[Instruction::Tap],
+        program: &[Instruction::Tap(Subject::Targets)],
         sorcery: false,
         once_per_turn: false,
     }],

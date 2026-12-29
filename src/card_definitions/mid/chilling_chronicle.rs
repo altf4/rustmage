@@ -12,7 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         sorcery: false,
         targets: one(TargetRule::NONLAND_PERMANENT),
-        program: &[Instruction::Tap, Instruction::TransformSource],
+        program: &[
+            Instruction::Tap(Subject::Targets),
+            Instruction::TransformSource,
+        ],
         cycling: false,
         exhaust: false,
         once_per_turn: false,

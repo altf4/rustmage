@@ -49,7 +49,7 @@ impl Game {
         self.pay_counters(id, &Counters::of(CounterKind::Shield, 1));
     }
     pub(super) fn grant_regeneration(&mut self, item: &SpellView, subject: Subject) {
-        for id in self.keyword_subjects(item, subject) {
+        for id in self.permanent_subjects(item, subject) {
             if self.on_battlefield(id) {
                 let recipient = self.object_ref(id);
                 self.state

@@ -23,7 +23,7 @@ const DAMAGE_FIRST: CardRules = CardRules {
                 remember_creatures: false,
             },
             Instruction::SelectGroup(1),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY
@@ -32,7 +32,7 @@ const DAMAGE_SECOND: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[TWO_PERMANENTS, DIVIDED]),
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::SelectGroup(1),
             Instruction::DamageDivided {
                 total: AmountValue::Fixed(4),

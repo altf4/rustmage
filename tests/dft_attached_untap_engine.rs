@@ -17,7 +17,7 @@ const AURA: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapAttached],
+        program: &[Instruction::Untap(Subject::Attached)],
     }],
     ..CardRules::EMPTY
 };

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::other_enters_you(EntryPredicate::nontoken(1)),
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSource],
+        program: &[Instruction::Untap(Subject::Source)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

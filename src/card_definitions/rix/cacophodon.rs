@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDamaged,
         targets: one(object(0)),
-        program: &[Instruction::Untap],
+        program: &[Instruction::Untap(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

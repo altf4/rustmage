@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::RemoveAllSourceCounters(CounterKind::Soul),
                 Instruction::TransformSource,
-                Instruction::UntapSource,
+                Instruction::Untap(Subject::Source),
             ],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,

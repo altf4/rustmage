@@ -16,7 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::SelfFirstAttack,
             },
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Untap, Instruction::AdditionalCombat],
+            program: &[
+                Instruction::Untap(Subject::Targets),
+                Instruction::AdditionalCombat,
+            ],
         },
     ],
     ..CardRules::EMPTY

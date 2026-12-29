@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::grow(Subject::Targets, 2, 2),
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
         ],
     }],
     activated: &[ActivatedAbility {

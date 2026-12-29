@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEntersIfCastByController,
         targets: one(TargetRule::your_permanent(2)),
         program: &[
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::AnimateTargetsWithSourceStats(AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Additional(&["Treefolk"]),

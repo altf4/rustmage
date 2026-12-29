@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::TapAttached],
+        program: &[Instruction::Tap(Subject::Attached)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSource],
+        program: &[Instruction::Untap(Subject::Source)],
         sorcery: false,
         cycling: false,
         exhaust: false,

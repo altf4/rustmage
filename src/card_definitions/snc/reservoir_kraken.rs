@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     costs: &[TAP_CREATURE],
                     skip: 2,
                 },
-                Instruction::TapSource,
+                Instruction::Tap(Subject::Source),
                 Instruction::create_tokens(Card::from_catalogue_id(7232), 1),
             ],
         },

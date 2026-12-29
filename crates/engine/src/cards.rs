@@ -8472,11 +8472,6 @@ pub enum Instruction {
     AttachEquipmentToAttached {
         group: u16,
     },
-    TapAttached,
-    /// Tap the exact recipient of the triggering attachment even after detachment.
-    TapAttachmentEventRecipient,
-    /// Untap the exact current enchanted/equipped permanent, using source LKI after departure.
-    UntapAttached,
     PutGrantorCounter(CounterKind),
     /// Remove one counter from the exact granting permanent, then destroy it if none remain.
     RemoveGrantorCounterThenDestroyIfEmpty(CounterKind),
@@ -9355,13 +9350,9 @@ pub enum Instruction {
     IfDealtDamageToRememberedPermanent {
         skip: usize,
     },
-    UntapSource,
     RemoveFromCombat(Subject),
-    /// Untap the exact non-targeted object captured by an event packet.
-    UntapEventObject,
     /// Follow the exact nontargeted event object through resolution.
     TapEventObjectAndSkipNextUntap,
-    TapSource,
     /// One simultaneous tap event for the exact source and all surviving targets.
     TapSourceAndTargets,
     /// Freeze the group at resolution. All additional predicates must hold.
@@ -9894,7 +9885,7 @@ pub enum Instruction {
     DestroyCounted {
         kinds: u16,
     },
-    Tap,
+    Tap(Subject),
     GainControlTargetsUntilSourceLeaves,
     /// A single timestamp for the continuous control, ability and combat restrictions.
     GainControlWithoutAbilitiesOrCombatUntilSourceLeaves,
@@ -9955,7 +9946,7 @@ pub enum Instruction {
     /// Suppress only ordinary controller-step untaps until this source first untaps.
     PreventTargetControllerUntapWhileSourceTapped,
     TapOrUntap,
-    Untap,
+    Untap(Subject),
     /// Untap the exact surviving union of every target group as one event.
     UntapAllTargets,
     /// Untap all legal chosen permanents you control together, then tap the rest together.

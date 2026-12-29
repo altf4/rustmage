@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::SelectGroup(1),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
         ],
     ),

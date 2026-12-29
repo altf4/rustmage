@@ -13,7 +13,7 @@ const PLACE_STUN: Instruction = Instruction::ChooseObjects {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::up_to(2, TargetRule::CREATURE),
-        &[Instruction::Tap, PLACE_STUN, PLACE_STUN],
+        &[Instruction::Tap(Subject::Targets), PLACE_STUN, PLACE_STUN],
     ),
     extras: &CardExtras {
         has_convoke: true,

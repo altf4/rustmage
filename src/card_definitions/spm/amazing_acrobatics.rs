@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 1,
                 max: 2,
             }),
-            program: &[Instruction::Tap],
+            program: &[Instruction::Tap(Subject::Targets)],
         },
         SpellMode {
             text: "Choose both",
@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::Counter,
                 Instruction::SelectGroup(1),
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
             ],
         },
     ]),

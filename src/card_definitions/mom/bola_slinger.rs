@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: one(TargetRule::opposing_permanent(1 | 16)),
-            program: &[Instruction::Tap],
+            program: &[Instruction::Tap(Subject::Targets)],
         },
     ],
     ..CardRules::EMPTY

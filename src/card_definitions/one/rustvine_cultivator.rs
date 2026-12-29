@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..TAP
             },
             targets: one(object(2)),
-            program: &[Instruction::Untap],
+            program: &[Instruction::Untap(Subject::Targets)],
             sorcery: false,
             once_per_turn: false,
         },

@@ -121,7 +121,10 @@ const COMBAT_EMBLEM: CardRules = CardRules {
             },
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
-        program: &[Instruction::Untap, Instruction::AdditionalCombat],
+        program: &[
+            Instruction::Untap(Subject::Targets),
+            Instruction::AdditionalCombat,
+        ],
     }],
     ..CardRules::EMPTY
 };

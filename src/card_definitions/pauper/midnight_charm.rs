@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Tap target creature.",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Tap],
+            program: &[Instruction::Tap(Subject::Targets)],
         },
     ]),
     ..CardRules::EMPTY

@@ -16,7 +16,7 @@ const DARKNESS: TriggeredAbility = TriggeredAbility {
             },
             skip: 2,
         },
-        Instruction::UntapSource,
+        Instruction::Untap(Subject::Source),
         Instruction::TransformSource,
     ],
 };

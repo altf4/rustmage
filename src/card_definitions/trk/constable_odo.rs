@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Tap target creature an opponent controls. Put two stun counters on it.",
                 targets: one(TargetRule::OPPOSING_CREATURE),
                 program: &[
-                    Instruction::Tap,
+                    Instruction::Tap(Subject::Targets),
                     Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
                 ],
             },

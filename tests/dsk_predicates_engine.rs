@@ -22,7 +22,7 @@ const TAP_AND_HIT: CardRules = CardRules {
         ]),
         &[
             Instruction::SelectGroup(0),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::power_damage(&[0], 1),
         ],
     ),
@@ -31,7 +31,7 @@ const TAP_AND_HIT: CardRules = CardRules {
 const TAP_ONE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::Tap],
+        &[Instruction::Tap(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };

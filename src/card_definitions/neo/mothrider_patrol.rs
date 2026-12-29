@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::Tap],
+        program: &[Instruction::Tap(Subject::Targets)],
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         sorcery: false,

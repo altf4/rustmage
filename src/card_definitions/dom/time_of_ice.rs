@@ -1,6 +1,6 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 const LOCK: &[Instruction] = &[
-    Instruction::Tap,
+    Instruction::Tap(Subject::Targets),
     Instruction::PreventTargetControllerUntapWhileSourceControlled,
 ];
 const OPPOSING_CREATURE: TargetPlan = one(TargetRule::OPPOSING_CREATURE);

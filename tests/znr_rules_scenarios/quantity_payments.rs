@@ -441,7 +441,11 @@ const KINDS: CardRules = CardRules {
                 min: 0,
                 max: usize::MAX,
             }),
-            program: &[KI, Instruction::TargetsExactlyX, Instruction::Tap],
+            program: &[
+                KI,
+                Instruction::TargetsExactlyX,
+                Instruction::Tap(Subject::Targets),
+            ],
             cost: ActivationCost {
                 generic: 1,
                 mana_component: true,

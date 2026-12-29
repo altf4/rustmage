@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource, Instruction::Untap],
+        program: &[
+            Instruction::AttachSource,
+            Instruction::Untap(Subject::Targets),
+        ],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

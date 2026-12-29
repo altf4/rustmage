@@ -7,7 +7,7 @@ const EQUIPMENT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesAttachedToCreature,
         targets: TargetPlan::NONE,
-        program: &[Instruction::TapAttachmentEventRecipient],
+        program: &[Instruction::Tap(Subject::Attached)],
     }],
     ..CardRules::EMPTY
 };

@@ -431,7 +431,7 @@ impl Game {
             .try_fold(0i128, i128::checked_add)
             .capacity("linked exiled power exhausted");
         if power != 0 {
-            for id in self.keyword_subjects(item, Subject::Targets) {
+            for id in self.permanent_subjects(item, Subject::Targets) {
                 self.state.objects[id as usize].growth += Stats {
                     power,
                     toughness: power,

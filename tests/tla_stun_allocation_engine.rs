@@ -14,7 +14,7 @@ const WAVE: CardRules = CardRules {
         }),
         &[
             Instruction::UpToTargets(AmountValue::ChosenX),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::CounterDistribution {
                     kind: CounterKind::Stun,

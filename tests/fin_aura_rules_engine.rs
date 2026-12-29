@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 const TAP_ATTACHMENT: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::SelfEnters,
     targets: TargetPlan::NONE,
-    program: &[Instruction::TapAttached],
+    program: &[Instruction::Tap(Subject::Attached)],
 };
 const fn aura_targets(kinds: u8) -> TargetPlan {
     TargetPlan::Single(TargetSpec::one(TargetRule::permanent(

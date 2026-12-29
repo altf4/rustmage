@@ -15,7 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::EquippedAttacks,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapEventObject, Instruction::AdditionalCombat],
+        program: &[
+            Instruction::Untap(Subject::Attached),
+            Instruction::AdditionalCombat,
+        ],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

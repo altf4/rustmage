@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::draw(1),
             Instruction::mill(PlayerSet::Controller, 3),
             Instruction::SelectGroup(1),
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY

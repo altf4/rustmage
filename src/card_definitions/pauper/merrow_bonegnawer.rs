@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::may(1), Instruction::UntapSource],
+        program: &[Instruction::may(1), Instruction::Untap(Subject::Source)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

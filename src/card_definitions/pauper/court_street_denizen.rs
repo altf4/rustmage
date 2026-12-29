@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ChoiceColor::White,
         )),
         targets: one(TargetRule::OPPOSING_CREATURE),
-        program: &[Instruction::Tap],
+        program: &[Instruction::Tap(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

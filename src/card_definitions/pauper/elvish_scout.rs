@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Attacking,
         }),
         program: &[
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::PreventCombatDamageFromAndTo(Subject::Targets),
         ],
         once_per_turn: false,

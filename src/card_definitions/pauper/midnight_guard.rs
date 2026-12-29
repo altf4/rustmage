@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: EntryPredicate::kinds(1),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSource],
+        program: &[Instruction::Untap(Subject::Source)],
     }],
     ..CardRules::EMPTY
 };

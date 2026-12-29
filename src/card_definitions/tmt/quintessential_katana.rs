@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::SourceDealtCombatDamage),
             targets: TargetPlan::NONE,
-            program: &[Instruction::UntapSource, Instruction::gain_life(2)],
+            program: &[
+                Instruction::Untap(Subject::Source),
+                Instruction::gain_life(2),
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Ninja"])),

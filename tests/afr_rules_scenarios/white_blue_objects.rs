@@ -106,7 +106,7 @@ const UNTAP: CardRules = CardRules {
             base: &ANY_PERMANENT,
             predicate: &TargetPredicate::WithoutName("Goblin Piker"),
         })),
-        program: &[Instruction::Untap],
+        program: &[Instruction::Untap(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };
@@ -611,7 +611,7 @@ const RED_AURA: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::TapAttached],
+        program: &[Instruction::Tap(Subject::Attached)],
     }],
     ..CardRules::EMPTY
 };

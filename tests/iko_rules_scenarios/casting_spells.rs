@@ -358,9 +358,9 @@ const TWO: CardRules = CardRules {
             TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::SelectGroup(1),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY
@@ -464,7 +464,7 @@ fn a_menace_discount_needs_the_casters_creature_to_have_menace() {
             TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
                 Instruction::GainControlUntilEndTurn,
-                Instruction::Untap,
+                Instruction::Untap(Subject::Targets),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::HASTE,

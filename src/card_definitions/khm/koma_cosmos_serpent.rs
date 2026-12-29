@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Tap and prevent activations",
                 targets: one(object(0)),
                 program: &[
-                    Instruction::Tap,
+                    Instruction::Tap(Subject::Targets),
                     Instruction::PreventTargetActivationsUntilCleanup,
                 ],
             },

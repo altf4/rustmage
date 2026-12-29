@@ -1760,7 +1760,7 @@ impl Game {
         addition: CharacteristicAddition,
     ) {
         let recipients: Vec<_> = self
-            .keyword_subjects(item, subject)
+            .permanent_subjects(item, subject)
             .into_iter()
             .filter(|&id| self.on_battlefield(id))
             .map(|id| self.object_ref(id))
@@ -2051,7 +2051,7 @@ impl Game {
         subject: Subject,
         spec: AnimationSpec,
     ) {
-        for id in self.keyword_subjects(item, subject) {
+        for id in self.permanent_subjects(item, subject) {
             self.change_object_form(self.object_ref(id), spec, AnimationTypeMode::AddCreature);
         }
     }
@@ -2224,7 +2224,7 @@ impl Game {
             keywords: Keywords::NONE,
             duration: AnimationDuration::Permanent,
         };
-        for id in self.keyword_subjects(item, subject) {
+        for id in self.permanent_subjects(item, subject) {
             self.change_object_form(self.object_ref(id), spec, AnimationTypeMode::AddLegendary);
         }
     }
@@ -2237,7 +2237,7 @@ impl Game {
             keywords: Keywords::NONE,
             duration: AnimationDuration::Permanent,
         };
-        let recipients = self.keyword_subjects(item, subject);
+        let recipients = self.permanent_subjects(item, subject);
         for id in recipients {
             if self.on_battlefield(id) && self.is_creature(id) {
                 self.change_object_form(
@@ -2449,7 +2449,7 @@ impl Game {
             keywords,
             duration: AnimationDuration::EndOfTurn,
         };
-        for id in self.keyword_subjects(item, Subject::Targets) {
+        for id in self.permanent_subjects(item, Subject::Targets) {
             let _ = self.change_object_form_colored(
                 self.object_ref(id),
                 spec,

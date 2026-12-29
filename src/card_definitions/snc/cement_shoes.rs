@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::YOUR_END_STEP),
         targets: TargetPlan::NONE,
-        program: &[Instruction::TapSource],
+        program: &[Instruction::Tap(Subject::Source)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

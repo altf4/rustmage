@@ -430,7 +430,7 @@ impl Game {
         {
             self.captured_entry_result().into_iter().collect()
         } else {
-            self.keyword_subjects(item, Subject::Targets)
+            self.permanent_subjects(item, Subject::Targets)
                 .into_iter()
                 .filter(|&id| {
                     self.on_battlefield(id)
@@ -533,7 +533,7 @@ impl Game {
             return;
         }
         let recipients: Vec<_> = self
-            .keyword_subjects(item, Subject::Targets)
+            .permanent_subjects(item, Subject::Targets)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.current_kinds(id) & 2 != 0)
             .map(|id| self.object_ref(id))
@@ -711,7 +711,7 @@ impl Game {
             return;
         };
         let recipients: Vec<_> = self
-            .keyword_subjects(item, Subject::Targets)
+            .permanent_subjects(item, Subject::Targets)
             .into_iter()
             .filter(|&id| self.on_battlefield(id))
             .map(|id| self.object_ref(id))
@@ -762,7 +762,7 @@ impl Game {
     pub(super) fn prevent_target_activations_until_untapped(&mut self, item: &SpellView) {
         let Some(source) = item.source else { return };
         let recipients: Vec<_> = self
-            .keyword_subjects(item, Subject::Targets)
+            .permanent_subjects(item, Subject::Targets)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.state.objects[id as usize].tapped)
             .map(|id| self.object_ref(id))

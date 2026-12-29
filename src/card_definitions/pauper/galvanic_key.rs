@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: one(object(16)),
-        program: &[Instruction::Untap],
+        program: &[Instruction::Untap(Subject::Targets)],
         sorcery: false,
         cycling: false,
         exhaust: false,

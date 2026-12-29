@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapAttached],
+        program: &[Instruction::Untap(Subject::Attached)],
     }],
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Vehicle"),

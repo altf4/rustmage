@@ -16,7 +16,7 @@ const ENTRANT: CardRules = CardRules {
         }),
         program: &[
             Instruction::TargetsExactlyX,
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PutCountersOnTargetsByController {
                 relation: CastRelation::Opponent,
                 kind: CounterKind::Stun,

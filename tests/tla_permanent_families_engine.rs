@@ -85,7 +85,10 @@ const BOOMERANG: CardRules = CardRules {
             ..TAP.cost
         },
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::Tap, Instruction::ReturnAttachmentGrantorToHand],
+        program: &[
+            Instruction::Tap(Subject::Targets),
+            Instruction::ReturnAttachmentGrantorToHand,
+        ],
         ..TAP
     }],
     ..CardRules::EMPTY

@@ -197,6 +197,71 @@ fn next_untap_restrictions_are_consumed_once() {
 }
 
 #[test]
+fn twitch_and_rejoinder_offer_one_optional_change_then_draw() {
+    for prepared in [false, true] {
+        for tapped in [false, true] {
+            let mut g = scenario(P);
+            let recipient = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+            g.state.objects[recipient as usize].tapped = tapped;
+            let land = put(&mut g, Q, "Island", Zone::Battlefield);
+            if prepared {
+                let source = put(&mut g, P, "Elite Interceptor", Zone::Hand);
+                cast(&mut g, source, None);
+                settle(&mut g);
+                let copy = g.observe(P).preparations[0].spell_copy;
+                act(&mut g, Action::AnnounceExile { card: copy.card });
+                reject(
+                    &mut g,
+                    Action::ChooseTarget {
+                        target: Target::Card(land),
+                    },
+                );
+                choose_targets(&mut g, &[Target::Card(recipient)]);
+                pay(&mut g);
+            } else {
+                let card = put(&mut g, P, "Twitch", Zone::Hand);
+                cast(&mut g, card, Some(Target::Card(recipient)));
+            }
+            pass_pair(&mut g);
+            for accept in [false, true] {
+                let mut branch = g.clone();
+                apply_raw_and_index(&mut branch, Action::ChooseOptional { accept });
+                assert_eq!(branch.state.pending, Pending::Priority);
+                assert_eq!(branch.object_view(recipient).tapped, tapped != accept);
+                assert_eq!(branch.state.players[P.index()].cards_drawn_this_turn, 1);
+            }
+        }
+    }
+}
+
+#[test]
+fn twitch_draws_without_an_impossible_choice_but_a_stun_counter_replaces_an_untap() {
+    for locked in [true, false] {
+        let mut g = scenario(P);
+        let target = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+        if locked {
+            let aura = put(&mut g, P, "Blossombind", Zone::Hand);
+            cast(&mut g, aura, Some(Target::Card(target)));
+            resolve(&mut g);
+        } else {
+            g.state.objects[target as usize].tapped = true;
+            g.add_counter(target, CounterKind::Stun, 1);
+        }
+        assert!(g.object_view(target).tapped);
+        let spell = put(&mut g, P, "Twitch", Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(target)));
+        pass_pair(&mut g);
+        if !locked {
+            apply_raw_and_index(&mut g, Action::ChooseOptional { accept: true });
+            assert_eq!(g.counter_count(target, CounterKind::Stun), 0);
+        }
+        assert_eq!(g.state.pending, Pending::Priority);
+        assert!(g.object_view(target).tapped);
+        assert_eq!(g.state.players[P.index()].cards_drawn_this_turn, 1);
+    }
+}
+
+#[test]
 fn snap_and_twitch_make_choices_at_resolution() {
     for name in ["Snap", "Twitch"] {
         let mut g = scenario(P);

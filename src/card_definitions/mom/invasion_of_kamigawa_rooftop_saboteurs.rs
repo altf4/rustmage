@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::opposing_permanent(1 | 16)),
         program: &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
         ],
     }],

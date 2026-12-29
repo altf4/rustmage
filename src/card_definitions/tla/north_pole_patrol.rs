@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 other: true,
                 ..ObjectTarget::YOURS
             })),
-            program: &[Instruction::Untap],
+            program: &[Instruction::Untap(Subject::Targets)],
             sorcery: false,
             once_per_turn: false,
         },
@@ -31,7 +31,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::OPPOSING_CREATURE),
-            program: &[Instruction::WaterbendCost(3), Instruction::Tap],
+            program: &[
+                Instruction::WaterbendCost(3),
+                Instruction::Tap(Subject::Targets),
+            ],
             sorcery: false,
             once_per_turn: false,
         },

@@ -42,7 +42,7 @@ const GATEWAY: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::gain_life(5),
-            Instruction::UntapSource,
+            Instruction::Untap(Subject::Source),
             Instruction::TransformSource,
         ],
         ..ACTIVATE

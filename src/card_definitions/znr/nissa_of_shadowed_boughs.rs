@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::your_permanent(2)),
             program: &[
-                Instruction::Untap,
+                Instruction::Untap(Subject::Targets),
                 Instruction::may(1),
                 Instruction::AnimateTargets(AnimationSpec {
                     artifact: false,

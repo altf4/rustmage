@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cycling: false,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::UntapSource,
+            Instruction::Untap(Subject::Source),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],

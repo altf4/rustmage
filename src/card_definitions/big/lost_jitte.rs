@@ -71,7 +71,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Untap target land.",
                     targets: one(object(2)),
-                    program: &[Instruction::Untap],
+                    program: &[Instruction::Untap(Subject::Targets)],
                 },
                 SpellMode {
                     text: "Target creature can't block this turn.",

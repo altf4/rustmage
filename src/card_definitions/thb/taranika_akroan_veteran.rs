@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
         program: &[
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::SetBaseStats {
                 subject: Subject::Targets,
                 power: Some(4),

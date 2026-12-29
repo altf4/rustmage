@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPOSING_CREATURE),
         program: &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CreatureOrVehicle(CastRelation::Any)),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
-                Instruction::Untap,
+                Instruction::Untap(Subject::Targets),
             ],
         },
         SpellMode {

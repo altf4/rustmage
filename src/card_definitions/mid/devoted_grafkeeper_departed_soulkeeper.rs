@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             }),
             targets: one(TargetRule::OPPOSING_CREATURE),
-            program: &[Instruction::Tap],
+            program: &[Instruction::Tap(Subject::Targets)],
         },
     ],
     extras: &CardExtras {

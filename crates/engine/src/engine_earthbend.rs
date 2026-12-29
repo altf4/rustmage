@@ -16,7 +16,7 @@ pub(super) struct EarthbendReturn {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn animate_earthbend_targets(&mut self, item: &SpellView) {
-        for id in self.keyword_subjects(item, Subject::Targets) {
+        for id in self.permanent_subjects(item, Subject::Targets) {
             let spec = crate::cards::AnimationSpec {
                 artifact: false,
                 creature_types: crate::cards::AnimationCreatureTypes::Unchanged,
@@ -32,7 +32,7 @@ impl Game {
         }
     }
     pub(super) fn register_earthbend_return(&mut self, item: &SpellView) {
-        let subjects = self.keyword_subjects(item, Subject::Targets);
+        let subjects = self.permanent_subjects(item, Subject::Targets);
         for id in subjects {
             let subject = self.object_ref(id);
             let mut packet = item.clone();

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Tap target creature.",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Tap],
+            program: &[Instruction::Tap(Subject::Targets)],
         },
         SpellMode {
             text: "Target creature gets -2/-4 until end of turn.",
@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::SelectGroup(1),
                 Instruction::grow(Subject::Targets, -2, -4),
             ],

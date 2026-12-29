@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             -6,
             TargetPlan::up_to(2, TargetRule::your_permanent(2)),
             &[
-                Instruction::Untap,
+                Instruction::Untap(Subject::Targets),
                 Instruction::AnimateTargets(AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),

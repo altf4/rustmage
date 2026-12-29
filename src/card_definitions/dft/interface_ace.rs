@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::OncePerTurn(&TriggerCondition::SelfBecomesTapped),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSource],
+        program: &[Instruction::Untap(Subject::Source)],
     }],
     ..CardRules::EMPTY
 };

@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             other: true,
             ..ObjectTarget::ANY
         })),
-        program: &[Instruction::Untap],
+        program: &[Instruction::Untap(Subject::Targets)],
         sorcery: false,
         once_per_turn: false,
     }],

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
         ],
     }],
     ..CardRules::EMPTY

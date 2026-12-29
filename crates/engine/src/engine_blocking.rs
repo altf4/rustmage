@@ -357,7 +357,7 @@ impl Game {
         subject: Subject,
         additional: Option<u16>,
     ) {
-        for id in self.keyword_subjects(item, subject) {
+        for id in self.permanent_subjects(item, subject) {
             if !self.on_battlefield(id) {
                 continue;
             }

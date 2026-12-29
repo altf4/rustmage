@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureExertedByYou,
         targets: one(TargetRule::OPPOSING_CREATURE),
-        program: &[Instruction::Tap],
+        program: &[Instruction::Tap(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

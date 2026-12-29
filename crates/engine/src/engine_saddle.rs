@@ -412,7 +412,7 @@ impl Game {
         self.mark_saddled(source.object);
     }
     pub(super) fn mark_saddled_subject(&mut self, item: &SpellView, subject: Subject) {
-        for id in self.keyword_subjects(item, subject) {
+        for id in self.permanent_subjects(item, subject) {
             self.mark_saddled(self.object_ref(id));
         }
     }

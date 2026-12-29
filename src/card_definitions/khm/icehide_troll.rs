@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 keywords: Keywords::INDESTRUCTIBLE,
             },
-            Instruction::TapSource,
+            Instruction::Tap(Subject::Source),
         ],
         cycling: false,
         sorcery: false,

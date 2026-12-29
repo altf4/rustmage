@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtMost(2),
         }),
-        program: &[Instruction::Tap],
+        program: &[Instruction::Tap(Subject::Targets)],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

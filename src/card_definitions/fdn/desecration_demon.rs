@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: Some(2),
             },
-            Instruction::TapSource,
+            Instruction::Tap(Subject::Source),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],

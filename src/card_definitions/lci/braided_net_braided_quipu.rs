@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ObjectTarget::ANY
             })),
             program: &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::PreventTargetActivationsWhileTapped,
             ],
             sorcery: false,

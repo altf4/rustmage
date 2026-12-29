@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colors: ColorValue::Fixed(1),
                 duration: AnimationDuration::EndOfTurn,
             },
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::draw(1),
         ],
     ),

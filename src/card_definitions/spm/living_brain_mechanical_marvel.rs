@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::NONE,
                 duration: AnimationDuration::EndOfTurn,
             }),
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
         ],
     }],
     ..CardRules::EMPTY

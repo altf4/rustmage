@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::up_to(usize::MAX, object(19)),
         &[
             Instruction::TargetsExactlyX,
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::LoseLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),

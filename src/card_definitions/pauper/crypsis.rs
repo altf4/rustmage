@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ProtectionQuality::OpposingCreatures,
                 ),
             ),
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY

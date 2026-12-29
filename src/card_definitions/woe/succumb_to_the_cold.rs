@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 2,
         }),
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
         ],
     ),

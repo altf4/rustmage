@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::BlockedBySource,
         }),
         program: &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PreventTargetControllerUntapWhileSourceTapped,
         ],
         once_per_turn: false,

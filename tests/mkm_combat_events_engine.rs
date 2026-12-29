@@ -1341,7 +1341,7 @@ const BACKUP_DONOR: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::TapSource, Instruction::gain_life(2)],
+        program: &[Instruction::Tap(Subject::Source), Instruction::gain_life(2)],
         sorcery: false,
         once_per_turn: false,
     }],

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(1, TargetRule::DEFENDING_CREATURE),
         program: &[
             Instruction::put_counters(Subject::Attached, CounterKind::PlusOne, 1),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
         ],
     }],
     activated: &[ActivatedAbility {

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Stall for Time — Tap up to three target creatures.",
             targets: TargetPlan::up_to(3, TargetRule::CREATURE),
-            program: &[Instruction::Tap],
+            program: &[Instruction::Tap(Subject::Targets)],
         },
         SpellMode {
             text: "Call for Aid — Create three 1/1 white Soldier creature tokens.",

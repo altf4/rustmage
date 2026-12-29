@@ -39,7 +39,7 @@ const END_STEP_EQUIPMENT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::YOUR_END_STEP),
         targets: TargetPlan::NONE,
-        program: &[Instruction::TapSource],
+        program: &[Instruction::Tap(Subject::Source)],
     }],
     static_groups: &[
         StaticAbilityGroup {

@@ -42,7 +42,7 @@ impl Game {
         toughness: i128,
     ) {
         let recipients = self
-            .keyword_subjects(item, Subject::Targets)
+            .permanent_subjects(item, Subject::Targets)
             .into_iter()
             .filter(|&id| self.on_battlefield(id))
             .map(|id| self.object_ref(id))
@@ -476,7 +476,7 @@ impl Game {
         toughness: i128,
     ) {
         let creatures = self
-            .keyword_subjects(item, Subject::Targets)
+            .permanent_subjects(item, Subject::Targets)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.is_creature(id))
             .map(|id| self.object_ref(id))

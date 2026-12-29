@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::SelectGroup(0),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::power_damage(&[0], 1),
         ],
     ),

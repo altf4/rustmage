@@ -161,7 +161,7 @@ impl Game {
     }
 
     pub(super) fn phase_out_target_while_source_controlled(&mut self, item: &SpellView) {
-        let direct = self.keyword_subjects(item, Subject::Targets);
+        let direct = self.permanent_subjects(item, Subject::Targets);
         assert!(
             direct.len() <= 1,
             "phase-in prohibition requires a single target"

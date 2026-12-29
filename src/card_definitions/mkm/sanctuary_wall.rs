@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::CREATURE),
         program: &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::IfSubjectCanReceiveCounters {
                 subject: Subject::Targets,
                 skip: 3,

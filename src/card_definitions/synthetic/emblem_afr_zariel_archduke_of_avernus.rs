@@ -10,7 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::Untap, Instruction::AdditionalCombat],
+        program: &[
+            Instruction::Untap(Subject::Targets),
+            Instruction::AdditionalCombat,
+        ],
     }],
     ..CardRules::EMPTY
 };

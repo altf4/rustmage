@@ -542,7 +542,7 @@ const TAP_AND_CHOOSE: CardRules = CardRules {
             max: 3,
         }),
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::ChooseObjects {
                 kind: STUN_CHOICE,
                 players: PlayerSet::Controller,

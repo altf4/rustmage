@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::CREATURE),
         program: &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
         ],
         sorcery: true,

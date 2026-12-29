@@ -28,7 +28,7 @@ const TARGETING_ACTIVATION: ActivatedAbility = ActivatedAbility {
     sorcery: false,
     cost: ActivationCost::ZERO,
     targets: CREATURE,
-    program: &[Instruction::Tap],
+    program: &[Instruction::Tap(Subject::Targets)],
 };
 const ABILITY_SOURCE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

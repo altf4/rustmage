@@ -7,12 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Tap target nonland permanent.",
                 targets: one(TargetRule::NONLAND_PERMANENT),
-                program: &[Instruction::Tap],
+                program: &[Instruction::Tap(Subject::Targets)],
             },
             SpellMode {
                 text: "Untap target nonland permanent.",
                 targets: one(TargetRule::NONLAND_PERMANENT),
-                program: &[Instruction::Untap],
+                program: &[Instruction::Untap(Subject::Targets)],
             },
         ])],
     }],

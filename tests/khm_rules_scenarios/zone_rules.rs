@@ -181,7 +181,7 @@ const TARGETING_PLANESWALKER: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::Tap],
+        program: &[Instruction::Tap(Subject::Targets)],
         sorcery: true,
         cycling: false,
         exhaust: false,

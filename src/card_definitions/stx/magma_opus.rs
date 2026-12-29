@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remember_creatures: false,
             },
             Instruction::SelectGroup(1),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::create_tokens(Card::from_catalogue_id(8983), 1),
             Instruction::draw(2),
         ],

@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: Some(2),
             },
             targets: one(TargetRule::OPPOSING_CREATURE),
-            program: &[Instruction::Tap],
+            program: &[Instruction::Tap(Subject::Targets)],
         },
     ],
     ..CardRules::EMPTY

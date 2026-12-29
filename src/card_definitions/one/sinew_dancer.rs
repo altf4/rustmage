@@ -11,7 +11,7 @@ const TAP_CREATURE: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: one(TargetRule::CREATURE),
-    program: &[Instruction::Tap],
+    program: &[Instruction::Tap(Subject::Targets)],
     sorcery: false,
     once_per_turn: false,
 };

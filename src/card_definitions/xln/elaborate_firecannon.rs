@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }],
                 skip: 1,
             },
-            Instruction::UntapSource,
+            Instruction::Untap(Subject::Source),
         ],
     }],
     activated: &[ActivatedAbility {

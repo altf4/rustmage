@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::OPPOSING_CREATURE),
         &[
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::RequireSubjectCombat {
                 subject: Subject::Targets,
                 requirement: CombatRequirement::Block,

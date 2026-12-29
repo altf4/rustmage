@@ -6490,11 +6490,31 @@ impl Game {
                     self.library_card_count(player) < self.mill_count(player, amount, item)
                 });
         }
-        if first == Instruction::Tap {
-            return !item.targets.iter().copied().any(|target| {
-                self.same_target_object(target)
-                    && matches!(target.target, Target::Card(id) if self.can_tap_permanent(id))
-            });
+        let tap_subject = match first {
+            Instruction::Tap(subject) | Instruction::Untap(subject) => Some(subject),
+            Instruction::TapOrUntap => Some(Subject::Targets),
+            _ => None,
+        };
+        if let Some(subject) = tap_subject {
+            // CR 701.26. A stun counter can replace a legal untap, while a
+            // prohibition or an already untapped object makes it impossible.
+            let possible = |id: CardId| {
+                if self.state.objects[id as usize].tapped {
+                    !matches!(first, Instruction::Tap(_))
+                        && self.untap_allowed(id, untap_rules::UntapCause::Effect)
+                } else {
+                    !matches!(first, Instruction::Untap(_)) && self.can_tap_permanent(id)
+                }
+            };
+            if subject == Subject::Targets {
+                return !legality_work::rows(&item.targets)
+                    .iter()
+                    .filter_map(|bound| self.subject_target(*bound))
+                    .any(possible);
+            }
+            return !self
+                .single_permanent_subject(item, subject)
+                .is_some_and(possible);
         }
         if matches!(first, Instruction::ExileUntilSourceLeaves(_)) {
             return item
@@ -6512,10 +6532,13 @@ impl Game {
         if let Some((subject, kind)) = counter_recipient {
             // CR 608.2d still permits targeting these permanents. Decline the
             // optional placement if no exact recipient can receive the counter.
-            return self.keyword_subjects(item, subject).into_iter().all(|id| {
-                !self.on_battlefield(id)
-                    || replacements::counter_kind_prohibited(self, self.object_ref(id), kind)
-            });
+            return self
+                .permanent_subjects(item, subject)
+                .into_iter()
+                .all(|id| {
+                    !self.on_battlefield(id)
+                        || replacements::counter_kind_prohibited(self, self.object_ref(id), kind)
+                });
         }
         search::is_library_only_search(first)
             && self
@@ -7305,7 +7328,7 @@ impl Game {
                     return Ok(());
                 }
                 Instruction::Prepare { subject } => {
-                    for id in self.keyword_subjects(&item, subject) {
+                    for id in self.permanent_subjects(&item, subject) {
                         self.prepare_permanent(self.object_ref(id));
                     }
                 }
@@ -7315,7 +7338,7 @@ impl Game {
                     let recipients = if subject == Subject::Attached {
                         self.attached_permanent(&item).into_iter().collect()
                     } else {
-                        self.keyword_subjects(&item, subject)
+                        self.permanent_subjects(&item, subject)
                     };
                     for id in recipients {
                         self.forget_prepared(self.object_ref(id));
@@ -7759,12 +7782,12 @@ impl Game {
                     }
                 }
                 Instruction::TargetsAttackWithoutDefenderThisTurn => {
-                    for recipient in self.keyword_subjects(&item, Subject::Targets) {
+                    for recipient in self.permanent_subjects(&item, Subject::Targets) {
                         self.allow_attack_without_defender(self.object_ref(recipient));
                     }
                 }
                 Instruction::TargetsAssignCombatDamageByToughness => {
-                    let targets = self.keyword_subjects(&item, Subject::Targets);
+                    let targets = self.permanent_subjects(&item, Subject::Targets);
                     self.use_toughness_for_combat_assignment(&targets, item.target_source());
                 }
                 Instruction::CombatAndMainAfterCurrentMain(count) => {
@@ -8591,7 +8614,7 @@ impl Game {
                         Instruction::DoublePower { times, .. } => self.item_amount(times, &item),
                         _ => 1,
                     };
-                    let recipients = self.keyword_subjects(&item, subject);
+                    let recipients = self.permanent_subjects(&item, subject);
                     // Freeze signed deltas together. Successive doublings sample
                     // the new power, including continuous effects, each time.
                     let mut changes=Vec::new();
@@ -9477,7 +9500,7 @@ impl Game {
                 }
                 Instruction::IfSubjectSuspected { subject, skip } => {
                     if !self
-                        .keyword_subjects(&item, subject)
+                        .permanent_subjects(&item, subject)
                         .into_iter()
                         .any(|id| self.is_suspected(id))
                     {
@@ -9500,7 +9523,7 @@ impl Game {
                         _ => 1,
                     };
                     if !self
-                        .keyword_subjects(&item, subject)
+                        .permanent_subjects(&item, subject)
                         .into_iter()
                         .any(|id| self.counter_count(id, kind) >= minimum)
                     {
@@ -9535,7 +9558,7 @@ impl Game {
                 } => {
                     let mask = 1 << color.index();
                     if !self
-                        .keyword_subjects(&item, subject)
+                        .permanent_subjects(&item, subject)
                         .into_iter()
                         .any(|id| self.on_battlefield(id) && self.colors(id) & mask != 0)
                     {
@@ -10065,7 +10088,7 @@ impl Game {
                     }
                 }
                 Instruction::PreventCombatDamageTo(subject) => {
-                    for card in self.keyword_subjects(&item, subject) {
+                    for card in self.permanent_subjects(&item, subject) {
                         if self.on_battlefield(card) {
                             self.prevent_creature_damage_this_turn(
                                 &item,
@@ -10081,7 +10104,7 @@ impl Game {
                         Instruction::PreventCombatDamageFromAndTo(subject) => subject,
                         _ => Subject::Targets,
                     };
-                    for id in self.keyword_subjects(&item, subject) {
+                    for id in self.permanent_subjects(&item, subject) {
                         let object = self.object_ref(id);
                         let scope = match instruction {
                             Instruction::PreventDamageFromTargetsThisTurn { combat_only } => {
@@ -10857,7 +10880,7 @@ impl Game {
                     controller,
                     skip,
                 } => {
-                    let subjects = self.keyword_subjects(&item, subject);
+                    let subjects = self.permanent_subjects(&item, subject);
                     let matches = self.program_players(controller, &item).any(|player| {
                         subjects.iter().any(|&id| {
                             self.on_battlefield(id)
@@ -11200,7 +11223,7 @@ impl Game {
                     }
                 }
                 Instruction::PhaseOut(subject) => {
-                    let direct = self.keyword_subjects(&item, subject);
+                    let direct = self.permanent_subjects(&item, subject);
                     self.phase_out_batch(&direct);
                 }
                 Instruction::PhaseOutTargetWhileSourceControlled => {
@@ -12588,7 +12611,7 @@ impl Game {
                     // The owner still makes the choice if this was a token or
                     // a replacement changed the destination of the permanent.
                     if let Some(id) = self
-                        .keyword_subjects(&item, Subject::Targets)
+                        .permanent_subjects(&item, Subject::Targets)
                         .first()
                         .copied()
                     {
@@ -12942,23 +12965,6 @@ impl Game {
                             filter,
                         };
                         return Ok(());
-                    }
-                }
-                Instruction::TapAttachmentEventRecipient => {
-                    if let Some(event) = item.attachment_trigger.as_ref()
-                        && self.on_battlefield(event.recipient.card)
-                        && self.object_ref(event.recipient.card) == event.recipient
-                    {
-                        self.tap_objects_as(item.controller, &[event.recipient.card]);
-                    }
-                }
-                Instruction::TapAttached | Instruction::UntapAttached => {
-                    if let Some(id) = self.attached_permanent(&item) {
-                        if instruction == Instruction::UntapAttached {
-                            self.untap_objects(&[id], untap_rules::UntapCause::Effect);
-                        } else {
-                            self.tap_objects_as(item.controller, &[id]);
-                        }
                     }
                 }
                 Instruction::AttachEquipmentToAttached { group } => {
@@ -13473,7 +13479,7 @@ impl Game {
                         _ => Subject::Targets,
                     };
                     let mut recipients: Vec<_> = self
-                        .keyword_subjects(&item, subject)
+                        .permanent_subjects(&item, subject)
                         .into_iter()
                         .map(|id| self.object_ref(id))
                         .collect();
@@ -14795,7 +14801,7 @@ impl Game {
                         _ => Keywords::NONE,
                     };
                     if keywords != Keywords::NONE {
-                        let recipients = self.keyword_subjects(&item, Subject::Source);
+                        let recipients = self.permanent_subjects(&item, Subject::Source);
                         self.grant_keyword_effects(
                             &recipients,
                             item.source.or_rollback("coin-flip ability source").object,
@@ -15371,7 +15377,7 @@ impl Game {
                         .departure_counters()
                         .ok_or("counter event facts")?;
                     let changes = self
-                        .keyword_subjects(&item, subject)
+                        .permanent_subjects(&item, subject)
                         .into_iter()
                         .map(|id| (self.object_ref(id), counters.clone()))
                         .collect();
@@ -15389,7 +15395,7 @@ impl Game {
                         );
                     }
                     let changes = self
-                        .keyword_subjects(&item, Subject::Targets)
+                        .permanent_subjects(&item, Subject::Targets)
                         .into_iter()
                         .map(|id| (self.object_ref(id), counters.clone()))
                         .collect();
@@ -15747,7 +15753,7 @@ impl Game {
                     self.damage_to_event_object(&item, amount, remember_subtype);
                 }
                 Instruction::SwitchPowerToughnessUntilEndOfTurn(subject) => {
-                    let targets = self.keyword_subjects(&item, subject);
+                    let targets = self.permanent_subjects(&item, subject);
                     self.switch_power_toughness_this_turn(&targets);
                 }
                 Instruction::SetColors {
@@ -15764,7 +15770,7 @@ impl Game {
                                 .index()
                         }
                     };
-                    let mut subjects = self.keyword_subjects(&item, subject);
+                    let mut subjects = self.permanent_subjects(&item, subject);
                     if subject == Subject::Targets {
                         subjects.extend(item.targets.iter().filter_map(|bound| {
                             let spell = self.bound_stack_item(bound)?;
@@ -19702,65 +19708,9 @@ impl Game {
                         self.prevent_next_controller_untaps(vec![event.object.card]);
                     }
                 }
-                Instruction::UntapEventObject => {
-                    // An untargeted event object remains identified even if it stops
-                    // being a creature, or the Equipment leaves or attaches elsewhere.
-                    let recipient = item.entering_object.or_else(|| {
-                        item.attachment_trigger
-                            .as_ref()
-                            .map(|event| event.recipient)
-                    });
-                    if let Some(id) = recipient
-                        .filter(|object| {
-                            self.on_battlefield(object.card)
-                                && self.object_ref(object.card) == *object
-                        })
-                        .map(|object| object.card)
-                    {
-                        self.untap_objects(&[id], untap_rules::UntapCause::Effect);
-                    }
-                }
                 Instruction::RemoveFromCombat(subject) => {
-                    for id in self.keyword_subjects(&item, subject) {
+                    for id in self.permanent_subjects(&item, subject) {
                         self.remove_from_combat(id, self.object_ref(id));
-                    }
-                }
-                Instruction::TapSourceAndTargets => {
-                    let mut permanents = self.keyword_subjects(&item, Subject::Source);
-                    permanents.extend(self.keyword_subjects(&item, Subject::Targets));
-                    self.tap_objects_as(item.controller, &permanents);
-                }
-                Instruction::UntapSource | Instruction::TapSource => {
-                    if self.on_battlefield(
-                        item.source
-                            .ok_or("instruction requires an object source")?
-                            .id,
-                    ) && self.object_ref(
-                        item.source
-                            .ok_or("instruction requires an object source")?
-                            .id,
-                    ) == item
-                        .source
-                        .ok_or("instruction requires an object source")?
-                        .object
-                    {
-                        if instruction == Instruction::TapSource {
-                            self.tap_objects_as(
-                                item.controller,
-                                &[item
-                                    .source
-                                    .ok_or("instruction requires an object source")?
-                                    .id],
-                            );
-                        } else {
-                            self.untap_objects(
-                                &[item
-                                    .source
-                                    .ok_or("instruction requires an object source")?
-                                    .id],
-                                untap_rules::UntapCause::Effect,
-                            );
-                        }
                     }
                 }
                 Instruction::ControlledSubtypeDealsDamageToEventObject { subtype, amount } => {
@@ -20367,7 +20317,7 @@ impl Game {
                     ) {
                         self.player_creature_recipients(PlayerSet::Controller, &item)
                     } else {
-                        self.keyword_subjects(&item, Subject::Targets)
+                        self.permanent_subjects(&item, Subject::Targets)
                     };
                     let mut timestamp = None;
                     for id in recipients {
@@ -20382,7 +20332,7 @@ impl Game {
                     }
                 }
                 Instruction::GrantTargetTriggerUntilEndOfTurn(ability) => {
-                    let recipients = self.keyword_subjects(&item, Subject::Targets);
+                    let recipients = self.permanent_subjects(&item, Subject::Targets);
                     if !recipients.is_empty() {
                         self.grant_temporary_ability_to(&item, ability, &recipients);
                     }
@@ -20483,7 +20433,7 @@ impl Game {
                     }
                 }
                 Instruction::GrantTargetPermanentTrigger(ability) => {
-                    let recipients = self.keyword_subjects(&item, Subject::Targets);
+                    let recipients = self.permanent_subjects(&item, Subject::Targets);
                     if !recipients.is_empty() {
                         let timestamp = self.next_role_timestamp();
                         for recipient in recipients {
@@ -20514,7 +20464,7 @@ impl Game {
                 Instruction::AnimateEarthbendTargets => self.animate_earthbend_targets(&item),
                 Instruction::GrantWarpedTargetsKeywords(keywords) => {
                     let ids: Vec<_> = self
-                        .keyword_subjects(&item, Subject::Targets)
+                        .permanent_subjects(&item, Subject::Targets)
                         .into_iter()
                         .filter(|&id| {
                             self.state.objects[id as usize].cast_marker == Some(CastMarker::Warp)
@@ -20530,7 +20480,7 @@ impl Game {
                 }
                 Instruction::GrantChosenColorHexproof(subject) => {
                     let color = self.resolution_chosen_color().ok_or("grant color chosen")?;
-                    let ids = self.keyword_subjects(&item, subject);
+                    let ids = self.permanent_subjects(&item, subject);
                     let source = item.source.ok_or("keyword grant source")?.object;
                     self.grant_keyword_effects(&ids, source, Keywords::hexproof_from_color(color));
                 }
@@ -20538,7 +20488,7 @@ impl Game {
                     let color = self
                         .resolution_chosen_color()
                         .ok_or("blocker color chosen")?;
-                    let ids = self.keyword_subjects(&item, subject);
+                    let ids = self.permanent_subjects(&item, subject);
                     self.restrict_blocker_colors(&ids, color);
                 }
                 Instruction::CannotBeBlockedBySubtype { subject, subtype } => {
@@ -20549,7 +20499,7 @@ impl Game {
                     amount,
                     duration,
                 } => {
-                    let mut ids = self.keyword_subjects(&item, subject);
+                    let mut ids = self.permanent_subjects(&item, subject);
                     ids.retain(|&id| self.on_battlefield(id));
                     let source = item
                         .source
@@ -20570,7 +20520,7 @@ impl Game {
                     }
                 }
                 Instruction::GrantKeywords { subject, keywords } => {
-                    let ids = self.keyword_subjects(&item, subject);
+                    let ids = self.permanent_subjects(&item, subject);
                     self.grant_keyword_effects(
                         &ids,
                         item.source
@@ -20583,7 +20533,7 @@ impl Game {
                     self.grant_source_keywords_from_controlled_creatures(&item, allowed);
                 }
                 Instruction::GrantKeywordsForIncarnation { subject, keywords } => {
-                    let mut ids = self.keyword_subjects(&item, subject);
+                    let mut ids = self.permanent_subjects(&item, subject);
                     ids.retain(|&id| self.on_battlefield(id));
                     self.grant_keyword_effects_for_incarnation(
                         &ids,
@@ -20592,7 +20542,7 @@ impl Game {
                     );
                 }
                 Instruction::GrantKeywordsUntilNextTurn { subject, keywords } => {
-                    let ids = self.keyword_subjects(&item, subject);
+                    let ids = self.permanent_subjects(&item, subject);
                     self.grant_keywords_until_next_turn(
                         &ids,
                         item.source
@@ -20603,7 +20553,7 @@ impl Game {
                     );
                 }
                 Instruction::RemoveKeywordsForIncarnation { subject, keywords } => {
-                    let recipients = self.keyword_subjects(&item, subject);
+                    let recipients = self.permanent_subjects(&item, subject);
                     let source = item.source.ok_or("keyword removal has a source")?.object;
                     self.remove_keywords_with_expiration(
                         recipients,
@@ -20614,7 +20564,7 @@ impl Game {
                 }
                 Instruction::RemoveKeywords { subject, keywords }
                 | Instruction::RemoveKeywordsUntilNextTurn { subject, keywords } => {
-                    let recipients = self.keyword_subjects(&item, subject);
+                    let recipients = self.permanent_subjects(&item, subject);
                     let next_turn =
                         matches!(instruction, Instruction::RemoveKeywordsUntilNextTurn { .. })
                             .then_some(item.controller);
@@ -20709,7 +20659,7 @@ impl Game {
                     if let Some(source) = item.source {
                         let recipients = match instruction {
                             Instruction::RemoveAbilities { subject, .. } => {
-                                self.keyword_subjects(&item, subject)
+                                self.permanent_subjects(&item, subject)
                             }
                             Instruction::RemovePlayerCreatureAbilities { players, .. } => {
                                 self.player_creature_recipients(players, &item)
@@ -20839,7 +20789,7 @@ impl Game {
                 }
                 Instruction::DoubleCounterKind { subject, kind } => {
                     let changes = self
-                        .keyword_subjects(&item, subject)
+                        .permanent_subjects(&item, subject)
                         .into_iter()
                         .map(|id| {
                             let mut counters = Counters::default();
@@ -20990,7 +20940,7 @@ impl Game {
                 }
                 Instruction::RemoveCountersOfKind { subject, kind, amount } => {
                     let requested = u64::try_from(self.item_amount(amount, &item)).unwrap_or(u64::MAX);
-                    for id in self.keyword_subjects(&item, subject) {
+                    for id in self.permanent_subjects(&item, subject) {
                         if self.on_battlefield(id) {
                             let removed = requested.min(self.counter_count(id, kind));
                             self.pay_counters(id, &Counters::of(kind, removed));
@@ -21001,7 +20951,7 @@ impl Game {
                     let ids = if subject == Subject::Attached {
                         self.attached_permanent(&item).into_iter().collect()
                     } else {
-                        self.keyword_subjects(&item, subject)
+                        self.permanent_subjects(&item, subject)
                     };
                     for id in ids {
                         self.remove_all_counters(id);
@@ -21060,7 +21010,7 @@ impl Game {
                     amount,
                 } => {
                     let changes = self
-                        .keyword_subjects(&item, Subject::Targets)
+                        .permanent_subjects(&item, Subject::Targets)
                         .into_iter()
                         .filter(|&id| {
                             self.on_battlefield(id)
@@ -21146,7 +21096,7 @@ impl Game {
                     }
                 }
                 Instruction::GrantNextAdaptIgnoringCounters => {
-                    for recipient in self.keyword_subjects(&item, Subject::Targets) {
+                    for recipient in self.permanent_subjects(&item, Subject::Targets) {
                         let object = self.object_ref(recipient);
                         let objects = self.state.adapt_counter_overrides.get_or_insert_default();
                         if !objects.contains(&object) {
@@ -21188,7 +21138,7 @@ impl Game {
                     // Use the same exact recipients as DoubleCounterKind. An
                     // untargeted bearer can change type before resolution.
                     let changes = self
-                        .keyword_subjects(&item, subject)
+                        .permanent_subjects(&item, subject)
                         .into_iter()
                         .map(|id| (self.object_ref(id), counters.clone()))
                         .collect();
@@ -21336,7 +21286,7 @@ impl Game {
                 }
                 Instruction::PreventControllerUntaps { subject, steps } => {
                     self.prevent_controller_untap_steps(
-                        self.keyword_subjects(&item, subject),
+                        self.permanent_subjects(&item, subject),
                         steps,
                     );
                 }
@@ -21389,10 +21339,7 @@ impl Game {
                     self.tap_objects_as(item.controller, &other);
                 }
                 Instruction::TapOrUntap => {
-                    if let [bound] = item.targets.as_slice()
-                        && self.same_target_object(*bound)
-                        && let Target::Card(id) = bound.target
-                    {
+                    if let Some(id) = self.single_permanent_subject(&item, Subject::Targets) {
                         if self.state.objects[id as usize].tapped {
                             self.untap_objects(&[id], untap_rules::UntapCause::Effect);
                         } else {
@@ -21400,47 +21347,34 @@ impl Game {
                         }
                     }
                 }
-                Instruction::Untap | Instruction::UntapAllTargets => {
-                    let mut ids: Vec<_> = item
-                        .targets
-                        .iter()
-                        .filter(|bound| self.same_target_object(**bound))
-                        .filter_map(|bound| match bound.target {
-                            Target::Card(id) => Some(id),
-                            _ => None,
-                        })
-                        .collect();
-                    // One simultaneous event only attempts to untap each recipient once,
-                    // even when it was chosen in more than one target group.
-                    if instruction == Instruction::UntapAllTargets && ids.len() > 1 {
+                Instruction::Tap(subject) | Instruction::Untap(subject) => {
+                    let apply = |game: &mut Self, ids: &[CardId]| {
+                        if matches!(instruction, Instruction::Tap(_)) {
+                            game.tap_objects_as(item.controller, ids);
+                        } else {
+                            game.untap_objects(ids, untap_rules::UntapCause::Effect);
+                        }
+                    };
+                    if subject == Subject::Targets && item.targets.len() > 1 {
+                        let ids = self.permanent_subjects(&item, subject);
+                        apply(self, &ids);
+                    } else if let Some(id) = self.single_permanent_subject(&item, subject) {
+                        apply(self, &[id]);
+                    }
+                }
+                Instruction::TapSourceAndTargets => {
+                    let mut ids = self.permanent_subjects(&item, Subject::Source);
+                    ids.extend(self.permanent_subjects(&item, Subject::Targets));
+                    self.tap_objects_as(item.controller, &ids);
+                }
+                Instruction::UntapAllTargets => {
+                    // One simultaneous event even when target groups overlap.
+                    let mut ids = self.permanent_subjects(&item, Subject::Targets);
+                    if ids.len() > 1 {
                         let mut seen = linear::IdSet::default();
                         ids.retain(|&id| seen.insert(id));
                     }
                     self.untap_objects(&ids, untap_rules::UntapCause::Effect);
-                }
-                Instruction::Tap => {
-                    if let [bound] = item.targets.as_slice() {
-                        if self.same_target_object(*bound)
-                            && let Target::Card(id) = bound.target
-                        {
-                            self.tap_objects_as(item.controller, &[id]);
-                        }
-                    } else {
-                        let ids: Vec<_> = item
-                            .targets
-                            .iter()
-                            .filter_map(|bound| {
-                                if self.same_target_object(*bound)
-                                    && let Target::Card(id) = bound.target
-                                {
-                                    Some(id)
-                                } else {
-                                    None
-                                }
-                            })
-                            .collect();
-                        self.tap_objects_as(item.controller, &ids);
-                    }
                 }
                 Instruction::CounterPermanentExileCast => self.counter_permanent_exile_cast(&item),
                 Instruction::CounterAbilityAndRemoveSourceAbilities => {

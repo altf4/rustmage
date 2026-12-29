@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ),
         program: &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::RememberCount(AmountValue::NonbasicLandsYouControl),
             Instruction::PutCounters {
                 subject: Subject::Targets,

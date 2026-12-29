@@ -653,7 +653,7 @@ impl Game {
         if !self.in_combat_phase() {
             return;
         }
-        for id in self.keyword_subjects(item, subject) {
+        for id in self.permanent_subjects(item, subject) {
             let reference = self.object_ref(id);
             let prohibited = &mut self
                 .state
@@ -692,7 +692,7 @@ impl Game {
         } else {
             None
         };
-        let mut blockers = self.keyword_subjects(item, subject);
+        let mut blockers = self.permanent_subjects(item, subject);
         linear::order(&mut blockers, |&id| u128::from(id));
         blockers.dedup();
         let rows: Vec<_> = blockers
@@ -748,7 +748,7 @@ impl Game {
         subject: Subject,
         maximum: i32,
     ) {
-        for id in self.keyword_subjects(item, subject) {
+        for id in self.permanent_subjects(item, subject) {
             if !self.on_battlefield(id) {
                 continue;
             }
@@ -774,7 +774,7 @@ impl Game {
         nonartifact_colors: u8,
     ) {
         let recipients: Vec<_> = self
-            .keyword_subjects(item, subject)
+            .permanent_subjects(item, subject)
             .into_iter()
             .filter(|&id| self.on_battlefield(id))
             .map(|id| self.object_ref(id))
@@ -834,7 +834,7 @@ impl Game {
         subject: Subject,
         subtype: &'static str,
     ) {
-        let recipients = self.keyword_subjects(item, subject);
+        let recipients = self.permanent_subjects(item, subject);
         for id in recipients {
             if !self.on_battlefield(id) {
                 continue;
@@ -885,7 +885,7 @@ impl Game {
         subject: Subject,
         subtype: &'static str,
     ) {
-        for id in self.keyword_subjects(item, subject) {
+        for id in self.permanent_subjects(item, subject) {
             if self.on_battlefield(id) {
                 let row = BlockerSubtypeProhibitionView {
                     attacker: self.object_ref(id),
@@ -964,7 +964,7 @@ impl Game {
         all: bool,
     ) {
         let recipients = self
-            .keyword_subjects(item, subject)
+            .permanent_subjects(item, subject)
             .into_iter()
             .filter(|&id| self.on_battlefield(id))
             .map(|id| self.object_ref(id))

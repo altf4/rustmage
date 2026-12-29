@@ -2337,7 +2337,7 @@ fn a_lock_tied_to_your_untap_expires_even_under_different_control() {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::PreventUntapInYourNextStep(Subject::Targets),
             ],
         ),

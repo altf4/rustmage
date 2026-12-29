@@ -25,9 +25,9 @@ const TWO: CardRules = CardRules {
             TargetSpec::one(object(1 | 32)),
         ]),
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::SelectGroup(1),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY

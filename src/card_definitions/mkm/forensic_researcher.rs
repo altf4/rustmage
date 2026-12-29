@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 other: true,
                 ..ObjectTarget::YOURS
             })),
-            program: &[Instruction::Untap],
+            program: &[Instruction::Untap(Subject::Targets)],
             sorcery: false,
             once_per_turn: false,
         },
@@ -53,7 +53,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: None,
             },
             targets: one(TargetRule::OPPOSING_CREATURE),
-            program: &[Instruction::Tap],
+            program: &[Instruction::Tap(Subject::Targets)],
             sorcery: false,
             once_per_turn: false,
         },

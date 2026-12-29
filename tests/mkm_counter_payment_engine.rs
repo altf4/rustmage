@@ -18,7 +18,7 @@ const LOCK: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::IfSubjectCanReceiveCounters {
                 subject: Subject::Targets,
                 skip: 3,
@@ -94,7 +94,7 @@ fn repeated_target_counter_choices_resolve_separately_on_the_surviving_targets()
                 max: 2,
             }),
             &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 PLACE_ONE,
                 PLACE_ONE,
                 Instruction::gain_life(1),

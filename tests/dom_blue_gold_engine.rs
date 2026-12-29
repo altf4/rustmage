@@ -830,7 +830,7 @@ const CREATURE_TARGETER: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        program: &[Instruction::Tap],
+        program: &[Instruction::Tap(Subject::Targets)],
         cycling: false,
         exhaust: false,
         sorcery: false,

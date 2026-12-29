@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Subtype("Merfolk"),
         }),
-        program: &[Instruction::Untap],
+        program: &[Instruction::Untap(Subject::Targets)],
     }],
     static_groups: GROUPS,
     ..CardRules::EMPTY

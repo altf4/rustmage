@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
             ],
         },

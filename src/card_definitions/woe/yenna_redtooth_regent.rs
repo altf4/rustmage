@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
                 skip: 2,
             },
-            Instruction::UntapSource,
+            Instruction::Untap(Subject::Source),
             Instruction::scry(2),
         ],
     }],

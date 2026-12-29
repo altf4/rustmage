@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::PreventTargetUntapWhileSourceControlled,
             ],
         },

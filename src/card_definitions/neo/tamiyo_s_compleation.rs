@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::TapAttached,
+            Instruction::Tap(Subject::Attached),
             Instruction::UnattachEnchantedEquipment,
         ],
     }],

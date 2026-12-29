@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             1,
             TargetPlan::up_to(1, TargetRule::CREATURE),
-            &[Instruction::Untap],
+            &[Instruction::Untap(Subject::Targets)],
         ),
         loyalty(
             -2,

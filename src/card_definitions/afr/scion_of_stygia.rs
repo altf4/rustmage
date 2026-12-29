@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 20,
                 skip: 1,
             },
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::IfDieResult {
                 minimum: 10,
                 maximum: 20,

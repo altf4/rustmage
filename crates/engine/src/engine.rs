@@ -12340,7 +12340,7 @@ impl Game {
                     .resolving
                     .as_ref()
                     .ok_or(Error::InvalidState("color choice resolution"))?;
-                let targets = self.keyword_subjects(&resolution.item, Subject::Targets);
+                let targets = self.permanent_subjects(&resolution.item, Subject::Targets);
                 self.set_color_effects(
                     &targets,
                     colors,

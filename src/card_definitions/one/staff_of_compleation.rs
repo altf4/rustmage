@@ -58,7 +58,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::UntapSource],
+            program: &[Instruction::Untap(Subject::Source)],
             ..TAP
         },
     ],

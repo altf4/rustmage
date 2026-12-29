@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     TargetRule::Union(&[TargetRule::CREATURE, object(16)]),
                 ),
                 program: &[
-                    Instruction::Tap,
+                    Instruction::Tap(Subject::Targets),
                     Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
                 ],
             },

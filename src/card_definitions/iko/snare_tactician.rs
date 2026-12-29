@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_each_turn: false,
         },
         targets: one(TargetRule::OPPOSING_CREATURE),
-        program: &[Instruction::Tap],
+        program: &[Instruction::Tap(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

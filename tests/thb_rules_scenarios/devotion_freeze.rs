@@ -30,7 +30,7 @@ const LYRE: CardRules = CardRules {
         }),
         program: &[
             Instruction::ActivationX,
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PreventTargetControllerUntapWhileSourceTapped,
         ],
     }],

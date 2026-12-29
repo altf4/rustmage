@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
         program: &[
             Instruction::TargetsExactlyX,
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PutCountersOnTargetsByController {
                 relation: CastRelation::Opponent,
                 kind: CounterKind::Stun,

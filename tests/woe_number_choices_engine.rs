@@ -77,7 +77,7 @@ const OWN_TURN: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        program: &[Instruction::Tap],
+        program: &[Instruction::Tap(Subject::Targets)],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cycling: false,

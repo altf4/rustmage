@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             -1,
             one(TargetRule::CREATURE),
             &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::PreventNextControllerUntap(Subject::Targets),
             ],
         ),

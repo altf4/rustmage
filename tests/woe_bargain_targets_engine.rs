@@ -11,7 +11,7 @@ const BARGAIN: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfBargained { skip: 1 },
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::gain_life(2),
         ],
     ),

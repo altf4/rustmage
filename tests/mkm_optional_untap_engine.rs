@@ -56,7 +56,7 @@ const LOCKED: CardRules = CardRules {
 const UNTAP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::Untap],
+        &[Instruction::Untap(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };

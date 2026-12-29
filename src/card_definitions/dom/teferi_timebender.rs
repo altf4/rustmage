@@ -5,7 +5,7 @@ const PLUS: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::up_to(1, object(1 | 16)),
-    program: &[Instruction::Untap],
+    program: &[Instruction::Untap(Subject::Targets)],
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
     cycling: false,

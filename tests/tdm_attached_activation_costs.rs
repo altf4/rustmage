@@ -12,7 +12,7 @@ const UNTAP: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::UntapSource],
+    program: &[Instruction::Untap(Subject::Source)],
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
     exhaust: false,

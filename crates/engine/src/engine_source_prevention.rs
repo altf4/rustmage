@@ -143,6 +143,8 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::DoubleCounterKind { subject, .. }
         | Instruction::PutCounters { subject, .. }
         | Instruction::PutCountersMixed { subject, .. }
+        | Instruction::Tap(subject)
+        | Instruction::Untap(subject)
         | Instruction::MarkSaddled(subject)
         | Instruction::Explore(subject)
         | Instruction::GrantAllCreatureTypes(subject)
@@ -150,8 +152,6 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         Instruction::CreateNonlegendaryEquippedCopyWithKeywords(_)
         | Instruction::FightAttached
         | Instruction::DestroyAttached
-        | Instruction::TapAttached
-        | Instruction::UntapAttached
         | Instruction::AttachEquipmentToAttached { .. }
         | Instruction::SacrificeSourceIfAttachedCounters { .. }
         | Instruction::ExileAndCaptureAttachedCopy

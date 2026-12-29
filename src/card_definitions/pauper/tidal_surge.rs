@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
             },
         ),
-        &[Instruction::Tap],
+        &[Instruction::Tap(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };

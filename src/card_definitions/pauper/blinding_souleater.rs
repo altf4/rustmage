@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::PhyrexianActivationCost(ChoiceColor::White),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
         ],
         once_per_turn: false,
         sorcery: false,

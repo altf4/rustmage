@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::your_permanent(19)),
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::AnimateNoncreatureTargets(AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Unchanged,

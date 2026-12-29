@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::DEATHTOUCH,
             },
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
         ],
     }],
     activated: &[ActivatedAbility {

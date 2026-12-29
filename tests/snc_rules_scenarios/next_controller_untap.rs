@@ -9,7 +9,7 @@ const LOCK: CardRules = CardRules {
     effect: Effect::Spell(
         TARGET,
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PreventNextControllerUntap(Subject::Targets),
             Instruction::draw(1),
         ],
@@ -17,7 +17,7 @@ const LOCK: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const UNTAP: CardRules = CardRules {
-    effect: Effect::Spell(TARGET, &[Instruction::Untap]),
+    effect: Effect::Spell(TARGET, &[Instruction::Untap(Subject::Targets)]),
     ..CardRules::EMPTY
 };
 
@@ -121,7 +121,7 @@ fn multiple_steps_follow_the_controller_and_overlap_in_parallel() {
         effect: Effect::Spell(
             TARGET,
             &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::PreventControllerUntaps {
                     subject: Subject::Targets,
                     steps: 2,

@@ -47,7 +47,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::EACH_END_STEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSource],
+        program: &[Instruction::Untap(Subject::Source)],
     }],
     ..CardRules::EMPTY
 };

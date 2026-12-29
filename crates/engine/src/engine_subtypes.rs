@@ -1944,7 +1944,7 @@ impl Game {
         types: &'static [&'static str],
     ) {
         let recipients: Vec<_> = self
-            .keyword_subjects(item, subject)
+            .permanent_subjects(item, subject)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.is_creature(id))
             .map(|id| self.object_ref(id))
@@ -2013,7 +2013,7 @@ impl Game {
             return;
         };
         let recipients: Vec<_> = self
-            .keyword_subjects(item, subject)
+            .permanent_subjects(item, subject)
             .into_iter()
             .filter(|&id| {
                 self.on_battlefield(id)
@@ -2076,7 +2076,7 @@ impl Game {
             return;
         };
         let recipients: Vec<_> = self
-            .keyword_subjects(item, Subject::Targets)
+            .permanent_subjects(item, Subject::Targets)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.current_kinds(id) & 2 != 0)
             .map(|id| self.object_ref(id))
@@ -2151,7 +2151,7 @@ impl Game {
         };
         assert!(types.iter().all(|t| crate::cards::is_creature_type(t)));
         let recipients: Vec<_> = self
-            .keyword_subjects(item, subject)
+            .permanent_subjects(item, subject)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.is_creature(id))
             .map(|id| self.object_ref(id))
@@ -2189,7 +2189,7 @@ impl Game {
             "typed creature type replacement"
         );
         let recipients: Vec<_> = self
-            .keyword_subjects(item, subject)
+            .permanent_subjects(item, subject)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.is_creature(id))
             .collect();

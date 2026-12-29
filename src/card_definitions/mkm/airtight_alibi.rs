@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::UntapAttached,
+            Instruction::Untap(Subject::Attached),
             Instruction::GrantKeywords {
                 subject: Subject::Attached,
                 keywords: Keywords::HEXPROOF,

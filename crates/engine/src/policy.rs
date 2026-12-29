@@ -98,7 +98,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 Instruction::Grow {
                     power, toughness, ..
                 } => Some(*power >= 0 && *toughness >= 0),
-                Instruction::Untap
+                Instruction::Untap(crate::cards::Subject::Targets)
                 | Instruction::UntapAllTargets
                 | Instruction::Regenerate(crate::cards::Subject::Targets)
                 | Instruction::BlinkUntilEndStep { .. }
@@ -136,7 +136,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 | Instruction::ExileUntilSourceLeaves(_) => Some(false),
                 Instruction::Counter
                 | Instruction::Damage(_)
-                | Instruction::Tap
+                | Instruction::Tap(crate::cards::Subject::Targets)
                 | Instruction::LoseLife(PlayerSet::Targeted, _)
                 | Instruction::Discard(PlayerSet::Targeted, _)
                 | Instruction::Mill(PlayerSet::Targeted, _) => Some(false),

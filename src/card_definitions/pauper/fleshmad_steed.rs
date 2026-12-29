@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule::OTHER_CREATURE_DIES),
         targets: TargetPlan::NONE,
-        program: &[Instruction::TapSource],
+        program: &[Instruction::Tap(Subject::Source)],
     }],
     ..CardRules::EMPTY
 };

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesAttachedToCreature,
         targets: TargetPlan::NONE,
-        program: &[Instruction::TapAttachmentEventRecipient],
+        program: &[Instruction::Tap(Subject::Attached)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

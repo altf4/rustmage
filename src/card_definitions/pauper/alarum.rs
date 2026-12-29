@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Nonattacking,
         }),
         &[
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::grow(Subject::Targets, 1, 3),
         ],
     ),

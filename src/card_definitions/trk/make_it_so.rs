@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
-                Instruction::Untap,
+                Instruction::Untap(Subject::Targets),
                 Instruction::SelectGroup(1),
                 Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
             ],

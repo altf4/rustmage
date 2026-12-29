@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Untap target permanent.",
             targets: one(object(0)),
-            program: &[Instruction::Untap],
+            program: &[Instruction::Untap(Subject::Targets)],
         },
         SpellMode {
             text: "Destroy target non-Aura enchantment.",

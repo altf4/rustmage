@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::IfKicked { skip: 2 },
             Instruction::grow(Subject::Targets, 4, 4),
             Instruction::Skip(1),

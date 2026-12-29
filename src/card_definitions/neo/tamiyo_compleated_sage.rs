@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exhaust: false,
             targets: TargetPlan::up_to(1, object(1 | 16)),
             program: &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::PreventNextControllerUntap(Subject::Targets),
             ],
         },

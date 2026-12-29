@@ -25,7 +25,7 @@ const MODAL: CardRules = CardRules {
                 SpellMode {
                     text: "Tap",
                     targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-                    program: &[Instruction::Tap],
+                    program: &[Instruction::Tap(Subject::Targets)],
                 },
                 SpellMode {
                     text: "Gain life",

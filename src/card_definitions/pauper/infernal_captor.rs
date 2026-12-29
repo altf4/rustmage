@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(object(1 | 16)),
             program: &[
                 Instruction::GainControlUntilEndTurn,
-                Instruction::Untap,
+                Instruction::Untap(Subject::Targets),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::HASTE,

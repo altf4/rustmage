@@ -35,7 +35,10 @@ const GEAR: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const UNTAP: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Untap]),
+    effect: Effect::Spell(
+        one(TargetRule::CREATURE),
+        &[Instruction::Untap(Subject::Targets)],
+    ),
     ..CardRules::EMPTY
 };
 const BLANK_ATTACHMENT: CardRules = CardRules {

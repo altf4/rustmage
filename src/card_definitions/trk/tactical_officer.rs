@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
-            Instruction::UntapSource,
+            Instruction::Untap(Subject::Source),
         ],
     }],
     ..CardRules::EMPTY

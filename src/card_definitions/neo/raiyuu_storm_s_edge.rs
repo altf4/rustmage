@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::ControlledSubtypeAttacksAlone(&["Samurai", "Warrior"]),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::UntapEventObject,
+            Instruction::Untap(Subject::Entering),
             Instruction::If {
                 guard: StepGuard::FirstCombatPhase,
                 skip: 1,

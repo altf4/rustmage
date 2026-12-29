@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::may_for(PlayerSet::EventPlayer, 3),
             Instruction::draw(1),
-            Instruction::UntapSource,
+            Instruction::Untap(Subject::Source),
             Instruction::RemoveFromCombat(Subject::Source),
         ],
     }],

@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::OTHER_CREATURE),
-        program: &[Instruction::Untap],
+        program: &[Instruction::Untap(Subject::Targets)],
         cycling: false,
         exhaust: false,
         sorcery: false,

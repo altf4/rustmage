@@ -49,7 +49,7 @@ impl Game {
 
     pub(super) fn prevent_untap_in_your_next_step(&mut self, item: &SpellView, subject: Subject) {
         let recipients: Vec<_> = self
-            .keyword_subjects(item, subject)
+            .permanent_subjects(item, subject)
             .into_iter()
             .filter(|&id| self.on_battlefield(id))
             .map(|id| self.object_ref(id))
@@ -71,7 +71,7 @@ impl Game {
         }
     }
     pub(super) fn prevent_next_controller_untap(&mut self, item: &SpellView, subject: Subject) {
-        self.prevent_next_controller_untaps(self.keyword_subjects(item, subject));
+        self.prevent_next_controller_untaps(self.permanent_subjects(item, subject));
     }
 
     pub(super) fn prevent_next_controller_untaps(&mut self, recipients: Vec<CardId>) {

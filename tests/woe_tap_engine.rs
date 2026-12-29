@@ -31,7 +31,7 @@ const TAP_TWO: CardRules = CardRules {
             min: 2,
             max: 2,
         }),
-        &[Instruction::Tap],
+        &[Instruction::Tap(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };

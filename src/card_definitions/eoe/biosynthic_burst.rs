@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     .union(Keywords::TRAMPLE)
                     .union(Keywords::INDESTRUCTIBLE),
             },
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY

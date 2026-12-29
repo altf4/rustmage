@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Untap Kitsune Ace",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::UntapSource],
+                program: &[Instruction::Untap(Subject::Source)],
             },
         ])],
     }],

@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSource],
+        program: &[Instruction::Untap(Subject::Source)],
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         sorcery: false,

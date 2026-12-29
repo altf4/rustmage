@@ -14,7 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 1,
             max: 2,
         }),
-        program: &[Instruction::Untap, Instruction::AdditionalCombat],
+        program: &[
+            Instruction::Untap(Subject::Targets),
+            Instruction::AdditionalCombat,
+        ],
     }],
     extras: &CardExtras {
         cost_alternatives: &[

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
         &[
             Instruction::UpToTargets(AmountValue::ChosenX),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::CounterDistribution {
                     kind: CounterKind::Stun,

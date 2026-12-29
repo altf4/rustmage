@@ -26,7 +26,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
     }],
-    activated: &[loyalty(-1, one(object(0)), &[Instruction::Untap])],
+    activated: &[loyalty(
+        -1,
+        one(object(0)),
+        &[Instruction::Untap(Subject::Targets)],
+    )],
     extras: &CardExtras {
         starting_loyalty: 7,
         ..CardExtras::EMPTY

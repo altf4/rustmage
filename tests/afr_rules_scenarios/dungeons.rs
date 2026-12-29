@@ -52,7 +52,7 @@ const SINGLE_RULES: CardRules = CardRules {
     },
     triggers: &[room(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::Tap],
+        &[Instruction::Tap(Subject::Targets)],
     )],
     ..CardRules::EMPTY
 };

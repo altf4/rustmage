@@ -27,7 +27,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSource, Instruction::TransformSource],
+        program: &[
+            Instruction::Untap(Subject::Source),
+            Instruction::TransformSource,
+        ],
     }],
     extras: &CardExtras {
         transforming_double_face: true,

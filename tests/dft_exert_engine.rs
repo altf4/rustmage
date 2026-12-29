@@ -35,7 +35,7 @@ const COUNTER_RULES: CardRules = CardRules {
 const UNTAP_RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::Untap],
+        &[Instruction::Untap(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };

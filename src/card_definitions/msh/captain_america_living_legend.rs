@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureFirstTapOwnTurn,
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapEventObject],
+        program: &[Instruction::Untap(Subject::Entering)],
     }],
     ..CardRules::EMPTY
 };

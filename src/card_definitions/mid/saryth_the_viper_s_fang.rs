@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             other: true,
             ..ObjectTarget::YOURS
         })),
-        program: &[Instruction::Untap],
+        program: &[Instruction::Untap(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

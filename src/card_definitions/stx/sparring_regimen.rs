@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
-                Instruction::Untap,
+                Instruction::Untap(Subject::Targets),
             ],
         },
     ],

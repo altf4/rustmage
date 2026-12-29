@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 2,
         }),
         &[
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::grow(Subject::Targets, 2, 2),
         ],
     ),

@@ -47,7 +47,7 @@ const WINDGRACE: CardRules = CardRules {
                     subject: Subject::Source,
                     keywords: Keywords::INDESTRUCTIBLE,
                 },
-                Instruction::TapSource,
+                Instruction::Tap(Subject::Source),
             ],
         ),
     ],

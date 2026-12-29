@@ -52,7 +52,7 @@ const BOTH: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-            program: &[Instruction::Tap],
+            program: &[Instruction::Tap(Subject::Targets)],
             ..BASE
         },
         ActivatedAbility {
@@ -95,9 +95,9 @@ const MULTI: CardRules = CardRules {
         },
         targets: TargetPlan::Groups(&[CONTROLLED, CONTROLLED]),
         program: &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::SelectGroup(1),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
         ],
         ..BASE
     }],

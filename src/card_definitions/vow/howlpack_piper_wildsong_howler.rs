@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &["Wolf", "Werewolf"],
                 skip: 1,
             },
-            Instruction::UntapSource,
+            Instruction::Untap(Subject::Source),
         ],
     }],
     extras: &CardExtras {

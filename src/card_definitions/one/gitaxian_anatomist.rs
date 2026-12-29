@@ -4,13 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::IfAmountAtLeast {
-                value: AmountValue::Stat(StatValue::SourceUntapped),
-                minimum: 1,
-                skip: 3,
-            },
             Instruction::may(2),
-            Instruction::TapSource,
+            Instruction::Tap(Subject::Source),
             Instruction::Proliferate(AmountValue::Fixed(1)),
         ],
     }],

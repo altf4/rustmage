@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             predicate: &TargetPredicate::Snow,
         }),
-        program: &[Instruction::Untap],
+        program: &[Instruction::Untap(Subject::Targets)],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

@@ -519,22 +519,24 @@ impl Game {
             });
         }
     }
-    pub(super) fn keyword_subjects(&self, item: &SpellView, subject: Subject) -> Vec<CardId> {
+    /// Resolve an untargeted subject or a single target without allocating.
+    /// Only the same incarnation of a permanent can be affected.
+    pub(super) fn single_permanent_subject(
+        &self,
+        item: &SpellView,
+        subject: Subject,
+    ) -> Option<CardId> {
         match subject {
-            Subject::Entering => self.entering_subject(item).into_iter().collect(),
+            Subject::Entering => self.entering_subject(item),
             Subject::Attached => {
+                // CR 608.2k follows the event recipient even after detachment.
                 if let Some(event) = &item.attachment_trigger {
-                    // CR 608.2k follows the untargeted attack/block recipient even
-                    // after it stops being a creature or the attachment moves.
                     let object = event.recipient;
                     (self.on_battlefield(object.card) && self.object_ref(object.card) == object)
                         .then_some(object.card)
-                        .into_iter()
-                        .collect()
                 } else {
-                    // "Enchanted creature" still identifies the last exact permanent
-                    // if it ceased to be a creature and the Aura fell off.
-                    self.attached_permanent(item).into_iter().collect()
+                    // An Aura that has left play can still identify the last enchanted permanent.
+                    self.attached_permanent(item)
                 }
             }
             Subject::Source => item
@@ -542,20 +544,34 @@ impl Game {
                 .filter(|source| {
                     self.on_battlefield(source.id) && self.object_ref(source.id) == source.object
                 })
-                .map(|source| source.id)
-                .into_iter()
-                .collect(),
-            Subject::Targets => item
-                .targets
-                .iter()
-                .filter(|bound| self.same_target_object(**bound))
-                .filter_map(|bound| match bound.target {
-                    Target::Card(id) => Some(id),
-                    _ => None,
-                })
-                .collect(),
+                .map(|source| source.id),
+            Subject::Targets => match item.targets.as_slice() {
+                [bound] => self.subject_target(*bound),
+                _ => None,
+            },
         }
     }
+
+    pub(super) fn subject_target(&self, bound: BoundTarget) -> Option<CardId> {
+        match bound.target {
+            Target::Card(id) if self.same_target_object(bound) => Some(id),
+            _ => None,
+        }
+    }
+
+    pub(super) fn permanent_subjects(&self, item: &SpellView, subject: Subject) -> Vec<CardId> {
+        if subject == Subject::Targets {
+            item.targets
+                .iter()
+                .filter_map(|bound| self.subject_target(*bound))
+                .collect()
+        } else {
+            self.single_permanent_subject(item, subject)
+                .into_iter()
+                .collect()
+        }
+    }
+
     pub(super) fn record_suspect_keywords(&mut self, recipient: ObjectRef) {
         let timestamp = self.next_role_timestamp();
         self.state

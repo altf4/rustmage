@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::TapAttached,
+            Instruction::Tap(Subject::Attached),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

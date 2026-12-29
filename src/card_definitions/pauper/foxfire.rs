@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Attacking,
         }),
         &[
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::PreventCombatDamageFromAndTo(Subject::Targets),
             Instruction::ScheduleStep {
                 step: TriggerStep::Upkeep,

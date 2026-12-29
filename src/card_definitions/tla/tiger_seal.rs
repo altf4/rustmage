@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::NONE,
-            program: &[Instruction::TapSource],
+            program: &[Instruction::Tap(Subject::Source)],
         },
         TriggeredAbility {
             condition: TriggerCondition::CardDrawn {
@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: Some(2),
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::UntapSource],
+            program: &[Instruction::Untap(Subject::Source)],
         },
     ],
     activated: &[],

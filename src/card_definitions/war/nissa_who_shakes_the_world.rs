@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
-                Instruction::Untap,
+                Instruction::Untap(Subject::Targets),
                 Instruction::AnimateTargets(AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Named(&["Elemental"]),

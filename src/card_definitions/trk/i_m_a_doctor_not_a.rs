@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::YOUR_CREATURE),
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::grow(Subject::Targets, 1, 1),
             Instruction::ChangeCreatureTypesUntilEndTurn {
                 subject: Subject::Targets,

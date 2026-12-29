@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 3,
                 },
-                Instruction::TapSource,
+                Instruction::Tap(Subject::Source),
                 Instruction::gain_life(3),
                 Instruction::draw(1),
             ],

@@ -25,7 +25,7 @@ const COPY_AURA: CardRules = CardRules {
                 minimum: 1,
                 skip: 2,
             },
-            Instruction::UntapSource,
+            Instruction::Untap(Subject::Source),
             Instruction::scry(2),
         ],
         guard: ActivationGuard::Always,

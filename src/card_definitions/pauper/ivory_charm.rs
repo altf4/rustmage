@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Tap target creature.",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Tap],
+            program: &[Instruction::Tap(Subject::Targets)],
         },
         SpellMode {
             text: "Prevent the next 1 damage that would be dealt to any target this turn.",
