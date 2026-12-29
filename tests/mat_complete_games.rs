@@ -345,23 +345,14 @@ fn run_pair(pair_index: usize) {
                 check_privacy(&game.observe(actor.other()));
                 let private = has_private_choice(&before);
                 coverage.private_choices += usize::from(private);
-                let eligible: Vec<_> = before
-                    .actions
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, action)| {
-                        !matches!(action, Action::Concede) && attacks.allows(action)
-                    })
-                    .collect();
-                assert!(!eligible.is_empty(), "{label} has no natural continuation");
-                let actions: Vec<_> = eligible
-                    .iter()
-                    .map(|(_, action)| (*action).clone())
-                    .collect();
-                let selected = policy::smoke_index_from_observation(&before, &actions);
-                let (index, action) = eligible[selected];
-
-                attacks.record(action, &actions);
+                let index = attacks.smoke_index_from_observation(&before, &before.actions);
+                let action = &before.actions[index];
+                assert_ne!(
+                    action,
+                    &Action::Concede,
+                    "{label} has no natural continuation"
+                );
+                attacks.record(action, &before.actions);
                 if (!coverage.owned_branch || (private && !coverage.private_branch))
                     && !matches!(action, Action::Pass | Action::Keep)
                     && prove_owned_branch(&game, &before, index)

@@ -773,6 +773,85 @@ fn inherited_link_action(game: &Game, source: CardId, donor: CardId, ability: u1
     )
 }
 
+#[test]
+fn inherited_crew_requires_an_untapped_pilot_other_than_the_mimic() {
+    let mut game = scenario(PLAYER);
+    let mimic = put(
+        &mut game,
+        PLAYER,
+        "Marvin, Murderous Mimic",
+        Zone::Battlefield,
+    );
+    let buggy = put(&mut game, PLAYER, "Rocketeer Boostbuggy", Zone::Battlefield);
+    game.state.players[0].mana = ZERO;
+    let printed = Action::AnnounceActivate {
+        card: buggy,
+        ability: 1,
+        counter_payment: Counters::default(),
+    };
+    act(&mut game, printed.clone());
+    let pilot = game.object_ref(mimic);
+    act(&mut game, Action::ChooseCrewer { object: pilot });
+    act(&mut game, Action::FinishCrew);
+    settle(&mut game);
+    assert!(game.is_creature(buggy));
+
+    // The animated vehicle can crew Marvin, but cannot crew itself.
+    reject(&mut game, printed.clone());
+    let copied = inherited_link_action(&game, mimic, buggy, 1);
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| a == &copied)
+        .unwrap();
+    game.apply_index(PLAYER, game.revision(), index).unwrap();
+    let helper = game.object_ref(buggy);
+    act(&mut game, Action::ChooseCrewer { object: helper });
+    act(&mut game, Action::FinishCrew);
+    assert!(game.object_view(buggy).tapped);
+    assert!(!game.legal_actions().contains(&copied));
+    reject(&mut game, copied.clone());
+
+    put(&mut game, PLAYER, "Bear Cub", Zone::Battlefield);
+    let menu = game.legal_actions();
+    assert!(menu.contains(&printed));
+    assert!(menu.contains(&copied));
+}
+
+#[test]
+fn inherited_saddle_requires_enough_combined_power_without_the_mimic() {
+    let mut game = scenario(PLAYER);
+    let mimic = put(
+        &mut game,
+        PLAYER,
+        "Marvin, Murderous Mimic",
+        Zone::Battlefield,
+    );
+    let beaver = put(&mut game, PLAYER, "Giant Beaver", Zone::Battlefield);
+    let copied = inherited_link_action(&game, mimic, beaver, 0);
+    act(&mut game, copied.clone());
+    let donor = game.object_ref(beaver);
+    act(&mut game, Action::ChooseSaddler { object: donor });
+    act(&mut game, Action::FinishSaddle);
+    settle(&mut game);
+    assert!(game.object_view(beaver).tapped);
+
+    // The two-power Cub alone is short of saddle 3, even with Marvin untapped.
+    let bear = put(&mut game, PLAYER, "Bear Cub", Zone::Battlefield);
+    assert!(!game.legal_actions().contains(&copied));
+    reject(&mut game, copied.clone());
+    let elf = put(&mut game, PLAYER, "Llanowar Elves", Zone::Battlefield);
+    assert!(game.legal_actions().contains(&copied));
+    act(&mut game, copied);
+    for id in [bear, elf] {
+        let object = game.object_ref(id);
+        act(&mut game, Action::ChooseSaddler { object });
+    }
+    act(&mut game, Action::FinishSaddle);
+    settle(&mut game);
+    assert!(game.object_view(bear).tapped && game.object_view(elf).tapped);
+}
+
 fn queue_inherited_exile(game: &mut Game, source: CardId, donor: CardId, victim: CardId) {
     game.state.objects[source as usize].tapped = false;
     let action = inherited_link_action(game, source, donor, 0);

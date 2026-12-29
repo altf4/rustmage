@@ -126,6 +126,44 @@ fn reports_invalid_rotated_deck() {
 }
 
 #[test]
+fn smoke_play_leaves_repeatable_team_boosts_available_to_the_player() {
+    use crate::support::{put, scenario, settle, stats};
+    use rustmage::{Action, Player, Zone, policy};
+
+    let player = Player::P0;
+    for (name, mana) in [
+        ("Shatterwing Pegasus", [20, 0, 0, 0, 0, 0]),
+        ("Veteran Beastrider", [4, 0, 0, 0, 4, 0]),
+    ] {
+        let mut game = scenario(player);
+        let card = put(&mut game, player, name, Zone::Battlefield);
+        let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        game.state.players[player.index()].mana = mana;
+        let menu = game.legal_actions();
+        let index = policy::smoke_index(&game, &menu);
+        assert!(
+            matches!(menu[index], Action::Activate { card: id, .. } if id == card),
+            "{name}"
+        );
+        game.apply_index(player, game.revision(), index).unwrap();
+
+        let menu = game.legal_actions();
+        let second = menu
+            .iter()
+            .position(|a| matches!(*a, Action::Activate { card: id, .. } if id == card))
+            .unwrap();
+        assert_eq!(
+            menu[policy::smoke_index(&game, &menu)],
+            Action::Pass,
+            "{name}"
+        );
+        game.apply_index(player, game.revision(), second).unwrap();
+        settle(&mut game);
+        assert_eq!(stats(&game, bear), (4, 4), "{name}");
+    }
+}
+
+#[test]
 fn smoke_play_does_not_repeat_an_unfunded_attack_after_cancellation() {
     use crate::support::{put, scenario};
     use rustmage::{Action, Player, Step, Zone, policy};
@@ -221,8 +259,8 @@ fn dain_taxes_only_the_player_so_smoke_play_can_still_attack_a_planeswalker() {
 }
 
 // The player is taxed and each walker can be attacked only once.
-// Choosing the optional Bear first must not exhaust the mandatory attacks.
-fn require_one_juggernaut_per_walker(walkers: &[&str], support: &str) {
+// Optional Bears must leave room for each required attacker on retry.
+fn require_one_juggernaut_per_walker(walkers: &[&str], support: &str, optional: usize) {
     use crate::support::{put, scenario};
     use rustmage::{Action, CounterKind, Player, Step, Zone, policy};
     use rustmage_core::engine::{CombatDefender, Pending};
@@ -234,7 +272,9 @@ fn require_one_juggernaut_per_walker(walkers: &[&str], support: &str) {
         .iter()
         .map(|_| put(&mut game, player, "Juggernaut", Zone::Battlefield))
         .collect();
-    put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    for _ in 0..optional {
+        put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    }
     put(
         &mut game,
         opponent,
@@ -280,14 +320,17 @@ fn require_one_juggernaut_per_walker(walkers: &[&str], support: &str) {
 
 #[test]
 fn smoke_play_can_retry_a_required_attacker_on_its_own() {
-    require_one_juggernaut_per_walker(&["The Eternal Wanderer"], "Short Bow");
-    require_one_juggernaut_per_walker(&["Oko, the Ringleader"], "Tomik, Orzhov Lawmage");
+    require_one_juggernaut_per_walker(&["The Eternal Wanderer"], "Short Bow", 1);
+    require_one_juggernaut_per_walker(&["Oko, the Ringleader"], "Tomik, Orzhov Lawmage", 1);
 }
 
 #[test]
 fn smoke_play_reserves_both_one_attacker_walkers_for_required_attackers() {
-    require_one_juggernaut_per_walker(
-        &["The Eternal Wanderer", "Oko, the Ringleader"],
-        "Tomik, Orzhov Lawmage",
-    );
+    for optional in [1, 3] {
+        require_one_juggernaut_per_walker(
+            &["The Eternal Wanderer", "Oko, the Ringleader"],
+            "Tomik, Orzhov Lawmage",
+            optional,
+        );
+    }
 }

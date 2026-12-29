@@ -233,7 +233,6 @@ fn verify_pairings(
                 let eligible: Vec<_> = actions
                     .iter()
                     .enumerate()
-                    .filter(|(_, action)| attacks.allows(action))
                     .filter(|(_, action)| match action {
                         // In the designated modal-face replay, hold the front
                         // until its alternative can be announced with normal mana.
@@ -255,7 +254,7 @@ fn verify_pairings(
                         seek_back_face && matches!(action, Action::AnnounceBack { .. })
                     })
                     .unwrap_or_else(|| {
-                        policy::smoke_index_from_observation(&observation, &offered)
+                        attacks.smoke_index_from_observation(&observation, &offered)
                     });
                 let (index, action) = &eligible[selected];
                 assert!(

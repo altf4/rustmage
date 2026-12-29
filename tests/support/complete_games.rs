@@ -639,7 +639,7 @@ pub(super) fn run_pair<M: Mechanics>(
                     .collect();
                 let selected = mechanics
                     .preferred_action(&before, &actions)
-                    .unwrap_or_else(|| policy::smoke_index_from_observation(&before, &actions));
+                    .unwrap_or_else(|| attacks.smoke_index_from_observation(&before, &actions));
                 let (index, action) = eligible[selected];
 
                 attacks.record(action, &actions);

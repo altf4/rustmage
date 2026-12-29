@@ -3573,7 +3573,7 @@ impl Game {
         spec: AdditionalCost,
         craft: bool,
     ) -> bool {
-        let Some((source, index, _, definition, ..)) = goal.source.as_ref() else {
+        let Some((source, ..)) = goal.source.as_ref() else {
             return false;
         };
         let purpose = self.funding_purpose(&goal);
@@ -3617,14 +3617,8 @@ impl Game {
             teammates: Default::default(),
             teamwork_exact: false,
         })));
-        if spec.kind.additional_life_payment().is_some()
-            && !goal.requires_mana()
-            && !definition.activation(*index).cost.mana_component
-        {
-            return goal.activation_life_payable(&world)
-                && world.obligations(&goal)
-                && world.reserved_costs_payable(&goal)
-                && world.cost_completion();
+        if spec.kind.additional_life_payment().is_some() && goal.nonmana_activation() {
+            return world.nonmana_obligations_payable(&goal) && world.cost_completion();
         }
         world.reachable(&goal)
     }

@@ -430,13 +430,11 @@ fn run_pair(pair_index: usize) {
             let eligible: Vec<_> = actions
                 .iter()
                 .enumerate()
-                .filter(|(_, action)| {
-                    attacks.allows(action) && !spent_station_action(&before, action)
-                })
+                .filter(|(_, action)| !spent_station_action(&before, action))
                 .map(|(index, action)| (index, action.clone()))
                 .collect();
             let offered: Vec<_> = eligible.iter().map(|(_, action)| action.clone()).collect();
-            let chosen = policy::smoke_index_from_observation(&before, &offered);
+            let chosen = attacks.smoke_index_from_observation(&before, &offered);
             let (index, action) = &eligible[chosen];
             assert!(!matches!(action, Action::Concede), "{label} conceded");
             attacks.record(action, &actions);

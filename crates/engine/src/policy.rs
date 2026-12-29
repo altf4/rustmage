@@ -80,7 +80,16 @@ impl AttackAttempts {
         let Ok(observation) = game.try_observe(actor) else {
             return actions.len();
         };
-        choose(&observation, actions, self)
+        self.smoke_index_from_observation(&observation, actions)
+    }
+
+    /// Reuse an existing player view and retain failed declarations.
+    pub fn smoke_index_from_observation(
+        &self,
+        observation: &Observation,
+        actions: &[Action],
+    ) -> usize {
+        choose(observation, actions, self)
     }
 }
 
@@ -94,7 +103,7 @@ pub fn smoke_index(game: &Game, actions: &[Action]) -> usize {
 /// Score offered actions from the actor's observation, without observing twice.
 /// Returns `actions.len()` if there is no actor or no action to choose.
 pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action]) -> usize {
-    choose(observation, actions, &AttackAttempts::default())
+    AttackAttempts::default().smoke_index_from_observation(observation, actions)
 }
 
 fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttempts) -> usize {
@@ -277,9 +286,10 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
         let own = matches!(target, Target::Card(id) if observation.objects.iter().any(|o|o.id==id && o.controller==actor));
         if own == beneficial { 70 } else { -10 }
     };
+    let retry_required_attack = attempts.required && !attempts.cancelled.is_empty();
     let score = |action: &Action| -> i128 {
-        // A smoke policy need not spend the whole turn re-equipping, including
-        // legal zero-cost activations. The engine still offers those actions.
+        // Re-equipping for free or spending a huge pool on repeated team
+        // boosts can consume an entire game budget. Try each once per turn.
         if let Action::Activate { card, ability, .. }
         | Action::BeginActivate { card, ability, .. }
         | Action::AnnounceActivate { card, ability, .. } = action
@@ -288,7 +298,13 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             && activation.program.iter().any(|instruction| {
                 matches!(
                     instruction,
-                    Instruction::AttachSource | Instruction::Equip(_)
+                    Instruction::AttachSource
+                        | Instruction::Equip(_)
+                        | Instruction::AffectBattlefieldGroup {
+                            group: crate::cards::BattlefieldGroup::YOUR_CREATURES,
+                            effect: crate::cards::BattlefieldGroupEffect::Modify { .. },
+                            ..
+                        }
                 )
             })
             && u32::from(*ability) < u64::BITS
@@ -1023,10 +1039,34 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
                         .unwrap_or(70)
                 }
             }
-            Action::Attack { .. }
-            | Action::AttackPlaneswalker { .. }
-            | Action::AttackBattle { .. }
-            | Action::Block { .. } => 60,
+            // After a failed declaration, reserve limited defenders for
+            // likely mandatory attackers and finish as soon as legal.
+            // Printed text is a hint only. The menu decides what is legal.
+            Action::FinishAttackers if retry_required_attack => 80,
+            Action::Attack { card }
+            | Action::AttackPlaneswalker { card, .. }
+            | Action::AttackBattle { card, .. } => {
+                if retry_required_attack
+                    && (observation
+                        .must_attack_this_combat
+                        .iter()
+                        .any(|r| r.card == *card)
+                        || observation.objects.iter().any(|o| {
+                            o.id == *card
+                                && o.card.static_fragments().any(|f| {
+                                    matches!(
+                                        f,
+                                        crate::cards::StaticAbilityFragment::AttacksEachCombat
+                                    )
+                                })
+                        }))
+                {
+                    70
+                } else {
+                    60
+                }
+            }
+            Action::Block { .. } => 60,
             Action::ChooseDamageAsUnblocked { accept, .. } => 50 + i128::from(*accept),
             Action::AssignDamage { amount, .. } => amount.saturating_add(50),
             Action::Bottom { .. } | Action::Discard { .. } => 50,

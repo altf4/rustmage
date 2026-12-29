@@ -99,6 +99,18 @@ impl FundingGoal {
         self.generic != 0 || self.required.iter().any(|&amount| amount != 0)
     }
 
+    // A printed {0} still has a mana component. Callers proposing an
+    // activation also check increases that have yet to enter the total.
+    fn nonmana_activation(&self) -> bool {
+        !self.requires_mana()
+            && self
+                .source
+                .as_ref()
+                .is_some_and(|(_, index, _, definition, ..)| {
+                    !definition.activation(*index).cost.mana_component
+                })
+    }
+
     #[cfg(feature = "test-support")]
     fn mana_total(&self) -> u128 {
         u128::from(self.generic) + self.required.into_iter().map(u128::from).sum::<u128>()
@@ -1635,6 +1647,16 @@ impl<'g> FundingState<'g> {
                 }
             })
     }
+
+    // Both printed and acquired abilities must have a way to pay the full
+    // nonmana cost, including other creatures for crew and saddle.
+    fn nonmana_obligations_payable(&self, goal: &FundingGoal) -> bool {
+        goal.activation_life_payable(self)
+            && self.obligations(goal)
+            && self.reserved_costs_payable(goal)
+            && self.contributors.as_ref().is_none_or(|c| c.payable(self))
+    }
+
     fn obligations(&self, goal: &FundingGoal) -> bool {
         self.obligations_with_source_tap(goal, goal.source_tap_committed(self.game))
     }
@@ -5309,18 +5331,6 @@ impl Game {
         state.required_face_up = Some(object);
         state.reachable(&goal)
     }
-    fn pure_contributor_cost(goal: &FundingGoal, a: &Announcement) -> bool {
-        goal.required == [0; 6]
-            && goal.generic == 0
-            && a.activation_generic_increase == 0
-            && goal
-                .source
-                .as_ref()
-                .is_some_and(|(_, ability, _, definition, ..)| {
-                    !definition.activation(*ability).cost.mana_component
-                })
-    }
-
     /// For ordinary crew and saddle the funding world is identical for
     /// every candidate. Compute eligible power and the chosen total once.
     /// A cost with a separate mana component still checks the exact prefix.
@@ -5338,7 +5348,7 @@ impl Game {
         let Some(choice) = world.contributors.as_ref() else {
             return false;
         };
-        let ordinary = Self::pure_contributor_cost(&goal, a);
+        let ordinary = goal.nonmana_activation() && a.activation_generic_increase == 0;
         if ordinary
             && !(goal.activation_life_payable(&world)
                 && world.obligations(&goal)
@@ -5444,14 +5454,8 @@ impl Game {
             selection.loyalty = crew::LoyaltyCrewCost::Selected(walker);
         }
         world.set_purpose(self.purpose_for_item(&a.item));
-        if Self::pure_contributor_cost(&goal, a) {
-            return goal.activation_life_payable(&world)
-                && world.obligations(&goal)
-                && world.reserved_costs_payable(&goal)
-                && world
-                    .contributors
-                    .as_ref()
-                    .is_none_or(|c| c.payable(&world));
+        if goal.nonmana_activation() && a.activation_generic_increase == 0 {
+            return world.nonmana_obligations_payable(&goal);
         }
         world.reachable(&goal)
     }
@@ -5502,23 +5506,12 @@ impl Game {
         if self.contributor_requirement(&goal).is_some() {
             let mut world = FundingState::from_game(self, &goal);
             world.set_purpose(purpose);
-            if goal.required == [0; 6]
-                && goal.generic == 0
-                && goal
-                    .source
-                    .as_ref()
-                    .is_some_and(|(source, ability, _, definition, ..)| {
-                        !definition.activation(*ability).cost.mana_component
-                            && self.named_activation_generic_increase(source.card) == 0
-                    })
+            if goal.nonmana_activation()
+                && goal.source.as_ref().is_some_and(|(source, ..)| {
+                    self.named_activation_generic_increase(source.card) == 0
+                })
             {
-                return goal.activation_life_payable(&world)
-                    && world.obligations(&goal)
-                    && world.reserved_costs_payable(&goal)
-                    && world
-                        .contributors
-                        .as_ref()
-                        .is_none_or(|c| c.payable(&world));
+                return world.nonmana_obligations_payable(&goal);
             }
             return world.reachable(&goal);
         }
@@ -5636,13 +5629,7 @@ impl Game {
         {
             return true;
         }
-        if !goal.requires_mana()
-            && goal
-                .source
-                .as_ref()
-                .is_some_and(|(_, index, _, definition, ..)| {
-                    !definition.activation(*index).cost.mana_component
-                })
+        if goal.nonmana_activation()
             && (!goal.activation_life_payable(self)
                 || !goal.source_sacrifice_payable(self)
                 || !goal.reserved_object_payable(self))
@@ -6835,13 +6822,7 @@ impl Game {
         } else {
             let mut state = FundingState::from_game(self, &goal);
             state.mark_mana_clause_paid();
-            if !goal.activation_life_payable(&state)
-                || !state.obligations(&goal)
-                || !state.reserved_costs_payable(&goal)
-                || !state
-                    .contributors
-                    .as_ref()
-                    .is_none_or(|c| c.payable(&state))
+            if !state.nonmana_obligations_payable(&goal)
                 || !state.cost_completion()
                 || !activation_counter_placement_payable(&state, &goal)
                 || !source_exile_payable(&state, &goal)
@@ -6940,22 +6921,10 @@ impl Game {
         let mut world = FundingState::from_game(self, &goal);
         world.set_purpose(self.purpose_for_item(&candidate.item));
         world.set_payment_context(candidate);
-        if goal.generic == 0
-            && goal.required == [0; 6]
-            && candidate.activation_generic_increase == 0
-            && goal
-                .source
-                .as_ref()
-                .is_some_and(|(_, index, _, definition, ..)| {
-                    !definition.activation(*index).cost.mana_component
-                })
-        {
+        if goal.nonmana_activation() && candidate.activation_generic_increase == 0 {
             // A full proposal still has no mana-ability window when its total
             // contains only nonmana costs. Complete those costs in this world.
-            return goal.activation_life_payable(&world)
-                && world.obligations(&goal)
-                && world.reserved_costs_payable(&goal)
-                && world.cost_completion();
+            return world.nonmana_obligations_payable(&goal) && world.cost_completion();
         }
         world.reachable_with_evidence(&goal, candidate.evidence.as_ref().map(|row| row.threshold))
     }
