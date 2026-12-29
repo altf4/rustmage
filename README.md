@@ -28,6 +28,12 @@ can [tap sources and pay](docs/auto-tap.md) in one call. If an ability
 needs a separate decision to produce the mana, use it before declaring
 the spell or activation.
 
+For a source such as Unclaimed Territory, call
+[`entry.deck_mana_types(main.iter().copied())`](crates/engine/src/engine_entry_choices.rs)
+on the observation's `entry_value` with the acting player's main deck.
+It returns matching printed creature types in prompt order. The full legal
+menu stays available, including when the query returns no matches.
+
 The engine is available through a native Rust API and in-process Python bindings.
 Your application supplies the bot, learning algorithm, and reward function;
 Rustmage supplies the game rules and state transitions.

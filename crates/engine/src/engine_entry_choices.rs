@@ -78,6 +78,63 @@ pub struct EntryChoiceView {
     pub opponent_hand: Option<Vec<ObjectView>>,
     pub selected: Vec<(ObjectRef, EntryChoiceValue)>,
 }
+
+impl EntryChoiceView {
+    /// Offered creature types printed on the deciding player's main-deck cards
+    /// that match this source's mana restriction, in prompt order. Includes
+    /// modal spell faces and counts only printed types for changelings.
+    /// An empty result means no match or no such restriction. The full legal
+    /// menu remains available regardless of the supplied cards.
+    pub fn deck_mana_types(
+        &self,
+        main: impl IntoIterator<Item = Card>,
+    ) -> Vec<crate::cards::CreatureType> {
+        use crate::cards::{
+            CreatureType, Instruction, ManaProduction, ManaRestriction, NoncreatureCardType,
+        };
+
+        let Some(names) = self.kind.creature_type_names() else {
+            return Vec::new();
+        };
+        let mut creatures = false;
+        let mut kindred = false;
+        for instruction in self.card.activations().iter().flat_map(|a| a.program) {
+            if let Instruction::AddMana(ManaProduction::Tagged { quality, .. }) = instruction {
+                match quality.restriction {
+                    ManaRestriction::ChosenCreatureSpell
+                    | ManaRestriction::ChosenCreatureSpellOrActivation
+                    | ManaRestriction::ChosenTypeOrLegendaryCreatureSpell => creatures = true,
+                    ManaRestriction::ChosenSubtypeSpellOrActivation => kindred = true,
+                    _ => {}
+                }
+            }
+        }
+        if !creatures && !kindred {
+            return Vec::new();
+        }
+
+        let mut types = subtypes::CreatureTypeSet::default();
+        for card in main {
+            let back = card
+                .back_face()
+                .filter(|_| !card.transforming_double_face());
+            for face in std::iter::once(card).chain(back) {
+                if face.is_creature()
+                    || (kindred
+                        && face.kind_mask() & NoncreatureCardType::Kindred.spell_mask() != 0)
+                {
+                    types.add_printed(face);
+                }
+            }
+        }
+        names
+            .iter()
+            .filter_map(|name| CreatureType::from_name(name))
+            .filter(|&typ| types.contains_type(typ))
+            .collect()
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn owned_bytes(rows: &Rows) -> usize {
     rows.as_ref().map_or(0, |r| {
