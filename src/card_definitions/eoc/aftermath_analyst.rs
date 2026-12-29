@@ -5,10 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         3,
     )])],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
+            .with_self_sacrifice(),
         &[Instruction::ReturnOwnedGraveyardLandsTapped],
     )],
     ..CardRules::EMPTY

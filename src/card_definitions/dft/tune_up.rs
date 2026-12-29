@@ -7,13 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::AnimateEntryResultIfSubtype {
                 subtype: "Vehicle",
-                spec: AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::Permanent,
-                },
+                spec: AnimationSpec::artifact(AnimationDuration::Permanent),
             },
         ],
     ),

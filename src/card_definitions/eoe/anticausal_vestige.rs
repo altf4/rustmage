@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 5),
     extras: &CardExtras {
-        warp: Some(&WarpSpec::fixed(ManaCost {
-            generic: 4,
-            ..ManaCost::ZERO
-        })),
+        warp: Some(&WarpSpec::fixed(generic(4))),
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility::untargeted(

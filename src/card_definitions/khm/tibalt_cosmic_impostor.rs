@@ -1,42 +1,35 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(2),
-                &[
-                    Instruction::ExileTopLibrary {
-                        players: PlayerSet::Each,
-                        amount: AmountValue::Fixed(1),
-                        result: LibraryExile::Remember,
-                    },
-                    Instruction::GrantRememberedExilesToEntryEmblem,
-                ],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::loyalty(-3),
-                one(TargetRule::ARTIFACT_OR_CREATURE),
-                &[
-                    Instruction::ExileTargetsRemember,
-                    Instruction::GrantRememberedExilesToEntryEmblem,
-                ],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-8),
-                &[
-                    Instruction::ExileGraveyardRememberCards(PlayerSet::Each),
-                    Instruction::GrantRememberedExilesToEntryEmblem,
-                    Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 3)),
-                ],
-            )
-        },
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::NONE,
+            &[
+                Instruction::ExileTopLibrary {
+                    players: PlayerSet::Each,
+                    amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Remember,
+                },
+                Instruction::GrantRememberedExilesToEntryEmblem,
+            ],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::ARTIFACT_OR_CREATURE),
+            &[
+                Instruction::ExileTargetsRemember,
+                Instruction::GrantRememberedExilesToEntryEmblem,
+            ],
+        ),
+        ActivatedAbility::loyalty(
+            -8,
+            TargetPlan::NONE,
+            &[
+                Instruction::ExileGraveyardRememberCards(PlayerSet::Each),
+                Instruction::GrantRememberedExilesToEntryEmblem,
+                Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 3)),
+            ],
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 5,

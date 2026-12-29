@@ -4,8 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::battlefield(
         ActivationCost {
             additional: Some(AdditionalCost::DISCARD),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
+            ..ActivationCost::mana_and_tap(ManaCost::BLUE)
         },
         one(TargetRule::your_permanent(0)),
         &[Instruction::RETURN_TO_HAND],

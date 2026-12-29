@@ -17,24 +17,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     )],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(ActivationCost::loyalty(0), &[Instruction::gain_life(1)])
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-4),
-                &[Instruction::create_tokens(Card(5462), 1)],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-10),
-                &[Instruction::CreateEmblem(Card(5463))],
-            )
-        },
+        ActivatedAbility::loyalty(0, TargetPlan::NONE, &[Instruction::gain_life(1)]),
+        ActivatedAbility::loyalty(
+            -4,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(5462), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -10,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card(5463))],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -3,8 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
         },
         &[Instruction::gain_life(1), Instruction::draw(1)],
     )],

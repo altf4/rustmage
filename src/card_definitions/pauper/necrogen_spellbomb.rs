@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility::battlefield(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
-            },
+            ActivationCost::mana(ManaCost::BLACK).with_self_sacrifice(),
             one(TargetRule::PLAYER),
             &[Instruction::discard_from(
                 PlayerSet::Targeted,
@@ -13,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         ),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(generic(1))
-            },
+            ActivationCost::mana(generic(1)).with_self_sacrifice(),
             &[Instruction::draw(1)],
         ),
     ],

@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: ActivationGuard::ClassLevelExactly(1),
             sorcery: true,
             ..ActivatedAbility::untargeted(
-                ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White])),
+                ActivationCost::mana(ManaCost::WHITE),
                 &[Instruction::GainClassLevel(2)],
             )
         },

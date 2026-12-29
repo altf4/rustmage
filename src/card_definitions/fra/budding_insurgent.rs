@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::battlefield(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
+            ActivationCost::ZERO.with_self_sacrifice(),
             one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
             &[
                 Instruction::DESTROY,

@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::mana(generic(6))
-        },
+        ActivationCost::mana_and_tap(generic(6)).with_self_sacrifice(),
         one(TargetRule::NONLAND_PERMANENT),
         &[Instruction::DESTROY],
     )],

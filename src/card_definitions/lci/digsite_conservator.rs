@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::battlefield(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
+            ActivationCost::ZERO.with_self_sacrifice(),
             TargetPlan::up_to(
                 4,
                 TargetRule::Grouped {
@@ -18,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )
     }],
     triggers: &[TriggeredAbility::dies(&[
-        Instruction::may_pay(&[ResolutionCost::mana(generic(4))], 1),
+        Instruction::may_pay_generic::<4>(1),
         Instruction::Discover(AmountValue::Fixed(4)),
     ])],
     ..CardRules::EMPTY

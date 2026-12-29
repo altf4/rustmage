@@ -8,13 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle,
         },
         &[
-            Instruction::may_pay(
-                &[ResolutionCost::mana(ManaCost::with_symbols(
-                    0,
-                    &[ChoiceColor::Red],
-                ))],
-                3,
-            ),
+            Instruction::may_pay(&[ResolutionCost::mana(ManaCost::RED)], 3),
             Instruction::CaptureEntryResult,
             Instruction::ReturnSource(ReturnSpec::OWNER),
             Instruction::GrantEntryResultKeywords {

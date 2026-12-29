@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::AllCreatureSubtypesAcrossZones],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(3))
-        },
+        ActivationCost::mana_and_tap(generic(3)),
         &[Instruction::create_tokens(Card::from_catalogue_id(9297), 1)],
     )],
     ..CardRules::EMPTY

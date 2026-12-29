@@ -1,25 +1,7 @@
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::loyalty(amount),
-        targets,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             one(TargetRule::YOUR_CREATURE),
             &[
@@ -35,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
             &[
@@ -49,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Reflexive { ability: 0 },
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -3,
             TargetPlan::NONE,
             &[Instruction::PutHandFiltered {

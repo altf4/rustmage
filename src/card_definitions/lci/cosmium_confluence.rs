@@ -20,11 +20,10 @@ const COUNTERS: Instruction = Instruction::PutRememberedPermanentCounters {
     amount: AmountValue::Fixed(3),
 };
 const ANIMATE: Instruction = Instruction::AnimateRememberedPermanents(AnimationSpec {
-    artifact: false,
     creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
     base: Some((0, 0)),
     keywords: Keywords::HASTE,
-    duration: AnimationDuration::Permanent,
+    ..AnimationSpec::PERMANENT
 });
 const ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::ENCHANTMENT);
 const DESTROY: Instruction = Instruction::DESTROY;

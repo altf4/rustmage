@@ -2,57 +2,50 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(2),
-                &[Instruction::SelectLibrary(LibrarySelectionEffect {
-                    spec: LibrarySelectionSpec {
-                        count: LibrarySelectionCount::All,
-                        filter: LibrarySelectionFilter::NonlandPermanent,
-                        optional: false,
-                        reveal: true,
-                        remainder: LibraryRemainder::BottomAny,
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::NONE,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    count: LibrarySelectionCount::All,
+                    filter: LibrarySelectionFilter::NonlandPermanent,
+                    optional: false,
+                    reveal: true,
+                    remainder: LibraryRemainder::BottomAny,
+                },
+                look: LibraryLook::Fixed(3),
+                destination: LibraryPickDestination::Hand,
+                public: true,
+                maximum_mana_value: None,
+            })],
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            one(TargetRule::CREATURE),
+            &[Instruction::ExileAndGainLifeEqualPower],
+        ),
+        ActivatedAbility::loyalty(
+            -9,
+            TargetPlan::NONE,
+            &[Instruction::PutControlledPermanentCounterBatch {
+                all: &[(
+                    ControlledPermanentFilter {
+                        all_kinds: CREATURE_KIND,
+                        ..ControlledPermanentFilter::ANY
                     },
-                    look: LibraryLook::Fixed(3),
-                    destination: LibraryPickDestination::Hand,
-                    public: true,
-                    maximum_mana_value: None,
-                })],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::loyalty(-2),
-                one(TargetRule::CREATURE),
-                &[Instruction::ExileAndGainLifeEqualPower],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-9),
-                &[Instruction::PutControlledPermanentCounterBatch {
-                    all: &[(
-                        ControlledPermanentFilter {
-                            all_kinds: CREATURE_KIND,
-                            ..ControlledPermanentFilter::ANY
-                        },
-                        CounterKind::PlusOne,
-                        5,
-                    )],
-                    other: &[(
-                        ControlledPermanentFilter {
-                            all_kinds: PLANESWALKER_KIND,
-                            ..ControlledPermanentFilter::ANY
-                        },
-                        CounterKind::Loyalty,
-                        5,
-                    )],
-                }],
-            )
-        },
+                    CounterKind::PlusOne,
+                    5,
+                )],
+                other: &[(
+                    ControlledPermanentFilter {
+                        all_kinds: PLANESWALKER_KIND,
+                        ..ControlledPermanentFilter::ANY
+                    },
+                    CounterKind::Loyalty,
+                    5,
+                )],
+            }],
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 4,

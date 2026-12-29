@@ -12,12 +12,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
-            tap: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::DiscardLegendary,
                 filter: SacrificeFilter::ANY,
             }),
-            ..ActivationCost::mana(generic(1))
+            ..ActivationCost::mana_and_tap(generic(1))
         },
         &[Instruction::draw(1)],
     )],

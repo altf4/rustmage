@@ -12,21 +12,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::Oil,
                 minimum: 2,
             },
-            program: &[Instruction::AddMana(ManaProduction::colorless(1))],
-            ..TAP
+            ..ActivatedAbility::TAP_COLORLESS
         },
         ActivatedAbility {
             guard: ActivationGuard::SourceCounterAtLeast {
                 kind: CounterKind::Oil,
                 minimum: 5,
             },
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..TAP.cost
-            },
-            program: &[Instruction::draw(1)],
-            ..TAP
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(generic(1)),
+                &[Instruction::draw(1)],
+            )
         },
     ],
     ..CardRules::EMPTY

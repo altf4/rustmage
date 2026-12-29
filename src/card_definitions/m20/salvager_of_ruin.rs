@@ -1,17 +1,12 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::ZERO.with_self_sacrifice(),
+        one(TargetRule::Filtered {
             base: &TargetRule::in_your_graveyard(PERMANENT_KINDS),
             predicate: &TargetPredicate::EnteredGraveyardFromBattlefieldThisTurn,
         }),
-        program: &[Instruction::RETURN_TO_HAND],
-        ..ACTIVATION
-    }],
+        &[Instruction::RETURN_TO_HAND],
+    )],
     ..CardRules::EMPTY
 };

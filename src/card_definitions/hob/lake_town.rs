@@ -8,14 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             sorcery: true,
             ..ActivatedAbility::battlefield(
-                ActivationCost {
-                    tap: true,
-                    sacrifice: true,
-                    ..ActivationCost::mana(ManaCost::with_symbols(
-                        2,
-                        &[ChoiceColor::White, ChoiceColor::Blue],
-                    ))
-                },
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::White, ChoiceColor::Blue],
+                ))
+                .with_self_sacrifice(),
                 one(TargetRule::Filtered {
                     base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Human"),

@@ -12,24 +12,6 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
 
-const fn loyalty(
-    delta: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::loyalty(delta),
-        targets,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -38,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     static_groups: GROUPS,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::up_to(1, TargetRule::CREATURE),
             &[Instruction::SetTargetCreatureBaseUntilNextTurn {
@@ -46,8 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 toughness: 2,
             }],
         ),
-        loyalty(-3, TargetPlan::NONE, &[Instruction::draw(2)]),
-        loyalty(
+        ActivatedAbility::loyalty(-3, TargetPlan::NONE, &[Instruction::draw(2)]),
+        ActivatedAbility::loyalty(
             -7,
             TargetPlan::up_to(5, TargetRule::PERMANENT),
             &[

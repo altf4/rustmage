@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::SelfBecomesUntapped,
-            &[
-                Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
-                Instruction::draw(1),
-            ],
+            &[Instruction::may_pay_generic::<2>(1), Instruction::draw(1)],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::PlayFromOutsideOwnHand(&TriggerCondition::SpellCast {

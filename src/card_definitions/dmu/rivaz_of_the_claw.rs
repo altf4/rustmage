@@ -1,5 +1,3 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 const GRAVEYARD: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
@@ -13,17 +11,15 @@ const GRAVEYARD: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::MENACE,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::TAP,
-        program: &[Instruction::AddMana(ManaProduction::Tagged {
+    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+        ManaProduction::Tagged {
             production: &ManaProduction::Combination {
                 mask: colors::ALL,
                 amount: 2,
             },
             quality: &ManaQuality::restricted(ManaRestriction::CreatureSpellSubtype("Dragon")),
-        })],
-        ..ABILITY
-    }],
+        },
+    )])],
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::CastFromOwnGraveyard(&TriggerCondition::SpellCast {

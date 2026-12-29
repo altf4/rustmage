@@ -1,19 +1,10 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::TAP,
-            program: &[Instruction::AddMana(ManaProduction::colorless(1))],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(1))
-            },
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(generic(1)),
+            &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::any_color(1),
                 quality: &ManaQuality {
                     restriction: ManaRestriction::Unrestricted,
@@ -21,8 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     retention: ManaRetention::Step,
                 },
             })],
-            ..ABILITY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

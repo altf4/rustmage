@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::ZERO)
-            },
+            ActivationCost::mana_and_tap(ManaCost::ZERO),
             &[
                 Instruction::ActivationXWithMinimum {
                     symbols: 2,
@@ -20,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         ),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
             &[Instruction::Mill(
                 PlayerSet::Opponent,
                 MillAmount::Amount(AmountValue::Stat(StatValue::OpponentHandSize)),

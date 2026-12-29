@@ -4,9 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         ..ActivatedAbility::untargeted(
             ActivationCost {
-                tap: true,
                 exile_self: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White; 2]))
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::White; 2]))
             },
             &[
                 Instruction::ChooseObjects {
@@ -29,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         &[
-            Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
+            Instruction::may_pay_generic::<2>(1),
             Instruction::search(SearchSpec::reveal_to_hand(
                 SearchFilter::Kinds(PLANESWALKER_KIND),
                 1,

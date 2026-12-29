@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
             additional: Some(AdditionalCost::DISCARD),
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
+            ..ActivationCost::mana(ManaCost::GREEN)
         },
         &[Instruction::grow(Subject::Source, 0, 2)],
     )],

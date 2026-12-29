@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::mill(PlayerSet::Controller, 3)],
     ),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Black])],
+        cost_alternatives: &[ManaCost::BLACK],
         prepared_identity: Some("@prepare/void_extrapolator_omit_variables"),
         ..CardExtras::EMPTY
     },

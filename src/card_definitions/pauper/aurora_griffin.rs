@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING,
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White])),
+        ActivationCost::mana(ManaCost::WHITE),
         one(TargetRule::PERMANENT),
         &[Instruction::SetColors {
             subject: Subject::Targets,

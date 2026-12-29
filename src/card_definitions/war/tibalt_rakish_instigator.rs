@@ -5,13 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 5,
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        sorcery: true,
-        ..ActivatedAbility::untargeted(
-            ActivationCost::loyalty(-2),
-            &[Instruction::create_tokens(Card::from_catalogue_id(7236), 1)],
-        )
-    }],
+    activated: &[ActivatedAbility::loyalty(
+        -2,
+        TargetPlan::NONE,
+        &[Instruction::create_tokens(Card::from_catalogue_id(7236), 1)],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

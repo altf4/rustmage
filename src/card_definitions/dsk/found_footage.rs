@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::LookAtOpponentFaceDownCreatures],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(generic(2))
-        },
+        ActivationCost::mana(generic(2)).with_self_sacrifice(),
         &[Instruction::surveil(2), Instruction::draw(1)],
     )],
     ..CardRules::EMPTY

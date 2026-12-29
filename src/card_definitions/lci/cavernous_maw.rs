@@ -9,12 +9,11 @@ const GRAVEYARD_CAVES: CountFilter = CountFilter {
     cards_only: true,
     ..OTHER_CAVES
 };
-const MANA: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        MANA,
+        ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility {
             guard: ActivationGuard::at_least(
                 StatValue::Sum(&[
@@ -23,18 +22,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ]),
                 3,
             ),
-            cost: ActivationCost::mana(generic(2)),
-            program: &[Instruction::animate(
-                Subject::Source,
-                &AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-                    base: Some((3, 3)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
-                },
-            )],
-            ..MANA
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(generic(2)),
+                &[Instruction::animate(
+                    Subject::Source,
+                    &AnimationSpec {
+                        creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                        base: Some((3, 3)),
+                        ..AnimationSpec::UNTIL_END_OF_TURN
+                    },
+                )],
+            )
         },
     ],
     ..CardRules::EMPTY

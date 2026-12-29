@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             sorcery: true,
             ..ActivatedAbility::battlefield(
-                ActivationCost {
-                    tap: true,
-                    ..ActivationCost::mana(generic(2))
-                },
+                ActivationCost::mana_and_tap(generic(2)),
                 one(TargetRule::Filtered {
                     base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::AttackedThisTurn,
@@ -20,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )
         },
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(4))
-            },
+            ActivationCost::mana_and_tap(generic(4)),
             one(TargetRule::CREATURE),
             &[Instruction::Prepare {
                 subject: Subject::Targets,

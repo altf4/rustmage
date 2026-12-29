@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Red])),
             &[Instruction::copy_tokens(Subject::Source, 1)],
         ),
-        ActivatedAbility::equip(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+        ActivatedAbility::equip(ManaCost::RED),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 0,

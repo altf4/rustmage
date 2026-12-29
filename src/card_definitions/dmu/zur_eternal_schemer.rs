@@ -1,5 +1,3 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     keywords: Keywords::FLYING,
@@ -16,14 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 .union(Keywords::HEXPROOF),
         ))],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White])),
-        targets: one(TargetRule::Filtered {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White])),
+        one(TargetRule::Filtered {
             base: &TargetRule::your_permanent(ENCHANTMENT_KIND),
             predicate: &TargetPredicate::WithoutSubtype("Aura"),
         }),
-        program: &[Instruction::AnimateTargetsWithManaValueBase],
-        ..ABILITY
-    }],
+        &[Instruction::AnimateTargetsWithManaValueBase],
+    )],
     ..CardRules::EMPTY
 };

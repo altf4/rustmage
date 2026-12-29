@@ -13,12 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ControlledPlaneswalkerActivation(0)],
     }],
-    activated: &[ActivatedAbility {
-        sorcery: true,
-        ..ActivatedAbility::untargeted(
-            ActivationCost::loyalty(-3),
-            &[Instruction::CopyNextInstantSorcery { ability: 1 }],
-        )
-    }],
+    activated: &[ActivatedAbility::loyalty(
+        -3,
+        TargetPlan::NONE,
+        &[Instruction::CopyNextInstantSorcery { ability: 1 }],
+    )],
     ..CardRules::EMPTY
 };

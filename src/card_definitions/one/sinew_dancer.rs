@@ -1,8 +1,5 @@
 const TAP_CREATURE: ActivatedAbility = ActivatedAbility::battlefield(
-    ActivationCost {
-        tap: true,
-        ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White]))
-    },
+    ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::White])),
     one(TargetRule::CREATURE),
     &[Instruction::Tap(Subject::Targets)],
 );

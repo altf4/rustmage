@@ -3,9 +3,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::up_to(2, TargetRule::CREATURE),
         &[Instruction::Tap(Subject::Targets)],
     ),
-    activated: &[ActivatedAbility::cycling(ManaCost::with_symbols(
-        0,
-        &[ChoiceColor::White],
-    ))],
+    activated: &[ActivatedAbility::cycling(ManaCost::WHITE)],
     ..CardRules::EMPTY
 };

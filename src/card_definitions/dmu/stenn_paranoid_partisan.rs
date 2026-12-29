@@ -1,5 +1,3 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 const TYPE_REDUCTION: SpellReduction = SpellReduction {
     source_only: false,
     filter: CastFilter::SourceChosenCardType,
@@ -19,13 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         entry_choice: Some(EntryChoiceKind::NonlandNoncreatureCardType),
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::mana(ManaCost::with_symbols(
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(
             1,
             &[ChoiceColor::White, ChoiceColor::Blue],
         )),
-        program: &[Instruction::BlinkSourceUntilEndStep],
-        ..ABILITY
-    }],
+        &[Instruction::BlinkSourceUntilEndStep],
+    )],
     ..CardRules::EMPTY
 };

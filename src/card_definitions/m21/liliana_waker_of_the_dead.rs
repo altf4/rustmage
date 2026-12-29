@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -10,27 +5,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            program: &[Instruction::DiscardEachOrOpponentLosesLife(3)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-3),
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Grow {
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::DiscardEachOrOpponentLosesLife(3)],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::CREATURE),
+            &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Stat(StatValue::GRAVEYARD_CARDS),
                 power: -1,
                 toughness: -1,
             }],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-7),
-            program: &[Instruction::CreateEmblem(Card::from_catalogue_id(9844))],
-            ..LOYALTY
-        },
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card::from_catalogue_id(9844))],
+        ),
     ],
     ..CardRules::EMPTY
 };

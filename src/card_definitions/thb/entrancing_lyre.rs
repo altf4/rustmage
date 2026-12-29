@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::MaySkipOwnUntap],
     }],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::ZERO)
-        },
+        ActivationCost::mana_and_tap(ManaCost::ZERO),
         one(TargetRule::PowerAtMostX {
             base: &TargetRule::CREATURE,
             x: None,

@@ -29,22 +29,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         Instruction::draw(2),
         Instruction::discard(1),
     ])],
-    activated: &[ActivatedAbility {
-        sorcery: true,
-        ..ActivatedAbility::untargeted(
-            ActivationCost {
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::TapPermanents(1),
-                    filter: SacrificeFilter::OTHER_CREATURE,
-                }),
-                ..ActivationCost::ZERO
-            },
-            &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Charge,
-                amount: AmountValue::TappedCostCreaturePower,
-            }],
-        )
-    }],
+    activated: &[ActivatedAbility::STATION],
     ..CardRules::EMPTY
 };

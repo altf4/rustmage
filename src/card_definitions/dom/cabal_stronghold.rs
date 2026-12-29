@@ -1,4 +1,3 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 const BASIC_SWAMPS: StatValue = StatValue::Count(CountFilter {
     subtype: Some("Swamp"),
     basic: true,
@@ -8,22 +7,14 @@ const BASIC_SWAMPS: StatValue = StatValue::Count(CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::TAP,
-            program: &[Instruction::AddMana(ManaProduction::colorless(1))],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(3))
-            },
-            program: &[Instruction::AddMana(ManaProduction::ChoiceStat {
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(generic(3)),
+            &[Instruction::AddMana(ManaProduction::ChoiceStat {
                 colors: colors::BLACK,
                 amount: &BASIC_SWAMPS,
             })],
-            ..ABILITY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

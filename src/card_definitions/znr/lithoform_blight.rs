@@ -1,19 +1,16 @@
-const LAND_TAP: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::LAND)),
     aura: Some(AuraSpec::LAND),
     triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
     activated: &[
-        LAND_TAP,
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 1,
-                ..LAND_TAP.cost
+                ..ActivationCost::TAP
             },
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            ..LAND_TAP
-        },
+            &[Instruction::AddMana(ManaProduction::any_color(1))],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,

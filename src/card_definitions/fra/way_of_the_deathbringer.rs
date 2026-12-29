@@ -10,15 +10,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ControlledPlaneswalkerActivation(0)],
     }],
-    activated: &[ActivatedAbility {
-        sorcery: true,
-        ..ActivatedAbility::untargeted(
-            ActivationCost::loyalty(-2),
-            &[
-                Instruction::may_sacrifice(SacrificeFilter::CREATURE, 1),
-                Instruction::create_tokens(Card(5239), 1),
-            ],
-        )
-    }],
+    activated: &[ActivatedAbility::loyalty(
+        -2,
+        TargetPlan::NONE,
+        &[
+            Instruction::may_sacrifice(SacrificeFilter::CREATURE, 1),
+            Instruction::create_tokens(Card(5239), 1),
+        ],
+    )],
     ..CardRules::EMPTY
 };

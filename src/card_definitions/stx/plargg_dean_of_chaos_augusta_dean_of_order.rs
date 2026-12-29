@@ -1,23 +1,16 @@
-const TAP: ActivatedAbility = ActivatedAbility::tap(&[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost::DISCARD),
-                ..TAP.cost
+                ..ActivationCost::TAP
             },
-            program: &[Instruction::draw(1)],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 4,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                ..TAP.cost
-            },
-            program: &[
+            &[Instruction::draw(1)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(4, &[ChoiceColor::Red])),
+            &[
                 Instruction::RevealLibraryUntilMayCastFree(LibrarySelectionFilter::AllOf(&[
                     LibrarySelectionFilter::Nonlegendary,
                     LibrarySelectionFilter::ExcludingKinds(LAND_KIND),
@@ -25,8 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ])),
                 Instruction::BottomLookedLibraryRandom,
             ],
-            ..TAP
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

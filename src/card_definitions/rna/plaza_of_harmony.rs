@@ -1,5 +1,3 @@
-const TAP: ActivatedAbility = ActivatedAbility::tap(&[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     triggers: &[TriggeredAbility::untargeted(
@@ -16,19 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::gain_life(3)],
     )],
     activated: &[
-        ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::colorless(1))],
-            ..TAP
-        },
-        ActivatedAbility {
-            program: &[Instruction::AddMana(
-                ManaProduction::ControlledLandManaTypes {
-                    gates_only: true,
-                    with_plus_one: None,
-                },
-            )],
-            ..TAP
-        },
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::tap(&[Instruction::AddMana(
+            ManaProduction::ControlledLandManaTypes {
+                gates_only: true,
+                with_plus_one: None,
+            },
+        )]),
     ],
     ..CardRules::EMPTY
 };

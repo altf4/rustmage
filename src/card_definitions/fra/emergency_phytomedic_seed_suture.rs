@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Green])],
+        cost_alternatives: &[ManaCost::GREEN],
         enters_prepared: true,
         prepared_spell: Some(Card(5442)),
         ..CardExtras::EMPTY

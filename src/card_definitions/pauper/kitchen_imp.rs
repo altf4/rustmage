@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::HASTE),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Madness,
-        &[Instruction::OfferMadnessCast(ManaCost::with_symbols(
-            0,
-            &[ChoiceColor::Black],
-        ))],
+        &[Instruction::OfferMadnessCast(ManaCost::BLACK)],
     )],
     ..CardRules::EMPTY
 };

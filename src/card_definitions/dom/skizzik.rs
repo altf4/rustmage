@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::SacrificeSource],
     )],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+        kicker_cost: Some(ManaCost::RED),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

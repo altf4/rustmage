@@ -15,10 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Black; 2]))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Black; 2]))
+            .with_self_sacrifice(),
         &[Instruction::create_tokens(VAMPIRE_DEMON, 1)],
     )],
     ..CardRules::EMPTY

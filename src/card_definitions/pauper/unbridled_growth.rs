@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::LAND)),
     aura: Some(AuraSpec::LAND),
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
+        ActivationCost::ZERO.with_self_sacrifice(),
         &[Instruction::draw(1)],
     )],
     static_groups: &[StaticAbilityGroup {

@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     activated: &[
         TAP,
-        ActivatedAbility {
-            program: &[Instruction::mill(PlayerSet::Controller, 2)],
-            ..TAP
-        },
+        ActivatedAbility::tap(&[Instruction::mill(PlayerSet::Controller, 2)]),
     ],
     ..CardRules::EMPTY
 };

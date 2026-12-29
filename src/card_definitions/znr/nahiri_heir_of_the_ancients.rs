@@ -2,10 +2,6 @@ const EQUIPMENT: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
     subtype: Some("Equipment"),
     ..CountFilter::controlled(0)
 }));
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -14,9 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[
                 Instruction::CreateTokensScaledRememberEntrants {
                     token: Card(9597),
                     amount: AmountValue::Fixed(1),
@@ -24,11 +21,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::MayAttachOneEquipmentToRememberedEntrant,
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-2),
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(6),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
@@ -41,16 +38,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::BottomRandom,
                 },
             ))],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-3),
-            targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
-            program: &[Instruction::damage_amount(AmountValue::Sum(&[
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::CREATURE_OR_PLANESWALKER),
+            &[Instruction::damage_amount(AmountValue::Sum(&[
                 EQUIPMENT, EQUIPMENT,
             ]))],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

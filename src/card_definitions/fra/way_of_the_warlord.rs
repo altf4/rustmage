@@ -10,16 +10,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ControlledPlaneswalkerActivation(0)],
     }],
-    activated: &[ActivatedAbility {
-        sorcery: true,
-        ..ActivatedAbility::battlefield(
-            ActivationCost::loyalty(-4),
-            TargetPlan::Groups(&[
-                TargetSpec::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
-                TargetSpec::one(TargetRule::PLAYER),
-            ]),
-            &[Instruction::DamageByGroup { first: 2, other: 2 }],
-        )
-    }],
+    activated: &[ActivatedAbility::loyalty(
+        -4,
+        TargetPlan::Groups(&[
+            TargetSpec::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
+            TargetSpec::one(TargetRule::PLAYER),
+        ]),
+        &[Instruction::DamageByGroup { first: 2, other: 2 }],
+    )],
     ..CardRules::EMPTY
 };

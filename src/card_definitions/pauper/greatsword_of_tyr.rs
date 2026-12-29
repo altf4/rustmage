@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Tap(Subject::Targets),
         ],
     }],
-    activated: &[ActivatedAbility::equip(ManaCost::with_symbols(
-        0,
-        &[ChoiceColor::White],
-    ))],
+    activated: &[ActivatedAbility::equip(ManaCost::WHITE)],
 
     ..CardRules::EMPTY
 };

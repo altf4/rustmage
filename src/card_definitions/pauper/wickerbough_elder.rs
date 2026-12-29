@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::battlefield(
         ActivationCost {
             remove: Some((Some(CounterKind::MinusOne), 1)),
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
+            ..ActivationCost::mana(ManaCost::GREEN)
         },
         one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
         &[Instruction::DESTROY],

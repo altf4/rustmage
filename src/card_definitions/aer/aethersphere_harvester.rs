@@ -1,5 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::FLYING,
@@ -18,8 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ])],
     activated: &[
-        ActivatedAbility {
-            program: &[
+        ActivatedAbility::untargeted(
+            ActivationCost::ZERO,
+            &[
                 Instruction::ActivationPlayerCounterCost(PlayerCounterCost {
                     kind: PlayerCounterKind::Energy,
                     amount: 1,
@@ -29,12 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::LIFELINK,
                 },
             ],
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            program: &[Instruction::Crew { minimum: 1 }],
-            ..ACTIVATION
-        },
+        ),
+        ActivatedAbility::untargeted(ActivationCost::ZERO, &[Instruction::Crew { minimum: 1 }]),
     ],
     ..CardRules::EMPTY
 };

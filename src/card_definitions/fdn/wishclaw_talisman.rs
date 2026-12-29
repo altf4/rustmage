@@ -9,9 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::OwnTurn,
         ..ActivatedAbility::untargeted(
             ActivationCost {
-                tap: true,
                 remove: Some((Some(CounterKind::Wish), 1)),
-                ..ActivationCost::mana(generic(1))
+                ..ActivationCost::mana_and_tap(generic(1))
             },
             &[
                 Instruction::search_required(SearchSpec {

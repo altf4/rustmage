@@ -1,5 +1,4 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(9, 9),
     keywords: Keywords::VIGILANCE
@@ -13,23 +12,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     )],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::damage(3)],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
-            targets: one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
-            program: &[Instruction::DESTROY],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White])),
-            program: &[Instruction::gain_life(3)],
-            ..ABILITY
-        },
+        ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
+            one(TargetRule::CREATURE),
+            &[Instruction::damage(3)],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
+            one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
+            &[Instruction::DESTROY],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White])),
+            &[Instruction::gain_life(3)],
+        ),
     ],
     ..CardRules::EMPTY
 };

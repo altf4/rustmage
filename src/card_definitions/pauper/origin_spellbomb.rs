@@ -1,21 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::dies(&[
-        Instruction::may_pay(
-            &[ResolutionCost::mana(ManaCost::with_symbols(
-                0,
-                &[ChoiceColor::White],
-            ))],
-            1,
-        ),
+        Instruction::may_pay(&[ResolutionCost::mana(ManaCost::WHITE)], 1),
         Instruction::draw(1),
     ])],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::mana(generic(1))
-        },
+        ActivationCost::mana_and_tap(generic(1)).with_self_sacrifice(),
         &[Instruction::create_tokens(Card(15266), 1)],
     )],
     ..CardRules::EMPTY

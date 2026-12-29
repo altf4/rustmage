@@ -1,44 +1,33 @@
-const TAP: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        TAP,
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(2))
-            },
-            targets: one(TargetRule::Filtered {
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(generic(2)),
+            one(TargetRule::Filtered {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Legendary,
             }),
-            program: &[
+            &[
                 Instruction::AddCreatureTypes {
                     subject: Subject::Targets,
                     types: &["God"],
                 },
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             ],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(4))
-            },
-            targets: one(TargetRule::Filtered {
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(generic(4)).with_self_sacrifice(),
+            one(TargetRule::Filtered {
                 base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::Subtype("God"),
             }),
-            program: &[Instruction::put_counters(
+            &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::Indestructible,
                 1,
             )],
-            ..TAP
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

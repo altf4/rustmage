@@ -1,5 +1,4 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
     extras: &CardExtras {
@@ -19,16 +18,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         &[Instruction::draw(1)],
     )],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::DiscardCards(printed_nonzero!(3)),
                 filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::BlinkSourceTappedUntilEndStep],
-        ..ABILITY
-    }],
+        &[Instruction::BlinkSourceTappedUntilEndStep],
+    )],
     ..CardRules::EMPTY
 };

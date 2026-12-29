@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::TAP
-        },
+        ActivationCost::TAP.with_self_sacrifice(),
         &[Instruction::AddMana(ManaProduction::any_color(2))],
     )],
     ..CardRules::EMPTY

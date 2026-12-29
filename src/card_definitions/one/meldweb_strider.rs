@@ -9,13 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             &[Instruction::animate(
                 Subject::Source,
-                &AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
-                },
+                &AnimationSpec::artifact(AnimationDuration::EndOfTurn),
             )],
         ),
         ActivatedAbility::crew::<3>(),

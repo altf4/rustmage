@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kinds: ENCHANTMENT_KIND,
                     ..SacrificeFilter::ANY
                 })),
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
+                ..ActivationCost::mana(ManaCost::WHITE)
             },
             one(TargetRule::ENCHANTMENT),
             &[Instruction::DESTROY],

@@ -8,8 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::ExileGraveyard,
                     filter: SacrificeFilter::CREATURE,
                 }),
-                tap: true,
-                ..ActivationCost::mana(generic(1))
+                ..ActivationCost::mana_and_tap(generic(1))
             },
             &[Instruction::CreateCopyOfExileCost {
                 exceptions: CopyExceptions {

@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Blue])),
         one(TargetRule::CREATURE),
         &[Instruction::Tap(Subject::Targets)],
     )],

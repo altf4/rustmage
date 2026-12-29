@@ -1,26 +1,22 @@
-const TAP: ActivatedAbility = ActivatedAbility::tap(&[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     activated: &[
+        ActivatedAbility::TAP_ANY_COLOR,
         ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            ..TAP
-        },
-        ActivatedAbility {
-            targets: one(TargetRule::your_permanent(LAND_KIND)),
-            program: &[Instruction::animate(
-                Subject::Targets,
-                &AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-                    base: Some((3, 3)),
-                    keywords: Keywords::HASTE,
-                    duration: AnimationDuration::EndOfTurn,
-                },
-            )],
             sorcery: true,
-            ..TAP
+            ..ActivatedAbility::battlefield(
+                ActivationCost::TAP,
+                one(TargetRule::your_permanent(LAND_KIND)),
+                &[Instruction::animate(
+                    Subject::Targets,
+                    &AnimationSpec {
+                        creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                        base: Some((3, 3)),
+                        keywords: Keywords::HASTE,
+                        ..AnimationSpec::UNTIL_END_OF_TURN
+                    },
+                )],
+            )
         },
     ],
     ..CardRules::EMPTY

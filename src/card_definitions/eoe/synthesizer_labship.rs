@@ -42,29 +42,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Subject::Targets,
             &AnimationSpec {
                 artifact: true,
-                creature_types: AnimationCreatureTypes::Unchanged,
                 base: Some((2, 2)),
                 keywords: Keywords::FLYING,
-                duration: AnimationDuration::EndOfTurn,
+                ..AnimationSpec::UNTIL_END_OF_TURN
             },
         )],
     }],
-    activated: &[ActivatedAbility {
-        sorcery: true,
-        ..ActivatedAbility::untargeted(
-            ActivationCost {
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::TapPermanents(1),
-                    filter: SacrificeFilter::OTHER_CREATURE,
-                }),
-                ..ActivationCost::ZERO
-            },
-            &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Charge,
-                amount: AmountValue::TappedCostCreaturePower,
-            }],
-        )
-    }],
+    activated: &[ActivatedAbility::STATION],
     ..CardRules::EMPTY
 };

@@ -1,21 +1,3 @@
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::loyalty(amount),
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -31,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     )],
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
             &[Instruction::ScheduleTurnTrigger {
@@ -40,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 once: false,
             }],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -1,
             TargetPlan::NONE,
             &[
@@ -48,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::gain_life(1),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -7,
             TargetPlan::NONE,
             &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(

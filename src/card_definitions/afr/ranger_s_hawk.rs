@@ -9,8 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::TapPermanents(1),
                     filter: SacrificeFilter::OTHER_CREATURE,
                 }),
-                tap: true,
-                ..ActivationCost::mana(generic(3))
+                ..ActivationCost::mana_and_tap(generic(3))
             },
             &[Instruction::VentureIntoDungeon(&[
                 Card::from_catalogue_id(8693),

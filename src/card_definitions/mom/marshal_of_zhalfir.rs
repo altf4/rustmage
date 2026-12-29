@@ -1,5 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[StaticAbilityGroup {
@@ -13,17 +11,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(
-                0,
-                &[ChoiceColor::White, ChoiceColor::Blue],
-            ))
-        },
-        targets: one(TargetRule::OTHER_CREATURE),
-        program: &[Instruction::Tap(Subject::Targets)],
-        ..ACTIVATION
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::White, ChoiceColor::Blue],
+        )),
+        one(TargetRule::OTHER_CREATURE),
+        &[Instruction::Tap(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

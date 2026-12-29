@@ -5,9 +5,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::DamagedPlayer)),
         program: &[Instruction::EXILE],
     }],
-    activated: &[ActivatedAbility::ninjutsu(ManaCost::with_symbols(
-        0,
-        &[ChoiceColor::Black],
-    ))],
+    activated: &[ActivatedAbility::ninjutsu(ManaCost::BLACK)],
     ..CardRules::EMPTY
 };

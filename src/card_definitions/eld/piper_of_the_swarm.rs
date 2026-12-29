@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
             &[Instruction::create_tokens(Card(5268), 1)],
         ),
         ActivatedAbility::battlefield(
@@ -25,8 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ..SacrificeFilter::ANY
                     },
                 }),
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black; 2]))
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Black; 2]))
             },
             one(TargetRule::CREATURE),
             &[Instruction::GainControl {

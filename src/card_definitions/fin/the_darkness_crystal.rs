@@ -25,10 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Black; 2]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(4, &[ChoiceColor::Black; 2])),
         one(TargetRule::LinkedExileCreature {
             ability_origin: None,
         }),

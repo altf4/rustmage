@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[Instruction::damage(2)],
         ),
         ActivatedAbility::untargeted(
-            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green])),
+            ActivationCost::mana(ManaCost::GREEN),
             &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnTappedPermanentToHand,
                 players: PlayerSet::Controller,

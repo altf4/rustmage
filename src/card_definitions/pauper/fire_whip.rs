@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[Instruction::damage(1)],
         ),
         ActivatedAbility::battlefield(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
+            ActivationCost::ZERO.with_self_sacrifice(),
             one(TargetRule::Any),
             &[Instruction::damage(1)],
         ),

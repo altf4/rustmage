@@ -29,11 +29,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 mode: AnimationTypeMode::PreserveCardTypes,
                 spec: &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Named(&["Human", "Detective"]),
                     base: Some((4, 4)),
                     keywords: Keywords::VIGILANCE,
-                    duration: AnimationDuration::Permanent,
+                    ..AnimationSpec::PERMANENT
                 },
                 colors: None,
                 base_size: None,

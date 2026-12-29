@@ -16,14 +16,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         LOOT,
         ActivatedAbility {
-            cost: ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(generic(2))
-            },
-            targets: one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
-            program: &[Instruction::GrantTargetedGraveyardCastWithExileReplacement],
             sorcery: true,
-            ..LOOT
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana(generic(2)).with_self_sacrifice(),
+                one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
+                &[Instruction::GrantTargetedGraveyardCastWithExileReplacement],
+            )
         },
     ],
     ..CardRules::EMPTY

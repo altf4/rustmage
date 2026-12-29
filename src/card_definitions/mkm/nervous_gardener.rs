@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ))],
     )],
     extras: &CardExtras {
-        disguise: Some(DisguiseSpec::fixed(ManaCost::with_symbols(
-            0,
-            &[ChoiceColor::Green],
-        ))),
+        disguise: Some(DisguiseSpec::fixed(ManaCost::GREEN)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

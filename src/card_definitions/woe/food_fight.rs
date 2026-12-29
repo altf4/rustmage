@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ControlledArtifactActivation(0)],
     }],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(generic(2))
-        },
+        ActivationCost::mana(generic(2)).with_self_sacrifice(),
         one(TargetRule::Any),
         &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::Sum(&[

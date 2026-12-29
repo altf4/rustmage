@@ -5,10 +5,7 @@ const OTHER_ARTIFACTS: StatValue = StatValue::Count(CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Blue]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(5, &[ChoiceColor::Blue])),
         &[Instruction::draw(1)],
     )],
     extras: &CardExtras {

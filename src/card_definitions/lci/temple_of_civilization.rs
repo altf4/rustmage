@@ -1,20 +1,15 @@
 // The transform condition reads actual declared attackers this turn.
-const MANA: ActivatedAbility = ActivatedAbility::TAP_WHITE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        MANA,
+        ActivatedAbility::TAP_WHITE,
         ActivatedAbility {
             guard: ActivationGuard::at_least(StatValue::DeclaredAttackersThisTurn, 3),
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 2,
-                mana_component: true,
-                ..MANA.cost
-            },
-            program: &[Instruction::TransformSource],
             sorcery: true,
-            ..MANA
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::White])),
+                &[Instruction::TransformSource],
+            )
         },
     ],
     ..CardRules::EMPTY

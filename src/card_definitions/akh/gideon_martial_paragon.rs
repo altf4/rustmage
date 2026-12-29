@@ -1,7 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -9,9 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(2),
-            program: &[Instruction::affect_group(
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::NONE,
+            &[Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::Untap {
                     power: 1,
@@ -19,36 +16,34 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::NONE,
                 },
             )],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(0),
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[
                 Instruction::animate(
                     Subject::Source,
                     &AnimationSpec {
-                        artifact: false,
                         creature_types: AnimationCreatureTypes::Named(&["Human", "Soldier"]),
                         base: Some((5, 5)),
                         keywords: Keywords::INDESTRUCTIBLE,
-                        duration: AnimationDuration::EndOfTurn,
+                        ..AnimationSpec::UNTIL_END_OF_TURN
                     },
                 ),
                 Instruction::PreventDamageToSourceThisTurn,
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-10),
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            -10,
+            TargetPlan::NONE,
+            &[
                 Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 2, 2),
                 Instruction::affect_group(
                     BattlefieldGroup::OPPOSING_CREATURES,
                     BattlefieldGroupEffect::Tap,
                 ),
             ],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

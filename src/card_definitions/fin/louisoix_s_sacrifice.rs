@@ -18,10 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             filter: SacrificeFilter::CREATURE,
         }),
-        additional_mana_alternative: Some(ManaCost {
-            generic: 2,
-            ..ManaCost::ZERO
-        }),
+        additional_mana_alternative: Some(generic(2)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             sorcery: true,
             ..ActivatedAbility::battlefield(
-                ActivationCost {
-                    tap: true,
-                    ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green]))
-                },
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
                 one(TargetRule::your_permanent(LAND_KIND)),
                 &[
                     Instruction::AnimateEarthbendTargets,

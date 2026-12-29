@@ -1,10 +1,7 @@
 const COPY: ActivatedAbility = ActivatedAbility {
     sorcery: true,
     ..ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
         one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
         &[
             Instruction::CreateTargetCopiesWithPermanentKeywordsAndDelayedSacrifice {

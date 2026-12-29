@@ -17,8 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::LAND)),
-            tap: true,
-            ..ActivationCost::mana(generic(2))
+            ..ActivationCost::mana_and_tap(generic(2))
         },
         &[Instruction::search(SearchSpec::to_battlefield(
             SearchFilter::Land,

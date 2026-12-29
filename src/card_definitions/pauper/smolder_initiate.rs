@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::PLAYER),
         program: &[
-            Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 1),
+            Instruction::may_pay_generic::<1>(1),
             Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
         ],
     }],

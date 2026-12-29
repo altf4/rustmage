@@ -9,13 +9,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::battlefield(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(
-                    3,
-                    &[ChoiceColor::Black, ChoiceColor::Green],
-                ))
-            },
+            ActivationCost::mana(ManaCost::with_symbols(
+                3,
+                &[ChoiceColor::Black, ChoiceColor::Green],
+            ))
+            .with_self_sacrifice(),
             one(TargetRule::Union(&[
                 TargetRule::Filtered {
                     base: &GRAVE,

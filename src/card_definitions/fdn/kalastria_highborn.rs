@@ -6,13 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::PLAYER),
             program: &[
-                Instruction::may_pay(
-                    &[ResolutionCost::mana(ManaCost::with_symbols(
-                        0,
-                        &[ChoiceColor::Black],
-                    ))],
-                    2,
-                ),
+                Instruction::may_pay(&[ResolutionCost::mana(ManaCost::BLACK)], 2),
                 Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                 Instruction::gain_life(2),
             ],
@@ -24,13 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             targets: one(TargetRule::PLAYER),
             program: &[
-                Instruction::may_pay(
-                    &[ResolutionCost::mana(ManaCost::with_symbols(
-                        0,
-                        &[ChoiceColor::Black],
-                    ))],
-                    2,
-                ),
+                Instruction::may_pay(&[ResolutionCost::mana(ManaCost::BLACK)], 2),
                 Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                 Instruction::gain_life(2),
             ],

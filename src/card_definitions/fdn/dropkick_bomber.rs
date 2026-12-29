@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::SacrificeSource],
     )],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+        ActivationCost::mana(ManaCost::RED),
         one(TargetRule::Filtered {
             base: &TargetRule::Object(ObjectTarget {
                 other: true,

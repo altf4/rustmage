@@ -6,11 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subject: Subject::Targets,
             mode: AnimationTypeMode::PreserveCardTypes,
             spec: &AnimationSpec {
-                artifact: false,
                 creature_types: AnimationCreatureTypes::Named(&["Fractal"]),
-                base: None,
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
+                ..AnimationSpec::UNTIL_END_OF_TURN
             },
             colors: Some(colors::BLUE | colors::GREEN),
             base_size: Some(AmountValue::Sum(&[

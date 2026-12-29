@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..ActivatedAbility::battlefield(
             ActivationCost {
                 exile_self: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
+                ..ActivationCost::mana(ManaCost::GREEN)
             },
             one(TargetRule::CREATURE),
             &[Instruction::put_counters(

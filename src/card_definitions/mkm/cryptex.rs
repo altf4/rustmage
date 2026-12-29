@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 5,
             },
             ..ActivatedAbility::untargeted(
-                ActivationCost {
-                    sacrifice: true,
-                    ..ActivationCost::ZERO
-                },
+                ActivationCost::ZERO.with_self_sacrifice(),
                 &[Instruction::surveil(3), Instruction::draw(3)],
             )
         },

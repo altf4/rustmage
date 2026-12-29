@@ -16,23 +16,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::damage(4)],
     }],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::mana(generic(1)),
-                one(TargetRule::Filtered {
+        ActivatedAbility::equip_to(
+            generic(1),
+            TargetRule::Filtered {
+                base: &TargetRule::Filtered {
                     base: &TargetRule::Filtered {
-                        base: &TargetRule::Filtered {
-                            base: &TargetRule::YOUR_CREATURE,
-                            predicate: &TargetPredicate::Legendary,
-                        },
-                        predicate: &TargetPredicate::WithoutSubtype("Villain"),
+                        base: &TargetRule::YOUR_CREATURE,
+                        predicate: &TargetPredicate::Legendary,
                     },
-                    predicate: &TargetPredicate::Colors(colors::WHITE | colors::RED),
-                }),
-                &[Instruction::Equip(EquipMode::Standard)],
-            )
-        },
+                    predicate: &TargetPredicate::WithoutSubtype("Villain"),
+                },
+                predicate: &TargetPredicate::Colors(colors::WHITE | colors::RED),
+            },
+        ),
         ActivatedAbility {
             origin: ActivationOrigin::Hand,
             ..ActivatedAbility::untargeted(

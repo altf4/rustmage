@@ -1,10 +1,5 @@
 // Complete pinned Oracle/XMage: optional exact Vehicle animation, three loyalty modes and independent emblem.
-const fn loyalty(amount: i32) -> ActivationCost {
-    ActivationCost {
-        loyalty: Some(amount),
-        ..ActivationCost::ZERO
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -24,38 +19,36 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Subject::Targets,
             &AnimationSpec {
                 artifact: true,
-                creature_types: AnimationCreatureTypes::Unchanged,
-                base: None,
                 keywords: Keywords::HASTE,
-                duration: AnimationDuration::EndOfTurn,
+                ..AnimationSpec::UNTIL_END_OF_TURN
             },
         )],
     }],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                loyalty(2),
-                &[
-                    Instruction::ChooseObjects {
-                        kind: EffectChoiceKind::SacrificeOrDiscard { nonland: false },
-                        players: PlayerSet::Controller,
-                        filter: SacrificeFilter::ARTIFACT,
-                        amount: AmountValue::Fixed(1),
-                        optional_skip: Some(1),
-                    },
-                    Instruction::draw(1),
-                ],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(loyalty(0), &[Instruction::create_tokens(Card(5470), 1)])
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(loyalty(-7), &[Instruction::CreateEmblem(Card(5471))])
-        },
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::NONE,
+            &[
+                Instruction::ChooseObjects {
+                    kind: EffectChoiceKind::SacrificeOrDiscard { nonland: false },
+                    players: PlayerSet::Controller,
+                    filter: SacrificeFilter::ARTIFACT,
+                    amount: AmountValue::Fixed(1),
+                    optional_skip: Some(1),
+                },
+                Instruction::draw(1),
+            ],
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(5470), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card(5471))],
+        ),
     ],
     ..CardRules::EMPTY
 };

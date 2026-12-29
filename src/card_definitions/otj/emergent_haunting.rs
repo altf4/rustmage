@@ -11,11 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::animate(
             Subject::Source,
             &AnimationSpec {
-                artifact: false,
                 creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
                 base: Some((3, 3)),
                 keywords: Keywords::FLYING,
-                duration: AnimationDuration::Permanent,
+                ..AnimationSpec::PERMANENT
             },
         )],
     )],

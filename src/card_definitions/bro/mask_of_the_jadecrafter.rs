@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             sorcery: true,
             ..ActivatedAbility::untargeted(
-                ActivationCost {
-                    tap: true,
-                    sacrifice: true,
-                    ..ActivationCost::mana(ManaCost::ZERO)
-                },
+                ActivationCost::mana_and_tap(ManaCost::ZERO).with_self_sacrifice(),
                 &[
                     Instruction::ActivationX,
                     Instruction::CreateSizedToken {

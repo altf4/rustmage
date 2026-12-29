@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::GainedLife,
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        &[
-            Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
-            Instruction::draw(1),
-        ],
+        &[Instruction::may_pay_generic::<2>(1), Instruction::draw(1)],
     )],
     ..CardRules::EMPTY
 };

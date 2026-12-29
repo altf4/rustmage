@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::DESTROY],
     }],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::White])),
+        kicker_cost: Some(ManaCost::WHITE),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

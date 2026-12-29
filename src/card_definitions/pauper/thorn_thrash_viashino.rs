@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green])),
+        ActivationCost::mana(ManaCost::GREEN),
         &[Instruction::GrantKeywords {
             subject: Subject::Source,
             keywords: Keywords::TRAMPLE,

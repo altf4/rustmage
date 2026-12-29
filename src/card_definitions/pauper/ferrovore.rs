@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::ARTIFACT)),
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
+            ..ActivationCost::mana(ManaCost::RED)
         },
         &[Instruction::grow(Subject::Source, 3, 0)],
     )],

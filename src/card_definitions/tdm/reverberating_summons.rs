@@ -9,11 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::animate(
             Subject::Source,
             &AnimationSpec {
-                artifact: false,
                 creature_types: AnimationCreatureTypes::Named(&["Monk"]),
                 base: Some((3, 3)),
                 keywords: Keywords::HASTE,
-                duration: AnimationDuration::EndOfTurn,
+                ..AnimationSpec::UNTIL_END_OF_TURN
             },
         )],
     )],

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         suspend: Some(SuspendCost {
             time: 5,
-            cost: ManaCost::with_symbols(0, &[ChoiceColor::White]),
+            cost: ManaCost::WHITE,
         }),
         ..CardExtras::EMPTY
     },

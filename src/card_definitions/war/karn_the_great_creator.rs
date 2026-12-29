@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::loyalty(1), &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -17,24 +12,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     activated: &[
-        ActivatedAbility {
-            targets: TargetPlan::up_to(
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(
                 1,
                 TargetRule::Filtered {
                     base: &TargetRule::ARTIFACT,
                     predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
                 },
             ),
-            program: &[Instruction::AnimateTargetsWithManaValueBaseUntilNextTurn],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-2),
-            program: &[Instruction::ChooseOwnedExiledOrOutsideCardToHand(
+            &[Instruction::AnimateTargetsWithManaValueBaseUntilNextTurn],
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[Instruction::ChooseOwnedExiledOrOutsideCardToHand(
                 SearchFilter::Artifact,
             )],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

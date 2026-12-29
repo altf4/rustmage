@@ -28,8 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::ExileGraveyardRange { minimum: 0 },
                     filter: SacrificeFilter::ARTIFACT,
                 }),
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(
                     2,
                     &[ChoiceColor::Blue, ChoiceColor::Black],
                 ))

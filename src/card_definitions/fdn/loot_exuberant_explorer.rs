@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::AdditionalLandPlays(1)],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green; 2]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(4, &[ChoiceColor::Green; 2])),
         &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),

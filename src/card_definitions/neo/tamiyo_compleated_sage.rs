@@ -9,45 +9,37 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::loyalty(1),
-                TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
-                &[
-                    Instruction::Tap(Subject::Targets),
-                    Instruction::PreventNextControllerUntap(Subject::Targets),
-                ],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::loyalty(0),
-                one(TargetRule::ManaValueExactly {
-                    base: &TargetRule::Object(ObjectTarget {
-                        kinds: PERMANENT_KINDS,
-                        nonland: true,
-                        ..ObjectTarget::YOUR_GRAVEYARD
-                    }),
-                    amount: AmountValue::ChosenX,
-                    value: None,
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
+            &[
+                Instruction::Tap(Subject::Targets),
+                Instruction::PreventNextControllerUntap(Subject::Targets),
+            ],
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            one(TargetRule::ManaValueExactly {
+                base: &TargetRule::Object(ObjectTarget {
+                    kinds: PERMANENT_KINDS,
+                    nonland: true,
+                    ..ObjectTarget::YOUR_GRAVEYARD
                 }),
-                &[
-                    Instruction::SourceCounterCost {
-                        kind: CounterKind::Loyalty,
-                    },
-                    Instruction::ExileAndCopyGraveyardCard,
-                ],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-7),
-                &[Instruction::create_tokens(Card(7506), 1)],
-            )
-        },
+                amount: AmountValue::ChosenX,
+                value: None,
+            }),
+            &[
+                Instruction::SourceCounterCost {
+                    kind: CounterKind::Loyalty,
+                },
+                Instruction::ExileAndCopyGraveyardCard,
+            ],
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(7506), 1)],
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 5,

@@ -7,8 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::ReturnToHand,
                     filter: SacrificeFilter::SOURCE,
                 }),
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
             },
             &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {

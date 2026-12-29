@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_UPKEEP,
         &[
-            Instruction::may_pay(&[ResolutionCost::mana(generic(3))], 1),
+            Instruction::may_pay_generic::<3>(1),
             Instruction::Skip(1),
             Instruction::Tap(Subject::Source),
         ],

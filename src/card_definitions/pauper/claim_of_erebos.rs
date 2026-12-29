@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
         one(TargetRule::PLAYER),
         &[Instruction::LoseLife(
             PlayerSet::Targeted,

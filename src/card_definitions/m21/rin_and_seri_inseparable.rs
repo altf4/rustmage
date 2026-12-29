@@ -26,13 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
     ],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(
-                0,
-                &[ChoiceColor::White, ChoiceColor::Red, ChoiceColor::Green],
-            ))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::White, ChoiceColor::Red, ChoiceColor::Green],
+        )),
         one(TargetRule::Any),
         &[
             Instruction::damage_amount(controlled_subtype("Dog")),

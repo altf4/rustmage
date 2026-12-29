@@ -1,21 +1,3 @@
-const STATION: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(
-        ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter::OTHER_CREATURE,
-            }),
-            ..ActivationCost::ZERO
-        },
-        &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
-    )
-};
-
 const BASE: BaseStatSetter = BaseStatSetter {
     power: Some(10),
     toughness: Some(10),
@@ -43,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
-    activated: &[STATION],
+    activated: &[ActivatedAbility::STATION],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Filtered {

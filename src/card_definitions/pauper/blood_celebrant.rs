@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
             life: 1,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
+            ..ActivationCost::mana(ManaCost::BLACK)
         },
         &[Instruction::AddMana(ManaProduction::any_color(1))],
     )],

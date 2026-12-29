@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::KeywordGrant(GRANT)],
     }],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::WHITE),
         one(TargetRule::OTHER_CREATURE),
         &[Instruction::Untap(Subject::Targets)],
     )],

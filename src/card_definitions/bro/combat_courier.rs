@@ -2,13 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[
         ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(generic(2))
-            },
+            ActivationCost::mana(generic(2)).with_self_sacrifice(),
             &[Instruction::draw(1)],
         ),
-        ActivatedAbility::unearth(ManaCost::with_symbols(0, &[ChoiceColor::Blue])),
+        ActivatedAbility::unearth(ManaCost::BLUE),
     ],
     ..CardRules::EMPTY
 };

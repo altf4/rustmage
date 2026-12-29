@@ -1,20 +1,12 @@
-const BLUE: ActivatedAbility = ActivatedAbility::TAP_BLUE;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::UnlessControlsSubtype("Island"),
     activated: &[
-        BLUE,
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 2, 0, 0, 0, 0],
-                mana_component: true,
-                ..BLUE.cost
-            },
-            program: &[Instruction::scry(2)],
-            ..BLUE
-        },
+        ActivatedAbility::TAP_BLUE,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2])),
+            &[Instruction::scry(2)],
+        ),
     ],
     ..CardRules::EMPTY
 };

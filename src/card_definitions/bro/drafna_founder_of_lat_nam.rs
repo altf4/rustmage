@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[Instruction::RETURN_TO_HAND],
         ),
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(3))
-            },
+            ActivationCost::mana_and_tap(generic(3)),
             one(TargetRule::your_spell(ARTIFACT_KIND)),
             &[Instruction::CopyTargetSpell {
                 group: 0,

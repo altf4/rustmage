@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(one(TargetRule::SPELL), &[Instruction::Counter]),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Blue])],
+        cost_alternatives: &[ManaCost::BLUE],
         cost_alternative_guard: Some(StepGuard::Attacked),
         ..CardExtras::EMPTY
     },

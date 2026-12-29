@@ -12,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::equip(generic(2)),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(1))
-            },
+            ActivationCost::mana_and_tap(generic(1)),
             &[Instruction::PutGrantorCounter(CounterKind::Bait)],
         ),
     ],

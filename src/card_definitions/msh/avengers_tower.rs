@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             quality: &ManaQuality::restricted(ManaRestriction::SubtypeSpellOrActivation("Hero")),
         })]),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(4))
-            },
+            ActivationCost::mana_and_tap(generic(4)),
             &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(3),
                 LibrarySelectionSpec {

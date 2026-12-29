@@ -5,14 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[StaticAbilityFragment::OtherCreaturesFood(0)],
     }],
-    activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::mana(generic(2))
-        },
-        &[Instruction::gain_life(3)],
-    )],
+    activated: &[ActivatedAbility::FOOD],
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::Ward,

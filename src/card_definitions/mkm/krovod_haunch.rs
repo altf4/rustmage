@@ -12,17 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         Instruction::create_tokens(Card::from_catalogue_id(5256), 2),
     ])],
-    activated: &[
-        ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(2))
-            },
-            &[Instruction::gain_life(3)],
-        ),
-        ActivatedAbility::equip(generic(2)),
-    ],
+    activated: &[ActivatedAbility::FOOD, ActivatedAbility::equip(generic(2))],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,

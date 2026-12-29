@@ -3,9 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::PERSIST],
     activated: &[ActivatedAbility::battlefield(
         ActivationCost {
-            alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Blue])],
+            alternatives: &[ManaCost::BLUE],
             sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
+            ..ActivationCost::mana(ManaCost::GREEN)
         },
         one(TargetRule::graveyard(0, TargetRelation::Any)),
         &[Instruction::PutTargetsInLibrary(LibraryPosition::Bottom)],

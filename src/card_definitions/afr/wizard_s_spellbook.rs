@@ -1,7 +1,4 @@
-const ONE: ManaCost = ManaCost {
-    generic: 1,
-    ..ManaCost::ZERO
-};
+const ONE: ManaCost = generic(1);
 
 const GRAVE_SPELL: TargetRule = TargetRule::graveyard(INSTANT_OR_SORCERY, TargetRelation::Any);
 

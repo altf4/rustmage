@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::White]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(4, &[ChoiceColor::White])),
         &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::YOUR_CREATURES,
             predicates: &[TargetPredicate::HasCounter(CounterKind::PlusOne)],

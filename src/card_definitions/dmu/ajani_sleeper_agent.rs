@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -14,17 +9,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            program: &[Instruction::RevealTopMoveIfElseMayBottom(
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::RevealTopMoveIfElseMayBottom(
                 LibrarySelectionFilter::Kinds(CREATURE_KIND | PLANESWALKER_KIND),
             )],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-3),
-            targets: TargetPlan::up_to(3, TargetRule::CREATURE),
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            TargetPlan::up_to(3, TargetRule::CREATURE),
+            &[
                 Instruction::DistributeCounters {
                     total: AmountValue::Fixed(3),
                     kind: CounterKind::PlusOne,
@@ -34,13 +29,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::VIGILANCE,
                 },
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-6),
-            program: &[Instruction::CreateEmblem(Card::from_catalogue_id(6981))],
-            ..LOYALTY
-        },
+        ),
+        ActivatedAbility::loyalty(
+            -6,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card::from_catalogue_id(6981))],
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 4,

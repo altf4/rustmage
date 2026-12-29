@@ -21,20 +21,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         EQUIP,
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(2))
-            },
+            cost: ActivationCost::mana_and_tap(generic(2)),
             targets: one(TargetRule::ARTIFACT_OR_CREATURE),
             program: &[Instruction::Tap(Subject::Targets)],
             sorcery: false,
             ..EQUIP
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(8))
-            },
+            cost: ActivationCost::mana_and_tap(generic(8)),
             targets: TargetPlan::NONE,
             program: &[Instruction::Discover(AmountValue::Fixed(10))],
             sorcery: false,

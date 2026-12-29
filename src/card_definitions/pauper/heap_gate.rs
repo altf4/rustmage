@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(1))
-            },
+            ActivationCost::mana_and_tap(generic(1)),
             &[Instruction::AddMana(ManaProduction::any_color(1))],
         ),
         ActivatedAbility::untargeted(
@@ -19,8 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ..SacrificeFilter::OTHER_CREATURE
                     },
                 }),
-                tap: true,
-                ..ActivationCost::mana(generic(1))
+                ..ActivationCost::mana_and_tap(generic(1))
             },
             &[Instruction::create_tokens(Card(5302), 1)],
         ),

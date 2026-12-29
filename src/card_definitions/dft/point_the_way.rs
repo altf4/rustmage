@@ -8,10 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
+            .with_self_sacrifice(),
         &[Instruction::SearchScaled {
             spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 0, true),
             maximum: AmountValue::Stat(StatValue::ControllerSpeed),

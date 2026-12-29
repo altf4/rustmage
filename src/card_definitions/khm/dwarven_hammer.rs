@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility::equip(generic(3))],
     triggers: &[TriggeredAbility::enters(&[
-        Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
+        Instruction::may_pay_generic::<2>(1),
         Instruction::JobSelect {
             token: Card::from_catalogue_id(9300),
         },

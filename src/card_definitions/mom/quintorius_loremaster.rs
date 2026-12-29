@@ -1,5 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     keywords: Keywords::VIGILANCE,
@@ -17,23 +15,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::create_tokens(Card::from_catalogue_id(5472), 1),
         ],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
                 subtype: Some("Spirit"),
                 ..SacrificeFilter::ANY
             })),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(
                 1,
                 &[ChoiceColor::White, ChoiceColor::Red],
             ))
         },
-        targets: one(TargetRule::LinkedExileCard {
+        one(TargetRule::LinkedExileCard {
             ability_origin: None,
         }),
-        program: &[Instruction::GrantExiledTargetFreeCastWithBottomReplacement],
-        ..ACTIVATION
-    }],
+        &[Instruction::GrantExiledTargetFreeCastWithBottomReplacement],
+    )],
     ..CardRules::EMPTY
 };

@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(5))
-            },
+            ActivationCost::mana_and_tap(generic(5)),
             &[
                 Instruction::mill(PlayerSet::Controller, 2),
                 Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),

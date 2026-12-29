@@ -7,13 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ACTIVATION,
         ActivatedAbility {
             guard: ActivationGuard::at_least(StatValue::GraveyardPermanentTypes, 4),
-            cost: ActivationCost {
-                generic: 4,
-                mana_component: true,
-                ..ACTIVATION.cost
-            },
-            program: &[Instruction::TransformSource],
-            ..ACTIVATION
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(generic(4)),
+                &[Instruction::TransformSource],
+            )
         },
     ],
     extras: &CardExtras::TRANSFORMING,

@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::COPY_SPELL],
     )],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &ChoiceColor::ALL))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(0, &ChoiceColor::ALL)),
         &[Instruction::PrepareControlledCreatures],
     )],
     ..CardRules::EMPTY

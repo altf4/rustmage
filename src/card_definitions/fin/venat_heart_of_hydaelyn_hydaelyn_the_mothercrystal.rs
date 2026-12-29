@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(7))
-            },
+            ActivationCost::mana_and_tap(generic(7)),
             one(TargetRule::NONLAND_PERMANENT),
             &[Instruction::EXILE, Instruction::TransformSource],
         )

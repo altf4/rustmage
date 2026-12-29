@@ -18,11 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 mode: AnimationTypeMode::AddCreature,
                 spec: &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Llama"]),
                     base: Some((3, 3)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
                 colors: Some(1 | 16),
                 base_size: None,

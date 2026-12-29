@@ -1,10 +1,5 @@
 // Complete Oracle and pinned XMage behavior; see paired provenance.
-const fn loyalty(amount: i32) -> ActivationCost {
-    ActivationCost {
-        loyalty: Some(amount),
-        ..ActivationCost::ZERO
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -23,31 +18,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     )],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(loyalty(1), &[Instruction::create_tokens(Card(5472), 1)])
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                loyalty(-3),
-                &[Instruction::Discover(AmountValue::Fixed(4))],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                loyalty(-6),
-                TargetPlan::up_to(usize::MAX, TargetRule::in_your_graveyard(0)),
-                &[
-                    Instruction::ExileTargetsPlay { next_turn: false },
-                    Instruction::add_mana(
-                        ManaUnit::Colored(ChoiceColor::Red),
-                        AmountValue::MovedCount,
-                    ),
-                ],
-            )
-        },
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(5472), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            TargetPlan::NONE,
+            &[Instruction::Discover(AmountValue::Fixed(4))],
+        ),
+        ActivatedAbility::loyalty(
+            -6,
+            TargetPlan::up_to(usize::MAX, TargetRule::in_your_graveyard(0)),
+            &[
+                Instruction::ExileTargetsPlay { next_turn: false },
+                Instruction::add_mana(ManaUnit::Colored(ChoiceColor::Red), AmountValue::MovedCount),
+            ],
+        ),
     ],
     ..CardRules::EMPTY
 };

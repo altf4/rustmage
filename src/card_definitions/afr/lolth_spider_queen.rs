@@ -9,27 +9,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     )],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(0),
-                &[Instruction::draw(1), Instruction::lose_life(1)],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-3),
-                &[Instruction::create_tokens(Card::from_catalogue_id(8685), 2)],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-8),
-                &[Instruction::CreateEmblem(Card::from_catalogue_id(8690))],
-            )
-        },
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[Instruction::draw(1), Instruction::lose_life(1)],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card::from_catalogue_id(8685), 2)],
+        ),
+        ActivatedAbility::loyalty(
+            -8,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card::from_catalogue_id(8690))],
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 4,

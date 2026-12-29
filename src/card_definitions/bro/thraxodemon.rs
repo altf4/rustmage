@@ -6,8 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kinds: CREATURE_KIND | ARTIFACT_KIND,
                 ..SacrificeFilter::OTHER_CREATURE
             })),
-            tap: true,
-            ..ActivationCost::mana(generic(3))
+            ..ActivationCost::mana_and_tap(generic(3))
         },
         &[Instruction::draw(1)],
     )],

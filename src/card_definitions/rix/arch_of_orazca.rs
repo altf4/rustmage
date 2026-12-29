@@ -1,5 +1,4 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
@@ -9,19 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::Ascend],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::TAP,
-            program: &[Instruction::AddMana(ManaProduction::colorless(1))],
-            ..ABILITY
-        },
+        ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility {
             guard: ActivationGuard::at_least(StatValue::HasCitysBlessing, 1),
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(5))
-            },
-            program: &[Instruction::draw(1)],
-            ..ABILITY
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(generic(5)),
+                &[Instruction::draw(1)],
+            )
         },
     ],
     ..CardRules::EMPTY

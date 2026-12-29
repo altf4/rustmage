@@ -1,5 +1,3 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 const fn saprolings(amount: u32) -> AdditionalCost {
     AdditionalCost {
         kind: EffectChoiceKind::SacrificePermanents(amount),
@@ -22,22 +20,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::create_tokens(Card(6979), 1)],
     )],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(saprolings(1)),
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
+                ..ActivationCost::mana(ManaCost::GREEN)
             },
-            program: &[Instruction::grow(Subject::Source, 2, 2)],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
+            &[Instruction::grow(Subject::Source, 2, 2)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(saprolings(2)),
                 ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
             },
-            program: &[Instruction::draw(1)],
-            ..ABILITY
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

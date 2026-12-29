@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Madness,
-        &[Instruction::OfferMadnessCast(ManaCost::with_symbols(
-            0,
-            &[ChoiceColor::Red],
-        ))],
+        &[Instruction::OfferMadnessCast(ManaCost::RED)],
     )],
     ..CardRules::EMPTY
 };

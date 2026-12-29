@@ -1,25 +1,7 @@
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost::loyalty(change),
-        targets,
-        program,
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::up_to(1, TargetRule::CREATURE),
             &[Instruction::ChooseTargetCounterKindToPut(
@@ -34,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -3,
             TargetPlan::NONE,
             &[Instruction::SelectLibrary(LibrarySelectionEffect {
@@ -57,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: None,
             })],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -7,
             TargetPlan::NONE,
             &[Instruction::create_tokens(Card::from_catalogue_id(5313), 5)],

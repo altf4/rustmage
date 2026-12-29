@@ -34,22 +34,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
         ],
     }],
-    activated: &[ActivatedAbility {
-        sorcery: true,
-        ..ActivatedAbility::untargeted(
-            ActivationCost {
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::TapPermanents(1),
-                    filter: SacrificeFilter::OTHER_CREATURE,
-                }),
-                ..ActivationCost::ZERO
-            },
-            &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Charge,
-                amount: AmountValue::TappedCostCreaturePower,
-            }],
-        )
-    }],
+    activated: &[ActivatedAbility::STATION],
     ..CardRules::EMPTY
 };

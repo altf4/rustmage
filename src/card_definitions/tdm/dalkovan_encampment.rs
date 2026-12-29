@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_WHITE,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::White])),
             &[Instruction::ScheduleAttackTriggerThisTurn { ability: 0 }],
         ),
     ],

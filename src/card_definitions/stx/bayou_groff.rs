@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: CREATURE_KIND,
             ..ANY
         })),
-        additional_mana_alternative: Some(ManaCost {
-            generic: 3,
-            ..ManaCost::ZERO
-        }),
+        additional_mana_alternative: Some(generic(3)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

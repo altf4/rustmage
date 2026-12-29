@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::TAP
-            },
+            ActivationCost::TAP.with_self_sacrifice(),
             &[Instruction::AddMana(ManaProduction::any_color(1))],
         ),
         ActivatedAbility::untargeted(
@@ -16,8 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     artifact: true,
                     creature_types: AnimationCreatureTypes::Named(&["Shapeshifter"]),
                     base: Some((3, 3)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
             )],
         ),

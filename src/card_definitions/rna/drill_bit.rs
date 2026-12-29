@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     ),
     extras: &CardExtras {
-        spectacle_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Black])),
+        spectacle_cost: Some(ManaCost::BLACK),
         ..CardExtras::EMPTY
     },
 

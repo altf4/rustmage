@@ -1,24 +1,18 @@
-const BASE_ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::VIGILANCE,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(3))
-            },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::put_counters(
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(generic(3)),
+            one(TargetRule::CREATURE),
+            &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,
                 1,
             )],
-            ..BASE_ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::TapPermanents(2),
                     filter: SacrificeFilter {
@@ -28,18 +22,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::animate(
+            &[Instruction::animate(
                 Subject::Source,
-                &AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
-                },
+                &AnimationSpec::artifact(AnimationDuration::EndOfTurn),
             )],
-            ..BASE_ACTIVATION
-        },
+        ),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

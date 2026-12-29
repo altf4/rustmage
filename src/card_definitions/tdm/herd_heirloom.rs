@@ -2,10 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
-            production: &ManaProduction::any_color(1),
-            quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),
-        })]),
+        ActivatedAbility::TAP_ANY_COLOR_FOR_CREATURE_SPELL,
         ActivatedAbility::battlefield(
             ActivationCost::TAP,
             one(TargetRule::Filtered {

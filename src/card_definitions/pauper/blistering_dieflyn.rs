@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
-            alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Red])],
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
+            alternatives: &[ManaCost::RED],
+            ..ActivationCost::mana(ManaCost::BLACK)
         },
         &[Instruction::grow(Subject::Source, 1, 0)],
     )],

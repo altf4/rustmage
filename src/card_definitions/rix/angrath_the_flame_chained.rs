@@ -1,5 +1,4 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -7,20 +6,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            sorcery: true,
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[
                 Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
             ],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-3),
-            sorcery: true,
-            targets: one(TargetRule::CREATURE),
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::CREATURE),
+            &[
                 Instruction::GainControlUntilEndTurn,
                 Instruction::Untap(Subject::Targets),
                 Instruction::GrantKeywords {
@@ -29,16 +26,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::ScheduleNextEndStepWithTargets { ability: 0 },
             ],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-8),
-            sorcery: true,
-            program: &[Instruction::LoseLifeForOwnGraveyardSize(
+        ),
+        ActivatedAbility::loyalty(
+            -8,
+            TargetPlan::NONE,
+            &[Instruction::LoseLifeForOwnGraveyardSize(
                 PlayerSet::Opponent,
             )],
-            ..ABILITY
-        },
+        ),
     ],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Reflexive,

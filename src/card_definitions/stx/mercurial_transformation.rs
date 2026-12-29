@@ -16,11 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 mode: AnimationTypeMode::ReplaceWithCreature,
                 spec: &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Named(&["Frog"]),
                     base: Some((1, 1)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
                 colors: None,
                 base_size: None,
@@ -30,11 +28,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 mode: AnimationTypeMode::ReplaceWithCreature,
                 spec: &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Named(&["Octopus"]),
                     base: Some((4, 4)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
                 colors: None,
                 base_size: None,

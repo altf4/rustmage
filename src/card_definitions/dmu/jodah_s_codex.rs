@@ -1,15 +1,9 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(5))
-        },
-        program: &[Instruction::draw(1)],
-        ..ABILITY
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(5)),
+        &[Instruction::draw(1)],
+    )],
     extras: &CardExtras {
         activation_generic_reductions: &[(
             0,

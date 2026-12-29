@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::battlefield(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
-            },
+            ActivationCost::mana(ManaCost::GREEN).with_self_sacrifice(),
             one(TargetRule::CREATURE),
             &[Instruction::put_counters(
                 Subject::Targets,

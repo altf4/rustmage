@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(5))
-            },
+            ActivationCost::mana_and_tap(generic(5)),
             &[Instruction::AddMana(ManaProduction::ChoiceStat {
                 colors: colors::ALL,
                 amount: &StatValue::DistinctControlledCreatureTypesExcept("Borg"),

@@ -18,8 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: Some("Cleric"),
                 ..SacrificeFilter::ANY
             })),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Black; 2]))
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Black; 2]))
         },
         &[Instruction::search(SearchSpec::to_battlefield(
             SearchFilter::AllOf(&[SearchFilter::Creature, SearchFilter::Colors(colors::BLACK)]),

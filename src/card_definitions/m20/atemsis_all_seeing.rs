@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     keywords: Keywords::FLYING,
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
         &[Instruction::draw(2), Instruction::discard(1)],
     )],
     triggers: &[TriggeredAbility::untargeted(

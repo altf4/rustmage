@@ -1,7 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
 const DEMONS: CountFilter = CountFilter {
     subtype: Some("Demon"),
     ..CountFilter::controlled(0)
@@ -14,9 +10,10 @@ const DEVILS: CountFilter = CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[
                 Instruction::MayDiscardOrLoseLife {
                     players: PlayerSet::Opponent,
                     amount: 2,
@@ -31,22 +28,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::gain_life(2),
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-2),
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(7236), 1)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-7),
-            targets: one(TargetRule::PLAYER),
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card::from_catalogue_id(7236), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            one(TargetRule::PLAYER),
+            &[
                 Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(7)),
                 Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(7)),
             ],
-            ..LOYALTY
-        },
+        ),
     ],
     extras: &CardExtras {
         casualty: Some(CasualtySpec::VariableNonlegendaryLoyalty),

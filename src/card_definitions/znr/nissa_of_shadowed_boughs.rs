@@ -1,7 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -17,34 +13,32 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     )],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            targets: one(TargetRule::your_permanent(LAND_KIND)),
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            one(TargetRule::your_permanent(LAND_KIND)),
+            &[
                 Instruction::Untap(Subject::Targets),
                 Instruction::may(1),
                 Instruction::animate(
                     Subject::Targets,
                     &AnimationSpec {
-                        artifact: false,
                         creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
                         base: Some((3, 3)),
                         keywords: Keywords::HASTE.union(Keywords::MENACE),
-                        duration: AnimationDuration::EndOfTurn,
+                        ..AnimationSpec::UNTIL_END_OF_TURN
                     },
                 ),
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-5),
-            program: &[Instruction::MayDeployFromHandOrGraveyardAtMost {
+        ),
+        ActivatedAbility::loyalty(
+            -5,
+            TargetPlan::NONE,
+            &[Instruction::MayDeployFromHandOrGraveyardAtMost {
                 filter: SearchFilter::Any,
                 maximum_mana_value: AmountValue::Stat(StatValue::CONTROLLER_LANDS),
                 counters: (CounterKind::PlusOne, 2),
             }],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

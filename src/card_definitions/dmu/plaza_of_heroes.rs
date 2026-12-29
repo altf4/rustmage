@@ -1,42 +1,28 @@
-const TAP: ActivatedAbility = ActivatedAbility::tap(&[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::colorless(1))],
-            ..TAP
-        },
-        ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::any_color(1),
-                quality: &ManaQuality::restricted(ManaRestriction::LegendarySpell),
-            })],
-            ..TAP
-        },
-        ActivatedAbility {
-            program: &[Instruction::AddMana(
-                ManaProduction::TapLegendaryPermanentColor,
-            )],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::any_color(1),
+            quality: &ManaQuality::restricted(ManaRestriction::LegendarySpell),
+        })]),
+        ActivatedAbility::tap(&[Instruction::AddMana(
+            ManaProduction::TapLegendaryPermanentColor,
+        )]),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 exile_self: true,
-                ..TAP.cost
+                ..ActivationCost::mana_and_tap(generic(3))
             },
-            targets: one(TargetRule::Filtered {
+            one(TargetRule::Filtered {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Legendary,
             }),
-            program: &[Instruction::GrantKeywords {
+            &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
             }],
-            ..TAP
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 const PREVENTION: ReplacementSpec = ReplacementSpec::PreventNoncombatDamageToYouOrOtherPermanent;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -16,14 +11,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENTION)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::loyalty(-2),
-        targets: one(TargetRule::Filtered {
+    activated: &[ActivatedAbility::loyalty(
+        -2,
+        one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtLeast(4),
         }),
-        program: &[Instruction::EXILE],
-        ..LOYALTY
-    }],
+        &[Instruction::EXILE],
+    )],
     ..CardRules::EMPTY
 };

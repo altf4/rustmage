@@ -5,30 +5,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             exhaust: true,
             ..ActivatedAbility::untargeted(
-                ActivationCost {
-                    tap: true,
-                    ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
-                },
+                ActivationCost::mana_and_tap(ManaCost::GREEN),
                 &[Instruction::AddMana(ManaProduction::any_color(3))],
             )
         },
         ActivatedAbility {
             exhaust: true,
             ..ActivatedAbility::untargeted(
-                ActivationCost {
-                    tap: true,
-                    ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
-                },
+                ActivationCost::mana_and_tap(ManaCost::BLUE),
                 &[Instruction::draw(3)],
             )
         },
         ActivatedAbility {
             exhaust: true,
             ..ActivatedAbility::battlefield(
-                ActivationCost {
-                    tap: true,
-                    ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
-                },
+                ActivationCost::mana_and_tap(ManaCost::RED),
                 one(TargetRule::Any),
                 &[Instruction::damage(3)],
             )

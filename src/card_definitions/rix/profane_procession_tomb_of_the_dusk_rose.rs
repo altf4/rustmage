@@ -1,15 +1,14 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras::TRANSFORMING,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::mana(ManaCost::with_symbols(
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(
             3,
             &[ChoiceColor::White, ChoiceColor::Black],
         )),
-        targets: one(TargetRule::CREATURE),
-        program: &[
+        one(TargetRule::CREATURE),
+        &[
             Instruction::ExileTargetsLinkedToAbility(0),
             Instruction::IfAbilityLinkedExileCountAtLeast {
                 link: 0,
@@ -18,7 +17,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::TransformSource,
         ],
-        ..ABILITY
-    }],
+    )],
     ..CardRules::EMPTY
 };

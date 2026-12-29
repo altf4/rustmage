@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -10,10 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(2),
-            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[
                 Instruction::TargetStatsUntilNextTurn {
                     power: -2,
                     toughness: 0,
@@ -23,21 +18,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::FLYING,
                 },
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-3),
-            program: &[Instruction::create_tokens(
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(
                 Card::from_catalogue_id(10914),
                 1,
             )],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-8),
-            program: &[Instruction::CreateEmblem(Card::from_catalogue_id(10917))],
-            ..LOYALTY
-        },
+        ),
+        ActivatedAbility::loyalty(
+            -8,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card::from_catalogue_id(10917))],
+        ),
     ],
     ..CardRules::EMPTY
 };

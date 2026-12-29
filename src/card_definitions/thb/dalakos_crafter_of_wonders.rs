@@ -15,14 +15,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
-    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
-        ManaProduction::Tagged {
-            production: &ManaProduction::colorless(2),
-            quality: &ManaQuality::restricted(
-                ManaRestriction::ArtifactSpellOrBattlefieldArtifactActivation,
-            ),
-        },
-    )])],
+    activated: &[ActivatedAbility::TAP_TWO_COLORLESS_FOR_ARTIFACTS],
     static_groups: GROUPS,
     extras: &CardExtras {
         live_static_effects: &[EQUIPPED],

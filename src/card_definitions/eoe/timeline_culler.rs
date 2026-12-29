@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         warp: Some(&WarpSpec {
             life: 2,
             from_graveyard: true,
-            ..WarpSpec::fixed(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
+            ..WarpSpec::fixed(ManaCost::BLACK)
         }),
         ..CardExtras::EMPTY
     },

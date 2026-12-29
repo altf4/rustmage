@@ -4,9 +4,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         &[Instruction::damage_players(PlayerSet::Opponent, 1)],
     )],
-    activated: &[ActivatedAbility::unearth(ManaCost::with_symbols(
-        0,
-        &[ChoiceColor::Red],
-    ))],
+    activated: &[ActivatedAbility::unearth(ManaCost::RED)],
     ..CardRules::EMPTY
 };

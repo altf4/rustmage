@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::gain_life(2)],
     )],
     extras: &CardExtras {
-        foretell_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::White])),
+        foretell_cost: Some(ManaCost::WHITE),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

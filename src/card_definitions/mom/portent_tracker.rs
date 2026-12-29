@@ -1,18 +1,17 @@
 // Directly authored from the pinned Oracle and XMage implementation.
-const TAP: ActivationCost = ActivationCost::TAP;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[
         ActivatedAbility::battlefield(
-            TAP,
+            ActivationCost::TAP,
             one(TargetRule::LAND),
             &[Instruction::Untap(Subject::Targets)],
         ),
         ActivatedAbility {
             sorcery: true,
             ..ActivatedAbility::battlefield(
-                TAP,
+                ActivationCost::TAP,
                 one(TargetRule::BATTLE),
                 &[
                     Instruction::IfLiveTarget {

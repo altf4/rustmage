@@ -1,15 +1,12 @@
-const TAP_MANA: ActivatedAbility = ActivatedAbility::TAP_ANY_COLOR;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
-        TAP_MANA,
-        ActivatedAbility {
-            cost: ActivationCost::mana(generic(2)),
-            targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-            program: &[Instruction::EXILE_LINKED],
-            ..TAP_MANA
-        },
+        ActivatedAbility::TAP_ANY_COLOR,
+        ActivatedAbility::battlefield(
+            ActivationCost::mana(generic(2)),
+            one(TargetRule::graveyard(0, TargetRelation::Any)),
+            &[Instruction::EXILE_LINKED],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,

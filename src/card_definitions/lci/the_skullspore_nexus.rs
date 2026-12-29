@@ -25,10 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::CreateSizedTokenFromDeathBatchPower { token: Card(5572) }],
     )],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(2))
-        },
+        ActivationCost::mana_and_tap(generic(2)),
         one(TargetRule::CREATURE),
         &[Instruction::double_power(Subject::Targets)],
     )],

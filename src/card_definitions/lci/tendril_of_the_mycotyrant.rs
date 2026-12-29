@@ -9,11 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 7),
             Instruction::AnimateNoncreatureTargets(AnimationSpec {
-                artifact: false,
                 creature_types: AnimationCreatureTypes::Additional(&["Fungus"]),
                 base: Some((0, 0)),
                 keywords: Keywords::HASTE,
-                duration: AnimationDuration::Permanent,
+                ..AnimationSpec::PERMANENT
             }),
         ],
     )],

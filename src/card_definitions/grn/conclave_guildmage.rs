@@ -3,20 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::GREEN),
             &[Instruction::grant_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 Keywords::TRAMPLE,
             )],
         ),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::White]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(5, &[ChoiceColor::White])),
             &[Instruction::create_tokens(
                 Card::from_catalogue_id(11680),
                 1,

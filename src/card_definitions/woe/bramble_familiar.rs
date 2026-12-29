@@ -5,8 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::untargeted(
             ActivationCost {
                 additional: Some(AdditionalCost::DISCARD),
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
             },
             &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
         ),

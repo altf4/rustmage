@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::TAP
-        },
+        ActivationCost::TAP.with_self_sacrifice(),
         one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::WithoutKinds(ARTIFACT_KIND),

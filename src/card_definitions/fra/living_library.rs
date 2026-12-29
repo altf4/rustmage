@@ -2,10 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(generic(6))
-        },
+        ActivationCost::mana(generic(6)).with_self_sacrifice(),
         one(TargetRule::opposing_permanent(
             CREATURE_KIND | PLANESWALKER_KIND,
         )),

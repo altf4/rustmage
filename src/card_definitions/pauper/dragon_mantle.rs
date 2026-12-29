@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+        ActivationCost::mana(ManaCost::RED),
         &[Instruction::grow(Subject::Source, 1, 0)],
     )],
     static_groups: &[StaticAbilityGroup {

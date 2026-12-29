@@ -21,10 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
     ],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(2))
-        },
+        ActivationCost::mana_and_tap(generic(2)),
         &[Instruction::DoubleCounterKind {
             subject: Subject::Source,
             kind: CounterKind::Time,

@@ -10,20 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[Instruction::prevent_blocking(Subject::Targets)],
         ),
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(3))
-            },
+            ActivationCost::mana_and_tap(generic(3)),
             one(TargetRule::CREATURE),
             &[Instruction::PreventNextControllerUntap(Subject::Targets)],
         ),
         ActivatedAbility {
             sorcery: true,
             ..ActivatedAbility::untargeted(
-                ActivationCost {
-                    tap: true,
-                    ..ActivationCost::mana(generic(4))
-                },
+                ActivationCost::mana_and_tap(generic(4)),
                 &[Instruction::VentureIntoDungeon(&[
                     Card::from_catalogue_id(8693),
                     Card::from_catalogue_id(8694),

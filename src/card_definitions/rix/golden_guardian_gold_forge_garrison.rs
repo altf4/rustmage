@@ -1,19 +1,17 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::DEFENDER,
     extras: &CardExtras::TRANSFORMING,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::mana(generic(2)),
-        targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
-        program: &[
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(generic(2)),
+        one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
+        &[
             Instruction::FightSource,
             Instruction::DelaySourceDiesThisTurn { ability: 0 },
         ],
-        ..ABILITY
-    }],
+    )],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::DelayedTargetEvent,
         &[Instruction::ReturnDepartedSourceTransformedUnderControl],

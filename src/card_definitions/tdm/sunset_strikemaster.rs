@@ -4,11 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_RED,
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Red]))
+                .with_self_sacrifice(),
             one(TargetRule::Filtered {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),

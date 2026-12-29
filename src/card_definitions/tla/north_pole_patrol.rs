@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[Instruction::Untap(Subject::Targets)],
         ),
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(3))
-            },
+            ActivationCost::mana_and_tap(generic(3)),
             one(TargetRule::OPPOSING_CREATURE),
             &[
                 Instruction::WaterbendCost(3),

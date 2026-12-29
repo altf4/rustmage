@@ -2,10 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White; 2]))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White; 2]))
+            .with_self_sacrifice(),
         &[Instruction::ExileAttached],
     )],
     static_groups: &[StaticAbilityGroup {

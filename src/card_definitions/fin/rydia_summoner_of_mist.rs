@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::ZERO)
-            },
+            ActivationCost::mana_and_tap(ManaCost::ZERO),
             one(TargetRule::ManaValueExactly {
                 base: &TargetRule::Filtered {
                     base: &TargetRule::in_your_graveyard(0),

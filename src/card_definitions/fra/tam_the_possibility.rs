@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     static_groups: GROUPS,
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &ChoiceColor::ALL))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(0, &ChoiceColor::ALL)),
         &[Instruction::Proliferate(AmountValue::Stat(
             StatValue::DistinctControlledPlaneswalkerTypes,
         ))],

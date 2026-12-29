@@ -12,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
-            },
+            cost: ActivationCost::mana_and_tap(ManaCost::WHITE),
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::HasCounter(CounterKind::PlusOne),
@@ -23,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ACTIVATE
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::White; 2]))
-            },
+            cost: ActivationCost::mana_and_tap(ManaCost::with_symbols(4, &[ChoiceColor::White; 2])),
             ..ACTIVATE
         },
     ],

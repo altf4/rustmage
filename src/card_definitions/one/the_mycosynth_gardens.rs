@@ -1,25 +1,16 @@
-const TAP: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
 const CONTROLLED_ARTIFACT: TargetRule = TargetRule::your_permanent(ARTIFACT_KIND);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        TAP,
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..TAP.cost
-            },
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                mana_component: true,
-                ..TAP.cost
-            },
-            targets: one(TargetRule::ManaValueExactly {
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(generic(1)),
+            &[Instruction::AddMana(ManaProduction::any_color(1))],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(ManaCost::ZERO),
+            one(TargetRule::ManaValueExactly {
                 base: &TargetRule::Filtered {
                     base: &CONTROLLED_ARTIFACT,
                     predicate: &TargetPredicate::Nontoken,
@@ -27,12 +18,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::ChosenX,
                 value: None,
             }),
-            program: &[
+            &[
                 Instruction::ActivationX,
                 Instruction::CopyTargetForSourceIncarnation,
             ],
-            ..TAP
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ..SacrificeFilter::CREATURE
                     },
                 }),
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
+                ..ActivationCost::mana(ManaCost::RED)
             },
             &[Instruction::AddMana(ManaProduction::Fixed(PRODUCED))],
         )

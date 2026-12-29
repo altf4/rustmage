@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
         &[Instruction::grant_group(
             BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Zombie"),

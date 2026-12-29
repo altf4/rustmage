@@ -25,13 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TriggerCondition::enters_you(EntryPredicate::subtypes(&["Vehicle"])),
             &[Instruction::animate(
                 Subject::Entering,
-                &AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
-                },
+                &AnimationSpec::artifact(AnimationDuration::EndOfTurn),
             )],
         ),
     ],

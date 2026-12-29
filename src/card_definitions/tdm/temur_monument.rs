@@ -17,14 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(
-                    3,
-                    &[ChoiceColor::Blue, ChoiceColor::Red, ChoiceColor::Green],
-                ))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(
+                3,
+                &[ChoiceColor::Blue, ChoiceColor::Red, ChoiceColor::Green],
+            ))
+            .with_self_sacrifice(),
             &[Instruction::create_tokens(Card(5303), 1)],
         )
     }],

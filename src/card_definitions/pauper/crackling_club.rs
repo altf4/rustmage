@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
+        ActivationCost::ZERO.with_self_sacrifice(),
         one(TargetRule::CREATURE),
         &[Instruction::damage(1)],
     )],

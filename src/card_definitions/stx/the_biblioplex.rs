@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             guard: ActivationGuard::HandSizeEither(0, 7),
             ..ActivatedAbility::untargeted(
-                ActivationCost {
-                    tap: true,
-                    ..ActivationCost::mana(generic(2))
-                },
+                ActivationCost::mana_and_tap(generic(2)),
                 &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                     LibraryLook::Fixed(1),
                     LibrarySelectionSpec {

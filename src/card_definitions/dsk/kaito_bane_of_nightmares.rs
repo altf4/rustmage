@@ -20,12 +20,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         StaticAbilityFragment::BaseStatSetter(BASE),
     ],
 }];
-const fn loyalty(amount: i32) -> ActivationCost {
-    ActivationCost {
-        loyalty: Some(amount),
-        ..ActivationCost::ZERO
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
@@ -34,10 +29,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(loyalty(1), &[Instruction::CreateEmblem(Card(5476))])
-        },
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card(5476))],
+        ),
         ActivatedAbility {
             origin: ActivationOrigin::Hand,
             ..ActivatedAbility::untargeted(
@@ -54,31 +50,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 &[Instruction::PutHandSourceAttacking],
             )
         },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                loyalty(0),
-                &[
-                    Instruction::surveil(2),
-                    Instruction::If {
-                        guard: StepGuard::OpponentLostLife,
-                        skip: 1,
-                    },
-                    Instruction::draw(1),
-                ],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                loyalty(-2),
-                one(TargetRule::CREATURE),
-                &[
-                    Instruction::Tap(Subject::Targets),
-                    Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
-                ],
-            )
-        },
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[
+                Instruction::surveil(2),
+                Instruction::If {
+                    guard: StepGuard::OpponentLostLife,
+                    skip: 1,
+                },
+                Instruction::draw(1),
+            ],
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            one(TargetRule::CREATURE),
+            &[
+                Instruction::Tap(Subject::Targets),
+                Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
+            ],
+        ),
     ],
     ..CardRules::EMPTY
 };

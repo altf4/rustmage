@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )),
     ])],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black])),
+        ActivationCost::mana(ManaCost::BLACK),
         &[Instruction::grow(Subject::Source, 1, 1)],
     )],
     ..CardRules::EMPTY

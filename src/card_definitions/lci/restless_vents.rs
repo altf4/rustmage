@@ -16,11 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 mode: AnimationTypeMode::AddCreature,
                 spec: &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Insect"]),
                     base: Some((2, 3)),
                     keywords: Keywords::MENACE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
                 colors: Some(4 | 8),
                 base_size: None,

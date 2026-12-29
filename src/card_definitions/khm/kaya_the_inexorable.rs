@@ -16,38 +16,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     )],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::loyalty(1),
-                TargetPlan::up_to(
-                    1,
-                    TargetRule::Filtered {
-                        base: &TargetRule::CREATURE,
-                        predicate: &TargetPredicate::Nontoken,
-                    },
-                ),
-                &[
-                    Instruction::put_counters(Subject::Targets, CounterKind::Ghostform, 1),
-                    Instruction::GrantTargetPermanentTrigger(0),
-                ],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::loyalty(-3),
-                one(TargetRule::NONLAND_PERMANENT),
-                &[Instruction::EXILE],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-7),
-                &[Instruction::CreateEmblem(Card::from_catalogue_id(9305))],
-            )
-        },
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(
+                1,
+                TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
+                    predicate: &TargetPredicate::Nontoken,
+                },
+            ),
+            &[
+                Instruction::put_counters(Subject::Targets, CounterKind::Ghostform, 1),
+                Instruction::GrantTargetPermanentTrigger(0),
+            ],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::NONLAND_PERMANENT),
+            &[Instruction::EXILE],
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card::from_catalogue_id(9305))],
+        ),
     ],
     ..CardRules::EMPTY
 };

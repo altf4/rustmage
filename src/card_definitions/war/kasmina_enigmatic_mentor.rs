@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 const WIZARD: Card = Card::from_catalogue_id(11157);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -19,14 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 2,
         }],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::loyalty(-2),
-        program: &[
+    activated: &[ActivatedAbility::loyalty(
+        -2,
+        TargetPlan::NONE,
+        &[
             Instruction::create_tokens(WIZARD, 1),
             Instruction::draw(1),
             Instruction::discard(1),
         ],
-        ..LOYALTY
-    }],
+    )],
     ..CardRules::EMPTY
 };

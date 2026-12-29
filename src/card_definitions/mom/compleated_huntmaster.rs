@@ -6,8 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kinds: CREATURE_KIND | ARTIFACT_KIND,
                 ..SacrificeFilter::OTHER_CREATURE
             })),
-            tap: true,
-            ..ActivationCost::mana(generic(1))
+            ..ActivationCost::mana_and_tap(generic(1))
         },
         &[Instruction::CreateTokensEnteringWithCounters {
             token: Card::from_catalogue_id(6068),

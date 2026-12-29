@@ -16,13 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     )])],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(
-                1,
-                &[ChoiceColor::Blue, ChoiceColor::Green],
-            ))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::Blue, ChoiceColor::Green],
+        )),
         one(TargetRule::graveyard(0, TargetRelation::Any)),
         &[
             Instruction::exile_counted(CREATURE_KIND),

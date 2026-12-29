@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(1))
-            },
+            ActivationCost::mana_and_tap(generic(1)).with_self_sacrifice(),
             one(TargetRule::YOUR_CREATURE),
             &[Instruction::Explore(Subject::Targets)],
         )

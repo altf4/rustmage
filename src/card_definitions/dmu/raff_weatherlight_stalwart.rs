@@ -1,5 +1,3 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[TriggeredAbility::untargeted(
@@ -19,9 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::draw(1),
         ],
     )],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White; 2])),
-        program: &[Instruction::affect_group(
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White; 2])),
+        &[Instruction::affect_group(
             BattlefieldGroup::YOUR_CREATURES,
             BattlefieldGroupEffect::Modify {
                 power: 1,
@@ -30,7 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::VIGILANCE,
             },
         )],
-        ..ABILITY
-    }],
+    )],
     ..CardRules::EMPTY
 };

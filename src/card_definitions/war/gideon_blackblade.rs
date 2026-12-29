@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 const BASE: BaseStatSetter = BaseStatSetter {
     power: Some(4),
     toughness: Some(4),
@@ -40,10 +35,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE_YOU_CONTROL),
-            program: &[Instruction::ChooseGrantKeywords {
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::OTHER_CREATURE_YOU_CONTROL),
+            &[Instruction::ChooseGrantKeywords {
                 subject: Subject::Targets,
                 choices: &[
                     Keywords::VIGILANCE,
@@ -51,14 +46,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     Keywords::INDESTRUCTIBLE,
                 ],
             }],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-6),
-            targets: one(TargetRule::NONLAND_PERMANENT),
-            program: &[Instruction::EXILE],
-            ..LOYALTY
-        },
+        ),
+        ActivatedAbility::loyalty(
+            -6,
+            one(TargetRule::NONLAND_PERMANENT),
+            &[Instruction::EXILE],
+        ),
     ],
     ..CardRules::EMPTY
 };

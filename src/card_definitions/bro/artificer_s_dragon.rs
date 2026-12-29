@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     activated: &[
         ActivatedAbility::untargeted(
-            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+            ActivationCost::mana(ManaCost::RED),
             &[Instruction::grow_group(
                 BattlefieldGroup::ControlledPermanents(&[ControlledPermanentFilter {
                     all_kinds: CREATURE_KIND | ARTIFACT_KIND,

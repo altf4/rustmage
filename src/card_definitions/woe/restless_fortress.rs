@@ -20,11 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 mode: AnimationTypeMode::AddCreature,
                 spec: &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Nightmare"]),
                     base: Some((1, 4)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
                 colors: Some(colors::WHITE | colors::BLACK),
                 base_size: None,

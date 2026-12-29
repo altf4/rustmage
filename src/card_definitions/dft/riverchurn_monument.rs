@@ -3,20 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(1))
-            },
+            ActivationCost::mana_and_tap(generic(1)),
             TargetPlan::up_to(2, TargetRule::PLAYER),
             &[Instruction::mill(PlayerSet::Targeted, 2)],
         ),
         ActivatedAbility {
             exhaust: true,
             ..ActivatedAbility::battlefield(
-                ActivationCost {
-                    tap: true,
-                    ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2]))
-                },
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2])),
                 TargetPlan::up_to(2, TargetRule::PLAYER),
                 &[Instruction::Mill(
                     PlayerSet::Targeted,

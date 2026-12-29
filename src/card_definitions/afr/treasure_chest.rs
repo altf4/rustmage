@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(generic(4))
-        },
+        ActivationCost::mana(generic(4)).with_self_sacrifice(),
         &[
             Instruction::RollDice(DiceRollSpec::D20),
             Instruction::IfDieResult {

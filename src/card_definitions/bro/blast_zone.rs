@@ -1,8 +1,5 @@
 const CHARGE: ActivatedAbility = ActivatedAbility::untargeted(
-    ActivationCost {
-        tap: true,
-        ..ActivationCost::mana(ManaCost::ZERO)
-    },
+    ActivationCost::mana_and_tap(ManaCost::ZERO),
     &[
         Instruction::ActivationXWithMinimum {
             symbols: 2,
@@ -21,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::TAP_COLORLESS,
         CHARGE,
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(3))
-            },
+            cost: ActivationCost::mana_and_tap(generic(3)).with_self_sacrifice(),
             program: &[Instruction::DestroyManaValueExactly {
                 kinds: u16::MAX,
                 excluded: LAND_KIND,

@@ -5,9 +5,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             CounterSubject::Targets,
         )],
     ),
-    activated: &[ActivatedAbility::cycling(ManaCost::with_symbols(
-        0,
-        &[ChoiceColor::Blue],
-    ))],
+    activated: &[ActivatedAbility::cycling(ManaCost::BLUE)],
     ..CardRules::EMPTY
 };

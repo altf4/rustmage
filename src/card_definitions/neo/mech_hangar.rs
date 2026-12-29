@@ -9,23 +9,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ])),
         })]),
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(3))
-            },
+            ActivationCost::mana_and_tap(generic(3)),
             one(TargetRule::Filtered {
                 base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::Subtype("Vehicle"),
             }),
             &[Instruction::animate(
                 Subject::Targets,
-                &AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
-                },
+                &AnimationSpec::artifact(AnimationDuration::EndOfTurn),
             )],
         ),
     ],

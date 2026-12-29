@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::SacrificeSource],
     )],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+        ActivationCost::mana(ManaCost::RED),
         &[
             Instruction::grow(Subject::Source, 1, 0),
             Instruction::schedule_next(TriggerStep::End, 0),

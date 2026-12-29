@@ -6,15 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::CopyCapturedActivatedAbility],
     )],
     activated: &[
-        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
-            production: &ManaProduction::colorless(2),
-            quality: &ManaQuality::restricted(ManaRestriction::AbilityActivation),
-        })]),
+        ActivatedAbility::TAP_TWO_COLORLESS_FOR_ACTIVATIONS,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(2))
-            },
+            ActivationCost::mana_and_tap(generic(2)),
             &[Instruction::CopyNextExhaustAbility { ability: 0 }],
         ),
     ],

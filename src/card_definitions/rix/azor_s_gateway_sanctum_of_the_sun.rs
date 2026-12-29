@@ -1,15 +1,11 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras::TRANSFORMING,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(1))
-        },
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(1)),
+        &[
             Instruction::draw(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileFromHandLinked,
@@ -29,7 +25,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Untap(Subject::Source),
             Instruction::TransformSource,
         ],
-        ..ABILITY
-    }],
+    )],
     ..CardRules::EMPTY
 };

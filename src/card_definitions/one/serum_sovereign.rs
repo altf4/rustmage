@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
             remove: Some((Some(CounterKind::Oil), 1)),
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
+            ..ActivationCost::mana(ManaCost::BLUE)
         },
         &[Instruction::draw(1), Instruction::scry(2)],
     )],

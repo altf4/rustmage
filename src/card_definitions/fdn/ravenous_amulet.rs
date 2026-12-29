@@ -6,9 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sorcery: true,
             ..ActivatedAbility::untargeted(
                 ActivationCost {
-                    tap: true,
                     additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
-                    ..ActivationCost::mana(generic(1))
+                    ..ActivationCost::mana_and_tap(generic(1))
                 },
                 &[
                     Instruction::draw(1),
@@ -17,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )
         },
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(4))
-            },
+            ActivationCost::mana_and_tap(generic(4)).with_self_sacrifice(),
             &[Instruction::LoseLife(
                 PlayerSet::Opponent,
                 AmountValue::SourceCounterQuantity(CounterKind::Soul),

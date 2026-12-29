@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::attacks(&[
             Instruction::MayPayManaPlusX {
-                cost: ManaCost::with_symbols(0, &[ChoiceColor::Red]),
+                cost: ManaCost::RED,
                 skip: 1,
             },
             Instruction::CreateTokensThenCleanup {

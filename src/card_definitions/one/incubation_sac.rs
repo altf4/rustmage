@@ -4,9 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         ..ActivatedAbility::untargeted(
             ActivationCost {
-                tap: true,
                 remove: Some((Some(CounterKind::Oil), 1)),
-                ..ActivationCost::mana(generic(4))
+                ..ActivationCost::mana_and_tap(generic(4))
             },
             &[Instruction::create_tokens(Card(6682), 1)],
         )

@@ -18,10 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::WHITE),
             one(TargetRule::YOUR_CREATURE),
             &[Instruction::RemoveAnyTargetCounters],
         )

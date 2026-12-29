@@ -1,7 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -9,34 +5,32 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            targets: one(object(PERMANENT_KINDS)),
-            program: &[Instruction::PreventDamageFromTargetsUntilNextTurn],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(0),
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            one(object(PERMANENT_KINDS)),
+            &[Instruction::PreventDamageFromTargetsUntilNextTurn],
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[
                 Instruction::animate(
                     Subject::Source,
                     &AnimationSpec {
-                        artifact: false,
                         creature_types: AnimationCreatureTypes::Named(&["Human", "Soldier"]),
                         base: Some((4, 4)),
                         keywords: Keywords::INDESTRUCTIBLE,
-                        duration: AnimationDuration::EndOfTurn,
+                        ..AnimationSpec::UNTIL_END_OF_TURN
                     },
                 ),
                 Instruction::PreventDamageToSourceThisTurn,
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(0),
-            program: &[Instruction::CreateEmblem(Card(17527))],
-            ..LOYALTY
-        },
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card(17527))],
+        ),
     ],
     ..CardRules::EMPTY
 };

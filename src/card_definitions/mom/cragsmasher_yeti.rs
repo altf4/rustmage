@@ -1,8 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Hand,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
     keywords: Keywords::TRAMPLE,
@@ -18,16 +13,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            discard: true,
-            ..ActivationCost::mana(generic(2))
-        },
+        origin: ActivationOrigin::Hand,
         cycling: true,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
-            SearchFilter::Subtype("Mountain"),
-            1,
-        ))],
-        ..ACTIVATION
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(generic(2))
+            },
+            &[Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::Subtype("Mountain"),
+                1,
+            ))],
+        )
     }],
     ..CardRules::EMPTY
 };

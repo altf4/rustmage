@@ -1,23 +1,19 @@
-const TAP: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        TAP,
-        ActivatedAbility {
-            cost: ActivationCost::mana(ManaCost::ZERO),
-            program: &[Instruction::animate(
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::ZERO),
+            &[Instruction::animate(
                 Subject::Source,
                 &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::All,
                     base: Some((4, 3)),
                     keywords: Keywords::VIGILANCE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
             )],
-            ..TAP
-        },
+        ),
     ],
     extras: &CardExtras {
         snow: true,

@@ -1,5 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 const VALUE: StatExpr = StatExpr {
     value: StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
     multiplier: 1,
@@ -25,9 +23,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        program: &[Instruction::Crew { minimum: 1 }],
-        ..ACTIVATION
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::ZERO,
+        &[Instruction::Crew { minimum: 1 }],
+    )],
     ..CardRules::EMPTY
 };

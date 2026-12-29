@@ -17,10 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         guard: ActivationGuard::SourceSolved,
         ..ActivatedAbility::battlefield(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue]))
-            },
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue]))
+                .with_self_sacrifice(),
             one(TargetRule::Filtered {
                 base: &TargetRule::ARTIFACT,
                 predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
@@ -30,11 +28,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::animate(
                     Subject::Targets,
                     &AnimationSpec {
-                        artifact: false,
                         creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
                         base: Some((0, 0)),
                         keywords: Keywords::FLYING,
-                        duration: AnimationDuration::Permanent,
+                        ..AnimationSpec::PERMANENT
                     },
                 ),
             ],

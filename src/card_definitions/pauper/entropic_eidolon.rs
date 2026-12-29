@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     )],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
-        },
+        ActivationCost::mana(ManaCost::BLACK).with_self_sacrifice(),
         one(TargetRule::PLAYER),
         &[
             Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),

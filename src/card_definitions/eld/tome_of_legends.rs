@@ -14,9 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     )],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
-            tap: true,
             remove: Some((Some(CounterKind::Page), 1)),
-            ..ActivationCost::mana(generic(1))
+            ..ActivationCost::mana_and_tap(generic(1))
         },
         &[Instruction::draw(1)],
     )],

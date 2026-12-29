@@ -9,23 +9,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         TAP_MANA,
         ActivatedAbility {
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 2,
-                mana_component: true,
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::ExilePermanentsForTargetManaValue { minimum: None },
-                    filter: SacrificeFilter {
-                        kinds: ARTIFACT_KIND,
-                        ..SacrificeFilter::OTHER_CREATURE
-                    },
-                }),
-                ..TAP_MANA.cost
-            },
-            targets: one(TargetRule::in_your_graveyard(ARTIFACT_KIND)),
-            program: &[Instruction::return_targets(ReturnSpec::OWNER)],
             sorcery: true,
-            ..TAP_MANA
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    additional: Some(AdditionalCost {
+                        kind: EffectChoiceKind::ExilePermanentsForTargetManaValue { minimum: None },
+                        filter: SacrificeFilter {
+                            kinds: ARTIFACT_KIND,
+                            ..SacrificeFilter::OTHER_CREATURE
+                        },
+                    }),
+                    ..ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::White]))
+                },
+                one(TargetRule::in_your_graveyard(ARTIFACT_KIND)),
+                &[Instruction::return_targets(ReturnSpec::OWNER)],
+            )
         },
     ],
     ..CardRules::EMPTY

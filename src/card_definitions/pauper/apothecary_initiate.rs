@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         &[
-            Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 1),
+            Instruction::may_pay_generic::<1>(1),
             Instruction::gain_life(1),
         ],
     )],

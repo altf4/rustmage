@@ -27,8 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::battlefield(
         ActivationCost {
             additional: Some(PAYMENT),
-            tap: true,
-            ..ActivationCost::mana(generic(3))
+            ..ActivationCost::mana_and_tap(generic(3))
         },
         TARGETS,
         &[Instruction::damage(2)],

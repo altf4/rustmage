@@ -10,31 +10,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::draw(1)],
     )],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(1),
-                &[Instruction::create_tokens(Card(5258), 1)],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-4),
-                &[Instruction::sacrifice(
-                    PlayerSet::Each,
-                    SacrificeFilter::CREATURE,
-                    2,
-                )],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-9),
-                &[Instruction::KeepOneOfEachPermanentType],
-            )
-        },
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(5258), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -4,
+            TargetPlan::NONE,
+            &[Instruction::sacrifice(
+                PlayerSet::Each,
+                SacrificeFilter::CREATURE,
+                2,
+            )],
+        ),
+        ActivatedAbility::loyalty(
+            -9,
+            TargetPlan::NONE,
+            &[Instruction::KeepOneOfEachPermanentType],
+        ),
     ],
     ..CardRules::EMPTY
 };

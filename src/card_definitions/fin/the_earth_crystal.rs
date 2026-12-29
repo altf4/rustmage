@@ -33,10 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: STATIC,
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green; 2]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(4, &[ChoiceColor::Green; 2])),
         TargetPlan::between(1, 2, TargetRule::YOUR_CREATURE),
         &[Instruction::DistributeCounters {
             total: AmountValue::Fixed(2),

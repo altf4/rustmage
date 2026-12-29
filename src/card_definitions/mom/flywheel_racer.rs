@@ -1,19 +1,12 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::VIGILANCE,
     activated: &[
         ActivatedAbility {
             guard: ActivationGuard::at_least(StatValue::Not(&StatValue::SourceNoncreature), 1),
-            cost: ActivationCost::TAP,
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            ..ACTIVATION
+            ..ActivatedAbility::TAP_ANY_COLOR
         },
-        ActivatedAbility {
-            program: &[Instruction::Crew { minimum: 1 }],
-            ..ACTIVATION
-        },
+        ActivatedAbility::untargeted(ActivationCost::ZERO, &[Instruction::Crew { minimum: 1 }]),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

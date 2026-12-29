@@ -1,25 +1,7 @@
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::loyalty(change),
-        targets,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
             TargetPlan::up_to(2, TargetRule::CREATURE),
             &[Instruction::put_counters(
@@ -28,14 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -2,
             TargetPlan::NONE,
             &[Instruction::SearchLibraryAndOrGraveyardToBattlefield(
                 SearchFilter::Name("Sunlit Hoplite"),
             )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -8,
             TargetPlan::NONE,
             &[Instruction::affect_group(

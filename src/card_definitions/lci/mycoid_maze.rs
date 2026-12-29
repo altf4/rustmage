@@ -1,15 +1,10 @@
-const GREEN_MANA: ActivatedAbility = ActivatedAbility::TAP_GREEN;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        GREEN_MANA,
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
-            },
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        ActivatedAbility::TAP_GREEN,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(4),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
@@ -19,8 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::BottomRandom,
                 },
             ))],
-            ..GREEN_MANA
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

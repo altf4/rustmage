@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(generic(2))
-        },
+        ActivationCost::mana(generic(2)).with_self_sacrifice(),
         one(TargetRule::Any),
         &[Instruction::damage_amount(
             AmountValue::SourceCounterQuantity(CounterKind::Charge),

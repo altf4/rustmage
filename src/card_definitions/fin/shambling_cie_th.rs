@@ -12,13 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         &[
-            Instruction::may_pay(
-                &[ResolutionCost::mana(ManaCost::with_symbols(
-                    0,
-                    &[ChoiceColor::Black],
-                ))],
-                1,
-            ),
+            Instruction::may_pay(&[ResolutionCost::mana(ManaCost::BLACK)], 1),
             Instruction::ReturnSourceToHand(TargetZone::Graveyard),
         ],
     )],

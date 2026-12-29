@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::TRAMPLE,
     activated: &[
         ActivatedAbility::untargeted(
-            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+            ActivationCost::mana(ManaCost::RED),
             &[Instruction::grow(Subject::Source, 1, -1)],
         ),
         ActivatedAbility::untargeted(

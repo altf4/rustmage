@@ -1,8 +1,4 @@
 const PLAYER_TARGET: TargetPlan = one(TargetRule::PLAYER);
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -14,19 +10,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[Instruction::TargetStatsUntilNextTurn {
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::TargetStatsUntilNextTurn {
                 power: -3,
                 toughness: 0,
             }],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-2),
-            targets: PLAYER_TARGET,
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            PLAYER_TARGET,
+            &[
                 Instruction::mill(PlayerSet::Targeted, 3),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::Stat(StatValue::LargestGraveyard),
@@ -37,12 +32,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Skip(1),
                 Instruction::draw(1),
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(0),
-            targets: PLAYER_TARGET,
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            PLAYER_TARGET,
+            &[
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,
                 },
@@ -54,8 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     }),
                 ),
             ],
-            ..LOYALTY
-        },
+        ),
     ],
     extras: &CardExtras {
         phyrexian_spell_symbols: &[PhyrexianSymbol::Mono(ChoiceColor::Blue)],

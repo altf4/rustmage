@@ -13,11 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green; 2]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Green; 2]))
+                .with_self_sacrifice(),
             &[
                 Instruction::MaySacrificeAnyNumber(SacrificeFilter::LAND),
                 Instruction::SearchScaled {

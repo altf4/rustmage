@@ -1,15 +1,10 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            targets: TargetPlan::up_to(2, TargetRule::CREATURE),
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(2, TargetRule::CREATURE),
+            &[
                 Instruction::DistributeCounters {
                     total: AmountValue::Fixed(2),
                     kind: CounterKind::PlusOne,
@@ -19,22 +14,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::TRAMPLE,
                 },
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-3),
-            targets: TargetPlan::Groups(&[
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::YOUR_CREATURE),
                 TargetSpec::one(TargetRule::CREATURE_OR_PLANESWALKER),
             ]),
-            program: &[Instruction::power_damage(&[0], 1)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-5),
-            program: &[Instruction::ChooseOutsideCreatureCard],
-            ..LOYALTY
-        },
+            &[Instruction::power_damage(&[0], 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -5,
+            TargetPlan::NONE,
+            &[Instruction::ChooseOutsideCreatureCard],
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 4,

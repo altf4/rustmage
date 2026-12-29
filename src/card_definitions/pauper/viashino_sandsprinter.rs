@@ -5,9 +5,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::EACH_END_STEP,
         &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
     )],
-    activated: &[ActivatedAbility::cycling(ManaCost::with_symbols(
-        0,
-        &[ChoiceColor::Red],
-    ))],
+    activated: &[ActivatedAbility::cycling(ManaCost::RED)],
     ..CardRules::EMPTY
 };

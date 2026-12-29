@@ -10,24 +10,6 @@ const RIOT_MANA: ManaProduction = ManaProduction::Tagged {
     },
 };
 
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::loyalty(amount),
-        targets,
-        program,
-        sorcery: true,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -35,8 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(1, TargetPlan::NONE, &[Instruction::AddMana(RIOT_MANA)]),
-        loyalty(
+        ActivatedAbility::loyalty(1, TargetPlan::NONE, &[Instruction::AddMana(RIOT_MANA)]),
+        ActivatedAbility::loyalty(
             -3,
             TargetPlan::NONE,
             &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
@@ -50,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ))],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -8,
             TargetPlan::NONE,
             &[Instruction::CreateEmblem(Card::from_catalogue_id(11426))],

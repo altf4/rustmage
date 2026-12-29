@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 2,
-            ..ManaCost::ZERO
-        }),
+        kicker_cost: Some(generic(2)),
 
         ..CardExtras::EMPTY
     },

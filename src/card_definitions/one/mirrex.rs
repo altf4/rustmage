@@ -1,23 +1,15 @@
-const TAP: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        TAP,
+        ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility {
             guard: ActivationGuard::at_least(StatValue::SourceEnteredThisTurn, 1),
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            ..TAP
+            ..ActivatedAbility::TAP_ANY_COLOR
         },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                ..TAP.cost
-            },
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(6677), 1)],
-            ..TAP
-        },
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(generic(3)),
+            &[Instruction::create_tokens(Card::from_catalogue_id(6677), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

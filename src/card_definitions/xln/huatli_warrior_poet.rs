@@ -1,21 +1,4 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        cost: ActivationCost::loyalty(amount),
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        targets,
-        program,
-        sorcery: true,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }
-}
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -24,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
             TargetPlan::NONE,
             &[Instruction::GainLife(
@@ -32,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
             )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             0,
             TargetPlan::NONE,
             &[Instruction::create_tokens(
@@ -40,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             0,
             TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
             &[

@@ -16,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )
         },
         ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
+            ActivationCost::ZERO.with_self_sacrifice(),
             &[Instruction::AddMana(ManaProduction::colored(
                 ChoiceColor::Green,
                 2,

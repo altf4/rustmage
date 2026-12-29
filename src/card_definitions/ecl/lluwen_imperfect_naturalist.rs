@@ -36,8 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::Discard,
                 filter: SacrificeFilter::LAND,
             }),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green; 3]))
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Green; 3]))
         },
         &[Instruction::CreateTokens {
             players: PlayerSet::Controller,

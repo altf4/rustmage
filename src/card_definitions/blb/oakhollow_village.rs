@@ -1,5 +1,3 @@
-const TAP: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
-
 const fn subtype(name: &'static str) -> BattlefieldFilter {
     BattlefieldFilter {
         subtype: Some(name),
@@ -10,21 +8,14 @@ const fn subtype(name: &'static str) -> BattlefieldFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        TAP,
-        ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::colored(ChoiceColor::Green, 1),
-                quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),
-            })],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                mana_component: true,
-                ..TAP.cost
-            },
-            program: &[Instruction::AffectBattlefieldGroup {
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::colored(ChoiceColor::Green, 1),
+            quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),
+        })]),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::GREEN),
+            &[Instruction::AffectBattlefieldGroup {
                 group: BattlefieldGroup::Matching(&[
                     subtype("Frog"),
                     subtype("Rabbit"),
@@ -38,8 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remember: false,
                 },
             }],
-            ..TAP
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

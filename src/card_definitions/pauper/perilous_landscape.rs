@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::TAP
-            },
+            ActivationCost::TAP.with_self_sacrifice(),
             &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::AllOf(&[
                     SearchFilter::BasicLand,

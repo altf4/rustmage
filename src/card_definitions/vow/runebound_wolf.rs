@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Red]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Red])),
         one(TargetRule::OPPONENT),
         &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::CountUnion(&[

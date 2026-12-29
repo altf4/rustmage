@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility::crew::<3>(),
-        ActivatedAbility::cycling(ManaCost::with_symbols(0, &[ChoiceColor::White])),
+        ActivatedAbility::cycling(ManaCost::WHITE),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

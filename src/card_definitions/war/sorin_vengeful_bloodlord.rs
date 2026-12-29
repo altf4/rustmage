@@ -1,25 +1,7 @@
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::loyalty(amount),
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
             one(TargetRule::Union(&[
                 TargetRule::PLAYER,
@@ -27,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ])),
             &[Instruction::damage(1)],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             0,
             one(TargetRule::ManaValueExactly {
                 base: &TargetRule::in_your_graveyard(CREATURE_KIND),

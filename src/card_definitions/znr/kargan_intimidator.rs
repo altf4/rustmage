@@ -1,8 +1,3 @@
-const MODE: ActivatedAbility = ActivatedAbility {
-    once_per_turn: true,
-    ..ActivatedAbility::untargeted(ActivationCost::mana(generic(1)), &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     static_groups: &[StaticAbilityGroup {
@@ -15,28 +10,37 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            program: &[Instruction::grow(Subject::Source, 1, 1)],
-            ..MODE
+            once_per_turn: true,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(generic(1)),
+                &[Instruction::grow(Subject::Source, 1, 1)],
+            )
         },
         ActivatedAbility {
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::ChangeCreatureTypesUntilEndTurn {
-                subject: Subject::Targets,
-                types: &["Coward"],
-                additional: false,
-            }],
-            ..MODE
+            once_per_turn: true,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana(generic(1)),
+                one(TargetRule::CREATURE),
+                &[Instruction::ChangeCreatureTypesUntilEndTurn {
+                    subject: Subject::Targets,
+                    types: &["Coward"],
+                    additional: false,
+                }],
+            )
         },
         ActivatedAbility {
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::PERMANENT,
-                predicate: &TargetPredicate::Subtype("Warrior"),
-            }),
-            program: &[Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::TRAMPLE,
-            }],
-            ..MODE
+            once_per_turn: true,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana(generic(1)),
+                one(TargetRule::Filtered {
+                    base: &TargetRule::PERMANENT,
+                    predicate: &TargetPredicate::Subtype("Warrior"),
+                }),
+                &[Instruction::GrantKeywords {
+                    subject: Subject::Targets,
+                    keywords: Keywords::TRAMPLE,
+                }],
+            )
         },
     ],
     ..CardRules::EMPTY

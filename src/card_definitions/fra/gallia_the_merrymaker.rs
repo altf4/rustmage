@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })],
     }],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
         one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::EnteredBattlefieldThisTurn,

@@ -11,8 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Named(&["Robot"]),
                 base: Some((0, 0)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::Permanent,
+                ..AnimationSpec::PERMANENT
             }),
         ],
     }],

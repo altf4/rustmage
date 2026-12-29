@@ -8,9 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })]),
         ActivatedAbility::battlefield(
             ActivationCost {
-                tap: true,
                 exile_self: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(
                     0,
                     &[ChoiceColor::Blue, ChoiceColor::Green],
                 ))

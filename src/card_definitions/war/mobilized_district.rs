@@ -1,5 +1,3 @@
-const TAP: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -13,21 +11,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        TAP,
-        ActivatedAbility {
-            cost: ActivationCost::mana(generic(4)),
-            program: &[Instruction::animate(
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(4)),
+            &[Instruction::animate(
                 Subject::Source,
                 &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Named(&["Citizen"]),
                     base: Some((3, 3)),
                     keywords: Keywords::VIGILANCE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
             )],
-            ..TAP
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

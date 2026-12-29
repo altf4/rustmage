@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         1,
     )])],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(2))
-        },
+        ActivationCost::mana_and_tap(generic(2)),
         one(TargetRule::Filtered {
             base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Token,

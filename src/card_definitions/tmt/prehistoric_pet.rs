@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         guard: ActivationGuard::OwnTurn,
         ..ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::White])),
             one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
             &[Instruction::RETURN_TO_HAND],
         )

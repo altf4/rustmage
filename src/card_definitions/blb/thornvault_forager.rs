@@ -7,33 +7,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
         TAP_ABILITY,
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::Forage,
                     filter: SacrificeFilter::ANY,
                 }),
-                ..TAP_ABILITY.cost
+                ..ActivationCost::TAP
             },
-            program: &[Instruction::AddMana(ManaProduction::Combination {
+            &[Instruction::AddMana(ManaProduction::Combination {
                 mask: colors::ALL,
                 amount: 2,
             })],
-            ..TAP_ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: GREEN,
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost {
                 generic: 3,
-                mana_component: true,
-                ..TAP_ABILITY.cost
-            },
-            program: &[Instruction::search(SearchSpec::reveal_to_hand(
+                colored: GREEN,
+            }),
+            &[Instruction::search(SearchSpec::reveal_to_hand(
                 SearchFilter::Subtype("Squirrel"),
                 1,
             ))],
-            ..TAP_ABILITY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

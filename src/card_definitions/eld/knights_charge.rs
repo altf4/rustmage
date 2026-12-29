@@ -8,13 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::lose_and_gain_life(1)],
     )],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(
-                6,
-                &[ChoiceColor::White, ChoiceColor::Black],
-            ))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(
+            6,
+            &[ChoiceColor::White, ChoiceColor::Black],
+        ))
+        .with_self_sacrifice(),
         &[Instruction::ReturnCreatureSubtypeFromGraveyard("Knight")],
     )],
     ..CardRules::EMPTY

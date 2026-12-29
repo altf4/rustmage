@@ -1,25 +1,15 @@
-const TAP: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        TAP,
-        ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::colored(ChoiceColor::White, 1),
-                quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),
-            })],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 1,
-                mana_component: true,
-                sacrifice: true,
-                ..TAP.cost
-            },
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::colored(ChoiceColor::White, 1),
+            quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),
+        })]),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::White]))
+                .with_self_sacrifice(),
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(6),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
@@ -34,8 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::BottomRandom,
                 },
             ))],
-            ..TAP
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

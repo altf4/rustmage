@@ -1,4 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -18,12 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             source_counter: None,
         })],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(3))
-        },
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(3)),
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(3),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
@@ -36,7 +32,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remainder: LibraryRemainder::BottomRandom,
             },
         ))],
-        ..ACTIVATION
-    }],
+    )],
     ..CardRules::EMPTY
 };

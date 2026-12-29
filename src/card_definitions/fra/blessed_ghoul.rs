@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     keywords: Keywords::LIFELINK,
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::White])],
+        cost_alternatives: &[ManaCost::WHITE],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

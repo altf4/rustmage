@@ -1,10 +1,5 @@
 // Complete Oracle and pinned XMage behavior; admission awaits gameplay validation.
-const fn loyalty(amount: i32) -> ActivationCost {
-    ActivationCost {
-        loyalty: Some(amount),
-        ..ActivationCost::ZERO
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -30,33 +25,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })],
     }],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                loyalty(1),
-                &[
-                    Instruction::draw(2),
-                    Instruction::If {
-                        guard: StepGuard::CommittedCrimeThisTurn,
-                        skip: 2,
-                    },
-                    Instruction::discard(1),
-                    Instruction::Skip(1),
-                    Instruction::discard(2),
-                ],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                loyalty(-1),
-                &[Instruction::create_tokens(Card(5474), 1)],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(loyalty(-5), &[Instruction::CopyOtherControlledNonlands])
-        },
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[
+                Instruction::draw(2),
+                Instruction::If {
+                    guard: StepGuard::CommittedCrimeThisTurn,
+                    skip: 2,
+                },
+                Instruction::discard(1),
+                Instruction::Skip(1),
+                Instruction::discard(2),
+            ],
+        ),
+        ActivatedAbility::loyalty(
+            -1,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(5474), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -5,
+            TargetPlan::NONE,
+            &[Instruction::CopyOtherControlledNonlands],
+        ),
     ],
     ..CardRules::EMPTY
 };

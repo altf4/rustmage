@@ -8,20 +8,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         TAP,
-        ActivatedAbility {
-            cost: ActivationCost {
-                sacrifice: true,
-                ..TAP.cost
-            },
-            program: &[Instruction::DestroyManaValueExactly {
+        ActivatedAbility::untargeted(
+            ActivationCost::TAP.with_self_sacrifice(),
+            &[Instruction::DestroyManaValueExactly {
                 kinds: u16::MAX,
                 excluded: LAND_KIND,
                 amount: AmountValue::SourceCounterQuantity(CounterKind::Oil),
             }],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 sacrifice: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::RemovePermanentCounters {
@@ -31,12 +27,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     filter: SacrificeFilter::ANY,
                 }),
-                ..TAP.cost
+                ..ActivationCost::TAP
             },
-            targets: one(TargetRule::Any),
-            program: &[Instruction::damage(10)],
-            ..TAP
-        },
+            one(TargetRule::Any),
+            &[Instruction::damage(10)],
+        ),
     ],
     ..CardRules::EMPTY
 };

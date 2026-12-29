@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 own_turn: false,
             },
             &[
-                Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
+                Instruction::may_pay_generic::<2>(1),
                 Instruction::ScheduleSacrificedArtifactCopy { ability: 1 },
             ],
         ),
@@ -18,10 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
     ],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(generic(2))
-        },
+        ActivationCost::mana(generic(2)).with_self_sacrifice(),
         &[Instruction::draw(1)],
     )],
     ..CardRules::EMPTY

@@ -5,8 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..ActivatedAbility::untargeted(
             ActivationCost {
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
-                tap: true,
-                ..ActivationCost::mana(generic(2))
+                ..ActivationCost::mana_and_tap(generic(2))
             },
             &[Instruction::SearchSacrificedCreatureTypeAndManaValue { increment: 1 }],
         )

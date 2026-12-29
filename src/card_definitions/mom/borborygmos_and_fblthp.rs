@@ -1,5 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
     triggers: &[
@@ -22,13 +20,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })],
         },
     ],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
-        program: &[Instruction::PutSourceInLibrary {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
+        &[Instruction::PutSourceInLibrary {
             origin: crate::engine::Zone::Battlefield,
             position: LibraryPosition::FromTop(3),
         }],
-        ..ACTIVATION
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     extras: &CardExtras {
         guarded_graveyard_alternative: Some(GuardedGraveyardAlternative {
-            mana: ManaCost::with_symbols(0, &[ChoiceColor::Blue]),
+            mana: ManaCost::BLUE,
             condition: StatValue::Count(CountFilter {
                 subtype: Some("Giant"),
                 ..CountFilter::controlled(0)

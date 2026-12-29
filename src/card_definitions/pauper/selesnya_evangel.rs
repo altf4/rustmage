@@ -6,8 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::TapPermanents(1),
                 filter: SacrificeFilter::CREATURE,
             }),
-            tap: true,
-            ..ActivationCost::mana(generic(1))
+            ..ActivationCost::mana_and_tap(generic(1))
         },
         &[Instruction::create_tokens(Card::from_catalogue_id(6979), 1)],
     )],

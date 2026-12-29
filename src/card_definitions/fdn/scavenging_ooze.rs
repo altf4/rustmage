@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green])),
+        ActivationCost::mana(ManaCost::GREEN),
         one(TargetRule::graveyard(0, TargetRelation::Any)),
         &[
             Instruction::exile_checking_type(CREATURE_KIND),

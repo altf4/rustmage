@@ -1,15 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
+            TargetPlan::NONE,
             &[Instruction::create_tapped_tokens(
                 Card::from_catalogue_id(6972),
                 1,
             )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -1,
+            TargetPlan::NONE,
             &[
                 Instruction::MayPayGenericX {
                     maximum: None,
@@ -27,8 +29,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 )),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -7,
+            TargetPlan::NONE,
             &[Instruction::CreateEmblem(Card::from_catalogue_id(6983))],
         ),
     ],
@@ -38,17 +41,3 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
-
-const fn loyalty(change: i32, program: &'static [Instruction]) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost::loyalty(change),
-        targets: TargetPlan::NONE,
-        program,
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: Some("Goblin"),
                 ..SacrificeFilter::ANY
             })),
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
+            ..ActivationCost::mana(ManaCost::BLACK)
         },
         &[Instruction::grow(Subject::Source, 2, 2)],
     )],

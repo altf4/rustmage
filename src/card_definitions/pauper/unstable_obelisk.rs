@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(7))
-            },
+            ActivationCost::mana_and_tap(generic(7)).with_self_sacrifice(),
             one(TargetRule::PERMANENT),
             &[Instruction::DESTROY],
         ),

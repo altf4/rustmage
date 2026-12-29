@@ -4230,6 +4230,13 @@ pub enum DisguiseCostModifier {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaCost {
+    /// The cost of one printed mana symbol.
+    pub const WHITE: Self = Self::with_symbols(0, &[ChoiceColor::White]);
+    pub const BLUE: Self = Self::with_symbols(0, &[ChoiceColor::Blue]);
+    pub const BLACK: Self = Self::with_symbols(0, &[ChoiceColor::Black]);
+    pub const RED: Self = Self::with_symbols(0, &[ChoiceColor::Red]);
+    pub const GREEN: Self = Self::with_symbols(0, &[ChoiceColor::Green]);
+
     /// A generic amount followed by the printed colored symbols. Repeat
     /// a color for each symbol of that color in the cost.
     pub const fn with_symbols(generic: u32, symbols: &[ChoiceColor]) -> Self {
@@ -10927,6 +10934,13 @@ impl Instruction {
         }
     }
 
+    pub const fn may_pay_generic<const N: u16>(skip: usize) -> Self {
+        Self::may_pay(
+            const { &[ResolutionCost::generic(AmountValue::Fixed(N))] },
+            skip,
+        )
+    }
+
     pub const fn may_pay(costs: &'static [ResolutionCost], skip: usize) -> Self {
         Self::MayPayCosts {
             payer: PlayerSet::Controller,
@@ -16156,10 +16170,7 @@ impl TriggeredAbility {
         },
         &[
             Instruction::MayPayManaAlternatives {
-                costs: &[
-                    ManaCost::with_symbols(0, &[ChoiceColor::White]),
-                    ManaCost::with_symbols(0, &[ChoiceColor::Black]),
-                ],
+                costs: &[ManaCost::WHITE, ManaCost::BLACK],
                 skip: 1,
             },
             Instruction::drain_life(1),
@@ -16211,6 +16222,22 @@ impl ActivationCost {
             colored: mana.colored,
             mana_component: true,
             ..Self::ZERO
+        }
+    }
+
+    pub const fn mana_and_tap(mana: ManaCost) -> Self {
+        Self {
+            tap: true,
+            ..Self::mana(mana)
+        }
+    }
+
+    /// Add a sacrifice of this ability's own source to the activation cost.
+    /// A choice of what to sacrifice belongs in the additional cost instead.
+    pub const fn with_self_sacrifice(self) -> Self {
+        Self {
+            sacrifice: true,
+            ..self
         }
     }
 
@@ -16511,6 +16538,46 @@ impl ActivatedAbility {
         }
     }
 
+    pub const fn loyalty(
+        change: i32,
+        targets: TargetPlan,
+        program: &'static [Instruction],
+    ) -> Self {
+        Self {
+            sorcery: true,
+            ..Self::battlefield(ActivationCost::loyalty(change), targets, program)
+        }
+    }
+
+    /// Station taps another creature as a cost. Its power is recorded at payment.
+    pub const STATION: Self = Self {
+        sorcery: true,
+        ..Self::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::TapPermanents(1),
+                    filter: SacrificeFilter::OTHER_CREATURE,
+                }),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::Charge,
+                amount: AmountValue::TappedCostCreaturePower,
+            }],
+        )
+    };
+
+    /// The usual Food ability, specified explicitly by the printing or grant.
+    pub const FOOD: Self = Self::untargeted(
+        ActivationCost::mana_and_tap(ManaCost {
+            generic: 2,
+            ..ManaCost::ZERO
+        })
+        .with_self_sacrifice(),
+        &[Instruction::gain_life(3)],
+    );
+
     pub const fn equip(mana: ManaCost) -> Self {
         Self::equip_to(mana, TargetRule::YOUR_CREATURE)
     }
@@ -16595,6 +16662,31 @@ impl ActivatedAbility {
         Self::tap(&[Instruction::AddMana(ManaProduction::any_color(1))]);
     pub const TAP_CHOSEN_COLOR: Self =
         Self::tap(&[Instruction::AddMana(ManaProduction::ChosenColor(1))]);
+
+    pub const TAP_TWO_COLORLESS: Self =
+        Self::tap(&[Instruction::AddMana(ManaProduction::colorless(2))]);
+    pub const TAP_ANY_COLOR_FOR_CREATURE_SPELL: Self =
+        Self::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::any_color(1),
+            quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),
+        })]);
+    pub const TAP_ANY_COLOR_FOR_CHOSEN_CREATURE_SPELL: Self =
+        Self::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::any_color(1),
+            quality: &ManaQuality::restricted(ManaRestriction::ChosenCreatureSpell),
+        })]);
+    pub const TAP_TWO_COLORLESS_FOR_ACTIVATIONS: Self =
+        Self::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::colorless(2),
+            quality: &ManaQuality::restricted(ManaRestriction::AbilityActivation),
+        })]);
+    pub const TAP_TWO_COLORLESS_FOR_ARTIFACTS: Self =
+        Self::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::colorless(2),
+            quality: &ManaQuality::restricted(
+                ManaRestriction::ArtifactSpellOrBattlefieldArtifactActivation,
+            ),
+        })]);
 
     /// One mana from the listed colors. The constant mask allows the
     /// instruction slice to live with the card's other static rules.

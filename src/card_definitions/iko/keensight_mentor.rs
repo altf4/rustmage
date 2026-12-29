@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::White])),
         &[Instruction::put_group_counters(
             BattlefieldGroup::Creatures(&[CreatureFilter {
                 keyword: Keywords::VIGILANCE,

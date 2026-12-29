@@ -8,9 +8,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )),
         program: &[Instruction::may(1), Instruction::RETURN_TO_HAND],
     }],
-    activated: &[ActivatedAbility::ninjutsu(ManaCost::with_symbols(
-        0,
-        &[ChoiceColor::Blue],
-    ))],
+    activated: &[ActivatedAbility::ninjutsu(ManaCost::BLUE)],
     ..CardRules::EMPTY
 };

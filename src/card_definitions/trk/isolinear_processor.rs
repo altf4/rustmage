@@ -1,23 +1,13 @@
 // Official release notes: artifact source includes cards and spells in any zone.
-const TAP: ActivationCost = ActivationCost::TAP;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::colorless(1),
+            quality: &ManaQuality::restricted(ManaRestriction::ArtifactSpellOrArtifactActivation),
+        })]),
         ActivatedAbility::untargeted(
-            TAP,
-            &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::colorless(1),
-                quality: &ManaQuality::restricted(
-                    ManaRestriction::ArtifactSpellOrArtifactActivation,
-                ),
-            })],
-        ),
-        ActivatedAbility::untargeted(
-            ActivationCost {
-                generic: 2,
-                mana_component: true,
-                ..TAP
-            },
+            ActivationCost::mana_and_tap(generic(2)),
             &[Instruction::draw(1), Instruction::discard(1)],
         ),
     ],

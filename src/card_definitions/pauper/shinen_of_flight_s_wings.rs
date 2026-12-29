@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..ActivatedAbility::battlefield(
             ActivationCost {
                 discard: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
+                ..ActivationCost::mana(ManaCost::BLUE)
             },
             one(TargetRule::CREATURE),
             &[Instruction::GrantKeywords {

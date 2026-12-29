@@ -1,14 +1,9 @@
-const TAP: ActivationCost = ActivationCost::TAP;
-const PAID_TAP: ActivationCost = ActivationCost {
-    generic: 1,
-    mana_component: true,
-    ..TAP
-};
+const PAID_TAP: ActivationCost = ActivationCost::mana_and_tap(generic(1));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        ActivatedAbility::untargeted(TAP, &[Instruction::AddMana(ManaProduction::colorless(1))]),
+        ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility::untargeted(
             PAID_TAP,
             &[Instruction::AddMana(ManaProduction::any_color(1))],

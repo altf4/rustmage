@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility::untargeted(
-            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White])),
+            ActivationCost::mana(ManaCost::WHITE),
             &[Instruction::PreventNextSourceDamageToController {
                 color: Some(ChoiceColor::Red),
             }],

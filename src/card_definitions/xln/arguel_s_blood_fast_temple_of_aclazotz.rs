@@ -1,16 +1,13 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras::TRANSFORMING,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             life: 2,
             ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
         },
-        program: &[Instruction::draw(1)],
-        ..ABILITY
-    }],
+        &[Instruction::draw(1)],
+    )],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::InterveningIf {
             guard: StepGuard::at_most(StatValue::ControllerLife, 5),

@@ -9,10 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Subject::Targets,
                 &AnimationSpec {
                     artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
                     base: Some((0, 0)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::Permanent,
+                    ..AnimationSpec::PERMANENT
                 },
             ),
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 4),

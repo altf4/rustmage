@@ -9,13 +9,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             controller_damage: 3,
         }],
     }],
-    activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::mana(generic(2))
-        },
-        &[Instruction::gain_life(3)],
-    )],
+    activated: &[ActivatedAbility::FOOD],
     ..CardRules::EMPTY
 };

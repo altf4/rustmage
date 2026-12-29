@@ -1,35 +1,30 @@
-const COLORLESS: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        COLORLESS,
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 1,
-                ..COLORLESS.cost
+                ..ActivationCost::TAP
             },
-            program: &[Instruction::AddMana(ManaProduction::colored(
+            &[Instruction::AddMana(ManaProduction::colored(
                 ChoiceColor::Blue,
                 1,
             ))],
-            ..COLORLESS
-        },
+        ),
         ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 1, 0, 0, 0, 0],
-                mana_component: true,
-                additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                    subtype: Some("Desert"),
-                    ..SacrificeFilter::ANY
-                })),
-                ..COLORLESS.cost
-            },
-            targets: one(TargetRule::PLAYER),
-            program: &[Instruction::mill(PlayerSet::Targeted, 4)],
             sorcery: false,
-            ..COLORLESS
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                        subtype: Some("Desert"),
+                        ..SacrificeFilter::ANY
+                    })),
+                    ..ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Blue]))
+                },
+                one(TargetRule::PLAYER),
+                &[Instruction::mill(PlayerSet::Targeted, 4)],
+            )
         },
     ],
     ..CardRules::EMPTY

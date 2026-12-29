@@ -3,9 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Always,
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
-            tap: true,
             exile_self: true,
-            ..ActivationCost::mana(generic(5))
+            ..ActivationCost::mana_and_tap(generic(5))
         },
         &[
             Instruction::ShuffleGraveyardIntoLibraryCount {

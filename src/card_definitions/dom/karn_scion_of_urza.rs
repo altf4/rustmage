@@ -5,31 +5,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(1),
-                &[Instruction::OpponentChoosesRevealedTopTwo(
-                    CounterKind::Silver,
-                )],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-1),
-                &[Instruction::ReturnOwnedCounteredExileToHand(
-                    CounterKind::Silver,
-                )],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-2),
-                &[Instruction::create_tokens(Card(5345), 1)],
-            )
-        },
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::OpponentChoosesRevealedTopTwo(
+                CounterKind::Silver,
+            )],
+        ),
+        ActivatedAbility::loyalty(
+            -1,
+            TargetPlan::NONE,
+            &[Instruction::ReturnOwnedCounteredExileToHand(
+                CounterKind::Silver,
+            )],
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(5345), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -3,18 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
     activated: &[
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::White])),
             one(TargetRule::OTHER_CREATURE),
             &[Instruction::BlinkUntilEndStep { under_owner: true }],
         ),
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::White])),
             one(TargetRule::OTHER_CREATURE),
             &[
                 Instruction::ExertCost,

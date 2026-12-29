@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::create_tokens(Card::from_catalogue_id(5249), 1)],
     )],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(1))
-        },
+        ActivationCost::mana_and_tap(generic(1)),
         &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,

@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             quality: &ManaQuality::restricted(ManaRestriction::SpellManaValueAtLeastOrX(5)),
         })]),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::BLUE),
             &[Instruction::draw(1), Instruction::discard(1)],
         ),
     ],

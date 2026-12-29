@@ -1,43 +1,31 @@
-const TAP: ActivatedAbility = ActivatedAbility::tap(&[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost::DISCARD),
-                ..TAP.cost
+                ..ActivationCost::TAP
             },
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(8985), 1)],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..TAP.cost
-            },
-            program: &[Instruction::Mill(
+            &[Instruction::create_tokens(Card::from_catalogue_id(8985), 1)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(generic(1)),
+            &[Instruction::Mill(
                 PlayerSet::Opponent,
                 MillAmount::Amount(AmountValue::Stat(StatValue::LifeGainedThisTurn)),
             )],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 4,
-                mana_component: true,
-                ..TAP.cost
-            },
-            targets: TargetPlan::exactly(
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(generic(4)),
+            TargetPlan::exactly(
                 4,
                 TargetRule::Grouped {
                     base: &TargetRule::graveyard(0, TargetRelation::Any),
                     constraint: TargetGroupConstraint::SameGraveyard,
                 },
             ),
-            program: &[Instruction::EXILE, Instruction::draw(1)],
-            ..TAP
-        },
+            &[Instruction::EXILE, Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

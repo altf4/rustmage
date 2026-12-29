@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         ),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(4))
-            },
+            ActivationCost::mana_and_tap(generic(4)),
             &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::AllOf(&[
                     SearchFilter::Subtype("Rebel"),

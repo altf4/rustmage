@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(generic(10))
-        },
+        ActivationCost::mana(generic(10)).with_self_sacrifice(),
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Any),
             TargetSpec::one(TargetRule::PLAYER),

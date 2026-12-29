@@ -20,11 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::animate(
             Subject::Targets,
             &AnimationSpec {
-                artifact: false,
                 creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
                 base: Some((3, 3)),
                 keywords: Keywords::HASTE,
-                duration: AnimationDuration::Permanent,
+                ..AnimationSpec::PERMANENT
             },
         )],
     }],

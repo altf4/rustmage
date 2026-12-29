@@ -2,26 +2,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
     activated: &[
+        ActivatedAbility::TAP_WHITE,
         ActivatedAbility {
-            cost: ActivationCost::TAP,
-            program: &[Instruction::AddMana(ManaProduction::colored(
-                ChoiceColor::White,
-                1,
-            ))],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::White]))
-            },
-            program: &[Instruction::Discover(AmountValue::Fixed(4))],
             sorcery: true,
-            ..ABILITY
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(4, &[ChoiceColor::White]))
+                    .with_self_sacrifice(),
+                &[Instruction::Discover(AmountValue::Fixed(4))],
+            )
         },
     ],
     ..CardRules::EMPTY
 };
-
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);

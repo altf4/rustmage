@@ -10,34 +10,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::WeakenDeclaredAttacker(-5)],
     )],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(1),
-                &[
-                    Instruction::EnsureJaceToken,
-                    Instruction::EmpowerJace(AmountValue::Stat(StatValue::Count(CountFilter {
-                        subtype: Some("Island"),
-                        ..CountFilter::controlled(0)
-                    }))),
-                ],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-3),
-                &[Instruction::ScheduleOpponentAttackUntilNextTurn { ability: 0 }],
-            )
-        },
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[
+                Instruction::EnsureJaceToken,
+                Instruction::EmpowerJace(AmountValue::Stat(StatValue::Count(CountFilter {
+                    subtype: Some("Island"),
+                    ..CountFilter::controlled(0)
+                }))),
+            ],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            TargetPlan::NONE,
+            &[Instruction::ScheduleOpponentAttackUntilNextTurn { ability: 0 }],
+        ),
         ActivatedAbility {
             guard: ActivationGuard::ControlledPlaneswalkerSubtypeLoyaltyAtLeast {
                 subtype: "Jace",
                 minimum: 25,
             },
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(0),
+            ..ActivatedAbility::loyalty(
+                0,
+                TargetPlan::NONE,
                 &[Instruction::ExileOpponentLibrariesExceptBottom],
             )
         },

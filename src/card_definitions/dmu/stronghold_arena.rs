@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
     ],
     extras: &CardExtras {
-        independent_kicker_costs: Some([
-            ManaCost::with_symbols(0, &[ChoiceColor::Green]),
-            ManaCost::with_symbols(0, &[ChoiceColor::White]),
-        ]),
+        independent_kicker_costs: Some([ManaCost::GREEN, ManaCost::WHITE]),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

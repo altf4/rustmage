@@ -19,13 +19,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::LAND)),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
+            ..ActivationCost::mana_and_tap(ManaCost::RED)
         },
         &[Instruction::draw(1)],
     )],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Green])),
+        kicker_cost: Some(ManaCost::GREEN),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

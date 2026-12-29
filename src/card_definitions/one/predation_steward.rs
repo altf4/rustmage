@@ -4,9 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         ..ActivatedAbility::battlefield(
             ActivationCost {
-                tap: true,
                 remove: Some((Some(CounterKind::Oil), 1)),
-                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green]))
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Green]))
             },
             one(TargetRule::CREATURE),
             &[Instruction::grow(Subject::Targets, 2, 2)],

@@ -13,10 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White]))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White]))
+            .with_self_sacrifice(),
         &[Instruction::gain_life(2)],
     )],
     ..CardRules::EMPTY

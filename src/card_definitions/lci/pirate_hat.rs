@@ -5,17 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::draw(1), Instruction::discard(1)],
     )],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::mana(generic(1)),
-                one(TargetRule::Filtered {
-                    base: &TargetRule::YOUR_CREATURE,
-                    predicate: &TargetPredicate::Subtype("Pirate"),
-                }),
-                &[Instruction::Equip(EquipMode::Standard)],
-            )
-        },
+        ActivatedAbility::equip_to(
+            generic(1),
+            TargetRule::Filtered {
+                base: &TargetRule::YOUR_CREATURE,
+                predicate: &TargetPredicate::Subtype("Pirate"),
+            },
+        ),
         ActivatedAbility::equip(generic(2)),
     ],
     static_groups: &[StaticAbilityGroup {

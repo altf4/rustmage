@@ -3,11 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     activated: &[
         ActivatedAbility::untargeted(
-            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black])),
+            ActivationCost::mana(ManaCost::BLACK),
             &[Instruction::grow(Subject::Attached, -1, -1)],
         ),
         ActivatedAbility::untargeted(
-            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+            ActivationCost::mana(ManaCost::RED),
             &[Instruction::prevent_blocking(Subject::Attached)],
         ),
     ],

@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::at_least(StatValue::ControllerSpeed, 4),
         },
         &[
-            Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 1),
+            Instruction::may_pay_generic::<1>(1),
             Instruction::COPY_SPELL,
         ],
     )],

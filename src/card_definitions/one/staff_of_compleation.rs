@@ -1,49 +1,42 @@
-const TAP: ActivatedAbility = ActivatedAbility::tap(&[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 life: 1,
-                ..TAP.cost
+                ..ActivationCost::TAP
             },
-            targets: one(TargetRule::Filtered {
+            one(TargetRule::Filtered {
                 base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::OwnedByController,
             }),
-            program: &[Instruction::DESTROY],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
+            &[Instruction::DESTROY],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 2,
-                ..TAP.cost
+                ..ActivationCost::TAP
             },
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
+            &[Instruction::AddMana(ManaProduction::any_color(1))],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 3,
-                ..TAP.cost
+                ..ActivationCost::TAP
             },
-            program: &[Instruction::Proliferate(AmountValue::Fixed(1))],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
+            &[Instruction::Proliferate(AmountValue::Fixed(1))],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 4,
-                ..TAP.cost
+                ..ActivationCost::TAP
             },
-            program: &[Instruction::draw(1)],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost::mana(generic(5)),
-            program: &[Instruction::Untap(Subject::Source)],
-            ..TAP
-        },
+            &[Instruction::draw(1)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(5)),
+            &[Instruction::Untap(Subject::Source)],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kinds: CREATURE_KIND | ARTIFACT_KIND,
                 ..SacrificeFilter::OTHER_CREATURE
             })),
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
+            ..ActivationCost::mana(ManaCost::BLACK)
         },
         &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),

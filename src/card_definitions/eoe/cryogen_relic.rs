@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(TriggerCondition::SelfLeaves, &[Instruction::draw(1)]),
     ],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue]))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue])).with_self_sacrifice(),
         TargetPlan::up_to(
             1,
             TargetRule::Object(ObjectTarget {

@@ -16,8 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         Instruction::surveil(1),
     ])],
-    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
-        ManaProduction::colorless(2),
-    )])],
+    activated: &[ActivatedAbility::TAP_TWO_COLORLESS],
     ..CardRules::EMPTY
 };

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::exile_and_play_through_next_turn(2)],
     ),
     extras: &CardExtras {
-        spectacle_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+        spectacle_cost: Some(ManaCost::RED),
         ..CardExtras::EMPTY
     },
 

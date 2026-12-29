@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_GREEN,
         ActivatedAbility::untargeted(
-            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green])),
+            ActivationCost::mana(ManaCost::GREEN),
             &[
                 Instruction::ActivationXWithMinimum {
                     symbols: 1,
@@ -14,11 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subject: Subject::Source,
                     mode: AnimationTypeMode::AddCreature,
                     spec: &AnimationSpec {
-                        artifact: false,
                         creature_types: AnimationCreatureTypes::Additional(&["Hydra"]),
-                        base: None,
-                        keywords: Keywords::NONE,
-                        duration: AnimationDuration::EndOfTurn,
+                        ..AnimationSpec::UNTIL_END_OF_TURN
                     },
                     colors: Some(colors::GREEN),
                     base_size: Some(AmountValue::ChosenX),

@@ -13,11 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 mode: AnimationTypeMode::ReplaceWithCreature,
                 spec: &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Named(&["Lizard"]),
                     base: Some((4, 4)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::Permanent,
+                    ..AnimationSpec::PERMANENT
                 },
                 colors: Some(colors::GREEN),
                 base_size: None,

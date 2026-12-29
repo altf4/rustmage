@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::create_tokens(Card::from_catalogue_id(5342), 1)],
     )],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
-        },
+        ActivationCost::mana(ManaCost::WHITE).with_self_sacrifice(),
         &[Instruction::schedule_next(TriggerStep::End, 0)],
     )],
     ..CardRules::EMPTY

@@ -3,10 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility::PERSIST],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White]))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White]))
+            .with_self_sacrifice(),
         one(TargetRule::ENCHANTMENT),
         &[Instruction::DESTROY],
     )],

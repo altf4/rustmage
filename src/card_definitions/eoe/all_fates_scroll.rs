@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_ANY_COLOR,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(7))
-            },
+            ActivationCost::mana_and_tap(generic(7)).with_self_sacrifice(),
             &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::DistinctNames(CountFilter::controlled(LAND_KIND))),

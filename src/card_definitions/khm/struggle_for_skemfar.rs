@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        foretell_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Green])),
+        foretell_cost: Some(ManaCost::GREEN),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

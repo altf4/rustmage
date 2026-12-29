@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(1))
-        },
+        ActivationCost::mana_and_tap(generic(1)),
         &[
             Instruction::scry(1),
             Instruction::put_counters(Subject::Source, CounterKind::Landmark, 1),

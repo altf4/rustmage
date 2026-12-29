@@ -5,16 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 5,
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        sorcery: true,
-        ..ActivatedAbility::untargeted(
-            ActivationCost::loyalty(-2),
-            &[Instruction::create_tokens(
-                Card::from_catalogue_id(11158),
-                1,
-            )],
-        )
-    }],
+    activated: &[ActivatedAbility::loyalty(
+        -2,
+        TargetPlan::NONE,
+        &[Instruction::create_tokens(
+            Card::from_catalogue_id(11158),
+            1,
+        )],
+    )],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::ControlledDeathtouchCreatureDamagesPlayerOrPlaneswalker,
         &[Instruction::put_counters(

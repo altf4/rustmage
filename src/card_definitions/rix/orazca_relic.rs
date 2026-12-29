@@ -1,5 +1,3 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -8,19 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::Ascend],
     }],
     activated: &[
+        ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility {
-            cost: ActivationCost::TAP,
-            program: &[Instruction::AddMana(ManaProduction::colorless(1))],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::TAP
-            },
             guard: ActivationGuard::at_least(StatValue::HasCitysBlessing, 1),
-            program: &[Instruction::gain_life(3), Instruction::draw(1)],
-            ..ABILITY
+            ..ActivatedAbility::untargeted(
+                ActivationCost::TAP.with_self_sacrifice(),
+                &[Instruction::gain_life(3), Instruction::draw(1)],
+            )
         },
     ],
     ..CardRules::EMPTY

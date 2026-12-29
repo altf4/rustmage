@@ -21,10 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         EQUIP,
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(3))
-            },
+            cost: ActivationCost::mana_and_tap(generic(3)),
             targets: one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
             program: &[Instruction::DESTROY],
             sorcery: false,

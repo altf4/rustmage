@@ -4,11 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
+                .with_self_sacrifice(),
             &[
                 Instruction::mill(PlayerSet::Controller, 4),
                 Instruction::may_recover_milled(MilledFilter::Permanent),

@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     entry: EntryTapped::Always,
     activated: &[
-        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
-            production: &ManaProduction::colorless(2),
-            quality: &ManaQuality::restricted(ManaRestriction::AbilityActivation),
-        })]),
+        ActivatedAbility::TAP_TWO_COLORLESS_FOR_ACTIVATIONS,
         ActivatedAbility {
             sorcery: true,
             ..ActivatedAbility::untargeted(

@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             guard: ActivationGuard::OpponentWasDealtLegendaryCombatDamageThisTurn,
             ..ActivatedAbility::untargeted(
-                ActivationCost {
-                    sacrifice: true,
-                    ..ActivationCost::TAP
-                },
+                ActivationCost::TAP.with_self_sacrifice(),
                 &[Instruction::draw(2)],
             )
         },

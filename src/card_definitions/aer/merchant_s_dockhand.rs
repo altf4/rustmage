@@ -6,8 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::TapXPermanents,
                 filter: SacrificeFilter::ARTIFACT,
             }),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue]))
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Blue]))
         },
         &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
             LibraryLook::Amount(AmountValue::ChosenX),

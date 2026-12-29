@@ -8,24 +8,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     tokens: Some(true),
                     ..SacrificeFilter::ANY
                 })),
-                tap: true,
-                ..ActivationCost::mana(generic(2))
+                ..ActivationCost::mana_and_tap(generic(2))
             },
             &[Instruction::draw(1)],
         ),
         ActivatedAbility::untargeted(
             ActivationCost {
-                tap: true,
                 life: 1,
-                ..ActivationCost::mana(generic(3))
+                ..ActivationCost::mana_and_tap(generic(3))
             },
             &[Instruction::create_tokens(Card(5317), 1)],
         ),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(4))
-            },
+            ActivationCost::mana_and_tap(generic(4)),
             &[Instruction::create_tokens(Card(5302), 1)],
         ),
     ],

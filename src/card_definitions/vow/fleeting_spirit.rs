@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::ExileGraveyardCards(3),
                     filter: SacrificeFilter::ANY,
                 }),
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
+                ..ActivationCost::mana(ManaCost::WHITE)
             },
             &[Instruction::GrantKeywords {
                 subject: Subject::Source,

@@ -1,7 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::loyalty(1), &[])
-};
 const GRAVEYARD: TargetRule = TargetRule::in_your_graveyard(0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -15,18 +11,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[
-        ActivatedAbility {
-            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[Instruction::RequireTargetsAttackPlayerUntilNextTurn],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            program: &[Instruction::discard(1), Instruction::draw(1)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(0),
-            targets: one(TargetRule::Filtered {
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::RequireTargetsAttackPlayerUntilNextTurn],
+        ),
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::discard(1), Instruction::draw(1)],
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            one(TargetRule::Filtered {
                 base: &TargetRule::Union(&[
                     TargetRule::Filtered {
                         base: &GRAVEYARD,
@@ -39,12 +36,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ]),
                 predicate: &TargetPredicate::ManaValueLessThanSourceCounter(CounterKind::Loyalty),
             }),
-            program: &[Instruction::ExileGraveyardTargetCopyWithNextEndStepExile {
+            &[Instruction::ExileGraveyardTargetCopyWithNextEndStepExile {
                 keywords: Keywords::HASTE,
                 ability: 0,
             }],
-            ..LOYALTY
-        },
+        ),
     ],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Reflexive,

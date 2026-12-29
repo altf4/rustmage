@@ -12,16 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         &[Instruction::damage_players(PlayerSet::Opponent, 2)],
     )],
-    activated: &[ActivatedAbility {
-        sorcery: true,
-        ..ActivatedAbility::battlefield(
-            ActivationCost::loyalty(-1),
-            one(TargetRule::PLAYER),
-            &[Instruction::discard_from(
-                PlayerSet::Targeted,
-                AmountValue::Fixed(1),
-            )],
-        )
-    }],
+    activated: &[ActivatedAbility::loyalty(
+        -1,
+        one(TargetRule::PLAYER),
+        &[Instruction::discard_from(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(1),
+        )],
+    )],
     ..CardRules::EMPTY
 };

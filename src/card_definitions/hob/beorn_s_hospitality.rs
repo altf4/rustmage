@@ -13,16 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::untargeted(
         ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Green; 2])),
         &[
-            Instruction::animate(
-                Subject::Source,
-                &AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::Permanent,
-                },
-            ),
+            Instruction::animate(Subject::Source, &AnimationSpec::PERMANENT),
             Instruction::AddCreatureTypes {
                 subject: Subject::Source,
                 types: &["Bear"],

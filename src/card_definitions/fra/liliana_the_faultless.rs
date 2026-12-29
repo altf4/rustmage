@@ -10,8 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::battlefield(
         ActivationCost {
             additional: Some(AdditionalCost::DISCARD),
-            tap: true,
-            ..ActivationCost::mana(generic(1))
+            ..ActivationCost::mana_and_tap(generic(1))
         },
         one(TargetRule::Object(ObjectTarget {
             kinds: CREATURE_KIND | PLANESWALKER_KIND,

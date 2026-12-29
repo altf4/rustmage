@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::TransformSource],
     )],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(3))
-        },
+        ActivationCost::mana_and_tap(generic(3)),
         &[Instruction::search(SearchSpec::reveal_to_hand(
             SearchFilter::BasicLand,
             1,

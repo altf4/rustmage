@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::damage(5)],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(generic(2))
-        },
+        ActivationCost::mana(generic(2)).with_self_sacrifice(),
         &[Instruction::damage_players(PlayerSet::SpeedBelow(4), 2)],
     )],
     ..CardRules::EMPTY

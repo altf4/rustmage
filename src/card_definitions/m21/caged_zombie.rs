@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         guard: ActivationGuard::at_least(StatValue::CreaturesDiedThisTurn, 1),
         ..ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
             &[Instruction::LoseLife(
                 PlayerSet::Opponent,
                 AmountValue::Fixed(2),

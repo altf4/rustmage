@@ -6,19 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ControlledArtifactFood(0)],
     }],
     activated: &[
-        ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(2))
-            },
-            &[Instruction::gain_life(3)],
-        ),
+        ActivatedAbility::FOOD,
         ActivatedAbility::untargeted(
             ActivationCost {
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter::FOOD)),
-                tap: true,
-                ..ActivationCost::mana(generic(1))
+                ..ActivationCost::mana_and_tap(generic(1))
             },
             &[Instruction::damage_players(PlayerSet::Opponent, 3)],
         ),

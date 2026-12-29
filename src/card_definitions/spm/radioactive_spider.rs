@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(generic(2))
-            },
+            ActivationCost::mana(generic(2)).with_self_sacrifice(),
             &[Instruction::search(SearchSpec::reveal_to_hand(
                 SearchFilter::AllOf(&[
                     SearchFilter::Subtype("Spider"),

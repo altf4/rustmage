@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::ReturnToHand,
                     filter: SacrificeFilter::LAND,
                 }),
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
+                ..ActivationCost::mana(ManaCost::WHITE)
             },
             one(TargetRule::ManaValueAtMost {
                 base: &TargetRule::in_your_graveyard(ARTIFACT_KIND | ENCHANTMENT_KIND),

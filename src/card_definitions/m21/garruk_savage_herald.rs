@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -10,9 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
@@ -25,29 +21,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: true,
                 maximum_mana_value: None,
             })],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-2),
-            targets: TargetPlan::Groups(&[
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::YOUR_CREATURE),
                 TargetSpec::one(TargetRule::Grouped {
                     base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 }),
             ]),
-            program: &[Instruction::power_damage(&[0], 1)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-7),
-            program: &[
+            &[Instruction::power_damage(&[0], 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            TargetPlan::NONE,
+            &[
                 Instruction::GrantControlledCreatureSelfAbilityUntilEndOfTurn(
                     crate::engine::SelfGrantedAbilityKind::CombatDamageAsUnblocked,
                 ),
             ],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

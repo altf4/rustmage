@@ -21,20 +21,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::EVOKE_SACRIFICE,
     ],
-    extras: &CardExtras {
-        evoke_costs: &[
-            ManaCost::with_symbols(0, &[ChoiceColor::Green; 2]),
-            ManaCost::with_symbols(0, &[ChoiceColor::Red, ChoiceColor::Green]),
-            ManaCost::with_symbols(0, &[ChoiceColor::Red; 2]),
-        ],
-        cost_alternatives: &[
+    extras: &CardExtras::evoke_with_cast_alternatives(
+        2,
+        &[
             ManaCost::with_symbols(3, &[ChoiceColor::Red, ChoiceColor::Green]),
             ManaCost::with_symbols(3, &[ChoiceColor::Red; 2]),
             ManaCost::with_symbols(0, &[ChoiceColor::Green; 2]),
             ManaCost::with_symbols(0, &[ChoiceColor::Red, ChoiceColor::Green]),
             ManaCost::with_symbols(0, &[ChoiceColor::Red; 2]),
         ],
-        ..CardExtras::EMPTY
-    },
+    ),
     ..CardRules::EMPTY
 };

@@ -10,11 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subject: Subject::Source,
                     mode: AnimationTypeMode::AddCreature,
                     spec: &AnimationSpec {
-                        artifact: false,
                         creature_types: AnimationCreatureTypes::Additional(&["Giant"]),
                         base: Some((7, 7)),
-                        keywords: Keywords::NONE,
-                        duration: AnimationDuration::EndOfTurn,
+                        ..AnimationSpec::UNTIL_END_OF_TURN
                     },
                     colors: Some(colors::BLUE),
                     base_size: None,

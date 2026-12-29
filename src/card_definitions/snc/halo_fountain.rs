@@ -10,8 +10,7 @@ const fn untap_cost(
                 kind: EffectChoiceKind::UntapCreatures(number),
                 filter: SacrificeFilter::CREATURE,
             }),
-            tap: true,
-            ..ActivationCost::mana(ManaCost {
+            ..ActivationCost::mana_and_tap(ManaCost {
                 generic: 0,
                 colored: [white, 0, 0, 0, 0, 0],
             })

@@ -4,9 +4,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[Instruction::grow(Subject::Targets, -1, -1)],
     ),
-    activated: &[ActivatedAbility::cycling(ManaCost::with_symbols(
-        0,
-        &[ChoiceColor::Black],
-    ))],
+    activated: &[ActivatedAbility::cycling(ManaCost::BLACK)],
     ..CardRules::EMPTY
 };

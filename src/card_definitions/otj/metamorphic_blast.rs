@@ -4,11 +4,9 @@ const RABBIT: Instruction = Instruction::ChangeForm {
     subject: Subject::Targets,
     mode: AnimationTypeMode::PreserveCardTypes,
     spec: &AnimationSpec {
-        artifact: false,
         creature_types: AnimationCreatureTypes::Named(&["Rabbit"]),
         base: Some((0, 1)),
-        keywords: Keywords::NONE,
-        duration: AnimationDuration::EndOfTurn,
+        ..AnimationSpec::UNTIL_END_OF_TURN
     },
     colors: Some(colors::WHITE),
     base_size: None,

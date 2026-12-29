@@ -6,11 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::Untap(Subject::Targets),
             Instruction::AnimateTargetsWithSourceStats(AnimationSpec {
-                artifact: false,
                 creature_types: AnimationCreatureTypes::Additional(&["Treefolk"]),
-                base: None,
                 keywords: Keywords::HASTE,
-                duration: AnimationDuration::Permanent,
+                ..AnimationSpec::PERMANENT
             }),
         ],
     }],

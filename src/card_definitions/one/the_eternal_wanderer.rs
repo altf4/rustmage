@@ -1,26 +1,21 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            targets: TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
-            program: &[Instruction::BlinkUntilOwnersEndStep],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(0),
-            program: &[Instruction::create_tokens(Card(6676), 1)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-4),
-            program: &[Instruction::SacrificeCreaturesExceptOneChosenForEachPlayer],
-            ..LOYALTY
-        },
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
+            &[Instruction::BlinkUntilOwnersEndStep],
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(6676), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -4,
+            TargetPlan::NONE,
+            &[Instruction::SacrificeCreaturesExceptOneChosenForEachPlayer],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 0,

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::Discard,
                 filter: SacrificeFilter::CREATURE,
             }),
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
+            ..ActivationCost::mana(ManaCost::BLACK)
         },
         one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         &[Instruction::RETURN_TO_HAND],

@@ -9,11 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ])),
         &[Instruction::ReturnGraveyardTargetsAnimated {
             animation: &AnimationSpec {
-                artifact: false,
                 creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
                 base: Some((1, 1)),
                 keywords: Keywords::FLYING,
-                duration: AnimationDuration::Permanent,
+                ..AnimationSpec::PERMANENT
             },
             x_counters: Some(CounterKind::PlusOne),
         }],

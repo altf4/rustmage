@@ -1,37 +1,31 @@
-const TAP: ActivatedAbility = ActivatedAbility::TAP_GREEN;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
     activated: &[
-        TAP,
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(
-                    0,
-                    &[
-                        ChoiceColor::White,
-                        ChoiceColor::White,
-                        ChoiceColor::Blue,
-                        ChoiceColor::Blue,
-                        ChoiceColor::Black,
-                        ChoiceColor::Black,
-                        ChoiceColor::Red,
-                        ChoiceColor::Red,
-                        ChoiceColor::Green,
-                        ChoiceColor::Green,
-                    ],
-                ))
-            },
-            program: &[Instruction::search(SearchSpec::to_battlefield(
+        ActivatedAbility::TAP_GREEN,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::White,
+                    ChoiceColor::White,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Black,
+                    ChoiceColor::Black,
+                    ChoiceColor::Red,
+                    ChoiceColor::Red,
+                    ChoiceColor::Green,
+                    ChoiceColor::Green,
+                ],
+            ))
+            .with_self_sacrifice(),
+            &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::Subtype("God"),
                 u64::MAX,
                 false,
             ))],
-            ..TAP
-        },
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,

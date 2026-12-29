@@ -7,8 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
     ])],
     extras: &CardExtras {
-        mayhem_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Black])),
-        mayhem_cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Red])],
+        mayhem_cost: Some(ManaCost::BLACK),
+        mayhem_cost_alternatives: &[ManaCost::RED],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

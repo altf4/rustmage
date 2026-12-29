@@ -13,11 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[Instruction::ReturnGraveyardTargetsAnimated {
             animation: &AnimationSpec {
-                artifact: false,
                 creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
                 base: Some((5, 5)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::Permanent,
+                ..AnimationSpec::PERMANENT
             },
             x_counters: None,
         }],

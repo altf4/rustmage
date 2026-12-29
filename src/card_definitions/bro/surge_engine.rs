@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEFENDER,
     activated: &[
         ActivatedAbility::untargeted(
-            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue])),
+            ActivationCost::mana(ManaCost::BLUE),
             &[
                 Instruction::RemoveKeywordsForIncarnation {
                     subject: Subject::Source,

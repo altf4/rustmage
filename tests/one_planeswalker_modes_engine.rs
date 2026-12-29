@@ -473,6 +473,58 @@ const FOLLOWERS: CardRules = CardRules {
 };
 
 #[test]
+fn reality_sculptor_sums_only_controlled_jaces_when_activating_zero_loyalty() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(
+        &mut game,
+        player,
+        "Jace, Reality Sculptor",
+        Zone::Battlefield,
+    );
+    let ally = put(
+        &mut game,
+        player,
+        "Jace, Arcane Strategist",
+        Zone::Battlefield,
+    );
+    let enemy = put(
+        &mut game,
+        opponent,
+        "Jace, the Perfected Mind",
+        Zone::Battlefield,
+    );
+    let ajani = walker(&mut game, player);
+    for (card, amount) in [(source, 5), (ally, 19), (enemy, 4)] {
+        game.add_counter(card, CounterKind::Loyalty, amount);
+    }
+    let ultimate = Action::AnnounceActivate {
+        card: source,
+        ability: 2,
+        counter_payment: Counters::default(),
+    };
+    assert!(!game.legal_actions().contains(&ultimate));
+    reject(&mut game, ultimate.clone());
+    game.add_counter(ally, CounterKind::Loyalty, 1);
+    assert!(game.legal_actions().contains(&ultimate));
+    announce(&mut game, source, 2);
+    pay(&mut game);
+    assert_eq!(game.counter_count(source, CounterKind::Loyalty), 5);
+
+    // Only the activation is restricted. The stack item survives the loss of a Jace.
+    game.move_object(ally, Zone::Hand);
+    let bottom = game.state.players[opponent.index()].library[0];
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[opponent.index()].library.as_slice(),
+        &[bottom]
+    );
+    assert_eq!(game.state.players[player.index()].library.len(), 8);
+    assert_eq!(game.counter_count(ajani, CounterKind::Loyalty), 5);
+}
+
+#[test]
 fn loyalty_counters_include_multicolored_walkers_with_the_requested_color() {
     let _rules = fixture_rules::activate(&[(named("Ajani, Caller of the Pride"), &FOLLOWERS)]);
     let player = Player::P0;

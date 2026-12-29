@@ -10,8 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     artifact: true,
                     creature_types: AnimationCreatureTypes::Named(&["Dinosaur"]),
                     base: Some((3, 3)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
             )],
         ),

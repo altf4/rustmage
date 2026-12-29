@@ -1,22 +1,18 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(0),
-            program: &[Instruction::Proliferate(AmountValue::Fixed(1))],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-12),
-            program: &[Instruction::ExtraTurn {
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[Instruction::Proliferate(AmountValue::Fixed(1))],
+        ),
+        ActivatedAbility::loyalty(
+            -12,
+            TargetPlan::NONE,
+            &[Instruction::ExtraTurn {
                 power_up_prohibited: false,
             }],
-            ..LOYALTY
-        },
+        ),
     ],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SpellCast {

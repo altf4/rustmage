@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         1,
     )])],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(1))
-        },
+        ActivationCost::mana_and_tap(generic(1)),
         one(TargetRule::Filtered {
             base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::PowerAtMost(2),

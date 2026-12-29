@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_only: false,
             own_turn: false,
         },
-        &[
-            Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
-            Instruction::draw(1),
-        ],
+        &[Instruction::may_pay_generic::<2>(1), Instruction::draw(1)],
     )],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White])),

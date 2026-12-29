@@ -1,9 +1,6 @@
 const FOOD: Instruction = Instruction::create_tokens(Card::from_catalogue_id(5246), 1);
 const MAKE_FOOD: ActivatedAbility = ActivatedAbility::untargeted(
-    ActivationCost {
-        tap: true,
-        ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
-    },
+    ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Green])),
     &[FOOD],
 );
 

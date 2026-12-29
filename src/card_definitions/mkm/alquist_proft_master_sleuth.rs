@@ -11,8 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: Some("Clue"),
                 ..SacrificeFilter::ANY
             })),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(
                 0,
                 &[ChoiceColor::White, ChoiceColor::Blue, ChoiceColor::Blue],
             ))

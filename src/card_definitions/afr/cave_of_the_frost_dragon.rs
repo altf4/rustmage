@@ -9,11 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 mode: AnimationTypeMode::AddCreature,
                 spec: &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Dragon"]),
                     base: Some((3, 4)),
                     keywords: Keywords::FLYING,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
                 colors: Some(colors::WHITE),
                 base_size: None,

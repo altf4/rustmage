@@ -3,10 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green; 2]))
-            },
+            ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green; 2]))
+                .with_self_sacrifice(),
             &[Instruction::CreateTokenSizedFromSourcePower {
                 token: Card::from_catalogue_id(6971),
                 multiplier: 3,

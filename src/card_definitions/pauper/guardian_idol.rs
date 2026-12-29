@@ -11,8 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     artifact: true,
                     creature_types: AnimationCreatureTypes::Named(&["Golem"]),
                     base: Some((2, 2)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
             )],
         ),

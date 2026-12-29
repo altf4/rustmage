@@ -6,8 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::SacrificeAndDiscardCard,
                 filter: SacrificeFilter::LAND,
             }),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue]))
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Blue]))
         },
         &[Instruction::search(SearchSpec::to_battlefield(
             SearchFilter::BasicLand,

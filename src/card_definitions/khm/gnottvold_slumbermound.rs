@@ -4,14 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_RED,
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(
-                    3,
-                    &[ChoiceColor::Red, ChoiceColor::Green, ChoiceColor::Green],
-                ))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(
+                3,
+                &[ChoiceColor::Red, ChoiceColor::Green, ChoiceColor::Green],
+            ))
+            .with_self_sacrifice(),
             one(TargetRule::LAND),
             &[
                 Instruction::DESTROY,

@@ -15,17 +15,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::mana(generic(1)),
-                one(TargetRule::Filtered {
-                    base: &TargetRule::YOUR_CREATURE,
-                    predicate: &TargetPredicate::Token,
-                }),
-                &[Instruction::Equip(EquipMode::Standard)],
-            )
-        },
+        ActivatedAbility::equip_to(
+            generic(1),
+            TargetRule::Filtered {
+                base: &TargetRule::YOUR_CREATURE,
+                predicate: &TargetPredicate::Token,
+            },
+        ),
         ActivatedAbility::equip(generic(3)),
     ],
     ..CardRules::EMPTY

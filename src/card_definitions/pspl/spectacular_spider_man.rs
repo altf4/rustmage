@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         ),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(generic(1))
-            },
+            ActivationCost::mana(generic(1)).with_self_sacrifice(),
             &[Instruction::grant_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),

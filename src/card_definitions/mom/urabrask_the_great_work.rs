@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::at_least(StatValue::InstantSorcerySpellsCastThisTurn, 3),
         sorcery: true,
         ..ActivatedAbility::untargeted(
-            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+            ActivationCost::mana(ManaCost::RED),
             &[Instruction::ExileBattlefieldSourceReturn {
                 transformed: true,
                 under_owner: true,

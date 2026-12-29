@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+        cost: ActivationCost::mana(ManaCost::RED),
         targets: TargetPlan::NONE,
         // A kindred Dragon can animate after the modifier is created.
         program: &[Instruction::AffectBattlefieldGroup {

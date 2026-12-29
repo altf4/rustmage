@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(1))
-            },
+            ActivationCost::mana_and_tap(generic(1)),
             &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Combination {
                     mask: colors::ALL,
@@ -17,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })],
         ),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::RED).with_self_sacrifice(),
             &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(7),
                 LibrarySelectionSpec {

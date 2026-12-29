@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::GraveyardCardsCannotBeTargeted],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(4))
-        },
+        ActivationCost::mana_and_tap(generic(4)),
         &[
             Instruction::ExileSourceAndGraveyards(PlayerSet::Each),
             Instruction::draw(1),

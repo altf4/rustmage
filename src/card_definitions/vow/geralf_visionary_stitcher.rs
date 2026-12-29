@@ -6,8 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tokens: Some(false),
                 ..SacrificeFilter::OTHER_CREATURE
             })),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
+            ..ActivationCost::mana_and_tap(ManaCost::BLUE)
         },
         &[Instruction::CreateTokenSizedFromSacrificedToughness { token: Card(7800) }],
     )],

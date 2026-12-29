@@ -21,13 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one_or_more: false,
             },
             &[
-                Instruction::may_pay(
-                    &[ResolutionCost::mana(ManaCost::with_symbols(
-                        0,
-                        &[ChoiceColor::Blue],
-                    ))],
-                    1,
-                ),
+                Instruction::may_pay(&[ResolutionCost::mana(ManaCost::BLUE)], 1),
                 Instruction::draw(1),
             ],
         ),

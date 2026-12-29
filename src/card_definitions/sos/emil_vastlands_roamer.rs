@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(4, &[ChoiceColor::Green])),
         &[Instruction::CreateTokensWithCounters {
             token: Card::SosFractalToken,
             amount: 1,

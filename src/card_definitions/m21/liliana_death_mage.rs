@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -10,25 +5,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(CREATURE_KIND)),
-            program: &[Instruction::RETURN_TO_HAND],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-3),
-            targets: one(TargetRule::CREATURE),
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::in_your_graveyard(CREATURE_KIND)),
+            &[Instruction::RETURN_TO_HAND],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::CREATURE),
+            &[
                 Instruction::DESTROY,
                 Instruction::LoseLifeTargetController(2),
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-7),
-            targets: one(TargetRule::OPPONENT),
-            program: &[Instruction::LoseLife(
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            one(TargetRule::OPPONENT),
+            &[Instruction::LoseLife(
                 PlayerSet::Targeted,
                 AmountValue::Multiple {
                     value: &AmountValue::Stat(StatValue::Count(CountFilter::graveyard(
@@ -38,8 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     factor: 2,
                 },
             )],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

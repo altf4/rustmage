@@ -17,8 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::DiscardLegendary,
                 filter: SacrificeFilter::ANY,
             }),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(
                 1,
                 &[ChoiceColor::White, ChoiceColor::Blue],
             ))

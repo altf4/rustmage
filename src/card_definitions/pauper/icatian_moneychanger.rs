@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         guard: ActivationGuard::OwnUpkeep,
         ..ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
+            ActivationCost::ZERO.with_self_sacrifice(),
             &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::SourceCounterQuantity(CounterKind::Credit),

@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     )],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
+        ActivationCost::ZERO.with_self_sacrifice(),
         one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
         &[Instruction::GrantKeywords {
             subject: Subject::Targets,

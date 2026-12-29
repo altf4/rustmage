@@ -8,10 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Subject::Targets,
             &AnimationSpec {
                 artifact: true,
-                creature_types: AnimationCreatureTypes::Unchanged,
                 base: Some((5, 5)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::Permanent,
+                ..AnimationSpec::PERMANENT
             },
         )],
     }],

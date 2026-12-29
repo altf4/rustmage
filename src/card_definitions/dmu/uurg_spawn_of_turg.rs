@@ -1,5 +1,3 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 const SIZE: DynamicStats = DynamicStats {
     power: Some(StatExpr {
         value: StatValue::Count(CountFilter::in_your_graveyard(LAND_KIND)),
@@ -20,16 +18,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::YOUR_UPKEEP,
         &[Instruction::surveil(1)],
     )],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::LAND)),
             ..ActivationCost::mana(ManaCost::with_symbols(
                 0,
                 &[ChoiceColor::Black, ChoiceColor::Green],
             ))
         },
-        program: &[Instruction::gain_life(2)],
-        ..ABILITY
-    }],
+        &[Instruction::gain_life(2)],
+    )],
     ..CardRules::EMPTY
 };

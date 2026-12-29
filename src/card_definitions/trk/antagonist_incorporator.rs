@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Granted(&PLAYER_HIT),
         &[
-            Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 1),
+            Instruction::may_pay_generic::<1>(1),
             Instruction::create_tokens(Card(6007), 1),
         ],
     )],

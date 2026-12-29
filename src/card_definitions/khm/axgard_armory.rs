@@ -4,14 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_WHITE,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(
-                    1,
-                    &[ChoiceColor::White, ChoiceColor::Red, ChoiceColor::Red],
-                ))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(
+                1,
+                &[ChoiceColor::White, ChoiceColor::Red, ChoiceColor::Red],
+            ))
+            .with_self_sacrifice(),
             &[Instruction::SearchTwoQualitiesToHand(&[
                 SearchFilter::Subtype("Aura"),
                 SearchFilter::Subtype("Equipment"),

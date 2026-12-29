@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -14,25 +9,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(0),
-            program: &[
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[
                 Instruction::draw(1),
                 Instruction::lose_life(1),
                 Instruction::Proliferate(AmountValue::Fixed(1)),
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-2),
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::MakeTargetsTreasure],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-9),
-            targets: one(TargetRule::PLAYER),
-            program: &[Instruction::PutPlayerCountersScaled {
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            one(TargetRule::CREATURE),
+            &[Instruction::MakeTargetsTreasure],
+        ),
+        ActivatedAbility::loyalty(
+            -9,
+            one(TargetRule::PLAYER),
+            &[Instruction::PutPlayerCountersScaled {
                 players: PlayerSet::Targeted,
                 kind: PlayerCounterKind::Poison,
                 amount: AmountValue::TargetPlayerCounterDeficit {
@@ -40,8 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     total: 9,
                 },
             }],
-            ..LOYALTY
-        },
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 6,

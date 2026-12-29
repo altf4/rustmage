@@ -8,11 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::animate(
                 Subject::Targets,
                 &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
                     base: Some((8, 8)),
                     keywords: Keywords::HASTE.union(Keywords::TRAMPLE),
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
             ),
         ],

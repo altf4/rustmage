@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::ExileGraveyard(PlayerSet::Targeted)],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
+        ActivationCost::ZERO.with_self_sacrifice(),
         &[Instruction::grant_group(
             BattlefieldGroup::Matching(HUMANS),
             Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),

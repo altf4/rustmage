@@ -7,7 +7,7 @@ const LEVEL_TWO: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::ClassLevelExactly(1),
     sorcery: true,
     ..ActivatedAbility::untargeted(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black])),
+        ActivationCost::mana(ManaCost::BLACK),
         &[Instruction::GainClassLevel(2)],
     )
 };

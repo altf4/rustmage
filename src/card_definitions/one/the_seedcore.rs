@@ -1,4 +1,3 @@
-const TAP: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
 const ONE_POWER: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Filtered {
         base: &TargetRule::CREATURE,
@@ -17,21 +16,18 @@ const ONE_ONE: TargetRule = TargetRule::Filtered {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        TAP,
-        ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::any_color(1),
-                quality: &ManaQuality::restricted(ManaRestriction::CreatureSpellSubtype(
-                    "Phyrexian",
-                )),
-            })],
-            ..TAP
-        },
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::any_color(1),
+            quality: &ManaQuality::restricted(ManaRestriction::CreatureSpellSubtype("Phyrexian")),
+        })]),
         ActivatedAbility {
             guard: ActivationGuard::at_least(StatValue::OpponentPoisonCounters, 3),
-            targets: one(ONE_ONE),
-            program: &[Instruction::grow(Subject::Targets, 2, 1)],
-            ..TAP
+            ..ActivatedAbility::battlefield(
+                ActivationCost::TAP,
+                one(ONE_ONE),
+                &[Instruction::grow(Subject::Targets, 2, 1)],
+            )
         },
     ],
     ..CardRules::EMPTY

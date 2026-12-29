@@ -12,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(2))
-            },
+            ActivationCost::mana_and_tap(generic(2)),
             one(TargetRule::Union(&[
                 animal(&TargetPredicate::Subtype("Bird")),
                 animal(&TargetPredicate::Subtype("Cat")),

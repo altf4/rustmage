@@ -7,8 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::TapPermanents(1),
                 filter: SacrificeFilter::OTHER_CREATURE,
             }),
-            tap: true,
-            ..ActivationCost::mana(generic(1))
+            ..ActivationCost::mana_and_tap(generic(1))
         },
         one(TargetRule::OPPOSING_CREATURE),
         &[Instruction::Tap(Subject::Targets)],

@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::FLASH,
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::mana(generic(5))
-        },
+        ActivationCost::mana_and_tap(generic(5)).with_self_sacrifice(),
         one(TargetRule::CREATURE),
         &[
             Instruction::RollDice(DiceRollSpec::D20),

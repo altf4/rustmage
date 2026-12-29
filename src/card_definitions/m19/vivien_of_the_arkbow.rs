@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -10,28 +5,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(2),
-            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[Instruction::put_counters(
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,
                 2,
             )],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-3),
-            targets: TargetPlan::Groups(&[
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::YOUR_CREATURE),
                 TargetSpec::one(TargetRule::OPPOSING_CREATURE),
             ]),
-            program: &[Instruction::power_damage(&[0], 1)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-9),
-            program: &[Instruction::affect_group(
+            &[Instruction::power_damage(&[0], 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -9,
+            TargetPlan::NONE,
+            &[Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::Modify {
                     power: 4,
@@ -40,8 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::TRAMPLE,
                 },
             )],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Subject::Targets,
                 &AnimationSpec {
                     artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
                     base: Some((4, 4)),
                     keywords: Keywords::FLYING,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
             ),
             Instruction::draw(1),

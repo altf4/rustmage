@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::HASTE,
     triggers: &[
         TriggeredAbility::enters(&[
-            Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
+            Instruction::may_pay_generic::<2>(1),
             Instruction::Reflexive { ability: 1 },
         ]),
         TriggeredAbility {

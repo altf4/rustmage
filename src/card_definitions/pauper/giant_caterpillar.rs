@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     )],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
-        },
+        ActivationCost::mana(ManaCost::GREEN).with_self_sacrifice(),
         &[Instruction::schedule_next(TriggerStep::End, 0)],
     )],
     ..CardRules::EMPTY

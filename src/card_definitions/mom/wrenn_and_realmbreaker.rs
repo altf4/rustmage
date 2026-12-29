@@ -1,8 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -18,31 +13,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            targets: TargetPlan::up_to(1, TargetRule::your_permanent(LAND_KIND)),
-            program: &[Instruction::AnimateTargetsUntilNextTurn {
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::your_permanent(LAND_KIND)),
+            &[Instruction::AnimateTargetsUntilNextTurn {
                 creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
                 base: (3, 3),
                 keywords: Keywords::VIGILANCE
                     .union(Keywords::HEXPROOF)
                     .union(Keywords::HASTE),
             }],
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-2),
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[
                 Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::may_recover_milled(MilledFilter::Permanent),
             ],
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-7),
-            program: &[Instruction::CreateEmblem(Card::from_catalogue_id(6080))],
-            ..ACTIVATION
-        },
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card::from_catalogue_id(6080))],
+        ),
     ],
     ..CardRules::EMPTY
 };

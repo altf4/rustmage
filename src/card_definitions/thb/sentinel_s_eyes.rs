@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        escape_cost: Some((ManaCost::with_symbols(0, &[ChoiceColor::White]), 2)),
+        escape_cost: Some((ManaCost::WHITE, 2)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

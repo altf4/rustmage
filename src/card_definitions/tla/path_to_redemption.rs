@@ -16,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         guard: ActivationGuard::OwnTurn,
         ..ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(generic(5))
-            },
+            ActivationCost::mana(generic(5)).with_self_sacrifice(),
             &[
                 Instruction::ExileAttached,
                 Instruction::create_tokens(Card::from_catalogue_id(5272), 1),

@@ -9,8 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kinds: ARTIFACT_KIND,
                     ..SacrificeFilter::OTHER_CREATURE
                 })),
-                tap: true,
-                ..ActivationCost::mana(generic(2))
+                ..ActivationCost::mana_and_tap(generic(2))
             },
             &[Instruction::SearchSacrificedManaValue {
                 kinds: ARTIFACT_KIND,

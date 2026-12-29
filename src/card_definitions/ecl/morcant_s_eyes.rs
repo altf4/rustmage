@@ -7,10 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green; 2]))
-            },
+            ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green; 2]))
+                .with_self_sacrifice(),
             &[Instruction::CreateTokens {
                 players: PlayerSet::Controller,
                 token: Card(5325),

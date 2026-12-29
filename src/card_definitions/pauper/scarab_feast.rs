@@ -9,9 +9,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         &[Instruction::EXILE],
     ),
-    activated: &[ActivatedAbility::cycling(ManaCost::with_symbols(
-        0,
-        &[ChoiceColor::Black],
-    ))],
+    activated: &[ActivatedAbility::cycling(ManaCost::BLACK)],
     ..CardRules::EMPTY
 };

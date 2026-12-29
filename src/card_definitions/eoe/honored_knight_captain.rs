@@ -5,10 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         1,
     )])],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::White; 2]))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::White; 2]))
+            .with_self_sacrifice(),
         &[Instruction::search(SearchSpec::to_battlefield(
             SearchFilter::Subtype("Equipment"),
             1,

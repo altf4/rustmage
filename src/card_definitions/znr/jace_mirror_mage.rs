@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -18,16 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     )],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            program: &[Instruction::scry(2)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(0),
-            program: &[Instruction::DrawRevealAndRemoveSourceLoyalty],
-            ..LOYALTY
-        },
+        ActivatedAbility::loyalty(1, TargetPlan::NONE, &[Instruction::scry(2)]),
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[Instruction::DrawRevealAndRemoveSourceLoyalty],
+        ),
     ],
     ..CardRules::EMPTY
 };

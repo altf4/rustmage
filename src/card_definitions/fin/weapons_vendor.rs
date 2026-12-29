@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
             &[
-                Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 1),
+                Instruction::may_pay_generic::<1>(1),
                 Instruction::Reflexive { ability: 2 },
             ],
         ),

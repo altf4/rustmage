@@ -46,13 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::animate(
                 Subject::Targets,
-                &AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
-                },
+                &AnimationSpec::artifact(AnimationDuration::EndOfTurn),
             ),
         ],
     }],

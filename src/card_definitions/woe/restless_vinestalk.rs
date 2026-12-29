@@ -22,11 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 mode: AnimationTypeMode::AddCreature,
                 spec: &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Plant"]),
                     base: Some((5, 5)),
                     keywords: Keywords::TRAMPLE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
                 colors: Some(colors::BLUE | colors::GREEN),
                 base_size: None,

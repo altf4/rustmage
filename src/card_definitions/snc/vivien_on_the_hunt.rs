@@ -1,17 +1,3 @@
-const fn loyalty(amount: i32, program: &'static [Instruction]) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-        cost: ActivationCost::loyalty(amount),
-        targets: TargetPlan::NONE,
-        program,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -19,8 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
+            TargetPlan::NONE,
             &[
                 Instruction::may_sacrifice_remembering(
                     SacrificeFilter::CREATURE,
@@ -33,8 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
+            TargetPlan::NONE,
             &[
                 Instruction::mill(PlayerSet::Controller, 5),
                 Instruction::SelectMilled(MilledSelectionSpec {
@@ -47,7 +35,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
             ],
         ),
-        loyalty(-1, &[Instruction::create_tokens(Card(7239), 1)]),
+        ActivatedAbility::loyalty(
+            -1,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(7239), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

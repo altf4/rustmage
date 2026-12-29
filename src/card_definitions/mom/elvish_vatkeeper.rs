@@ -5,8 +5,6 @@ const INCUBATE: Instruction = Instruction::CreateTokensEnteringWithCounters {
     counters: AmountValue::Fixed(2),
 };
 
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 const INCUBATOR: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Filtered {
         base: &TargetRule::your_permanent(0),
@@ -18,17 +16,16 @@ const INCUBATOR: TargetRule = TargetRule::Filtered {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility::enters(&[INCUBATE])],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::mana(generic(5)),
-        targets: one(INCUBATOR),
-        program: &[
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(generic(5)),
+        one(INCUBATOR),
+        &[
             Instruction::TransformTarget,
             Instruction::DoubleCounterKind {
                 subject: Subject::Targets,
                 kind: CounterKind::PlusOne,
             },
         ],
-        ..ACTIVATION
-    }],
+    )],
     ..CardRules::EMPTY
 };

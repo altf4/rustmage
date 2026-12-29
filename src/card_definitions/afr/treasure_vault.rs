@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::ZERO)
-            },
+            ActivationCost::mana_and_tap(ManaCost::ZERO).with_self_sacrifice(),
             &[
                 Instruction::ActivationXWithMinimum {
                     symbols: 2,

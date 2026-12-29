@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::grow(Subject::Targets, -3, 0)],
     }],
     extras: &CardExtras {
-        warp_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Blue])),
+        warp_cost: Some(ManaCost::BLUE),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

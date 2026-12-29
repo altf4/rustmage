@@ -6,11 +6,6 @@ const REDUCTION: SpellReduction = SpellReduction {
     guard: StepGuard::Always,
 };
 
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::loyalty(1), &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -27,22 +22,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::ReturnEventCardToHand],
     )],
     activated: &[
-        ActivatedAbility {
-            program: &[Instruction::ExileTopFaceDownCreateToken {
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::ExileTopFaceDownCreateToken {
                 token: Card(11154),
                 departure: 0,
             }],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-3),
-            targets: one(TargetRule::Filtered {
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::Filtered {
                 base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::ColorCount(ColorCount::OtherThan(0)),
             }),
-            program: &[Instruction::DESTROY],
-            ..LOYALTY
-        },
+            &[Instruction::DESTROY],
+        ),
     ],
     ..CardRules::EMPTY
 };

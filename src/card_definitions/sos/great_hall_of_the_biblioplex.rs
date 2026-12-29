@@ -17,11 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ActivationCost::mana(generic(5)),
             &[Instruction::AnimateSourceIfNoncreature {
                 spec: AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Named(&["Wizard"]),
                     base: Some((2, 4)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::Permanent,
+                    ..AnimationSpec::PERMANENT
                 },
                 ability: 0,
             }],

@@ -8,8 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivatedAbility::untargeted(
                 ActivationCost {
                     additional: Some(AdditionalCost::sacrifice(SacrificeFilter::ARTIFACT)),
-                    tap: true,
-                    ..ActivationCost::mana(generic(3))
+                    ..ActivationCost::mana_and_tap(generic(3))
                 },
                 &[Instruction::put_group_counters(
                     BattlefieldGroup::YOUR_CREATURES,

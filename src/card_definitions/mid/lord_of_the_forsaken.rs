@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::battlefield(
             ActivationCost {
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
+                ..ActivationCost::mana(ManaCost::BLACK)
             },
             one(TargetRule::PLAYER),
             &[Instruction::mill(PlayerSet::Targeted, 3)],

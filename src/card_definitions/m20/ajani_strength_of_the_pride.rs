@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -10,10 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-
-            program: &[Instruction::GainLife(
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Sum(&[
                     AmountValue::Stat(StatValue::CountAllKinds(CountFilter::controlled(
@@ -24,18 +19,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ))),
                 ]),
             )],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-2),
-
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5462), 1)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(0),
-
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card::from_catalogue_id(5462), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[
                 Instruction::If {
                     guard: StepGuard::at_least(
                         StatValue::ControllerLifeAboveStarting { minimum: 15 },
@@ -48,8 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..BattlefieldFilter::OPPONENTS
                 }]),
             ],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

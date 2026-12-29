@@ -6,10 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Subject::Targets,
                 &AnimationSpec {
                     artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
                     base: Some((4, 5)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
             ),
             Instruction::draw(1),

@@ -17,10 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             cycling: false,
-            cost: ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(3, &ChoiceColor::ALL))
-            },
+            cost: ActivationCost::mana(ManaCost::with_symbols(3, &ChoiceColor::ALL))
+                .with_self_sacrifice(),
             targets: TargetPlan::NONE,
             // Root-provisioned immutable append-only token identity.
             program: &[Instruction::create_tokens(Card(5488), 1)],

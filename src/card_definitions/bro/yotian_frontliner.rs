@@ -5,9 +5,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
         program: &[Instruction::grow(Subject::Targets, 1, 1)],
     }],
-    activated: &[ActivatedAbility::unearth(ManaCost::with_symbols(
-        0,
-        &[ChoiceColor::White],
-    ))],
+    activated: &[ActivatedAbility::unearth(ManaCost::WHITE)],
     ..CardRules::EMPTY
 };

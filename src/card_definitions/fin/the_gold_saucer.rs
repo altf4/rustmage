@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(2))
-            },
+            ActivationCost::mana_and_tap(generic(2)),
             &[
                 Instruction::IfCoinFlipWon { skip: 1 },
                 Instruction::create_tokens(Card(5302), 1),
@@ -19,8 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::SacrificePermanents(2),
                     filter: SacrificeFilter::ARTIFACT,
                 }),
-                tap: true,
-                ..ActivationCost::mana(generic(3))
+                ..ActivationCost::mana_and_tap(generic(3))
             },
             &[Instruction::draw(1)],
         ),

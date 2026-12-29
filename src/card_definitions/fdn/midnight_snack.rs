@@ -9,10 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::create_tokens(Card(5246), 1)],
     )],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
+            .with_self_sacrifice(),
         one(TargetRule::OPPONENT),
         &[Instruction::LoseLife(
             PlayerSet::Targeted,

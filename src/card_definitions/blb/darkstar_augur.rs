@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
     ],
     extras: &CardExtras {
-        offspring_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Black])),
+        offspring_cost: Some(ManaCost::BLACK),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

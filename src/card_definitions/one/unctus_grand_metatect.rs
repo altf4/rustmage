@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::battlefield(
-            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue])),
+            ActivationCost::mana(ManaCost::BLUE),
             one(TargetRule::YOUR_CREATURE),
             &[
                 Instruction::PhyrexianActivationCost(ChoiceColor::Blue),

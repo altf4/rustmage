@@ -16,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ])],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(generic(2))
-        },
+        ActivationCost::mana(generic(2)).with_self_sacrifice(),
         &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::ControllerSpeed),

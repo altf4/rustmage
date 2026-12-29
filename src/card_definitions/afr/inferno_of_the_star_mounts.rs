@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::damage(20)],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+        ActivationCost::mana(ManaCost::RED),
         &[Instruction::GrowSourceWithPowerReflexive {
             power: 1,
             toughness: 0,

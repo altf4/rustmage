@@ -13,18 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(1))
-            },
+            ActivationCost::mana_and_tap(generic(1)),
             one(TargetRule::CREATURE),
             &[Instruction::Tap(Subject::Targets)],
         ),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(generic(3))
-            },
+            ActivationCost::mana(generic(3)).with_self_sacrifice(),
             &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::TappedCount(CountFilter::battlefield(

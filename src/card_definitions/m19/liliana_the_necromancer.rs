@@ -1,21 +1,4 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::loyalty(change),
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -24,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             one(TargetRule::PLAYER),
             &[Instruction::LoseLife(
@@ -32,12 +15,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 AmountValue::Fixed(2),
             )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -1,
             one(TargetRule::in_your_graveyard(CREATURE_KIND)),
             &[Instruction::RETURN_TO_HAND],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -7,
             TargetPlan::up_to(2, TargetRule::CREATURE),
             &[

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         guard: ActivationGuard::at_least(StatValue::ControlledTotalCreaturePower, 8),
         ..ActivatedAbility::untargeted(
-            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green])),
+            ActivationCost::mana(ManaCost::GREEN),
             &[Instruction::AttackWithoutDefenderThisTurn],
         )
     }],

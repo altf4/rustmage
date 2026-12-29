@@ -1,21 +1,5 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::loyalty(change),
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -34,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::DELAYED_SPELL_COPY,
     ],
     activated: &[
-        loyalty(2, TargetPlan::NONE, &[Instruction::scry(1)]),
-        loyalty(
+        ActivatedAbility::loyalty(2, TargetPlan::NONE, &[Instruction::scry(1)]),
+        ActivatedAbility::loyalty(
             -2,
             TargetPlan::NONE,
             &[Instruction::CopyNextInstantSorcery { ability: 1 }],

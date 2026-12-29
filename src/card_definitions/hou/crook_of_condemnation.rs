@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(1))
-            },
+            cost: ActivationCost::mana_and_tap(generic(1)),
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
             program: &[Instruction::EXILE],
             ..EXILE_ALL

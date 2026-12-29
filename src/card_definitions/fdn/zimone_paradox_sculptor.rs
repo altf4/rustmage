@@ -10,13 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(
-                0,
-                &[ChoiceColor::Blue, ChoiceColor::Green],
-            ))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::Blue, ChoiceColor::Green],
+        )),
         TargetPlan::up_to(2, TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND)),
         &[Instruction::DoubleCounters],
     )],

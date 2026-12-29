@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::double_stats(Subject::Source)],
     )],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 3,
-            ..ManaCost::ZERO
-        }),
+        kicker_cost: Some(generic(3)),
         kicked_entry_counters: 5,
         ..CardExtras::EMPTY
     },

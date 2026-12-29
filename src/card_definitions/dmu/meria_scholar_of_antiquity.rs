@@ -1,5 +1,3 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 const fn artifact_taps(amount: u32) -> AdditionalCost {
     AdditionalCost {
         kind: EffectChoiceKind::TapPermanents(amount),
@@ -13,25 +11,23 @@ const fn artifact_taps(amount: u32) -> AdditionalCost {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(artifact_taps(1)),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::AddMana(ManaProduction::colored(
+            &[Instruction::AddMana(ManaProduction::colored(
                 ChoiceColor::Green,
                 1,
             ))],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(artifact_taps(2)),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::exile_and_play_this_turn(1)],
-            ..ABILITY
-        },
+            &[Instruction::exile_and_play_this_turn(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -1,13 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::colorless(2))]),
+        ActivatedAbility::TAP_TWO_COLORLESS,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(2))
-            },
+            ActivationCost::mana_and_tap(generic(2)).with_self_sacrifice(),
             &[Instruction::draw(2)],
         ),
     ],

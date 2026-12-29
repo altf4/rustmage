@@ -13,17 +13,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ControlledPlaneswalkerActivation(0)],
     }],
-    activated: &[ActivatedAbility {
-        sorcery: true,
-        ..ActivatedAbility::battlefield(
-            ActivationCost::loyalty(-10),
-            one(TargetRule::CREATURE),
-            &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: AmountValue::Stat(StatValue::CONTROLLER_LANDS),
-            }],
-        )
-    }],
+    activated: &[ActivatedAbility::loyalty(
+        -10,
+        one(TargetRule::CREATURE),
+        &[Instruction::PutCounters {
+            subject: Subject::Targets,
+            kind: CounterKind::PlusOne,
+            amount: AmountValue::Stat(StatValue::CONTROLLER_LANDS),
+        }],
+    )],
     ..CardRules::EMPTY
 };

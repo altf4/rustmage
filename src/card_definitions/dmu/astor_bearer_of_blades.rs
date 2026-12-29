@@ -1,5 +1,3 @@
-const GRANTED: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
@@ -18,17 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
     )])],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::mana(generic(1)),
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::Equip(EquipMode::Standard)],
-            sorcery: true,
-            ..GRANTED
-        },
-        ActivatedAbility {
-            program: &[Instruction::Crew { minimum: 1 }],
-            ..GRANTED
-        },
+        ActivatedAbility::equip(generic(1)),
+        ActivatedAbility::untargeted(ActivationCost::ZERO, &[Instruction::Crew { minimum: 1 }]),
     ],
     static_groups: &[
         StaticAbilityGroup {

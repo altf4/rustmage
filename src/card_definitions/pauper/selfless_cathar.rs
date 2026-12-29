@@ -1,10 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White]))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White]))
+            .with_self_sacrifice(),
         &[Instruction::grow_group(
             BattlefieldGroup::YOUR_CREATURES,
             1,

@@ -7,18 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Always,
     activated: &[
         TAP,
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost {
-                    generic: 1,
-                    colored: RED,
-                })
-            },
-            program: &[Instruction::draw(1)],
-            ..TAP
-        },
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost {
+                generic: 1,
+                colored: RED,
+            })
+            .with_self_sacrifice(),
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

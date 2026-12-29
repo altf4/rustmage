@@ -3,24 +3,6 @@ const FORESTS: StatValue = StatValue::Count(CountFilter {
     ..CountFilter::controlled(0)
 });
 
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::loyalty(amount),
-        targets,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -32,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
             &[Instruction::CreateSizedToken {
@@ -40,12 +22,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 size: AmountValue::SourceCounterQuantity(CounterKind::Loyalty),
             }],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -1,
             one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
             &[Instruction::DESTROY],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -7,
             TargetPlan::NONE,
             &[Instruction::affect_group(

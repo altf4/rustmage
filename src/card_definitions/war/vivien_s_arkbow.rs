@@ -3,8 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
             additional: Some(AdditionalCost::DISCARD),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::ZERO)
+            ..ActivationCost::mana_and_tap(ManaCost::ZERO)
         },
         &[
             Instruction::ActivationX,

@@ -2,27 +2,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility::battlefield(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
-            },
+            ActivationCost::mana(ManaCost::GREEN).with_self_sacrifice(),
             one(TargetRule::LAND),
             &[Instruction::animate(
                 Subject::Targets,
                 &AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Unchanged,
                     base: Some((3, 3)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
             )],
         ),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(generic(1))
-            },
+            ActivationCost::mana(generic(1)).with_self_sacrifice(),
             &[Instruction::draw(1)],
         ),
     ],

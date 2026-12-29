@@ -1,11 +1,5 @@
 // Graveyard exile is a paid nontarget cost; both animation routes expire at cleanup.
-const FORM: AnimationSpec = AnimationSpec {
-    artifact: true,
-    creature_types: AnimationCreatureTypes::Unchanged,
-    base: None,
-    keywords: Keywords::NONE,
-    duration: AnimationDuration::EndOfTurn,
-};
+const FORM: AnimationSpec = AnimationSpec::artifact(AnimationDuration::EndOfTurn);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::VIGILANCE.union(Keywords::TRAMPLE),

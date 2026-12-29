@@ -1,21 +1,3 @@
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::loyalty(change),
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -23,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
             TargetPlan::NONE,
             &[Instruction::grow_group(
@@ -32,8 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 0,
             )],
         ),
-        loyalty(-3, one(TargetRule::CREATURE), &[Instruction::DESTROY]),
-        loyalty(
+        ActivatedAbility::loyalty(-3, one(TargetRule::CREATURE), &[Instruction::DESTROY]),
+        ActivatedAbility::loyalty(
             -10,
             TargetPlan::NONE,
             &[

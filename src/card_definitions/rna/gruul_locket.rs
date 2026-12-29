@@ -15,9 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::untargeted(
             ActivationCost {
                 alternatives: &[hybrid(1), hybrid(2), hybrid(3), hybrid(4)],
-                tap: true,
                 sacrifice: true,
-                ..ActivationCost::mana(ManaCost {
+                ..ActivationCost::mana_and_tap(ManaCost {
                     generic: 0,
                     colored: hybrid(0).colored,
                 })

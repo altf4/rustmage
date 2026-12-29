@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::ZERO)
-        },
+        ActivationCost::mana_and_tap(ManaCost::ZERO),
         &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(1),
             LibrarySelectionSpec {

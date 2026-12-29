@@ -1,12 +1,6 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::TAP,
-        program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-        ..ABILITY
-    }],
+    activated: &[ActivatedAbility::TAP_ANY_COLOR],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

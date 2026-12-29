@@ -1,14 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Green])],
+        cost_alternatives: &[ManaCost::GREEN],
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
+        ActivationCost::ZERO.with_self_sacrifice(),
         &[Instruction::AddMana(ManaProduction::any_color(1))],
     )],
     ..CardRules::EMPTY

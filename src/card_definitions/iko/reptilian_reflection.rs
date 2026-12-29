@@ -9,11 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::animate(
                 Subject::Source,
                 &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Dinosaur"]),
                     base: Some((5, 4)),
                     keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
             ),
         ],

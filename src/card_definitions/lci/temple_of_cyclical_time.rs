@@ -15,15 +15,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::Time,
                 amount: 0,
             },
-            cost: ActivationCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 2,
-                mana_component: true,
-                ..MANA.cost
-            },
-            program: &[Instruction::TransformSource],
             sorcery: true,
-            ..MANA
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
+                &[Instruction::TransformSource],
+            )
         },
     ],
     ..CardRules::EMPTY

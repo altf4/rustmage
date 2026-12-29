@@ -14,8 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         },
                         filter: SacrificeFilter::CREATURE,
                     }),
-                    tap: true,
-                    ..ActivationCost::mana(generic(4))
+                    ..ActivationCost::mana_and_tap(generic(4))
                 },
                 &[Instruction::VentureIntoDungeon(&[
                     Card::from_catalogue_id(8693),

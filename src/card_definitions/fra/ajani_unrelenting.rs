@@ -1,18 +1,6 @@
 // Direct typed rules from pinned Oracle and XMage sources; gated pending integration.
 const OWN_CREATURES: CountFilter = CountFilter::controlled(CREATURE_KIND);
-const fn loyalty(change: i32, program: &'static [Instruction]) -> ActivatedAbility {
-    ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::loyalty(change),
-        targets: TargetPlan::NONE,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::untargeted(
@@ -20,8 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::create_tokens(Card(5298), 1)],
     )],
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
+            TargetPlan::NONE,
             &[Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::Modify {
@@ -32,8 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -2,
+            TargetPlan::NONE,
             &[
                 Instruction::discard_hand(PlayerSet::Controller),
                 Instruction::Draw(
@@ -42,7 +32,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
             ],
         ),
-        loyalty(-3, &[Instruction::DamageCreaturesExceptControlledTokens(4)]),
+        ActivatedAbility::loyalty(
+            -3,
+            TargetPlan::NONE,
+            &[Instruction::DamageCreaturesExceptControlledTokens(4)],
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 5,

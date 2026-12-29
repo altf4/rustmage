@@ -10,11 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subject: Subject::Source,
                     mode: AnimationTypeMode::AddCreature,
                     spec: &AnimationSpec {
-                        artifact: false,
                         creature_types: AnimationCreatureTypes::Additional(&["Goblin"]),
                         base: Some((3, 2)),
-                        keywords: Keywords::NONE,
-                        duration: AnimationDuration::EndOfTurn,
+                        ..AnimationSpec::UNTIL_END_OF_TURN
                     },
                     colors: Some(colors::RED),
                     base_size: None,

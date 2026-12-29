@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ])),
         })]),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(4))
-            },
+            ActivationCost::mana_and_tap(generic(4)).with_self_sacrifice(),
             &[Instruction::search(SearchSpec::reveal_to_hand(
                 SearchFilter::Subtype("Dragon"),
                 1,

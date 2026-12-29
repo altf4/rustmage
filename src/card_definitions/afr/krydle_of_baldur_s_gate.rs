@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::YouAttack,
             targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
+                Instruction::may_pay_generic::<2>(1),
                 Instruction::cannot_be_blocked(Subject::Targets),
             ],
         },

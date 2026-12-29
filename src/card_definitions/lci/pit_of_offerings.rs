@@ -1,5 +1,4 @@
 // Only the cards in exile linked to this exact land can supply colors.
-const COLORLESS: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
@@ -10,11 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::EXILE_LINKED],
     }],
     activated: &[
-        COLORLESS,
-        ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::LinkedExileCardColor)],
-            ..COLORLESS
-        },
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::LinkedExileCardColor)]),
     ],
     ..CardRules::EMPTY
 };

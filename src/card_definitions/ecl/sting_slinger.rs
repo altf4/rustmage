@@ -7,8 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::BlightCost(1),
                 filter: SacrificeFilter::CREATURE,
             }),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
         },
         &[Instruction::damage_players(PlayerSet::Opponent, 2)],
     )],

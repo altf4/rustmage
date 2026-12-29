@@ -12,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green; 2]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(4, &[ChoiceColor::Green; 2])),
         &[Instruction::search(SearchSpec::to_battlefield(
             SearchFilter::Name("Elvish Clancaller"),
             1,

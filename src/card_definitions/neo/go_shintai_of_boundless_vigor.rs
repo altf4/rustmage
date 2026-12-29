@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_END_STEP,
             &[
-                Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 1),
+                Instruction::may_pay_generic::<1>(1),
                 Instruction::Reflexive { ability: 1 },
             ],
         ),

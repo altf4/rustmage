@@ -4,8 +4,6 @@ const LAND: Instruction = Instruction::MayPutHandLand {
     skip: 0,
 };
 
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[TriggeredAbility {
@@ -19,12 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::gain_life(2),
         ],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
             ..ActivationCost::TAP
         },
-        program: &[
+        &[
             DRAW,
             LAND,
             Instruction::IfAmountAtLeast {
@@ -35,7 +33,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             DRAW,
             LAND,
         ],
-        ..ACTIVATION
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red; 2]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(0, &[ChoiceColor::Red; 2])),
             one(TargetRule::YOUR_CREATURE),
             &[
                 Instruction::cannot_be_blocked(Subject::Targets),
@@ -16,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         ),
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red; 4]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(0, &[ChoiceColor::Red; 4])),
             one(TargetRule::YOUR_CREATURE),
             &[
                 Instruction::cannot_be_blocked(Subject::Targets),

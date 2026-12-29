@@ -1,22 +1,16 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 const PLAYER: TargetPlan = one(TargetRule::PLAYER);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     deck_limit: None,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(1))
-            },
-            targets: PLAYER,
-            program: &[Instruction::mill(PlayerSet::Targeted, 1)],
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(generic(1)),
+            PLAYER,
+            &[Instruction::mill(PlayerSet::Targeted, 1)],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::TapPermanents(4),
                     filter: SacrificeFilter {
@@ -26,10 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 ..ActivationCost::ZERO
             },
-            targets: PLAYER,
-            program: &[Instruction::mill(PlayerSet::Targeted, 12)],
-            ..ACTIVATION
-        },
+            PLAYER,
+            &[Instruction::mill(PlayerSet::Targeted, 12)],
+        ),
     ],
     ..CardRules::EMPTY
 };

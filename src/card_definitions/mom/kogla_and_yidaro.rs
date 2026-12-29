@@ -1,8 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Hand,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
     triggers: &[TriggeredAbility::enters(&[Instruction::modal(&[
@@ -20,20 +15,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ])])],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            discard: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(
-                2,
-                &[ChoiceColor::Red, ChoiceColor::Green],
-            ))
-        },
-        targets: TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_ENCHANTMENT),
-        program: &[
-            Instruction::DESTROY,
-            Instruction::ShuffleDiscardedSourceIntoLibrary,
-            Instruction::draw(1),
-        ],
-        ..ACTIVATION
+        origin: ActivationOrigin::Hand,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Red, ChoiceColor::Green],
+                ))
+            },
+            TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_ENCHANTMENT),
+            &[
+                Instruction::DESTROY,
+                Instruction::ShuffleDiscardedSourceIntoLibrary,
+                Instruction::draw(1),
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

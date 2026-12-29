@@ -1,12 +1,9 @@
-const BLUE: ManaCost = ManaCost::with_symbols(0, &[ChoiceColor::Blue]);
-const RED: ManaCost = ManaCost::with_symbols(0, &[ChoiceColor::Red]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     extras: &CardExtras {
         warp: Some(&WarpSpec {
-            alternatives: &[BLUE, RED],
-            ..WarpSpec::fixed(BLUE)
+            alternatives: &[ManaCost::BLUE, ManaCost::RED],
+            ..WarpSpec::fixed(ManaCost::BLUE)
         }),
         ..CardExtras::EMPTY
     },

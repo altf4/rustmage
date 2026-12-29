@@ -1,12 +1,7 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::TAP,
-        program: &[Instruction::AddMana(ManaProduction::colorless(1))],
-        ..ACTIVATION
-    }],
+    activated: &[ActivatedAbility::TAP_COLORLESS],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(

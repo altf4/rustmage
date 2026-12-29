@@ -10,9 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cycling: true,
         ..ActivatedAbility::untargeted(
             ActivationCost {
-                alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Red])],
+                alternatives: &[ManaCost::RED],
                 discard: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
+                ..ActivationCost::mana(ManaCost::BLACK)
             },
             &[Instruction::draw(1)],
         )

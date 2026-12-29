@@ -1,7 +1,5 @@
-const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(
-    ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black])),
-    &[],
-);
+const ABILITY: ActivatedAbility =
+    ActivatedAbility::untargeted(ActivationCost::mana(ManaCost::BLACK), &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
@@ -11,21 +9,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 colored: [0, 0, 3, 0, 0, 0],
                 ..ABILITY.cost
             },
-            program: &[Instruction::draw(7)],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            program: &[
+            &[Instruction::draw(7)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::BLACK),
+            &[
                 Instruction::ReturnLinkedExileToHandRememberCount,
                 Instruction::LoseLife(PlayerSet::Controller, AmountValue::MovedCount),
             ],
-            ..ABILITY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

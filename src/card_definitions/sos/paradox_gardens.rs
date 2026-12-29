@@ -3,13 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::tap_for_colors::<{ colors::BLUE | colors::GREEN }>(),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(
-                    2,
-                    &[ChoiceColor::Blue, ChoiceColor::Green],
-                ))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(
+                2,
+                &[ChoiceColor::Blue, ChoiceColor::Green],
+            )),
             &[Instruction::surveil(1)],
         ),
     ],

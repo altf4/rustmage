@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     )],
     keywords: Keywords::LIFELINK,
     extras: &CardExtras {
-        sneak_costs: &[ManaCost::with_symbols(0, &[ChoiceColor::White])],
+        sneak_costs: &[ManaCost::WHITE],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

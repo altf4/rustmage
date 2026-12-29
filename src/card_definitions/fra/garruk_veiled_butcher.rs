@@ -7,34 +7,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::loyalty(2),
-                TargetPlan::up_to(1, TargetRule::CREATURE),
-                &[Instruction::TargetStatsUntilNextTurn {
-                    power: -4,
-                    toughness: -1,
-                }],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-2),
-                &[
-                    Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1),
-                    Instruction::CreateTokenIfControllerSacrificed(Card(5239)),
-                ],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-3),
-                &[Instruction::OpponentsDiscardTwoDrawUnlessTwoNonland],
-            )
-        },
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::TargetStatsUntilNextTurn {
+                power: -4,
+                toughness: -1,
+            }],
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[
+                Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1),
+                Instruction::CreateTokenIfControllerSacrificed(Card(5239)),
+            ],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            TargetPlan::NONE,
+            &[Instruction::OpponentsDiscardTwoDrawUnlessTwoNonland],
+        ),
     ],
     ..CardRules::EMPTY
 };

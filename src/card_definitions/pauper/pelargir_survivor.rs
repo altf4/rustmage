@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             quality: &ManaQuality::restricted(ManaRestriction::InstantSorcery),
         })]),
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Blue]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(5, &[ChoiceColor::Blue])),
             one(TargetRule::PLAYER),
             &[Instruction::mill(PlayerSet::Targeted, 3)],
         ),

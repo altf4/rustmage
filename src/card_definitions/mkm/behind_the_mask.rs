@@ -1,10 +1,8 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 const ARTIFACT_CREATURE: AnimationSpec = AnimationSpec {
     artifact: true,
-    creature_types: AnimationCreatureTypes::Unchanged,
     base: Some((4, 3)),
-    keywords: Keywords::NONE,
-    duration: AnimationDuration::EndOfTurn,
+    ..AnimationSpec::UNTIL_END_OF_TURN
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

@@ -11,8 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         ActivatedAbility::battlefield(
             ActivationCost {
-                alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::White])],
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
+                alternatives: &[ManaCost::WHITE],
+                ..ActivationCost::mana(ManaCost::GREEN)
             },
             one(TargetRule::CREATURE),
             &[Instruction::GrantKeywords {

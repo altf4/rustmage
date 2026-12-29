@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 1),
     )])],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(2, &ChoiceColor::ALL))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(2, &ChoiceColor::ALL)).with_self_sacrifice(),
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::OPPONENT),
             TargetSpec::up_to(1, TargetRule::CREATURE),

@@ -21,14 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 &[Instruction::draw(1)],
             )
         },
-        ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(2))
-            },
-            &[Instruction::gain_life(3)],
-        ),
+        ActivatedAbility::FOOD,
     ],
     extras: &CardExtras {
         cost_alternatives: &[ManaCost::with_symbols(1, &[ChoiceColor::Black])],

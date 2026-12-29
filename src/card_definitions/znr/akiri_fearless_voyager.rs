@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::draw(1)],
     )],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White])),
+        ActivationCost::mana(ManaCost::WHITE),
         &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::UnattachEquipmentTapBearer(Keywords::INDESTRUCTIBLE),
             players: PlayerSet::Controller,

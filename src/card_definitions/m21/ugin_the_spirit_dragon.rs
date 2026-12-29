@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -10,25 +5,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(2),
-            targets: one(TargetRule::Any),
-            program: &[Instruction::damage(3)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(0),
-            program: &[
+        ActivatedAbility::loyalty(2, one(TargetRule::Any), &[Instruction::damage(3)]),
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,
                 },
                 Instruction::ExileColoredPermanentsAtMost(AmountValue::ChosenX),
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-10),
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            -10,
+            TargetPlan::NONE,
+            &[
                 Instruction::gain_life(7),
                 Instruction::draw(7),
                 Instruction::DeployFilteredHandPermanents {
@@ -36,8 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     filter: SearchFilter::Any,
                 },
             ],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

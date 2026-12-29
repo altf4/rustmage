@@ -28,11 +28,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subject: Subject::Targets,
                     mode: AnimationTypeMode::AddCreature,
                     spec: &AnimationSpec {
-                        artifact: false,
                         creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
                         base: Some((0, 0)),
                         keywords: Keywords::HASTE,
-                        duration: AnimationDuration::Permanent,
+                        ..AnimationSpec::PERMANENT
                     },
                     colors: Some(colors::GREEN),
                     base_size: None,

@@ -1,5 +1,3 @@
-const ACTIVATE: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     keywords: Keywords::PROTECTION_PLANESWALKERS,
@@ -8,20 +6,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::mana(generic(1)),
-            targets: one(TargetRule::PLANESWALKER),
-            program: &[Instruction::damage(1)],
-            ..ACTIVATE
-        },
-        ActivatedAbility {
-            cost: ActivationCost::mana(generic(3)),
-            program: &[Instruction::GrantKeywords {
+        ActivatedAbility::battlefield(
+            ActivationCost::mana(generic(1)),
+            one(TargetRule::PLANESWALKER),
+            &[Instruction::damage(1)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(3)),
+            &[Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::INDESTRUCTIBLE,
             }],
-            ..ACTIVATE
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

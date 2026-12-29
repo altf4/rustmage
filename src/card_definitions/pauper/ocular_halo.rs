@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::tap(&[Instruction::draw(1)]),
         ActivatedAbility::untargeted(
-            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White])),
+            ActivationCost::mana(ManaCost::WHITE),
             &[Instruction::GrantKeywords {
                 subject: Subject::Attached,
                 keywords: Keywords::VIGILANCE,

@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ScalingModifier(BONUS)],
     }],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::GREEN).with_self_sacrifice(),
         one(TargetRule::ENCHANTMENT),
         &[Instruction::DESTROY],
     )],

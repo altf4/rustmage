@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::DESTROY],
     }],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White])),
+        ActivationCost::mana(ManaCost::WHITE),
         one(TargetRule::PERMANENT),
         &[Instruction::SetColors {
             subject: Subject::Targets,

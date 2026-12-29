@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost::sacrifice(SacrificeFilter::ARTIFACT)),
-        additional_mana_alternative: Some(generic(0)),
+        additional_mana_alternative: Some(ManaCost::ZERO),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

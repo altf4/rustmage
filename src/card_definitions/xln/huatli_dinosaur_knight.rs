@@ -4,24 +4,6 @@ const DINOSAUR: TargetRule = TargetRule::Filtered {
     predicate: &TargetPredicate::Subtype("Dinosaur"),
 };
 
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        cost: ActivationCost::loyalty(amount),
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        targets,
-        program,
-        sorcery: true,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -29,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
             TargetPlan::up_to(1, DINOSAUR),
             &[Instruction::put_counters(
@@ -38,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 2,
             )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -3,
             TargetPlan::Groups(&[
                 TargetSpec::one(DINOSAUR),
@@ -46,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             &[Instruction::power_damage(&[0], 1)],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -7,
             TargetPlan::NONE,
             &[Instruction::grow_group(

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Green])],
+        cost_alternatives: &[ManaCost::GREEN],
         prepared_identity: Some("@prepare/emergency_phytomedic_seed_suture"),
         ..CardExtras::EMPTY
     },

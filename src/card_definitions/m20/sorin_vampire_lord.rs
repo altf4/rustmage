@@ -1,4 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -7,40 +6,34 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[Instruction::grow(Subject::Targets, 2, 0)],
-            sorcery: true,
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-2),
-            targets: one(TargetRule::Any),
-            program: &[Instruction::damage(4), Instruction::gain_life(4)],
-            sorcery: true,
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-8),
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::grow(Subject::Targets, 2, 0)],
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            one(TargetRule::Any),
+            &[Instruction::damage(4), Instruction::gain_life(4)],
+        ),
+        ActivatedAbility::loyalty(
+            -8,
+            TargetPlan::NONE,
+            &[
                 Instruction::GrantControlledSubtypeActivationUntilEndOfTurn {
                     subtype: "Vampire",
                     ability: 3,
                 },
             ],
-            sorcery: true,
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost::TAP,
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::GainControl {
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::CREATURE),
+            &[Instruction::GainControl {
                 subject: Subject::Targets,
                 controller: PlayerSet::Controller,
             }],
-            ..ACTIVATION
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

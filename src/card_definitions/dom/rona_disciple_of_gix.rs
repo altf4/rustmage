@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::may(1), Instruction::EXILE_LINKED],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(4))
-        },
+        ActivationCost::mana_and_tap(generic(4)),
         &[Instruction::ExileTopLibrary {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(1),

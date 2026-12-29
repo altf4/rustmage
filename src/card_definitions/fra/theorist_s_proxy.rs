@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         Instruction::EmpowerJace(AmountValue::Fixed(3)),
     ])],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
-        },
+        ActivationCost::mana(ManaCost::BLUE).with_self_sacrifice(),
         &[Instruction::GrantNextSpellUncounterable],
     )],
     ..CardRules::EMPTY

@@ -6,44 +6,37 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(3),
-                &[
-                    Instruction::ChooseObjects {
-                        kind: EffectChoiceKind::SacrificeOrDiscard { nonland: false },
-                        players: PlayerSet::Opponent,
-                        filter: SacrificeFilter {
-                            nonland: true,
-                            ..SacrificeFilter::ANY
-                        },
-                        amount: AmountValue::Fixed(1),
-                        optional_skip: Some(1),
+        ActivatedAbility::loyalty(
+            3,
+            TargetPlan::NONE,
+            &[
+                Instruction::ChooseObjects {
+                    kind: EffectChoiceKind::SacrificeOrDiscard { nonland: false },
+                    players: PlayerSet::Opponent,
+                    filter: SacrificeFilter {
+                        nonland: true,
+                        ..SacrificeFilter::ANY
                     },
-                    Instruction::Skip(1),
-                    Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
-                ],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::loyalty(-3),
-                one(TargetRule::CREATURE),
-                &[Instruction::DESTROY, Instruction::draw(1)],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-11),
-                &[
-                    Instruction::damage_players(PlayerSet::Opponent, 7),
-                    Instruction::draw(7),
-                ],
-            )
-        },
+                    amount: AmountValue::Fixed(1),
+                    optional_skip: Some(1),
+                },
+                Instruction::Skip(1),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
+            ],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::CREATURE),
+            &[Instruction::DESTROY, Instruction::draw(1)],
+        ),
+        ActivatedAbility::loyalty(
+            -11,
+            TargetPlan::NONE,
+            &[
+                Instruction::damage_players(PlayerSet::Opponent, 7),
+                Instruction::draw(7),
+            ],
+        ),
     ],
     ..CardRules::EMPTY
 };

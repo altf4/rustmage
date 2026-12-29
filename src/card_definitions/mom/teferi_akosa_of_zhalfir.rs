@@ -1,8 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -10,25 +5,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[
                 Instruction::draw(2),
                 Instruction::DiscardOneMatchingOr {
                     filter: SearchFilter::Creature,
                     otherwise: 2,
                 },
             ],
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-2),
-            program: &[Instruction::CreateEmblem(Card::from_catalogue_id(6081))],
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-3),
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card::from_catalogue_id(6081))],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            TargetPlan::NONE,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::TapAnyUntappedPermanents,
                     players: PlayerSet::Controller,
@@ -41,8 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     limit: AmountValue::MovedCount,
                 },
             ],
-            ..ACTIVATION
-        },
+        ),
     ],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,

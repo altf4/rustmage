@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     activated: &[
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::WHITE),
             &[
                 Instruction::ExertCost,
                 Instruction::create_tokens(Card(5252), 1),

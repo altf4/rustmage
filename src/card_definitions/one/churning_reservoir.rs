@@ -24,10 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
         ),
         ..ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(2))
-            },
+            ActivationCost::mana_and_tap(generic(2)),
             &[Instruction::create_tokens(Card::from_catalogue_id(5343), 1)],
         )
     }],

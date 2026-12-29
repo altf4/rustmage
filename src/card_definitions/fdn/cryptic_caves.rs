@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             guard: ActivationGuard::at_least(StatValue::CONTROLLER_LANDS, 5),
             ..ActivatedAbility::untargeted(
-                ActivationCost {
-                    tap: true,
-                    sacrifice: true,
-                    ..ActivationCost::mana(generic(1))
-                },
+                ActivationCost::mana_and_tap(generic(1)).with_self_sacrifice(),
                 &[Instruction::draw(1)],
             )
         },

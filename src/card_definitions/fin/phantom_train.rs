@@ -17,9 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 &AnimationSpec {
                     artifact: true,
                     creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
             ),
         ],

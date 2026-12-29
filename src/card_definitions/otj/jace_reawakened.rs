@@ -1,10 +1,5 @@
 // Complete Oracle body and pinned XMage behavior; see paired provenance.
-const fn loyalty(amount: i32) -> ActivationCost {
-    ActivationCost {
-        loyalty: Some(amount),
-        ..ActivationCost::ZERO
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -22,33 +17,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::COPY_SPELL],
     )],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                loyalty(1),
-                &[Instruction::draw(1), Instruction::discard(1)],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                loyalty(1),
-                &[Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::HandPlot { maximum: 3 },
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::ANY,
-                    amount: AmountValue::Fixed(1),
-                    optional_skip: Some(0),
-                }],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                loyalty(-6),
-                &[Instruction::CopySpellsThisTurn { ability: 0 }],
-            )
-        },
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::draw(1), Instruction::discard(1)],
+        ),
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::ChooseObjects {
+                kind: EffectChoiceKind::HandPlot { maximum: 3 },
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
+                optional_skip: Some(0),
+            }],
+        ),
+        ActivatedAbility::loyalty(
+            -6,
+            TargetPlan::NONE,
+            &[Instruction::CopySpellsThisTurn { ability: 0 }],
+        ),
     ],
     ..CardRules::EMPTY
 };

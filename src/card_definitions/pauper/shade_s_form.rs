@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL)],
     )],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black])),
+        ActivationCost::mana(ManaCost::BLACK),
         &[Instruction::grow(Subject::Source, 1, 1)],
     )],
     static_groups: &[StaticAbilityGroup {

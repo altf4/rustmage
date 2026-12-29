@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     )],
     activated: &[
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
             one(TargetRule::Any),
             &[
                 Instruction::SourceCounterCost {
@@ -29,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         ),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
             &[Instruction::exile_and_play_this_turn(1)],
         ),
     ],

@@ -1,8 +1,5 @@
-const TAP_AND_SACRIFICE: ActivationCost = ActivationCost {
-    tap: true,
-    sacrifice: true,
-    ..ActivationCost::mana(ManaCost::ZERO)
-};
+const TAP_AND_SACRIFICE: ActivationCost =
+    ActivationCost::mana_and_tap(ManaCost::ZERO).with_self_sacrifice();
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::MaySkipOwnUntap],
     }],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(2))
-        },
+        ActivationCost::mana_and_tap(generic(2)),
         one(OWN_OTHER_CREATURE),
         &[Instruction::DoubleTargetTriggersWhileSourceTapped],
     )],

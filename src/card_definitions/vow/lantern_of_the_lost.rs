@@ -7,9 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
-            tap: true,
             exile_self: true,
-            ..ActivationCost::mana(generic(1))
+            ..ActivationCost::mana_and_tap(generic(1))
         },
         &[
             Instruction::ExileGraveyard(PlayerSet::Each),

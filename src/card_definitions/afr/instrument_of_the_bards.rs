@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
         &[
             Instruction::CaptureSearchResult,
             Instruction::SearchCreatureExactManaValueWithoutShuffle(

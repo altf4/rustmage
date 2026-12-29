@@ -90,26 +90,31 @@ impl EntryChoiceView {
         main: impl IntoIterator<Item = Card>,
     ) -> Vec<crate::cards::CreatureType> {
         use crate::cards::{
-            CreatureType, Instruction, ManaProduction, ManaRestriction, NoncreatureCardType,
+            CREATURE_KIND, CreatureType, Instruction, KINDRED_KIND, ManaRestriction,
         };
 
         let Some(names) = self.kind.creature_type_names() else {
             return Vec::new();
         };
-        let mut creatures = false;
-        let mut kindred = false;
-        for instruction in self.card.activations().iter().flat_map(|a| a.program) {
-            if let Instruction::AddMana(ManaProduction::Tagged { quality, .. }) = instruction {
-                match quality.restriction {
-                    ManaRestriction::ChosenCreatureSpell
-                    | ManaRestriction::ChosenCreatureSpellOrActivation
-                    | ManaRestriction::ChosenTypeOrLegendaryCreatureSpell => creatures = true,
-                    ManaRestriction::ChosenSubtypeSpellOrActivation => kindred = true,
-                    _ => {}
-                }
-            }
+        let mut kinds = 0;
+        for instruction in self
+            .card
+            .activations()
+            .iter()
+            .flat_map(|ability| ability.program)
+        {
+            let Instruction::AddMana(production) = instruction else {
+                continue;
+            };
+            kinds |= match production.quality().restriction {
+                ManaRestriction::ChosenCreatureSpell
+                | ManaRestriction::ChosenCreatureSpellOrActivation
+                | ManaRestriction::ChosenTypeOrLegendaryCreatureSpell => CREATURE_KIND,
+                ManaRestriction::ChosenSubtypeSpellOrActivation => CREATURE_KIND | KINDRED_KIND,
+                _ => 0,
+            };
         }
-        if !creatures && !kindred {
+        if kinds == 0 {
             return Vec::new();
         }
 
@@ -119,10 +124,7 @@ impl EntryChoiceView {
                 .back_face()
                 .filter(|_| !card.transforming_double_face());
             for face in std::iter::once(card).chain(back) {
-                if face.is_creature()
-                    || (kindred
-                        && face.kind_mask() & NoncreatureCardType::Kindred.spell_mask() != 0)
-                {
+                if face.kind_mask() & kinds != 0 {
                     types.add_printed(face);
                 }
             }

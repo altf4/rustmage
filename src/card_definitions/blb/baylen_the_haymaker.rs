@@ -10,32 +10,25 @@ const fn tap_tokens(amount: u32) -> ActivationCost {
         ..ActivationCost::ZERO
     }
 }
-const BASE: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     activated: &[
-        ActivatedAbility {
-            cost: tap_tokens(2),
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            ..BASE
-        },
-        ActivatedAbility {
-            cost: tap_tokens(3),
-            program: &[Instruction::draw(1)],
-            ..BASE
-        },
-        ActivatedAbility {
-            cost: tap_tokens(4),
-            program: &[
+        ActivatedAbility::untargeted(
+            tap_tokens(2),
+            &[Instruction::AddMana(ManaProduction::any_color(1))],
+        ),
+        ActivatedAbility::untargeted(tap_tokens(3), &[Instruction::draw(1)]),
+        ActivatedAbility::untargeted(
+            tap_tokens(4),
+            &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 3),
                 Instruction::GrantKeywords {
                     subject: Subject::Source,
                     keywords: Keywords::TRAMPLE,
                 },
             ],
-            ..BASE
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

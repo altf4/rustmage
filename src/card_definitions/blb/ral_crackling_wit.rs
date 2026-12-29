@@ -1,23 +1,5 @@
 // Complete Oracle and pinned XMage implementation.
-const fn loyalty(amount: i32) -> ActivationCost {
-    ActivationCost {
-        loyalty: Some(amount),
-        ..ActivationCost::ZERO
-    }
-}
-const fn ability(amount: i32, program: &'static [Instruction]) -> ActivatedAbility {
-    ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: loyalty(amount),
-        targets: TargetPlan::NONE,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -37,10 +19,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     )],
     activated: &[
-        ability(1, &[Instruction::create_tokens(Card(5467), 1)]),
-        ability(-3, &[Instruction::draw(3), Instruction::discard(2)]),
-        ability(
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(5467), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            TargetPlan::NONE,
+            &[Instruction::draw(3), Instruction::discard(2)],
+        ),
+        ActivatedAbility::loyalty(
             -10,
+            TargetPlan::NONE,
             &[Instruction::draw(3), Instruction::CreateEmblem(Card(5468))],
         ),
     ],

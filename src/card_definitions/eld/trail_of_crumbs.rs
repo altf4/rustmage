@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 own_turn: false,
             },
             &[
-                Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 1),
+                Instruction::may_pay_generic::<1>(1),
                 Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                     LibraryLook::Fixed(2),
                     LibrarySelectionSpec {

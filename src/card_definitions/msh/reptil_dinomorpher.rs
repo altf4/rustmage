@@ -8,11 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 mode: AnimationTypeMode::PreserveCardTypes,
                 spec: &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Named(&["Dinosaur", "Hero"]),
                     base: Some((3, 5)),
                     keywords: Keywords::REACH.union(Keywords::VIGILANCE),
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
                 colors: None,
                 base_size: None,
@@ -24,11 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 mode: AnimationTypeMode::PreserveCardTypes,
                 spec: &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Named(&["Dinosaur", "Hero"]),
                     base: Some((6, 6)),
                     keywords: Keywords::TRAMPLE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
                 colors: None,
                 base_size: None,

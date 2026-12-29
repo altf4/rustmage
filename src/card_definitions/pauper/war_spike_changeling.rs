@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::Changeling],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+        ActivationCost::mana(ManaCost::RED),
         &[Instruction::GrantKeywords {
             subject: Subject::Source,
             keywords: Keywords::FIRST_STRIKE,

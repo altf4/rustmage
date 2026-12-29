@@ -6,17 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::draw(1), Instruction::lose_life(1)],
     )],
     // The Equipment is the source of the granted equip ability.
-    activated: &[ActivatedAbility {
-        sorcery: true,
-        ..ActivatedAbility::battlefield(
-            ActivationCost::mana(ManaCost::ZERO),
-            one(TargetRule::Filtered {
-                base: &TargetRule::YOUR_CREATURE,
-                predicate: &TargetPredicate::Subtype("Knight"),
-            }),
-            &[Instruction::Equip(EquipMode::Standard)],
-        )
-    }],
+    activated: &[ActivatedAbility::equip_to(
+        ManaCost::ZERO,
+        TargetRule::Filtered {
+            base: &TargetRule::YOUR_CREATURE,
+            predicate: &TargetPredicate::Subtype("Knight"),
+        },
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,

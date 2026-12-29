@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..SacrificeFilter::ANY
                 },
             }),
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
+            ..ActivationCost::mana(ManaCost::RED)
         },
         &[
             Instruction::grow(Subject::Source, 1, 0),

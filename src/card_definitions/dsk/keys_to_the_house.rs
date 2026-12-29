@@ -1,11 +1,7 @@
 use crate::engine::{RoomOperation, RoomSelection};
 
 const SEARCH: ActivatedAbility = ActivatedAbility::untargeted(
-    ActivationCost {
-        tap: true,
-        sacrifice: true,
-        ..ActivationCost::mana(generic(1))
-    },
+    ActivationCost::mana_and_tap(generic(1)).with_self_sacrifice(),
     &[Instruction::search(SearchSpec::reveal_to_hand(
         SearchFilter::BasicLand,
         1,

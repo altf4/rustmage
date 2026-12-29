@@ -4,11 +4,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         entry_choice: Some(EntryChoiceKind::CreatureType),
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
-        ManaProduction::Tagged {
-            production: &ManaProduction::any_color(1),
-            quality: &ManaQuality::restricted(ManaRestriction::ChosenCreatureSpell),
-        },
-    )])],
+    activated: &[ActivatedAbility::TAP_ANY_COLOR_FOR_CHOSEN_CREATURE_SPELL],
     ..CardRules::EMPTY
 };

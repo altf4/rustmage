@@ -19,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::gain_life(1)],
     )],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::mana(generic(2))
-        },
+        ActivationCost::mana_and_tap(generic(2)).with_self_sacrifice(),
         one(TargetRule::Filtered {
             base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::SourceChosenCreatureType,

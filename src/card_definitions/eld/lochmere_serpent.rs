@@ -11,7 +11,7 @@ const fn sacrifice_land(subtype: &'static str) -> AdditionalCost {
 const ISLAND: ActivatedAbility = ActivatedAbility::untargeted(
     ActivationCost {
         additional: Some(sacrifice_land("Island")),
-        ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
+        ..ActivationCost::mana(ManaCost::BLUE)
     },
     &[Instruction::cannot_be_blocked(Subject::Source)],
 );
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: ActivationCost {
                 additional: Some(sacrifice_land("Swamp")),
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
+                ..ActivationCost::mana(ManaCost::BLACK)
             },
             program: &[Instruction::gain_life(1), Instruction::draw(1)],
             ..ISLAND

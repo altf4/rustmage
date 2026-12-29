@@ -9,23 +9,6 @@ const AFFINITY: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Always,
 };
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::loyalty(amount),
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-    }
-}
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -35,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CostReduction(AFFINITY)],
     }],
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
             TargetPlan::NONE,
             &[
@@ -44,12 +27,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -3,
             one(TargetRule::in_your_graveyard(ARTIFACT_KIND)),
             &[Instruction::RETURN_TO_HAND],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -8,
             TargetPlan::NONE,
             &[

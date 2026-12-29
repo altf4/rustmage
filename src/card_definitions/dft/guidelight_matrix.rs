@@ -1,9 +1,6 @@
 // Direct typed behavior from complete Oracle and pinned XMage sources.
 const CONTROLLED: TargetRule = TargetRule::your_permanent(0);
-const COST: ActivationCost = ActivationCost {
-    tap: true,
-    ..ActivationCost::mana(generic(2))
-};
+const COST: ActivationCost = ActivationCost::mana_and_tap(generic(2));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
@@ -27,13 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             &[Instruction::animate(
                 Subject::Targets,
-                &AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
-                },
+                &AnimationSpec::artifact(AnimationDuration::EndOfTurn),
             )],
         ),
     ],

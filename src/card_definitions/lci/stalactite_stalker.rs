@@ -13,10 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     )],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
+            .with_self_sacrifice(),
         one(TargetRule::CREATURE),
         &[Instruction::Grow {
             subject: Subject::Targets,

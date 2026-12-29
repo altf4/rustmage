@@ -3,24 +3,21 @@ const OTHER_ARTIFACT_OR_CREATURE: SacrificeFilter = SacrificeFilter {
     ..SacrificeFilter::OTHER_CREATURE
 };
 
-const TAP: ActivatedAbility = ActivatedAbility::tap(&[]);
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                additional: Some(AdditionalCost::sacrifice(OTHER_ARTIFACT_OR_CREATURE)),
-                ..TAP.cost
-            },
-            program: &[Instruction::draw(1)],
             sorcery: true,
-            ..TAP
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    additional: Some(AdditionalCost::sacrifice(OTHER_ARTIFACT_OR_CREATURE)),
+                    ..ActivationCost::TAP
+                },
+                &[Instruction::draw(1)],
+            )
         },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::DiscardHand,
                     filter: SacrificeFilter {
@@ -29,11 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ..OTHER_ARTIFACT_OR_CREATURE
                     },
                 }),
-                ..TAP.cost
+                ..ActivationCost::mana_and_tap(generic(2))
             },
-            program: &[Instruction::TransformSource],
-            ..TAP
-        },
+            &[Instruction::TransformSource],
+        ),
     ],
     extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY

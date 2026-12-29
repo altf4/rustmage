@@ -1,8 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -10,30 +5,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::VIGILANCE,
                 },
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-1),
-            program: &[Instruction::ScheduleTurnTrigger {
+        ),
+        ActivatedAbility::loyalty(
+            -1,
+            TargetPlan::NONE,
+            &[Instruction::ScheduleTurnTrigger {
                 event: TurnCallbackEvent::AnyCreatureAttacks,
                 ability: 0,
                 once: false,
             }],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-6),
-            program: &[Instruction::affect_group(
+        ),
+        ActivatedAbility::loyalty(
+            -6,
+            TargetPlan::NONE,
+            &[Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::Modify {
                     power: 2,
@@ -42,8 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::FLYING,
                 },
             )],
-            ..LOYALTY
-        },
+        ),
     ],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::DelayedTargetEvent,

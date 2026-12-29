@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::put_counters(Subject::Source, CounterKind::Stash, 1),
         ]),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::TAP
-            },
+            ActivationCost::TAP.with_self_sacrifice(),
             &[Instruction::AddMana(ManaProduction::ChoiceStat {
                 colors: colors::ALL,
                 amount: &StatValue::SourceCounters(CounterKind::Stash),

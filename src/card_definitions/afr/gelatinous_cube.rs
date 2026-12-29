@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black])),
+        ActivationCost::mana(ManaCost::BLACK),
         one(TargetRule::ManaValueExactly {
             base: &TargetRule::CreatureExiledUntilSourceLeaves,
             amount: AmountValue::ChosenX,

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Always,
     activated: &[
         ActivatedAbility::TAP_GREEN,
-        ActivatedAbility::cycling(ManaCost::with_symbols(0, &[ChoiceColor::Green])),
+        ActivatedAbility::cycling(ManaCost::GREEN),
     ],
     ..CardRules::EMPTY
 };

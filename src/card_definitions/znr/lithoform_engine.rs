@@ -4,10 +4,7 @@ const fn copy_activation(
     program: &'static [Instruction],
 ) -> ActivatedAbility {
     ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(amount))
-        },
+        ActivationCost::mana_and_tap(generic(amount)),
         one(target),
         program,
     )

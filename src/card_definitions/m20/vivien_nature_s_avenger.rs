@@ -1,24 +1,19 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[Instruction::put_counters(
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,
                 3,
             )],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-1),
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+        ),
+        ActivatedAbility::loyalty(
+            -1,
+            TargetPlan::NONE,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
@@ -31,20 +26,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: true,
                 maximum_mana_value: None,
             })],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-6),
-            targets: one(TargetRule::CREATURE),
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            -6,
+            one(TargetRule::CREATURE),
+            &[
                 Instruction::grow(Subject::Targets, 10, 10),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::TRAMPLE,
                 },
             ],
-            ..LOYALTY
-        },
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 3,

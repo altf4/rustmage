@@ -33,10 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         guard: ActivationGuard::RevealChosenSecretCreatureType,
         ..ActivatedAbility::battlefield(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
+            ActivationCost::ZERO.with_self_sacrifice(),
             one(ATTACKING_TOKEN),
             &[
                 Instruction::IfTargetHasRevealedCreatureType { skip: 2 },

@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             sorcery: true,
             ..ActivatedAbility::untargeted(
-                ActivationCost {
-                    tap: true,
-                    ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green; 2]))
-                },
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Green; 2])),
                 &[
                     Instruction::create_tokens(Card(5414), 1),
                     Instruction::mill(PlayerSet::Controller, 3),

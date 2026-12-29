@@ -10,14 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::ONLY_HASTE_BLOCKERS,
             }],
         ),
-        ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(2))
-            },
-            &[Instruction::gain_life(3)],
-        ),
+        ActivatedAbility::FOOD,
     ],
     ..CardRules::EMPTY
 };

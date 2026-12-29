@@ -963,6 +963,10 @@ fn mentor_of_the_meek_pays_when_another_small_controlled_creature_enters() {
     cast(&mut game, little, None);
     pass_pair(&mut game);
     pass_pair(&mut game);
+    let request = game.observe(P).resolution_payment.unwrap();
+    assert_eq!(request.cost.generic, 1);
+    assert_eq!(request.cost.colored, [0; 6]);
+    assert!(request.costs.is_empty());
     let mut decline = game.clone();
     act(&mut decline, Action::DeclineResolutionMana);
     assert_eq!(decline.object_view(top).zone, Zone::Library);

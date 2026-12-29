@@ -15,11 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::animate(
             Subject::Source,
             &AnimationSpec {
-                artifact: false,
                 creature_types: AnimationCreatureTypes::Additional(&["Beast"]),
                 base: Some((7, 7)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::Permanent,
+                ..AnimationSpec::PERMANENT
             },
         )],
     )],

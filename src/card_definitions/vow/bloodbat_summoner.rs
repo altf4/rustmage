@@ -17,11 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subject: Subject::Targets,
             mode: AnimationTypeMode::AddCreature,
             spec: &AnimationSpec {
-                artifact: false,
                 creature_types: AnimationCreatureTypes::Additional(&["Bat"]),
                 base: Some((2, 2)),
                 keywords: Keywords::FLYING.union(Keywords::HASTE),
-                duration: AnimationDuration::Permanent,
+                ..AnimationSpec::PERMANENT
             },
             colors: Some(colors::BLACK),
             base_size: None,

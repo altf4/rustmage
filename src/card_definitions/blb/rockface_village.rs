@@ -1,5 +1,3 @@
-const TAP: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
-
 const OWN_PERMANENT: TargetRule = TargetRule::your_permanent(0);
 
 const fn subtype(predicate: &'static TargetPredicate) -> TargetRule {
@@ -12,35 +10,29 @@ const fn subtype(predicate: &'static TargetPredicate) -> TargetRule {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        TAP,
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::colored(ChoiceColor::Red, 1),
+            quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),
+        })]),
         ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::colored(ChoiceColor::Red, 1),
-                quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),
-            })],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                ..TAP.cost
-            },
-            targets: one(TargetRule::Union(&[
-                subtype(&TargetPredicate::Subtype("Lizard")),
-                subtype(&TargetPredicate::Subtype("Mouse")),
-                subtype(&TargetPredicate::Subtype("Otter")),
-                subtype(&TargetPredicate::Subtype("Raccoon")),
-            ])),
-            program: &[
-                Instruction::grow(Subject::Targets, 1, 0),
-                Instruction::GrantKeywords {
-                    subject: Subject::Targets,
-                    keywords: Keywords::HASTE,
-                },
-            ],
             sorcery: true,
-            ..TAP
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana_and_tap(ManaCost::RED),
+                one(TargetRule::Union(&[
+                    subtype(&TargetPredicate::Subtype("Lizard")),
+                    subtype(&TargetPredicate::Subtype("Mouse")),
+                    subtype(&TargetPredicate::Subtype("Otter")),
+                    subtype(&TargetPredicate::Subtype("Raccoon")),
+                ])),
+                &[
+                    Instruction::grow(Subject::Targets, 1, 0),
+                    Instruction::GrantKeywords {
+                        subject: Subject::Targets,
+                        keywords: Keywords::HASTE,
+                    },
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

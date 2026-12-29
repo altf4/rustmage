@@ -1734,3 +1734,27 @@ pub struct AnimationSpec {
     pub keywords: Keywords,
     pub duration: AnimationDuration,
 }
+
+impl AnimationSpec {
+    /// Leave subtypes and base stats alone unless the effect specifies them.
+    pub const UNTIL_END_OF_TURN: Self = Self {
+        artifact: false,
+        creature_types: AnimationCreatureTypes::Unchanged,
+        base: None,
+        keywords: Keywords::NONE,
+        duration: AnimationDuration::EndOfTurn,
+    };
+    pub const PERMANENT: Self = Self {
+        duration: AnimationDuration::Permanent,
+        ..Self::UNTIL_END_OF_TURN
+    };
+
+    /// “Becomes an artifact creature” uses the Vehicle's own power and toughness.
+    pub const fn artifact(duration: AnimationDuration) -> Self {
+        Self {
+            artifact: true,
+            duration,
+            ..Self::UNTIL_END_OF_TURN
+        }
+    }
+}

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         ..ActivatedAbility::battlefield(
             ActivationCost {
-                alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Black])],
+                alternatives: &[ManaCost::BLACK],
                 ..ActivationCost::mana(generic(2))
             },
             one(TargetRule::YOUR_CREATURE),

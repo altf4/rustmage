@@ -1,9 +1,7 @@
-const TAP: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        TAP,
+        ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility {
             guard: ActivationGuard::at_least(
                 StatValue::ControlledCreaturePowerAtLeast {
@@ -12,13 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 1,
             ),
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                ..TAP.cost
-            },
-            program: &[Instruction::draw(1)],
-            ..TAP
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(generic(3)),
+                &[Instruction::draw(1)],
+            )
         },
     ],
     ..CardRules::EMPTY

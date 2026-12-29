@@ -7,8 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::ExileGraveyardCards(3),
                 filter: SacrificeFilter::ANY,
             }),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red]))
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Red]))
         },
         &[Instruction::create_tokens(Card::from_catalogue_id(7805), 1)],
     )],

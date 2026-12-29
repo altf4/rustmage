@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             quality: &ManaQuality::restricted(ManaRestriction::InstantSorcery),
         })]),
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(1))
-            },
+            ActivationCost::mana_and_tap(generic(1)),
             &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::any_color(1),
                 quality: &ManaQuality::restricted(ManaRestriction::InstantSorcery),

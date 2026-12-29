@@ -20,28 +20,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
     ],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::loyalty(2),
-                TargetPlan::up_to(2, TargetRule::LAND),
-                &[Instruction::Untap(Subject::Targets)],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-3),
-                &[Instruction::create_tokens(Card(5239), 1)],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-4),
-                &[Instruction::ScheduleOpponentAttackUntilNextTurn { ability: 1 }],
-            )
-        },
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::up_to(2, TargetRule::LAND),
+            &[Instruction::Untap(Subject::Targets)],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(5239), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -4,
+            TargetPlan::NONE,
+            &[Instruction::ScheduleOpponentAttackUntilNextTurn { ability: 1 }],
+        ),
     ],
     ..CardRules::EMPTY
 };

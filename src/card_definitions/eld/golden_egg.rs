@@ -3,21 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
     activated: &[
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(1))
-            },
+            ActivationCost::mana_and_tap(generic(1)).with_self_sacrifice(),
             &[Instruction::AddMana(ManaProduction::any_color(1))],
         ),
-        ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::mana(generic(2))
-            },
-            &[Instruction::gain_life(3)],
-        ),
+        ActivatedAbility::FOOD,
     ],
     ..CardRules::EMPTY
 };

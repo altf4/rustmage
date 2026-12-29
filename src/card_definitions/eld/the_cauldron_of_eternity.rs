@@ -24,9 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         ..ActivatedAbility::battlefield(
             ActivationCost {
-                tap: true,
                 life: 2,
-                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
             },
             one(TargetRule::in_your_graveyard(CREATURE_KIND)),
             &[Instruction::return_targets(ReturnSpec::OWNER)],

@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         &[
             Instruction::MayPayManaAlternatives {
-                costs: &[
-                    ManaCost::with_symbols(0, &[ChoiceColor::White]),
-                    ManaCost::with_symbols(0, &[ChoiceColor::Black]),
-                ],
+                costs: &[ManaCost::WHITE, ManaCost::BLACK],
                 skip: 1,
             },
             Instruction::ReturnSourceToHand(TargetZone::Graveyard),

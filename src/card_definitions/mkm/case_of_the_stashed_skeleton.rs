@@ -20,10 +20,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::SourceSolved,
         sorcery: true,
         ..ActivatedAbility::untargeted(
-            ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
-            },
+            ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
+                .with_self_sacrifice(),
             &[Instruction::search_required(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 1,

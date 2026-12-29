@@ -7,11 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::your_permanent(LAND_KIND)),
             program: &[Instruction::AnimateTargetsWithAbility {
                 spec: AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: None,
                     keywords: Keywords::HASTE,
-                    duration: AnimationDuration::Permanent,
+                    ..AnimationSpec::PERMANENT
                 },
                 kind: crate::engine::SelfGrantedAbilityKind::ControllerLandStats,
             }],

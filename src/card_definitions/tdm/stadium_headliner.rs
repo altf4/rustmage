@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         amount: AmountValue::Fixed(1),
     }])],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red])).with_self_sacrifice(),
         one(TargetRule::CREATURE),
         &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::Count(CountFilter::controlled(CREATURE_KIND)),

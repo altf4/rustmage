@@ -12,24 +12,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
                 ..ACTIVATION.cost
             },
-            targets: one(TargetRule::CREATURE),
-            program: &[
+            one(TargetRule::CREATURE),
+            &[
                 Instruction::Tap(Subject::Targets),
                 Instruction::ReturnAttachmentGrantorToHand,
             ],
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            sorcery: true,
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::Equip(EquipMode::Standard)],
-            ..ACTIVATION
-        },
+        ),
+        ActivatedAbility::equip(generic(1)),
     ],
     ..CardRules::EMPTY
 };

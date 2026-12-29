@@ -1,27 +1,9 @@
 use rustmage_core::engine::temporary_tokens::TokenCleanup;
 
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::loyalty(amount),
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             0,
             TargetPlan::NONE,
             &[Instruction::AffectBattlefieldGroup {
@@ -34,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             }],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             0,
             TargetPlan::NONE,
             &[Instruction::CreateTokensWithPermanentKeywordsThenCleanup {
@@ -44,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 cleanup: TokenCleanup::NextEndStepSacrifice,
             }],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -2,
             one(TargetRule::Object(ObjectTarget {
                 kinds: INSTANT_OR_SORCERY,

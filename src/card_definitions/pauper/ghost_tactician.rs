@@ -3,8 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
             additional: Some(AdditionalCost::DISCARD),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
+            ..ActivationCost::mana_and_tap(ManaCost::WHITE)
         },
         &[Instruction::grow_group(
             BattlefieldGroup::YOUR_CREATURES,

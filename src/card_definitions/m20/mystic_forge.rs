@@ -1,4 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[
@@ -15,17 +14,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
     ],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             life: 1,
             ..ActivationCost::TAP
         },
-        program: &[Instruction::ExileTopLibrary {
+        &[Instruction::ExileTopLibrary {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(1),
             result: LibraryExile::Only,
         }],
-        ..ACTIVATION
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,27 +1,9 @@
 const GRAVE_CARD: TargetRule = TargetRule::graveyard(0, TargetRelation::Any);
 
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost::loyalty(amount),
-        targets,
-        program,
-        sorcery: true,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::up_to(
                 2,
@@ -36,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::gain_life(2),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -1,
             one(TargetRule::Object(ObjectTarget {
                 nonland: true,
@@ -45,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             &[Instruction::EXILE],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -5,
             one(TargetRule::PLAYER),
             &[

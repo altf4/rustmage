@@ -6,11 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::AnimateTargetsAsNamedLegendary {
                 name: "Vitu-Ghazi",
                 spec: AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
                     base: Some((0, 0)),
                     keywords: Keywords::HASTE,
-                    duration: AnimationDuration::Permanent,
+                    ..AnimationSpec::PERMANENT
                 },
             },
         ],

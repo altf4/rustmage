@@ -7,8 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::DEFENDER,
                 ..SacrificeFilter::CREATURE
             })),
-            tap: true,
-            ..ActivationCost::mana(generic(2))
+            ..ActivationCost::mana_and_tap(generic(2))
         },
         &[Instruction::draw(1)],
     )],

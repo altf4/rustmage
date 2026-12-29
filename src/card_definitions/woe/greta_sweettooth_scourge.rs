@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivatedAbility::battlefield(
                 ActivationCost {
                     additional: Some(SACRIFICE_FOOD),
-                    ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
+                    ..ActivationCost::mana(ManaCost::GREEN)
                 },
                 one(TargetRule::CREATURE),
                 &[Instruction::put_counters(

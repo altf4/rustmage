@@ -25,17 +25,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::grow(Subject::Source, 1, 1)],
     )],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::mana(generic(1)),
-                one(TargetRule::Filtered {
-                    base: &TargetRule::YOUR_CREATURE,
-                    predicate: &TargetPredicate::Subtype("Wizard"),
-                }),
-                &[Instruction::Equip(EquipMode::Standard)],
-            )
-        },
+        ActivatedAbility::equip_to(
+            generic(1),
+            TargetRule::Filtered {
+                base: &TargetRule::YOUR_CREATURE,
+                predicate: &TargetPredicate::Subtype("Wizard"),
+            },
+        ),
         ActivatedAbility::equip(generic(3)),
     ],
     ..CardRules::EMPTY

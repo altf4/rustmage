@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 2,
-            ..ManaCost::ZERO
-        }),
+        kicker_cost: Some(generic(2)),
         kicked_entry_counters: 1,
         ..CardExtras::EMPTY
     },

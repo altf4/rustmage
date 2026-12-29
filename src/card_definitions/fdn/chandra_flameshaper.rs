@@ -1,24 +1,7 @@
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost::loyalty(change),
-        targets,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
             TargetPlan::NONE,
             &[
@@ -29,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             one(TargetRule::YOUR_CREATURE),
             &[Instruction::copy_tokens_with(
@@ -38,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CopyExceptions::HASTE_AND_SACRIFICE,
             )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -4,
             TargetPlan::up_to(8, TargetRule::CREATURE_OR_PLANESWALKER),
             &[Instruction::DamageDivided {

@@ -35,9 +35,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ),
                     ManaCost::with_symbols(0, &[ChoiceColor::Red; 4]),
                 ],
-                tap: true,
                 sacrifice: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black; 4]))
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(0, &[ChoiceColor::Black; 4]))
             },
             &[Instruction::draw(2)],
         ),

@@ -11,10 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::ReturnSource(ReturnSpec::OWNER.tapped())],
     )],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
-        },
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
+            .with_self_sacrifice(),
         &[Instruction::draw(1)],
     )],
     ..CardRules::EMPTY

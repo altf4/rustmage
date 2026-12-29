@@ -8,11 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[Instruction::animate(
                 Subject::Source,
                 &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::All,
                     base: Some((3, 3)),
                     keywords: Keywords::VIGILANCE,
-                    duration: AnimationDuration::Permanent,
+                    ..AnimationSpec::PERMANENT
                 },
             )],
         ),

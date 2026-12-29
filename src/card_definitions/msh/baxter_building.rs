@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(4))
-            },
+            ActivationCost::mana_and_tap(generic(4)),
             &[Instruction::AddMana(ManaProduction::Combination {
                 mask: colors::ALL,
                 amount: 4,
@@ -16,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             guard: ActivationGuard::ControlCreatureToughnessAtLeast(4),
             ..ActivatedAbility::untargeted(
-                ActivationCost {
-                    tap: true,
-                    ..ActivationCost::mana(generic(4))
-                },
+                ActivationCost::mana_and_tap(generic(4)),
                 &[Instruction::draw(1)],
             )
         },

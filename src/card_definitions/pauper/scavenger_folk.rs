@@ -1,11 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::GREEN).with_self_sacrifice(),
         one(TargetRule::ARTIFACT),
         &[Instruction::DESTROY],
     )],

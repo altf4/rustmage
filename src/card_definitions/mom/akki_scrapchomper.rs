@@ -7,8 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kinds: LAND_KIND | ARTIFACT_KIND,
                 ..SacrificeFilter::ANY
             })),
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
         },
         &[Instruction::draw(1)],
     )],

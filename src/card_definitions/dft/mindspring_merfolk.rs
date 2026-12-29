@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         exhaust: true,
         ..ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue; 2]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(0, &[ChoiceColor::Blue; 2])),
             &[
                 Instruction::ActivationX,
                 Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),

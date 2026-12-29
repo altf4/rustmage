@@ -798,6 +798,26 @@ pub struct CardExtras {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CardExtras {
+    /// Evoke is both an alternative casting cost and a reason to sacrifice
+    /// the permanent on entry. Register the same prices for both checks.
+    pub const fn evoke(costs: &'static [ManaCost]) -> Self {
+        Self::evoke_with_cast_alternatives(0, costs)
+    }
+
+    /// Some spells also have ordinary hybrid payment options. Only the
+    /// prices following those options qualify for the evoke trigger.
+    pub const fn evoke_with_cast_alternatives(
+        regular_options: usize,
+        alternatives: &'static [ManaCost],
+    ) -> Self {
+        let (_, evoke_costs) = alternatives.split_at(regular_options);
+        Self {
+            cost_alternatives: alternatives,
+            evoke_costs,
+            ..Self::EMPTY
+        }
+    }
+
     /// Front face of a transforming card. Modal cards leave this flag off.
     pub const TRANSFORMING: Self = Self {
         transforming_double_face: true,

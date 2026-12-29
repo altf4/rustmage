@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::equip(generic(2)),
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::WHITE),
             one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
             &[Instruction::DESTROY],
         ),

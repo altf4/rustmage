@@ -1,21 +1,3 @@
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::loyalty(amount),
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-        targets,
-        program,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -24,12 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ActivateControlledCreaturesAsHaste],
     }],
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::up_to(1, TargetRule::CREATURE),
             &[Instruction::Untap(Subject::Targets)],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -2,
             TargetPlan::NONE,
             &[

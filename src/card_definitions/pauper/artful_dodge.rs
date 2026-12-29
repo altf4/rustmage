@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::cannot_be_blocked(Subject::Targets)],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Blue])),
+        flashback_cost: Some(ManaCost::BLUE),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

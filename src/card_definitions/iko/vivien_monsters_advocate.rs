@@ -1,17 +1,3 @@
-const fn loyalty(change: i32, program: &'static [Instruction]) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::loyalty(change),
-        targets: TargetPlan::NONE,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -31,8 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
+            TargetPlan::NONE,
             &[
                 Instruction::CreateTokensScaledRememberEntrants {
                     token: Card::from_catalogue_id(5271),
@@ -46,7 +33,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ]),
             ],
         ),
-        loyalty(-2, &[Instruction::DelayNextCreatureSpell { ability: 0 }]),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[Instruction::DelayNextCreatureSpell { ability: 0 }],
+        ),
     ],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::DelayedSpellCastCreature,

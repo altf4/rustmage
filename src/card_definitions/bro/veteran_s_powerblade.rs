@@ -6,17 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::attachment_stats(2, 0)],
     }],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White])),
-                one(TargetRule::Filtered {
-                    base: &TargetRule::YOUR_CREATURE,
-                    predicate: &TargetPredicate::Subtype("Soldier"),
-                }),
-                &[Instruction::Equip(EquipMode::Standard)],
-            )
-        },
+        ActivatedAbility::equip_to(
+            ManaCost::WHITE,
+            TargetRule::Filtered {
+                base: &TargetRule::YOUR_CREATURE,
+                predicate: &TargetPredicate::Subtype("Soldier"),
+            },
+        ),
         ActivatedAbility::equip(generic(2)),
     ],
     ..CardRules::EMPTY

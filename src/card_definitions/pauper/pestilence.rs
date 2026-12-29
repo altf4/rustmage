@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::SacrificeSource],
     )],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black])),
+        ActivationCost::mana(ManaCost::BLACK),
         &[Instruction::affect_group(
             BattlefieldGroup::CREATURES,
             BattlefieldGroupEffect::Damage {

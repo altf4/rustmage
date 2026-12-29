@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::StaticRuleGrant(GRANT)],
     }],
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
-        },
+        ActivationCost::mana(ManaCost::BLUE).with_self_sacrifice(),
         one(TargetRule::SpellTargetsPermanent {
             controller: CastRelation::You,
             kinds: CREATURE_KIND | ARTIFACT_KIND,

@@ -7,11 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::animate(
                 Subject::Targets,
                 &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
                     base: Some((3, 3)),
                     keywords: Keywords::HASTE,
-                    duration: AnimationDuration::Permanent,
+                    ..AnimationSpec::PERMANENT
                 },
             ),
             Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 1)),

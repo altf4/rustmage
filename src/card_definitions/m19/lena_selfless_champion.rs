@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         tapped: false,
     }])],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
+        ActivationCost::ZERO.with_self_sacrifice(),
         &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::YOUR_CREATURES,
             predicates: &[TargetPredicate::PowerLessThanSourcePower],

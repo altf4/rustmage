@@ -10,8 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::ReturnToHand,
                     filter: SacrificeFilter::SOURCE,
                 }),
-                tap: true,
-                ..ActivationCost::mana(generic(3))
+                ..ActivationCost::mana_and_tap(generic(3))
             },
             &[
                 Instruction::search(SearchSpec::to_battlefield(

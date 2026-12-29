@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::grow(Subject::Targets, 2, 2)],
     ),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::White])],
+        cost_alternatives: &[ManaCost::WHITE],
         has_conspire: true,
         ..CardExtras::EMPTY
     },

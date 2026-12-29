@@ -1,10 +1,5 @@
 // Complete Oracle and pinned XMage implementation.
-const fn loyalty(amount: i32) -> ActivationCost {
-    ActivationCost {
-        loyalty: Some(amount),
-        ..ActivationCost::ZERO
-    }
-}
+
 const COLORED_PERMANENT: TargetSpec = TargetSpec::up_to(
     1,
     TargetRule::Filtered {
@@ -35,33 +30,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                loyalty(2),
-                &[Instruction::gain_life(3), Instruction::draw(1)],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                loyalty(0),
-                &[Instruction::AddMana(ManaProduction::colorless(3))],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                loyalty(-11),
-                &[Instruction::search(SearchSpec {
-                    filter: SearchFilter::AllOf(&[SearchFilter::Colorless, SearchFilter::Nonland]),
-                    maximum: u64::MAX,
-                    destination: SearchDestination::ExileFreeThisTurn,
-                    tapped: false,
-                    reveal: false,
-                })],
-            )
-        },
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::NONE,
+            &[Instruction::gain_life(3), Instruction::draw(1)],
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[Instruction::AddMana(ManaProduction::colorless(3))],
+        ),
+        ActivatedAbility::loyalty(
+            -11,
+            TargetPlan::NONE,
+            &[Instruction::search(SearchSpec {
+                filter: SearchFilter::AllOf(&[SearchFilter::Colorless, SearchFilter::Nonland]),
+                maximum: u64::MAX,
+                destination: SearchDestination::ExileFreeThisTurn,
+                tapped: false,
+                reveal: false,
+            })],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -19,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::DynamicStats(SIZE)],
     }],
     extras: &CardExtras {
-        independent_kicker_costs: Some([
-            ManaCost::with_symbols(0, &[ChoiceColor::Blue]),
-            ManaCost::with_symbols(0, &[ChoiceColor::Black]),
-        ]),
+        independent_kicker_costs: Some([ManaCost::BLUE, ManaCost::BLACK]),
         entry_mill_per_kick: 3,
         ..CardExtras::EMPTY
     },

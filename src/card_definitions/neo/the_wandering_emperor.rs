@@ -11,39 +11,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::SourceEntryTurnLoyaltyAtInstantSpeed],
     }],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::loyalty(1),
-                TargetPlan::up_to(1, TargetRule::CREATURE),
-                &[
-                    Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
-                    Instruction::GrantKeywords {
-                        subject: Subject::Targets,
-                        keywords: Keywords::FIRST_STRIKE,
-                    },
-                ],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::untargeted(
-                ActivationCost::loyalty(-1),
-                &[Instruction::create_tokens(Card::from_catalogue_id(7493), 1)],
-            )
-        },
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::loyalty(-2),
-                one(TargetRule::Object(ObjectTarget {
-                    kinds: CREATURE_KIND,
-                    tapped: true,
-                    ..ObjectTarget::ANY
-                })),
-                &[Instruction::EXILE, Instruction::gain_life(2)],
-            )
-        },
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
+                Instruction::GrantKeywords {
+                    subject: Subject::Targets,
+                    keywords: Keywords::FIRST_STRIKE,
+                },
+            ],
+        ),
+        ActivatedAbility::loyalty(
+            -1,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card::from_catalogue_id(7493), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            one(TargetRule::Object(ObjectTarget {
+                kinds: CREATURE_KIND,
+                tapped: true,
+                ..ObjectTarget::ANY
+            })),
+            &[Instruction::EXILE, Instruction::gain_life(2)],
+        ),
     ],
     ..CardRules::EMPTY
 };

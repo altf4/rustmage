@@ -19,21 +19,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
                 Instruction::AnimateNoncreatureTargets(AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Mutant"]),
                     base: Some((0, 0)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::Permanent,
+                    ..AnimationSpec::PERMANENT
                 }),
             ],
         },
     ],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::mana(generic(10))
-        },
+        ActivationCost::mana_and_tap(generic(10)).with_self_sacrifice(),
         &[Instruction::gain_life(15)],
     )],
     ..CardRules::EMPTY

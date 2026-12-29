@@ -5,11 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::animate(
                 Subject::Targets,
                 &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Dinosaur"]),
                     base: Some((4, 4)),
                     keywords: Keywords::REACH.union(Keywords::HASTE),
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
             ),
             Instruction::RequireTargetsBlocked { group: 0 },

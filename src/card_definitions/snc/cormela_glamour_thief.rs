@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     keywords: Keywords::HASTE,
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(1))
-        },
+        ActivationCost::mana_and_tap(generic(1)),
         &[Instruction::AddMana(ManaProduction::Tagged {
             production: &ManaProduction::Fixed([0, 1, 1, 1, 0, 0]),
             quality: &ManaQuality::restricted(ManaRestriction::InstantSorcery),

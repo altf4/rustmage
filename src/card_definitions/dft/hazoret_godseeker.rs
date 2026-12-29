@@ -22,10 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::INDESTRUCTIBLE.union(Keywords::HASTE),
     static_groups: GROUPS,
     activated: &[ActivatedAbility::battlefield(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(generic(1))
-        },
+        ActivationCost::mana_and_tap(generic(1)),
         one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtMost(2),

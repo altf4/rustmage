@@ -16,11 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
     )])],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Blue]))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(5, &[ChoiceColor::Blue]))
+            .with_self_sacrifice(),
         &[Instruction::ControlledCreaturesCannotBeBlockedThisTurn(
             PlayerSet::Controller,
         )],

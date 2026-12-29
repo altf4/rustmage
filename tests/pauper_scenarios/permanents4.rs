@@ -290,6 +290,30 @@ fn spellbombs_offer_colored_payment_when_sacrificed() {
         let grave = put(&mut g, Q, "Squire", Zone::Graveyard);
         let land = put(&mut g, P, "Island", Zone::Library);
         put(&mut g, P, "Forest", Zone::Library);
+
+        // The draw belongs to a graveyard trigger, independent of the activated ability.
+        let mut destroyed = g.clone();
+        let removal = put(&mut destroyed, P, "Disenchant", Zone::Hand);
+        cast(&mut destroyed, removal, Some(Target::Card(source)));
+        choose_when_ready(
+            &mut destroyed,
+            Action::PayResolutionMana {
+                payment: pool(mana),
+            },
+        );
+        settle(&mut destroyed);
+        assert_eq!(destroyed.object_view(source).zone, Zone::Graveyard);
+        assert_eq!(
+            destroyed.state.players[0].cards_drawn_this_turn, 1,
+            "{name}"
+        );
+
+        let mut replaced = g.clone();
+        put(&mut replaced, Q, "Rest in Peace", Zone::Battlefield);
+        resolve_on(&mut replaced, "Disenchant", source);
+        assert_eq!(replaced.object_view(source).zone, Zone::Exile);
+        assert_eq!(replaced.state.players[0].cards_drawn_this_turn, 0, "{name}");
+
         announce_activation(&mut g, source, 0);
         match name {
             "Flight Spellbomb" | "Panic Spellbomb" => choose_targets(&mut g, &[Target::Card(unit)]),
@@ -301,6 +325,12 @@ fn spellbombs_offer_colored_payment_when_sacrificed() {
         }
         assert_eq!(g.object_view(source).zone, Zone::Graveyard);
         crate::flows::checkpoint(&mut g, Action::DeclineResolutionMana);
+        let request = g.observe(P).resolution_payment.unwrap();
+        assert_eq!(request.payer, P, "{name}");
+        assert_eq!(request.cost.generic, 0, "{name}");
+        assert_eq!(request.cost.colored, pool(mana), "{name}");
+        assert!(request.costs.is_empty(), "{name}");
+        reject(&mut g, Action::PayResolutionMana { payment: pool("C") });
         for paid in [false, true] {
             let mut copy = g.clone();
             let cost = if paid {

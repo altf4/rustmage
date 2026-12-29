@@ -5,11 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subject: Subject::Targets,
             mode: AnimationTypeMode::PreserveCardTypes,
             spec: &AnimationSpec {
-                artifact: false,
                 creature_types: AnimationCreatureTypes::All,
                 base: Some((4, 4)),
                 keywords: Keywords::FLYING,
-                duration: AnimationDuration::EndOfTurn,
+                ..AnimationSpec::UNTIL_END_OF_TURN
             },
             colors: None,
             base_size: None,

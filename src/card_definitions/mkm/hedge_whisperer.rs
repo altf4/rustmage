@@ -13,8 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::CollectEvidence(4),
                     filter: SacrificeFilter::ANY,
                 }),
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
             },
             one(TargetRule::your_permanent(LAND_KIND)),
             &[Instruction::AnimateTargetsWhileSourceTapped {

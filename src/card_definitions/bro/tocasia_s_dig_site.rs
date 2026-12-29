@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(generic(3))
-            },
+            ActivationCost::mana_and_tap(generic(3)),
             &[Instruction::surveil(1)],
         ),
     ],

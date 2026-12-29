@@ -2,23 +2,7 @@ const SPELLS_OWNED: StatValue = StatValue::CountUnion(&[
     CountFilter::in_your_graveyard(INSTANT_OR_SORCERY),
     CountFilter::exile(CastRelation::You, INSTANT_OR_SORCERY),
 ]);
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        cost: ActivationCost::loyalty(amount),
-        targets,
-        program,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -26,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
             &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
@@ -40,12 +24,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ))],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -3,
             one(TargetRule::CREATURE),
             &[Instruction::damage_amount(AmountValue::Stat(SPELLS_OWNED))],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -8,
             TargetPlan::NONE,
             &[Instruction::CreateEmblem(Card(11681))],

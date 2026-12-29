@@ -1,14 +1,4 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const PLUS: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(
-        ActivationCost::loyalty(1),
-        &[
-            Instruction::draw(1),
-            Instruction::schedule_next(TriggerStep::End, 0),
-        ],
-    )
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -16,20 +6,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        PLUS,
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-3),
-            targets: one(TargetRule::NONLAND_PERMANENT),
-            program: &[Instruction::PutTargetsInLibrary(LibraryPosition::FromTop(
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[
+                Instruction::draw(1),
+                Instruction::schedule_next(TriggerStep::End, 0),
+            ],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::NONLAND_PERMANENT),
+            &[Instruction::PutTargetsInLibrary(LibraryPosition::FromTop(
                 3,
             ))],
-            ..PLUS
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-8),
-            program: &[Instruction::CreateEmblem(Card::from_catalogue_id(12125))],
-            ..PLUS
-        },
+        ),
+        ActivatedAbility::loyalty(
+            -8,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card::from_catalogue_id(12125))],
+        ),
     ],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Reflexive,

@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     )],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White])),
+        ActivationCost::mana(ManaCost::WHITE),
         &[Instruction::animate(
             Subject::Source,
             &AnimationSpec {

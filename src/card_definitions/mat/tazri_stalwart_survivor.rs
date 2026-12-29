@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[ActivatedAbility::untargeted(
-        ActivationCost {
-            tap: true,
-            ..ActivationCost::mana(ManaCost::with_symbols(0, &ChoiceColor::ALL))
-        },
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(0, &ChoiceColor::ALL)),
         &[
             Instruction::mill(PlayerSet::Controller, 5),
             Instruction::SelectMilled(MilledSelectionSpec {

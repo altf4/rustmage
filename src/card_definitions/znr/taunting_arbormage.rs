@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::RequireAllBlockersForTargets { group: 0 }],
     }],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 3,
-            ..ManaCost::ZERO
-        }),
+        kicker_cost: Some(generic(3)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

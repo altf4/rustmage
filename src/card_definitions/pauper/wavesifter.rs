@@ -1,4 +1,3 @@
-const EVOKE: ManaCost = ManaCost::with_symbols(0, &[ChoiceColor::Blue, ChoiceColor::Green]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::FLYING,
@@ -9,10 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         TriggeredAbility::EVOKE_SACRIFICE,
     ],
-    extras: &CardExtras {
-        evoke_costs: &[EVOKE],
-        cost_alternatives: &[EVOKE],
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::evoke(&[ManaCost::with_symbols(
+        0,
+        &[ChoiceColor::Blue, ChoiceColor::Green],
+    )]),
     ..CardRules::EMPTY
 };

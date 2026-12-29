@@ -1,27 +1,5 @@
 // Reverified complete typed behavior against pinned DFT Oracle and full XMage sources.
-const fn loyalty(amount: i32) -> ActivationCost {
-    ActivationCost {
-        loyalty: Some(amount),
-        ..ActivationCost::ZERO
-    }
-}
-const fn ability(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: loyalty(amount),
-        targets,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -45,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     )],
     activated: &[
-        ability(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
             &[
@@ -53,8 +31,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             ],
         ),
-        ability(-5, TargetPlan::NONE, &[Instruction::draw(2)]),
-        ability(
+        ActivatedAbility::loyalty(-5, TargetPlan::NONE, &[Instruction::draw(2)]),
+        ActivatedAbility::loyalty(
             -10,
             TargetPlan::NONE,
             &[Instruction::AddMana(ManaProduction::any_color(10))],

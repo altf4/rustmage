@@ -6,13 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::untargeted(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(
-                    3,
-                    &[ChoiceColor::White, ChoiceColor::Red],
-                ))
-            },
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(
+                3,
+                &[ChoiceColor::White, ChoiceColor::Red],
+            )),
             &[Instruction::ExileBattlefieldSourceReturn {
                 transformed: true,
                 under_owner: true,

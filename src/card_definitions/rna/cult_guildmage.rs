@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             sorcery: true,
             ..ActivatedAbility::battlefield(
-                ActivationCost {
-                    tap: true,
-                    ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Black]))
-                },
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Black])),
                 one(TargetRule::PLAYER),
                 &[Instruction::discard_from(
                     PlayerSet::Targeted,
@@ -17,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )
         },
         ActivatedAbility::battlefield(
-            ActivationCost {
-                tap: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
-            },
+            ActivationCost::mana_and_tap(ManaCost::RED),
             one(TargetRule::Union(&[
                 TargetRule::OPPONENT,
                 TargetRule::PLANESWALKER,

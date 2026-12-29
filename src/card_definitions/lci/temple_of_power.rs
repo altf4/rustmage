@@ -1,23 +1,18 @@
 // Direct typed back face from the paired Oracle and XMage sources.
-const MANA: ActivatedAbility = ActivatedAbility::TAP_RED;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        MANA,
+        ActivatedAbility::TAP_RED,
         ActivatedAbility {
             guard: ActivationGuard::at_least(
                 StatValue::NoncombatDamageDealtByColorThisTurn(ChoiceColor::Red),
                 4,
             ),
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 2,
-                mana_component: true,
-                ..MANA.cost
-            },
-            program: &[Instruction::TransformSource],
             sorcery: true,
-            ..MANA
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
+                &[Instruction::TransformSource],
+            )
         },
     ],
     ..CardRules::EMPTY

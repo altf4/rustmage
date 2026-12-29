@@ -1,8 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::untargeted(
@@ -14,11 +9,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     )],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::mana(generic(1)),
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::Equip(EquipMode::Standard)],
-        ..ACTIVATION
-    }],
+    activated: &[ActivatedAbility::equip(generic(1))],
     ..CardRules::EMPTY
 };

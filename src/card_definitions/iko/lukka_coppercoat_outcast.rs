@@ -1,7 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    sorcery: true,
-    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
-};
 const CREATURE: LibrarySelectionFilter = LibrarySelectionFilter::Kinds(CREATURE_KIND);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -11,9 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(1),
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[
                 Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(3),
@@ -21,12 +18,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::GrantExiledCreatureCastWhileControlPlaneswalker("Lukka"),
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-2),
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            one(TargetRule::YOUR_CREATURE),
+            &[
                 Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
                 Instruction::EXILE,
                 Instruction::SelectLibrary(LibrarySelectionEffect {
@@ -46,16 +42,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     maximum_mana_value: None,
                 }),
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost::loyalty(-7),
-            program: &[Instruction::PermanentsDealPowerDamageToPlayers {
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            TargetPlan::NONE,
+            &[Instruction::PermanentsDealPowerDamageToPlayers {
                 filters: &[BattlefieldFilter::YOUR_CREATURE],
                 players: PlayerSet::Opponent,
             }],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

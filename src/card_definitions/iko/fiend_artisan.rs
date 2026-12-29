@@ -22,8 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     generic: 0,
                 }],
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
-                tap: true,
-                ..ActivationCost::mana(ManaCost {
+                ..ActivationCost::mana_and_tap(ManaCost {
                     generic: 0,
                     colored: BLACK,
                 })

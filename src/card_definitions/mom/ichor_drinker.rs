@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..ActivatedAbility::untargeted(
             ActivationCost {
                 exile_self: true,
-                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
+                ..ActivationCost::mana(ManaCost::BLACK)
             },
             &[Instruction::CreateTokensEnteringWithCounters {
                 token: Card::from_catalogue_id(6068),

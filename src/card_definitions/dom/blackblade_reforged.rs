@@ -8,17 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[
-        ActivatedAbility {
-            sorcery: true,
-            ..ActivatedAbility::battlefield(
-                ActivationCost::mana(generic(3)),
-                one(TargetRule::Filtered {
-                    base: &TargetRule::YOUR_CREATURE,
-                    predicate: &TargetPredicate::Legendary,
-                }),
-                &[Instruction::Equip(EquipMode::Standard)],
-            )
-        },
+        ActivatedAbility::equip_to(
+            generic(3),
+            TargetRule::Filtered {
+                base: &TargetRule::YOUR_CREATURE,
+                predicate: &TargetPredicate::Legendary,
+            },
+        ),
         ActivatedAbility::equip(generic(7)),
     ],
     ..CardRules::EMPTY

@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             sorcery: true,
             ..ActivatedAbility::untargeted(
-                ActivationCost {
-                    tap: true,
-                    sacrifice: true,
-                    ..ActivationCost::mana(generic(6))
-                },
+                ActivationCost::mana_and_tap(generic(6)).with_self_sacrifice(),
                 &[Instruction::ReturnLinkedGhosts],
             )
         },
