@@ -1,7 +1,7 @@
 // Oracle and pinned XMage reviewed. This is a characteristic-defining ability.
 const STATS: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::DistinctNames(CountFilter::controlled(2)),
+        value: StatValue::DistinctNames(CountFilter::controlled(LAND_KIND)),
         multiplier: 1,
         offset: 0,
     }),

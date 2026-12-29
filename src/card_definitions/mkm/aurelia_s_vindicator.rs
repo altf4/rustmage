@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 usize::MAX,
                 TargetRule::Union(&[
                     TargetRule::OTHER_CREATURE,
-                    TargetRule::graveyard(1, TargetRelation::Any),
+                    TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any),
                 ]),
             ),
             program: &[

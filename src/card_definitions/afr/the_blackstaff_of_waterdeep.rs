@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::Filtered {
             base: &TargetRule::Object(ObjectTarget {
-                kinds: 16,
+                kinds: ARTIFACT_KIND,
                 other: true,
                 ..ObjectTarget::YOURS
             }),

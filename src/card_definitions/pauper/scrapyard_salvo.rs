@@ -2,10 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
             TargetRule::PLAYER,
-            object(PLANESWALKER_KIND),
+            TargetRule::PLANESWALKER,
         ])),
         &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-            CountFilter::in_your_graveyard(16),
+            CountFilter::in_your_graveyard(ARTIFACT_KIND),
         )))],
     ),
     ..CardRules::EMPTY

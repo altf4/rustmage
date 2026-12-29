@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::modal(&[
             SpellMode {
                 text: "Tap and prevent activations",
-                targets: one(object(0)),
+                targets: one(TargetRule::PERMANENT),
                 program: &[
                     Instruction::Tap(Subject::Targets),
                     Instruction::PreventTargetActivationsUntilCleanup,

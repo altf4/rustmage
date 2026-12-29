@@ -1,4 +1,4 @@
-const ARTIFACTS: StatValue = StatValue::Count(CountFilter::controlled(16));
+const ARTIFACTS: StatValue = StatValue::Count(CountFilter::controlled(ARTIFACT_KIND));
 const AFFINITY: SpellReduction = SpellReduction {
     source_only: false,
     filter: CastFilter::AnyOf(&[CastFilter::Creature, CastFilter::Planeswalker]),
@@ -49,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -3,
-            one(TargetRule::in_your_graveyard(16)),
+            one(TargetRule::in_your_graveyard(ARTIFACT_KIND)),
             &[Instruction::RETURN_TO_HAND],
         ),
         loyalty(
@@ -61,7 +61,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: AmountValue::Fixed(10),
                 },
                 Instruction::PutFilteredRememberedExiledPermanentsOntoBattlefield(
-                    MilledFilter::Kinds(16),
+                    MilledFilter::Kinds(ARTIFACT_KIND),
                 ),
             ],
         ),

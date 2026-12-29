@@ -1,6 +1,8 @@
-const SEARCH: Instruction =
-    Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::Kinds(16), 1));
-const RETURN: TargetPlan = one(TargetRule::in_your_graveyard(16));
+const SEARCH: Instruction = Instruction::search(SearchSpec::reveal_to_hand(
+    SearchFilter::Kinds(ARTIFACT_KIND),
+    1,
+));
+const RETURN: TargetPlan = one(TargetRule::in_your_graveyard(ARTIFACT_KIND));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Object(ObjectTarget {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             max_mana: 3,
             ..ObjectTarget::YOUR_GRAVEYARD
         })),

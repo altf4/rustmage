@@ -1,7 +1,9 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
+        one(TargetRule::opposing_permanent(
+            CREATURE_KIND | PLANESWALKER_KIND,
+        )),
         &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::Count(CountFilter {

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::ManaValueExactly {
-                base: &TargetRule::graveyard(4 | 8, TargetRelation::Any),
+                base: &TargetRule::graveyard(INSTANT_OR_SORCERY, TargetRelation::Any),
                 amount: AmountValue::ChosenX,
                 value: None,
             }),

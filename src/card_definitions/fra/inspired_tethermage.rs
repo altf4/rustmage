@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CounterPlacedByYou {
             kind: CounterKind::Loyalty,
-            filter: CountFilter::battlefield(CastRelation::Any, 64),
+            filter: CountFilter::battlefield(CastRelation::Any, PLANESWALKER_KIND),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(

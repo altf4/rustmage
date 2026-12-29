@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
             filters: &[CreatureFilter {
-                required_kinds: 32,
+                required_kinds: ENCHANTMENT_KIND,
                 ..CreatureFilter::OTHER_YOURS
             }],
             stats: Stats {
@@ -23,7 +23,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::YourAbilityFromSourceKinds { kinds: 32 }),
+        targets: one(TargetRule::YourAbilityFromSourceKinds {
+            kinds: ENCHANTMENT_KIND,
+        }),
         program: &[Instruction::CopyTargetAbility { group: 0 }],
         sorcery: false,
         once_per_turn: false,

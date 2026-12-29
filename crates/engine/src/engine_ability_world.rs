@@ -3157,7 +3157,7 @@ pub(super) fn aura_kind_matches<W: CharacteristicWorld + ?Sized>(
     let kind_match = match (spec.kinds, aura.aura_kind_or_subtype()) {
         (0, None) => kinds & (1 | 2 | 16 | 32 | 64 | 256) != 0,
         (mask, subtype) => {
-            kinds & u16::from(mask) != 0
+            kinds & mask != 0
                 || subtype.is_some_and(|name| world.subtypes(id).has(world.definition(id), name))
         }
     };

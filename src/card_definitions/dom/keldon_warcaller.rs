@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::your_permanent(32),
+            base: &TargetRule::your_permanent(ENCHANTMENT_KIND),
             predicate: &TargetPredicate::Subtype("Saga"),
         }),
         program: &[Instruction::put_counters(

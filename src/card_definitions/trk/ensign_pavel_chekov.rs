@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::ExileOpponentTopChooseLandPlayWhileExiled(
-            AmountValue::Stat(StatValue::DistinctNames(CountFilter::controlled(2))),
+            AmountValue::Stat(StatValue::DistinctNames(CountFilter::controlled(LAND_KIND))),
         )],
     }],
     ..CardRules::EMPTY

@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            targets: one(object(1 | 16)),
+            targets: one(TargetRule::ARTIFACT_OR_CREATURE),
             program: &[Instruction::RemoveAbilitiesAndBecomeCreature {
                 color: ChoiceColor::Green,
                 creature_types: &["Elk"],
@@ -44,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::your_permanent(1 | 16)),
+                TargetSpec::one(TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND)),
                 TargetSpec::one(TargetRule::Filtered {
                     base: &TargetRule::OPPOSING_CREATURE,
                     predicate: &TargetPredicate::PowerAtMost(3),

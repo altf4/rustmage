@@ -27,8 +27,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetPlan::up_to(
                 1,
                 TargetRule::Filtered {
-                    base: &TargetRule::your_permanent(2),
-                    predicate: &TargetPredicate::WithoutKinds(1),
+                    base: &TargetRule::your_permanent(LAND_KIND),
+                    predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
                 },
             ),
             &[

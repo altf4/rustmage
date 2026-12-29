@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::OPPONENT),
         &[Instruction::RevealTargetHandChoose {
-            kinds: 1 | 16,
+            kinds: CREATURE_KIND | ARTIFACT_KIND,
             exile: true,
         }],
     ),

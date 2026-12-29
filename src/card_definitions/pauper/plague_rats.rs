@@ -1,7 +1,7 @@
 const BOTH: DynamicStats = DynamicStats {
     power: Some(StatExpr {
         value: StatValue::NamedCount {
-            filter: CountFilter::battlefield(CastRelation::Any, 1),
+            filter: CountFilter::battlefield(CastRelation::Any, CREATURE_KIND),
             name: "Plague Rats",
         },
         multiplier: 1,
@@ -9,7 +9,7 @@ const BOTH: DynamicStats = DynamicStats {
     }),
     toughness: Some(StatExpr {
         value: StatValue::NamedCount {
-            filter: CountFilter::battlefield(CastRelation::Any, 1),
+            filter: CountFilter::battlefield(CastRelation::Any, CREATURE_KIND),
             name: "Plague Rats",
         },
         multiplier: 1,

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::DistinctCardTypes(1 | 2),
-                filter: LibrarySelectionFilter::Kinds(1 | 2),
+                filter: LibrarySelectionFilter::Kinds(CREATURE_KIND | LAND_KIND),
                 optional: false,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,

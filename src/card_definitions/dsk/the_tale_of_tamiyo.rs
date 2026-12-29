@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(
                 usize::MAX,
                 TargetRule::Union(&[
-                    TargetRule::in_your_graveyard(4 | 8),
+                    TargetRule::in_your_graveyard(INSTANT_OR_SORCERY),
                     TargetRule::Filtered {
                         base: &TargetRule::in_your_graveyard(PLANESWALKER_KIND),
                         predicate: &TargetPredicate::Subtype("Tamiyo"),

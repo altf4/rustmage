@@ -1,11 +1,7 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::NONLAND_PERMANENT,
-            min: 1,
-            max: 2,
-        }),
+        TargetPlan::between(1, 2, TargetRule::NONLAND_PERMANENT),
         &[
             Instruction::ReturnToHandCounted,
             Instruction::If {

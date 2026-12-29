@@ -1,6 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
+        one(TargetRule::opposing_permanent(
+            CREATURE_KIND | PLANESWALKER_KIND,
+        )),
         &[
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::Colors(4),

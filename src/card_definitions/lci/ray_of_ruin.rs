@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Union(&[
             TargetRule::CreatureOrVehicle(CastRelation::Any),
             TargetRule::Filtered {
-                base: &object(2),
+                base: &TargetRule::LAND,
                 predicate: &TargetPredicate::Nonbasic,
             },
         ])),

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::ControlledActivationReduction {
-            kinds: 1,
+            kinds: CREATURE_KIND,
             amount: ActivationReductionAmount::ProviderPower,
             leave_one_mana: true,
         }],

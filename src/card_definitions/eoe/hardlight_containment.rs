@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::your_permanent(16))),
+    effect: Effect::Aura(one(TargetRule::your_permanent(ARTIFACT_KIND))),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Never,
     keywords: Keywords::NONE,
     aura: Some(AuraSpec {
-        kinds: 16,
+        kinds: ARTIFACT_KIND,
         relation: CastRelation::You,
     }),
     static_groups: &[StaticAbilityGroup {

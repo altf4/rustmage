@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SearchFilter::AnyOf(&[
                 SearchFilter::AllOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Plains")]),
                 SearchFilter::KindsManaValue {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     minimum: 0,
                     maximum: 1,
                 },

@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(DynamicStats {
             power: Some(StatExpr {
-                value: StatValue::Count(CountFilter::controlled(1)),
+                value: StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
                 multiplier: 1,
                 offset: 0,
             }),

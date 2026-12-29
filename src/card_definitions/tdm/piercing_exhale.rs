@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::YOUR_CREATURE),
-            TargetSpec::one(object(1 | PLANESWALKER_KIND)),
+            TargetSpec::one(TargetRule::CREATURE_OR_PLANESWALKER),
         ]),
         &[
             Instruction::power_damage(&[0], 1),

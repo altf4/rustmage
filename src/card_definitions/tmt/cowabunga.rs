@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     LibrarySelectionFilter::Subtype("Mutant"),
                     LibrarySelectionFilter::Subtype("Ninja"),
                     LibrarySelectionFilter::Subtype("Turtle"),
-                    LibrarySelectionFilter::Kinds(2),
+                    LibrarySelectionFilter::Kinds(LAND_KIND),
                 ]),
                 optional: true,
                 reveal: true,

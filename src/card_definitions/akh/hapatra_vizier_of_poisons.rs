@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CounterPlacedByYou {
                 kind: CounterKind::MinusOne,
-                filter: CountFilter::battlefield(CastRelation::Any, 1),
+                filter: CountFilter::battlefield(CastRelation::Any, CREATURE_KIND),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileRandomGraveyardCardLinked(SearchFilter::Kinds(4 | 8)),
+            Instruction::ExileRandomGraveyardCardLinked(SearchFilter::Kinds(INSTANT_OR_SORCERY)),
             Instruction::CopyLinkedExileCardsCastFree,
         ],
     }],

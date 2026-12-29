@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_END_STEP,
                 guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
-                    StatValue::Count(CountFilter::controlled(16)),
+                    StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
                     3,
                 )),
             },
@@ -30,8 +30,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &object(16),
-            predicate: &TargetPredicate::WithoutKinds(1),
+            base: &TargetRule::ARTIFACT,
+            predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
         }),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 4),

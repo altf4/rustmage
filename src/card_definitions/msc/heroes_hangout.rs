@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Patrol Night",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::CREATURE,
-                min: 1,
-                max: 2,
-            }),
+            targets: TargetPlan::between(1, 2, TargetRule::CREATURE),
             program: &[
                 Instruction::grow(Subject::Targets, 1, 0),
                 Instruction::GrantKeywords {

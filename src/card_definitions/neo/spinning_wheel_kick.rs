@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::YOUR_CREATURE),
-            TargetSpec::up_to(usize::MAX, object(1 | PLANESWALKER_KIND)),
+            TargetSpec::up_to(usize::MAX, TargetRule::CREATURE_OR_PLANESWALKER),
         ]),
         &[
             Instruction::TargetGroupExactlyX(1),

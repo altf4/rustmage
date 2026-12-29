@@ -1,7 +1,7 @@
 // Complete Oracle/XMage: all-zone characteristic power and a target chosen before optional payment.
 const DYNAMIC: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::GreatestManaValue(CountFilter::controlled(16)),
+        value: StatValue::GreatestManaValue(CountFilter::controlled(ARTIFACT_KIND)),
         multiplier: 1,
         offset: 0,
     }),
@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: one(TargetRule::in_your_graveyard(16)),
+        targets: one(TargetRule::in_your_graveyard(ARTIFACT_KIND)),
         program: &[
             Instruction::may_sacrifice(SacrificeFilter::ARTIFACT, 1),
             Instruction::return_targets(ReturnSpec::OWNER),

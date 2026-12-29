@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::DestroyManaValue {
-            kinds: 1,
+            kinds: CREATURE_KIND,
             maximum: AmountValue::Fixed(2),
         }],
     ),

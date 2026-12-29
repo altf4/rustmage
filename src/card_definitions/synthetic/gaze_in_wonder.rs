@@ -1,11 +1,7 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::CREATURE,
-            min: 1,
-            max: 2,
-        }),
+        TargetPlan::between(1, 2, TargetRule::CREATURE),
         &[Instruction::Tap(Subject::Targets)],
     ),
     triggers: &[],

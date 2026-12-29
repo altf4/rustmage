@@ -1,5 +1,5 @@
 // Direct typed behavior from the complete pinned Oracle and XMage sources.
-const GRAVE_SPELL: TargetRule = TargetRule::in_your_graveyard(4 | 8);
+const GRAVE_SPELL: TargetRule = TargetRule::in_your_graveyard(INSTANT_OR_SORCERY);
 const GRAVE_EQUIPMENT: TargetRule = TargetRule::Filtered {
     base: &TargetRule::in_your_graveyard(0),
     predicate: &TargetPredicate::Subtype("Equipment"),

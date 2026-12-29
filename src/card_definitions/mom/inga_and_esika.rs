@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[
             StaticAbilityFragment::KeywordGrant(VIGILANCE),
             StaticAbilityFragment::tap_mana(
-                ManaRecipients::Controlled(1),
+                ManaRecipients::Controlled(CREATURE_KIND),
                 ManaProduction::Tagged {
                     production: &ManaProduction::any_color(1),
                     quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),

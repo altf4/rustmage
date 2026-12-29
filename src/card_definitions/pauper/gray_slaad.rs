@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::KeywordGrant(
             KeywordGrant::source(Keywords::MENACE.union(Keywords::DEATHTOUCH)).when(
                 StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter::in_your_graveyard(1)),
+                    value: &StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
                     minimum: 4,
                 },
             ),

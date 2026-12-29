@@ -4,7 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,
-            amount: EntryCounterAmount::Stat(StatValue::Count(CountFilter::in_your_graveyard(1))),
+            amount: EntryCounterAmount::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                CREATURE_KIND,
+            ))),
         }],
         ..CardExtras::EMPTY
     },

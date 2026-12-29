@@ -1,5 +1,5 @@
 // Direct typed rules from complete pinned Oracle and XMage sources; gated pending validation.
-const ENEMY: TargetRule = TargetRule::opposing_permanent(1 | PLANESWALKER_KIND);
+const ENEMY: TargetRule = TargetRule::opposing_permanent(CREATURE_KIND | PLANESWALKER_KIND);
 const OWN_WALKER: TargetRule = TargetRule::your_permanent(PLANESWALKER_KIND);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

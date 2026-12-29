@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::RemoveOnePermanentCounter {
-                    bearer_kinds: 1 | 2 | 16 | PLANESWALKER_KIND,
+                    bearer_kinds: CREATURE_KIND | LAND_KIND | ARTIFACT_KIND | PLANESWALKER_KIND,
                 },
                 filter: SacrificeFilter::ANY,
             }),

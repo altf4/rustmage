@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::YOUR_CREATURE,
-                min: 1,
-                max: 3,
-            }),
+            targets: TargetPlan::between(1, 3, TargetRule::YOUR_CREATURE),
             program: &[Instruction::DistributeCounters {
                 total: AmountValue::Fixed(3),
                 kind: CounterKind::PlusOne,

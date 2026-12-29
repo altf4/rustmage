@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: one(object(16 | 32)),
+        targets: one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
         program: &[Instruction::DESTROY],
         sorcery: false,
         cycling: false,

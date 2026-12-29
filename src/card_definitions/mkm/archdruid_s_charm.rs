@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Search your library for a creature or land card, reveal it, and put it onto the battlefield tapped if it's a land or into your hand otherwise. Then shuffle.",
             targets: TargetPlan::NONE,
             program: &[Instruction::search(SearchSpec {
-                filter: SearchFilter::Kinds(1 | 2),
+                filter: SearchFilter::Kinds(CREATURE_KIND | LAND_KIND),
                 maximum: 1,
                 destination: SearchDestination::BattlefieldIfLandElseHand,
                 tapped: true,
@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Exile target artifact or enchantment.",
-            targets: one(object(16 | 32)),
+            targets: one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
             program: &[Instruction::EXILE],
         },
     ]),

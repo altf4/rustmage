@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
             CreatureFilter {
-                required_kinds: 2,
+                required_kinds: LAND_KIND,
                 ..CreatureFilter::YOURS
             },
             Keywords::FLYING,
@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::at_least(StatValue::CONTROLLER_LANDS, 7),
             event: &TriggerCondition::LANDFALL,
         },
-        targets: TargetPlan::up_to(1, TargetRule::your_permanent(2)),
+        targets: TargetPlan::up_to(1, TargetRule::your_permanent(LAND_KIND)),
         program: &[Instruction::AnimateTargets(AnimationSpec {
             artifact: false,
             creature_types: AnimationCreatureTypes::Named(&["Elemental"]),

@@ -7,7 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 color: 4,
                 minimum: 2,
             },
-            targets: one(TargetRule::opposing_permanent(16 | 32)),
+            targets: one(TargetRule::opposing_permanent(
+                ARTIFACT_KIND | ENCHANTMENT_KIND,
+            )),
             program: &[Instruction::EXILE],
         },
         TriggeredAbility {

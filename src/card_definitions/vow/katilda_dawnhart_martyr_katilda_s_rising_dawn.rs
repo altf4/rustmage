@@ -3,7 +3,7 @@ const POPULATION: StatValue = StatValue::CountUnion(&[
         subtype: Some("Spirit"),
         ..CountFilter::controlled(0)
     },
-    CountFilter::controlled(32),
+    CountFilter::controlled(ENCHANTMENT_KIND),
 ]);
 const EXPR: StatExpr = StatExpr {
     value: POPULATION,

@@ -1,9 +1,9 @@
 // Flash Aura that can enchant an artifact or creature; only the controller's untap step is prohibited.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1 | 16))),
+    effect: Effect::Aura(one(TargetRule::ARTIFACT_OR_CREATURE)),
     keywords: Keywords::FLASH,
     aura: Some(AuraSpec {
-        kinds: 17,
+        kinds: CREATURE_KIND | ARTIFACT_KIND,
         relation: CastRelation::Any,
     }),
     triggers: &[TriggeredAbility {

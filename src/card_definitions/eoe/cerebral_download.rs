@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ArrangeLibrary {
                 player: PlayerSet::Controller,
                 operation: LibraryArrangement::Surveil,
-                amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(16))),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(ARTIFACT_KIND))),
             },
             Instruction::draw(3),
         ],

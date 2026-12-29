@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::TargetCostReduction(
             TargetSpellReduction {
                 rule: TargetRule::Filtered {
-                    base: &object(0),
+                    base: &TargetRule::PERMANENT,
                     predicate: &TargetPredicate::Subtype("Spider"),
                 },
                 discount: ManaCost {

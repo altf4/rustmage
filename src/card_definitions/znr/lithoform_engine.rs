@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         copy_activation(
             3,
-            TargetRule::your_spell(4 | 8),
+            TargetRule::your_spell(INSTANT_OR_SORCERY),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: true,

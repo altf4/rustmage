@@ -3,29 +3,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::CREATURE,
-                min: 2,
-                max: 2,
-            }),
+            targets: TargetPlan::exactly(2, TargetRule::CREATURE),
             program: &[Instruction::may(1), Instruction::ExchangeControlTargets],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
+            targets: TargetPlan::exactly(
+                2,
+                TargetRule::Grouped {
                     base: &TargetRule::Filtered {
                         base: &TargetRule::Filtered {
-                            base: &object(0),
-                            predicate: &TargetPredicate::WithoutKinds(1),
+                            base: &TargetRule::PERMANENT,
+                            predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
                         },
                         predicate: &TargetPredicate::Nonbasic,
                     },
                     constraint: TargetGroupConstraint::SharedCardType,
                 },
-                min: 2,
-                max: 2,
-            }),
+            ),
             program: &[Instruction::may(1), Instruction::ExchangeControlTargets],
         },
         TriggeredAbility {

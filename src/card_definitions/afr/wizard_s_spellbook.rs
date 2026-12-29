@@ -3,7 +3,7 @@ const ONE: ManaCost = ManaCost {
     ..ManaCost::ZERO
 };
 
-const GRAVE_SPELL: TargetRule = TargetRule::graveyard(4 | 8, TargetRelation::Any);
+const GRAVE_SPELL: TargetRule = TargetRule::graveyard(INSTANT_OR_SORCERY, TargetRelation::Any);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

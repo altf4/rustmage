@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
+            kinds: CREATURE_KIND,
             relation: CastRelation::You,
             subject: DepartureSubject::Other,
             ..DepartureRule::ANY

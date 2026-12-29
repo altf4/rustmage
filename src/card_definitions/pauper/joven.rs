@@ -10,8 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &object(16),
-            predicate: &TargetPredicate::WithoutKinds(1),
+            base: &TargetRule::ARTIFACT,
+            predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
         }),
         program: &[Instruction::DESTROY],
         once_per_turn: false,

@@ -10,7 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(16 | 4 | 8)),
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::in_your_graveyard(ARTIFACT_KIND | INSTANT_OR_SORCERY),
+            ),
             program: &[Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {

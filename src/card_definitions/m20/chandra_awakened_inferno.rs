@@ -45,7 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             0,
-            one(object(1 | PLANESWALKER_KIND)),
+            one(TargetRule::CREATURE_OR_PLANESWALKER),
             &[
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,

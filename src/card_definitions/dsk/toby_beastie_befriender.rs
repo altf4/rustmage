@@ -7,7 +7,7 @@ const TOKEN_FLIGHT: KeywordGrant = KeywordGrant::matching(
     Keywords::FLYING,
 )
 .when(StatValue::AtLeast {
-    value: &StatValue::Tokens(CountFilter::controlled(1)),
+    value: &StatValue::Tokens(CountFilter::controlled(CREATURE_KIND)),
     minimum: 4,
 });
 

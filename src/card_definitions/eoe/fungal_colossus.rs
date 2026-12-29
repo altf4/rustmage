@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Stat {
-                value: StatValue::DistinctNames(CountFilter::controlled(2)),
+                value: StatValue::DistinctNames(CountFilter::controlled(LAND_KIND)),
                 factor: 1,
             },
             turn: CostTurn::Any,

@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AllOf(&[
                     LibrarySelectionFilter::Legendary,
-                    LibrarySelectionFilter::Kinds(1),
+                    LibrarySelectionFilter::Kinds(CREATURE_KIND),
                 ]),
                 optional: true,
                 reveal: false,

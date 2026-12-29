@@ -18,7 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Tap(Subject::Source),
             Instruction::If {
-                guard: StepGuard::at_least(StatValue::Count(CountFilter::in_your_graveyard(1)), 4),
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
+                    4,
+                ),
                 skip: 1,
             },
             Instruction::TransformSource,

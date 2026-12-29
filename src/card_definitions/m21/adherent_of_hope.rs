@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::at_least(
                 StatValue::Count(CountFilter {
                     subtype: Some("Basri"),
-                    ..CountFilter::controlled(64)
+                    ..CountFilter::controlled(PLANESWALKER_KIND)
                 }),
                 1,
             ),

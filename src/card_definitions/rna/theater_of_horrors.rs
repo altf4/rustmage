@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         targets: one(TargetRule::Union(&[
             TargetRule::OPPONENT,
-            object(PLANESWALKER_KIND),
+            TargetRule::PLANESWALKER,
         ])),
         program: &[Instruction::damage(1)],
         cycling: false,

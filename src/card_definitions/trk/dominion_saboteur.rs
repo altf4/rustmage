@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
-                kinds: 1 | 16,
+                kinds: CREATURE_KIND | ARTIFACT_KIND,
                 ..BattlefieldFilter::ANY
             }],
             optional: true,

@@ -1,5 +1,5 @@
 // Direct typed rules from pinned Oracle and XMage sources; gated pending integration.
-const OWN_CREATURES: CountFilter = CountFilter::controlled(1);
+const OWN_CREATURES: CountFilter = CountFilter::controlled(CREATURE_KIND);
 const fn loyalty(change: i32, program: &'static [Instruction]) -> ActivatedAbility {
     ActivatedAbility {
         exhaust: false,

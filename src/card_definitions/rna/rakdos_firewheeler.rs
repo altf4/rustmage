@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::OPPONENT),
-            TargetSpec::up_to(1, object(1 | PLANESWALKER_KIND)),
+            TargetSpec::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
         ]),
         program: &[Instruction::DamageByGroup { first: 2, other: 2 }],
     }],

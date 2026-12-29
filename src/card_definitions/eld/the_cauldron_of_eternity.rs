@@ -4,7 +4,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Always,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Count(CountFilter::in_your_graveyard(1)),
+        value: StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
         factor: 2,
     },
 };
@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             life: 2,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::in_your_graveyard(1)),
+        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
     ..CardRules::EMPTY

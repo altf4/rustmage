@@ -13,7 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Reveal the target opponent's hand and choose a nonland card for them to discard.",
             targets: OPPONENT,
-            program: &[Instruction::RevealHandDiscard { excluded_kinds: 2 }],
+            program: &[Instruction::RevealHandDiscard {
+                excluded_kinds: LAND_KIND,
+            }],
         },
     ]),
     ..CardRules::EMPTY

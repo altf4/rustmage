@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(CountFilter::battlefield(
                     CastRelation::Opponent,
-                    1,
+                    CREATURE_KIND,
                 ))),
             ),
             Instruction::PreventPlayerDamageThisTurn,

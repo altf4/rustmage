@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::DistinctManaValues(CountFilter {
-                exclude: 2,
+                exclude: LAND_KIND,
                 ..CountFilter::controlled(0)
             })),
         )],

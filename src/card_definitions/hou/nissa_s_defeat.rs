@@ -3,18 +3,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
             TargetRule::Filtered {
-                base: &object(2),
+                base: &TargetRule::LAND,
                 predicate: &TargetPredicate::Subtype("Forest"),
             },
             TargetRule::Filtered {
-                base: &object(96),
+                base: &object(ENCHANTMENT_KIND | PLANESWALKER_KIND),
                 predicate: &TargetPredicate::Colors(1 << 4),
             },
         ])),
         &[
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::KindsWithSubtype {
-                    kinds: 64,
+                    kinds: PLANESWALKER_KIND,
                     subtype: "Nissa",
                 },
                 skip: 3,

@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::Filtered {
-                    base: &TargetRule::other_in_your_graveyard(1),
+                    base: &TargetRule::other_in_your_graveyard(CREATURE_KIND),
                     predicate: &TargetPredicate::WithoutSubtype("Rogue"),
                 },
                 predicate: &TargetPredicate::PowerAtMostSourcePower,

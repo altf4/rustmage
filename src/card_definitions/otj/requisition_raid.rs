@@ -4,19 +4,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Destroy artifact",
-            targets: one(object(16)),
+            targets: one(TargetRule::ARTIFACT),
             program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy enchantment",
-            targets: one(object(32)),
+            targets: one(TargetRule::ENCHANTMENT),
             program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy artifact + Destroy enchantment",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(object(16)),
-                TargetSpec::one(object(32)),
+                TargetSpec::one(TargetRule::ARTIFACT),
+                TargetSpec::one(TargetRule::ENCHANTMENT),
             ]),
             program: &[
                 Instruction::DESTROY,
@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy artifact + Counters on selected player creatures",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(object(16)),
+                TargetSpec::one(TargetRule::ARTIFACT),
                 TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
@@ -52,7 +52,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy enchantment + Counters on selected player creatures",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(object(32)),
+                TargetSpec::one(TargetRule::ENCHANTMENT),
                 TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
@@ -68,8 +68,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy artifact + Destroy enchantment + Counters on selected player creatures",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(object(16)),
-                TargetSpec::one(object(32)),
+                TargetSpec::one(TargetRule::ARTIFACT),
+                TargetSpec::one(TargetRule::ENCHANTMENT),
                 TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[

@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 program: &[Instruction::put_group_counters(
                     BattlefieldGroup::ControlledPermanents(&[
                         ControlledPermanentFilter {
-                            all_kinds: 1,
+                            all_kinds: CREATURE_KIND,
                             ..ControlledPermanentFilter::ANY
                         },
                         ControlledPermanentFilter {

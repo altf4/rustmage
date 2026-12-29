@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 value: &AmountValue::TargetPlayerStat {
                     group: 0,
                     value: StatValue::CountWithColors {
-                        filter: CountFilter::controlled(1),
+                        filter: CountFilter::controlled(CREATURE_KIND),
                         mask: 4 | 8,
                     },
                 },

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::ExileBattlefieldUntilSourceLeaves {
             filters: &[BattlefieldFilter {
-                kinds: 16,
+                kinds: ARTIFACT_KIND,
                 ..BattlefieldFilter::OPPONENTS
             }],
         }],

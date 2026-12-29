@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectLibraryToExileRemember(LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
                         count: LibrarySelectionCount::Fixed(1),
-                        filter: LibrarySelectionFilter::Kinds(4 | 8),
+                        filter: LibrarySelectionFilter::Kinds(INSTANT_OR_SORCERY),
                         optional: true,
                         reveal: false,
                         remainder: LibraryRemainder::BottomRandom,

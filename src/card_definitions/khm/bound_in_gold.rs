@@ -6,7 +6,7 @@ const RESTRAINT: CombatRestriction = CombatRestriction {
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(0))),
+    effect: Effect::Aura(one(TargetRule::PERMANENT)),
     aura: Some(AuraSpec {
         kinds: 0,
         relation: CastRelation::Any,

@@ -33,9 +33,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[loyalty(
         -2,
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::your_permanent(16)),
+            TargetSpec::one(TargetRule::your_permanent(ARTIFACT_KIND)),
             TargetSpec::one(TargetRule::Grouped {
-                base: &TargetRule::your_permanent(1 | 16),
+                base: &TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND),
                 constraint: TargetGroupConstraint::OtherThanGroup(0),
             }),
         ]),
@@ -43,7 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             recipient_group: Some(0),
             blueprint_group: 1,
             overrides: crate::engine::CopyOverrides::NONE,
-            add_kinds: 16,
+            add_kinds: ARTIFACT_KIND,
             base: None,
             next_turn: false,
         })],

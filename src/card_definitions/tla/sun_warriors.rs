@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[Instruction::AddCombatRed(AmountValue::Stat(
-            StatValue::Count(CountFilter::controlled(1)),
+            StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
         ))],
     }],
     activated: &[ActivatedAbility {

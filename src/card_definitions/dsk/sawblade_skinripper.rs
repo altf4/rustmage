@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 2,
             mana_component: true,
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                kinds: 1 | 32,
+                kinds: CREATURE_KIND | ENCHANTMENT_KIND,
                 ..SacrificeFilter::OTHER_CREATURE
             })),
             ..ActivationCost::ZERO

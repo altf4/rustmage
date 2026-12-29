@@ -1,7 +1,7 @@
 // Authored from pinned Oracle and full XMage card and color-count helper; awaiting tests.
 const OTHER_ARTIFACTS: CountFilter = CountFilter {
     other: true,
-    ..CountFilter::controlled(16)
+    ..CountFilter::controlled(ARTIFACT_KIND)
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),

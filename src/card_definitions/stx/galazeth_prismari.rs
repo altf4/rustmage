@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 2,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::tap_mana(
-            ManaRecipients::Controlled(16),
+            ManaRecipients::Controlled(ARTIFACT_KIND),
             ManaProduction::Tagged {
                 production: &ManaProduction::any_color(1),
                 quality: &ManaQuality::restricted(ManaRestriction::InstantSorcery),

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ScalingModifier(
             ScalingModifier::source(
                 StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter::in_your_graveyard(2)),
+                    value: &StatValue::Count(CountFilter::in_your_graveyard(LAND_KIND)),
                     minimum: 3,
                 },
                 2,

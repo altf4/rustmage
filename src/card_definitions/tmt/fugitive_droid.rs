@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::SpellTargetsPermanent {
             controller: CastRelation::You,
-            kinds: 1 | 16,
+            kinds: CREATURE_KIND | ARTIFACT_KIND,
         }),
         program: &[Instruction::Counter],
         sorcery: false,

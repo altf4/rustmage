@@ -13,7 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::YOUR_CREATURE),
-            TargetSpec::one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
+            TargetSpec::one(TargetRule::opposing_permanent(
+                CREATURE_KIND | PLANESWALKER_KIND,
+            )),
         ]),
         &[Instruction::PowerDamage {
             sources: &[0],

@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 PlayerSet::Opponent,
                 AmountValue::Stat(StatValue::Count(CountFilter::battlefield(
                     CastRelation::Opponent,
-                    16,
+                    ARTIFACT_KIND,
                 ))),
             )],
         },

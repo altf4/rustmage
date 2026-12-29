@@ -3,7 +3,7 @@
 const TREASURE_BONUS: ScalingModifier = ScalingModifier::source(
     StatValue::Count(CountFilter {
         subtype: Some("Treasure"),
-        ..CountFilter::controlled(16)
+        ..CountFilter::controlled(ARTIFACT_KIND)
     }),
     1,
     1,

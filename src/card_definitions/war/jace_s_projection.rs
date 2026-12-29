@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &object(PLANESWALKER_KIND),
+            base: &TargetRule::PLANESWALKER,
             predicate: &TargetPredicate::Subtype("Jace"),
         }),
         program: &[Instruction::put_counters(

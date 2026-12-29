@@ -1,7 +1,7 @@
 const LANDS: ScalingModifier = ScalingModifier::source(
     StatValue::CountUnion(&[
-        CountFilter::controlled(2),
-        CountFilter::in_your_graveyard(2),
+        CountFilter::controlled(LAND_KIND),
+        CountFilter::in_your_graveyard(LAND_KIND),
     ]),
     1,
     1,

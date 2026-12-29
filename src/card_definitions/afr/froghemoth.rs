@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 PlayerSet::Controller,
                 AmountValue::MilledCardKinds {
                     any: 0,
-                    excluded: 1,
+                    excluded: CREATURE_KIND,
                 },
             ),
         ],

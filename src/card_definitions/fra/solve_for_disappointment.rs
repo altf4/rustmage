@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             // Exclude lands, instants and sorceries from the revealed hand.
             Instruction::RevealHandDiscard {
-                excluded_kinds: 2 | 4 | 8,
+                excluded_kinds: LAND_KIND | INSTANT_OR_SORCERY,
             },
             Instruction::EnsureJaceToken,
             Instruction::EmpowerJace(AmountValue::Fixed(1)),

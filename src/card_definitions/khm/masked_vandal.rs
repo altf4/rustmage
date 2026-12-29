@@ -8,7 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::opposing_permanent(16 | 32)),
+        targets: one(TargetRule::opposing_permanent(
+            ARTIFACT_KIND | ENCHANTMENT_KIND,
+        )),
         program: &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyard,

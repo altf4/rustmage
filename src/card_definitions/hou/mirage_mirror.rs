@@ -8,7 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(object(1 | 2 | 16 | 32)),
+        targets: one(object(
+            CREATURE_KIND | LAND_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND,
+        )),
         program: &[Instruction::CopyTargetOntoSourceUntilEnd(
             &CopyExceptions::NONE,
         )],

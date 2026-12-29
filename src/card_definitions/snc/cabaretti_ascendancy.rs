@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             LibraryLook::Fixed(1),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Kinds(1 | 64),
+                filter: LibrarySelectionFilter::Kinds(CREATURE_KIND | PLANESWALKER_KIND),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::OptionalBottom,

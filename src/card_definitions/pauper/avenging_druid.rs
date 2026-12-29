@@ -8,12 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(2),
+                    filter: LibrarySelectionFilter::Kinds(LAND_KIND),
                     optional: false,
                     reveal: true,
                     remainder: LibraryRemainder::Graveyard,
                 },
-                look: LibraryLook::UntilMatch(LibrarySelectionFilter::Kinds(2)),
+                look: LibraryLook::UntilMatch(LibrarySelectionFilter::Kinds(LAND_KIND)),
                 destination: LibraryPickDestination::Battlefield,
                 public: true,
                 maximum_mana_value: None,

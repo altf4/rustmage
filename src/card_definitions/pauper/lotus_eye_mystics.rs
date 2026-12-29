@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::in_your_graveyard(32)),
+            targets: one(TargetRule::in_your_graveyard(ENCHANTMENT_KIND)),
             program: &[Instruction::RETURN_TO_HAND],
         },
     ],

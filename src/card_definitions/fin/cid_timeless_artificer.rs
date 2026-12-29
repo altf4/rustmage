@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CreatureGroupScaling {
             filters: &[
                 CreatureFilter {
-                    required_kinds: 16,
+                    required_kinds: ARTIFACT_KIND,
                     ..CreatureFilter::YOURS
                 },
                 CreatureFilter {

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(
             1,
             TargetRule::Object(ObjectTarget {
-                kinds: 4 | 8,
+                kinds: INSTANT_OR_SORCERY,
                 max_mana: 2,
                 ..ObjectTarget::YOUR_GRAVEYARD
             }),

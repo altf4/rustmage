@@ -2,9 +2,11 @@ use crate::engine::Zone;
 
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::your_permanent(1 | PLANESWALKER_KIND))),
+    effect: Effect::Aura(one(TargetRule::your_permanent(
+        CREATURE_KIND | PLANESWALKER_KIND,
+    ))),
     aura: Some(AuraSpec {
-        kinds: 1 | PLANESWALKER_KIND as u8,
+        kinds: CREATURE_KIND | PLANESWALKER_KIND,
         relation: CastRelation::You,
     }),
     triggers: &[TriggeredAbility {

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::YOUR_CREATURE),
             TargetSpec::one(TargetRule::Union(&[
                 TargetRule::OPPONENT,
-                object(PLANESWALKER_KIND),
+                TargetRule::PLANESWALKER,
             ])),
         ]),
         program: &[

@@ -4,13 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec {
                 min: 0,
                 ..TargetSpec::one(TargetRule::graveyard(
-                    1 | PLANESWALKER_KIND,
+                    CREATURE_KIND | PLANESWALKER_KIND,
                     TargetRelation::Any,
                 ))
             },
             TargetSpec {
                 min: 0,
-                ..TargetSpec::one(object(1 | PLANESWALKER_KIND))
+                ..TargetSpec::one(TargetRule::CREATURE_OR_PLANESWALKER)
             },
         ]),
         &[

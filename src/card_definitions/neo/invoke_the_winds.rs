@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | 16)),
+        one(TargetRule::ARTIFACT_OR_CREATURE),
         &[
             Instruction::GainControl {
                 subject: Subject::Targets,

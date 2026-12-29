@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: OPPONENT,
             program: &[Instruction::RevealHandDiscard {
-                excluded_kinds: 1 | 2,
+                excluded_kinds: CREATURE_KIND | LAND_KIND,
             }],
         },
         TriggeredAbility {

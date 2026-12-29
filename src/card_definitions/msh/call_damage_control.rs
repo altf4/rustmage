@@ -1,8 +1,8 @@
 // Complete typed modes: zero, four singles and six unordered pairs.
-const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(16));
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(1));
-const ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(32));
-const LAND: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(2));
+const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(ARTIFACT_KIND));
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(CREATURE_KIND));
+const ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(ENCHANTMENT_KIND));
+const LAND: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(LAND_KIND));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {

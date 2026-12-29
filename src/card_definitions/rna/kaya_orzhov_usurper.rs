@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ),
             &[
-                Instruction::exile_counted(1),
+                Instruction::exile_counted(CREATURE_KIND),
                 Instruction::if_any_counted(1),
                 Instruction::gain_life(2),
             ],

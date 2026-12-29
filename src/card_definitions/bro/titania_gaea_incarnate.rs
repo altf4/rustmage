@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 0, 0, 0, 1, 0],
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::your_permanent(2)),
+        targets: one(TargetRule::your_permanent(LAND_KIND)),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 4),
             Instruction::AnimateTargets(AnimationSpec {

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
+            kinds: CREATURE_KIND,
             relation: CastRelation::You,
             counters: DepartureCounters::Kind(CounterKind::PlusOne),
             ..DepartureRule::ANY

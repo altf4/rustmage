@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: Some((Some(CounterKind::PlusOne), 1)),
             ..ActivationCost::ZERO
         },
-        targets: one(object(16 | 32)),
+        targets: one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
         program: &[Instruction::DESTROY],
         sorcery: false,
         once_per_turn: false,

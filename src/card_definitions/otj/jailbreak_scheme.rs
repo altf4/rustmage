@@ -12,14 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Owner chooses library end",
-            targets: one(object(1 | 16)),
+            targets: one(TargetRule::ARTIFACT_OR_CREATURE),
             program: &[Instruction::OwnerLibrary],
         },
         SpellMode {
             text: "Counter and evasion + Owner chooses library end",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::CREATURE),
-                TargetSpec::one(object(1 | 16)),
+                TargetSpec::one(TargetRule::ARTIFACT_OR_CREATURE),
             ]),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),

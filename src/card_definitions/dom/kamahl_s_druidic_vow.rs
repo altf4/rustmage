@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::All,
                 filter: LibrarySelectionFilter::AnyOf(&[
-                    LibrarySelectionFilter::Kinds(2),
+                    LibrarySelectionFilter::Kinds(LAND_KIND),
                     LibrarySelectionFilter::AllOf(&[
                         LibrarySelectionFilter::Legendary,
                         LibrarySelectionFilter::Permanent,

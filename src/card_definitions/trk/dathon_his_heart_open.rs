@@ -1,5 +1,5 @@
 // Oracle and official Star Trek release notes; XMage has no pinned set-table class.
-const OUR_ENCHANTMENT: TargetPlan = one(TargetRule::your_permanent(32));
+const OUR_ENCHANTMENT: TargetPlan = one(TargetRule::your_permanent(ENCHANTMENT_KIND));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

@@ -4,12 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: one(TargetRule::in_your_graveyard(8)),
+            targets: one(TargetRule::in_your_graveyard(INSTANT_KIND)),
             program: &[Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: one(TargetRule::in_your_graveyard(4)),
+            targets: one(TargetRule::in_your_graveyard(SORCERY_KIND)),
             program: &[Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {

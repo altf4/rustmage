@@ -261,7 +261,7 @@ fn unrestricted_tagged_mana_only_awards_counters_for_actual_multicolored_creatur
 }
 
 const SACRIFICE_CREATURE_OR_PLANESWALKER_ELSE_DISCARD: Instruction =
-    Instruction::EachPlayerSacrificesOneOfKindsElseDiscards(1 | PLANESWALKER_KIND as u8);
+    Instruction::EachPlayerSacrificesOneOfKindsElseDiscards(1 | PLANESWALKER_KIND);
 
 const SACRIFICE_OR_DISCARD_BODY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

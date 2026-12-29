@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::PutHandFiltered {
-            filter: SearchFilter::Kinds(1 | 2 | 16 | 32 | 64 | 256),
+            filter: SearchFilter::Kinds(PERMANENT_KINDS),
             skip: 0,
         }],
     }],

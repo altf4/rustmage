@@ -4,7 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::OPPONENT),
         &[
             Instruction::damage(2),
-            Instruction::RevealHandDiscard { excluded_kinds: 2 },
+            Instruction::RevealHandDiscard {
+                excluded_kinds: LAND_KIND,
+            },
         ],
     ),
     ..CardRules::EMPTY

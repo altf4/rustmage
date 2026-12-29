@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::CastRememberedExileFreeUpTo(StatValue::Fixed(5)),
             Instruction::PreventKindsUntapInPlayersNextStep {
                 players: PlayerSet::Controller,
-                kinds: 2,
+                kinds: LAND_KIND,
             },
         ],
     ),

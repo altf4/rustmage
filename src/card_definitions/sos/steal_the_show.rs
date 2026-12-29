@@ -12,16 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Deal graveyard instant and sorcery count damage.",
-            targets: one(object(1 | PLANESWALKER_KIND)),
+            targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-                CountFilter::in_your_graveyard(12),
+                CountFilter::in_your_graveyard(INSTANT_OR_SORCERY),
             )))],
         },
         SpellMode {
             text: "Both, in printed order.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::PLAYER),
-                TargetSpec::one(object(1 | PLANESWALKER_KIND)),
+                TargetSpec::one(TargetRule::CREATURE_OR_PLANESWALKER),
             ]),
             program: &[
                 Instruction::DiscardThenDraw {
@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::SelectGroup(1),
                 Instruction::Damage(AmountValue::Stat(StatValue::Count(
-                    CountFilter::in_your_graveyard(12),
+                    CountFilter::in_your_graveyard(INSTANT_OR_SORCERY),
                 ))),
             ],
         },

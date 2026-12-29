@@ -43,7 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: Some(2),
             },
-            targets: TargetPlan::up_to(2, object(2)),
+            targets: TargetPlan::up_to(2, TargetRule::LAND),
             program: &[Instruction::Untap(Subject::Targets)],
         },
         ActivatedAbility {

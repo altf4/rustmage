@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::Union(&[
                 TargetRule::PLAYER,
-                object(PLANESWALKER_KIND),
+                TargetRule::PLANESWALKER,
             ])),
             program: &[
                 Instruction::RememberCount(AmountValue::Fixed(1)),

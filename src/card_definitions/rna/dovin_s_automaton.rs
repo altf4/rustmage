@@ -1,7 +1,7 @@
 const DOVIN: StatValue = StatValue::AtLeast {
     value: &StatValue::Count(CountFilter {
         subtype: Some("Dovin"),
-        ..CountFilter::controlled(64)
+        ..CountFilter::controlled(PLANESWALKER_KIND)
     }),
     minimum: 1,
 };

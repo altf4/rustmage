@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::your_permanent(2),
+            base: &TargetRule::your_permanent(LAND_KIND),
             predicate: &TargetPredicate::Snow,
         }),
         program: &[Instruction::AnimateTargets(AnimationSpec {

@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -3,
-            one(object(1 | PLANESWALKER_KIND)),
+            one(TargetRule::CREATURE_OR_PLANESWALKER),
             &[Instruction::DESTROY],
         ),
         loyalty(
@@ -47,12 +47,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[Instruction::LoseGame(
                 PlayerSet::OpponentsWithoutControlledPermanents(&[
                     ControlledPermanentFilter {
-                        all_kinds: 1,
+                        all_kinds: CREATURE_KIND,
                         legendary: true,
                         ..ControlledPermanentFilter::ANY
                     },
                     ControlledPermanentFilter {
-                        all_kinds: 64,
+                        all_kinds: PLANESWALKER_KIND,
                         legendary: true,
                         ..ControlledPermanentFilter::ANY
                     },

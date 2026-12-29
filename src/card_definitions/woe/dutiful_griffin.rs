@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(2),
                 filter: SacrificeFilter {
-                    kinds: 32,
+                    kinds: ENCHANTMENT_KIND,
                     ..SacrificeFilter::ANY
                 },
             }),

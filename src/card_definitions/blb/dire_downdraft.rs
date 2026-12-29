@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         predicate: &TargetPredicate::Attacking,
                     },
                     TargetRule::Object(ObjectTarget {
-                        kinds: 1,
+                        kinds: CREATURE_KIND,
                         tapped: true,
                         ..ObjectTarget::ANY
                     }),

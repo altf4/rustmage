@@ -23,7 +23,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::RevealHandDiscard { excluded_kinds: 2 }],
+        program: &[Instruction::RevealHandDiscard {
+            excluded_kinds: LAND_KIND,
+        }],
         sorcery: true,
         ..ABILITY
     }],

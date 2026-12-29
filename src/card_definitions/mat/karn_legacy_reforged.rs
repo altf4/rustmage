@@ -1,4 +1,4 @@
-const ARTIFACTS: CountFilter = CountFilter::controlled(16);
+const ARTIFACTS: CountFilter = CountFilter::controlled(ARTIFACT_KIND);
 
 const ARTIFACT_VALUE: StatExpr = StatExpr {
     value: StatValue::GreatestManaValue(ARTIFACTS),

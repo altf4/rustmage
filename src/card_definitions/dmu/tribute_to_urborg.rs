@@ -6,7 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfKicked { skip: 1 },
             Instruction::Grow {
                 subject: Subject::Targets,
-                amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(4 | 8))),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                    INSTANT_OR_SORCERY,
+                ))),
                 power: -1,
                 toughness: -1,
             },

@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 players: PlayerSet::Each,
                 kind: EffectChoiceKind::Sacrifice,
                 filter: SacrificeFilter {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     ..SacrificeFilter::ANY
                 },
             },

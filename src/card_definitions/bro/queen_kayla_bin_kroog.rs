@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::DiscardHandRememberCards(PlayerSet::Controller),
             Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::ReturnDiscardedByManaValue {
-                kinds: 1 | 16,
+                kinds: CREATURE_KIND | ARTIFACT_KIND,
                 minimum: 1,
                 maximum: 3,
             },

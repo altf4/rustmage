@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(object(0)),
+        targets: one(TargetRule::PERMANENT),
         program: &[Instruction::ChooseTargetColorsUntilEndTurn],
     }],
     ..CardRules::EMPTY

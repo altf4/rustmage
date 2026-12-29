@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::CREATURE),
-            TargetSpec::up_to(1, TargetRule::in_your_graveyard(1)),
+            TargetSpec::up_to(1, TargetRule::in_your_graveyard(CREATURE_KIND)),
         ]),
         &[
             Instruction::grow(Subject::Targets, -3, -3),

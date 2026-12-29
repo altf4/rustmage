@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::at_least(StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES, 4),
             event: &TriggerCondition::SelfEntersOrAttacks,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::CREATURE,
-            min: 1,
-            max: 2,
-        }),
+        targets: TargetPlan::between(1, 2, TargetRule::CREATURE),
         program: &[
             Instruction::DistributeCounters {
                 total: AmountValue::Fixed(2),

@@ -1,7 +1,7 @@
 // Complete pinned Oracle and XMage behavior, with actual card-specific outcome proof.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | PLANESWALKER_KIND)),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
             Instruction::damage(5),
             Instruction::draw(1),

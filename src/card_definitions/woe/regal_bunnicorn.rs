@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::DynamicStats(DynamicStats {
             power: Some(StatExpr {
                 value: StatValue::Count(CountFilter {
-                    exclude: 2,
+                    exclude: LAND_KIND,
                     ..CountFilter::controlled(0)
                 }),
                 multiplier: 1,
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             toughness: Some(StatExpr {
                 value: StatValue::Count(CountFilter {
-                    exclude: 2,
+                    exclude: LAND_KIND,
                     ..CountFilter::controlled(0)
                 }),
                 multiplier: 1,

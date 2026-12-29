@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SourceCombatDamagePlayerOrBattle,
-            targets: one(TargetRule::in_your_graveyard(1)),
+            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
             program: &[Instruction::return_targets(ReturnSpec::OWNER)],
         },
     ],

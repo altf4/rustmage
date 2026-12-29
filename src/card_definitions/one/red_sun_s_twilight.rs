@@ -2,7 +2,7 @@ use rustmage_core::engine::temporary_tokens::TokenCleanup;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::up_to(usize::MAX, object(16)),
+        TargetPlan::up_to(usize::MAX, TargetRule::ARTIFACT),
         &[
             Instruction::UpToTargets(AmountValue::ChosenX),
             Instruction::DestroyTargetsRememberCopies { minimum_x: 5 },

@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::ReturnDelayedExiledPermanentsToOwnersWithTypeCounters(&[
                 TypeEntryCounter {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     kind: CounterKind::PlusOne,
                     amount: 1,
                 },

@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | PLANESWALKER_KIND)),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
             Instruction::If {
                 guard: StepGuard::at_least(StatValue::GraveyardCardTypes, 4),

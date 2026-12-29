@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 event: &TriggerCondition::InterveningIf {
                     guard: StepGuard::at_least(
-                        StatValue::Count(CountFilter::in_your_graveyard(2)),
+                        StatValue::Count(CountFilter::in_your_graveyard(LAND_KIND)),
                         4,
                     ),
                     event: &TriggerCondition::YOUR_UPKEEP,

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     maximum_cards: 2,
                     maximum_total: 6,
                 },
-                filter: LibrarySelectionFilter::Kinds(1),
+                filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                 optional: true,
                 reveal: false,
                 remainder: LibraryRemainder::BottomRandom,

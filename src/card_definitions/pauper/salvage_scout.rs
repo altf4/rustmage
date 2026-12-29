@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::in_your_graveyard(16)),
+        targets: one(TargetRule::in_your_graveyard(ARTIFACT_KIND)),
         program: &[Instruction::RETURN_TO_HAND],
         once_per_turn: false,
         sorcery: false,

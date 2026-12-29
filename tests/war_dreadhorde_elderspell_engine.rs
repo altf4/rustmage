@@ -8,13 +8,13 @@ use rustmage_core::{
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
-const WALKER: u8 = PLANESWALKER_KIND as u8;
+const WALKER: u16 = PLANESWALKER_KIND;
 
-const fn targets(zone: TargetZone, kinds: u8) -> TargetPlan {
+const fn targets(zone: TargetZone, kinds: u16) -> TargetPlan {
     TargetPlan::Single(TargetSpec {
         rule: TargetRule::Object(ObjectTarget {
             zone,
-            kinds: kinds as u16,
+            kinds,
             ..ObjectTarget::ANY
         }),
         min: 0,

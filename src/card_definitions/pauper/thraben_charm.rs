@@ -4,13 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Thraben Charm deals damage equal to twice the number of creatures you control to target creature.",
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::Damage(AmountValue::Sum(&[
-                AmountValue::Stat(StatValue::Count(CountFilter::controlled(1))),
-                AmountValue::Stat(StatValue::Count(CountFilter::controlled(1))),
+                AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
+                AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
             ]))],
         },
         SpellMode {
             text: "Destroy target enchantment.",
-            targets: one(object(32)),
+            targets: one(TargetRule::ENCHANTMENT),
             program: &[Instruction::DESTROY],
         },
         SpellMode {

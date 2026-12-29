@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(
             1,
             TargetRule::Object(ObjectTarget {
-                kinds: 32,
+                kinds: ENCHANTMENT_KIND,
                 other: true,
                 ..ObjectTarget::YOURS
             }),

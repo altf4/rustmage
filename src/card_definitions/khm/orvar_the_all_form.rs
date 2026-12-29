@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDiscardedByOpponentEffect,
-            targets: one(object(0)),
+            targets: one(TargetRule::PERMANENT),
             program: &[Instruction::CreateCopyToken {
                 subject: Subject::Targets,
                 amount: 1,

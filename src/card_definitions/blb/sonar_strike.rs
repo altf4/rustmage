@@ -1,5 +1,5 @@
 const TAPPED_CREATURE: TargetRule = TargetRule::Object(ObjectTarget {
-    kinds: 1,
+    kinds: CREATURE_KIND,
     tapped: true,
     ..ObjectTarget::ANY
 });

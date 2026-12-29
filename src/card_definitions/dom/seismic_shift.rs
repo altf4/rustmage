@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(object(2)),
+            TargetSpec::one(TargetRule::LAND),
             TargetSpec::up_to(2, TargetRule::CREATURE),
         ]),
         &[

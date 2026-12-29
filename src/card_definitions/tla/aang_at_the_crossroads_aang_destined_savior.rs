@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(1),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 relation: CastRelation::You,
                 subject: DepartureSubject::Other,
                 ..DepartureRule::ANY

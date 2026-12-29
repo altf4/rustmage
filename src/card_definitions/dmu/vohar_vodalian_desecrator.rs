@@ -10,7 +10,7 @@ const LOOT: ActivatedAbility = ActivatedAbility {
         Instruction::draw(1),
         Instruction::DiscardRememberKinds(PlayerSet::Controller, 1),
         Instruction::IfDiscardedKinds {
-            kinds: 4 | 8,
+            kinds: INSTANT_OR_SORCERY,
             skip: 2,
         },
         Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::in_your_graveyard(4 | 8)),
+            targets: one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
             program: &[Instruction::GrantTargetedGraveyardCastWithExileReplacement],
             sorcery: true,
             ..LOOT

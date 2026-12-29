@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::mill(PlayerSet::Controller, 3),
             Instruction::RecoverMilled {
-                filter: MilledFilter::Kinds(2),
+                filter: MilledFilter::Kinds(LAND_KIND),
                 skip: 1,
             },
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),

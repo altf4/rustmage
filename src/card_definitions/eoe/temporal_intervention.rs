@@ -1,7 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::OPPONENT),
-        &[Instruction::RevealHandDiscard { excluded_kinds: 2 }],
+        &[Instruction::RevealHandDiscard {
+            excluded_kinds: LAND_KIND,
+        }],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::PutPlayerCountersScaled {
             players: PlayerSet::Controller,
             kind: PlayerCounterKind::Energy,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(1))),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
         }],
     }],
     activated: &[ActivatedAbility {

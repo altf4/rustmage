@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             cost: loyalty(-2),
             targets: one(TargetRule::Object(ObjectTarget {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 tapped: true,
                 ..ObjectTarget::ANY
             })),
@@ -49,8 +49,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::All,
                     filter: LibrarySelectionFilter::AllOf(&[
-                        LibrarySelectionFilter::Kinds(1 | 16 | 32 | 64 | 256),
-                        LibrarySelectionFilter::ExcludingKinds(2),
+                        LibrarySelectionFilter::Kinds(PERMANENT_KINDS & !LAND_KIND),
+                        LibrarySelectionFilter::ExcludingKinds(LAND_KIND),
                     ]),
                     optional: true,
                     reveal: false,

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(
             KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::AtLeast {
-                value: &StatValue::Count(CountFilter::controlled(16)),
+                value: &StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
                 minimum: 4,
             }),
         )],

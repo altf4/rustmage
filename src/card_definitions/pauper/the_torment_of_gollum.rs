@@ -2,7 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::OPPONENT),
         &[
-            Instruction::RevealHandDiscard { excluded_kinds: 2 },
+            Instruction::RevealHandDiscard {
+                excluded_kinds: LAND_KIND,
+            },
             Instruction::ensure_army(Card::from_catalogue_id(15270)),
             Instruction::amass(&["Orc"], 2),
         ],

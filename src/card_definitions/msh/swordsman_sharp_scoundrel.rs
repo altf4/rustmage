@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::up_to(
                     1,
                     TargetRule::Filtered {
-                        base: &TargetRule::your_permanent(16),
+                        base: &TargetRule::your_permanent(ARTIFACT_KIND),
                         predicate: &TargetPredicate::Subtype("Equipment"),
                     },
                 ),

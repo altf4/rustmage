@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
             filters: &[CreatureFilter {
-                required_kinds: 16,
+                required_kinds: ARTIFACT_KIND,
                 ..CreatureFilter::OTHER_YOURS
             }],
             stats: Stats {
@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(16)),
+        targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(ARTIFACT_KIND)),
         program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
     activated: &[ActivatedAbility {

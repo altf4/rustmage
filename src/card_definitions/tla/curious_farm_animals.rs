@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::up_to(1, object(16 | 32)),
+        targets: TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_ENCHANTMENT),
         program: &[Instruction::DESTROY],
         sorcery: false,
         once_per_turn: false,

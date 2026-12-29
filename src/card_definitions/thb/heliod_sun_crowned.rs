@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_only: false,
             own_turn: false,
         },
-        targets: one(TargetRule::your_permanent(1 | 32)),
+        targets: one(TargetRule::your_permanent(CREATURE_KIND | ENCHANTMENT_KIND)),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,

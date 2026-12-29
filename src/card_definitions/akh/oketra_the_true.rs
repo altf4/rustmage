@@ -5,7 +5,7 @@ const COMBAT: CombatRestriction = CombatRestriction {
     unless: Some(StepGuard::at_least(
         StatValue::Count(CountFilter {
             other: true,
-            ..CountFilter::controlled(1)
+            ..CountFilter::controlled(CREATURE_KIND)
         }),
         3,
     )),

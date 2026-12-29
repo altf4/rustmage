@@ -3,7 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::RevealOpponentHandExileUntilSourceLeaves { kinds: 1 }],
+        program: &[Instruction::RevealOpponentHandExileUntilSourceLeaves {
+            kinds: CREATURE_KIND,
+        }],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

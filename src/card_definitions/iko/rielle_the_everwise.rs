@@ -1,5 +1,5 @@
 const POWER: ScalingModifier = ScalingModifier::source(
-    StatValue::Count(CountFilter::in_your_graveyard(4 | 8)),
+    StatValue::Count(CountFilter::in_your_graveyard(INSTANT_OR_SORCERY)),
     1,
     0,
 );

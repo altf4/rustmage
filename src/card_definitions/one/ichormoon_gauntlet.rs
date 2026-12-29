@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: one(object(0)),
+        targets: one(TargetRule::PERMANENT),
         program: &[Instruction::ChooseTargetExistingCounterKindToPut],
     }],
     static_groups: &[StaticAbilityGroup {

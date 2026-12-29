@@ -2,7 +2,7 @@
 const OFFICER_BONUS: ScalingModifier = ScalingModifier::source(
     StatValue::Tokens(CountFilter {
         subtype: Some("Officer"),
-        ..CountFilter::controlled(1)
+        ..CountFilter::controlled(CREATURE_KIND)
     }),
     1,
     0,

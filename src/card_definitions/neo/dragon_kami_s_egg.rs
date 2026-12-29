@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::CastOwnedCounteredExileFree {
             counter: CounterKind::Hatching,
-            spell_kinds: 1,
+            spell_kinds: CREATURE_KIND,
         }],
     }],
     ..CardRules::EMPTY

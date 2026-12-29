@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: Some(-4),
         },
         targets: TargetPlan::Groups(&[
-            TargetSpec::up_to(1, object(1 | PLANESWALKER_KIND)),
+            TargetSpec::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
             TargetSpec::one(TargetRule::PLAYER),
         ]),
         program: &[Instruction::DamageByGroup { first: 2, other: 2 }],

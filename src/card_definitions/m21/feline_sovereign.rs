@@ -29,7 +29,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::up_to(
             1,
-            TargetRule::permanent(16 | 32, TargetRelation::DamagedPlayer),
+            TargetRule::permanent(
+                ARTIFACT_KIND | ENCHANTMENT_KIND,
+                TargetRelation::DamagedPlayer,
+            ),
         ),
         program: &[Instruction::DESTROY],
     }],

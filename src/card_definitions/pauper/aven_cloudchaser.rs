@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(object(32)),
+        targets: one(TargetRule::ENCHANTMENT),
         program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY

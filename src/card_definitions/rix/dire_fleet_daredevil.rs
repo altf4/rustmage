@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FIRST_STRIKE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::graveyard(4 | 8, TargetRelation::Opponent)),
+        targets: one(TargetRule::graveyard(
+            INSTANT_OR_SORCERY,
+            TargetRelation::Opponent,
+        )),
         program: &[
             Instruction::ExileTargetsRemember,
             Instruction::GrantRememberedExileAnyTypeCastThenExile,

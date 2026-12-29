@@ -45,7 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-3),
                 ..ActivationCost::ZERO
             },
-            targets: one(object(1 | 32)),
+            targets: one(object(CREATURE_KIND | ENCHANTMENT_KIND)),
             program: &[
                 Instruction::ExileTargetRememberSpiritCopy,
                 Instruction::CreateRememberedCopies,

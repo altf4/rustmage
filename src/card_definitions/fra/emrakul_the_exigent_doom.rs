@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(object(2)),
+        targets: one(TargetRule::LAND),
         program: &[Instruction::GrantLandManaUntilSourceCast],
     }],
     ..CardRules::EMPTY

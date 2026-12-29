@@ -2,7 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::opposing_permanent(16 | 32)),
+            TargetSpec::one(TargetRule::opposing_permanent(
+                ARTIFACT_KIND | ENCHANTMENT_KIND,
+            )),
             TargetSpec::up_to(4, TargetRule::in_your_graveyard(0)),
         ]),
         &[

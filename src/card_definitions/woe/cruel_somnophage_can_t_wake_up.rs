@@ -1,6 +1,6 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 const GRAVEYARD_CREATURES: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter::graveyard(CastRelation::Any, 1)),
+    value: StatValue::Count(CountFilter::graveyard(CastRelation::Any, CREATURE_KIND)),
     multiplier: 1,
     offset: 0,
 };

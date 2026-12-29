@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
             TargetRule::CREATURE,
-            object(PLANESWALKER_KIND),
+            TargetRule::PLANESWALKER,
         ])),
         &[
             Instruction::DESTROY,

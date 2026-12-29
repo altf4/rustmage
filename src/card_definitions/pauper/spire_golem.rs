@@ -6,7 +6,7 @@ const AFFINITY: SpellReduction = SpellReduction {
     amount: SpellReductionAmount::Stat {
         value: StatValue::Count(CountFilter {
             subtype: Some("Island"),
-            ..CountFilter::controlled(2)
+            ..CountFilter::controlled(LAND_KIND)
         }),
         factor: 1,
     },

@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exile_self: true,
             ..ActivationCost::ZERO
         },
-        targets: one(object(2)),
+        targets: one(TargetRule::LAND),
         program: &[Instruction::GrantLandManaChoiceUntilSourceCast { colors: 19 }],
     }],
 

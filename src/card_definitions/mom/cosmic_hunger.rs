@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::YOUR_CREATURE),
             TargetSpec::one(TargetRule::Grouped {
-                base: &object(1 | PLANESWALKER_KIND | BATTLE_KIND),
+                base: &object(CREATURE_KIND | PLANESWALKER_KIND | BATTLE_KIND),
                 constraint: TargetGroupConstraint::OtherThanGroup(0),
             }),
         ]),

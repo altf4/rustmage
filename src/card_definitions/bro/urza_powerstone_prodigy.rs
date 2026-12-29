@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::DiscardedKindsOneOrMore {
             relation: CastRelation::You,
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tapped_tokens(Card(6972), 1)],

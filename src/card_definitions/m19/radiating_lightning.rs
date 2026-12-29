@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             player_group: 0,
             target_amount: 3,
             permanent_amount: 1,
-            kinds: 1,
+            kinds: CREATURE_KIND,
             excluded_kinds: 0,
         }],
     ),

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Destroy target noncreature, nonland permanent.",
                 targets: one(TargetRule::Filtered {
                     base: &TargetRule::NONLAND_PERMANENT,
-                    predicate: &TargetPredicate::WithoutKinds(1),
+                    predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
                 }),
                 program: &[Instruction::DESTROY],
             },

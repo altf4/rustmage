@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::graveyard(0, TargetRelation::Any)),
         &[
-            Instruction::exile_checking_type(1),
+            Instruction::exile_checking_type(CREATURE_KIND),
             Instruction::if_any_counted(2),
             Instruction::gain_life(3),
             Instruction::Skip(1),

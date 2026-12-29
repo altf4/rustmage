@@ -1,5 +1,5 @@
 const SHARDS: StatValue = StatValue::NamedCount {
-    filter: CountFilter::controlled(16),
+    filter: CountFilter::controlled(ARTIFACT_KIND),
     name: "Powerstone Shard",
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {

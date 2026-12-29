@@ -1,7 +1,7 @@
 // Typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::your_permanent(16)),
+        one(TargetRule::your_permanent(ARTIFACT_KIND)),
         &[
             Instruction::PutCounters {
                 subject: Subject::Targets,
@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::ChosenX,
             },
             Instruction::IfLiveTarget {
-                predicate: LiveTargetPredicate::Kinds(1),
+                predicate: LiveTargetPredicate::Kinds(CREATURE_KIND),
                 skip: 1,
             },
             Instruction::Skip(3),

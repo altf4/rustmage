@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersUntapped,
-        targets: one(TargetRule::in_your_graveyard(1)),
+        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         program: &[Instruction::may(1), Instruction::TopLibrary],
     }],
     ..CardRules::EMPTY

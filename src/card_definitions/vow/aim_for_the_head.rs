@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Exile target Zombie.",
             targets: one(TargetRule::Filtered {
-                base: &object(0),
+                base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::Subtype("Zombie"),
             }),
             program: &[Instruction::EXILE],

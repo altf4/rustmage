@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(object(2)),
+        targets: one(TargetRule::LAND),
         program: &[Instruction::DESTROY],
         once_per_turn: false,
         sorcery: false,

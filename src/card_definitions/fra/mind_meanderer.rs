@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::KeywordGrant(
             KeywordGrant::source(Keywords::VIGILANCE).when(StatValue::Count(CountFilter {
                 subtype: Some("Jace"),
-                ..CountFilter::controlled(64)
+                ..CountFilter::controlled(PLANESWALKER_KIND)
             })),
         )],
     }],

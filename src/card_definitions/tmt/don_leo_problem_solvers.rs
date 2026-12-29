@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::Groups(&[
-            TargetSpec::up_to(1, TargetRule::your_permanent(16)),
+            TargetSpec::up_to(1, TargetRule::your_permanent(ARTIFACT_KIND)),
             TargetSpec::up_to(1, TargetRule::YOUR_CREATURE),
         ]),
         program: &[Instruction::BlinkFollowingPublicMove { all_groups: true }],

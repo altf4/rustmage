@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::up_to(1, object(0)),
+            targets: TargetPlan::up_to(1, TargetRule::PERMANENT),
             program: &[Instruction::RemoveAllCounters],
         },
         TriggeredAbility {

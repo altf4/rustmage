@@ -1,6 +1,9 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const ARTIFACTS: ScalingModifier =
-    ScalingModifier::source(StatValue::Count(CountFilter::controlled(16)), 1, 1);
+const ARTIFACTS: ScalingModifier = ScalingModifier::source(
+    StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
+    1,
+    1,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: &[StaticAbilityGroup {

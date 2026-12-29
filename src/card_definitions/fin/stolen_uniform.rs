@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::YOUR_CREATURE),
             TargetSpec::one(TargetRule::Filtered {
-                base: &object(16),
+                base: &TargetRule::ARTIFACT,
                 predicate: &TargetPredicate::Subtype("Equipment"),
             }),
         ]),

@@ -1,6 +1,6 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 const CREATURE_COUNT: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter::controlled(1)),
+    value: StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
     multiplier: 2,
     offset: 0,
 };

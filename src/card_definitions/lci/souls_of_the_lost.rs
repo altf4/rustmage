@@ -1,5 +1,5 @@
 const POWER: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter::in_your_graveyard(1 | 2 | 16 | 32 | 64 | 256)),
+    value: StatValue::Count(CountFilter::in_your_graveyard(PERMANENT_KINDS)),
     multiplier: 1,
     offset: 0,
 };

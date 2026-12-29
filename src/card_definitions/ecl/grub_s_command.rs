@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Goblin"),
                 }),
-                TargetSpec::one(object(1 | 16)),
+                TargetSpec::one(TargetRule::ARTIFACT_OR_CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -79,7 +79,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Creatures target player controls get +1/+1 and gain haste until end of turn. Destroy target artifact or creature.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::PLAYER),
-                TargetSpec::one(object(1 | 16)),
+                TargetSpec::one(TargetRule::ARTIFACT_OR_CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -128,7 +128,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target artifact or creature. Target player mills five cards and puts each Goblin card milled this way into their hand.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(object(1 | 16)),
+                TargetSpec::one(TargetRule::ARTIFACT_OR_CREATURE),
                 TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::up_to(
             usize::MAX,
-            TargetRule::opposing_permanent(1 | PLANESWALKER_KIND),
+            TargetRule::opposing_permanent(CREATURE_KIND | PLANESWALKER_KIND),
         ),
         program: &[Instruction::DamageDivided {
             total: AmountValue::Stat(StatValue::CONTROLLER_LANDS),

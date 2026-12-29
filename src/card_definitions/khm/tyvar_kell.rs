@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(
                 1,
                 TargetRule::Filtered {
-                    base: &object(0),
+                    base: &TargetRule::PERMANENT,
                     predicate: &TargetPredicate::Subtype("Elf"),
                 },
             ),

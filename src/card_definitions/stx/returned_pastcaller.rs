@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Union(&[
-            TargetRule::in_your_graveyard(4 | 8),
+            TargetRule::in_your_graveyard(INSTANT_OR_SORCERY),
             TargetRule::Filtered {
                 base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::Subtype("Spirit"),

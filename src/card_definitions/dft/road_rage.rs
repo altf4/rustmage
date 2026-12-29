@@ -1,7 +1,7 @@
 // Full pinned Oracle and XMage: count the controlled Mount/Vehicle union once.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | PLANESWALKER_KIND)),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[Instruction::Damage(AmountValue::Sum(&[
             AmountValue::Fixed(2),
             AmountValue::Stat(StatValue::CountUnion(&[

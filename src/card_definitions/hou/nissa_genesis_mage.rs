@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::Groups(&[
                 TargetSpec::up_to(2, TargetRule::CREATURE),
-                TargetSpec::up_to(2, object(2)),
+                TargetSpec::up_to(2, TargetRule::LAND),
             ]),
             program: &[Instruction::UntapAllTargets],
             cycling: false,
@@ -48,7 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::All,
-                    filter: LibrarySelectionFilter::Kinds(1 | 2),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND | LAND_KIND),
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,

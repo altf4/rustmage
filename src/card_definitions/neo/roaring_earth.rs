@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
         cycling: false,
         exhaust: false,
-        targets: one(TargetRule::your_permanent(2)),
+        targets: one(TargetRule::your_permanent(LAND_KIND)),
         program: &[
             Instruction::ActivationX,
             Instruction::PutCounters {

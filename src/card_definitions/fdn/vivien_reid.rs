@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 LibraryLook::Fixed(4),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(1 | 2),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND | LAND_KIND),
                     optional: true,
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
@@ -59,7 +59,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-3),
             },
             targets: one(TargetRule::Union(&[
-                object(16 | 32),
+                TargetRule::ARTIFACT_OR_ENCHANTMENT,
                 TargetRule::Filtered {
                     base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Keyword(Keywords::FLYING),

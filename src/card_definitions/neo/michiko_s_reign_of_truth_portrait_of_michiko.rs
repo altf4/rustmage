@@ -6,7 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::Grow {
                 subject: Subject::Targets,
-                amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(16 | 32))),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(
+                    ARTIFACT_KIND | ENCHANTMENT_KIND,
+                ))),
                 power: 1,
                 toughness: 1,
             }],
@@ -16,7 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::Grow {
                 subject: Subject::Targets,
-                amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(16 | 32))),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(
+                    ARTIFACT_KIND | ENCHANTMENT_KIND,
+                ))),
                 power: 1,
                 toughness: 1,
             }],

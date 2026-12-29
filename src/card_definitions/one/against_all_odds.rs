@@ -1,6 +1,6 @@
-const OWN: TargetRule = TargetRule::your_permanent(1 | 16);
+const OWN: TargetRule = TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND);
 const GRAVEYARD: TargetRule = TargetRule::Object(ObjectTarget {
-    kinds: 1 | 16,
+    kinds: CREATURE_KIND | ARTIFACT_KIND,
     max_mana: 3,
     ..ObjectTarget::YOUR_GRAVEYARD
 });

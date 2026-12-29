@@ -4,14 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target Vehicle.",
             targets: one(TargetRule::Filtered {
-                base: &object(0),
+                base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::Subtype("Vehicle"),
             }),
             program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Deal 6 damage to target creature or planeswalker.",
-            targets: one(object(1 | PLANESWALKER_KIND)),
+            targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[Instruction::damage(6)],
         },
     ]),

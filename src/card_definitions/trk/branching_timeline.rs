@@ -1,6 +1,6 @@
 // XMage has no class at the pinned revision. The pinned Oracle and official
 // release rules require every revealed permanent to enter tapped.
-const LAND_NAMES: StatValue = StatValue::DistinctNames(CountFilter::controlled(2));
+const LAND_NAMES: StatValue = StatValue::DistinctNames(CountFilter::controlled(LAND_KIND));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::All,
                 filter: LibrarySelectionFilter::AnyOf(&[
-                    LibrarySelectionFilter::Kinds(2),
+                    LibrarySelectionFilter::Kinds(LAND_KIND),
                     LibrarySelectionFilter::NonlandPermanent,
                 ]),
                 optional: false,

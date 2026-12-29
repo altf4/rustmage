@@ -618,7 +618,7 @@ fn choose_a_walker_after_destruction(audit: &mut Audit) {
                 },
                 ChooseControlledPermanentForCounters {
                     filter: SacrificeFilter {
-                        kinds: PLANESWALKER_KIND as u8,
+                        kinds: PLANESWALKER_KIND,
                         ..SacrificeFilter::ANY
                     },
                     kind: CounterKind::Loyalty,

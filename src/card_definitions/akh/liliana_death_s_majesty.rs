@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-3),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::in_your_graveyard(1)),
+            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
             program: &[Instruction::ReturnGraveyardTargetsWithCharacteristics(
                 CharacteristicAddition {
                     card_types: 0,

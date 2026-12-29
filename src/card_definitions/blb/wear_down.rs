@@ -1,7 +1,7 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(16 | 32)),
+        one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
         &[Instruction::GiveGift, Instruction::DESTROY],
     ),
     triggers: &[],
@@ -20,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             const SPEC: GiftSpec = GiftSpec {
                 kind: GiftKind::Card,
                 token: None,
-                promised_targets: TargetPlan::Single(TargetSpec {
-                    rule: object(16 | 32),
-                    min: 2,
-                    max: 2,
-                }),
+                promised_targets: TargetPlan::exactly(2, TargetRule::ARTIFACT_OR_ENCHANTMENT),
             };
             Some(SPEC)
         },

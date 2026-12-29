@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(object(1 | 16)),
+        targets: one(TargetRule::ARTIFACT_OR_CREATURE),
         program: &[Instruction::Tap(Subject::Targets)],
         sorcery: false,
         once_per_turn: false,

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RevealTargetHandExileNonlandRemember,
             Instruction::IfRememberedExileMatches {
                 filter: LibrarySelectionFilter::AnyOf(&[
-                    LibrarySelectionFilter::Kinds(8),
+                    LibrarySelectionFilter::Kinds(INSTANT_KIND),
                     LibrarySelectionFilter::Keyword(Keywords::FLASH),
                 ]),
                 skip: 2,

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kind: EffectChoiceKind::CounterDistribution {
                 kind: CounterKind::Loyalty,
                 filter: BattlefieldFilter {
-                    kinds: 64,
+                    kinds: PLANESWALKER_KIND,
                     subtype: Some("Liliana"),
                     ..BattlefieldFilter::YOURS
                 },

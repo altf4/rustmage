@@ -2,7 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::CREATURE),
-            TargetSpec::up_to(1, TargetRule::graveyard(4 | 8, TargetRelation::Any)),
+            TargetSpec::up_to(
+                1,
+                TargetRule::graveyard(INSTANT_OR_SORCERY, TargetRelation::Any),
+            ),
         ]),
         &[
             Instruction::EXILE,

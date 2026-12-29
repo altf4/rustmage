@@ -1,4 +1,4 @@
-const ARTIFACT_OR_ENCHANTMENT: TargetSpec = TargetSpec::one(object(16 | 32));
+const ARTIFACT_OR_ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::ARTIFACT_OR_ENCHANTMENT);
 const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
 const GAIN: Instruction = Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(5));
 const RHINO: Instruction = Instruction::create_tokens(Card(7239), 1);

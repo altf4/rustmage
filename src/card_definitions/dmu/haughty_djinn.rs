@@ -1,6 +1,6 @@
 const STATS: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::Count(CountFilter::in_your_graveyard(4 | 8)),
+        value: StatValue::Count(CountFilter::in_your_graveyard(INSTANT_OR_SORCERY)),
         multiplier: 1,
         offset: 0,
     }),

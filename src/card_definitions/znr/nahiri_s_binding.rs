@@ -6,9 +6,9 @@ const COMBAT: CombatRestriction = CombatRestriction {
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1 | PLANESWALKER_KIND))),
+    effect: Effect::Aura(one(TargetRule::CREATURE_OR_PLANESWALKER)),
     aura: Some(AuraSpec {
-        kinds: 1 | 64,
+        kinds: CREATURE_KIND | PLANESWALKER_KIND,
         relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {

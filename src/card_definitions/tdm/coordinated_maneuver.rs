@@ -3,14 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Coordinated Maneuver deals damage equal to the number of creatures you control to target creature or planeswalker.",
-            targets: one(object(1 | PLANESWALKER_KIND)),
+            targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-                CountFilter::controlled(1),
+                CountFilter::controlled(CREATURE_KIND),
             )))],
         },
         SpellMode {
             text: "Destroy target enchantment.",
-            targets: one(object(32)),
+            targets: one(TargetRule::ENCHANTMENT),
             program: &[Instruction::DESTROY],
         },
     ]),

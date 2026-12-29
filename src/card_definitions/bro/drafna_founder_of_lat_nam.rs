@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: false,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::your_permanent(16)),
+            targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
             program: &[Instruction::RETURN_TO_HAND],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::your_spell(16)),
+            targets: one(TargetRule::your_spell(ARTIFACT_KIND)),
             program: &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: false,

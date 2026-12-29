@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::RevealLibraryUntilMayCastFree(LibrarySelectionFilter::AllOf(&[
                     LibrarySelectionFilter::Nonlegendary,
-                    LibrarySelectionFilter::ExcludingKinds(2),
+                    LibrarySelectionFilter::ExcludingKinds(LAND_KIND),
                     LibrarySelectionFilter::ManaValueAtMost(3),
                 ])),
                 Instruction::BottomLookedLibraryRandom,

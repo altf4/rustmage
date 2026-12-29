@@ -3,7 +3,7 @@ const AUDIT: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffec
     LibraryLook::Fixed(6),
     LibrarySelectionSpec {
         count: LibrarySelectionCount::Fixed(1),
-        filter: LibrarySelectionFilter::Kinds(32),
+        filter: LibrarySelectionFilter::Kinds(ENCHANTMENT_KIND),
         optional: true,
         reveal: true,
         remainder: LibraryRemainder::BottomRandom,

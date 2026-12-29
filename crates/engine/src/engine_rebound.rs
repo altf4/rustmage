@@ -130,27 +130,12 @@ impl Game {
             return false;
         }
         let player = item.controller;
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: Some(1),
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Exile,
-            exile_on_graveyard: false,
-            allow_lands: false,
+        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts::new(
             player,
-            remaining: vec![object],
-        }));
+            Zone::Exile,
+            vec![object],
+            Some(1),
+        )));
         if !self.visit_resolution_casts(player, &mut |action| {
             matches!(action, Action::CastExiledDuringResolution { .. })
         }) {

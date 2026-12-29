@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subject: DamageSubject::Creatures {
                 filter: CreatureFilter {
                     tokens: Some(false),
-                    required_kinds: 16,
+                    required_kinds: ARTIFACT_KIND,
                     ..CreatureFilter::YOURS
                 },
                 qualification: DamageQualification::Any,

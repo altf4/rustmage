@@ -12,7 +12,7 @@ const ABILITY: ActivatedAbility = ActivatedAbility {
 const BASIC_SWAMPS: StatValue = StatValue::Count(CountFilter {
     subtype: Some("Swamp"),
     basic: true,
-    ..CountFilter::controlled(2)
+    ..CountFilter::controlled(LAND_KIND)
 });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

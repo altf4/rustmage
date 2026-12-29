@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::your_permanent(32),
+            base: &TargetRule::your_permanent(ENCHANTMENT_KIND),
             predicate: &TargetPredicate::NoOtherControlledSameName { tokens_only: false },
         }),
         program: &[

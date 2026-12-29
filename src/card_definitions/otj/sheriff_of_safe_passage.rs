@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
                 amount: EntryCounterAmount::Stat(StatValue::Count(CountFilter {
                     other: true,
-                    ..CountFilter::controlled(1)
+                    ..CountFilter::controlled(CREATURE_KIND)
                 })),
             },
         ],

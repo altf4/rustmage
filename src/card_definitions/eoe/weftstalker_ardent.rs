@@ -2,7 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::other_enters_you(EntryPredicate::kinds(1 | 16)),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::kinds(
+            CREATURE_KIND | ARTIFACT_KIND,
+        )),
         targets: TargetPlan::NONE,
         program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
     }],

@@ -22,15 +22,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(16)],
+        fragments: &[
+            StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(ARTIFACT_KIND),
+        ],
     }],
     activated: &[
         ActivatedAbility {
             targets: TargetPlan::up_to(
                 1,
                 TargetRule::Filtered {
-                    base: &object(16),
-                    predicate: &TargetPredicate::WithoutKinds(1),
+                    base: &TargetRule::ARTIFACT,
+                    predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
                 },
             ),
             program: &[Instruction::AnimateTargetsWithManaValueBaseUntilNextTurn],

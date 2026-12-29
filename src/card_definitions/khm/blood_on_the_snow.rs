@@ -1,5 +1,5 @@
 const RETURN: Instruction = Instruction::ChooseGraveyardPermanentReturnAtMost {
-    kinds: 1 | 64,
+    kinds: CREATURE_KIND | PLANESWALKER_KIND,
     amount: AmountValue::SnowManaSpent,
 };
 
@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::affect_group(
                     BattlefieldGroup::ControlledBy {
                         players: PlayerSet::Each,
-                        kinds: 64,
+                        kinds: PLANESWALKER_KIND,
                     },
                     BattlefieldGroupEffect::Destroy,
                 ),

@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 optional_skip: Some(1),
             },
             Instruction::search(SearchSpec::reveal_to_hand(
-                SearchFilter::AnyOf(&[SearchFilter::Land, SearchFilter::Kinds(256)]),
+                SearchFilter::AnyOf(&[SearchFilter::Land, SearchFilter::Kinds(BATTLE_KIND)]),
                 1,
             )),
         ],

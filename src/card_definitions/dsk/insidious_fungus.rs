@@ -25,12 +25,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::modal(&[
             SpellMode {
                 text: "Destroy target artifact.",
-                targets: one(object(16)),
+                targets: one(TargetRule::ARTIFACT),
                 program: &[Instruction::DESTROY],
             },
             SpellMode {
                 text: "Destroy target enchantment.",
-                targets: one(object(32)),
+                targets: one(TargetRule::ENCHANTMENT),
                 program: &[Instruction::DESTROY],
             },
             SpellMode {

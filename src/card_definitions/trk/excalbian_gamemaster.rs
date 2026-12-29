@@ -1,5 +1,5 @@
 const DIFFERENT_LANDS: AmountValue =
-    AmountValue::Stat(StatValue::DistinctNames(CountFilter::controlled(2)));
+    AmountValue::Stat(StatValue::DistinctNames(CountFilter::controlled(LAND_KIND)));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),

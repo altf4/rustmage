@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::your_permanent(2)),
+            targets: one(TargetRule::your_permanent(LAND_KIND)),
             program: &[
                 Instruction::AnimateEarthbendTargets,
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CounterPlacedByYou {
                 kind: CounterKind::PlusOne,
-                filter: CountFilter::battlefield(CastRelation::Any, 1),
+                filter: CountFilter::battlefield(CastRelation::Any, CREATURE_KIND),
             },
             targets: TargetPlan::NONE,
             program: &[

@@ -17,10 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Sacrifice,
-                    any: &[CostMatch::OtherKinds(1), CostMatch::Kinds(32)],
+                    any: &[
+                        CostMatch::OtherKinds(CREATURE_KIND),
+                        CostMatch::Kinds(ENCHANTMENT_KIND),
+                    ],
                 },
                 filter: SacrificeFilter {
-                    kinds: 1 | 32,
+                    kinds: CREATURE_KIND | ENCHANTMENT_KIND,
                     ..SacrificeFilter::ANY
                 },
             }),

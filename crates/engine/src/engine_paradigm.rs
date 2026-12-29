@@ -175,30 +175,12 @@ impl Game {
             .paradigm
             .get_or_insert_with(Default::default)
             .ephemeral = Some(object);
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: None,
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Exile,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player: item.controller,
-            remaining: vec![object],
-        }));
-        self.state.pending = Pending::ResolutionCasts {
-            player: item.controller,
-        };
+        self.offer_resolution_casts(ResolutionFreeCasts::new(
+            item.controller,
+            Zone::Exile,
+            vec![object],
+            None,
+        ));
     }
     /// Only an uncast copy is discarded. A paid spell has become a new incarnation.
     pub(super) fn finish_paradigm_copy_offer(&mut self) {
@@ -230,28 +212,12 @@ impl Game {
                 break;
             }
         }
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: None,
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Exile,
-            exile_on_graveyard: false,
+        self.offer_resolution_casts(ResolutionFreeCasts::new(
             player,
+            Zone::Exile,
             remaining,
-            allow_lands: false,
-        }));
-        self.state.pending = Pending::ResolutionCasts { player };
+            None,
+        ));
     }
     pub(super) fn paradigm_views(&self) -> Vec<ParadigmView> {
         self.state.paradigm.as_ref().map_or_else(Vec::new, |data| {

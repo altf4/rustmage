@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Object(ObjectTarget {
-            kinds: 1,
+            kinds: CREATURE_KIND,
             max_mana: 4,
             ..ObjectTarget::YOUR_GRAVEYARD
         })),
@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         teamwork: Some(TeamworkSpec {
             minimum: 4,
-            paid_targets: Some(one(TargetRule::in_your_graveyard(1))),
+            paid_targets: Some(one(TargetRule::in_your_graveyard(CREATURE_KIND))),
             normal_modes: 0,
             paid_modes: 0,
         }),

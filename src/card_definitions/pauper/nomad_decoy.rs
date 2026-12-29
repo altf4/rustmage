@@ -26,11 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::CREATURE,
-                min: 2,
-                max: 2,
-            }),
+            targets: TargetPlan::exactly(2, TargetRule::CREATURE),
             program: &[Instruction::Tap(Subject::Targets)],
             once_per_turn: false,
             sorcery: false,

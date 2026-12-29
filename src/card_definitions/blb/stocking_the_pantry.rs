@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CounterPlacedByYou {
             kind: CounterKind::PlusOne,
-            filter: CountFilter::controlled(1),
+            filter: CountFilter::controlled(CREATURE_KIND),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(

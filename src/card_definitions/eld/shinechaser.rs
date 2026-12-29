@@ -1,7 +1,7 @@
 const ARTIFACT: ScalingModifier =
-    ScalingModifier::source(StatValue::ControlsEachPermanentType(16), 1, 1);
+    ScalingModifier::source(StatValue::ControlsEachPermanentType(ARTIFACT_KIND), 1, 1);
 const ENCHANTMENT: ScalingModifier = ScalingModifier {
-    value: StatValue::ControlsEachPermanentType(32),
+    value: StatValue::ControlsEachPermanentType(ENCHANTMENT_KIND),
     ..ARTIFACT
 };
 

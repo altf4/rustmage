@@ -1,5 +1,5 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const LAND: TargetRule = object(2);
+const LAND: TargetRule = TargetRule::LAND;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Union(&[
                 TargetRule::Filtered {
                     base: &LAND,
-                    predicate: &TargetPredicate::Kinds(1),
+                    predicate: &TargetPredicate::Kinds(CREATURE_KIND),
                 },
                 TargetRule::Filtered {
                     base: &LAND,

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::may(1),
             Instruction::search(SearchSpec::reveal_to_hand(
                 SearchFilter::KindsManaValue {
-                    kinds: 49,
+                    kinds: CREATURE_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND,
                     minimum: 0,
                     maximum: 1,
                 },

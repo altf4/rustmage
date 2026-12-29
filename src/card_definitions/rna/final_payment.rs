@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::SacrificeOrLife(5),
             filter: SacrificeFilter {
-                kinds: 1 | 32,
+                kinds: CREATURE_KIND | ENCHANTMENT_KIND,
                 ..SacrificeFilter::ANY
             },
         }),

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Kinds(2),
+                filter: LibrarySelectionFilter::Kinds(LAND_KIND),
                 optional: true,
                 reveal: false,
                 remainder: LibraryRemainder::BottomRandom,
@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[
-            Instruction::exile_counted(1),
+            Instruction::exile_counted(CREATURE_KIND),
             Instruction::if_any_counted(1),
             Instruction::create_tokens(Card(5246), 1),
         ],

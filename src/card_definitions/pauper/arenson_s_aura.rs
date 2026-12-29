@@ -7,14 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [1, 0, 0, 0, 0, 0],
                 mana_component: true,
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                    kinds: 32,
+                    kinds: ENCHANTMENT_KIND,
                     ..SacrificeFilter::ANY
                 })),
                 ..ActivationCost::ZERO
             },
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
-            targets: one(object(32)),
+            targets: one(TargetRule::ENCHANTMENT),
             program: &[Instruction::DESTROY],
             sorcery: false,
             cycling: false,
@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
-            targets: one(TargetRule::spell(32)),
+            targets: one(TargetRule::spell(ENCHANTMENT_KIND)),
             program: &[Instruction::Counter],
             sorcery: false,
             cycling: false,

@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: None,
             }),
             Instruction::CastRememberedExileOrHand {
-                spell_kinds: 8,
+                spell_kinds: INSTANT_KIND,
                 maximum_mana_value: 2,
             },
         ],

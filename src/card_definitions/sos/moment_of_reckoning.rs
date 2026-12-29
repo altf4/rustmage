@@ -5,7 +5,7 @@ const RETURN: TargetRule = TargetRule::Filtered {
         nonland: true,
         ..ObjectTarget::YOUR_GRAVEYARD
     }),
-    predicate: &TargetPredicate::WithoutKinds(12),
+    predicate: &TargetPredicate::WithoutKinds(INSTANT_OR_SORCERY),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

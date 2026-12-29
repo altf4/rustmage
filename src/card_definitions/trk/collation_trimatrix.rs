@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::TapPermanents(3),
-                    any: &[CostMatch::AllKinds(1 | 16)],
+                    any: &[CostMatch::AllKinds(CREATURE_KIND | ARTIFACT_KIND)],
                 },
                 filter: SacrificeFilter::ANY,
             }),

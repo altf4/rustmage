@@ -4,14 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
+        targets: TargetPlan::between(
+            1,
+            2,
+            TargetRule::Filtered {
                 base: &TargetRule::CreatureOrVehicle(CastRelation::You),
                 predicate: &TargetPredicate::OtherThanSource,
             },
-            min: 1,
-            max: 2,
-        }),
+        ),
         program: &[Instruction::DistributeCounters {
             total: AmountValue::Fixed(2),
             kind: CounterKind::PlusOne,

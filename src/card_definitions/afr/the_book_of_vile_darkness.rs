@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     "Hand of Vecna",
                 ]),
                 filter: SacrificeFilter {
-                    kinds: 16,
+                    kinds: ARTIFACT_KIND,
                     ..SacrificeFilter::OTHER_CREATURE
                 },
             }),

@@ -1,4 +1,4 @@
-const CREATURE_OR_BATTLE: TargetRule = TargetRule::in_your_graveyard(1 | BATTLE_KIND);
+const CREATURE_OR_BATTLE: TargetRule = TargetRule::in_your_graveyard(CREATURE_KIND | BATTLE_KIND);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

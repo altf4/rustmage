@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: None,
                 filter: SacrificeFilter {
-                    kinds: 32,
+                    kinds: ENCHANTMENT_KIND,
                     ..SacrificeFilter::ANY
                 },
             }],

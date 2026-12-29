@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AnyOf(&[
                     LibrarySelectionFilter::AllOf(&[
-                        LibrarySelectionFilter::Kinds(1),
+                        LibrarySelectionFilter::Kinds(CREATURE_KIND),
                         LibrarySelectionFilter::Subtype("Mount"),
                     ]),
                     LibrarySelectionFilter::Subtype("Plains"),

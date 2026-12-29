@@ -1,6 +1,6 @@
 const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
     StatValue::Not(&StatValue::AtLeast {
-        value: &StatValue::UntappedCount(CountFilter::controlled(2)),
+        value: &StatValue::UntappedCount(CountFilter::controlled(LAND_KIND)),
         minimum: 1,
     }),
     2,

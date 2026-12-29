@@ -11,7 +11,7 @@ const LOYALTY: ActivatedAbility = ActivatedAbility {
 };
 const MOUNTAINS: CountFilter = CountFilter {
     subtype: Some("Mountain"),
-    ..CountFilter::controlled(2)
+    ..CountFilter::controlled(LAND_KIND)
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

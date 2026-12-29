@@ -1,8 +1,8 @@
 // Oracle and official Star Trek release notes; pinned XMage class is absent.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1 | 16))),
+    effect: Effect::Aura(one(TargetRule::ARTIFACT_OR_CREATURE)),
     aura: Some(AuraSpec {
-        kinds: 17,
+        kinds: CREATURE_KIND | ARTIFACT_KIND,
         relation: CastRelation::Any,
     }),
     triggers: &[TriggeredAbility {

@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::ScalingModifier(ScalingModifier::attached_creature(
-                StatValue::Count(CountFilter::controlled(32)),
+                StatValue::Count(CountFilter::controlled(ENCHANTMENT_KIND)),
                 1,
                 1,
             )),

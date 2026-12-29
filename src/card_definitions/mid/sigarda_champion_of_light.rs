@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AllOf(&[
-                    LibrarySelectionFilter::Kinds(1),
+                    LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     LibrarySelectionFilter::Subtype("Human"),
                 ]),
                 optional: true,

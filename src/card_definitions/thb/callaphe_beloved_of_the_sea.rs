@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 1,
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::ControlledPermanentTargetTax {
-                kinds: 1 | 32,
+                kinds: CREATURE_KIND | ENCHANTMENT_KIND,
                 generic: 1,
             }],
         },

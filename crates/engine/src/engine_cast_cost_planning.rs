@@ -756,7 +756,7 @@ impl FundingState<'_> {
                 let object = self.object(id);
                 object.zone == Zone::Battlefield
                     && object.controller == c.actor
-                    && CharacteristicWorld::kinds(self, id) & u16::from(spec.filter.kinds) != 0
+                    && CharacteristicWorld::kinds(self, id) & spec.filter.kinds != 0
             })
             && self.cost_witnesses_stable(c)
     }

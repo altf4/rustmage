@@ -3,7 +3,7 @@ const DYNAMIC: DynamicStats = DynamicStats {
     toughness: Some(StatExpr {
         value: StatValue::Count(CountFilter {
             subtype: Some("Forest"),
-            ..CountFilter::battlefield(CastRelation::Any, 2)
+            ..CountFilter::battlefield(CastRelation::Any, LAND_KIND)
         }),
         multiplier: 1,
         offset: 0,

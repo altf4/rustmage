@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::CREATURE),
         program: &[Instruction::Grow {
             subject: Subject::Targets,
-            amount: AmountValue::Stat(StatValue::ControlledSnow(2)),
+            amount: AmountValue::Stat(StatValue::ControlledSnow(LAND_KIND)),
             power: -1,
             toughness: -1,
         }],

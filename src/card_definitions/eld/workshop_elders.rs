@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
             CreatureFilter {
-                required_kinds: 16,
+                required_kinds: ARTIFACT_KIND,
                 ..CreatureFilter::YOURS
             },
             Keywords::FLYING,
@@ -14,8 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::your_permanent(16),
-            predicate: &TargetPredicate::WithoutKinds(1),
+            base: &TargetRule::your_permanent(ARTIFACT_KIND),
+            predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
         }),
         program: &[
             Instruction::may(2),

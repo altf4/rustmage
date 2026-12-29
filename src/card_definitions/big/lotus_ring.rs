@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[
                 StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE),
                 StaticAbilityFragment::AttachmentMana {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     sacrifice: true,
                     production: ManaProduction::any_color(3),
                 },

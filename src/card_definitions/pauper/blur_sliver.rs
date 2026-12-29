@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
             CreatureFilter {
                 subtype: Some("Sliver"),
-                required_kinds: 1,
+                required_kinds: CREATURE_KIND,
                 ..CreatureFilter::YOURS
             },
             Keywords::HASTE,

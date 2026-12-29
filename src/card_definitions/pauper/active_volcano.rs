@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target blue permanent.",
             targets: one(TargetRule::Filtered {
-                base: &object(0),
+                base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::Colors(2),
             }),
             program: &[Instruction::DESTROY],
@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return target Island to its owner's hand.",
             targets: one(TargetRule::Filtered {
-                base: &object(0),
+                base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::Subtype("Island"),
             }),
             program: &[Instruction::RETURN_TO_HAND],

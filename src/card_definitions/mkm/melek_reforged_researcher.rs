@@ -1,5 +1,5 @@
 const SIZE: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter::in_your_graveyard(4 | 8)),
+    value: StatValue::Count(CountFilter::in_your_graveyard(INSTANT_OR_SORCERY)),
     multiplier: 2,
     offset: 0,
 };

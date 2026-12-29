@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     StatValue::AtLeast {
                         value: &StatValue::Count(CountFilter {
                             subtype: Some("Desert"),
-                            ..CountFilter::controlled(2)
+                            ..CountFilter::controlled(LAND_KIND)
                         }),
                         minimum: 1,
                     },
@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     StatValue::AtLeast {
                         value: &StatValue::Count(CountFilter {
                             subtype: Some("Desert"),
-                            ..CountFilter::in_your_graveyard(2)
+                            ..CountFilter::in_your_graveyard(LAND_KIND)
                         }),
                         minimum: 1,
                     },

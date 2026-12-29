@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::All,
-                    filter: LibrarySelectionFilter::Kinds(2),
+                    filter: LibrarySelectionFilter::Kinds(LAND_KIND),
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::Shuffle,
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     extras: &CardExtras {
         devour: Some(DevourSpec {
-            kinds: 2,
+            kinds: LAND_KIND,
             counters_per_permanent: 3,
         }),
         ..CardExtras::EMPTY

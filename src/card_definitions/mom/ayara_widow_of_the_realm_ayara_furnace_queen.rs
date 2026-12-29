@@ -7,14 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cost: ActivationCost {
                 tap: true,
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                    kinds: 17,
+                    kinds: CREATURE_KIND | ARTIFACT_KIND,
                     ..SacrificeFilter::OTHER_CREATURE
                 })),
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Union(&[
                 TargetRule::OPPONENT,
-                object(BATTLE_KIND),
+                TargetRule::BATTLE,
             ])),
             program: &[
                 Instruction::Damage(SACRIFICED),

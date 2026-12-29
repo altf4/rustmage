@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::MayExileHandCardWithCountdown {
-            kinds: 4 | 8,
+            kinds: INSTANT_OR_SORCERY,
             counter: CounterKind::Refine,
             amount: 3,
             generic_reduction: 4,

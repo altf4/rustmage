@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 1,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::ControlledActivationReduction {
-                kinds: 2,
+                kinds: LAND_KIND,
                 amount: ActivationReductionAmount::Fixed(1),
                 leave_one_mana: false,
             }],
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::CreatureGroupBonus {
                 filters: &[CreatureFilter {
-                    required_kinds: 2,
+                    required_kinds: LAND_KIND,
                     ..CreatureFilter::YOURS
                 }],
                 stats: Stats {

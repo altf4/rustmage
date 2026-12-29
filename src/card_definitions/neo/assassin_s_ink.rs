@@ -8,13 +8,16 @@ const fn reduction(kinds: u16) -> SpellReduction {
     }
 }
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(1 | PLANESWALKER_KIND)), &[Instruction::DESTROY]),
+    effect: Effect::Spell(
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
+        &[Instruction::DESTROY],
+    ),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CostReduction(reduction(16)),
-            StaticAbilityFragment::CostReduction(reduction(32)),
+            StaticAbilityFragment::CostReduction(reduction(ARTIFACT_KIND)),
+            StaticAbilityFragment::CostReduction(reduction(ENCHANTMENT_KIND)),
         ],
     }],
     ..CardRules::EMPTY

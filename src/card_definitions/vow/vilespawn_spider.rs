@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             token: Card(5249),
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
                 cards_only: false,
-                ..CountFilter::in_your_graveyard(1)
+                ..CountFilter::in_your_graveyard(CREATURE_KIND)
             })),
             tapped: false,
         }],

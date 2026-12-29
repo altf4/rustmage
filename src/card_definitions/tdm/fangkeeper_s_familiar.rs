@@ -13,12 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Destroy target enchantment.",
-                targets: one(object(32)),
+                targets: one(TargetRule::ENCHANTMENT),
                 program: &[Instruction::DESTROY],
             },
             SpellMode {
                 text: "Counter target creature spell.",
-                targets: one(TargetRule::spell(1)),
+                targets: one(TargetRule::spell(CREATURE_KIND)),
                 program: &[Instruction::Counter],
             },
         ])],

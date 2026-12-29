@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::EachPlayerSacrificesOneOfKindsElseDiscards(
-            1 | PLANESWALKER_KIND as u8,
+            CREATURE_KIND | PLANESWALKER_KIND,
         )],
     }],
     ..CardRules::EMPTY

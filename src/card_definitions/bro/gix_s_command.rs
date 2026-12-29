@@ -12,7 +12,9 @@ const COUNTERS: Instruction = Instruction::PutRememberedPermanentCounters {
 const LIFELINK: Instruction = Instruction::GrantRememberedCreatures(Keywords::LIFELINK);
 const DESTROY: Instruction = Instruction::DestroyCreaturesWithPowerAtMost(2);
 const RECOVER: Instruction = Instruction::ChooseObjects {
-    kind: EffectChoiceKind::ReturnUpToGraveyardToHand { kinds: 1 },
+    kind: EffectChoiceKind::ReturnUpToGraveyardToHand {
+        kinds: CREATURE_KIND,
+    },
     players: PlayerSet::Controller,
     filter: SacrificeFilter::CREATURE,
     amount: AmountValue::Fixed(2),

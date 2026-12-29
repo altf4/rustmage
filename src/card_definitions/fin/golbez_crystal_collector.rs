@@ -1,4 +1,4 @@
-const ARTIFACTS: StatValue = StatValue::Count(CountFilter::controlled(16));
+const ARTIFACTS: StatValue = StatValue::Count(CountFilter::controlled(ARTIFACT_KIND));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::at_least(ARTIFACTS, 4),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: one(TargetRule::in_your_graveyard(1)),
+            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
             program: &[
                 Instruction::RETURN_TO_HAND,
                 Instruction::IfAmountAtLeast {

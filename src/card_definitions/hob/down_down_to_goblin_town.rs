@@ -5,7 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: one(TargetRule::OPPONENT),
-            program: &[Instruction::RevealHandDiscard { excluded_kinds: 2 }],
+            program: &[Instruction::RevealHandDiscard {
+                excluded_kinds: LAND_KIND,
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },

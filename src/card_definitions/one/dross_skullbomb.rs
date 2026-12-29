@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [0, 0, 1, 0, 0, 0],
                 ..DRAW.cost
             },
-            targets: one(TargetRule::in_your_graveyard(1)),
+            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
             program: &[Instruction::RETURN_TO_HAND, Instruction::draw(1)],
             sorcery: true,
             ..DRAW

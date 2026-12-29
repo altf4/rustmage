@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DiscardedKinds {
                 relation: CastRelation::Opponent,
-                kinds: 2,
+                kinds: LAND_KIND,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(BAT, 1)],

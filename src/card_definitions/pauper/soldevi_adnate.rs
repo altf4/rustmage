@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Sacrifice,
-                    any: &[CostMatch::Color(ChoiceColor::Black), CostMatch::Kinds(16)],
+                    any: &[
+                        CostMatch::Color(ChoiceColor::Black),
+                        CostMatch::Kinds(ARTIFACT_KIND),
+                    ],
                 },
                 filter: SacrificeFilter::CREATURE,
             }),

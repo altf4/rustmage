@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..TAP
         },
         ActivatedAbility {
-            targets: one(TargetRule::your_permanent(2)),
+            targets: one(TargetRule::your_permanent(LAND_KIND)),
             program: &[Instruction::AnimateTargets(AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),

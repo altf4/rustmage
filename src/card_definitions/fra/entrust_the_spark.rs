@@ -5,13 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::may_sacrifice(
                 SacrificeFilter {
-                    kinds: 64,
+                    kinds: PLANESWALKER_KIND,
                     ..SacrificeFilter::ANY
                 },
                 1,
             ),
             Instruction::search(SearchSpec::to_battlefield(
-                SearchFilter::Kinds(64),
+                SearchFilter::Kinds(PLANESWALKER_KIND),
                 1,
                 false,
             )),

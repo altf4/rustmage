@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(16 | 32))),
+    effect: Effect::Aura(one(TargetRule::ARTIFACT_OR_ENCHANTMENT)),
     aura: Some(AuraSpec {
-        kinds: 48,
+        kinds: ARTIFACT_KIND | ENCHANTMENT_KIND,
         relation: CastRelation::Any,
     }),
     triggers: &[TriggeredAbility {

@@ -8,12 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Groups(&[
-            TargetSpec {
-                rule: TargetRule::graveyard(0, TargetRelation::Opponent),
-                min: 2,
-                max: 2,
-            },
-            TargetSpec::one(object(16 | 32)),
+            TargetSpec::exactly(2, TargetRule::graveyard(0, TargetRelation::Opponent)),
+            TargetSpec::one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
         ]),
         program: &[
             Instruction::RETURN_TO_HAND,

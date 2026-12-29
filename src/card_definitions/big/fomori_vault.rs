@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Amount(AmountValue::Stat(StatValue::Count(
-                    CountFilter::controlled(16),
+                    CountFilter::controlled(ARTIFACT_KIND),
                 ))),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),

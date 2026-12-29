@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::mill(PlayerSet::Controller, 6),
             Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::Kinds(12),
+                filter: MilledFilter::Kinds(INSTANT_OR_SORCERY),
                 count: MilledCount::All,
                 destination: MilledDestination::Hand,
             }),

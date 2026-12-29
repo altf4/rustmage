@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
             filters: &[CreatureFilter {
-                required_kinds: 16,
+                required_kinds: ARTIFACT_KIND,
                 ..CreatureFilter::YOURS
             }],
             stats: Stats {

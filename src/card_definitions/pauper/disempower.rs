@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(16 | 32)),
+        one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
         &[Instruction::OwnerLibraryNthFromTop(1)],
     ),
     ..CardRules::EMPTY

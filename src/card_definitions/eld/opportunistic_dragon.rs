@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::opposing_permanent(0),
                 predicate: &TargetPredicate::Subtype("Human"),
             },
-            TargetRule::opposing_permanent(16),
+            TargetRule::opposing_permanent(ARTIFACT_KIND),
         ])),
         program: &[Instruction::GainControlWithoutAbilitiesOrCombatUntilSourceLeaves],
     }],

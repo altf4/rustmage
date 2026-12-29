@@ -41,14 +41,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..TAP.cost
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
+            targets: TargetPlan::exactly(
+                4,
+                TargetRule::Grouped {
                     base: &TargetRule::graveyard(0, TargetRelation::Any),
                     constraint: TargetGroupConstraint::SameGraveyard,
                 },
-                min: 4,
-                max: 4,
-            }),
+            ),
             program: &[Instruction::EXILE, Instruction::draw(1)],
             ..TAP
         },

@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::your_permanent(16))),
+    effect: Effect::Aura(one(TargetRule::your_permanent(ARTIFACT_KIND))),
     aura: Some(AuraSpec {
-        kinds: 16,
+        kinds: ARTIFACT_KIND,
         relation: CastRelation::You,
     }),
     triggers: &[TriggeredAbility {

@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
-            16,
+            ARTIFACT_KIND,
         ))),
         targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
         program: &[
@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::HASTE,
             },
             Instruction::IfAmountAtLeast {
-                value: AmountValue::Stat(StatValue::Count(CountFilter::controlled(16))),
+                value: AmountValue::Stat(StatValue::Count(CountFilter::controlled(ARTIFACT_KIND))),
                 minimum: 4,
                 skip: 1,
             },

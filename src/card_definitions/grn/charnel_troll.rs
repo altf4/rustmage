@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ExileGraveyardCardsOfKindsThenSkip {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 amount: 1,
                 skip: 2,
             },

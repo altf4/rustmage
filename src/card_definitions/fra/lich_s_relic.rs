@@ -18,7 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::up_to(1, TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::opposing_permanent(CREATURE_KIND | PLANESWALKER_KIND),
+            ),
             program: &[Instruction::DESTROY],
         },
     ],

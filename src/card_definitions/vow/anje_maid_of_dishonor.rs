@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Sacrifice,
                     any: &[
-                        CostMatch::OtherKinds(1),
+                        CostMatch::OtherKinds(CREATURE_KIND),
                         CostMatch::TokenWithSubtype("Blood"),
                     ],
                 },

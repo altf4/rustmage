@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::in_your_graveyard(4 | 8)),
+        targets: one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
         program: &[Instruction::GrantTargetedGraveyardCastUnlessOwnCreature { increase: 8 }],
     }],
     ..CardRules::EMPTY

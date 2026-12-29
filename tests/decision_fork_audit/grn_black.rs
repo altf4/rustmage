@@ -60,7 +60,7 @@ fn sacrifice_with_fallback(audit: &mut Audit) {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[Instruction::EachPlayerSacrificesOneOfKindsElseDiscards(
-                1 | PLANESWALKER_KIND as u8,
+                1 | PLANESWALKER_KIND,
             )],
         }],
         ..CardRules::EMPTY

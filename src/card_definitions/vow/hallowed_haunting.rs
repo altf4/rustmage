@@ -3,7 +3,7 @@ const GRANT: KeywordGrant = KeywordGrant::matching(
     Keywords::FLYING.union(Keywords::VIGILANCE),
 )
 .when(StatValue::AtLeast {
-    value: &StatValue::Count(CountFilter::controlled(32)),
+    value: &StatValue::Count(CountFilter::controlled(ENCHANTMENT_KIND)),
     minimum: 7,
 });
 pub(in crate::cards) const RULES: CardRules = CardRules {

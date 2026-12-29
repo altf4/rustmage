@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Return a non-Dragon creature card and lose life",
                 targets: one(TargetRule::Filtered {
-                    base: &TargetRule::graveyard(1, TargetRelation::Any),
+                    base: &TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any),
                     predicate: &TargetPredicate::WithoutSubtype("Dragon"),
                 }),
                 program: &[

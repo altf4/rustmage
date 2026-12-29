@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::YOUR_FIRST_MAIN,
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[
-            Instruction::exile_checking_type(2),
+            Instruction::exile_checking_type(LAND_KIND),
             Instruction::if_any_counted(2),
             Instruction::AddMana(ManaProduction::Choice {
                 mask: 8 | 16,

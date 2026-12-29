@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             subject: DepartureSubject::OwnedBySourceController,
             destinations: &[rustmage_card_types::engine::Zone::Graveyard],
             nontoken: true,

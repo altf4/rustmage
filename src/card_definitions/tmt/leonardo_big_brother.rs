@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ScalingModifier::source(
                 StatValue::Count(CountFilter {
                     other: true,
-                    ..CountFilter::controlled(1)
+                    ..CountFilter::controlled(CREATURE_KIND)
                 }),
                 1,
                 0,

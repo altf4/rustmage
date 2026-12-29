@@ -1,11 +1,11 @@
 // Direct typed behavior from full pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Filtered {
-        base: &TargetRule::your_permanent(2),
+        base: &TargetRule::your_permanent(LAND_KIND),
         predicate: &TargetPredicate::Basic,
     })),
     aura: Some(AuraSpec {
-        kinds: 2,
+        kinds: LAND_KIND,
         relation: CastRelation::You,
     }),
     extras: &CardExtras {

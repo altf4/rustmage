@@ -1,5 +1,5 @@
 const PERMANENTS: SacrificeFilter = SacrificeFilter {
-    kinds: 1 | 2 | 16,
+    kinds: CREATURE_KIND | LAND_KIND | ARTIFACT_KIND,
     ..SacrificeFilter::ANY
 };
 
@@ -57,7 +57,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::discard(1),
                 Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::SacrificeDistinctCardTypes(PERMANENTS.kinds as u16),
+                    kind: EffectChoiceKind::SacrificeDistinctCardTypes(PERMANENTS.kinds),
                     amount: AmountValue::Fixed(3),
                     players: PlayerSet::Controller,
                     filter: PERMANENTS,

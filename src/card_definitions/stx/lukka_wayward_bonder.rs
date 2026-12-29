@@ -33,7 +33,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::may(5),
                 Instruction::DiscardRememberKinds(PlayerSet::Controller, 1),
-                Instruction::IfDiscardedKinds { kinds: 1, skip: 2 },
+                Instruction::IfDiscardedKinds {
+                    kinds: CREATURE_KIND,
+                    skip: 2,
+                },
                 Instruction::draw(2),
                 Instruction::Skip(1),
                 Instruction::draw(1),
@@ -41,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -2,
-            one(TargetRule::in_your_graveyard(1)),
+            one(TargetRule::in_your_graveyard(CREATURE_KIND)),
             &[
                 Instruction::CaptureEntryResult,
                 Instruction::return_targets(ReturnSpec::OWNER),

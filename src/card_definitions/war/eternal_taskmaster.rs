@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Always,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: one(TargetRule::in_your_graveyard(1)),
+        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         program: &[
             Instruction::MayPayMana {
                 cost: ManaCost {

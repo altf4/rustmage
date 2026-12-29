@@ -28,10 +28,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     program: &[
                         Instruction::mill(PlayerSet::Controller, 6),
                         Instruction::ChooseObjects {
-                            kind: EffectChoiceKind::ReturnUpToGraveyardToHand { kinds: 4 | 8 },
+                            kind: EffectChoiceKind::ReturnUpToGraveyardToHand {
+                                kinds: INSTANT_OR_SORCERY,
+                            },
                             players: PlayerSet::Controller,
                             filter: SacrificeFilter {
-                                kinds: 4 | 8,
+                                kinds: INSTANT_OR_SORCERY,
                                 ..SacrificeFilter::ANY
                             },
                             amount: AmountValue::Fixed(2),

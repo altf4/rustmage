@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Target land gains a green mana ability",
-                targets: one(object(2)),
+                targets: one(TargetRule::LAND),
                 program: &[Instruction::GrantTargetActivationUntilEndOfTurn(0)],
             },
             SpellMode {

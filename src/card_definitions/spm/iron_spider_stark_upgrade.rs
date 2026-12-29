@@ -1,6 +1,6 @@
 const ARTIFACT_CREATURE_OR_VEHICLE: &[ControlledPermanentFilter] = &[
     ControlledPermanentFilter {
-        all_kinds: 1 | 16,
+        all_kinds: CREATURE_KIND | ARTIFACT_KIND,
         ..ControlledPermanentFilter::ANY
     },
     ControlledPermanentFilter {
@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::RemovePermanentCounters {
                         amount: printed_nonzero!(2),
                         kind: CounterKind::PlusOne,
-                        bearer_kinds: 16,
+                        bearer_kinds: ARTIFACT_KIND,
                     },
                     filter: SacrificeFilter::ANY,
                 }),

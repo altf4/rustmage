@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::modal(&[
             SpellMode {
                 text: "Return target artifact card from your graveyard to your hand.",
-                targets: one(TargetRule::in_your_graveyard(16)),
+                targets: one(TargetRule::in_your_graveyard(ARTIFACT_KIND)),
                 program: &[Instruction::RETURN_TO_HAND],
             },
             SpellMode {

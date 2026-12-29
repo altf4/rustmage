@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SearchFilter::AllOf(&[
                     SearchFilter::Nonland,
                     SearchFilter::KindsManaValue {
-                        kinds: 1 | 16 | 32 | 64 | 256,
+                        kinds: PERMANENT_KINDS & !LAND_KIND,
                         minimum: 0,
                         maximum: 3,
                     },

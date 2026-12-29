@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::search(SearchSpec {
-            filter: SearchFilter::Kinds(1),
+            filter: SearchFilter::Kinds(CREATURE_KIND),
             maximum: 1,
             destination: SearchDestination::HandOrGraveyard,
             tapped: false,

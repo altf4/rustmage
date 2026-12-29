@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::search(SearchSpec::reveal_to_hand(
             SearchFilter::AnyOf(&[
-                SearchFilter::Kinds(8),
+                SearchFilter::Kinds(INSTANT_KIND),
                 SearchFilter::Keyword(Keywords::FLASH),
             ]),
             1,

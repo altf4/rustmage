@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::PLAYER),
         &[Instruction::RevealHandDiscardAtMost {
-            excluded_kinds: 2,
+            excluded_kinds: LAND_KIND,
             maximum: 2,
         }],
     ),
@@ -14,7 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             x_symbols: 0,
             targets: one(TargetRule::PLAYER),
-            program: &[Instruction::RevealHandDiscard { excluded_kinds: 2 }],
+            program: &[Instruction::RevealHandDiscard {
+                excluded_kinds: LAND_KIND,
+            }],
         }),
         ..CardExtras::EMPTY
     },

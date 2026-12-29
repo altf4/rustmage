@@ -9,7 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::FilteredCost {
                         action: CostAction::Sacrifice,
-                        any: &[CostMatch::Kinds(1), CostMatch::Subtype("Vehicle")],
+                        any: &[
+                            CostMatch::Kinds(CREATURE_KIND),
+                            CostMatch::Subtype("Vehicle"),
+                        ],
                     },
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::ANY,
@@ -21,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::opposing_permanent(16)),
+            targets: one(TargetRule::opposing_permanent(ARTIFACT_KIND)),
             program: &[Instruction::DESTROY],
         },
     ],

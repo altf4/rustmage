@@ -1,5 +1,5 @@
 const RECOVER: SearchFilter = SearchFilter::AnyOf(&[
-    SearchFilter::Kinds(64),
+    SearchFilter::Kinds(PLANESWALKER_KIND),
     SearchFilter::AllOf(&[SearchFilter::Creature, SearchFilter::NonSubtype("Avatar")]),
 ]);
 

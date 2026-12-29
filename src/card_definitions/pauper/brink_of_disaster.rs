@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(3))),
+    effect: Effect::Aura(one(object(CREATURE_KIND | LAND_KIND))),
     aura: Some(AuraSpec {
-        kinds: 3,
+        kinds: CREATURE_KIND | LAND_KIND,
         relation: CastRelation::Any,
     }),
     triggers: &[TriggeredAbility {

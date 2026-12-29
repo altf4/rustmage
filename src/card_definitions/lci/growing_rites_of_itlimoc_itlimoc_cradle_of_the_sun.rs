@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 LibraryLook::Fixed(4),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(1),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     optional: true,
                     reveal: true,
                     remainder: LibraryRemainder::BottomAny,
@@ -17,7 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(1)), 4),
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
+                    4,
+                ),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,

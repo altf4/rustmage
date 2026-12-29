@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[
             Instruction::IfAmountAtLeast {
-                value: AmountValue::Stat(StatValue::Count(CountFilter::controlled(1))),
+                value: AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
                 minimum: 4,
                 skip: 2,
             },

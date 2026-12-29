@@ -3,7 +3,7 @@ const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect
     LibrarySelectionSpec {
         count: LibrarySelectionCount::Fixed(1),
         filter: LibrarySelectionFilter::AllOf(&[
-            LibrarySelectionFilter::Kinds(1 | 2 | 16 | 32 | 64 | 256),
+            LibrarySelectionFilter::Kinds(PERMANENT_KINDS),
             LibrarySelectionFilter::NonSubtype("Saga"),
         ]),
         optional: true,

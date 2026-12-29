@@ -44,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             program: &[
                 Instruction::SearchLibraryAndGraveyardToExile(SearchFilter::KindsSharingColors {
-                    kinds: 4 | 8,
+                    kinds: INSTANT_OR_SORCERY,
                     colors: 1 << 3,
                 }),
                 Instruction::GrantExiledResultCastThisTurn,

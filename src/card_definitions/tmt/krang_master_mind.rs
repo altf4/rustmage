@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 source_only: true,
                 filter: CastFilter::Any,
                 amount: SpellReductionAmount::Stat {
-                    value: StatValue::Count(CountFilter::controlled(16)),
+                    value: StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
                     factor: 1,
                 },
                 turn: CostTurn::Any,
@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ScalingModifier::source(
                     StatValue::Count(CountFilter {
                         other: true,
-                        ..CountFilter::controlled(16)
+                        ..CountFilter::controlled(ARTIFACT_KIND)
                     }),
                     1,
                     0,

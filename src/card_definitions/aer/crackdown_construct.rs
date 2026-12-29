@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::NonmanaBattlefieldAbilityActivatedBy {
             relation: CastRelation::You,
-            kinds: 1 | 16,
+            kinds: CREATURE_KIND | ARTIFACT_KIND,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::Grow {

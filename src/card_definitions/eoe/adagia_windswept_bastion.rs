@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::your_permanent(16 | 32)),
+            targets: one(TargetRule::your_permanent(ARTIFACT_KIND | ENCHANTMENT_KIND)),
             program: &[Instruction::CreateLegendaryCopyTokens {
                 subject: Subject::Targets,
                 amount: 1,

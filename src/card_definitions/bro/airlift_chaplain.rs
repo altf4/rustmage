@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RecoverMilled {
                 filter: MilledFilter::SubtypeOrKindsAtMost {
                     subtype: "Plains",
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     maximum: 3,
                 },
                 skip: 1,

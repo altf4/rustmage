@@ -9,7 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::OpponentLostLife,
                 skip: 2,
             },
-            Instruction::RevealHandDiscard { excluded_kinds: 2 },
+            Instruction::RevealHandDiscard {
+                excluded_kinds: LAND_KIND,
+            },
             Instruction::Skip(1),
             Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
         ],

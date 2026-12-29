@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::SpellTargetsPermanent {
             controller: CastRelation::You,
-            kinds: 1,
+            kinds: CREATURE_KIND,
         }),
         program: &[Instruction::Counter],
         once_per_turn: false,

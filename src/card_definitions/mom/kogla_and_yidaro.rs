@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             discard: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::up_to(1, object(16 | 32)),
+        targets: TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_ENCHANTMENT),
         program: &[
             Instruction::DESTROY,
             Instruction::ShuffleDiscardedSourceIntoLibrary,

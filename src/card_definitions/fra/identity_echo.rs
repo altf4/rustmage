@@ -20,18 +20,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(TargetRule::your_permanent(1 | PLANESWALKER_KIND)),
+        targets: one(TargetRule::your_permanent(
+            CREATURE_KIND | PLANESWALKER_KIND,
+        )),
         program: &[
             Instruction::EXILE,
             Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(65),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND | PLANESWALKER_KIND),
                     optional: false,
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::UntilKinds(65),
+                look: LibraryLook::UntilKinds(CREATURE_KIND | PLANESWALKER_KIND),
                 destination: LibraryPickDestination::Battlefield,
                 public: true,
                 maximum_mana_value: None,

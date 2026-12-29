@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ControlledSpellsCasualty {
-            kinds: 12,
+            kinds: INSTANT_OR_SORCERY,
             minimum: 1,
         }],
     }],

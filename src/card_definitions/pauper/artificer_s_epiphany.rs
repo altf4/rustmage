@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::draw(2),
             Instruction::If {
-                guard: StepGuard::at_most(StatValue::Count(CountFilter::controlled(16)), 0),
+                guard: StepGuard::at_most(
+                    StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
+                    0,
+                ),
                 skip: 1,
             },
             Instruction::discard(1),

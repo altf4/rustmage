@@ -22,7 +22,7 @@ const STATION: ActivatedAbility = ActivatedAbility {
 
 const BASE_MANA: ActivatedAbility = ActivatedAbility::TAP_BLUE;
 
-const ARTIFACTS: StatValue = StatValue::Count(CountFilter::controlled(16));
+const ARTIFACTS: StatValue = StatValue::Count(CountFilter::controlled(ARTIFACT_KIND));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,

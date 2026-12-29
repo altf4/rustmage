@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::in_your_graveyard(4 | 8)),
+        targets: one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
         program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY

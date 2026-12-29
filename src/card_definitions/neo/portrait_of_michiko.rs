@@ -4,7 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(
-            ScalingModifier::source(StatValue::Count(CountFilter::controlled(16 | 32)), 1, 1),
+            ScalingModifier::source(
+                StatValue::Count(CountFilter::controlled(ARTIFACT_KIND | ENCHANTMENT_KIND)),
+                1,
+                1,
+            ),
         )],
     }],
     ..CardRules::EMPTY

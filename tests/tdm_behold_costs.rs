@@ -1911,7 +1911,7 @@ fn filtered_free_cost_can_replace_paid_resolution_cost_but_not_a_required_altern
             TargetPlan::NONE,
             &[
                 Instruction::CastGraveyard {
-                    kinds: u8::MAX,
+                    kinds: 0,
                     exile_instants_sorceries: false,
                 },
                 Instruction::gain_life(1),

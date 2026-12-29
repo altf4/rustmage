@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::mill(PlayerSet::Controller, 3),
-            Instruction::may_return_from_graveyard(2),
+            Instruction::may_return_from_graveyard(LAND_KIND),
         ],
     }],
     ..CardRules::EMPTY

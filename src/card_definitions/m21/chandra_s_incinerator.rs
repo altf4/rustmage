@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: one(TargetRule::permanent(
-            1 | PLANESWALKER_KIND,
+            CREATURE_KIND | PLANESWALKER_KIND,
             TargetRelation::DamagedPlayer,
         )),
         program: &[Instruction::Damage(AmountValue::DamageEventAmount)],

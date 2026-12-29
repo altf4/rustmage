@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::DESTROY,
             Instruction::GainLife(
                 PlayerSet::Controller,
-                AmountValue::Stat(StatValue::Count(CountFilter::controlled(16))),
+                AmountValue::Stat(StatValue::Count(CountFilter::controlled(ARTIFACT_KIND))),
             ),
         ],
     ),

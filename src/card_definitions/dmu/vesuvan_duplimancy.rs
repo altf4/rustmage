@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::OnlyTargeted {
                 filter: &CastFilter::Any,
                 target: CastTarget::Permanent {
-                    kinds: 1 | 16,
+                    kinds: CREATURE_KIND | ARTIFACT_KIND,
                     relation: CastRelation::You,
                     other: false,
                 },

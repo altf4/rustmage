@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCast,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyCreaturesWithoutKinds(16)],
+        program: &[Instruction::DestroyCreaturesWithoutKinds(ARTIFACT_KIND)],
     }],
     ..CardRules::EMPTY
 };

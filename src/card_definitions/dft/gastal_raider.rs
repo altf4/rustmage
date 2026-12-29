@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPONENT),
         program: &[Instruction::RevealTargetHandChoose {
-            kinds: 4 | 8,
+            kinds: INSTANT_OR_SORCERY,
             exile: false,
         }],
     }],

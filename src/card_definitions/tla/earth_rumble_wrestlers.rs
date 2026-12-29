@@ -1,6 +1,6 @@
 const LAND_OR_ENTRY: StatValue = StatValue::AtLeast {
     value: &StatValue::Sum(&[
-        StatValue::CountAllKinds(CountFilter::controlled(1 | 2)),
+        StatValue::CountAllKinds(CountFilter::controlled(CREATURE_KIND | LAND_KIND)),
         StatValue::LandsEnteredThisTurn,
     ]),
     minimum: 1,

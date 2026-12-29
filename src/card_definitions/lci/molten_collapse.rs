@@ -1,12 +1,12 @@
 // The combined mode keeps both target occurrences and resolves them in printed order.
-const CREATURE_OR_PLANESWALKER: TargetSpec = TargetSpec::one(object(1 | PLANESWALKER_KIND));
+const CREATURE_OR_PLANESWALKER: TargetSpec = TargetSpec::one(TargetRule::CREATURE_OR_PLANESWALKER);
 const SMALL_NONCREATURE: TargetSpec = TargetSpec::one(TargetRule::Filtered {
     base: &TargetRule::Object(ObjectTarget {
         nonland: true,
         max_mana: 1,
         ..ObjectTarget::ANY
     }),
-    predicate: &TargetPredicate::WithoutKinds(1),
+    predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
 });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

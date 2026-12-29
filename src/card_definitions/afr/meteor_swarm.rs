@@ -5,7 +5,7 @@ const X: CardExtras = CardExtras {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::up_to(usize::MAX, object(1 | PLANESWALKER_KIND)),
+        TargetPlan::up_to(usize::MAX, TargetRule::CREATURE_OR_PLANESWALKER),
         &[
             Instruction::TargetsExactlyX,
             Instruction::DamageDivided {

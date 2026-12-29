@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::up_to(
             1,
             TargetRule::Object(ObjectTarget {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 tapped: true,
                 ..ObjectTarget::ANY
             }),

@@ -10,7 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 0,
-                amount: AmountValue::Stat(StatValue::DistinctNames(CountFilter::controlled(2))),
+                amount: AmountValue::Stat(StatValue::DistinctNames(CountFilter::controlled(
+                    LAND_KIND,
+                ))),
                 keywords: Keywords::NONE,
             },
         )],

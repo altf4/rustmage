@@ -1,7 +1,7 @@
 // Directly authored from the pinned Oracle and XMage implementation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::your_permanent(1 | 2)),
+        one(TargetRule::your_permanent(CREATURE_KIND | LAND_KIND)),
         &[
             Instruction::AnimateTargets(AnimationSpec {
                 artifact: false,

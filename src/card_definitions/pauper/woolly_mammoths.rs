@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(
             KeywordGrant::source(Keywords::TRAMPLE).when(StatValue::AtLeast {
-                value: &StatValue::ControlledSnow(2),
+                value: &StatValue::ControlledSnow(LAND_KIND),
                 minimum: 1,
             }),
         )],

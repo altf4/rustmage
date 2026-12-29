@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::WithoutColors(4),
             }),
-            TargetSpec::one(object(2)),
+            TargetSpec::one(TargetRule::LAND),
         ]),
         &[Instruction::DESTROY_WITHOUT_REGENERATION],
     ),

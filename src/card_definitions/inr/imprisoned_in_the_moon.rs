@@ -1,9 +1,9 @@
 // Direct Oracle/XMage port: one printed continuous effect spans its layers.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(67))),
+    effect: Effect::Aura(one(object(CREATURE_KIND | LAND_KIND | PLANESWALKER_KIND))),
     keywords: Keywords::NONE,
     aura: Some(AuraSpec {
-        kinds: 67,
+        kinds: CREATURE_KIND | LAND_KIND | PLANESWALKER_KIND,
         relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {

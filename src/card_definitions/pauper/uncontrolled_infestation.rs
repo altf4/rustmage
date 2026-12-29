@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Filtered {
-        base: &object(2),
+        base: &TargetRule::LAND,
         predicate: &TargetPredicate::Nonbasic,
     })),
     aura: Some(AuraSpec::LAND),

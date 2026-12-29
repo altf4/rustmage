@@ -8,7 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card::from_catalogue_id(5302),
-            amount: AmountValue::DamagedPlayerStat(StatValue::Count(CountFilter::controlled(16))),
+            amount: AmountValue::DamagedPlayerStat(StatValue::Count(CountFilter::controlled(
+                ARTIFACT_KIND,
+            ))),
             tapped: false,
         }],
     }],

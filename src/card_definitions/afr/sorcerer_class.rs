@@ -59,7 +59,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::TapMana {
-            recipients: ManaRecipients::Controlled(1),
+            recipients: ManaRecipients::Controlled(CREATURE_KIND),
             condition: Some(StatValue::SourceClassLevelAtLeast(2)),
             production: ManaProduction::Tagged {
                 production: &ManaProduction::Choice {

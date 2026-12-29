@@ -29,14 +29,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..TAP.cost
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
+            targets: TargetPlan::exactly(
+                2,
+                TargetRule::Grouped {
                     base: &TargetRule::YOUR_CREATURE,
                     constraint: TargetGroupConstraint::SharedCreatureType,
                 },
-                min: 2,
-                max: 2,
-            }),
+            ),
             program: &[Instruction::cannot_be_blocked(Subject::Targets)],
             ..TAP
         },

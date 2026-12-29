@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(
             1,
             TargetRule::ManaValueExactly {
-                base: &object(16 | 32),
+                base: &TargetRule::ARTIFACT_OR_ENCHANTMENT,
                 amount: AmountValue::ChosenX,
                 value: None,
             },

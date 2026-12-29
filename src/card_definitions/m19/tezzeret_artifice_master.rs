@@ -29,7 +29,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::IfAmountAtLeast {
-                    value: AmountValue::Stat(StatValue::Count(CountFilter::controlled(16))),
+                    value: AmountValue::Stat(StatValue::Count(CountFilter::controlled(
+                        ARTIFACT_KIND,
+                    ))),
                     minimum: 3,
                     skip: 2,
                 },

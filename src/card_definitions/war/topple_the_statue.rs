@@ -1,10 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(0)),
+        one(TargetRule::PERMANENT),
         &[
             Instruction::Tap(Subject::Targets),
             Instruction::IfLiveTarget {
-                predicate: LiveTargetPredicate::Kinds(16),
+                predicate: LiveTargetPredicate::Kinds(ARTIFACT_KIND),
                 skip: 1,
             },
             Instruction::DESTROY,

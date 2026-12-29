@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | 16)),
+        one(TargetRule::ARTIFACT_OR_CREATURE),
         &[Instruction::Tap(Subject::Targets), Instruction::draw(1)],
     ),
     triggers: &[],

@@ -1,14 +1,6 @@
-const fn two_permanents(kinds: u16) -> TargetSpec {
-    TargetSpec {
-        rule: object(kinds),
-        min: 2,
-        max: 2,
-    }
-}
-
-const CREATURES: TargetSpec = two_permanents(1);
-const ARTIFACTS: TargetSpec = two_permanents(16);
-const ENCHANTMENTS: TargetSpec = two_permanents(32);
+const CREATURES: TargetSpec = TargetSpec::exactly(2, TargetRule::CREATURE);
+const ARTIFACTS: TargetSpec = TargetSpec::exactly(2, TargetRule::ARTIFACT);
+const ENCHANTMENTS: TargetSpec = TargetSpec::exactly(2, TargetRule::ENCHANTMENT);
 const EXCHANGE_ONE: &[Instruction] = &[Instruction::ExchangeControlTargetGroup(0)];
 const EXCHANGE_TWO: &[Instruction] = &[
     Instruction::ExchangeControlTargetGroup(0),

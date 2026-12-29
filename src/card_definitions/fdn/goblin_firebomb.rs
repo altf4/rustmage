@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(object(0)),
+        targets: one(TargetRule::PERMANENT),
         program: &[Instruction::DESTROY],
         sorcery: false,
         once_per_turn: false,

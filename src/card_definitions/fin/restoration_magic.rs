@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Cure — {0} — Target permanent gains hexproof and indestructible until end of turn.",
-            targets: one(object(0)),
+            targets: one(TargetRule::PERMANENT),
             program: &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Cura — {1} — Target permanent gains hexproof and indestructible until end of turn. You gain 3 life.",
-            targets: one(object(0)),
+            targets: one(TargetRule::PERMANENT),
             program: &[
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,

@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         targets: one(TargetRule::Union(&[
             TargetRule::PLAYER,
-            object(PLANESWALKER_KIND),
+            TargetRule::PLANESWALKER,
         ])),
         program: &[Instruction::damage(1)],
         cost: ActivationCost {

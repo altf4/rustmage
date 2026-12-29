@@ -1,12 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(0)), &[Instruction::RETURN_TO_HAND]),
+    effect: Effect::Spell(one(TargetRule::PERMANENT), &[Instruction::RETURN_TO_HAND]),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: object(0),
-            min: 2,
-            max: 2,
-        }),
+        targets: TargetPlan::exactly(2, TargetRule::PERMANENT),
         program: &[Instruction::RETURN_TO_HAND],
     }],
     activated: &[ActivatedAbility {

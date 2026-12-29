@@ -28,11 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(1, TargetPlan::NONE, &[Instruction::draw(1)]),
         loyalty(
             -2,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Any,
-                min: 1,
-                max: 3,
-            }),
+            TargetPlan::between(1, 3, TargetRule::Any),
             &[Instruction::DamageDivided {
                 total: AmountValue::Fixed(3),
                 remember_creatures: false,

@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Destroy an artifact or enchantment",
-                targets: one(object(16 | 32)),
+                targets: one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
                 program: &[Instruction::DESTROY],
             },
         ])],

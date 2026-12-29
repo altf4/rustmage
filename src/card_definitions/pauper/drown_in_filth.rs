@@ -7,7 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 power: -1,
                 toughness: -1,
-                amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(2))),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                    LAND_KIND,
+                ))),
             },
         ],
     ),

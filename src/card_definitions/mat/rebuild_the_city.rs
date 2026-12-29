@@ -1,4 +1,4 @@
-const LAND: TargetRule = object(2);
+const LAND: TargetRule = TargetRule::LAND;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subject: Subject::Targets,
             amount: 3,
             exceptions: CopyExceptions {
-                add_card_types: 1,
+                add_card_types: CREATURE_KIND,
                 base: Some((3, 3)),
                 add_keywords: Keywords::VIGILANCE.union(Keywords::MENACE),
                 ..CopyExceptions::NONE

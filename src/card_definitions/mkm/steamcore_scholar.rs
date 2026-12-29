@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::draw(2),
             Instruction::DiscardOneMatchingOr {
                 filter: SearchFilter::AnyOf(&[
-                    SearchFilter::Kinds(4 | 8),
+                    SearchFilter::Kinds(INSTANT_OR_SORCERY),
                     SearchFilter::AllOf(&[
                         SearchFilter::Creature,
                         SearchFilter::Keyword(Keywords::FLYING),

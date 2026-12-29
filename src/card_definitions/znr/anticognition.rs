@@ -3,7 +3,7 @@ const OPPONENT_GRAVEYARD: StatValue =
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::spell(1 | PLANESWALKER_KIND)),
+        one(TargetRule::spell(CREATURE_KIND | PLANESWALKER_KIND)),
         &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(OPPONENT_GRAVEYARD),

@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(
                 usize::MAX,
                 TargetRule::Grouped {
-                    base: &TargetRule::in_your_graveyard(16),
+                    base: &TargetRule::in_your_graveyard(ARTIFACT_KIND),
                     constraint: TargetGroupConstraint::TotalManaValueAtMost(10),
                 },
             ),

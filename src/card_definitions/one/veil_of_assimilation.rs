@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
-            16,
+            ARTIFACT_KIND,
         ))),
         targets: one(TargetRule::YOUR_CREATURE),
         program: &[

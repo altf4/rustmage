@@ -1,5 +1,5 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(1));
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(CREATURE_KIND));
 const WALKER: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(PLANESWALKER_KIND));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

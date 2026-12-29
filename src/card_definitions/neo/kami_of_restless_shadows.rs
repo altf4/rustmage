@@ -10,11 +10,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     1,
                     TargetRule::Union(&[
                         TargetRule::Filtered {
-                            base: &TargetRule::in_your_graveyard(1),
+                            base: &TargetRule::in_your_graveyard(CREATURE_KIND),
                             predicate: &TargetPredicate::Subtype("Ninja"),
                         },
                         TargetRule::Filtered {
-                            base: &TargetRule::in_your_graveyard(1),
+                            base: &TargetRule::in_your_graveyard(CREATURE_KIND),
                             predicate: &TargetPredicate::Subtype("Rogue"),
                         },
                     ]),
@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Put a creature card on top of your library",
-                targets: one(TargetRule::in_your_graveyard(1)),
+                targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
                 program: &[Instruction::TopLibrary],
             },
         ])],

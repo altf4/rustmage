@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             turn: CostTurn::Any,
             guard: StepGuard::Always,
             amount: SpellReductionAmount::Stat {
-                value: StatValue::Count(CountFilter::controlled(16)),
+                value: StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
                 factor: 1,
             },
         })],

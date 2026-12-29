@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Each other artifact you control becomes a copy of target artifact you control until end of turn.",
-            targets: one(TargetRule::your_permanent(16)),
+            targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
             program: &[Instruction::CopyTargetToOtherControlledArtifactsUntilEndOfTurn],
         },
     ]),

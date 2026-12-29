@@ -28,13 +28,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ExilePermanentsForTargetManaValue { minimum: None },
                     filter: SacrificeFilter {
-                        kinds: 16,
+                        kinds: ARTIFACT_KIND,
                         ..SacrificeFilter::OTHER_CREATURE
                     },
                 }),
                 ..TAP_MANA.cost
             },
-            targets: one(TargetRule::in_your_graveyard(16)),
+            targets: one(TargetRule::in_your_graveyard(ARTIFACT_KIND)),
             program: &[Instruction::return_targets(ReturnSpec::OWNER)],
             sorcery: true,
             ..TAP_MANA

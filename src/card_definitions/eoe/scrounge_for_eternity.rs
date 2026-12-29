@@ -1,6 +1,6 @@
 const CREATURE_OR_SPACECRAFT: TargetRule = TargetRule::Union(&[
     TargetRule::Object(ObjectTarget {
-        kinds: 1,
+        kinds: CREATURE_KIND,
         max_mana: 5,
         ..ObjectTarget::YOUR_GRAVEYARD
     }),

@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::MoveOwnedGraveyardCard {
-                        kinds: 4 | 8,
+                        kinds: INSTANT_OR_SORCERY,
                         to_bottom: false,
                     },
                     players: PlayerSet::Controller,

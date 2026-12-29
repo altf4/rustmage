@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MENACE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
-            kinds: 1 | 16,
+            kinds: CREATURE_KIND | ARTIFACT_KIND,
             relation: CastRelation::You,
             ..DepartureRule::DIES
         }),

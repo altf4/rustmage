@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::up_to(1, object(1 | 16)),
+        targets: TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
         program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
     activated: &[ActivatedAbility {
@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             discard: true,
             ..ActivationCost::ZERO
         },
-        targets: one(object(1 | 16)),
+        targets: one(TargetRule::ARTIFACT_OR_CREATURE),
         program: &[Instruction::BlinkUntilEndStep { under_owner: true }],
         origin: ActivationOrigin::Hand,
         guard: ActivationGuard::Always,

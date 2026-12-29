@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::surveil(2),
             Instruction::CastOneGraveyardFreeThenExile {
                 players: PlayerSet::Controller,
-                spell_kinds: 4 | 8,
+                spell_kinds: INSTANT_OR_SORCERY,
                 maximum_mana_value: 2,
             },
         ],

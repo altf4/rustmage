@@ -16,7 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: one(TargetRule::in_your_graveyard(1 | PLANESWALKER_KIND)),
+            targets: one(TargetRule::in_your_graveyard(
+                CREATURE_KIND | PLANESWALKER_KIND,
+            )),
             program: &[
                 Instruction::CaptureEntryResult,
                 Instruction::return_targets(ReturnSpec::OWNER),

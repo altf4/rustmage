@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &object(2),
+            base: &TargetRule::LAND,
             predicate: &TargetPredicate::Snow,
         }),
         program: &[Instruction::AnimateTargets(AnimationSpec {

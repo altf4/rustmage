@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::OncePerTurn(&TriggerCondition::CounterPlacedByYou {
                 kind: CounterKind::PlusOne,
-                filter: CountFilter::battlefield(CastRelation::Any, 1),
+                filter: CountFilter::battlefield(CastRelation::Any, CREATURE_KIND),
             }),
             targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5249), 1)],

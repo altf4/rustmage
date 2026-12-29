@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::YOUR_CREATURE,
-                predicate: &TargetPredicate::Kinds(16),
+                predicate: &TargetPredicate::Kinds(ARTIFACT_KIND),
             }),
             program: &[
                 Instruction::grow(Subject::Targets, 3, 0),

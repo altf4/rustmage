@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::CastLibraryTopUpToSourcePower {
                 amount: 7,
-                spell_kinds: 4 | 8,
+                spell_kinds: INSTANT_OR_SORCERY,
             },
             Instruction::BottomLookedLibraryRandom,
         ],

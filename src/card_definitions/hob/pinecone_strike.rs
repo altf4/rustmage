@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target artifact token.",
             targets: one(TargetRule::Filtered {
-                base: &object(16),
+                base: &TargetRule::ARTIFACT,
                 predicate: &TargetPredicate::Token,
             }),
             program: &[Instruction::DESTROY],
@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::CREATURE),
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &object(16),
+                    base: &TargetRule::ARTIFACT,
                     predicate: &TargetPredicate::Token,
                 }),
             ]),

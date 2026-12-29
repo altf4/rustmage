@@ -1,7 +1,7 @@
 // Direct Oracle behavior and pinned XMage sources; admission awaits rules tests.
 const ARTIFACT_CREATURE_VIGILANCE: KeywordGrant = KeywordGrant::matching(
     CreatureFilter {
-        required_kinds: 16,
+        required_kinds: ARTIFACT_KIND,
         ..CreatureFilter::YOURS
     },
     Keywords::VIGILANCE,

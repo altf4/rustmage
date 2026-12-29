@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     players: PlayerSet::Targeted,
                     kinds: 0,
                 },
-                predicates: &[TargetPredicate::WithoutKinds(2)],
+                predicates: &[TargetPredicate::WithoutKinds(LAND_KIND)],
                 effect: BattlefieldGroupEffect::TapAndSkipNextUntap,
             }],
         },

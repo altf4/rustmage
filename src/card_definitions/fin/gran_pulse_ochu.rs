@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
-                1 | 2 | 16 | 32 | 64 | 256,
+                PERMANENT_KINDS,
             ))),
             power: 1,
             toughness: 1,

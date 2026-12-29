@@ -3,7 +3,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(1),
     turn: CostTurn::Any,
-    guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(16)), 3),
+    guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)), 3),
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,

@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
-            TargetRule::in_your_graveyard(1),
+            TargetRule::in_your_graveyard(CREATURE_KIND),
             TargetRule::Filtered {
                 base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::Subtype("Vehicle"),
@@ -11,7 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::CaptureEntryResult,
             Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::IfAmountAtLeast {
-                value: AmountValue::Stat(StatValue::ControlsEachPermanentType(16 | 32)),
+                value: AmountValue::Stat(StatValue::ControlsEachPermanentType(
+                    ARTIFACT_KIND | ENCHANTMENT_KIND,
+                )),
                 minimum: 1,
                 skip: 1,
             },

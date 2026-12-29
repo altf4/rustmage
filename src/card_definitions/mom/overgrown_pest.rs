@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AnyOf(&[
-                    LibrarySelectionFilter::Kinds(2),
+                    LibrarySelectionFilter::Kinds(LAND_KIND),
                     LibrarySelectionFilter::DoubleFaced,
                 ]),
                 optional: true,

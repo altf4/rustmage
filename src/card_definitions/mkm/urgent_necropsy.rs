@@ -1,14 +1,11 @@
-const fn optional(kinds: u16) -> TargetSpec {
-    TargetSpec {
-        rule: object(kinds),
-        min: 0,
-        max: 1,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Groups(&[optional(16), optional(1), optional(32), optional(64)]),
+        TargetPlan::Groups(&[
+            TargetSpec::up_to(1, TargetRule::ARTIFACT),
+            TargetSpec::up_to(1, TargetRule::CREATURE),
+            TargetSpec::up_to(1, TargetRule::ENCHANTMENT),
+            TargetSpec::up_to(1, TargetRule::PLANESWALKER),
+        ]),
         &[Instruction::all_targets(TargetMove::Destroy {
             regenerate: true,
         })],

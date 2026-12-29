@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 2,
             alternatives: &[],
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                kinds: 16,
+                kinds: ARTIFACT_KIND,
                 ..SacrificeFilter::OTHER_CREATURE
             })),
             mana_component: true,
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::SearchSacrificedManaValue {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             increment: 1,
         }],
         sorcery: true,

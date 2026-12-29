@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::may_sacrifice_remembering(
                 SacrificeFilter {
-                    kinds: 1 | 2 | 16 | 32 | 64,
+                    kinds: PERMANENT_KINDS & !BATTLE_KIND,
                     ..SacrificeFilter::ANY
                 },
                 SacrificeValue::CardTypes,

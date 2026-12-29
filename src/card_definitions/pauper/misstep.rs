@@ -1,7 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::PLAYER),
-        &[Instruction::PreventKindsUntapInTargetPlayersNextStep(1)],
+        &[Instruction::PreventKindsUntapInTargetPlayersNextStep(
+            CREATURE_KIND,
+        )],
     ),
     ..CardRules::EMPTY
 };

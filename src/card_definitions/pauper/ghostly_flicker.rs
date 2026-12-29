@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::your_permanent(19),
-            min: 2,
-            max: 2,
-        }),
+        TargetPlan::exactly(
+            2,
+            TargetRule::your_permanent(CREATURE_KIND | LAND_KIND | ARTIFACT_KIND),
+        ),
         &[Instruction::BlinkImmediatelyUnderController { tapped: false }],
     ),
     ..CardRules::EMPTY

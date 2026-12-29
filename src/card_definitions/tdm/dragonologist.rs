@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AnyOf(&[
-                    LibrarySelectionFilter::Kinds(4 | 8),
+                    LibrarySelectionFilter::Kinds(INSTANT_OR_SORCERY),
                     LibrarySelectionFilter::Subtype("Dragon"),
                 ]),
                 optional: true,

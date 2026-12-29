@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ExileSourceAndMatchingBattlefieldAndGraveyards {
-                kinds: 1 | 64,
+                kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 maximum: AmountValue::SourceCounterQuantity(CounterKind::Void),
             },
         ],

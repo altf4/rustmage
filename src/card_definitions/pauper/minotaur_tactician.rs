@@ -1,7 +1,7 @@
 const BONUSES: &[ScalingModifier] = &[
     ScalingModifier::source(
         StatValue::HasColor {
-            filter: CountFilter::controlled(1),
+            filter: CountFilter::controlled(CREATURE_KIND),
             color: ChoiceColor::White,
         },
         1,
@@ -9,7 +9,7 @@ const BONUSES: &[ScalingModifier] = &[
     ),
     ScalingModifier::source(
         StatValue::HasColor {
-            filter: CountFilter::controlled(1),
+            filter: CountFilter::controlled(CREATURE_KIND),
             color: ChoiceColor::Blue,
         },
         1,

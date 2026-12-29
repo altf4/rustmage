@@ -21,7 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(TargetRule::YourAbilityFromSourceKinds { kinds: 1 }),
+        targets: one(TargetRule::YourAbilityFromSourceKinds {
+            kinds: CREATURE_KIND,
+        }),
         program: &[Instruction::CopyTargetAbility { group: 0 }],
         sorcery: false,
         once_per_turn: false,

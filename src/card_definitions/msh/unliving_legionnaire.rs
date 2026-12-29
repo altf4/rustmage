@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(1)),
+        targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(CREATURE_KIND)),
         program: &[
             Instruction::RETURN_TO_HAND,
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),

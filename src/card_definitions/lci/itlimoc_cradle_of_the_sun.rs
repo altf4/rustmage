@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::ChoiceStat {
                 colors: 16,
-                amount: &StatValue::Count(CountFilter::controlled(1)),
+                amount: &StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
             })],
             ..TAP
         },

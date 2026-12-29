@@ -4,7 +4,7 @@ const SACRIFICE: Instruction = Instruction::ChooseHalfRoundedUp {
     players: PlayerSet::Targeted,
     kind: EffectChoiceKind::Sacrifice,
     filter: SacrificeFilter {
-        kinds: 1,
+        kinds: CREATURE_KIND,
         ..SacrificeFilter::ANY
     },
 };

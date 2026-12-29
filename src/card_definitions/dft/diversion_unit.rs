@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(TargetRule::spell(4 | 8)),
+        targets: one(TargetRule::spell(INSTANT_OR_SORCERY)),
         program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
         sorcery: false,
         once_per_turn: false,

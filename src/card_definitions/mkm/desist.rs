@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::affect_group(
             BattlefieldGroup::ControlledBy {
                 players: PlayerSet::Each,
-                kinds: 16 | 32,
+                kinds: ARTIFACT_KIND | ENCHANTMENT_KIND,
             },
             BattlefieldGroupEffect::Destroy,
         )],

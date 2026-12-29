@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::up_to(1, TargetRule::graveyard(1, TargetRelation::Any)),
+        targets: TargetPlan::up_to(1, TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),
         program: &[Instruction::ExileAndCopyCreatureAs {
             base: (5, 5),
             color: ChoiceColor::Black,

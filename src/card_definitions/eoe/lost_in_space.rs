@@ -1,7 +1,7 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | 16)),
+        one(TargetRule::ARTIFACT_OR_CREATURE),
         &[Instruction::OwnerLibrary, Instruction::surveil(1)],
     ),
     triggers: &[],

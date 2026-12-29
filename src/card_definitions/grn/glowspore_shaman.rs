@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::mill(PlayerSet::Controller, 3),
             Instruction::ChooseObjects {
-                kind: EffectChoiceKind::PutOwnedGraveyardCardOnTop { kinds: 2 },
+                kind: EffectChoiceKind::PutOwnedGraveyardCardOnTop { kinds: LAND_KIND },
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
                 amount: AmountValue::Fixed(1),

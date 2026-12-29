@@ -1,11 +1,11 @@
 const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::OPPONENT);
 const REANIMATION: TargetSpec = TargetSpec::one(TargetRule::Object(ObjectTarget {
-    kinds: 1,
+    kinds: CREATURE_KIND,
     max_mana: 2,
     ..ObjectTarget::YOUR_GRAVEYARD
 }));
 const REMOVAL: TargetSpec = TargetSpec::one(TargetRule::Object(ObjectTarget {
-    kinds: 1,
+    kinds: CREATURE_KIND,
     max_mana: 3,
     ..ObjectTarget::ANY
 }));

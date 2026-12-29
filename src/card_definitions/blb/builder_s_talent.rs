@@ -4,7 +4,7 @@ const RETURN: TargetRule = TargetRule::Filtered {
         nonland: true,
         ..ObjectTarget::YOUR_GRAVEYARD
     }),
-    predicate: &TargetPredicate::WithoutKinds(1),
+    predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

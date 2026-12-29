@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             ..DepartureRule::DIES
         }),
         targets: TargetPlan::NONE,

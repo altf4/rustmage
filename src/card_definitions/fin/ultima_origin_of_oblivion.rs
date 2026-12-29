@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: one(object(2)),
+        targets: one(TargetRule::LAND),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::Blight, 1),
             Instruction::BlankTargetLandWhileBlighted,

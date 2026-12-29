@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(object(32)),
+        targets: one(TargetRule::ENCHANTMENT),
         program: &[Instruction::DESTROY],
     }],
     activated: &[ActivatedAbility {
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(object(0)),
+        targets: one(TargetRule::PERMANENT),
         program: &[Instruction::SetColors {
             subject: Subject::Targets,
             colors: ColorValue::Fixed(1),

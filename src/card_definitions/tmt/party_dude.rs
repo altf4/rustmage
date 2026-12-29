@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(2),
                 event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
-                    kinds: 16,
+                    kinds: ARTIFACT_KIND,
                     relation: CastRelation::Opponent,
                     ..DepartureRule::DIES
                 }),

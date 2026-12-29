@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::mill(PlayerSet::Controller, 4),
             Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::Kinds(2),
+                filter: MilledFilter::Kinds(LAND_KIND),
                 count: MilledCount::Range {
                     minimum: 0,
                     maximum: 2,

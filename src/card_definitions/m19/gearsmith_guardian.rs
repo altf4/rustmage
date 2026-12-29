@@ -1,6 +1,6 @@
 const BONUS: ScalingModifier = ScalingModifier::source(
     StatValue::HasColor {
-        filter: CountFilter::controlled(1),
+        filter: CountFilter::controlled(CREATURE_KIND),
         color: ChoiceColor::Blue,
     },
     2,

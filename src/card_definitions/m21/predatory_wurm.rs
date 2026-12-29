@@ -2,7 +2,7 @@ const GARRUK_BONUS: ScalingModifier = ScalingModifier::source(
     StatValue::AtLeast {
         value: &StatValue::Count(CountFilter {
             subtype: Some("Garruk"),
-            ..CountFilter::controlled(64)
+            ..CountFilter::controlled(PLANESWALKER_KIND)
         }),
         minimum: 1,
     },

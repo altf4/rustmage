@@ -1,5 +1,5 @@
 const TAP: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
-const CONTROLLED_ARTIFACT: TargetRule = TargetRule::your_permanent(16);
+const CONTROLLED_ARTIFACT: TargetRule = TargetRule::your_permanent(ARTIFACT_KIND);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: one(TargetRule::Object(ObjectTarget {
-            kinds: 1,
+            kinds: CREATURE_KIND,
             max_mana: 2,
             ..ObjectTarget::YOUR_GRAVEYARD
         })),

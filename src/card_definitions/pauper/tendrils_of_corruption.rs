@@ -4,13 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Damage(AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Swamp"),
-                ..CountFilter::controlled(2)
+                ..CountFilter::controlled(LAND_KIND)
             }))),
             Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(CountFilter {
                     subtype: Some("Swamp"),
-                    ..CountFilter::controlled(2)
+                    ..CountFilter::controlled(LAND_KIND)
                 })),
             ),
         ],

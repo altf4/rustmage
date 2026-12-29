@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 token: Card(5302),
                 amount: AmountValue::Stat(StatValue::Count(CountFilter::battlefield(
                     CastRelation::Opponent,
-                    16,
+                    ARTIFACT_KIND,
                 ))),
                 tapped: true,
             }],

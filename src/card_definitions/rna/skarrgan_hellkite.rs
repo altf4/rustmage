@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Any,
-            min: 1,
-            max: 2,
-        }),
+        targets: TargetPlan::between(1, 2, TargetRule::Any),
         program: &[Instruction::DamageDivided {
             total: AmountValue::Fixed(2),
             remember_creatures: false,

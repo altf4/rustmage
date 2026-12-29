@@ -9,7 +9,7 @@ const BONUS: ScalingModifier = ScalingModifier::source(
                 ..DO_YOU_CONTROL
             }),
             StatValue::Count(CountFilter {
-                kind: 2,
+                kind: LAND_KIND,
                 subtype: Some("Island"),
                 ..DO_YOU_CONTROL
             }),

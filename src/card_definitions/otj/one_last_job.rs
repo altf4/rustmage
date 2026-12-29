@@ -1,6 +1,6 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
 const OWN_GRAVEYARD: TargetRule = TargetRule::in_your_graveyard(0);
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(1));
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(CREATURE_KIND));
 const fn graveyard_subtype(subtype: &'static TargetPredicate) -> TargetRule {
     TargetRule::Filtered {
         base: &OWN_GRAVEYARD,

@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(4 | 8)),
+        targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
         program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY

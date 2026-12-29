@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::grow_group(
                 BattlefieldGroup::ControlledPermanents(&[ControlledPermanentFilter {
-                    all_kinds: 17,
+                    all_kinds: CREATURE_KIND | ARTIFACT_KIND,
                     ..ControlledPermanentFilter::ANY
                 }]),
                 1,

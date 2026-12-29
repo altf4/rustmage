@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCast,
-        targets: one(object(2 | 16)),
+        targets: one(object(LAND_KIND | ARTIFACT_KIND)),
         program: &[Instruction::ExileAndBorrowActivatedAbilities],
     }],
     extras: &CardExtras {

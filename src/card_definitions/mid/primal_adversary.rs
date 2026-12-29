@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::up_to(usize::MAX, TargetRule::your_permanent(2)),
+            targets: TargetPlan::up_to(usize::MAX, TargetRule::your_permanent(LAND_KIND)),
             program: &[
                 Instruction::UpToTargets(AmountValue::ChosenX),
                 Instruction::PutCounters {

@@ -1,5 +1,5 @@
 const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
-const PERMANENT: TargetSpec = TargetSpec::one(object(0));
+const PERMANENT: TargetSpec = TargetSpec::one(TargetRule::PERMANENT);
 const NO_OVERRIDES: crate::engine::CopyOverrides = crate::engine::CopyOverrides {
     name: None,
     legendary: None,
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 recipient_group: Some(0),
                 blueprint_group: 1,
                 overrides: NO_OVERRIDES,
-                add_kinds: 1,
+                add_kinds: CREATURE_KIND,
                 base: Some((2, 2)),
                 next_turn: false,
             }),

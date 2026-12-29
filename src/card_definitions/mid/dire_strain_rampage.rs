@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(2 | 16 | 32)),
+        one(object(LAND_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND)),
         &[Instruction::DestroyThenControllerMaySearchExtraBasicForLand],
     ),
     extras: &CardExtras {

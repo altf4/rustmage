@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::SearchLibraryGraveyardOrOutsideToHand(
-            SearchFilter::Kinds(4 | 8),
+            SearchFilter::Kinds(INSTANT_OR_SORCERY),
         )],
     }],
     ..CardRules::EMPTY

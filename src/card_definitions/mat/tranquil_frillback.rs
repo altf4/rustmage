@@ -1,4 +1,4 @@
-const ARTIFACT_OR_ENCHANTMENT: TargetSpec = TargetSpec::one(object(16 | 32));
+const ARTIFACT_OR_ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::ARTIFACT_OR_ENCHANTMENT);
 const GRAVEYARD_OWNER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
 const EXILE_GRAVEYARD: Instruction = Instruction::ExileGraveyard(PlayerSet::Targeted);
 const GAIN_LIFE: Instruction = Instruction::gain_life(4);

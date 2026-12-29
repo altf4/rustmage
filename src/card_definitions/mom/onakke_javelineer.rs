@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Union(&[
-            TargetRule::PLAYER,
-            object(BATTLE_KIND),
-        ])),
+        targets: one(TargetRule::Union(&[TargetRule::PLAYER, TargetRule::BATTLE])),
         program: &[Instruction::damage(2)],
         sorcery: false,
         once_per_turn: false,

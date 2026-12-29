@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | PLANESWALKER_KIND)),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[Instruction::EXILE, Instruction::gain_life(2)],
     ),
     ..CardRules::EMPTY

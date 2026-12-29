@@ -3,7 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBargained,
-        targets: one(TargetRule::opposing_permanent(16 | 32)),
+        targets: one(TargetRule::opposing_permanent(
+            ARTIFACT_KIND | ENCHANTMENT_KIND,
+        )),
         program: &[Instruction::EXILE],
     }],
     activated: &[],

@@ -1,6 +1,6 @@
 const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
     StatValue::AtLeast {
-        value: &StatValue::Count(CountFilter::in_your_graveyard(2)),
+        value: &StatValue::Count(CountFilter::in_your_graveyard(LAND_KIND)),
         minimum: 1,
     },
     3,

@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(object(2)),
+        targets: one(TargetRule::LAND),
         program: &[Instruction::Tap(Subject::Targets)],
         once_per_turn: false,
         sorcery: false,

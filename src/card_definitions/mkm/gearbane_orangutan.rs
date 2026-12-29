@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::modal(&[
             SpellMode {
                 text: "Destroy up to one target artifact.",
-                targets: TargetPlan::up_to(1, object(16)),
+                targets: TargetPlan::up_to(1, TargetRule::ARTIFACT),
                 program: &[Instruction::DESTROY],
             },
             SpellMode {

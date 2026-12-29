@@ -59,7 +59,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: Some(-2),
             },
-            targets: TargetPlan::up_to(1, TargetRule::opposing_permanent(1 | 16)),
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::opposing_permanent(CREATURE_KIND | ARTIFACT_KIND),
+            ),
             program: &[Instruction::RETURN_TO_HAND],
         },
         ActivatedAbility {

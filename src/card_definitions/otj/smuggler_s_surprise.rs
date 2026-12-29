@@ -1,6 +1,6 @@
 const MILL: Instruction = Instruction::mill(PlayerSet::Controller, 4);
 const RECOVER: Instruction = Instruction::SelectMilled(MilledSelectionSpec {
-    filter: MilledFilter::Kinds(1 | 2),
+    filter: MilledFilter::Kinds(CREATURE_KIND | LAND_KIND),
     count: MilledCount::Range {
         minimum: 0,
         maximum: 2,

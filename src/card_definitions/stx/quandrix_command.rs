@@ -1,5 +1,5 @@
-const PERMANENT: TargetSpec = TargetSpec::one(object(1 | PLANESWALKER_KIND));
-const SPELL: TargetSpec = TargetSpec::one(TargetRule::spell(16 | 32));
+const PERMANENT: TargetSpec = TargetSpec::one(TargetRule::CREATURE_OR_PLANESWALKER);
+const SPELL: TargetSpec = TargetSpec::one(TargetRule::spell(ARTIFACT_KIND | ENCHANTMENT_KIND));
 const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
 const GRAVEYARD: TargetSpec = TargetSpec::up_to(

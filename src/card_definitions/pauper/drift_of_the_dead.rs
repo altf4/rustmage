@@ -1,11 +1,11 @@
 const DYNAMIC: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::ControlledSnow(2),
+        value: StatValue::ControlledSnow(LAND_KIND),
         multiplier: 1,
         offset: 0,
     }),
     toughness: Some(StatExpr {
-        value: StatValue::ControlledSnow(2),
+        value: StatValue::ControlledSnow(LAND_KIND),
         multiplier: 1,
         offset: 0,
     }),

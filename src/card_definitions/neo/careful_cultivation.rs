@@ -14,13 +14,16 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     fragments: &[
         StaticAbilityFragment::LiveKeywords(0, BONUS),
         StaticAbilityFragment::LiveBonus(0, BONUS),
-        StaticAbilityFragment::attached_mana(1, ManaProduction::Fixed([0, 0, 0, 0, 2, 0])),
+        StaticAbilityFragment::attached_mana(
+            CREATURE_KIND,
+            ManaProduction::Fixed([0, 0, 0, 0, 2, 0]),
+        ),
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1 | 16))),
+    effect: Effect::Aura(one(TargetRule::ARTIFACT_OR_CREATURE)),
     aura: Some(AuraSpec {
-        kinds: 1 | 16,
+        kinds: CREATURE_KIND | ARTIFACT_KIND,
         relation: CastRelation::Any,
     }),
     activated: &[ActivatedAbility {

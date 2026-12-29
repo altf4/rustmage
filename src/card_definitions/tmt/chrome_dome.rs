@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
             filters: &[CreatureFilter {
-                required_kinds: 16,
+                required_kinds: ARTIFACT_KIND,
                 ..CreatureFilter::OTHER_YOURS
             }],
             stats: Stats {
@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: one(TargetRule::Object(ObjectTarget {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             other: true,
             ..ObjectTarget::YOURS
         })),

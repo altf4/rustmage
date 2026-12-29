@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::in_your_graveyard(1 | 16),
+            base: &TargetRule::in_your_graveyard(CREATURE_KIND | ARTIFACT_KIND),
             amount: AmountValue::ChosenX,
             maximum: None,
         }),

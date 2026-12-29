@@ -1,5 +1,5 @@
 const SENTINELS: StatValue = StatValue::NamedCount {
-    filter: CountFilter::controlled(1),
+    filter: CountFilter::controlled(CREATURE_KIND),
     name: "The Hollow Sentinel",
 };
 
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Target artifact creature you control gains flying and lifelink until end of turn.",
                 targets: one(TargetRule::Filtered {
                     base: &TargetRule::YOUR_CREATURE,
-                    predicate: &TargetPredicate::Kinds(16),
+                    predicate: &TargetPredicate::Kinds(ARTIFACT_KIND),
                 }),
                 program: &[Instruction::GrantKeywords {
                     subject: Subject::Targets,

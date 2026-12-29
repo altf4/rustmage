@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target Aura attached to a creature.",
             targets: one(TargetRule::Filtered {
-                base: &object(32),
+                base: &TargetRule::ENCHANTMENT,
                 predicate: &TargetPredicate::AuraAttachedToCreature,
             }),
             program: &[Instruction::DESTROY],

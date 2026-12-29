@@ -3,7 +3,7 @@ const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect
     LibraryLook::Fixed(5),
     LibrarySelectionSpec {
         count: LibrarySelectionCount::Fixed(1),
-        filter: LibrarySelectionFilter::Kinds(16),
+        filter: LibrarySelectionFilter::Kinds(ARTIFACT_KIND),
         optional: true,
         reveal: true,
         remainder: LibraryRemainder::BottomRandom,
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::AnimatePermanentGroup {
                 filters: &[BattlefieldFilter {
-                    kinds: 16,
+                    kinds: ARTIFACT_KIND,
                     ..BattlefieldFilter::YOURS
                 }],
                 spec: AnimationSpec {

@@ -10,14 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         targets: one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
-            predicate: &TargetPredicate::WithoutKinds(16),
+            predicate: &TargetPredicate::WithoutKinds(ARTIFACT_KIND),
         }),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::AddCharacteristics {
                 subject: Subject::Targets,
                 addition: CharacteristicAddition {
-                    card_types: 16,
+                    card_types: ARTIFACT_KIND,
                     creature_types: &[],
                     colors: 0,
                     duration: AnimationDuration::Permanent,

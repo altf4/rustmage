@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     nonland: true,
                     ..ObjectTarget::YOUR_GRAVEYARD
                 }),
-                predicate: &TargetPredicate::WithoutKinds(1),
+                predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
             },
         ),
         program: &[Instruction::TopLibrary],

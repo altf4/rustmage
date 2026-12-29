@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::damage_group(
                 BattlefieldGroup::ControlledBy {
                     players: PlayerSet::DamagedPlayer,
-                    kinds: 1 | 64,
+                    kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 },
                 AmountValue::ChosenX,
             )],

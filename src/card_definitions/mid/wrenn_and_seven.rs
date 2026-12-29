@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::All,
-                    filter: LibrarySelectionFilter::Kinds(2),
+                    filter: LibrarySelectionFilter::Kinds(LAND_KIND),
                     optional: false,
                     reveal: true,
                     remainder: LibraryRemainder::Graveyard,
@@ -71,7 +71,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ReturnOwnGraveyardKindsToHand(1 | 2 | 16 | 32 | 64 | 256),
+                Instruction::ReturnOwnGraveyardKindsToHand(PERMANENT_KINDS),
                 Instruction::CreateEmblem(Card::from_catalogue_id(8120)),
             ],
         },

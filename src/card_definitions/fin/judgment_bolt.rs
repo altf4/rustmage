@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             damage: 5,
             controller_damage: AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Equipment"),
-                ..CountFilter::controlled(16)
+                ..CountFilter::controlled(ARTIFACT_KIND)
             })),
         }],
     ),

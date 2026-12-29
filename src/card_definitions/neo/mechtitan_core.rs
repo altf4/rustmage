@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ExileSourceAndOtherPermanents {
                         count: 4,
-                        all_kinds: 1 | 16,
+                        all_kinds: CREATURE_KIND | ARTIFACT_KIND,
                         or_subtype: "Vehicle",
                     },
                     filter: SacrificeFilter {

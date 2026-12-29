@@ -1,6 +1,6 @@
 // Typed rules from the pinned Oracle and XMage sources.
 const PERMANENT_COUNTERS: ReplacementSpec = ReplacementSpec::Counters {
-    filter: ReplacementFilter::PermanentWithAnyKinds(1 | 16),
+    filter: ReplacementFilter::PermanentWithAnyKinds(CREATURE_KIND | ARTIFACT_KIND),
     kind: None,
     effects_only: false,
     factor: 1,

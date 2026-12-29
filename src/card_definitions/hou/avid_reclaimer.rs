@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             Instruction::GainLifeIfControlsAny {
                 filters: &[ControlledPermanentFilter {
-                    all_kinds: 64,
+                    all_kinds: PLANESWALKER_KIND,
                     legendary: false,
                     subtype: Some("Nissa"),
                 }],

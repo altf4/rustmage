@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 MillAmount::Amount(AmountValue::DamageEventAmount),
             ),
             Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::KindsOrLegendary(32),
+                filter: MilledFilter::KindsOrLegendary(ENCHANTMENT_KIND),
                 count: MilledCount::AnyNumber,
                 destination: MilledDestination::HandAndCount,
             }),

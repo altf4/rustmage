@@ -6,14 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::FirstCombatPhase,
             event: &TriggerCondition::SelfAttacks,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
+        targets: TargetPlan::between(
+            1,
+            2,
+            TargetRule::Filtered {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Attacking,
             },
-            min: 1,
-            max: 2,
-        }),
+        ),
         program: &[
             Instruction::Untap(Subject::Targets),
             Instruction::AdditionalCombat,

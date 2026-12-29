@@ -2,7 +2,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Rule,
     fragments: &[StaticAbilityFragment::ActivatedPermanentKindsProhibited(
-        1 | 16 | 64,
+        CREATURE_KIND | ARTIFACT_KIND | PLANESWALKER_KIND,
     )],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {

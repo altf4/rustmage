@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::OPPOSING_CREATURE),
             program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-                CountFilter::controlled(1),
+                CountFilter::controlled(CREATURE_KIND),
             )))],
         },
         TriggeredAbility {

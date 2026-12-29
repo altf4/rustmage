@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(16 | 32)),
+        one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
         &[
             Instruction::DESTROY,
             Instruction::create_tokens(Card::from_catalogue_id(5296), 1),

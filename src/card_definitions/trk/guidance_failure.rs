@@ -1,5 +1,5 @@
 const SPACECRAFT: TargetRule = TargetRule::Filtered {
-    base: &object(0),
+    base: &TargetRule::PERMANENT,
     predicate: &TargetPredicate::Subtype("Spacecraft"),
 };
 const REDUCTION: TargetSpellReduction = TargetSpellReduction {

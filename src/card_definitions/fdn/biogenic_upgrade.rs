@@ -1,11 +1,7 @@
 // Direct typed behavior from complete pinned Oracle and XMage implementations.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::CREATURE,
-            min: 1,
-            max: 3,
-        }),
+        TargetPlan::between(1, 3, TargetRule::CREATURE),
         &[
             Instruction::DistributeCounters {
                 total: AmountValue::Fixed(3),

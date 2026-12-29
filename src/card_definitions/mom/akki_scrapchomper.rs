@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             tap: true,
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                kinds: 2 | 16,
+                kinds: LAND_KIND | ARTIFACT_KIND,
                 ..SacrificeFilter::ANY
             })),
             ..ActivationCost::ZERO

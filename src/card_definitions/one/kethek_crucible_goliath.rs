@@ -1,5 +1,5 @@
 const LOWER_CREATURE: LibrarySelectionFilter = LibrarySelectionFilter::AllOf(&[
-    LibrarySelectionFilter::Kinds(1),
+    LibrarySelectionFilter::Kinds(CREATURE_KIND),
     LibrarySelectionFilter::Nonlegendary,
 ]);
 

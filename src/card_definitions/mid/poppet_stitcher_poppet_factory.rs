@@ -17,7 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_UPKEEP,
-                guard: StepGuard::at_least(StatValue::Tokens(CountFilter::controlled(1)), 3),
+                guard: StepGuard::at_least(
+                    StatValue::Tokens(CountFilter::controlled(CREATURE_KIND)),
+                    3,
+                ),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::may(1), Instruction::TransformSource],

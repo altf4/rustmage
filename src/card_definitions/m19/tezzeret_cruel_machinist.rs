@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(0),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::your_permanent(16)),
+            targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
             program: &[Instruction::AnimateTargetsUntilNextTurn {
                 creature_types: AnimationCreatureTypes::Unchanged,
                 base: (5, 5),

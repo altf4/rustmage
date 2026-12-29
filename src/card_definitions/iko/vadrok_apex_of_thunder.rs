@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: 3,
                 ..ObjectTarget::YOUR_GRAVEYARD
             }),
-            predicate: &TargetPredicate::WithoutKinds(1),
+            predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
         }),
         program: &[Instruction::CastTargetedGraveyardFreeWithoutExile],
     }],

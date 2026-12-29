@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(
                 usize::MAX,
                 TargetRule::Object(ObjectTarget {
-                    kinds: 1 | 16 | 32,
+                    kinds: CREATURE_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND,
                     other: true,
                     ..ObjectTarget::ANY
                 }),

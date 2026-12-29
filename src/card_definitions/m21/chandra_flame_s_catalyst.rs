@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::in_your_graveyard(4 | 8),
+                base: &TargetRule::in_your_graveyard(INSTANT_OR_SORCERY),
                 predicate: &TargetPredicate::Colors(1 << 3),
             }),
             program: &[Instruction::CastTargetedGraveyardPaid {

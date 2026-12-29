@@ -4,12 +4,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::grow(Subject::Targets, 2, 2),
             Instruction::IfResolvedStatAtLeast {
-                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(16))),
+                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(
+                    ARTIFACT_KIND,
+                ))),
                 minimum: 1,
                 skip: 2,
             },
             Instruction::IfResolvedStatAtLeast {
-                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(32))),
+                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(
+                    ENCHANTMENT_KIND,
+                ))),
                 minimum: 1,
                 skip: 1,
             },

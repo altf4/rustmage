@@ -1,4 +1,4 @@
-const LAND: TargetSpec = TargetSpec::one(TargetRule::your_permanent(2));
+const LAND: TargetSpec = TargetSpec::one(TargetRule::your_permanent(LAND_KIND));
 
 const COUNTER: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1);
 

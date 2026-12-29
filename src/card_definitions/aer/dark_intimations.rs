@@ -6,14 +6,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter {
-                    kinds: 1 | 64,
+                    kinds: CREATURE_KIND | PLANESWALKER_KIND,
                     ..SacrificeFilter::ANY
                 },
                 1,
             ),
             Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::ChooseObjects {
-                kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 1 | 64 },
+                kind: EffectChoiceKind::ReturnGraveyardToHand {
+                    kinds: CREATURE_KIND | PLANESWALKER_KIND,
+                },
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
                 amount: AmountValue::Fixed(1),

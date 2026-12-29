@@ -6,14 +6,14 @@ const TARGETS: [TargetRule; 4] = [
             max_mana: 2,
             ..ObjectTarget::ANY
         }),
-        predicate: &TargetPredicate::WithoutKinds(1),
+        predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
     },
     TargetRule::CREATURE,
     TargetRule::OPPONENT,
 ];
 const MILL: Instruction = Instruction::mill(PlayerSet::Targeted, 3);
 const RECOVER: Instruction = Instruction::ChooseObjects {
-    kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 2 },
+    kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: LAND_KIND },
     players: PlayerSet::Controller,
     filter: SacrificeFilter::LAND,
     amount: AmountValue::Fixed(1),

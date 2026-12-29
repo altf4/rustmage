@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::If {
                 guard: StepGuard::at_least(
                     StatValue::NamedCount {
-                        filter: CountFilter::controlled(1),
+                        filter: CountFilter::controlled(CREATURE_KIND),
                         name: "Bogbrew Witch",
                     },
                     1,

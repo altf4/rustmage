@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::your_permanent(16),
+            base: &TargetRule::your_permanent(ARTIFACT_KIND),
             predicate: &TargetPredicate::Token,
         }),
         program: &[Instruction::CreateCopyToken {

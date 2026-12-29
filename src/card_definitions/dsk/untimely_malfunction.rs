@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Destroy target artifact",
-            targets: one(object(16)),
+            targets: one(TargetRule::ARTIFACT),
             program: &[Instruction::DESTROY],
         },
         SpellMode {
@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "One or two creatures can't block",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::CREATURE,
-                min: 1,
-                max: 2,
-            }),
+            targets: TargetPlan::between(1, 2, TargetRule::CREATURE),
             program: &[Instruction::prevent_blocking(Subject::Targets)],
         },
     ]),

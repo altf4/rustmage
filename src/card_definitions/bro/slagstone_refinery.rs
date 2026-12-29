@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             relation: CastRelation::You,
             subject: DepartureSubject::SelfOrOtherMatching,
             destinations: &[

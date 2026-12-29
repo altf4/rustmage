@@ -1190,11 +1190,10 @@ impl Game {
     }
 }
 
-/// Printed-cost casting permission; kinds are checked against the chosen spell face.
+/// How to pay for a spell offered during resolution and where it goes afterward.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct ResolutionPaidCast {
-    pub kinds: u8,
     #[serde(skip_serializing_if = "is_zero_u32")]
     pub generic_reduction: u32,
     pub exile_instants_sorceries: bool,
@@ -1214,9 +1213,9 @@ pub struct ResolutionFreeCasts {
     pub siege_transformed: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub paid: Option<ResolutionPaidCast>,
-    /// Nonzero masks constrain the type of each offered spell face.
-    #[serde(skip_serializing_if = "is_zero_u8")]
-    pub spell_kinds: u8,
+    /// Nonzero masks constrain the chosen face for both paid and free casts.
+    #[serde(skip_serializing_if = "is_zero_u16")]
+    pub spell_kinds: u16,
     /// Successful spells still permitted by this immediate casting instruction.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub casts_remaining: Option<u16>,
@@ -1247,7 +1246,46 @@ pub struct ResolutionFreeCasts {
     pub remaining: Vec<ObjectRef>,
 }
 
+fn is_zero_u16(value: &u16) -> bool {
+    *value == 0
+}
+
 impl ResolutionFreeCasts {
+    /// Keep the quota explicit. A missing quota lets any number of offered
+    /// cards be cast, even if the initial candidate list has one entry.
+    pub(super) fn new(
+        player: Player,
+        origin: Zone,
+        remaining: Vec<ObjectRef>,
+        casts_remaining: Option<u16>,
+    ) -> Self {
+        Self {
+            player,
+            origin,
+            remaining,
+            casts_remaining,
+            additional_origin: None,
+            include_owned_viewable_exile: false,
+            discard_instead_of_mana: false,
+            permanent_type: None,
+            permanent_spell_only: false,
+            uncast_to_hand: false,
+            siege_transformed: false,
+            spell_kinds: 0,
+            paid: None,
+            pending_cast: None,
+            remaining_mana_value: None,
+            alternative_cost: None,
+            maximum_mana_value: None,
+            exile_on_graveyard: false,
+            allow_lands: false,
+        }
+    }
+
+    fn allows_spell_kinds(&self, kinds: u16) -> bool {
+        self.spell_kinds == 0 || self.spell_kinds & kinds != 0
+    }
+
     fn includes_origin(&self, zone: Zone) -> bool {
         zone == self.origin
             || Some(zone) == self.additional_origin
@@ -1257,6 +1295,13 @@ impl ResolutionFreeCasts {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn offer_resolution_casts(&mut self, offer: ResolutionFreeCasts) {
+        self.state.pending = Pending::ResolutionCasts {
+            player: offer.player,
+        };
+        self.state.resolution_free_casts = Some(Box::new(offer));
+    }
+
     pub(super) fn resolution_cast_instruction(&self) -> Option<Instruction> {
         let resolution = self.state.resolving.as_ref()?;
         resolution
@@ -1630,32 +1675,15 @@ impl Game {
 
     pub(super) fn exile_nonland_life_free_cast(&mut self, player: Player) -> bool {
         if let Some(object) = self.exile_until_first_nonland(player) {
-            self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-                additional_origin: None,
-                include_owned_viewable_exile: false,
-                discard_instead_of_mana: false,
-                permanent_type: None,
-                permanent_spell_only: false,
+            self.offer_resolution_casts(ResolutionFreeCasts {
                 uncast_to_hand: true,
-                siege_transformed: false,
-                spell_kinds: 0,
-                paid: None,
-                casts_remaining: Some(1),
-                pending_cast: None,
-                remaining_mana_value: None,
-                alternative_cost: None,
                 maximum_mana_value: u64::try_from(
                     self.state.players[player.index()].life_gained_this_turn,
                 )
                 .ok()
                 .and_then(|value| value.checked_add(1)),
-                origin: Zone::Exile,
-                exile_on_graveyard: false,
-                allow_lands: false,
-                player,
-                remaining: vec![object],
-            }));
-            self.state.pending = Pending::ResolutionCasts { player };
+                ..ResolutionFreeCasts::new(player, Zone::Exile, vec![object], Some(1))
+            });
             return true;
         }
         false
@@ -1684,13 +1712,8 @@ impl Game {
             origin,
             remaining,
             casts_remaining,
-            ResolutionPaidCast {
-                generic_reduction: 0,
-                kinds: u8::MAX,
-                exile_instants_sorceries: false,
-                bottom_on_graveyard: false,
-                spend_any_mana: false,
-            },
+            0,
+            ResolutionPaidCast::default(),
         );
     }
 
@@ -1700,30 +1723,14 @@ impl Game {
         origin: Zone,
         remaining: Vec<ObjectRef>,
         casts_remaining: Option<u16>,
+        spell_kinds: u16,
         paid: ResolutionPaidCast,
     ) {
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
+        self.offer_resolution_casts(ResolutionFreeCasts {
+            spell_kinds,
             paid: Some(paid),
-            casts_remaining,
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player,
-            remaining,
-        }));
-        self.state.pending = Pending::ResolutionCasts { player };
+            ..ResolutionFreeCasts::new(player, origin, remaining, casts_remaining)
+        });
     }
 
     pub(super) fn offer_exiled_search_result_free_cast(
@@ -1769,7 +1776,7 @@ impl Game {
         &mut self,
         player: Player,
         counter: CounterKind,
-        spell_kinds: u8,
+        spell_kinds: u16,
     ) {
         let objects = self
             .state
@@ -1796,7 +1803,7 @@ impl Game {
     pub(super) fn offer_remembered_exile_or_hand(
         &mut self,
         player: Player,
-        spell_kinds: u8,
+        spell_kinds: u16,
         maximum: u64,
     ) {
         let objects = self
@@ -1852,28 +1859,11 @@ impl Game {
         remaining_mana_value: Option<u64>,
         uncast_to_hand: bool,
     ) {
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
+        self.offer_resolution_casts(ResolutionFreeCasts {
             uncast_to_hand,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: Some(1),
-            pending_cast: None,
             remaining_mana_value,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player,
-            remaining,
-        }));
-        self.state.pending = Pending::ResolutionCasts { player };
+            ..ResolutionFreeCasts::new(player, origin, remaining, Some(1))
+        });
     }
 
     pub(super) fn offer_hand_free_cast(
@@ -1885,28 +1875,12 @@ impl Game {
     ) {
         let remaining = self.resolution_owned_cards(player, |zone| zone == Zone::Hand);
         // An empty choice still uses the same public resolution step.
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
+        self.offer_resolution_casts(ResolutionFreeCasts {
             permanent_type,
             permanent_spell_only,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: Some(1),
-            pending_cast: None,
             remaining_mana_value: u64::try_from(maximum).ok(),
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Hand,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player,
-            remaining,
-        }));
-        self.state.pending = Pending::ResolutionCasts { player };
+            ..ResolutionFreeCasts::new(player, Zone::Hand, remaining, Some(1))
+        });
     }
 
     fn resolution_owned_cards(
@@ -1943,7 +1917,7 @@ impl Game {
     pub(super) fn offer_hand_or_graveyard_free_casts(
         &mut self,
         player: Player,
-        spell_kinds: u8,
+        spell_kinds: u16,
         maximum_casts: u16,
         total_mana_value: u64,
         exile_on_graveyard: bool,
@@ -2105,7 +2079,7 @@ impl Game {
     pub(super) fn offer_paid_graveyard_cast(
         &mut self,
         item: &SpellView,
-        kinds: u8,
+        kinds: u16,
         exile_instants_sorceries: bool,
     ) {
         // Keep all exact cards: legality depends on the chosen face, not the
@@ -2118,42 +2092,20 @@ impl Game {
             .filter(|(_, o)| o.owner == item.controller && o.zone == Zone::Graveyard && o.is_card())
             .map(|(id, _)| self.object_ref(id as CardId))
             .collect();
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
+        self.offer_resolution_casts(ResolutionFreeCasts {
+            spell_kinds: kinds,
             paid: Some(ResolutionPaidCast {
-                generic_reduction: 0,
-                kinds,
                 exile_instants_sorceries,
-                bottom_on_graveyard: false,
-                spend_any_mana: false,
+                ..ResolutionPaidCast::default()
             }),
-            casts_remaining: Some(1),
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Graveyard,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player: item.controller,
-            remaining,
-        }));
-        self.state.pending = Pending::ResolutionCasts {
-            player: item.controller,
-        };
+            ..ResolutionFreeCasts::new(item.controller, Zone::Graveyard, remaining, Some(1))
+        });
     }
     pub(super) fn offer_graveyard_free_cast_then_exile(
         &mut self,
         player: Player,
         owners: impl IntoIterator<Item = Player>,
-        spell_kinds: u8,
+        spell_kinds: u16,
         maximum_mana_value: Option<u64>,
     ) -> bool {
         let owner_mask = owners
@@ -2216,34 +2168,16 @@ impl Game {
         if remaining.is_empty() {
             return false;
         }
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid,
-            casts_remaining: if remember {
-                Some(u16::try_from(remaining.len()).capacity("resolution cast quota"))
-            } else {
-                paid.map(|_| 1)
-            },
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Graveyard,
-            exile_on_graveyard,
-            allow_lands: false,
-            player: item.controller,
-            remaining,
-        }));
-        self.state.pending = Pending::ResolutionCasts {
-            player: item.controller,
+        let casts_remaining = if remember {
+            Some(u16::try_from(remaining.len()).capacity("resolution cast quota"))
+        } else {
+            paid.map(|_| 1)
         };
+        self.offer_resolution_casts(ResolutionFreeCasts {
+            paid,
+            exile_on_graveyard,
+            ..ResolutionFreeCasts::new(item.controller, Zone::Graveyard, remaining, casts_remaining)
+        });
         true
     }
     pub(super) fn exile_each_top_cast_free(&mut self, player: Player) {
@@ -2258,28 +2192,12 @@ impl Game {
             .map(|event| event.after)
             .collect();
         self.finish_zone_events(&events, &[]);
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: None,
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Exile,
-            exile_on_graveyard: false,
+        self.offer_resolution_casts(ResolutionFreeCasts::new(
             player,
+            Zone::Exile,
             remaining,
-            allow_lands: false,
-        }));
-        self.state.pending = Pending::ResolutionCasts { player };
+            None,
+        ));
     }
     pub(super) fn resolution_offer_spends_any_mana(&self, actor: Player, card: CardId) -> bool {
         self.state
@@ -2490,10 +2408,8 @@ impl Game {
             // A paid permission permits a card's alternative disguise cost.
             // Disguise is a creature spell with mana value zero regardless of
             // the printed face; free-cast permissions cannot pay this cost.
-            if free
-                .paid
-                .is_some_and(|paid| paid.kinds == u8::MAX || paid.kinds & 1 != 0)
-                && (free.spell_kinds == 0 || free.spell_kinds & 1 != 0)
+            if free.paid.is_some()
+                && free.allows_spell_kinds(crate::cards::CREATURE_KIND)
                 && !free.siege_transformed
                 && free.maximum_mana_value.is_none_or(|maximum| maximum > 0)
                 && (filter == CastFilter::Any || {
@@ -2525,14 +2441,11 @@ impl Game {
                     !card.is_land()
                         && matching_types.is_none_or(|shared| kinds & shared != 0)
                         && (filter == CastFilter::Any || qualifies(object, card, kinds))
-                        && (free.spell_kinds == 0 || kinds & u16::from(free.spell_kinds) != 0)
+                        && free.allows_spell_kinds(kinds)
                         && (!free.permanent_spell_only || CastFilter::Permanent.matches(card))
                         && free
                             .permanent_type
                             .is_none_or(|kind| kinds & kind.mask() != 0)
-                        && free.paid.is_none_or(|paid| {
-                            paid.kinds == u8::MAX || kinds & u16::from(paid.kinds) != 0
-                        })
                         && free
                             .maximum_mana_value
                             .is_none_or(|maximum| card.fixed_mana_value() < maximum)
@@ -2954,7 +2867,7 @@ impl Game {
         library: Player,
         amount: u128,
         maximum_mana_value: Option<u64>,
-        spell_kinds: u8,
+        spell_kinds: u16,
     ) -> bool {
         let ids = exile::top_library_cards(self, library, amount);
         let events = self.move_objects_raw(&ids, Zone::Exile);
@@ -2967,28 +2880,11 @@ impl Game {
         if remaining.is_empty() {
             return false;
         }
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
+        self.offer_resolution_casts(ResolutionFreeCasts {
             spell_kinds,
-            paid: None,
-            casts_remaining: None,
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
             maximum_mana_value,
-            origin: Zone::Exile,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player,
-            remaining,
-        }));
-        self.state.pending = Pending::ResolutionCasts { player };
+            ..ResolutionFreeCasts::new(player, Zone::Exile, remaining, None)
+        });
         true
     }
     pub(super) fn exile_target_top_cast_free(
@@ -3023,30 +2919,12 @@ impl Game {
             .map(|e| e.after)
             .collect();
         self.finish_zone_events(&events, &[]);
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: Some(maximum_casts),
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Exile,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player: item.controller,
+        self.offer_resolution_casts(ResolutionFreeCasts::new(
+            item.controller,
+            Zone::Exile,
             remaining,
-        }));
-        self.state.pending = Pending::ResolutionCasts {
-            player: item.controller,
-        };
+            Some(maximum_casts),
+        ));
         true
     }
 }

@@ -28,11 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::PLAYER,
-            min: 2,
-            max: 2,
-        }),
+        targets: TargetPlan::exactly(2, TargetRule::PLAYER),
         program: &[Instruction::Draw(
             PlayerSet::Targeted,
             AmountValue::Fixed(1),

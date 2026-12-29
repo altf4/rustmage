@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             once_per_turn: false,
             cycling: false,
             exhaust: false,
-            targets: TargetPlan::up_to(1, object(1 | 16)),
+            targets: TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
             program: &[
                 Instruction::Tap(Subject::Targets),
                 Instruction::PreventNextControllerUntap(Subject::Targets),

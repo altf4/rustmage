@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Elf"),
                 }),
-                TargetSpec {
-                    rule: TargetRule::in_your_graveyard(PERMANENT_KINDS),
-                    min: 1,
-                    max: 2,
-                },
+                TargetSpec::between(1, 2, TargetRule::in_your_graveyard(PERMANENT_KINDS)),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -32,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Elf"),
                 }),
-                TargetSpec::one(object(1 | 32)),
+                TargetSpec::one(object(CREATURE_KIND | ENCHANTMENT_KIND)),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -70,12 +66,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return one or two target permanent cards from your graveyard to your hand. Destroy target creature or enchantment.",
             targets: TargetPlan::Groups(&[
-                TargetSpec {
-                    rule: TargetRule::in_your_graveyard(PERMANENT_KINDS),
-                    min: 1,
-                    max: 2,
-                },
-                TargetSpec::one(object(1 | 32)),
+                TargetSpec::between(1, 2, TargetRule::in_your_graveyard(PERMANENT_KINDS)),
+                TargetSpec::one(object(CREATURE_KIND | ENCHANTMENT_KIND)),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -87,11 +79,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return one or two target permanent cards from your graveyard to your hand. Creatures target player controls get +3/+3 until end of turn. Untap them.",
             targets: TargetPlan::Groups(&[
-                TargetSpec {
-                    rule: TargetRule::in_your_graveyard(PERMANENT_KINDS),
-                    min: 1,
-                    max: 2,
-                },
+                TargetSpec::between(1, 2, TargetRule::in_your_graveyard(PERMANENT_KINDS)),
                 TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
@@ -108,7 +96,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target creature or enchantment. Creatures target player controls get +3/+3 until end of turn. Untap them.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(object(1 | 32)),
+                TargetSpec::one(object(CREATURE_KIND | ENCHANTMENT_KIND)),
                 TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[

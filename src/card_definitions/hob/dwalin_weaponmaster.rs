@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::ControlledBy {
                 players: PlayerSet::Controller,
-                kinds: 16,
+                kinds: ARTIFACT_KIND,
             },
             predicates: &[TargetPredicate::Subtype("Equipment")],
             effect: BattlefieldGroupEffect::AddCounters {

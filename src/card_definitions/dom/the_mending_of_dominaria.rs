@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::mill(PlayerSet::Controller, 2),
-                Instruction::may_return_from_graveyard(1),
+                Instruction::may_return_from_graveyard(CREATURE_KIND),
             ],
         },
         TriggeredAbility {
@@ -14,14 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::mill(PlayerSet::Controller, 2),
-                Instruction::may_return_from_graveyard(1),
+                Instruction::may_return_from_graveyard(CREATURE_KIND),
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ReturnOwnedGraveyardPermanentsOfKinds(2),
+                Instruction::ReturnOwnedGraveyardPermanentsOfKinds(LAND_KIND),
                 Instruction::ShuffleGraveyardIntoLibrary(PlayerSet::Controller),
             ],
         },

@@ -30,7 +30,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     mask: (1 << ChoiceColor::Red.index()) | (1 << ChoiceColor::Green.index()),
                     amount: 1,
                 }),
-                Instruction::GrantSpellsCastUncounterableThisTurn { kinds: 1 },
+                Instruction::GrantSpellsCastUncounterableThisTurn {
+                    kinds: CREATURE_KIND,
+                },
             ],
         ),
         loyalty(

@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
         ),
         targets: one(TargetRule::permanent(
-            16 | 32,
+            ARTIFACT_KIND | ENCHANTMENT_KIND,
             TargetRelation::DefendingPlayer,
         )),
         program: &[Instruction::DESTROY],

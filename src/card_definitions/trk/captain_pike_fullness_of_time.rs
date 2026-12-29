@@ -1,6 +1,6 @@
 // Oracle and pinned XMage reviewed. His characteristic-defining stats work in all zones.
 const LANDS: StatExpr = StatExpr {
-    value: StatValue::DistinctNames(CountFilter::controlled(2)),
+    value: StatValue::DistinctNames(CountFilter::controlled(LAND_KIND)),
     multiplier: 1,
     offset: 0,
 };

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SetControllerLifeToStarting,
             Instruction::PreventKindsUntapInPlayersNextStep {
                 players: PlayerSet::Controller,
-                kinds: 2,
+                kinds: LAND_KIND,
             },
         ],
     ),

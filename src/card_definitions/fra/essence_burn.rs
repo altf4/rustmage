@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &object(1 | PLANESWALKER_KIND),
+            base: &TargetRule::CREATURE_OR_PLANESWALKER,
             predicate: &TargetPredicate::Colors(20),
         }),
         &[Instruction::damage(5), Instruction::ExileIfDiesThisTurn],

@@ -1,4 +1,4 @@
-const GRAVEYARD_TARGET: TargetRule = TargetRule::in_your_graveyard(4 | 8);
+const GRAVEYARD_TARGET: TargetRule = TargetRule::in_your_graveyard(INSTANT_OR_SORCERY);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

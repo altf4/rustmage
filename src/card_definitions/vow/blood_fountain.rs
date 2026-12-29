@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::up_to(2, TargetRule::in_your_graveyard(1)),
+        targets: TargetPlan::up_to(2, TargetRule::in_your_graveyard(CREATURE_KIND)),
         program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY

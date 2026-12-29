@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Union(&[
             TargetRule::Filtered {
                 base: &GRAVE,
-                predicate: &TargetPredicate::Kinds(1),
+                predicate: &TargetPredicate::Kinds(CREATURE_KIND),
             },
             TargetRule::Filtered {
                 base: &GRAVE,

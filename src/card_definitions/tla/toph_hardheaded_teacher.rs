@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::in_your_graveyard(4 | 8)),
+            targets: one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
             program: &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Discard,
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: CastFilter::Any,
                 ordinal: None,
             },
-            targets: one(TargetRule::your_permanent(2)),
+            targets: one(TargetRule::your_permanent(LAND_KIND)),
             program: &[
                 Instruction::AnimateEarthbendTargets,
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),

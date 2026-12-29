@@ -1,4 +1,4 @@
-const PERMANENT: TargetRule = object(1 | 16);
+const PERMANENT: TargetRule = TargetRule::ARTIFACT_OR_CREATURE;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(

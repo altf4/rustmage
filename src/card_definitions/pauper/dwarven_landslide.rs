@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(2)),
+        one(TargetRule::LAND),
         &[
             Instruction::DESTROY,
             Instruction::IfKicked { skip: 2 },
@@ -14,9 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 0, 0, 1, 0, 0],
         }),
         kicked_targets: Some(TargetPlan::Groups(&[
-            TargetSpec::one(object(2)),
+            TargetSpec::one(TargetRule::LAND),
             TargetSpec::one(TargetRule::Grouped {
-                base: &object(2),
+                base: &TargetRule::LAND,
                 constraint: TargetGroupConstraint::OtherThanGroup(0),
             }),
         ])),

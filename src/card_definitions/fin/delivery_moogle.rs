@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::SearchRequiredLibraryAndOrGraveyardToHand(
             SearchFilter::KindsManaValue {
-                kinds: 16,
+                kinds: ARTIFACT_KIND,
                 minimum: 0,
                 maximum: 2,
             },

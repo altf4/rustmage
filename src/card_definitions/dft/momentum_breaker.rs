@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::OpponentSacrificeIfAbleElseDiscard {
-            any: &[CostMatch::Kinds(1), CostMatch::Subtype("Vehicle")],
+            any: &[
+                CostMatch::Kinds(CREATURE_KIND),
+                CostMatch::Subtype("Vehicle"),
+            ],
         }],
     }],
     activated: &[ActivatedAbility {

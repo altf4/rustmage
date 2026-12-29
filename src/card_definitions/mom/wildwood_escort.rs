@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::in_your_graveyard(1 | BATTLE_KIND)),
+        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND | BATTLE_KIND)),
         program: &[Instruction::RETURN_TO_HAND],
     }],
     extras: &CardExtras {

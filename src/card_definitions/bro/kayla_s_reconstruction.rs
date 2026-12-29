@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::ChosenX,
                 filter: LibrarySelectionFilter::AllOf(&[
-                    LibrarySelectionFilter::Kinds(17),
+                    LibrarySelectionFilter::Kinds(CREATURE_KIND | ARTIFACT_KIND),
                     LibrarySelectionFilter::ManaValueAtMost(3),
                 ]),
                 optional: true,

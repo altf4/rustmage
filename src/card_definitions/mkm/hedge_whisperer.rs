@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::your_permanent(2)),
+        targets: one(TargetRule::your_permanent(LAND_KIND)),
         program: &[Instruction::AnimateTargetsWhileSourceTapped {
             creature_types: &["Plant", "Boar"],
             colors: 1 << 4,

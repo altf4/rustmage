@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::LANDFALL,
         targets: one(TargetRule::Union(&[
             TargetRule::PLAYER,
-            object(PLANESWALKER_KIND),
+            TargetRule::PLANESWALKER,
         ])),
         program: &[Instruction::may(1), Instruction::damage(1)],
     }],

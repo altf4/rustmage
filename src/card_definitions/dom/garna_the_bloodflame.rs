@@ -13,7 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnOwnGraveyardKindsEnteredThisTurnToHand(1)],
+        program: &[Instruction::ReturnOwnGraveyardKindsEnteredThisTurnToHand(
+            CREATURE_KIND,
+        )],
     }],
     ..CardRules::EMPTY
 };

@@ -1,7 +1,7 @@
 const ISLAND_COUNT: StatExpr = StatExpr {
     value: StatValue::Count(CountFilter {
         subtype: Some("Island"),
-        ..CountFilter::controlled(2)
+        ..CountFilter::controlled(LAND_KIND)
     }),
     multiplier: 1,
     offset: 0,
@@ -23,7 +23,7 @@ const REDUCTION: SpellReduction = SpellReduction {
 };
 const FLOOD: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::SelfEnters,
-    targets: one(object(2)),
+    targets: one(TargetRule::LAND),
     program: &[
         Instruction::put_counters(Subject::Targets, CounterKind::Flood, 1),
         Instruction::AddBasicLandTypeWhileCounter {

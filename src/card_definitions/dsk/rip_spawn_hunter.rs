@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::DistinctPower,
                 filter: LibrarySelectionFilter::AnyOf(&[
-                    LibrarySelectionFilter::Kinds(1),
+                    LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     LibrarySelectionFilter::Subtype("Vehicle"),
                 ]),
                 optional: true,

@@ -57,7 +57,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: loyalty(0),
-            targets: one(object(1 | 16)),
+            targets: one(TargetRule::ARTIFACT_OR_CREATURE),
             program: &[
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,

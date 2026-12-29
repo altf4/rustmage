@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfAttacks,
             guard: StepGuard::at_most(
                 StatValue::NamedCount {
-                    filter: CountFilter::controlled(1),
+                    filter: CountFilter::controlled(CREATURE_KIND),
                     name: "Darkstar",
                 },
                 0,

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::tap_mana(
                 ManaRecipients::ControlledKindAndSubtype {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     subtype: "Human",
                 },
                 ManaProduction::SourceColors,

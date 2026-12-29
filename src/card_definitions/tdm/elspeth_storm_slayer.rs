@@ -60,7 +60,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             cost: loyalty(-3),
             targets: one(TargetRule::Object(ObjectTarget {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 min_mana: 3,
                 ..ObjectTarget::OPPONENTS
             })),

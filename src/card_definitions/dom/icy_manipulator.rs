@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: one(object(16 | 1 | 2)),
+        targets: one(object(CREATURE_KIND | LAND_KIND | ARTIFACT_KIND)),
         program: &[Instruction::Tap(Subject::Targets)],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

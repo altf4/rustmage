@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             turn: CostTurn::Any,
             guard: StepGuard::Always,
             amount: SpellReductionAmount::Stat {
-                value: StatValue::Count(CountFilter::in_your_graveyard(1)),
+                value: StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
                 factor: 1,
             },
         })],

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::HASTE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SURVIVAL,
-        targets: TargetPlan::up_to(1, TargetRule::your_permanent(2)),
+        targets: TargetPlan::up_to(1, TargetRule::your_permanent(LAND_KIND)),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
             Instruction::AnimateTargets(AnimationSpec {

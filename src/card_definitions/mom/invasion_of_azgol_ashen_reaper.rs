@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::sacrifice(
                 PlayerSet::Targeted,
                 SacrificeFilter {
-                    kinds: 1 | 64,
+                    kinds: CREATURE_KIND | PLANESWALKER_KIND,
                     ..SacrificeFilter::ANY
                 },
                 1,

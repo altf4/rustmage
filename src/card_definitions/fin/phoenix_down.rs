@@ -1,5 +1,5 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
-const PERMANENT: TargetRule = object(0);
+const PERMANENT: TargetRule = TargetRule::PERMANENT;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Return your target creature card with mana value 4 or less tapped.",
                 targets: one(TargetRule::Object(ObjectTarget {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     max_mana: 4,
                     ..ObjectTarget::YOUR_GRAVEYARD
                 })),

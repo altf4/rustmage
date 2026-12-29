@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::mill(PlayerSet::Each, 2),
             Instruction::CollectGraveyard,
             Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::Kinds(4 | 8 | 256),
+                filter: MilledFilter::Kinds(BATTLE_KIND | INSTANT_OR_SORCERY),
                 count: MilledCount::Range {
                     minimum: 0,
                     maximum: 1,

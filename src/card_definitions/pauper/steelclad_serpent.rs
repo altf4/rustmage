@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 unless: Some(StepGuard::at_least(
                     StatValue::Count(CountFilter {
                         other: true,
-                        ..CountFilter::controlled(16)
+                        ..CountFilter::controlled(ARTIFACT_KIND)
                     }),
                     1,
                 )),

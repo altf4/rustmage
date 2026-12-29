@@ -10,7 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::LookAtLibraryTops(PlayerSet::Controller),
             Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
-            Instruction::RevealTopTransformSourceIf(LibrarySelectionFilter::Kinds(4 | 8)),
+            Instruction::RevealTopTransformSourceIf(LibrarySelectionFilter::Kinds(
+                INSTANT_OR_SORCERY,
+            )),
         ],
     }],
     ..CardRules::EMPTY

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::OPPONENT),
         &[
             Instruction::RequirePlayersAttacksThisTurn(PlayerSet::Targeted),
-            Instruction::PreventKindsUntapInTargetPlayersNextStep(1),
+            Instruction::PreventKindsUntapInTargetPlayersNextStep(CREATURE_KIND),
         ],
     ),
     activated: &[ActivatedAbility {

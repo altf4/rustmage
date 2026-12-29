@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::tap_mana(
-            ManaRecipients::Controlled(2),
+            ManaRecipients::Controlled(LAND_KIND),
             ManaProduction::any_color(1),
         )],
     }],
@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::up_to(1, TargetRule::your_permanent(2)),
+            targets: TargetPlan::up_to(1, TargetRule::your_permanent(LAND_KIND)),
             program: &[Instruction::AnimateTargetsUntilNextTurn {
                 creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
                 base: (3, 3),

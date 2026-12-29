@@ -9,7 +9,7 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
     unless: None,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(0))),
+    effect: Effect::Aura(one(TargetRule::PERMANENT)),
     aura: Some(AURA),
     static_groups: &[StaticAbilityGroup {
         line: 1,

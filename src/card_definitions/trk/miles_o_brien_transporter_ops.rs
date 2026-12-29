@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(
                 1,
                 TargetRule::Object(ObjectTarget {
-                    kinds: 1 | 16,
+                    kinds: CREATURE_KIND | ARTIFACT_KIND,
                     other: true,
                     ..ObjectTarget::YOURS
                 }),

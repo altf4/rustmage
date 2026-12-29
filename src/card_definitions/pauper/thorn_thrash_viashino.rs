@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     extras: &CardExtras {
         devour: Some(DevourSpec {
-            kinds: 1,
+            kinds: CREATURE_KIND,
             counters_per_permanent: 2,
         }),
         ..CardExtras::EMPTY

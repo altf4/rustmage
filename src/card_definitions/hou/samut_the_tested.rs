@@ -30,11 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-2),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Any,
-                min: 1,
-                max: 2,
-            }),
+            targets: TargetPlan::between(1, 2, TargetRule::Any),
             program: &[Instruction::DamageDivided {
                 total: AmountValue::Fixed(2),
                 remember_creatures: false,
@@ -53,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::search(SearchSpec::to_battlefield(
-                SearchFilter::Kinds(1 | 64),
+                SearchFilter::Kinds(CREATURE_KIND | PLANESWALKER_KIND),
                 2,
                 false,
             ))],

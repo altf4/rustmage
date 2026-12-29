@@ -15,7 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ShuffleGraveyardIntoLibraryCount { excluded_kinds: 2 },
+            Instruction::ShuffleGraveyardIntoLibraryCount {
+                excluded_kinds: LAND_KIND,
+            },
             Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
         sorcery: false,

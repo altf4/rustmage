@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: one(object(16)),
+        targets: one(TargetRule::ARTIFACT),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::Charge,

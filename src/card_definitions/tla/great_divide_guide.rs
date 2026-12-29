@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::tap_mana(
             ManaRecipients::ControlledKindOrSubtype {
-                kinds: 2,
+                kinds: LAND_KIND,
                 subtype: "Ally",
             },
             ManaProduction::any_color(1),

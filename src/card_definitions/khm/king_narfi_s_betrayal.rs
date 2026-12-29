@@ -11,7 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::mill(PlayerSet::Each, 4),
                 Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::ExileOnePerGraveyardLinked { kinds: 1 | 64 },
+                    kind: EffectChoiceKind::ExileOnePerGraveyardLinked {
+                        kinds: CREATURE_KIND | PLANESWALKER_KIND,
+                    },
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::ANY,
                     amount: AmountValue::Fixed(0),

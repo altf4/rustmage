@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         line: 0,
         fragments: &[StaticAbilityFragment::ControlledActivationReduction {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             amount: ActivationReductionAmount::FirstArtifactActivation(2),
             leave_one_mana: false,
         }],
@@ -44,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-2),
                 ..ActivationCost::ZERO
             },
-            targets: one(object(16)),
+            targets: one(TargetRule::ARTIFACT),
             program: &[Instruction::AnimateTargetsWithBaseExceptSubtype {
                 spec: AnimationSpec {
                     artifact: true,

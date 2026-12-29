@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::CREATURES,
-            predicates: &[TargetPredicate::WithoutKinds(16)],
+            predicates: &[TargetPredicate::WithoutKinds(ARTIFACT_KIND)],
             effect: BattlefieldGroupEffect::Modify {
                 power: -1,
                 toughness: -1,

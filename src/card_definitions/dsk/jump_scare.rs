@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::AddCharacteristics {
                 subject: Subject::Targets,
                 addition: CharacteristicAddition {
-                    card_types: 1 | 32,
+                    card_types: CREATURE_KIND | ENCHANTMENT_KIND,
                     creature_types: &["Horror"],
                     colors: 0,
                     duration: AnimationDuration::EndOfTurn,

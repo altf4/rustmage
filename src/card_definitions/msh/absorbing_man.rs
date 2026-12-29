@@ -6,9 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(
             1,
             TargetRule::Union(&[
-                object(18),
+                object(LAND_KIND | ARTIFACT_KIND),
                 TargetRule::Filtered {
-                    base: &object(32),
+                    base: &TargetRule::ENCHANTMENT,
                     predicate: &TargetPredicate::WithoutSubtype("Aura"),
                 },
             ]),
@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 keywords: Keywords::VIGILANCE,
             },
-            add_kinds: 1,
+            add_kinds: CREATURE_KIND,
             base: Some((4, 4)),
             next_turn: true,
         })],

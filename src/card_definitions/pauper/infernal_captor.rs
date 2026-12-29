@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfExploits,
-            targets: one(object(1 | 16)),
+            targets: one(TargetRule::ARTIFACT_OR_CREATURE),
             program: &[
                 Instruction::GainControlUntilEndTurn,
                 Instruction::Untap(Subject::Targets),

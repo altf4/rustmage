@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::modal(&[
                 SpellMode {
                     text: "Exile target creature card from a graveyard.",
-                    targets: one(TargetRule::graveyard(1, TargetRelation::Any)),
+                    targets: one(TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),
                     program: &[
                         Instruction::ExileTargetsRemember,
                         Instruction::IfRememberedExileMatches {
@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     text: "Exile target noncreature card from a graveyard.",
                     targets: one(TargetRule::Filtered {
                         base: &TargetRule::graveyard(0, TargetRelation::Any),
-                        predicate: &TargetPredicate::WithoutKinds(1),
+                        predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
                     }),
                     program: &[
                         Instruction::ExileTargetsRemember,

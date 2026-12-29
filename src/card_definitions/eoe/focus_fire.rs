@@ -1,4 +1,4 @@
-const CONTROLLED_CREATURES: CountFilter = CountFilter::controlled(1);
+const CONTROLLED_CREATURES: CountFilter = CountFilter::controlled(CREATURE_KIND);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(

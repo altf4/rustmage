@@ -44,11 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::YOUR_CREATURE,
-            min: 1,
-            max: 2,
-        }),
+        targets: TargetPlan::between(1, 2, TargetRule::YOUR_CREATURE),
         program: &[Instruction::DistributeCounters {
             total: AmountValue::Fixed(2),
             kind: CounterKind::PlusOne,

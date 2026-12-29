@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         targets: one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
-            predicate: &TargetPredicate::Kinds(32),
+            predicate: &TargetPredicate::Kinds(ENCHANTMENT_KIND),
         }),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),

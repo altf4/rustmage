@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(object(2)),
+            targets: one(TargetRule::LAND),
             program: &[Instruction::DESTROY],
         },
         TriggeredAbility {

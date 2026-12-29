@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::up_to(1, object(1 | PLANESWALKER_KIND)),
+            targets: TargetPlan::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {
@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::IfResolvedStatAtLeast {
                     value: ResolvedStatValue::Stat(StatValue::Count(
-                        CountFilter::in_your_graveyard(16),
+                        CountFilter::in_your_graveyard(ARTIFACT_KIND),
                     )),
                     minimum: 1,
                     skip: 2,

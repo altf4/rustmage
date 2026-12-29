@@ -1,7 +1,7 @@
 const MOUNTAIN_BOOST: ScalingModifier = ScalingModifier::source(
     StatValue::Count(CountFilter {
         subtype: Some("Mountain"),
-        ..CountFilter::controlled(2)
+        ..CountFilter::controlled(LAND_KIND)
     }),
     1,
     1,

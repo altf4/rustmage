@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::TargetCostReduction(
             TargetSpellReduction {
-                rule: TargetRule::spell(4 | 8),
+                rule: TargetRule::spell(INSTANT_OR_SORCERY),
                 discount: ManaCost {
                     colored: [0, 1, 0, 0, 0, 0],
                     generic: 1,

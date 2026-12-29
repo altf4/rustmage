@@ -1,4 +1,4 @@
-const PERMANENT: TargetRule = object(0);
+const PERMANENT: TargetRule = TargetRule::PERMANENT;
 
 const fn animal(predicate: &'static TargetPredicate) -> TargetRule {
     TargetRule::Filtered {

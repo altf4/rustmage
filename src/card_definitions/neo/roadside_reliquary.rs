@@ -19,13 +19,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::IfResolvedStatAtLeast {
-                    value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(16))),
+                    value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(
+                        ARTIFACT_KIND,
+                    ))),
                     minimum: 1,
                     skip: 1,
                 },
                 Instruction::draw(1),
                 Instruction::IfResolvedStatAtLeast {
-                    value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(32))),
+                    value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(
+                        ENCHANTMENT_KIND,
+                    ))),
                     minimum: 1,
                     skip: 1,
                 },

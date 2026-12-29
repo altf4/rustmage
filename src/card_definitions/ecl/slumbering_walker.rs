@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::in_your_graveyard(1),
+                base: &TargetRule::in_your_graveyard(CREATURE_KIND),
                 predicate: &TargetPredicate::PowerAtMost(2),
             }),
             program: &[Instruction::return_targets(ReturnSpec::OWNER)],

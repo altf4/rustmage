@@ -1,11 +1,11 @@
 const STATS: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::Count(CountFilter::in_your_graveyard(1)),
+        value: StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
         multiplier: 1,
         offset: 0,
     }),
     toughness: Some(StatExpr {
-        value: StatValue::Count(CountFilter::in_your_graveyard(1)),
+        value: StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
         multiplier: 1,
         offset: 0,
     }),
@@ -23,13 +23,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::All,
-                filter: LibrarySelectionFilter::Kinds(1),
+                filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                 optional: false,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
             look: LibraryLook::UntilCount {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 amount: AmountValue::ChosenX,
             },
             destination: LibraryPickDestination::Graveyard,

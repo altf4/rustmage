@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::in_your_graveyard(4 | 8)),
+            targets: one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
             program: &[Instruction::may(1), Instruction::TopLibrary],
         },
     ],

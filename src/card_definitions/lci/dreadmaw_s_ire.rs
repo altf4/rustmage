@@ -16,7 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
-        targets: one(TargetRule::permanent(16, TargetRelation::DamagedPlayer)),
+        targets: one(TargetRule::permanent(
+            ARTIFACT_KIND,
+            TargetRelation::DamagedPlayer,
+        )),
         program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY

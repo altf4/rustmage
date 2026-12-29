@@ -23,7 +23,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 2,
             },
             targets: one(TargetRule::OPPONENT),
-            program: &[Instruction::RevealHandDiscard { excluded_kinds: 2 }],
+            program: &[Instruction::RevealHandDiscard {
+                excluded_kinds: LAND_KIND,
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEvokedEnters,

@@ -1,7 +1,7 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(97)),
+        one(object(CREATURE_KIND | ENCHANTMENT_KIND | PLANESWALKER_KIND)),
         &[Instruction::DestroyAndCreateForController {
             token: Card(5284),
             amount: 2,

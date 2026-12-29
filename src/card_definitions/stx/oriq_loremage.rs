@@ -17,7 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: false,
                 tapped: false,
             }),
-            Instruction::IfSearchedCardHasKinds { kinds: 12, skip: 1 },
+            Instruction::IfSearchedCardHasKinds {
+                kinds: INSTANT_OR_SORCERY,
+                skip: 1,
+            },
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
         cycling: false,

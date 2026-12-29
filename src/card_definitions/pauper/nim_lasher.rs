@@ -1,5 +1,5 @@
 const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
-    StatValue::Count(CountFilter::controlled(16)),
+    StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
     1,
     0,
 )];

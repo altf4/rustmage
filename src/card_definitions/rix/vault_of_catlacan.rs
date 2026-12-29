@@ -10,7 +10,7 @@ const ABILITY: ActivatedAbility = ActivatedAbility {
     once_per_turn: false,
     exhaust: false,
 };
-const ARTIFACTS: StatValue = StatValue::Count(CountFilter::controlled(16));
+const ARTIFACTS: StatValue = StatValue::Count(CountFilter::controlled(ARTIFACT_KIND));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[

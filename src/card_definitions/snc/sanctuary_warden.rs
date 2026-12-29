@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayRemoveCounterFromControlledPermanent {
-                bearer_kinds: 1 | 64,
+                bearer_kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 skip: 2,
             },
             Instruction::draw(1),

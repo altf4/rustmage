@@ -9,9 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AnyOf(&[
-                    LibrarySelectionFilter::Kinds(1),
+                    LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     LibrarySelectionFilter::AllOf(&[
-                        LibrarySelectionFilter::Kinds(64),
+                        LibrarySelectionFilter::Kinds(PLANESWALKER_KIND),
                         LibrarySelectionFilter::Subtype("Garruk"),
                     ]),
                 ]),

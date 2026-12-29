@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::up_to(3, TargetRule::in_your_graveyard(2)),
+            targets: TargetPlan::up_to(3, TargetRule::in_your_graveyard(LAND_KIND)),
             program: &[Instruction::RETURN_TO_HAND],
         },
     ],

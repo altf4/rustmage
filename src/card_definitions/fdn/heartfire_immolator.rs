@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(object(1 | PLANESWALKER_KIND)),
+        targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
         program: &[Instruction::Damage(AmountValue::SourcePower)],
         sorcery: false,
         once_per_turn: false,

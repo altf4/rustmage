@@ -4,7 +4,7 @@ const PLUS: ActivatedAbility = ActivatedAbility {
         loyalty: Some(2),
         ..ActivationCost::ZERO
     },
-    targets: TargetPlan::up_to(1, object(1 | 16)),
+    targets: TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
     program: &[Instruction::Untap(Subject::Targets)],
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,

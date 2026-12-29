@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::graveyard(1, TargetRelation::Any)),
+        targets: one(TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),
         program: &[
             Instruction::may(2),
             Instruction::EXILE,

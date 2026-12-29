@@ -1,6 +1,6 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
 const COPY_TARGET: TargetSpec = TargetSpec::one(TargetRule::Union(&[
-    TargetRule::spell(4 | 8),
+    TargetRule::spell(INSTANT_OR_SORCERY),
     TargetRule::ABILITY,
 ]));
 const REDIRECT_TARGET: TargetSpec = TargetSpec::one(TargetRule::SingleTargetStackObject);

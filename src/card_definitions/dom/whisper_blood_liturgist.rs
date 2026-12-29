@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::in_your_graveyard(1)),
+        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         once_per_turn: false,
         sorcery: false,
         exhaust: false,

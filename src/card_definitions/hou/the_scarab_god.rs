@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: false,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::graveyard(1, TargetRelation::Any)),
+        targets: one(TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),
         program: &[Instruction::ExileGraveyardTargetsCopyAsZombies {
             require_exile: false,
         }],

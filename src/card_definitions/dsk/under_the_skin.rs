@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::ManifestDread,
-            Instruction::may_return_from_graveyard(1 | 2 | 16 | 32 | 64 | 256),
+            Instruction::may_return_from_graveyard(PERMANENT_KINDS),
         ],
     ),
     ..CardRules::EMPTY

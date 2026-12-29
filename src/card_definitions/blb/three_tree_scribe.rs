@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
+            kinds: CREATURE_KIND,
             relation: CastRelation::You,
             subject: DepartureSubject::SelfOrOtherMatching,
             destinations: &[Zone::Hand, Zone::Library, Zone::Exile, Zone::Command],

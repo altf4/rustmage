@@ -4,7 +4,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const fn additional(kind: EffectChoiceKind, kinds: u8) -> AdditionalCost {
+const fn additional(kind: EffectChoiceKind, kinds: u16) -> AdditionalCost {
     AdditionalCost {
         kind,
         filter: SacrificeFilter {

@@ -1,7 +1,7 @@
 const POWER: DynamicStats = DynamicStats {
     power: Some(StatExpr {
         value: StatValue::Count(CountFilter {
-            exclude: 1 | 2,
+            exclude: CREATURE_KIND | LAND_KIND,
             ..CountFilter::in_your_graveyard(0)
         }),
         multiplier: 1,

@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
             CreatureFilter {
-                required_kinds: 32,
+                required_kinds: ENCHANTMENT_KIND,
                 ..CreatureFilter::YOURS
             },
             Keywords::DEATHTOUCH
@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::your_permanent(32),
+            base: &TargetRule::your_permanent(ENCHANTMENT_KIND),
             predicate: &TargetPredicate::WithoutSubtype("Aura"),
         }),
         program: &[Instruction::AnimateTargetsWithManaValueBase],

@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::permanent(
-                1 | PLANESWALKER_KIND,
+                CREATURE_KIND | PLANESWALKER_KIND,
                 TargetRelation::DamagedPlayer,
             )),
             program: &[Instruction::DESTROY],

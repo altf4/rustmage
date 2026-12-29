@@ -1,7 +1,7 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::up_to(3, object(2)),
+        TargetPlan::up_to(3, TargetRule::LAND),
         &[Instruction::PreventNextControllerUntap(Subject::Targets)],
     ),
     extras: &CardExtras {

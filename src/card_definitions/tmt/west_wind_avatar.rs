@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::FilteredCost {
                         action: CostAction::Sacrifice,
-                        any: &[CostMatch::Kinds(2), CostMatch::Token],
+                        any: &[CostMatch::Kinds(LAND_KIND), CostMatch::Token],
                     },
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::ANY,

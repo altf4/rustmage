@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::NONE,
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost::sacrifice(SacrificeFilter {
-            kinds: 33,
+            kinds: CREATURE_KIND | ENCHANTMENT_KIND,
             ..SacrificeFilter::ANY
         })),
         ..CardExtras::EMPTY

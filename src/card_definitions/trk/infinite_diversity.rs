@@ -1,6 +1,6 @@
 // Oracle and official Star Trek release notes; pinned XMage class is absent.
 const OWN_INSTANT_OR_SORCERY: TargetRule = TargetRule::Object(ObjectTarget {
-    kinds: 4 | 8,
+    kinds: INSTANT_OR_SORCERY,
     nonland: true,
     ..ObjectTarget::YOUR_GRAVEYARD
 });

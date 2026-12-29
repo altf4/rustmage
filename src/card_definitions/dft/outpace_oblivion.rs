@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::up_to(1, object(1 | PLANESWALKER_KIND)),
+        targets: TargetPlan::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
         program: &[Instruction::damage(5)],
     }],
     activated: &[ActivatedAbility {

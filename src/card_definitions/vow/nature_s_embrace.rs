@@ -1,5 +1,5 @@
 const ENCHANT: AuraSpec = AuraSpec {
-    kinds: 1 | 2,
+    kinds: CREATURE_KIND | LAND_KIND,
     relation: CastRelation::Any,
 };
 const GROUPS: &[StaticAbilityGroup] = &[
@@ -7,7 +7,7 @@ const GROUPS: &[StaticAbilityGroup] = &[
         line: 2,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::attached_mana(
-            2,
+            LAND_KIND,
             ManaProduction::any_color(2),
         )],
     },
@@ -27,7 +27,7 @@ const GROUPS: &[StaticAbilityGroup] = &[
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1 | 2))),
+    effect: Effect::Aura(one(object(CREATURE_KIND | LAND_KIND))),
     aura: Some(ENCHANT),
     static_groups: GROUPS,
     ..CardRules::EMPTY

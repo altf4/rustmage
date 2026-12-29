@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::OpponentSpellTargetBundleTax {
-            kinds: 1 | PLANESWALKER_KIND,
+            kinds: CREATURE_KIND | PLANESWALKER_KIND,
             generic: 2,
         }],
     }],

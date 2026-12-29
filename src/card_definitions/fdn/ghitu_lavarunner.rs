@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[
             StaticAbilityFragment::ScalingModifier(ScalingModifier::source(
                 StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter::in_your_graveyard(12)),
+                    value: &StatValue::Count(CountFilter::in_your_graveyard(INSTANT_OR_SORCERY)),
                     minimum: 2,
                 },
                 1,
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )),
             StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::HASTE).when(
                 StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter::in_your_graveyard(12)),
+                    value: &StatValue::Count(CountFilter::in_your_graveyard(INSTANT_OR_SORCERY)),
                     minimum: 2,
                 },
             )),

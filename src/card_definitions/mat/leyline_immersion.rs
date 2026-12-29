@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[
             StaticAbilityFragment::AttachmentTrigger(0),
             StaticAbilityFragment::attached_mana(
-                1,
+                CREATURE_KIND,
                 ManaProduction::Tagged {
                     production: &ManaProduction::Combination {
                         mask: 31,

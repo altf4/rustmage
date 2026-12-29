@@ -1,6 +1,6 @@
 const STUDIED: StatValue = StatValue::DistinctManaValuesWithCounter {
     filter: CountFilter {
-        exclude: 2,
+        exclude: LAND_KIND,
         ..CountFilter::exile(CastRelation::You, 0)
     },
     counter: CounterKind::Study,

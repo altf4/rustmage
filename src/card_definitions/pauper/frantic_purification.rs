@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(32)), &[Instruction::DESTROY]),
+    effect: Effect::Spell(one(TargetRule::ENCHANTMENT), &[Instruction::DESTROY]),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Madness,
         targets: TargetPlan::NONE,

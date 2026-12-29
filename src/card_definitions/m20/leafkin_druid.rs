@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: &StatValue::Sum(&[
                 StatValue::Fixed(1),
                 StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter::controlled(1)),
+                    value: &StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
                     minimum: 4,
                 },
             ]),

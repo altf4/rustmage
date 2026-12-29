@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::Groups(&[
             TargetSpec::up_to(1, TargetRule::CREATURE),
             TargetSpec::up_to(1, TargetRule::PLAYER),
-            TargetSpec::up_to(1, object(PLANESWALKER_KIND)),
+            TargetSpec::up_to(1, TargetRule::PLANESWALKER),
         ]),
         program: &[Instruction::DamageAllTargetsScaled(AmountValue::Fixed(2))],
     }],

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::create_tokens(Card(5266), 2),
             Instruction::GainLife(
                 PlayerSet::Controller,
-                AmountValue::Stat(StatValue::Count(CountFilter::controlled(1))),
+                AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
             ),
         ],
     ),

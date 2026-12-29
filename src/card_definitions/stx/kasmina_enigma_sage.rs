@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[
                 Instruction::CaptureSearchResult,
                 Instruction::SearchSharingSourceColor {
-                    kinds: 4 | 8,
+                    kinds: INSTANT_OR_SORCERY,
                     destination: SearchDestination::Exile,
                 },
                 Instruction::CastExiledSearchResultFreeUpTo(u64::MAX),

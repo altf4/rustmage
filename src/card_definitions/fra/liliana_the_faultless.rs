@@ -2,7 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::other_enters_you(EntryPredicate::kinds(1 | PLANESWALKER_KIND)),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::kinds(
+            CREATURE_KIND | PLANESWALKER_KIND,
+        )),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],
@@ -26,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: one(TargetRule::Object(ObjectTarget {
-            kinds: 1 | PLANESWALKER_KIND,
+            kinds: CREATURE_KIND | PLANESWALKER_KIND,
             other: true,
             ..ObjectTarget::YOURS
         })),

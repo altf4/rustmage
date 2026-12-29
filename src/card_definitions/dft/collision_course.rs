@@ -1,5 +1,5 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
-const CREATURES: CountFilter = CountFilter::controlled(1);
+const CREATURES: CountFilter = CountFilter::controlled(CREATURE_KIND);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Destroy target artifact",
-            targets: one(object(16)),
+            targets: one(TargetRule::ARTIFACT),
             program: &[Instruction::DESTROY],
         },
     ]),

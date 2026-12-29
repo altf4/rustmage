@@ -1,6 +1,6 @@
 const FUNGI: CountFilter = CountFilter {
     subtype: Some("Fungus"),
-    ..CountFilter::controlled(1)
+    ..CountFilter::controlled(CREATURE_KIND)
 };
 const SAPROLINGS: CountFilter = CountFilter {
     subtype: Some("Saproling"),

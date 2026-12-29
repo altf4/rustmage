@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::mill(PlayerSet::Controller, 5),
-            Instruction::may_recover_milled(MilledFilter::Kinds(32)),
+            Instruction::may_recover_milled(MilledFilter::Kinds(ENCHANTMENT_KIND)),
         ],
     }],
     activated: &[ActivatedAbility {

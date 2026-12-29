@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         cycling: false,
         targets: one(TargetRule::Object(ObjectTarget {
-            kinds: 3,
+            kinds: CREATURE_KIND | LAND_KIND,
             other: true,
             ..ObjectTarget::YOURS
         })),

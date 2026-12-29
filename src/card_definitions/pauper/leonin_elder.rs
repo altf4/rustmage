@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::Enters {
             relation: CastRelation::Any,
             other: false,
-            predicate: EntryPredicate::kinds(16),
+            predicate: EntryPredicate::kinds(ARTIFACT_KIND),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::may(1), Instruction::gain_life(1)],

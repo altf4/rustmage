@@ -25,14 +25,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sorcery: true,
             targets: one(TargetRule::Union(&[
                 TargetRule::OPPONENT,
-                object(PLANESWALKER_KIND),
+                TargetRule::PLANESWALKER,
             ])),
             program: &[Instruction::DamageTargetAndPermanents {
                 target_group: 0,
                 player_group: 0,
                 target_amount: 1,
                 permanent_amount: 1,
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 excluded_kinds: 0,
             }],
             ..ABILITY

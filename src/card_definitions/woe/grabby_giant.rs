@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 2,
             alternatives: &[],
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                kinds: 18,
+                kinds: LAND_KIND | ARTIFACT_KIND,
                 ..SacrificeFilter::ANY
             })),
             mana_component: true,

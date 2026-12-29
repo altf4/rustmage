@@ -5,7 +5,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::at_least(
         StatValue::Count(CountFilter {
-            exclude: 2,
+            exclude: LAND_KIND,
             ..CountFilter::battlefield(CastRelation::Any, 0)
         }),
         10,

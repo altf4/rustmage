@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
                 TargetRule::Union(&[
                     TargetRule::OTHER_CREATURE,
-                    TargetRule::graveyard(1, TargetRelation::Any),
+                    TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any),
                 ]),
             ),
             program: &[Instruction::EXILE_LINKED],

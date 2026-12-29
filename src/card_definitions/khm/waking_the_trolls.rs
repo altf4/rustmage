@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: one(object(2)),
+            targets: one(TargetRule::LAND),
             program: &[Instruction::DESTROY],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: one(TargetRule::graveyard(2, TargetRelation::Any)),
+            targets: one(TargetRule::graveyard(LAND_KIND, TargetRelation::Any)),
             program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
         },
         TriggeredAbility {

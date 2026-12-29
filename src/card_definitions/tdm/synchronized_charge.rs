@@ -1,11 +1,7 @@
 // Source-audited direct typed definition; see paired provenance.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::YOUR_CREATURE,
-            min: 1,
-            max: 2,
-        }),
+        TargetPlan::between(1, 2, TargetRule::YOUR_CREATURE),
         &[
             Instruction::DistributeCounters {
                 total: AmountValue::Fixed(2),

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::All,
                 filter: LibrarySelectionFilter::AllOf(&[
-                    LibrarySelectionFilter::Kinds(1),
+                    LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     LibrarySelectionFilter::Subtype("Dinosaur"),
                 ]),
                 optional: true,

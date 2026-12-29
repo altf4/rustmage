@@ -6,7 +6,7 @@ const MAULING_DISCOUNT: SpellReduction = SpellReduction {
     guard: StepGuard::at_most(
         StatValue::Count(CountFilter {
             basic: true,
-            ..CountFilter::battlefield(CastRelation::Opponent, 2)
+            ..CountFilter::battlefield(CastRelation::Opponent, LAND_KIND)
         }),
         0,
     ),

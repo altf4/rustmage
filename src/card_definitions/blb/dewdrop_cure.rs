@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::up_to(
             2,
             TargetRule::Object(ObjectTarget {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 max_mana: 2,
                 ..ObjectTarget::YOUR_GRAVEYARD
             }),
@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 promised_targets: TargetPlan::up_to(
                     3,
                     TargetRule::Object(ObjectTarget {
-                        kinds: 1,
+                        kinds: CREATURE_KIND,
                         max_mana: 2,
                         ..ObjectTarget::YOUR_GRAVEYARD
                     }),

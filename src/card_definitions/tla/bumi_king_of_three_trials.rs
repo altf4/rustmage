@@ -1,6 +1,6 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
-const LAND: TargetSpec = TargetSpec::one(TargetRule::your_permanent(2));
+const LAND: TargetSpec = TargetSpec::one(TargetRule::your_permanent(LAND_KIND));
 const COUNTERS: Instruction = Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 3);
 const SCRY: Instruction = Instruction::ArrangeLibrary {
     player: PlayerSet::Targeted,

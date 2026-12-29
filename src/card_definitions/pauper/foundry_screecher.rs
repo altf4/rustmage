@@ -1,6 +1,6 @@
 const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
     StatValue::AtLeast {
-        value: &StatValue::Count(CountFilter::controlled(16)),
+        value: &StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
         minimum: 1,
     },
     1,

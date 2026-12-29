@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(1)),
+        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(CREATURE_KIND)),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),

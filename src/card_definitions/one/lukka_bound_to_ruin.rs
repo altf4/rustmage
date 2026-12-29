@@ -48,7 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-4),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::up_to(usize::MAX, object(1 | PLANESWALKER_KIND)),
+            targets: TargetPlan::up_to(usize::MAX, TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[Instruction::DamageDivided {
                 total: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
                 remember_creatures: false,

@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
-            TargetRule::in_your_graveyard(4 | 8),
+            TargetRule::in_your_graveyard(INSTANT_OR_SORCERY),
             TargetRule::OwnedExileWithFlashback,
         ])),
         &[

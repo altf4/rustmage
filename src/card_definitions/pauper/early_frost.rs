@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::up_to(3, object(2)),
+        TargetPlan::up_to(3, TargetRule::LAND),
         &[Instruction::Tap(Subject::Targets)],
     ),
     ..CardRules::EMPTY

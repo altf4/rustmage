@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::in_your_graveyard(32),
+            base: &TargetRule::in_your_graveyard(ENCHANTMENT_KIND),
             predicate: &TargetPredicate::WithoutSubtype("God"),
         }),
         program: &[Instruction::RETURN_TO_HAND],

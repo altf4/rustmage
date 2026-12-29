@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Boros Charm deals 4 damage to target player or planeswalker.",
             targets: one(TargetRule::Union(&[
                 TargetRule::PLAYER,
-                object(PLANESWALKER_KIND),
+                TargetRule::PLANESWALKER,
             ])),
             program: &[Instruction::damage(4)],
         },

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 token: Card(5245),
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     cards_only: true,
-                    ..CountFilter::controlled(1)
+                    ..CountFilter::controlled(CREATURE_KIND)
                 })),
                 tapped: false,
             }],

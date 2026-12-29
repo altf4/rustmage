@@ -1,5 +1,5 @@
 const SMALL_CREATURE_OR_WALKER: TargetRule = TargetRule::Object(ObjectTarget {
-    kinds: 1 | PLANESWALKER_KIND,
+    kinds: CREATURE_KIND | PLANESWALKER_KIND,
     max_mana: 2,
     ..ObjectTarget::ANY
 });
@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 0, 1, 0, 0, 0],
             generic: 2,
         }),
-        kicked_targets: Some(one(object(1 | PLANESWALKER_KIND))),
+        kicked_targets: Some(one(TargetRule::CREATURE_OR_PLANESWALKER)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

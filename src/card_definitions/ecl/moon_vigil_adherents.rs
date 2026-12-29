@@ -17,8 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ScalingModifier(
             ScalingModifier::source(
                 StatValue::Sum(&[
-                    StatValue::Count(CountFilter::controlled(1)),
-                    StatValue::Count(CountFilter::in_your_graveyard(1)),
+                    StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
+                    StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
                 ]),
                 1,
                 1,

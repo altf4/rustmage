@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Dispel Magic",
-                targets: one(object(32)),
+                targets: one(TargetRule::ENCHANTMENT),
                 program: &[Instruction::DESTROY],
             },
             SpellMode {

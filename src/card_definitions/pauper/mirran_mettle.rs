@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[
             Instruction::If {
-                guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(16)), 3),
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
+                    3,
+                ),
                 skip: 2,
             },
             Instruction::grow(Subject::Targets, 4, 4),

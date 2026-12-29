@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::PutControlledPermanentCounterBatch(&[(
             ControlledPermanentFilter {
-                all_kinds: 1,
+                all_kinds: CREATURE_KIND,
                 ..ControlledPermanentFilter::ANY
             },
             CounterKind::PlusOne,

@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::Grow {
             subject: Subject::Source,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(32))),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(ENCHANTMENT_KIND))),
             power: 1,
             toughness: 1,
         }],

@@ -9,11 +9,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 KeywordGrant::source(Keywords::TRAMPLE).when(StatValue::CountUnion(&[
                     CountFilter {
                         subtype: Some("Desert"),
-                        ..CountFilter::controlled(2)
+                        ..CountFilter::controlled(LAND_KIND)
                     },
                     CountFilter {
                         subtype: Some("Desert"),
-                        ..CountFilter::in_your_graveyard(2)
+                        ..CountFilter::in_your_graveyard(LAND_KIND)
                     },
                 ])),
             )],
@@ -27,11 +27,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         value: &StatValue::CountUnion(&[
                             CountFilter {
                                 subtype: Some("Desert"),
-                                ..CountFilter::controlled(2)
+                                ..CountFilter::controlled(LAND_KIND)
                             },
                             CountFilter {
                                 subtype: Some("Desert"),
-                                ..CountFilter::in_your_graveyard(2)
+                                ..CountFilter::in_your_graveyard(LAND_KIND)
                             },
                         ]),
                         minimum: 1,

@@ -8,7 +8,7 @@ const fn loyalty(amount: i32) -> ActivationCost {
 const COLORED_PERMANENT: TargetSpec = TargetSpec::up_to(
     1,
     TargetRule::Filtered {
-        base: &object(0),
+        base: &TargetRule::PERMANENT,
         predicate: &TargetPredicate::Colors(1 | 2 | 4 | 8 | 16),
     },
 );

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         program: &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::Count(
-                CountFilter::controlled(16),
+                CountFilter::controlled(ARTIFACT_KIND),
             ))),
             Instruction::Grow {
                 subject: Subject::Targets,

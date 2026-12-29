@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: Some(2),
         },
         targets: one(TargetRule::Filtered {
-            base: &object(0),
+            base: &TargetRule::PERMANENT,
             predicate: &TargetPredicate::Subtype("Detective"),
         }),
         program: &[Instruction::cannot_be_blocked(Subject::Targets)],

@@ -1,5 +1,5 @@
 // Directly authored from pinned Oracle and XMage sources; admission awaits rules tests.
-const ARTIFACTS: CountFilter = CountFilter::controlled(16);
+const ARTIFACTS: CountFilter = CountFilter::controlled(ARTIFACT_KIND);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::HASTE,

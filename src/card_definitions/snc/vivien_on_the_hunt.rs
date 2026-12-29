@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     1,
                 ),
                 Instruction::SearchSacrificedManaValue {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     increment: 1,
                 },
             ],
@@ -41,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[
                 Instruction::mill(PlayerSet::Controller, 5),
                 Instruction::SelectMilled(MilledSelectionSpec {
-                    filter: MilledFilter::Kinds(1),
+                    filter: MilledFilter::Kinds(CREATURE_KIND),
                     count: MilledCount::Range {
                         minimum: 0,
                         maximum: 5,

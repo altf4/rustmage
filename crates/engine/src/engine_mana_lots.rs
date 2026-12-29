@@ -6,11 +6,9 @@ use super::*;
 pub(super) fn is_zero(amount: &u64) -> bool {
     *amount == 0
 }
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-const CREATURE_KIND: u16 = 1;
 use crate::cards::{
-    ChoiceColor, ColorCount, CreatureType, ManaQuality, ManaRestriction, ManaRetention,
-    ManaSpellBonus, StaticAbilityFragment,
+    CREATURE_KIND, ChoiceColor, ColorCount, CreatureType, ManaQuality, ManaRestriction,
+    ManaRetention, ManaSpellBonus, StaticAbilityFragment,
 };
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

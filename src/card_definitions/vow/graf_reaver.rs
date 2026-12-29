@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfExploits,
-            targets: one(object(PLANESWALKER_KIND)),
+            targets: one(TargetRule::PLANESWALKER),
             program: &[Instruction::DESTROY],
         },
         TriggeredAbility {

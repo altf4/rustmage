@@ -6,7 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cycling: false,
-        targets: one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
+        targets: one(TargetRule::opposing_permanent(
+            CREATURE_KIND | PLANESWALKER_KIND,
+        )),
         once_per_turn: false,
         sorcery: false,
         cost: ActivationCost {

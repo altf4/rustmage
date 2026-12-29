@@ -3,16 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Exile target creature or planeswalker.",
-            targets: one(object(1 | PLANESWALKER_KIND)),
+            targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Return one or two target creature and/or planeswalker cards from your graveyard to your hand.",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::in_your_graveyard(1 | PLANESWALKER_KIND),
-                min: 1,
-                max: 2,
-            }),
+            targets: TargetPlan::between(
+                1,
+                2,
+                TargetRule::in_your_graveyard(CREATURE_KIND | PLANESWALKER_KIND),
+            ),
             program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {

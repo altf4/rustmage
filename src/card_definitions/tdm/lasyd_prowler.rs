@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::PutCounters {
             subject: Subject::Targets,
             kind: CounterKind::PlusOne,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(2))),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(LAND_KIND))),
         }],
         sorcery: true,
         once_per_turn: false,

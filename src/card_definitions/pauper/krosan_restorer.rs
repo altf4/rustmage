@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(object(2)),
+            targets: one(TargetRule::LAND),
             program: &[Instruction::Untap(Subject::Targets)],
             once_per_turn: false,
             sorcery: false,
@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::up_to(3, object(2)),
+            targets: TargetPlan::up_to(3, TargetRule::LAND),
             program: &[Instruction::Untap(Subject::Targets)],
             once_per_turn: false,
             sorcery: false,

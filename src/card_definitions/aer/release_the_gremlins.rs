@@ -1,7 +1,7 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::up_to(usize::MAX, object(16)),
+        TargetPlan::up_to(usize::MAX, TargetRule::ARTIFACT),
         &[
             Instruction::TargetsExactlyX,
             Instruction::DESTROY,

@@ -1,14 +1,14 @@
 // Direct Oracle and pinned XMage rules; gated pending validation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Union(&[
-        object(16),
+        TargetRule::ARTIFACT,
         TargetRule::Filtered {
-            base: &object(32),
+            base: &TargetRule::ENCHANTMENT,
             predicate: &TargetPredicate::WithoutSubtype("Aura"),
         },
     ]))),
     aura: Some(AuraSpec {
-        kinds: 16 | 32,
+        kinds: ARTIFACT_KIND | ENCHANTMENT_KIND,
         relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {

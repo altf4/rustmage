@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
-            guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(1)), 1),
+            guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(CREATURE_KIND)), 1),
             event: &TriggerCondition::SelfCast,
         },
         targets: TargetPlan::NONE,

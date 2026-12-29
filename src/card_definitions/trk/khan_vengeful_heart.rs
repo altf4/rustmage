@@ -1,6 +1,6 @@
 // Oracle and official Star Trek release notes; no pinned XMage class exists.
 const MATERIAL: SacrificeFilter = SacrificeFilter {
-    kinds: 17,
+    kinds: CREATURE_KIND | ARTIFACT_KIND,
     ..SacrificeFilter::OTHER_CREATURE
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {

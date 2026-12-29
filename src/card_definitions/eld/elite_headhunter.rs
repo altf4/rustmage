@@ -45,13 +45,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Sacrifice,
-                    any: &[CostMatch::OtherKinds(1), CostMatch::Kinds(16)],
+                    any: &[
+                        CostMatch::OtherKinds(CREATURE_KIND),
+                        CostMatch::Kinds(ARTIFACT_KIND),
+                    ],
                 },
                 filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(object(1 | PLANESWALKER_KIND)),
+        targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
         program: &[Instruction::damage(2)],
         sorcery: false,
         once_per_turn: false,

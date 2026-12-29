@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::Count(CountFilter {
                     subtype: Some("Desert"),
-                    ..CountFilter::controlled(2)
+                    ..CountFilter::controlled(LAND_KIND)
                 })),
                 minimum: 3,
                 skip: 1,

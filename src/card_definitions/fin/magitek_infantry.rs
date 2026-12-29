@@ -46,7 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 StatValue::AtLeast {
                     value: &StatValue::Count(CountFilter {
                         other: true,
-                        ..CountFilter::controlled(16)
+                        ..CountFilter::controlled(ARTIFACT_KIND)
                     }),
                     minimum: 1,
                 },

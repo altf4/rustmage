@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-            targets: TargetPlan::up_to(1, TargetRule::your_permanent(2)),
+            targets: TargetPlan::up_to(1, TargetRule::your_permanent(LAND_KIND)),
             program: &[Instruction::AnimateTargetsScaled {
                 creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
                 colors: 2 | 16,
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::Creatures {
                     filter: CreatureFilter::YOURS,
-                    qualification: DamageQualification::AllKinds(2),
+                    qualification: DamageQualification::AllKinds(LAND_KIND),
                 },
                 combat_only: true,
                 opponent_only: false,

@@ -1,5 +1,5 @@
 // Direct typed behavior from the complete pinned Oracle and XMage sources.
-const LAND: TargetPlan = one(object(2));
+const LAND: TargetPlan = one(TargetRule::LAND);
 const SWEEP: Instruction =
     Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(3));
 const SEARCH: Instruction = Instruction::SearchFor {

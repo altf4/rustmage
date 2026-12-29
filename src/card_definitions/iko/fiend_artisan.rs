@@ -1,5 +1,8 @@
-const GRAVEYARD: ScalingModifier =
-    ScalingModifier::source(StatValue::Count(CountFilter::in_your_graveyard(1)), 1, 1);
+const GRAVEYARD: ScalingModifier = ScalingModifier::source(
+    StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
+    1,
+    1,
+);
 const BLACK: Mana = [0, 0, 1, 0, 0, 0];
 const GREEN: Mana = [0, 0, 0, 0, 1, 0];
 

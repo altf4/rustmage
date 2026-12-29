@@ -2,7 +2,7 @@ const AFFINITY: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Count(CountFilter::controlled(64)),
+        value: StatValue::Count(CountFilter::controlled(PLANESWALKER_KIND)),
         factor: 1,
     },
     turn: CostTurn::Any,

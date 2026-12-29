@@ -13,7 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kicker_additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::FilteredCost {
                 action: CostAction::Sacrifice,
-                any: &[CostMatch::Kinds(16), CostMatch::Subtype("Goblin")],
+                any: &[
+                    CostMatch::Kinds(ARTIFACT_KIND),
+                    CostMatch::Subtype("Goblin"),
+                ],
             },
             filter: SacrificeFilter::ANY,
         }),
@@ -21,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::CREATURE),
             TargetSpec::one(TargetRule::Union(&[
                 TargetRule::PLAYER,
-                object(PLANESWALKER_KIND),
+                TargetRule::PLANESWALKER,
             ])),
         ])),
         ..CardExtras::EMPTY

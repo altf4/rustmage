@@ -5,7 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(1)],
+            fragments: &[
+                StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(CREATURE_KIND),
+            ],
         },
         StaticAbilityGroup {
             line: 1,

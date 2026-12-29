@@ -1,4 +1,4 @@
-const LANDS: CountFilter = CountFilter::controlled(2);
+const LANDS: CountFilter = CountFilter::controlled(LAND_KIND);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),

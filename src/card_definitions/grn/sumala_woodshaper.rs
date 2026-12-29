@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             LibraryLook::Fixed(4),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Kinds(1 | 32),
+                filter: LibrarySelectionFilter::Kinds(CREATURE_KIND | ENCHANTMENT_KIND),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,

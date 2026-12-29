@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(one(TargetRule::Any), &[Instruction::damage(4)]),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost::sacrifice(SacrificeFilter {
-            kinds: 1 | PLANESWALKER_KIND as u8,
+            kinds: CREATURE_KIND | PLANESWALKER_KIND,
             ..SacrificeFilter::ANY
         })),
         ..CardExtras::EMPTY

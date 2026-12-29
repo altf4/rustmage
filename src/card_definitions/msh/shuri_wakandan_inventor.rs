@@ -11,7 +11,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     first_layer: AbilityLayer::Rule,
     fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
-const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::your_permanent(16));
+const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::your_permanent(ARTIFACT_KIND));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     static_groups: GROUPS,

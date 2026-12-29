@@ -1,7 +1,7 @@
 // Pinned Oracle and XMage: layer-7a power counts controlled artifact creatures in every zone.
 const STATS: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::CountAllKinds(CountFilter::controlled(1 | 16)),
+        value: StatValue::CountAllKinds(CountFilter::controlled(CREATURE_KIND | ARTIFACT_KIND)),
         multiplier: 1,
         offset: 0,
     }),

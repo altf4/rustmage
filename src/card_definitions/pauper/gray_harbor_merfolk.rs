@@ -1,5 +1,5 @@
 const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
-    StatValue::ControlsCommanderOfKinds(65),
+    StatValue::ControlsCommanderOfKinds(CREATURE_KIND | PLANESWALKER_KIND),
     2,
     0,
 )];

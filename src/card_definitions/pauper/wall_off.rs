@@ -2,7 +2,10 @@ const DISCOUNT: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Count(CountFilter::battlefield(CastRelation::Opponent, 1)),
+        value: StatValue::Count(CountFilter::battlefield(
+            CastRelation::Opponent,
+            CREATURE_KIND,
+        )),
         factor: 1,
     },
     turn: CostTurn::Any,

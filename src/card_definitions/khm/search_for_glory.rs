@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SearchFilter::AnyOf(&[
                     SearchFilter::AllOf(&[
                         SearchFilter::Snow,
-                        SearchFilter::Kinds(1 | 2 | 16 | 32 | 64 | 256),
+                        SearchFilter::Kinds(PERMANENT_KINDS),
                     ]),
                     SearchFilter::Legendary,
                     SearchFilter::Subtype("Saga"),

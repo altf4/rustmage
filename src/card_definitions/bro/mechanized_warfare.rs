@@ -1,6 +1,6 @@
 const INCREASE: ReplacementSpec = ReplacementSpec::ControlledColorOrKindDamageToOpponentPlus {
     colors: 8,
-    kinds: 16,
+    kinds: ARTIFACT_KIND,
     amount: 1,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {

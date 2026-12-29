@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AttachedForbiddenBlocker(&[
             TargetPredicate::WithoutColors(1),
-            TargetPredicate::WithoutKinds(16),
+            TargetPredicate::WithoutKinds(ARTIFACT_KIND),
         ])],
     }],
 

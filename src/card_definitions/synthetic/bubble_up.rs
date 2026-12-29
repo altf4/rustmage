@@ -1,7 +1,7 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::in_your_graveyard(4 | 8)),
+        one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
         &[Instruction::TopLibrary],
     ),
     triggers: &[],

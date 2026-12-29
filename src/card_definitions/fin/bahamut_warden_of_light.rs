@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: one(object(0)),
+            targets: one(TargetRule::PERMANENT),
             program: &[
                 Instruction::DESTROY,
                 Instruction::ExileBattlefieldSourceReturn {

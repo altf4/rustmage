@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::mill(PlayerSet::Controller, 4),
             Instruction::may_recover_milled(MilledFilter::KindsOrSubtype {
-                kinds: 32,
+                kinds: ENCHANTMENT_KIND,
                 subtype: "Hero",
             }),
         ],

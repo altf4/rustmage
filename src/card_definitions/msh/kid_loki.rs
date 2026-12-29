@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::PlusOnePlacedKeywords {
-            filter: CountFilter::controlled(1),
+            filter: CountFilter::controlled(CREATURE_KIND),
             keywords: Keywords::HEXPROOF,
         }],
     }],

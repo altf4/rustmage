@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(2))),
+    effect: Effect::Aura(one(TargetRule::LAND)),
     aura: Some(AuraSpec::LAND),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 2,
+            kinds: LAND_KIND,
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::DIES
         }),
@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::AttachedCharacteristics(
                 &AttachedCharacteristics {
                     name: None,
-                    form: PermanentForm::AddCardTypes(1),
+                    form: PermanentForm::AddCardTypes(CREATURE_KIND),
                     creature_types: &["Elemental"],
                     colors: &[ChoiceColor::Blue],
                     base: Some((2, 2)),

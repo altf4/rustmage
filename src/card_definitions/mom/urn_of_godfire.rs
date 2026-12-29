@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(object(1 | 32)),
+            targets: one(object(CREATURE_KIND | ENCHANTMENT_KIND)),
             program: &[Instruction::DESTROY],
             ..ACTIVATION
         },

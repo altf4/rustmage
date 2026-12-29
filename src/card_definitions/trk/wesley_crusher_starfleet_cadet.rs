@@ -3,10 +3,10 @@
 const COUNTER: TargetRule = TargetRule::Spell {
     controller: CastRelation::Any,
     kinds: 0,
-    excluded: 1,
+    excluded: CREATURE_KIND,
 };
 const SMALL: TargetRule = TargetRule::Object(ObjectTarget {
-    kinds: 1,
+    kinds: CREATURE_KIND,
     max_mana: 2,
     ..ObjectTarget::ANY
 });

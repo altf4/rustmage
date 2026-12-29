@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             effect: LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(1),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: None,
             },
             ability: 0,
-            kinds: 1,
+            kinds: CREATURE_KIND,
         }],
     ),
     triggers: &[TriggeredAbility {

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetRule::Union(&[
                 TargetRule::CREATURE,
                 TargetRule::Filtered {
-                    base: &TargetRule::graveyard(1, TargetRelation::Any),
+                    base: &TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any),
                     predicate: &TargetPredicate::Nontoken,
                 },
             ]),

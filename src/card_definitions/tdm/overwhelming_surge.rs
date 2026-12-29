@@ -9,8 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target noncreature artifact.",
             targets: one(TargetRule::Filtered {
-                base: &object(16),
-                predicate: &TargetPredicate::WithoutKinds(1),
+                base: &TargetRule::ARTIFACT,
+                predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
             }),
             program: &[Instruction::DESTROY],
         },
@@ -19,8 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::CREATURE),
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &object(16),
-                    predicate: &TargetPredicate::WithoutKinds(1),
+                    base: &TargetRule::ARTIFACT,
+                    predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
                 }),
             ]),
             program: &[

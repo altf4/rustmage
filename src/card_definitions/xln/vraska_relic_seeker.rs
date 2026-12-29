@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -3,
-            one(object(1 | 16 | 32)),
+            one(object(CREATURE_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND)),
             &[
                 Instruction::DESTROY,
                 Instruction::create_tokens(Card::from_catalogue_id(5302), 1),

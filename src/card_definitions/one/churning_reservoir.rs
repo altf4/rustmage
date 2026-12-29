@@ -1,6 +1,6 @@
 const OIL_TARGET: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Object(ObjectTarget {
-        kinds: 1 | 16,
+        kinds: CREATURE_KIND | ARTIFACT_KIND,
         other: true,
         ..ObjectTarget::YOURS
     }),

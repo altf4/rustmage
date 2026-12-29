@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1 | 64,
+            kinds: CREATURE_KIND | PLANESWALKER_KIND,
             relation: CastRelation::You,
             subject: DepartureSubject::SelfOrOtherMatching,
             ..DepartureRule::DIES

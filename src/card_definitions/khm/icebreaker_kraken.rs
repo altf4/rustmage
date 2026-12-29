@@ -2,7 +2,7 @@ const AFFINITY: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::ControlledSnow(2),
+        value: StatValue::ControlledSnow(LAND_KIND),
         factor: 1,
     },
     turn: CostTurn::Any,
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPONENT),
         program: &[Instruction::PreventKindsUntapInTargetPlayersNextStep(
-            1 | 16,
+            CREATURE_KIND | ARTIFACT_KIND,
         )],
     }],
     activated: &[ActivatedAbility {

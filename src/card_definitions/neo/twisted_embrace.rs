@@ -1,5 +1,5 @@
 const ENCHANT: AuraSpec = AuraSpec {
-    kinds: 1 | 16,
+    kinds: CREATURE_KIND | ARTIFACT_KIND,
     relation: CastRelation::You,
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -17,12 +17,16 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     }],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::your_permanent(1 | 16))),
+    effect: Effect::Aura(one(TargetRule::your_permanent(
+        CREATURE_KIND | ARTIFACT_KIND,
+    ))),
     aura: Some(ENCHANT),
     static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
+        targets: one(TargetRule::opposing_permanent(
+            CREATURE_KIND | PLANESWALKER_KIND,
+        )),
         program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY

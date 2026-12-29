@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     ControlledPermanentFilter {
                         legendary: true,
-                        all_kinds: 32,
+                        all_kinds: ENCHANTMENT_KIND,
                         ..ControlledPermanentFilter::ANY
                     },
                 ],

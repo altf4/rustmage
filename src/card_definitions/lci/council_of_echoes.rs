@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(
-                StatValue::Count(CountFilter::in_your_graveyard(1 | 2 | 16 | 32 | 64 | 256)),
+                StatValue::Count(CountFilter::in_your_graveyard(PERMANENT_KINDS)),
                 4,
             ),
             event: &TriggerCondition::SelfEnters,

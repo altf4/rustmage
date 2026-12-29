@@ -26,14 +26,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             2,
             one(TargetRule::Union(&[
                 TargetRule::PLAYER,
-                object(PLANESWALKER_KIND),
+                TargetRule::PLANESWALKER,
             ])),
             &[Instruction::damage(1)],
         ),
         loyalty(
             0,
             one(TargetRule::ManaValueExactly {
-                base: &TargetRule::in_your_graveyard(1),
+                base: &TargetRule::in_your_graveyard(CREATURE_KIND),
                 amount: AmountValue::ChosenX,
                 value: None,
             }),

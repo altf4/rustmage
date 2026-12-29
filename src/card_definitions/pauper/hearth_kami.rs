@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::ManaValueExactly {
-            base: &object(16),
+            base: &TargetRule::ARTIFACT,
             amount: AmountValue::ChosenX,
             value: None,
         }),

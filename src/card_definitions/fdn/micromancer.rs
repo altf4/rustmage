@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::may(1),
             Instruction::search(SearchSpec::reveal_to_hand(
                 SearchFilter::AllOf(&[
-                    SearchFilter::Kinds(4 | 8),
+                    SearchFilter::Kinds(INSTANT_OR_SORCERY),
                     SearchFilter::ManaValue {
                         minimum: 1,
                         maximum: 1,

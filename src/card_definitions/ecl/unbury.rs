@@ -1,4 +1,4 @@
-const GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
+const GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(CREATURE_KIND);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
@@ -8,14 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Return two target creature cards that share a creature type from your graveyard to your hand.",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
+            targets: TargetPlan::exactly(
+                2,
+                TargetRule::Grouped {
                     base: &GRAVE_CREATURE,
                     constraint: TargetGroupConstraint::SharedCreatureType,
                 },
-                min: 2,
-                max: 2,
-            }),
+            ),
             program: &[Instruction::RETURN_TO_HAND],
         },
     ]),

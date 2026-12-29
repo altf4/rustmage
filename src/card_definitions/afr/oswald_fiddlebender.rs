@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::SearchSacrificedManaValue {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             increment: 1,
         }],
         sorcery: true,

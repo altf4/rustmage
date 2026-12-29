@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         targets: TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Filtered {
-                base: &object(0),
+                base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::AuraOrEquipmentAttachedToControlledCreature,
             }),
             TargetSpec::one(TargetRule::YOUR_CREATURE),

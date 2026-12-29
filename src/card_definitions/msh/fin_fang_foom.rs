@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             filter: CastFilter::Targeted {
                 filter: &CastFilter::InstantSorcery,
-                target: CastTarget::PermanentKinds(16 | 2),
+                target: CastTarget::PermanentKinds(LAND_KIND | ARTIFACT_KIND),
             },
             ordinal: None,
         },

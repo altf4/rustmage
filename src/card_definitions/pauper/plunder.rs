@@ -1,5 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(18)), &[Instruction::DESTROY]),
+    effect: Effect::Spell(
+        one(object(LAND_KIND | ARTIFACT_KIND)),
+        &[Instruction::DESTROY],
+    ),
     extras: &CardExtras {
         suspend: Some(SuspendCost {
             time: 4,

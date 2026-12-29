@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::mill(PlayerSet::Controller, 4),
-            Instruction::may_recover_milled(MilledFilter::Kinds(1)),
+            Instruction::may_recover_milled(MilledFilter::Kinds(CREATURE_KIND)),
         ],
         sorcery: false,
         once_per_turn: false,

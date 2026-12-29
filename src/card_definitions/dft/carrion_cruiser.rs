@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::CollectGraveyard,
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::KindsOrSubtype {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     subtype: "Vehicle",
                 },
                 count: MilledCount::Range {

@@ -51,7 +51,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Object(ObjectTarget {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 tapped: true,
                 ..ObjectTarget::ANY
             })),

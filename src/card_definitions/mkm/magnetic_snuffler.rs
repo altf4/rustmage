@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::in_your_graveyard(16),
+                base: &TargetRule::in_your_graveyard(ARTIFACT_KIND),
                 predicate: &TargetPredicate::Subtype("Equipment"),
             }),
             program: &[Instruction::ReturnGraveyardEquipmentAttachedToSource],

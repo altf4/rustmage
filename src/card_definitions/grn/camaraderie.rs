@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::Count(
-                CountFilter::controlled(1),
+                CountFilter::controlled(CREATURE_KIND),
             ))),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
             Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedCount),

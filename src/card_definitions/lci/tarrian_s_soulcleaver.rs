@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GRANT,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1 | 16,
+            kinds: CREATURE_KIND | ARTIFACT_KIND,
             subject: DepartureSubject::Other,
             ..DepartureRule::DIES
         }),

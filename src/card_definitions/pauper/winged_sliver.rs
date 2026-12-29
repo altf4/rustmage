@@ -1,7 +1,7 @@
 const GRANT: KeywordGrant = KeywordGrant::matching(
     CreatureFilter {
         subtype: Some("Sliver"),
-        required_kinds: 1,
+        required_kinds: CREATURE_KIND,
         ..CreatureFilter::ANY
     },
     Keywords::FLYING,

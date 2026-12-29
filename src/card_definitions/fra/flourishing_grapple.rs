@@ -1,6 +1,6 @@
 // Authored from complete pinned Oracle and XMage sources; gated pending validation.
 const TARGET: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::opposing_permanent(1 | PLANESWALKER_KIND),
+    base: &TargetRule::opposing_permanent(CREATURE_KIND | PLANESWALKER_KIND),
     predicate: &TargetPredicate::Colors(9),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {

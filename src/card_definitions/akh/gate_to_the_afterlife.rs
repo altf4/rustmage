@@ -15,7 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::at_least(StatValue::Count(CountFilter::in_your_graveyard(1)), 6),
+        guard: ActivationGuard::at_least(
+            StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
+            6,
+        ),
         cost: ActivationCost {
             generic: 2,
             mana_component: true,

@@ -4,7 +4,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const ELIGIBLE: u8 = 1 | 64;
+const ELIGIBLE: u16 = CREATURE_KIND | PLANESWALKER_KIND;
 
 const KEEP: CardRules = CardRules {
     effect: Effect::Spell(
@@ -20,7 +20,7 @@ const KEEP: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::DestroyKindsExceptRemembered(ELIGIBLE as u16),
+            Instruction::DestroyKindsExceptRemembered(ELIGIBLE),
         ],
     ),
     ..CardRules::EMPTY

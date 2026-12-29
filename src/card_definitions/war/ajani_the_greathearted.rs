@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[Instruction::PutControlledPermanentCounterBatchWithOthers {
                 all: &[(
                     ControlledPermanentFilter {
-                        all_kinds: 1,
+                        all_kinds: CREATURE_KIND,
                         ..ControlledPermanentFilter::ANY
                     },
                     CounterKind::PlusOne,
@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 )],
                 other: &[(
                     ControlledPermanentFilter {
-                        all_kinds: 64,
+                        all_kinds: PLANESWALKER_KIND,
                         ..ControlledPermanentFilter::ANY
                     },
                     CounterKind::Loyalty,

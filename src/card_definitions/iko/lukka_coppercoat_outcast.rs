@@ -9,7 +9,7 @@ const LOYALTY: ActivatedAbility = ActivatedAbility {
     targets: TargetPlan::NONE,
     program: &[],
 };
-const CREATURE: LibrarySelectionFilter = LibrarySelectionFilter::Kinds(1);
+const CREATURE: LibrarySelectionFilter = LibrarySelectionFilter::Kinds(CREATURE_KIND);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

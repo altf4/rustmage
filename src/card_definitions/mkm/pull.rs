@@ -1,4 +1,4 @@
-const CREATURE_CARD: TargetRule = TargetRule::graveyard(1, TargetRelation::Any);
+const CREATURE_CARD: TargetRule = TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(

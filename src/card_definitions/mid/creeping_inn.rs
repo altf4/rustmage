@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
-            Instruction::DrainLifeScaled(AmountValue::LinkedExileCardsOfKinds(1)),
+            Instruction::DrainLifeScaled(AmountValue::LinkedExileCardsOfKinds(CREATURE_KIND)),
         ],
     }],
     activated: &[ActivatedAbility {

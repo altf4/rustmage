@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-3),
                 ..ActivationCost::ZERO
             },
-            targets: one(object(1 | PLANESWALKER_KIND)),
+            targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[Instruction::damage(10)],
             cycling: false,
             exhaust: false,
@@ -41,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::graveyard(
-                1 | PLANESWALKER_KIND,
+                CREATURE_KIND | PLANESWALKER_KIND,
                 TargetRelation::Any,
             )),
             program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],

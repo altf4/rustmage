@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         cost: AdditionalCost {
                             kind: EffectChoiceKind::TapPermanents(1),
                             filter: SacrificeFilter {
-                                kinds: 2 | 16,
+                                kinds: LAND_KIND | ARTIFACT_KIND,
                                 ..SacrificeFilter::ANY
                             },
                         },

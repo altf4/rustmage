@@ -1,4 +1,5 @@
-const COPY_TARGET: TargetSpec = TargetSpec::one(TargetRule::your_permanent(1 | 16));
+const COPY_TARGET: TargetSpec =
+    TargetSpec::one(TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND));
 const SPELL_TARGET: TargetSpec = TargetSpec::one(TargetRule::SPELL);
 const COPY: Instruction = Instruction::CreateCopyToken {
     subject: Subject::Targets,

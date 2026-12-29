@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 1,
             alternatives: &[],
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                kinds: 33,
+                kinds: CREATURE_KIND | ENCHANTMENT_KIND,
                 ..SacrificeFilter::OTHER_CREATURE
             })),
             mana_component: true,

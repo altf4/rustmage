@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::HASTE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(object(2)),
+        targets: one(TargetRule::LAND),
         program: &[
             Instruction::DESTROY,
             Instruction::may_for(PlayerSet::TargetController, 1),

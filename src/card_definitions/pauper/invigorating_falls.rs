@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::Count(CountFilter::graveyard(
                 CastRelation::Any,
-                1,
+                CREATURE_KIND,
             ))),
         )],
     ),

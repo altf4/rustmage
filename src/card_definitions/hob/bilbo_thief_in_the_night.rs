@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[Instruction::CastGraveyard {
-            kinds: 16 | 4 | 8,
+            kinds: ARTIFACT_KIND | INSTANT_OR_SORCERY,
             exile_instants_sorceries: true,
         }],
     }],

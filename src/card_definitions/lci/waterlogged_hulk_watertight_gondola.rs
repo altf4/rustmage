@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ExileControlledOrGraveyard,
                     filter: SacrificeFilter {
-                        kinds: 2,
+                        kinds: LAND_KIND,
                         subtype: Some("Island"),
                         ..SacrificeFilter::OTHER_CREATURE
                     },

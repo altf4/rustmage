@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(16)), 3),
+            guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)), 3),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::mill(PlayerSet::DamagedPlayer, 4)],

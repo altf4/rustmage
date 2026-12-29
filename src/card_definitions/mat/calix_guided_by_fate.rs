@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
-                &EntryPredicate::kinds(32),
+                &EntryPredicate::kinds(ENCHANTMENT_KIND),
             )),
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::put_counters(
@@ -20,7 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one_or_more: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::MayCopyNonlegendaryPermanentOncePerTurn { kinds: 32 }],
+            program: &[Instruction::MayCopyNonlegendaryPermanentOncePerTurn {
+                kinds: ENCHANTMENT_KIND,
+            }],
         },
     ],
     ..CardRules::EMPTY

@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             program: &[Instruction::DestroyManaValueExactly {
                 kinds: u16::MAX,
-                excluded: 2,
+                excluded: LAND_KIND,
                 amount: AmountValue::SourceCounterQuantity(CounterKind::Oil),
             }],
             ..TAP

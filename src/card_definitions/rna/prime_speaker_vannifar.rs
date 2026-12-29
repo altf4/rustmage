@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::SearchSacrificedManaValue {
-            kinds: 1,
+            kinds: CREATURE_KIND,
             increment: 1,
         }],
         sorcery: true,

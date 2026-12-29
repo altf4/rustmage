@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::KeywordGrant(
                 KeywordGrant::source(Keywords::DEATHTOUCH)
-                    .when(StatValue::ControlsEachPermanentType(16)),
+                    .when(StatValue::ControlsEachPermanentType(ARTIFACT_KIND)),
             )],
         },
         StaticAbilityGroup {
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::KeywordGrant(
                 KeywordGrant::source(Keywords::MENACE)
-                    .when(StatValue::ControlsEachPermanentType(32)),
+                    .when(StatValue::ControlsEachPermanentType(ENCHANTMENT_KIND)),
             )],
         },
     ],

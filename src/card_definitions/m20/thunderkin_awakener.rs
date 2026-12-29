@@ -1,5 +1,5 @@
 const ELEMENTAL: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::in_your_graveyard(1),
+    base: &TargetRule::in_your_graveyard(CREATURE_KIND),
     predicate: &TargetPredicate::Subtype("Elemental"),
 };
 

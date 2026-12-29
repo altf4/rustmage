@@ -16,10 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::your_permanent(2)),
+        targets: one(TargetRule::your_permanent(LAND_KIND)),
         program: &[Instruction::AnimateTargetsScaledKeepingColors {
             creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-            size: AmountValue::Stat(StatValue::Count(CountFilter::controlled(32))),
+            size: AmountValue::Stat(StatValue::Count(CountFilter::controlled(ENCHANTMENT_KIND))),
             keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
         }],
         sorcery: false,

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::Grow {
             subject: Subject::Entering,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(1))),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
             power: 1,
             toughness: 1,
         }],

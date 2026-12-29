@@ -1,7 +1,7 @@
 // Add Dinosaur, artifact and creature while retaining the target's existing types.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | 16)),
+        one(TargetRule::ARTIFACT_OR_CREATURE),
         &[Instruction::AnimateTargets(AnimationSpec {
             artifact: true,
             creature_types: AnimationCreatureTypes::Additional(&["Dinosaur"]),

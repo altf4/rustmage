@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[
             StaticAbilityFragment::attachment_stats(-2, -2),
             StaticAbilityFragment::ScalingModifier(ScalingModifier::attached_creature(
-                StatValue::AttachedPermanentOfKinds(32),
+                StatValue::AttachedPermanentOfKinds(ENCHANTMENT_KIND),
                 4,
                 4,
             )),

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::TRAMPLE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
-            1,
+            CREATURE_KIND,
         ))),
         targets: TargetPlan::up_to(1, TargetRule::OPPOSING_CREATURE),
         program: &[Instruction::FightSource],

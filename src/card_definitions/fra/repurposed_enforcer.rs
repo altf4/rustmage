@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::EnsureJaceToken,
             Instruction::EmpowerJace(AmountValue::Stat(StatValue::Count(
-                CountFilter::controlled(1),
+                CountFilter::controlled(CREATURE_KIND),
             ))),
         ],
     }],

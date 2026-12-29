@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [0, 0, 0, 1, 0, 0],
                 ..DRAW.cost
             },
-            targets: one(TargetRule::your_permanent(1 | 16)),
+            targets: one(TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND)),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::Oil, 2),
                 Instruction::draw(1),

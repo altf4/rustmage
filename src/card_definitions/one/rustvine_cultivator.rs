@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: Some((Some(CounterKind::Oil), 1)),
                 ..TAP
             },
-            targets: one(object(2)),
+            targets: one(TargetRule::LAND),
             program: &[Instruction::Untap(Subject::Targets)],
             sorcery: false,
             once_per_turn: false,

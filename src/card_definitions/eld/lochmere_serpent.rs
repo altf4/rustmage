@@ -48,11 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::graveyard(0, TargetRelation::Opponent),
-                min: 5,
-                max: 5,
-            }),
+            targets: TargetPlan::exactly(5, TargetRule::graveyard(0, TargetRelation::Opponent)),
             program: &[
                 Instruction::EXILE,
                 Instruction::ReturnSourceToHand(TargetZone::Graveyard),

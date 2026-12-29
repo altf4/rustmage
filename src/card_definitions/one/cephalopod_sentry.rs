@@ -1,6 +1,6 @@
 const STATS: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::Count(CountFilter::controlled(16)),
+        value: StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
         multiplier: 1,
         offset: 0,
     }),

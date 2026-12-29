@@ -4,7 +4,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Always,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Count(CountFilter::battlefield(CastRelation::Any, 1)),
+        value: StatValue::Count(CountFilter::battlefield(CastRelation::Any, CREATURE_KIND)),
         factor: 1,
     },
 };

@@ -1,8 +1,8 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(16))),
+    effect: Effect::Aura(one(TargetRule::ARTIFACT)),
     aura: Some(AuraSpec {
-        kinds: 16,
+        kinds: ARTIFACT_KIND,
         relation: CastRelation::Any,
     }),
     triggers: &[
@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                kinds: 16,
+                kinds: ARTIFACT_KIND,
                 subject: DepartureSubject::AttachedToSource,
                 destinations: &[rustmage_card_types::engine::Zone::Graveyard],
                 ..DepartureRule::ANY

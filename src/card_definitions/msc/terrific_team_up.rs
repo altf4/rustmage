@@ -9,11 +9,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec {
-                rule: TargetRule::YOUR_CREATURE,
-                min: 1,
-                max: 2,
-            },
+            TargetSpec::between(1, 2, TargetRule::YOUR_CREATURE),
             TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
         &[

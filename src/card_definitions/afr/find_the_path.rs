@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(2))),
+    effect: Effect::Aura(one(TargetRule::LAND)),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 2,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::attached_mana(
-            2,
+            LAND_KIND,
             ManaProduction::Fixed([0, 0, 0, 0, 2, 0]),
         )],
     }],

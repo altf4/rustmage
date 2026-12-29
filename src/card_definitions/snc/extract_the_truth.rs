@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Reveal an opponent's hand and choose a creature, enchantment, or planeswalker card to discard",
             targets: OPPONENT,
             program: &[Instruction::RevealTargetHandMayDiscard {
-                kinds: 1 | 32 | 64,
+                kinds: CREATURE_KIND | ENCHANTMENT_KIND | PLANESWALKER_KIND,
                 skip_if_chosen: 0,
             }],
         },
@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::sacrifice(
                 PlayerSet::Targeted,
                 SacrificeFilter {
-                    kinds: 32,
+                    kinds: ENCHANTMENT_KIND,
                     ..SacrificeFilter::ANY
                 },
                 1,

@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::spell(4 | 8),
+            base: &TargetRule::spell(INSTANT_OR_SORCERY),
             amount: AmountValue::Fixed(4),
             maximum: None,
         }),

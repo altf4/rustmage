@@ -17,7 +17,10 @@ const REDUCTIONS: &[SpellReduction] = &[
         filter: CastFilter::Any,
         amount: SpellReductionAmount::Fixed(1),
         turn: CostTurn::Any,
-        guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(32)), 1),
+        guard: StepGuard::at_least(
+            StatValue::Count(CountFilter::controlled(ENCHANTMENT_KIND)),
+            1,
+        ),
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {

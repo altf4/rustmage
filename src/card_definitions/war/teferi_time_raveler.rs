@@ -26,13 +26,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
             TargetPlan::NONE,
             &[Instruction::GrantCastAsThoughFlash {
-                kinds: 4,
+                kinds: SORCERY_KIND,
                 duration: CastFlashDuration::UntilControllerNextTurn,
             }],
         ),
         loyalty(
             -3,
-            TargetPlan::up_to(1, object(1 | 16 | 32)),
+            TargetPlan::up_to(1, object(CREATURE_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND)),
             &[Instruction::RETURN_TO_HAND, Instruction::draw(1)],
         ),
     ],

@@ -1,5 +1,5 @@
 const OTHER_ARTIFACT_OR_CREATURE: SacrificeFilter = SacrificeFilter {
-    kinds: 17,
+    kinds: CREATURE_KIND | ARTIFACT_KIND,
     ..SacrificeFilter::OTHER_CREATURE
 };
 

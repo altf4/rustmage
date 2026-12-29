@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Destroy X target artifacts and/or enchantments.",
-            targets: TargetPlan::up_to(usize::MAX, object(16 | 32)),
+            targets: TargetPlan::up_to(usize::MAX, TargetRule::ARTIFACT_OR_ENCHANTMENT),
             program: &[Instruction::TargetsExactlyX, Instruction::DESTROY],
         },
         SpellMode {

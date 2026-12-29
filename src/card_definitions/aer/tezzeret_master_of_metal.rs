@@ -13,12 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(16),
+                    filter: LibrarySelectionFilter::Kinds(ARTIFACT_KIND),
                     optional: false,
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::UntilKinds(16),
+                look: LibraryLook::UntilKinds(ARTIFACT_KIND),
                 destination: LibraryPickDestination::Hand,
                 public: true,
                 maximum_mana_value: None,
@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::OPPONENT),
             program: &[Instruction::LoseLife(
                 PlayerSet::Targeted,
-                AmountValue::Stat(StatValue::Count(CountFilter::controlled(16))),
+                AmountValue::Stat(StatValue::Count(CountFilter::controlled(ARTIFACT_KIND))),
             )],
             cycling: false,
             exhaust: false,
@@ -53,7 +53,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::OPPONENT),
-            program: &[Instruction::GainControlOfTargetPlayersPermanents { kinds: 1 | 16 }],
+            program: &[Instruction::GainControlOfTargetPlayersPermanents {
+                kinds: CREATURE_KIND | ARTIFACT_KIND,
+            }],
             cycling: false,
             exhaust: false,
             once_per_turn: false,

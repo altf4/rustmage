@@ -26,8 +26,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Sum(&[
-                    AmountValue::Stat(StatValue::CountAllKinds(CountFilter::controlled(1))),
-                    AmountValue::Stat(StatValue::CountAllKinds(CountFilter::controlled(64))),
+                    AmountValue::Stat(StatValue::CountAllKinds(CountFilter::controlled(
+                        CREATURE_KIND,
+                    ))),
+                    AmountValue::Stat(StatValue::CountAllKinds(CountFilter::controlled(
+                        PLANESWALKER_KIND,
+                    ))),
                 ]),
             )],
             ..LOYALTY
@@ -56,7 +60,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     skip: 1,
                 },
                 Instruction::ExileSourceAndBattlefieldGroup(&[BattlefieldFilter {
-                    kinds: 1 | 16,
+                    kinds: CREATURE_KIND | ARTIFACT_KIND,
                     ..BattlefieldFilter::OPPONENTS
                 }]),
             ],

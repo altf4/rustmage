@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCastByController,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::in_your_graveyard(4 | 8),
+            base: &TargetRule::in_your_graveyard(INSTANT_OR_SORCERY),
             predicate: &TargetPredicate::ManaValueAtMostSourcePower,
         }),
         program: &[Instruction::ExileTargetCopyCastFree],

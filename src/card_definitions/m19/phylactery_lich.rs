@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::INDESTRUCTIBLE,
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::PutCounterOnControlledPermanent {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             counter: CounterKind::Phylactery,
         }),
         ..CardExtras::EMPTY

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::your_permanent(1 | 16)),
+            targets: one(TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND)),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::Oil,

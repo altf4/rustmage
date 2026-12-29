@@ -1080,12 +1080,10 @@ impl Game {
             Zone::Hand,
             vec![copy],
             Some(1),
+            0,
             ResolutionPaidCast {
                 generic_reduction,
-                kinds: u8::MAX,
-                exile_instants_sorceries: false,
-                bottom_on_graveyard: false,
-                spend_any_mana: false,
+                ..ResolutionPaidCast::default()
             },
         );
         if self.visit_resolution_casts(item.controller, &mut |action| {
@@ -1170,30 +1168,10 @@ impl Game {
         {
             return false;
         }
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: None,
-            pending_cast: None,
-            remaining_mana_value: None,
+        self.offer_resolution_casts(ResolutionFreeCasts {
             alternative_cost: Some(cost),
-            maximum_mana_value: None,
-            origin: Zone::Hand,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player: item.controller,
-            remaining: vec![source.object],
-        }));
-        self.state.pending = Pending::ResolutionCasts {
-            player: item.controller,
-        };
+            ..ResolutionFreeCasts::new(item.controller, Zone::Hand, vec![source.object], None)
+        });
         true
     }
 }

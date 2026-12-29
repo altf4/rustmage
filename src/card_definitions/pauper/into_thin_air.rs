@@ -4,13 +4,13 @@ const AFFINITY: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Always,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Count(CountFilter::controlled(16)),
+        value: StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
         factor: 1,
     },
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(16)), &[Instruction::RETURN_TO_HAND]),
+    effect: Effect::Spell(one(TargetRule::ARTIFACT), &[Instruction::RETURN_TO_HAND]),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

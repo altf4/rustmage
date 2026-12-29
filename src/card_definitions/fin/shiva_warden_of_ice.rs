@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::affect_group(
                     BattlefieldGroup::ControlledBy {
                         players: PlayerSet::Opponent,
-                        kinds: 2,
+                        kinds: LAND_KIND,
                     },
                     BattlefieldGroupEffect::Tap,
                 ),

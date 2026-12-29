@@ -32,12 +32,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(12),
+                    filter: LibrarySelectionFilter::Kinds(INSTANT_OR_SORCERY),
                     optional: false,
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::UntilKinds(12),
+                look: LibraryLook::UntilKinds(INSTANT_OR_SORCERY),
                 destination: LibraryPickDestination::Hand,
                 public: true,
                 maximum_mana_value: None,

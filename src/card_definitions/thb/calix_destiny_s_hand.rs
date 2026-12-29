@@ -19,8 +19,10 @@ const fn loyalty(
     }
 }
 
-const VICTIM: TargetSpec = TargetSpec::one(TargetRule::opposing_permanent(1 | 32));
-const ANCHOR: TargetSpec = TargetSpec::one(TargetRule::your_permanent(32));
+const VICTIM: TargetSpec = TargetSpec::one(TargetRule::opposing_permanent(
+    CREATURE_KIND | ENCHANTMENT_KIND,
+));
+const ANCHOR: TargetSpec = TargetSpec::one(TargetRule::your_permanent(ENCHANTMENT_KIND));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -32,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 LibraryLook::Fixed(4),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(32),
+                    filter: LibrarySelectionFilter::Kinds(ENCHANTMENT_KIND),
                     optional: true,
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
@@ -47,7 +49,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -7,
             TargetPlan::NONE,
-            &[Instruction::ReturnOwnedGraveyardPermanentsOfKinds(32)],
+            &[Instruction::ReturnOwnedGraveyardPermanentsOfKinds(
+                ENCHANTMENT_KIND,
+            )],
         ),
     ],
     extras: &CardExtras {

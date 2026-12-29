@@ -1,6 +1,6 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
 const OTHER_ENCHANTMENT_OR_CREATURE: SacrificeFilter = SacrificeFilter {
-    kinds: 1 | 32,
+    kinds: CREATURE_KIND | ENCHANTMENT_KIND,
     ..SacrificeFilter::OTHER_CREATURE
 };
 

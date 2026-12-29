@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::mill(PlayerSet::Controller, 10),
                 Instruction::SelectMilled(MilledSelectionSpec {
-                    filter: MilledFilter::Kinds(1),
+                    filter: MilledFilter::Kinds(CREATURE_KIND),
                     count: MilledCount::Range {
                         minimum: 0,
                         maximum: 2,

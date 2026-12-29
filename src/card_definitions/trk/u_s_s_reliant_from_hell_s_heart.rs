@@ -9,7 +9,7 @@ const BASE: BaseStatSetter = BaseStatSetter {
     }),
 };
 const CREATURE: TargetPlan = one(TargetRule::Object(ObjectTarget {
-    kinds: 1,
+    kinds: CREATURE_KIND,
     max_mana: 4,
     ..ObjectTarget::YOUR_GRAVEYARD
 }));

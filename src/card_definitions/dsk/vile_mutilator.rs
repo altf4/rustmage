@@ -1,5 +1,5 @@
 const CAST_SACRIFICE: SacrificeFilter = SacrificeFilter {
-    kinds: 1 | 32,
+    kinds: CREATURE_KIND | ENCHANTMENT_KIND,
     ..SacrificeFilter::ANY
 };
 
@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter {
-                    kinds: 32,
+                    kinds: ENCHANTMENT_KIND,
                     tokens: Some(false),
                     ..CAST_SACRIFICE
                 },
@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     tokens: Some(false),
                     ..CAST_SACRIFICE
                 },

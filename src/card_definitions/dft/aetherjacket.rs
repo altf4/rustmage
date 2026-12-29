@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Object(ObjectTarget {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             other: true,
             ..ObjectTarget::ANY
         })),

@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::ExileTopPlay {
                 player: PlayerSet::Controller,
                 amount: AmountValue::Stat(StatValue::CardTypes(CountFilter {
-                    exclude: 2,
+                    exclude: LAND_KIND,
                     other: true,
                     ..CountFilter::controlled(0)
                 })),

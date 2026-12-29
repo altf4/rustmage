@@ -210,7 +210,7 @@ impl CopyExceptions {
     pub const BALLOON: Self = Self {
         balloon: true,
         base: Some((1, 1)),
-        add_card_types: 1,
+        add_card_types: CREATURE_KIND,
         add_colors: 1 << ChoiceColor::Red.index(),
         add_keywords: Keywords::FLYING.union(Keywords::HASTE),
         ..Self::NONE
@@ -716,30 +716,30 @@ impl TargetRule {
         }
     }
 
-    pub const CREATURE: Self = Self::Object(ObjectTarget {
-        kinds: 1,
-        ..ObjectTarget::ANY
-    });
-    pub const YOUR_CREATURE: Self = Self::Object(ObjectTarget {
-        kinds: 1,
-        ..ObjectTarget::YOURS
-    });
-    pub const OPPOSING_CREATURE: Self = Self::Object(ObjectTarget {
-        kinds: 1,
-        ..ObjectTarget::OPPONENTS
-    });
-    pub const DEFENDING_CREATURE: Self = Self::Object(ObjectTarget {
-        kinds: 1,
-        relation: TargetRelation::DefendingPlayer,
-        ..ObjectTarget::ANY
-    });
+    pub const PERMANENT: Self = Self::permanent(0, TargetRelation::Any);
+    pub const LAND: Self = Self::permanent(LAND_KIND, TargetRelation::Any);
+    pub const ARTIFACT: Self = Self::permanent(ARTIFACT_KIND, TargetRelation::Any);
+    pub const ENCHANTMENT: Self = Self::permanent(ENCHANTMENT_KIND, TargetRelation::Any);
+    pub const PLANESWALKER: Self = Self::permanent(PLANESWALKER_KIND, TargetRelation::Any);
+    pub const BATTLE: Self = Self::permanent(BATTLE_KIND, TargetRelation::Any);
+    pub const ARTIFACT_OR_CREATURE: Self =
+        Self::permanent(CREATURE_KIND | ARTIFACT_KIND, TargetRelation::Any);
+    pub const ARTIFACT_OR_ENCHANTMENT: Self =
+        Self::permanent(ARTIFACT_KIND | ENCHANTMENT_KIND, TargetRelation::Any);
+    pub const CREATURE_OR_PLANESWALKER: Self =
+        Self::permanent(CREATURE_KIND | PLANESWALKER_KIND, TargetRelation::Any);
+    pub const CREATURE: Self = Self::permanent(CREATURE_KIND, TargetRelation::Any);
+    pub const YOUR_CREATURE: Self = Self::your_permanent(CREATURE_KIND);
+    pub const OPPOSING_CREATURE: Self = Self::opposing_permanent(CREATURE_KIND);
+    pub const DEFENDING_CREATURE: Self =
+        Self::permanent(CREATURE_KIND, TargetRelation::DefendingPlayer);
     pub const OTHER_CREATURE: Self = Self::Object(ObjectTarget {
-        kinds: 1,
+        kinds: CREATURE_KIND,
         other: true,
         ..ObjectTarget::ANY
     });
     pub const OTHER_CREATURE_YOU_CONTROL: Self = Self::Object(ObjectTarget {
-        kinds: 1,
+        kinds: CREATURE_KIND,
         other: true,
         ..ObjectTarget::YOURS
     });
@@ -1081,15 +1081,18 @@ pub struct TargetSpec {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TargetSpec {
+    pub const fn between(min: u16, max: usize, rule: TargetRule) -> Self {
+        assert!(min as usize <= max);
+        Self { rule, min, max }
+    }
+    pub const fn exactly(count: u16, rule: TargetRule) -> Self {
+        Self::between(count, count as usize, rule)
+    }
     pub const fn one(rule: TargetRule) -> Self {
-        Self {
-            rule,
-            min: 1,
-            max: 1,
-        }
+        Self::exactly(1, rule)
     }
     pub const fn up_to(max: usize, rule: TargetRule) -> Self {
-        Self { rule, min: 0, max }
+        Self::between(0, max, rule)
     }
     pub const NONE: Self = Self {
         rule: TargetRule::None,
@@ -1173,6 +1176,12 @@ impl TargetPlan {
         }
     }
     pub const NONE: Self = Self::Single(TargetSpec::NONE);
+    pub const fn between(min: u16, max: usize, rule: TargetRule) -> Self {
+        Self::Single(TargetSpec::between(min, max, rule))
+    }
+    pub const fn exactly(count: u16, rule: TargetRule) -> Self {
+        Self::Single(TargetSpec::exactly(count, rule))
+    }
     pub const fn up_to(max: usize, rule: TargetRule) -> Self {
         Self::Single(TargetSpec::up_to(max, rule))
     }
@@ -1551,8 +1560,8 @@ impl CardTypeChoice {
     #[doc(hidden)]
     pub fn matches(self, kinds: u16, card: Card) -> bool {
         match self {
-            Self::Creature => kinds & 1 != 0,
-            Self::Noncreature(NoncreatureCardType::Land) => kinds & 2 != 0,
+            Self::Creature => kinds & CREATURE_KIND != 0,
+            Self::Noncreature(NoncreatureCardType::Land) => kinds & LAND_KIND != 0,
             Self::Noncreature(NoncreatureCardType::Dungeon) => card.is_dungeon(),
             Self::Noncreature(kind) => kinds & kind.spell_mask() != 0,
         }
@@ -1580,12 +1589,12 @@ impl NoncreatureCardType {
     #[doc(hidden)]
     pub const fn spell_mask(self) -> u16 {
         match self {
-            Self::Artifact => 16,
+            Self::Artifact => ARTIFACT_KIND,
             Self::Battle => BATTLE_KIND,
-            Self::Enchantment => 32,
+            Self::Enchantment => ENCHANTMENT_KIND,
             Self::Instant => 8,
             Self::Kindred => 128,
-            Self::Planeswalker => 64,
+            Self::Planeswalker => PLANESWALKER_KIND,
             Self::Sorcery => 4,
             Self::Conspiracy
             | Self::Dungeon
@@ -2556,7 +2565,7 @@ impl SearchFilter {
                 Self::ColorsAtMostManaValue { colors, maximum } => {
                     card.fixed_mana_value() <= maximum && card.colors() & colors != 0
                 }
-                Self::Nonland => kinds() & 2 == 0,
+                Self::Nonland => kinds() & LAND_KIND == 0,
                 Self::ManaValue { minimum, maximum } => {
                     (minimum..=maximum).contains(&card.fixed_mana_value())
                 }
@@ -2605,11 +2614,11 @@ impl SearchFilter {
                 Self::AuraWithoutSharedNameAtMost(maximum) => {
                     card.has_subtype("Aura") && card.fixed_mana_value() <= maximum
                 }
-                Self::BasicLand => kinds() & 2 != 0 && card.is_basic_land(),
-                Self::Land => kinds() & 2 != 0,
-                Self::Creature => kinds() & 1 != 0,
+                Self::BasicLand => kinds() & LAND_KIND != 0 && card.is_basic_land(),
+                Self::Land => kinds() & LAND_KIND != 0,
+                Self::Creature => kinds() & CREATURE_KIND != 0,
                 Self::EmbalmOrEternalizeCreature => {
-                    kinds() & 1 != 0
+                    kinds() & CREATURE_KIND != 0
                         && card
                             .activations()
                             .iter()
@@ -2620,19 +2629,19 @@ impl SearchFilter {
                             })
                 }
                 Self::CreaturePowerOrToughnessAtLeast(minimum) => {
-                    kinds() & 1 != 0
+                    kinds() & CREATURE_KIND != 0
                         && matches!(card.effect(), Effect::Creature(power, toughness)
                     if power.max(toughness) >= minimum)
                 }
                 Self::CreatureColorCount(count) => {
-                    kinds() & 1 != 0 && card.colors().count_ones() == u32::from(count)
+                    kinds() & CREATURE_KIND != 0 && card.colors().count_ones() == u32::from(count)
                 }
                 Self::Legendary => card.is_legendary(),
                 Self::Historic => {
                     historic(kinds(), || card.is_legendary(), |t| card.has_subtype(t))
                 }
-                Self::Artifact => kinds() & 16 != 0,
-                Self::Enchantment => kinds() & 32 != 0,
+                Self::Artifact => kinds() & ARTIFACT_KIND != 0,
+                Self::Enchantment => kinds() & ENCHANTMENT_KIND != 0,
                 Self::Subtype(subtype) => card.has_subtype(subtype),
                 Self::NonSubtype(subtype) => !card.has_subtype(subtype),
             },
@@ -3730,7 +3739,7 @@ impl EffectChoiceKind {
             Self::BottomHandRememberCount => Self::BottomHand,
             Self::ExileSourceAndNamedArtifacts(_) => Self::ExileSourceAndOtherPermanents {
                 count: 2,
-                all_kinds: 16,
+                all_kinds: ARTIFACT_KIND,
                 or_subtype: "",
             },
             Self::ExileSourceAndNamed { amount, .. } => {
@@ -3843,10 +3852,11 @@ impl EffectChoiceKind {
     ) -> bool {
         match self {
             Self::SacrificeCreatureCost { except_subtype } => {
-                kinds & 1 != 0 && except_subtype.is_none_or(|name| !subtypes.has(card, name))
+                kinds & CREATURE_KIND != 0
+                    && except_subtype.is_none_or(|name| !subtypes.has(card, name))
             }
             Self::SacrificeCreaturesExceptSubtype(subtype) => {
-                kinds & 1 != 0 && !subtypes.has(card, subtype)
+                kinds & CREATURE_KIND != 0 && !subtypes.has(card, subtype)
             }
             Self::FilteredCost { any, .. } | Self::RememberPermanentsMatching(any) => {
                 any.iter().any(|predicate| match predicate {
@@ -3874,7 +3884,7 @@ impl EffectChoiceKind {
 pub struct SacrificeFilter {
     pub keywords: Keywords,
     pub source_only: bool,
-    pub kinds: u8,
+    pub kinds: u16,
     pub nonland: bool,
     pub other: bool,
     pub tokens: Option<bool>,
@@ -3904,7 +3914,7 @@ impl SacrificeFilter {
         ..Self::ANY
     };
     pub const CREATURE: Self = Self {
-        kinds: 1,
+        kinds: CREATURE_KIND,
         ..Self::ANY
     };
     pub const OTHER_CREATURE: Self = Self {
@@ -3912,23 +3922,25 @@ impl SacrificeFilter {
         ..Self::CREATURE
     };
     pub const LAND: Self = Self {
-        kinds: 2,
+        kinds: LAND_KIND,
         ..Self::ANY
     };
     pub const ARTIFACT: Self = Self {
-        kinds: 16,
+        kinds: ARTIFACT_KIND,
         ..Self::ANY
     };
     pub const ARTIFACT_OR_CREATURE: Self = Self {
-        kinds: 16 | 1,
+        kinds: CREATURE_KIND | ARTIFACT_KIND,
         ..Self::ANY
     };
 
     #[doc(hidden)]
     pub fn matches_kinds_and_token(self, kinds: u16, token: bool) -> bool {
-        (!self.artifact_enchantment_or_token || kinds & (16 | 32) != 0 || token)
-            && (self.kinds == 0 || kinds & u16::from(self.kinds) != 0)
-            && (!self.nonland || kinds & 2 == 0)
+        (!self.artifact_enchantment_or_token
+            || kinds & (ARTIFACT_KIND | ENCHANTMENT_KIND) != 0
+            || token)
+            && (self.kinds == 0 || kinds & self.kinds != 0)
+            && (!self.nonland || kinds & LAND_KIND == 0)
             && self.tokens.is_none_or(|required| token == required)
     }
 }
@@ -4031,7 +4043,7 @@ pub enum MilledFilter {
         maximum: u64,
     },
     KindsOrSubtype {
-        kinds: u8,
+        kinds: u16,
         subtype: &'static str,
     },
     KindsOrLegendary(u16),
@@ -4409,7 +4421,7 @@ impl BattlefieldFilter {
         ..Self::ANY
     };
     pub const CREATURE: Self = Self {
-        kinds: 1,
+        kinds: CREATURE_KIND,
         ..Self::ANY
     };
     pub const YOUR_CREATURE: Self = Self {
@@ -4421,19 +4433,19 @@ impl BattlefieldFilter {
         ..Self::CREATURE
     };
     pub const ARTIFACT: Self = Self {
-        kinds: 16,
+        kinds: ARTIFACT_KIND,
         ..Self::ANY
     };
     pub const ENCHANTMENT: Self = Self {
-        kinds: 32,
+        kinds: ENCHANTMENT_KIND,
         ..Self::ANY
     };
     pub const LAND: Self = Self {
-        kinds: 2,
+        kinds: LAND_KIND,
         ..Self::ANY
     };
     pub const CREATURE_OR_PLANESWALKER: Self = Self {
-        kinds: 1 | PLANESWALKER_KIND,
+        kinds: CREATURE_KIND | PLANESWALKER_KIND,
         ..Self::ANY
     };
 }
@@ -4484,15 +4496,15 @@ pub enum BattlefieldGroup {
 impl BattlefieldGroup {
     pub const ARTIFACTS: Self = Self::ControlledBy {
         players: PlayerSet::Each,
-        kinds: 16,
+        kinds: ARTIFACT_KIND,
     };
     pub const ENCHANTMENTS: Self = Self::ControlledBy {
         players: PlayerSet::Each,
-        kinds: 32,
+        kinds: ENCHANTMENT_KIND,
     };
     pub const YOUR_LANDS: Self = Self::ControlledBy {
         players: PlayerSet::Controller,
-        kinds: 2,
+        kinds: LAND_KIND,
     };
     pub const YOUR_PLANESWALKERS: Self = Self::ControlledBy {
         players: PlayerSet::Controller,
@@ -4500,11 +4512,11 @@ impl BattlefieldGroup {
     };
     pub const CREATURES_OR_PLANESWALKERS: Self = Self::ControlledBy {
         players: PlayerSet::Each,
-        kinds: 1 | PLANESWALKER_KIND,
+        kinds: CREATURE_KIND | PLANESWALKER_KIND,
     };
     pub const OPPOSING_CREATURES_OR_PLANESWALKERS: Self = Self::ControlledBy {
         players: PlayerSet::Opponent,
-        kinds: 1 | PLANESWALKER_KIND,
+        kinds: CREATURE_KIND | PLANESWALKER_KIND,
     };
     pub const OPPOSING_PLANESWALKERS: Self = Self::ControlledBy {
         players: PlayerSet::Opponent,
@@ -4512,7 +4524,7 @@ impl BattlefieldGroup {
     };
     pub const TARGET_PLAYERS_CREATURES: Self = Self::ControlledBy {
         players: PlayerSet::Targeted,
-        kinds: 1,
+        kinds: CREATURE_KIND,
     };
     pub const NONLAND_PERMANENTS: Self = Self::Matching(&[BattlefieldFilter::NONLAND]);
     pub const CREATURES_WITHOUT_FLYING: Self = Self::Matching(&[BattlefieldFilter {
@@ -4542,15 +4554,15 @@ impl BattlefieldGroup {
     }]);
     pub const CREATURES: Self = Self::ControlledBy {
         players: PlayerSet::Each,
-        kinds: 1,
+        kinds: CREATURE_KIND,
     };
     pub const YOUR_CREATURES: Self = Self::ControlledBy {
         players: PlayerSet::Controller,
-        kinds: 1,
+        kinds: CREATURE_KIND,
     };
     pub const OPPOSING_CREATURES: Self = Self::ControlledBy {
         players: PlayerSet::Opponent,
-        kinds: 1,
+        kinds: CREATURE_KIND,
     };
     pub const YOUR_OTHER_CREATURES: Self = Self::Creatures(&[CreatureFilter::OTHER_YOURS]);
     pub const YOUR_PERMANENTS: Self = Self::ControlledBy {
@@ -5006,7 +5018,7 @@ pub enum Instruction {
     },
     EachPlayerSacrificesCreatures(u16),
     /// Each player sacrifices one matching permanent. Players unable to do so then discard.
-    EachPlayerSacrificesOneOfKindsElseDiscards(u8),
+    EachPlayerSacrificesOneOfKindsElseDiscards(u16),
     /// Require exactly this many graveyard exiles and skip the failure instructions on payment.
     ExileGraveyardCardsThenSkip {
         amount: u16,
@@ -5014,7 +5026,7 @@ pub enum Instruction {
     },
     /// Require exactly this many exiles of own graveyard cards of the specified kinds.
     ExileGraveyardCardsOfKindsThenSkip {
-        kinds: u8,
+        kinds: u16,
         amount: u16,
         skip: usize,
     },
@@ -6179,18 +6191,18 @@ pub enum Instruction {
     /// Choose a spell face of the permitted type among owned cards in exile with this counter.
     CastOwnedCounteredExileFree {
         counter: CounterKind,
-        spell_kinds: u8,
+        spell_kinds: u16,
     },
     /// Offer a remembered exile card, returning it to hand if it is not cast.
     CastRememberedExileOrHand {
-        spell_kinds: u8,
+        spell_kinds: u16,
         maximum_mana_value: u64,
     },
     /// Offer one matching spell face from the player's hand, graveyard, or owned exile cards they can look at.
     CastOwnedHandGraveyardExileFree(CastFilter),
     /// Offer spells from the controller's hand and graveyard under one count and mana-value budget.
     CastHandOrGraveyardFree {
-        spell_kinds: u8,
+        spell_kinds: u16,
         maximum_casts: u16,
         total_mana_value: u64,
         exile_on_graveyard: bool,
@@ -6198,7 +6210,7 @@ pub enum Instruction {
     /// Offer one free cast from the specified graveyards, using the chosen spell face.
     CastOneGraveyardFreeThenExile {
         players: PlayerSet,
-        spell_kinds: u8,
+        spell_kinds: u16,
         maximum_mana_value: u64,
     },
     /// Offer one paid cast of a surviving exact graveyard target during resolution.
@@ -6208,7 +6220,7 @@ pub enum Instruction {
     },
     /// Optional paid cast from the controller’s graveyard, during resolution.
     CastGraveyard {
-        kinds: u8,
+        kinds: u16,
         exile_instants_sorceries: bool,
     },
     CounterRelatedUnlessPayLife(u32),
@@ -8082,7 +8094,7 @@ pub enum Instruction {
     /// Privately look and cast a qualifying spell face with mana value at most this source's power.
     CastLibraryTopUpToSourcePower {
         amount: u16,
-        spell_kinds: u8,
+        spell_kinds: u16,
     },
     /// Look at that many top cards and offer a free cast with strictly lower mana value.
     CastLibraryTopBelowManaValue(AmountValue),
@@ -8318,7 +8330,7 @@ pub enum Instruction {
     /// whose chosen faces match the mask from among this exact batch for free.
     ExileTopCastFree {
         amount: AmountValue,
-        kinds: u8,
+        kinds: u16,
     },
     /// Reveal the targeted player's hand. Choose one matching card from it and
     /// one from their graveyard, if present, then exile the selections together.
@@ -11960,8 +11972,9 @@ pub enum StatValue {
     Sum(&'static [StatValue]),
 }
 impl StatValue {
-    pub const CONTROLLER_CREATURES: Self = Self::Count(CountFilter::controlled(1));
-    pub const CONTROLLER_TAPPED_CREATURES: Self = Self::TappedCount(CountFilter::controlled(1));
+    pub const CONTROLLER_CREATURES: Self = Self::Count(CountFilter::controlled(CREATURE_KIND));
+    pub const CONTROLLER_TAPPED_CREATURES: Self =
+        Self::TappedCount(CountFilter::controlled(CREATURE_KIND));
     /// Physical cards currently in your graveyard.
     pub const GRAVEYARD_CARDS: Self = Self::Count(CountFilter::in_your_graveyard(0));
 
@@ -11974,7 +11987,7 @@ impl StatValue {
     };
 
     /// Current lands controlled by the evaluating player, including tokens.
-    pub const CONTROLLER_LANDS: Self = Self::Count(CountFilter::controlled(2));
+    pub const CONTROLLER_LANDS: Self = Self::Count(CountFilter::controlled(LAND_KIND));
     /// Distinct card types among physical cards in the evaluating controller's graveyard.
     pub const CONTROLLER_GRAVEYARD_CARD_TYPES: Self =
         Self::CardTypes(CountFilter::in_your_graveyard(0));
@@ -12298,7 +12311,7 @@ impl KeywordGrant {
                     Keywords::NONE,
                     "keyword-dependent layer-6 filter"
                 );
-                (filter.subtype.is_some() || kinds & 1 != 0)
+                (filter.subtype.is_some() || kinds & CREATURE_KIND != 0)
                     && filter.matches_characteristics_with(
                         card, token, kinds, added, yours, same, attacking,
                     )
@@ -12339,21 +12352,21 @@ pub enum EnchantRestriction {
 pub struct AuraSpec {
     /// Enchant object-kind union, evaluated using live characteristics.
     /// With zero, use the subtype restriction alone when supplied, or allow any permanent.
-    pub kinds: u8,
+    pub kinds: u16,
     pub relation: CastRelation,
 }
 
 impl AuraSpec {
     pub const CREATURE: Self = Self {
-        kinds: 1,
+        kinds: CREATURE_KIND,
         relation: CastRelation::Any,
     };
     pub const YOUR_CREATURE: Self = Self {
-        kinds: 1,
+        kinds: CREATURE_KIND,
         relation: CastRelation::You,
     };
     pub const LAND: Self = Self {
-        kinds: 2,
+        kinds: LAND_KIND,
         relation: CastRelation::Any,
     };
 }
@@ -12879,13 +12892,21 @@ impl PlayerCounters {
     }
 }
 
-/// Card-type bit reserved for battles.
+/// Shared card-type bits for targets, costs, filters and live characteristics.
+pub const CREATURE_KIND: u16 = PermanentType::Creature.mask();
+pub const LAND_KIND: u16 = PermanentType::Land.mask();
+pub const SORCERY_KIND: u16 = NoncreatureCardType::Sorcery.spell_mask();
+pub const INSTANT_KIND: u16 = NoncreatureCardType::Instant.spell_mask();
+pub const ARTIFACT_KIND: u16 = PermanentType::Artifact.mask();
+pub const ENCHANTMENT_KIND: u16 = PermanentType::Enchantment.mask();
+pub const PLANESWALKER_KIND: u16 = PermanentType::Planeswalker.mask();
+pub const KINDRED_KIND: u16 = NoncreatureCardType::Kindred.spell_mask();
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub const BATTLE_KIND: u16 = 256;
+pub const BATTLE_KIND: u16 = PermanentType::Battle.mask();
 
-pub const PLANESWALKER_KIND: u16 = 64;
-
-pub const PERMANENT_KINDS: u16 = 1 | 2 | 16 | 32 | PLANESWALKER_KIND | BATTLE_KIND;
+pub const INSTANT_OR_SORCERY: u16 = INSTANT_KIND | SORCERY_KIND;
+pub const PERMANENT_KINDS: u16 =
+    CREATURE_KIND | LAND_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND | PLANESWALKER_KIND | BATTLE_KIND;
 
 /// CR 700.6: artifacts, legendary objects and Sagas are historic.
 #[doc(hidden)]
@@ -12894,7 +12915,7 @@ pub fn historic(
     legendary: impl FnOnce() -> bool,
     has_subtype: impl FnOnce(&str) -> bool,
 ) -> bool {
-    kinds & 16 != 0 || legendary() || has_subtype("Saga")
+    kinds & ARTIFACT_KIND != 0 || legendary() || has_subtype("Saga")
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -13822,16 +13843,19 @@ impl CastFilter {
             |f| f.clause(card, mana_value),
             |filter| match filter {
                 Self::Any => true,
-                Self::Permanent => kinds & (PERMANENT_KINDS & !2) != 0,
+                Self::Permanent => kinds & (PERMANENT_KINDS & !LAND_KIND) != 0,
                 Self::Colorless => card.colors() == 0,
                 Self::ColorCount(count) => count.matches(card.colors()),
                 Self::HasAnyKeyword(keywords) => has_any_keyword(keywords),
-                Self::CreatureWithKeyword(keywords) => kinds & 1 != 0 && has_any_keyword(keywords),
+                Self::CreatureWithKeyword(keywords) => {
+                    kinds & CREATURE_KIND != 0 && has_any_keyword(keywords)
+                }
                 Self::HasX => card.x_symbols() > 0,
-                Self::CreatureAdventure => kinds & 1 != 0 && card.adventure_spell().is_some(),
+                Self::CreatureAdventure => {
+                    kinds & CREATURE_KIND != 0 && card.adventure_spell().is_some()
+                }
                 Self::PermanentAdventure => {
-                    card.adventure_spell().is_some()
-                        && card.kind_mask() & (1 | 2 | 16 | 32 | 64 | 256) != 0
+                    card.adventure_spell().is_some() && card.kind_mask() & PERMANENT_KINDS != 0
                 }
                 // Contextual cast observers use Game::cast_filter_matches instead.
                 Self::PreparedSpell
@@ -13863,30 +13887,32 @@ impl CastFilter {
                 | Self::FirstQualifiedCreature(_) => false,
                 Self::Multicolored => card.colors().count_ones() >= 2,
                 Self::MulticoloredInstantSorcery => {
-                    card.kind_mask() & (4 | 8) != 0 && card.colors().count_ones() >= 2
+                    card.kind_mask() & INSTANT_OR_SORCERY != 0 && card.colors().count_ones() >= 2
                 }
                 Self::Colors { .. }
                 | Self::ManaSymbols { .. }
                 | Self::ManaValueMaximum { .. }
                 | Self::ManaValueMinimum { .. }
                 | Self::AnyOf(_) => unreachable!(),
-                Self::Creature => kinds & 1 != 0,
-                Self::Noncreature => kinds & 1 == 0,
+                Self::Creature => kinds & CREATURE_KIND != 0,
+                Self::Noncreature => kinds & CREATURE_KIND == 0,
                 Self::Convoke => card.has_convoke(),
                 Self::Legendary => legendary(),
                 Self::Historic => historic(kinds, &legendary, has_subtype),
-                Self::InstantSorcery => kinds & (4 | 8) != 0,
-                Self::Instant => kinds & 8 != 0,
-                Self::Sorcery => kinds & 4 != 0,
-                Self::Artifact => kinds & 16 != 0,
-                Self::Nonartifact => kinds & 16 == 0,
+                Self::InstantSorcery => kinds & INSTANT_OR_SORCERY != 0,
+                Self::Instant => kinds & INSTANT_KIND != 0,
+                Self::Sorcery => kinds & SORCERY_KIND != 0,
+                Self::Artifact => kinds & ARTIFACT_KIND != 0,
+                Self::Nonartifact => kinds & ARTIFACT_KIND == 0,
                 Self::Planeswalker => kinds & PLANESWALKER_KIND != 0,
                 Self::PlaneswalkerSubtype(subtype) => {
                     kinds & PLANESWALKER_KIND != 0 && has_subtype(subtype)
                 }
-                Self::Enchantment => kinds & 32 != 0,
+                Self::Enchantment => kinds & ENCHANTMENT_KIND != 0,
                 Self::Subtype(subtype) => has_subtype(subtype),
-                Self::CreatureSubtype(subtype) => kinds & 1 != 0 && has_subtype(subtype),
+                Self::CreatureSubtype(subtype) => {
+                    kinds & CREATURE_KIND != 0 && has_subtype(subtype)
+                }
                 Self::Outlaw => OUTLAW_SUBTYPES.iter().copied().any(has_subtype),
             },
         )
@@ -14335,12 +14361,12 @@ impl EntryPredicate {
         tokens: Some(true),
     };
     pub const CREATURE_TOKEN: Self = Self::Permanent {
-        kinds: 1,
+        kinds: CREATURE_KIND,
         subtypes: &[],
         tokens: Some(true),
     };
     pub const NONTOKEN_EQUIPMENT: Self = Self::Permanent {
-        kinds: 16,
+        kinds: ARTIFACT_KIND,
         subtypes: &["Equipment"],
         tokens: Some(false),
     };
@@ -14504,7 +14530,7 @@ impl DepartureRule {
     };
 
     pub const CREATURE_DIES: Self = Self {
-        kinds: 1,
+        kinds: CREATURE_KIND,
         ..Self::DIES
     };
     pub const YOUR_CREATURE_DIES: Self = Self {
@@ -15569,12 +15595,15 @@ impl TriggerCondition {
         }
     }
 
-    pub const LANDFALL: Self = Self::enters_you(EntryPredicate::kinds(2));
-    pub const YOUR_CREATURE_ENTERS: Self = Self::enters_you(EntryPredicate::kinds(1));
-    pub const YOUR_ARTIFACT_ENTERS: Self = Self::enters_you(EntryPredicate::kinds(16));
-    pub const YOUR_OTHER_ARTIFACT_ENTERS: Self = Self::other_enters_you(EntryPredicate::kinds(16));
-    pub const YOUR_ENCHANTMENT_ENTERS: Self = Self::enters_you(EntryPredicate::kinds(32));
-    pub const YOUR_OTHER_CREATURE_ENTERS: Self = Self::other_enters_you(EntryPredicate::kinds(1));
+    pub const LANDFALL: Self = Self::enters_you(EntryPredicate::kinds(LAND_KIND));
+    pub const YOUR_CREATURE_ENTERS: Self = Self::enters_you(EntryPredicate::kinds(CREATURE_KIND));
+    pub const YOUR_ARTIFACT_ENTERS: Self = Self::enters_you(EntryPredicate::kinds(ARTIFACT_KIND));
+    pub const YOUR_OTHER_ARTIFACT_ENTERS: Self =
+        Self::other_enters_you(EntryPredicate::kinds(ARTIFACT_KIND));
+    pub const YOUR_ENCHANTMENT_ENTERS: Self =
+        Self::enters_you(EntryPredicate::kinds(ENCHANTMENT_KIND));
+    pub const YOUR_OTHER_CREATURE_ENTERS: Self =
+        Self::other_enters_you(EntryPredicate::kinds(CREATURE_KIND));
 
     /// The actual second main phase is a trigger-time qualification. The
     /// tapped intervening-if also checks the source at resolution.
@@ -16598,8 +16627,8 @@ impl Keywords {
             || self.protection_colors() & colors != 0
             || (self.contains(Self::PROTECTION_COLORLESS) && colors == 0)
             || (self.contains(Self::PROTECTION_MULTICOLORED) && colors.count_ones() > 1)
-            || (self.contains(Self::PROTECTION_INSTANT_SORCERY) && kinds & (4 | 8) != 0)
-            || (self.contains(Self::PROTECTION_PLANESWALKERS) && kinds & 64 != 0)
+            || (self.contains(Self::PROTECTION_INSTANT_SORCERY) && kinds & INSTANT_OR_SORCERY != 0)
+            || (self.contains(Self::PROTECTION_PLANESWALKERS) && kinds & PLANESWALKER_KIND != 0)
     }
     #[doc(hidden)]
     pub fn protects_from_parity(self, source_odd: impl FnOnce() -> Option<bool>) -> bool {
@@ -16853,7 +16882,7 @@ impl Card {
         self.keywords().contains(Keywords::CHANGELING) && is_creature_type(subtype)
             || printed_subtype(self.info().type_line, subtype)
             || subtype == "Room" && (self.room().is_some() || self.room_parent().is_some())
-            || (self.kind_mask() & (1 | 128) != 0
+            || (self.kind_mask() & (CREATURE_KIND | KINDRED_KIND) != 0
                 && self
                     .intrinsic_creature_subtype_bundles()
                     .any(|types| types.contains(&subtype)))
@@ -17489,13 +17518,13 @@ impl Card {
         self.info().keywords
     }
     pub fn is_creature(self) -> bool {
-        generated::catalogue().definitions[self.0 as usize].kind & 1 != 0
+        generated::catalogue().definitions[self.0 as usize].kind & CREATURE_KIND != 0
     }
     pub fn is_land(self) -> bool {
-        generated::catalogue().definitions[self.0 as usize].kind & 2 != 0
+        generated::catalogue().definitions[self.0 as usize].kind & LAND_KIND != 0
     }
     pub fn is_artifact(self) -> bool {
-        generated::catalogue().definitions[self.0 as usize].kind & 16 != 0
+        generated::catalogue().definitions[self.0 as usize].kind & ARTIFACT_KIND != 0
     }
     #[doc(hidden)]
     #[inline]
@@ -17511,7 +17540,7 @@ impl Card {
     /// One canonical Instant-kind interpretation for printed and live type queries.
     #[doc(hidden)]
     pub const fn kinds_are_instant(kinds: u16) -> bool {
-        kinds & 8 != 0
+        kinds & INSTANT_KIND != 0
     }
     #[doc(hidden)]
     pub fn effect(self) -> Effect {
@@ -18057,7 +18086,7 @@ impl Card {
         generated::entry_counter_rules(self)
     }
     pub fn is_planeswalker(self) -> bool {
-        self.kind_mask() & 64 != 0
+        self.kind_mask() & PLANESWALKER_KIND != 0
     }
     /// Printed starting loyalty of the represented face; zero for non-walkers.
     pub fn starting_loyalty(self) -> u64 {

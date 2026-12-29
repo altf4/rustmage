@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::CountWithColors {
-                filter: CountFilter::battlefield(CastRelation::Opponent, 1),
+                filter: CountFilter::battlefield(CastRelation::Opponent, CREATURE_KIND),
                 mask: 4,
             }),
         )],

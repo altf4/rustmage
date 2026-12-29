@@ -1,6 +1,6 @@
 // The creation event multiplies only the recipes that have creature characteristics.
 const TRIPLE_CREATURES: ReplacementSpec = ReplacementSpec::MultiplyTokens {
-    kinds: 1,
+    kinds: CREATURE_KIND,
     factor: 3,
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {

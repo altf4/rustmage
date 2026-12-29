@@ -2,7 +2,7 @@
 const BONUS: ScalingModifier = ScalingModifier::source(
     StatValue::Count(CountFilter {
         other: true,
-        ..CountFilter::controlled(16)
+        ..CountFilter::controlled(ARTIFACT_KIND)
     }),
     1,
     0,

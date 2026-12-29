@@ -145,12 +145,11 @@ fn paid_offers_index_mana_permissions_and_reductions_once_for_all_exiled_spells(
         Zone::Exile,
         remaining,
         Some(1),
+        1,
         ResolutionPaidCast {
             generic_reduction: 1,
-            kinds: 1,
-            exile_instants_sorceries: false,
-            bottom_on_graveyard: false,
             spend_any_mana: true,
+            ..ResolutionPaidCast::default()
         },
     );
     let before = g.snapshot();

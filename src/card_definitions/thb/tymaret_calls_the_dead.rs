@@ -4,7 +4,7 @@ const MILL_AND_EXILE: &[Instruction] = &[
         kind: EffectChoiceKind::ExileGraveyard,
         players: PlayerSet::Controller,
         filter: SacrificeFilter {
-            kinds: 1 | 32,
+            kinds: CREATURE_KIND | ENCHANTMENT_KIND,
             ..SacrificeFilter::ANY
         },
         amount: AmountValue::Fixed(1),

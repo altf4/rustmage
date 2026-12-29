@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Return a land from your graveyard to the battlefield tapped.",
-                targets: one(TargetRule::in_your_graveyard(2)),
+                targets: one(TargetRule::in_your_graveyard(LAND_KIND)),
                 program: &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
             },
         ])],

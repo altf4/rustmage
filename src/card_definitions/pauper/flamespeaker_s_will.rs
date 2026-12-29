@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::YOUR_CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
-        targets: one(object(16)),
+        targets: one(TargetRule::ARTIFACT),
         program: &[
             Instruction::MayPayCosts {
                 costs: &[ResolutionCost {

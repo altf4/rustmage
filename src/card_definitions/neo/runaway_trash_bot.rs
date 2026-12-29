@@ -1,5 +1,7 @@
 const BOOST: ScalingModifier = ScalingModifier::source(
-    StatValue::Count(CountFilter::in_your_graveyard(16 | 32)),
+    StatValue::Count(CountFilter::in_your_graveyard(
+        ARTIFACT_KIND | ENCHANTMENT_KIND,
+    )),
     1,
     0,
 );

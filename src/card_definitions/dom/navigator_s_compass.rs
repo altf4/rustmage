@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::your_permanent(2)),
+        targets: one(TargetRule::your_permanent(LAND_KIND)),
         program: &[Instruction::AddTargetBasicLandTypeUntilCleanup],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

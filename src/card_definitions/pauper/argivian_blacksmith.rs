@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
-            predicate: &TargetPredicate::Kinds(16),
+            predicate: &TargetPredicate::Kinds(ARTIFACT_KIND),
         }),
         program: &[Instruction::PreventNextDamageToTarget {
             amount: AmountValue::Fixed(2),

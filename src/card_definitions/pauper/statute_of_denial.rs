@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Counter,
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::HasColor {
-                    filter: CountFilter::controlled(1),
+                    filter: CountFilter::controlled(CREATURE_KIND),
                     color: ChoiceColor::Blue,
                 }),
                 minimum: 1,

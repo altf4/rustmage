@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::affect_group(
             BattlefieldGroup::ControlledBy {
                 players: PlayerSet::Targeted,
-                kinds: 2,
+                kinds: LAND_KIND,
             },
             BattlefieldGroupEffect::Tap,
         )],

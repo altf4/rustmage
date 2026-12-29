@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::search(SearchSpec::reveal_to_hand(
             SearchFilter::KindsSharingColors {
-                kinds: 8,
+                kinds: INSTANT_KIND,
                 colors: 2,
             },
             1,

@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::up_to(
                 1,
-                TargetRule::Union(&[TargetRule::PLAYER, object(PLANESWALKER_KIND)]),
+                TargetRule::Union(&[TargetRule::PLAYER, TargetRule::PLANESWALKER]),
             ),
             program: &[
                 Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),

@@ -1,6 +1,6 @@
 const SPELLS_OWNED: StatValue = StatValue::CountUnion(&[
-    CountFilter::in_your_graveyard(4 | 8),
-    CountFilter::exile(CastRelation::You, 4 | 8),
+    CountFilter::in_your_graveyard(INSTANT_OR_SORCERY),
+    CountFilter::exile(CastRelation::You, INSTANT_OR_SORCERY),
 ]);
 const SPELL_POWER: DynamicStats = DynamicStats {
     power: Some(StatExpr {

@@ -1,8 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &object(0),
-            predicate: &TargetPredicate::WithoutKinds(1),
+            base: &TargetRule::PERMANENT,
+            predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
         }),
         &[
             Instruction::DESTROY,

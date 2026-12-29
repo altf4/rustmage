@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::graveyard(0, TargetRelation::Opponent)),
         program: &[
-            Instruction::exile_checking_type(1),
+            Instruction::exile_checking_type(CREATURE_KIND),
             Instruction::if_any_counted(1),
             Instruction::create_tokens(Card::from_catalogue_id(5477), 1),
         ],

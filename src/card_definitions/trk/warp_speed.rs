@@ -1,5 +1,5 @@
 // Oracle and pinned XMage reviewed.
-const NAMES: StatValue = StatValue::DistinctNames(CountFilter::controlled(2));
+const NAMES: StatValue = StatValue::DistinctNames(CountFilter::controlled(LAND_KIND));
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,

@@ -4,7 +4,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     first_layer: AbilityLayer::Ability,
     fragments: &[StaticAbilityFragment::ConditionalWard {
         condition: StatValue::Fixed(1),
-        filter: CountFilter::controlled(16),
+        filter: CountFilter::controlled(ARTIFACT_KIND),
         ability: 1,
     }],
 }];
@@ -44,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             group: BattlefieldGroup::CREATURES,
             predicates: &[
                 TargetPredicate::OtherThanSource,
-                TargetPredicate::WithoutKinds(16),
+                TargetPredicate::WithoutKinds(ARTIFACT_KIND),
             ],
             effect: BattlefieldGroupEffect::Modify {
                 power: -1,

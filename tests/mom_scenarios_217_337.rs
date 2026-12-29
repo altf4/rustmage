@@ -740,6 +740,14 @@ fn sword_protects_its_bearer_and_casts_the_card_just_surveilled() {
         },
     );
     assert_eq!(game.object_view(top).zone, Zone::Graveyard);
+    for viewer in [p, p.other()] {
+        let offer = game.observe(viewer).resolution_free_casts.unwrap();
+        assert_eq!(offer.origin, Zone::Graveyard);
+        assert_eq!(offer.spell_kinds, 4 | 8);
+        assert_eq!(offer.casts_remaining, Some(1));
+        assert!(offer.paid.is_none());
+        assert!(offer.exile_on_graveyard);
+    }
     let object = game.object_ref(top);
     act(
         &mut game,

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::other_enters_you(EntryPredicate::nontoken(1)),
+            condition: TriggerCondition::other_enters_you(EntryPredicate::nontoken(CREATURE_KIND)),
             targets: TargetPlan::NONE,
             program: &[Instruction::Endure {
                 recipient: EndureRecipient::Entering,

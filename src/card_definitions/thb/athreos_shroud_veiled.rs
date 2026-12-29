@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 destinations: &[crate::engine::Zone::Graveyard, crate::engine::Zone::Exile],
                 counters: DepartureCounters::Kind(CounterKind::Coin),
                 ..DepartureRule::ANY

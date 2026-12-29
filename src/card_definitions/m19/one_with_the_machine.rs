@@ -3,7 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::Draw(
             PlayerSet::Controller,
-            AmountValue::Stat(StatValue::GreatestManaValue(CountFilter::controlled(16))),
+            AmountValue::Stat(StatValue::GreatestManaValue(CountFilter::controlled(
+                ARTIFACT_KIND,
+            ))),
         )],
     ),
     ..CardRules::EMPTY

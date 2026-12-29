@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::TappedCount(CountFilter::battlefield(
                     CastRelation::Opponent,
-                    1,
+                    CREATURE_KIND,
                 ))),
             )],
         },

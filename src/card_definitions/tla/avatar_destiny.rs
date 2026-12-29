@@ -1,6 +1,9 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const BONUS: ScalingModifier =
-    ScalingModifier::attached_creature(StatValue::Count(CountFilter::in_your_graveyard(1)), 1, 1);
+const BONUS: ScalingModifier = ScalingModifier::attached_creature(
+    StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
+    1,
+    1,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::YOUR_CREATURE)),
@@ -18,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             Instruction::ReturnSourceFromFirstPublicZoneToHand,
             Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::Kinds(1),
+                filter: MilledFilter::Kinds(CREATURE_KIND),
                 count: MilledCount::Range {
                     minimum: 0,
                     maximum: 1,

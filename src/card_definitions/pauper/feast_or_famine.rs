@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::WithoutColors(4),
                 },
-                predicate: &TargetPredicate::WithoutKinds(16),
+                predicate: &TargetPredicate::WithoutKinds(ARTIFACT_KIND),
             }),
             program: &[Instruction::DESTROY_WITHOUT_REGENERATION],
         },

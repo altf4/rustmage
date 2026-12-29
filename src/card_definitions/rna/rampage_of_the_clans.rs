@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DestroyKindsRememberControllers(16 | 32),
+            Instruction::DestroyKindsRememberControllers(ARTIFACT_KIND | ENCHANTMENT_KIND),
             Instruction::CreateTokensForRememberedControllers(Card::from_catalogue_id(11421)),
         ],
     ),

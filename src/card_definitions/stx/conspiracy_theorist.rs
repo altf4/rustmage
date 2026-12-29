@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DiscardedOneOrMoreExcludingKinds {
                 relation: CastRelation::You,
-                excluded: 2,
+                excluded: LAND_KIND,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::ChooseObjects {

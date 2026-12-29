@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     token: Card::from_catalogue_id(5346),
                     amount: AmountValue::MilledCardKinds {
                         any: 0,
-                        excluded: 3,
+                        excluded: CREATURE_KIND | LAND_KIND,
                     },
                     tapped: false,
                 },
@@ -63,7 +63,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     token: Card::from_catalogue_id(5346),
                     amount: AmountValue::MilledCardKinds {
                         any: 0,
-                        excluded: 3,
+                        excluded: CREATURE_KIND | LAND_KIND,
                     },
                     tapped: false,
                 },

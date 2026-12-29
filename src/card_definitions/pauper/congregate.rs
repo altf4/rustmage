@@ -6,11 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             AmountValue::Sum(&[
                 AmountValue::Stat(StatValue::Count(CountFilter::battlefield(
                     CastRelation::Any,
-                    1,
+                    CREATURE_KIND,
                 ))),
                 AmountValue::Stat(StatValue::Count(CountFilter::battlefield(
                     CastRelation::Any,
-                    1,
+                    CREATURE_KIND,
                 ))),
             ]),
         )],

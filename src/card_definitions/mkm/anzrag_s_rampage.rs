@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::affect_group(
                 BattlefieldGroup::ControlledBy {
                     players: PlayerSet::Opponent,
-                    kinds: 16,
+                    kinds: ARTIFACT_KIND,
                 },
                 BattlefieldGroupEffect::Destroy,
             ),
@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
             },
             Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::Kinds(1),
+                filter: MilledFilter::Kinds(CREATURE_KIND),
                 count: MilledCount::Range {
                     minimum: 0,
                     maximum: 1,

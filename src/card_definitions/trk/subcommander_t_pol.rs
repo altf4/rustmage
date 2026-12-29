@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Tap up to one target artifact or creature. Put a stun counter on it.",
                 targets: TargetPlan::up_to(
                     1,
-                    TargetRule::Union(&[TargetRule::CREATURE, object(16)]),
+                    TargetRule::Union(&[TargetRule::CREATURE, TargetRule::ARTIFACT]),
                 ),
                 program: &[
                     Instruction::Tap(Subject::Targets),

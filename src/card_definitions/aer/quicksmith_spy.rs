@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::your_permanent(16)),
+        targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
         program: &[Instruction::GrantTargetActivationWhileSourceControlled(0)],
     }],
     activated: &[ActivatedAbility {

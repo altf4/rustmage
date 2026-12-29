@@ -1,6 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::your_permanent(1 | PLANESWALKER_KIND)),
+        one(TargetRule::your_permanent(
+            CREATURE_KIND | PLANESWALKER_KIND,
+        )),
         &[
             Instruction::ChooseGrantKeywords {
                 subject: Subject::Targets,
@@ -14,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ],
             },
             Instruction::PutCountersOnTargetKinds {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 kind: CounterKind::PlusOne,
                 amount: 1,
             },

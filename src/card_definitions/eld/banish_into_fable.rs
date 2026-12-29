@@ -1,6 +1,6 @@
-const ARTIFACTS: CountFilter = CountFilter::controlled(16);
+const ARTIFACTS: CountFilter = CountFilter::controlled(ARTIFACT_KIND);
 const ENCHANTMENTS: CountFilter = CountFilter {
-    kind: 32,
+    kind: ENCHANTMENT_KIND,
     ..ARTIFACTS
 };
 const COPY: Instruction = Instruction::COPY_SPELL;

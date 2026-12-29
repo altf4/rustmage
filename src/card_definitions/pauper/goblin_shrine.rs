@@ -12,7 +12,7 @@ const LIVE: LiveStaticEffect = LiveStaticEffect {
     cannot_block_subtype: None,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(2))),
+    effect: Effect::Aura(one(TargetRule::LAND)),
     aura: Some(AuraSpec::LAND),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfLeaves,

@@ -19,8 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Stat {
                 value: StatValue::Sum(&[
-                    StatValue::Count(CountFilter::exile(CastRelation::You, 1)),
-                    StatValue::Count(CountFilter::in_your_graveyard(1)),
+                    StatValue::Count(CountFilter::exile(CastRelation::You, CREATURE_KIND)),
+                    StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
                 ]),
                 factor: 1,
             },

@@ -1,5 +1,5 @@
 const CREATURE_COUNT: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter::controlled(1)),
+    value: StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
     multiplier: 1,
     offset: 0,
 };

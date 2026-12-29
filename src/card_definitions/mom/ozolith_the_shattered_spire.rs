@@ -1,6 +1,6 @@
 // Directly authored from the pinned Oracle and XMage implementation.
 const INCREASE: ReplacementSpec = ReplacementSpec::Counters {
-    filter: ReplacementFilter::PermanentWithAnyKinds(1 | 16),
+    filter: ReplacementFilter::PermanentWithAnyKinds(CREATURE_KIND | ARTIFACT_KIND),
     kind: Some(CounterKind::PlusOne),
     factor: 1,
     add: 1,
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::your_permanent(1 | 16)),
+            targets: one(TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND)),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,

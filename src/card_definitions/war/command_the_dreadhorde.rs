@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::up_to(
             usize::MAX,
-            TargetRule::graveyard(1 | PLANESWALKER_KIND, TargetRelation::Any),
+            TargetRule::graveyard(CREATURE_KIND | PLANESWALKER_KIND, TargetRelation::Any),
         ),
         &[
             Instruction::DamagePlayers(

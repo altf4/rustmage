@@ -1,9 +1,12 @@
 // Direct Oracle behavior; admission awaits additional-cost rules validation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(1 | PLANESWALKER_KIND)), &[Instruction::DESTROY]),
+    effect: Effect::Spell(
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
+        &[Instruction::DESTROY],
+    ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost::sacrifice(SacrificeFilter {
-            kinds: 1 | 64,
+            kinds: CREATURE_KIND | PLANESWALKER_KIND,
             ..SacrificeFilter::ANY
         })),
         cost_alternatives: &[ManaCost {

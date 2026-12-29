@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::PhaseOutChosenControlled {
-                kinds: 1 | 64,
+                kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 maximum: AmountValue::KickerCount,
             },
             Instruction::damage_group(

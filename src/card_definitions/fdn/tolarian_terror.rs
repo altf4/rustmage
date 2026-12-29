@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Stat {
-                value: StatValue::Count(CountFilter::in_your_graveyard(12)),
+                value: StatValue::Count(CountFilter::in_your_graveyard(INSTANT_OR_SORCERY)),
                 factor: 1,
             },
             turn: CostTurn::Any,

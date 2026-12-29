@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 program: &[Instruction::sacrifice(
                     PlayerSet::Opponent,
                     SacrificeFilter {
-                        kinds: 32,
+                        kinds: ENCHANTMENT_KIND,
                         ..SacrificeFilter::ANY
                     },
                     1,

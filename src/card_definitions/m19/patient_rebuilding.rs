@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::mill(PlayerSet::Targeted, 3),
             Instruction::Draw(
                 PlayerSet::Controller,
-                AmountValue::MilledGraveyardCardKinds(2),
+                AmountValue::MilledGraveyardCardKinds(LAND_KIND),
             ),
         ],
     }],

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 3,
             mana_component: true,
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                kinds: 1 | PLANESWALKER_KIND as u8,
+                kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 ..SacrificeFilter::ANY
             })),
             ..ActivationCost::ZERO

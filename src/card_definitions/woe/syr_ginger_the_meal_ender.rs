@@ -12,13 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )
             .when(StatValue::Count(CountFilter::battlefield(
                 CastRelation::Opponent,
-                64,
+                PLANESWALKER_KIND,
             ))),
         )],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             relation: CastRelation::You,
             subject: DepartureSubject::Other,
             ..DepartureRule::DIES

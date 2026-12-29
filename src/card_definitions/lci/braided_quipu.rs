@@ -1,5 +1,5 @@
 // Authored from pinned Oracle and XMage sources.
-const ARTIFACTS: CountFilter = CountFilter::controlled(16);
+const ARTIFACTS: CountFilter = CountFilter::controlled(ARTIFACT_KIND);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {

@@ -3,7 +3,9 @@ const MODES: &[SpellMode] = &[
         text: "A creature you control gets +1/+0 and deals damage equal to its power",
         targets: TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::YOUR_CREATURE),
-            TargetSpec::one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
+            TargetSpec::one(TargetRule::opposing_permanent(
+                CREATURE_KIND | PLANESWALKER_KIND,
+            )),
         ]),
         program: &[
             Instruction::grow(Subject::Targets, 1, 0),
@@ -12,7 +14,7 @@ const MODES: &[SpellMode] = &[
     },
     SpellMode {
         text: "Destroy target enchantment",
-        targets: one(object(32)),
+        targets: one(TargetRule::ENCHANTMENT),
         program: &[Instruction::DESTROY],
     },
     SpellMode {

@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SearchFilter::AllOf(&[
                 SearchFilter::Subtype("Mercenary"),
                 SearchFilter::KindsManaValue {
-                    kinds: 1 | 2 | 16 | 32 | 64 | 256,
+                    kinds: PERMANENT_KINDS,
                     minimum: 0,
                     maximum: 1,
                 },

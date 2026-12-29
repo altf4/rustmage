@@ -10,7 +10,7 @@ const CAST_DISCOUNT: SpellReduction = SpellReduction {
     },
 };
 
-const OWN_SPELLS: TargetRule = TargetRule::in_your_graveyard(4 | 8);
+const OWN_SPELLS: TargetRule = TargetRule::in_your_graveyard(INSTANT_OR_SORCERY);
 
 const GRAVE_COST: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
@@ -27,7 +27,7 @@ const GRAVE_COST: &[StaticAbilityGroup] = &[
                 additional: AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyardCards(4),
                     filter: SacrificeFilter {
-                        kinds: 12,
+                        kinds: INSTANT_OR_SORCERY,
                         ..SacrificeFilter::OTHER_CREATURE
                     },
                 },

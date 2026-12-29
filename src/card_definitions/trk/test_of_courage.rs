@@ -1,7 +1,7 @@
 // Oracle and pinned XMage reviewed. The graveyard mode can target either graveyard.
 const GRAVE_CARD: TargetRule = TargetRule::graveyard(0, TargetRelation::Any);
 const SMALL_ARTIFACT_OR_ENCHANTMENT: TargetRule = TargetRule::Object(ObjectTarget {
-    kinds: 16 | 32,
+    kinds: ARTIFACT_KIND | ENCHANTMENT_KIND,
     max_mana: 3,
     ..ObjectTarget::ANY
 });

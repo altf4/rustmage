@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: one(TargetRule::your_permanent(16)),
+        targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
         program: &[Instruction::AnimateTargets(AnimationSpec {
             artifact: true,
             creature_types: AnimationCreatureTypes::Unchanged,

@@ -1,5 +1,5 @@
 const LAND_NAMES: StatExpr = StatExpr {
-    value: StatValue::DistinctNames(CountFilter::controlled(2)),
+    value: StatValue::DistinctNames(CountFilter::controlled(LAND_KIND)),
     multiplier: 1,
     offset: 0,
 };

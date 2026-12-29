@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     generic: 1,
                     colored: [1, 0, 0, 0, 0, 0],
                 },
-                kinds: 1,
+                kinds: CREATURE_KIND as u8,
             },
         ],
     }],

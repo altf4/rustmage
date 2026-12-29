@@ -2,7 +2,7 @@ const BONUS: ScalingModifier = ScalingModifier::source(
     StatValue::AtLeast {
         value: &StatValue::CountAllKinds(CountFilter {
             subtype: Some("Teferi"),
-            ..CountFilter::controlled(64)
+            ..CountFilter::controlled(PLANESWALKER_KIND)
         }),
         minimum: 1,
     },

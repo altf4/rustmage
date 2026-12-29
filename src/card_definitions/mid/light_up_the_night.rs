@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::IfTargetKinds {
                 group: 0,
-                kinds: 1 | PLANESWALKER_KIND,
+                kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 skip: 2,
             },
             Instruction::Damage(AmountValue::Sum(&[
@@ -25,10 +25,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kind: EffectChoiceKind::RemoveChosenXPermanentCounters {
                 amount: None,
                 kind: CounterKind::Loyalty,
-                bearer_kinds: 64,
+                bearer_kinds: PLANESWALKER_KIND,
             },
             filter: SacrificeFilter {
-                kinds: 64,
+                kinds: PLANESWALKER_KIND,
                 ..SacrificeFilter::ANY
             },
         }),

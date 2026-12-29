@@ -254,7 +254,7 @@ const SACRIFICE: CardRules = CardRules {
                 },
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter {
-                    kinds: 1 | PLANESWALKER_KIND as u8,
+                    kinds: 1 | PLANESWALKER_KIND,
                     ..SacrificeFilter::ANY
                 },
                 amount: AmountValue::Fixed(1),

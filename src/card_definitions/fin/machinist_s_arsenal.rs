@@ -44,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[
             StaticAbilityFragment::AttachedSubtype("Artificer"),
             StaticAbilityFragment::ScalingModifier(ScalingModifier::attached_creature(
-                StatValue::Count(CountFilter::controlled(16)),
+                StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
                 2,
                 2,
             )),

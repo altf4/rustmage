@@ -1,5 +1,5 @@
 // Saddled attacks may choose zero, one or two Mounts/Vehicles of either controller.
-const PERMANENT: TargetRule = object(0);
+const PERMANENT: TargetRule = TargetRule::PERMANENT;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,

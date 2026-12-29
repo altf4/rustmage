@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Reveal target player's hand and choose an artifact or creature to discard.",
             targets: one(TargetRule::PLAYER),
             program: &[Instruction::RevealTargetHandChoose {
-                kinds: 17,
+                kinds: CREATURE_KIND | ARTIFACT_KIND,
                 exile: false,
             }],
         },

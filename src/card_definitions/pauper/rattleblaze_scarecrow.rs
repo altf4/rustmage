@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::SourceConditionalDeathTrigger {
                 condition: StatValue::HasColor {
-                    filter: CountFilter::controlled(1),
+                    filter: CountFilter::controlled(CREATURE_KIND),
                     color: ChoiceColor::Black,
                 },
                 ability: 0,
@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::KeywordGrant(
                 KeywordGrant::source(Keywords::HASTE).when(StatValue::HasColor {
-                    filter: CountFilter::controlled(1),
+                    filter: CountFilter::controlled(CREATURE_KIND),
                     color: ChoiceColor::Red,
                 }),
             )],

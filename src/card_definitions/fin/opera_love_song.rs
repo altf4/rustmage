@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "One or two target creatures each get +2/+0 until end of turn.",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::CREATURE,
-                min: 1,
-                max: 2,
-            }),
+            targets: TargetPlan::between(1, 2, TargetRule::CREATURE),
             program: &[Instruction::grow(Subject::Targets, 2, 0)],
         },
     ]),

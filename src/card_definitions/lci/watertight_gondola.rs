@@ -1,6 +1,6 @@
 const DESCEND: KeywordGrant =
     KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(StatValue::AtLeast {
-        value: &StatValue::Count(CountFilter::in_your_graveyard(371)),
+        value: &StatValue::Count(CountFilter::in_your_graveyard(PERMANENT_KINDS)),
         minimum: 8,
     });
 

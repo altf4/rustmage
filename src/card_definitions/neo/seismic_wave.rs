@@ -9,8 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             player_group: 1,
             target_amount: 2,
             permanent_amount: 1,
-            kinds: 1,
-            excluded_kinds: 16,
+            kinds: CREATURE_KIND,
+            excluded_kinds: ARTIFACT_KIND,
         }],
     ),
     ..CardRules::EMPTY

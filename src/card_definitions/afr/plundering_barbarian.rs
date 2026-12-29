@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::modal(&[
             SpellMode {
                 text: "Smash the Chest",
-                targets: one(object(16)),
+                targets: one(TargetRule::ARTIFACT),
                 program: &[Instruction::DESTROY],
             },
             SpellMode {

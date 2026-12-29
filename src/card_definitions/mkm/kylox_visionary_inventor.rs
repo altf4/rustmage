@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::MaySacrificeAnyNumberForPower(SacrificeFilter::OTHER_CREATURE),
                 Instruction::ExileTopCastFree {
                     amount: AmountValue::SacrificedPower,
-                    kinds: 4 | 8,
+                    kinds: INSTANT_OR_SORCERY,
                 },
             ],
         },

@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::up_to(1, TargetRule::opposing_permanent(1 | 16 | 64)),
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::opposing_permanent(CREATURE_KIND | ARTIFACT_KIND | PLANESWALKER_KIND),
+        ),
         program: &[
             Instruction::RemoveAbilitiesAndSetCreatureBaseUntilNextTurn {
                 power: 2,

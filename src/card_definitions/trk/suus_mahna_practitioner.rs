@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         activation_generic_reductions: &[(
             0,
             ActivationGenericReduction::Stat {
-                value: StatValue::DistinctNames(CountFilter::controlled(2)),
+                value: StatValue::DistinctNames(CountFilter::controlled(LAND_KIND)),
                 multiplier: 1,
             },
         )],

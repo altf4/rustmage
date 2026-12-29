@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::If {
                 guard: StepGuard::at_least(
                     StatValue::CountUnion(&[
-                        CountFilter::controlled(2),
+                        CountFilter::controlled(LAND_KIND),
                         CountFilter {
                             subtype: Some("Treefolk"),
                             ..CountFilter::controlled(0)

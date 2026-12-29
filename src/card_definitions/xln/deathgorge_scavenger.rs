@@ -6,12 +6,12 @@ const EXILE: TriggeredAbility = TriggeredAbility {
         Instruction::may(5),
         Instruction::ExileTargetsRemember,
         Instruction::IfRememberedExileMatches {
-            filter: LibrarySelectionFilter::Kinds(1),
+            filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
             skip: 1,
         },
         Instruction::gain_life(2),
         Instruction::IfRememberedExileMatches {
-            filter: LibrarySelectionFilter::ExcludingKinds(1),
+            filter: LibrarySelectionFilter::ExcludingKinds(CREATURE_KIND),
             skip: 1,
         },
         Instruction::grow(Subject::Source, 1, 1),

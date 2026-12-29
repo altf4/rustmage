@@ -1,7 +1,7 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | 16 | 32)),
+        one(object(CREATURE_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND)),
         &[
             Instruction::EXILE,
             Instruction::CreateTokens {

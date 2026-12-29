@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::DestroyOtherPermanentsExcept {
-                    kinds: 2 | 16,
+                    kinds: LAND_KIND | ARTIFACT_KIND,
                     subtype: "Phyrexian",
                 },
                 Instruction::ExileBattlefieldSourceReturn {

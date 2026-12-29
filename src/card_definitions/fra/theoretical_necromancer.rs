@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(TargetRule::other_in_your_graveyard(1)),
+        targets: one(TargetRule::other_in_your_graveyard(CREATURE_KIND)),
         program: &[Instruction::RETURN_TO_HAND],
         sorcery: false,
         once_per_turn: false,

@@ -2,7 +2,7 @@ const AFFINITY: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Count(CountFilter::controlled(32)),
+        value: StatValue::Count(CountFilter::controlled(ENCHANTMENT_KIND)),
         factor: 1,
     },
     turn: CostTurn::Any,

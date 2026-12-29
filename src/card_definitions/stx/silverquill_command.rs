@@ -1,6 +1,6 @@
 const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const GRAVEYARD: TargetSpec = TargetSpec::one(TargetRule::Object(ObjectTarget {
-    kinds: 1,
+    kinds: CREATURE_KIND,
     max_mana: 2,
     ..ObjectTarget::YOUR_GRAVEYARD
 }));

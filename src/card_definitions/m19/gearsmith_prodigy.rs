@@ -1,5 +1,5 @@
 const CONDITION: StatValue = StatValue::AtLeast {
-    value: &StatValue::Count(CountFilter::controlled(16)),
+    value: &StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
     minimum: 1,
 };
 const BONUS: ScalingModifier = ScalingModifier::source(CONDITION, 1, 0);

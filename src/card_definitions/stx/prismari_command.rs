@@ -1,6 +1,6 @@
 const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
 const RECIPIENT: TargetSpec = TargetSpec::one(TargetRule::Any);
-const ARTIFACT: TargetSpec = TargetSpec::one(object(16));
+const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::ARTIFACT);
 const DAMAGE: Instruction = Instruction::damage(2);
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2));
 const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2));

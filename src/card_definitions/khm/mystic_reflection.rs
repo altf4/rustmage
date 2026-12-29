@@ -4,7 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Nonlegendary,
         }),
-        &[Instruction::NextEntryCohortCopiesTarget { kinds: 1 | 64 }],
+        &[Instruction::NextEntryCohortCopiesTarget {
+            kinds: CREATURE_KIND | PLANESWALKER_KIND,
+        }],
     ),
     extras: &CardExtras {
         foretell_cost: Some(ManaCost {

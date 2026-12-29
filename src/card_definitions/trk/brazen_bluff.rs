@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Spell {
             controller: CastRelation::Opponent,
             kinds: 0,
-            excluded: 1,
+            excluded: CREATURE_KIND,
         }),
         &[
             Instruction::MayTargetSpellControllerExile,

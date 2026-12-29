@@ -1,4 +1,4 @@
-const ARTIFACT: TargetRule = TargetRule::in_your_graveyard(16);
+const ARTIFACT: TargetRule = TargetRule::in_your_graveyard(ARTIFACT_KIND);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[ActivatedAbility {

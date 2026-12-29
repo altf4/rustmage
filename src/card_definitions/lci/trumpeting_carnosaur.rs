@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             discard: true,
             ..ActivationCost::ZERO
         },
-        targets: one(object(1 | PLANESWALKER_KIND)),
+        targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
         program: &[Instruction::damage(3)],
         sorcery: false,
         once_per_turn: false,

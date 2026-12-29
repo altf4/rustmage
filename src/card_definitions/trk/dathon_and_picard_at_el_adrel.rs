@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter {
-                    kinds: 16 | 32,
+                    kinds: ARTIFACT_KIND | ENCHANTMENT_KIND,
                     tokens: Some(false),
                     ..SacrificeFilter::ANY
                 },

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
             guard: StepGuard::OpponentLostLife,
         },
-        targets: TargetPlan::up_to(1, object(1 | PLANESWALKER_KIND)),
+        targets: TargetPlan::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
         program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
             CountFilter {
                 subtype: Some("Vampire"),

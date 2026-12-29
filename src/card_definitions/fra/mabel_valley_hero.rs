@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
-            1,
+            CREATURE_KIND,
         ))),
         targets: one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,

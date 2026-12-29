@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::may_sacrifice_for_grant(
                     SacrificeFilter {
-                        kinds: 16,
+                        kinds: ARTIFACT_KIND,
                         ..SacrificeFilter::OTHER_CREATURE
                     },
                     1,

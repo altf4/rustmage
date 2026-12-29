@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::ExileGraveyardRememberManaValue,
             filter: SacrificeFilter {
-                kinds: 4 | 8,
+                kinds: INSTANT_OR_SORCERY,
                 ..SacrificeFilter::ANY
             },
         }),

@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[Instruction::RevealTopMoveIfElseMayBottom(
-                LibrarySelectionFilter::Kinds(1 | 64),
+                LibrarySelectionFilter::Kinds(CREATURE_KIND | PLANESWALKER_KIND),
             )],
             ..LOYALTY
         },

@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
-        targets: one(object(16 | 32)),
+        targets: one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
         program: &[Instruction::DESTROY],
     }],
     extras: &CardExtras {

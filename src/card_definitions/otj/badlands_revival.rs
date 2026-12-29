@@ -1,4 +1,4 @@
-const CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
+const CREATURE: TargetRule = TargetRule::in_your_graveyard(CREATURE_KIND);
 const PERMANENT: TargetRule = TargetRule::in_your_graveyard(PERMANENT_KINDS);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

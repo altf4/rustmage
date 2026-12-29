@@ -14,13 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Discard,
-                    any: &[CostMatch::Kinds(2), CostMatch::Subtype("Shrine")],
+                    any: &[CostMatch::Kinds(LAND_KIND), CostMatch::Subtype("Shrine")],
                 },
                 filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(object(1 | PLANESWALKER_KIND)),
+        targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
         program: &[Instruction::Damage(SHRINES)],
         cycling: false,
         exhaust: false,

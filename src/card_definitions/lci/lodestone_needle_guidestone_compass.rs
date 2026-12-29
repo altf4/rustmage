@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::up_to(1, object(1 | 16)),
+        targets: TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
         program: &[
             Instruction::Tap(Subject::Targets),
             Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::ExileControlledOrGraveyard,
                 filter: SacrificeFilter {
-                    kinds: 16,
+                    kinds: ARTIFACT_KIND,
                     ..SacrificeFilter::OTHER_CREATURE
                 },
             }),

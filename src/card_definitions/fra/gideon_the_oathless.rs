@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Enters {
                 relation: CastRelation::Opponent,
                 other: false,
-                predicate: EntryPredicate::kinds(1),
+                predicate: EntryPredicate::kinds(CREATURE_KIND),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_players(PlayerSet::EventPlayer, 1)],

@@ -6,14 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::may_sacrifice_remembering(
                 SacrificeFilter {
-                    kinds: 32,
+                    kinds: ENCHANTMENT_KIND,
                     ..SacrificeFilter::OTHER_CREATURE
                 },
                 SacrificeValue::ManaValue,
                 1,
             ),
             Instruction::SearchSacrificedManaValue {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 increment: 1,
             },
         ],

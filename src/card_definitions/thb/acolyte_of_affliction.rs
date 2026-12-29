@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::mill(PlayerSet::Controller, 2),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnUpToGraveyardToHand {
-                    kinds: 1 | 2 | 16 | 32 | 64 | 256,
+                    kinds: PERMANENT_KINDS,
                 },
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,

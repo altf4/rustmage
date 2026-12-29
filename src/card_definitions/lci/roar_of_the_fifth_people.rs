@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::GrantPermanentSelfAbility(
                 SelfGrantedAbilityKind::ControlledPermanentTapMana {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     colors: 1 | 8 | 16,
                 },
             )],

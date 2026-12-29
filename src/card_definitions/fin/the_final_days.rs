@@ -9,7 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::CreateTokens {
                 players: PlayerSet::Controller,
                 token: HORROR,
-                amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(1))),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                    CREATURE_KIND,
+                ))),
                 tapped: true,
             },
             Instruction::Skip(1),

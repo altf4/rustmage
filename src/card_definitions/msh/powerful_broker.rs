@@ -20,7 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(TargetRule::Union(&[TargetRule::PLAYER, object(0)])),
+        targets: one(TargetRule::Union(&[
+            TargetRule::PLAYER,
+            TargetRule::PERMANENT,
+        ])),
         program: &[Instruction::AddOneOfEachCounterKind],
         sorcery: true,
         once_per_turn: false,

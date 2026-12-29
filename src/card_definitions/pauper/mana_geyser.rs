@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             color: ChoiceColor::Red,
             amount: AmountValue::Stat(StatValue::TappedCount(CountFilter::battlefield(
                 CastRelation::Opponent,
-                2,
+                LAND_KIND,
             ))),
         }],
     ),

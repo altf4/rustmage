@@ -1,5 +1,5 @@
 const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
-    StatValue::Count(CountFilter::in_your_graveyard(16)),
+    StatValue::Count(CountFilter::in_your_graveyard(ARTIFACT_KIND)),
     1,
     0,
 )];

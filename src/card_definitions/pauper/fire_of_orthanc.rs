@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(18)),
+        one(object(LAND_KIND | ARTIFACT_KIND)),
         &[
             Instruction::DESTROY,
             Instruction::ProhibitNonflyingBlocksThisTurn,

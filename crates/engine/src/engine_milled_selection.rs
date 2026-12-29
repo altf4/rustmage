@@ -96,7 +96,7 @@ impl Game {
             MilledFilter::KindsOrSubtype {
                 kinds: mask,
                 subtype,
-            } => kinds & u16::from(mask) != 0 || self.has_subtype(id, subtype),
+            } => kinds & mask != 0 || self.has_subtype(id, subtype),
             MilledFilter::KindsOrLegendary(mask) => {
                 !self.exiled_face_down(self.object_ref(id))
                     && (kinds & mask != 0

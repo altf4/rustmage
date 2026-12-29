@@ -8,12 +8,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::All,
-                    filter: LibrarySelectionFilter::Kinds(2),
+                    filter: LibrarySelectionFilter::Kinds(LAND_KIND),
                     optional: false,
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::UntilKindsCount { kinds: 2, count: 2 },
+                look: LibraryLook::UntilKindsCount {
+                    kinds: LAND_KIND,
+                    count: 2,
+                },
                 destination: LibraryPickDestination::Battlefield,
                 public: true,
                 maximum_mana_value: None,

@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             relation: CastRelation::You,
             counters: DepartureCounters::Any,
             ..DepartureRule::DIES
         }),
-        targets: TargetPlan::up_to(1, TargetRule::your_permanent(1 | 16)),
+        targets: TargetPlan::up_to(1, TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND)),
         program: &[Instruction::PutEventCountersOnTargets],
     }],
     activated: &[ActivatedAbility {
@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(TargetRule::your_permanent(16)),
+        targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
             Instruction::AnimateNoncreatureTargets(AnimationSpec {

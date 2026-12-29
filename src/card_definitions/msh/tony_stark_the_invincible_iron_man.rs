@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 LibraryLook::Fixed(4),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(16),
+                    filter: LibrarySelectionFilter::Kinds(ARTIFACT_KIND),
                     optional: true,
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,

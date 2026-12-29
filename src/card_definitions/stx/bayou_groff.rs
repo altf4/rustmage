@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost::sacrifice(SacrificeFilter {
-            kinds: 1,
+            kinds: CREATURE_KIND,
             ..ANY
         })),
         additional_mana_alternative: Some(ManaCost {

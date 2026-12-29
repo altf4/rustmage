@@ -11,8 +11,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Sum(&[
                     AmountValue::Fixed(1),
-                    AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(12))),
-                    AmountValue::Stat(StatValue::Count(CountFilter::exile(CastRelation::You, 12))),
+                    AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                        INSTANT_OR_SORCERY,
+                    ))),
+                    AmountValue::Stat(StatValue::Count(CountFilter::exile(
+                        CastRelation::You,
+                        INSTANT_OR_SORCERY,
+                    ))),
                 ]),
             },
         ],

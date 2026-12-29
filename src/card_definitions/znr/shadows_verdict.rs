@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::ExileSourceAndMatchingBattlefieldAndGraveyards {
-                kinds: 1 | 64,
+                kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 maximum: AmountValue::Fixed(3),
             },
         ],

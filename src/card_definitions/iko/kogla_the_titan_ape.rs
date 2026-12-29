@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksDefendingPlayer,
             targets: one(TargetRule::permanent(
-                16 | 32,
+                ARTIFACT_KIND | ENCHANTMENT_KIND,
                 TargetRelation::DefendingPlayer,
             )),
             program: &[Instruction::DESTROY],

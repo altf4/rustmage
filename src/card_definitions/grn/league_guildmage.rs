@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::ManaValueExactly {
-                base: &TargetRule::your_spell(4 | 8),
+                base: &TargetRule::your_spell(INSTANT_OR_SORCERY),
                 amount: AmountValue::ChosenX,
                 value: None,
             }),

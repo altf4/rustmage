@@ -38,13 +38,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Counter an instant or sorcery spell",
-            targets: one(TargetRule::spell(4 | 8)),
+            targets: one(TargetRule::spell(INSTANT_OR_SORCERY)),
             program: &[Instruction::Counter],
         },
         SpellMode {
             text: "Destroy a creature or planeswalker with mana value 3 or less",
             targets: one(TargetRule::Object(ObjectTarget {
-                kinds: 1 | PLANESWALKER_KIND,
+                kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 max_mana: 3,
                 ..ObjectTarget::ANY
             })),

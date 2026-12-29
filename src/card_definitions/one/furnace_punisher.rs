@@ -1,6 +1,6 @@
 const BASIC_LANDS: StatValue = StatValue::Count(CountFilter {
     basic: true,
-    ..CountFilter::controlled(2)
+    ..CountFilter::controlled(LAND_KIND)
 });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::your_permanent(2)),
+        targets: one(TargetRule::your_permanent(LAND_KIND)),
         program: &[
             Instruction::Untap(Subject::Targets),
             Instruction::AnimateTargets(AnimationSpec {

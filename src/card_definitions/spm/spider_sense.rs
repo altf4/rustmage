@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
-            TargetRule::spell(4 | 8),
+            TargetRule::spell(INSTANT_OR_SORCERY),
             TargetRule::Ability {
                 controller: CastRelation::Any,
                 triggered_only: true,

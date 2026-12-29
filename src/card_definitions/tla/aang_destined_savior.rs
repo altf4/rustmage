@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
             CreatureFilter {
-                required_kinds: 2,
+                required_kinds: LAND_KIND,
                 ..CreatureFilter::YOURS
             },
             Keywords::VIGILANCE,
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: one(TargetRule::your_permanent(2)),
+        targets: one(TargetRule::your_permanent(LAND_KIND)),
         program: &[
             Instruction::AnimateEarthbendTargets,
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),

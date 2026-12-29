@@ -1,4 +1,4 @@
-const CONTROLLED_CREATURES: StatValue = StatValue::Count(CountFilter::controlled(1));
+const CONTROLLED_CREATURES: StatValue = StatValue::Count(CountFilter::controlled(CREATURE_KIND));
 const fn threshold(minimum: u16) -> StatValue {
     StatValue::AtLeast {
         value: &CONTROLLED_CREATURES,

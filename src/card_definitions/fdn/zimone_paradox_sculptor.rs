@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::up_to(2, TargetRule::your_permanent(1 | 16)),
+        targets: TargetPlan::up_to(2, TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND)),
         program: &[Instruction::DoubleCounters],
         sorcery: false,
         once_per_turn: false,

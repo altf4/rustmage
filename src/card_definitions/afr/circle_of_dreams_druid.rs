@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::AddMana(ManaProduction::ChoiceStat {
             colors: 16,
-            amount: &StatValue::Count(CountFilter::controlled(1)),
+            amount: &StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
         })],
         sorcery: false,
         once_per_turn: false,

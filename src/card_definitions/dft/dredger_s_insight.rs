@@ -12,7 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::mill(PlayerSet::Controller, 4),
-                Instruction::may_recover_milled(MilledFilter::Kinds(19)),
+                Instruction::may_recover_milled(MilledFilter::Kinds(
+                    CREATURE_KIND | LAND_KIND | ARTIFACT_KIND,
+                )),
             ],
         },
     ],

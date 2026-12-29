@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfEvidence { skip: 2 },
-            Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::Kinds(3), 1)),
+            Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::Kinds(CREATURE_KIND | LAND_KIND),
+                1,
+            )),
             Instruction::Skip(1),
             Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 1)),
         ],

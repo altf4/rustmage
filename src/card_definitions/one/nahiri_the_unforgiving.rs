@@ -43,7 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Union(&[
                     TargetRule::Filtered {
                         base: &GRAVEYARD,
-                        predicate: &TargetPredicate::Kinds(1),
+                        predicate: &TargetPredicate::Kinds(CREATURE_KIND),
                     },
                     TargetRule::Filtered {
                         base: &GRAVEYARD,

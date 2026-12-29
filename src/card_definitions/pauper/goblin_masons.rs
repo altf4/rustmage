@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: one(TargetRule::Filtered {
-            base: &object(0),
+            base: &TargetRule::PERMANENT,
             predicate: &TargetPredicate::Subtype("Wall"),
         }),
         program: &[Instruction::DESTROY],

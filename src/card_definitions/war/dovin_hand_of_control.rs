@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::OpponentSpellKindTax {
-            kinds: 16 | 4 | 8,
+            kinds: ARTIFACT_KIND | INSTANT_OR_SORCERY,
             generic: 1,
         }],
     }],

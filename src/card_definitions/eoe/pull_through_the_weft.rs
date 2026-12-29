@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..ObjectTarget::YOUR_GRAVEYARD
                 }),
             ),
-            TargetSpec::up_to(2, TargetRule::in_your_graveyard(2)),
+            TargetSpec::up_to(2, TargetRule::in_your_graveyard(LAND_KIND)),
         ]),
         &[
             Instruction::SelectGroup(0),

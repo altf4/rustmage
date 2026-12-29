@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: one(object(1 | 16)),
+        targets: one(TargetRule::ARTIFACT_OR_CREATURE),
         program: &[Instruction::Untap(Subject::Targets)],
     }],
     activated: &[],

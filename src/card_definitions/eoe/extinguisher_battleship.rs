@@ -51,8 +51,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Filtered {
-            base: &object(0),
-            predicate: &TargetPredicate::WithoutKinds(1),
+            base: &TargetRule::PERMANENT,
+            predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
         }),
         program: &[
             Instruction::DESTROY,

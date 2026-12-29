@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(16)),
+        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(ARTIFACT_KIND)),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayPayMana {

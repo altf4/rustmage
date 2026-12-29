@@ -1,4 +1,4 @@
-const CREATURE_OR_WALKER: u8 = 1 | 64;
+const CREATURE_OR_WALKER: u16 = CREATURE_KIND | PLANESWALKER_KIND;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::DestroyKindsExceptRemembered(CREATURE_OR_WALKER as u16),
+            Instruction::DestroyKindsExceptRemembered(CREATURE_OR_WALKER),
         ],
     ),
     ..CardRules::EMPTY

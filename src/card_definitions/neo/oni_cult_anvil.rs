@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::When {
             guard: StepGuard::YourTurn,
             event: &TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
-                kinds: 16,
+                kinds: ARTIFACT_KIND,
                 relation: CastRelation::You,
                 ..DepartureRule::ANY
             }),

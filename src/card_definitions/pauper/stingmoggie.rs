@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: Some((Some(CounterKind::PlusOne), 1)),
             ..ActivationCost::ZERO
         },
-        targets: one(object(18)),
+        targets: one(object(LAND_KIND | ARTIFACT_KIND)),
         program: &[Instruction::DESTROY],
         once_per_turn: false,
         sorcery: false,

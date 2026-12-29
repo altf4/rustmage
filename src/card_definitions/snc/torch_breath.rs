@@ -1,5 +1,5 @@
 // Typed implementation from the pinned Oracle and XMage sources.
-const TARGET: TargetRule = object(1 | PLANESWALKER_KIND);
+const TARGET: TargetRule = TargetRule::CREATURE_OR_PLANESWALKER;
 const REDUCTION: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::Filtered {
         base: &TARGET,

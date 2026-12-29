@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: one(TargetRule::Union(&[
             TargetRule::Object(ObjectTarget {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 max_mana: 2,
                 ..ObjectTarget::YOUR_GRAVEYARD
             }),

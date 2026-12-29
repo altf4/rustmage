@@ -1,7 +1,7 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const ARTIFACT_OR_ENCHANTMENT: TargetRule = object(16 | 32);
+const ARTIFACT_OR_ENCHANTMENT: TargetRule = TargetRule::ARTIFACT_OR_ENCHANTMENT;
 const CREATURE_AT_LEAST_THREE: TargetRule = TargetRule::Object(ObjectTarget {
-    kinds: 1,
+    kinds: CREATURE_KIND,
     min_mana: 3,
     ..ObjectTarget::ANY
 });

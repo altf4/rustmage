@@ -3,9 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::up_to(
             1,
             TargetRule::Union(&[
-                object(16 | 32),
+                TargetRule::ARTIFACT_OR_ENCHANTMENT,
                 TargetRule::Object(ObjectTarget {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     tapped: true,
                     ..ObjectTarget::ANY
                 }),
@@ -14,12 +14,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::DESTROY,
             Instruction::IfResolvedStatAtLeast {
-                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(16))),
+                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(
+                    ARTIFACT_KIND,
+                ))),
                 minimum: 1,
                 skip: 2,
             },
             Instruction::IfResolvedStatAtLeast {
-                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(32))),
+                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(
+                    ENCHANTMENT_KIND,
+                ))),
                 minimum: 1,
                 skip: 1,
             },

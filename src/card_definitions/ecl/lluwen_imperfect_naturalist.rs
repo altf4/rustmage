@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::mill(PlayerSet::Controller, 4),
             Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::Kinds(1 | 2),
+                filter: MilledFilter::Kinds(CREATURE_KIND | LAND_KIND),
                 count: MilledCount::Range {
                     minimum: 0,
                     maximum: 1,
@@ -68,7 +68,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card(5501),
-            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(2))),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(LAND_KIND))),
             tapped: false,
         }],
         sorcery: false,

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AnyOf(&[
-                    LibrarySelectionFilter::Kinds(16),
+                    LibrarySelectionFilter::Kinds(ARTIFACT_KIND),
                     LibrarySelectionFilter::Subtype("Pirate"),
                 ]),
                 optional: true,

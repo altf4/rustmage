@@ -8,7 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::your_permanent(1 | 2 | 16)),
+        targets: one(TargetRule::your_permanent(
+            CREATURE_KIND | LAND_KIND | ARTIFACT_KIND,
+        )),
         program: &[Instruction::DESTROY],
         once_per_turn: false,
         sorcery: false,

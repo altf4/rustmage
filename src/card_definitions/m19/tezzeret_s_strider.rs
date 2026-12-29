@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             KeywordGrant::source(Keywords::MENACE).when(StatValue::AtLeast {
                 value: &StatValue::Count(CountFilter {
                     subtype: Some("Tezzeret"),
-                    ..CountFilter::controlled(64)
+                    ..CountFilter::controlled(PLANESWALKER_KIND)
                 }),
                 minimum: 1,
             }),

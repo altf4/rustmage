@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[loyalty(
         0,
         one(TargetRule::Object(ObjectTarget {
-            kinds: 1,
+            kinds: CREATURE_KIND,
             tapped: true,
             ..ObjectTarget::ANY
         })),

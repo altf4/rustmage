@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -6,
-            TargetPlan::up_to(2, TargetRule::your_permanent(2)),
+            TargetPlan::up_to(2, TargetRule::your_permanent(LAND_KIND)),
             &[
                 Instruction::Untap(Subject::Targets),
                 Instruction::AnimateTargets(AnimationSpec {

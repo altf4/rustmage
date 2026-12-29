@@ -1,7 +1,7 @@
 const DOMRI: StatValue = StatValue::AtLeast {
     value: &StatValue::Count(CountFilter {
         subtype: Some("Domri"),
-        ..CountFilter::controlled(64)
+        ..CountFilter::controlled(PLANESWALKER_KIND)
     }),
     minimum: 1,
 };

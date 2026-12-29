@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -3,
-            one(object(1 | PLANESWALKER_KIND)),
+            one(TargetRule::CREATURE_OR_PLANESWALKER),
             &[Instruction::damage(3)],
         ),
         loyalty(
@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 player_group: 0,
                 target_amount: 10,
                 permanent_amount: 10,
-                kinds: 1 | PLANESWALKER_KIND,
+                kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 excluded_kinds: 0,
             }],
         ),

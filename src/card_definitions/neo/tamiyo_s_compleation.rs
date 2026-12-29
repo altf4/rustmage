@@ -1,7 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1 | 16 | 64))),
+    effect: Effect::Aura(one(object(
+        CREATURE_KIND | ARTIFACT_KIND | PLANESWALKER_KIND,
+    ))),
     aura: Some(AuraSpec {
-        kinds: 1 | 16 | 64,
+        kinds: CREATURE_KIND | ARTIFACT_KIND | PLANESWALKER_KIND,
         relation: CastRelation::Any,
     }),
     keywords: Keywords::FLASH,

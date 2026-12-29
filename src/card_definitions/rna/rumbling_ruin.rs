@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::ProhibitBlocksByPowerThisTurn {
             players: PlayerSet::Opponent,
             maximum: AmountValue::Stat(StatValue::ControlledPermanentCounters {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 kind: CounterKind::PlusOne,
             }),
         }],

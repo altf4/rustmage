@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::enters_you(EntryPredicate::nontoken(1)),
+            condition: TriggerCondition::enters_you(EntryPredicate::nontoken(CREATURE_KIND)),
             targets: TargetPlan::NONE,
             program: &[Instruction::FlipUntilLossCopyEnteringCreature { ability: 1 }],
         },

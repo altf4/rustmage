@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         cycling: false,
         targets: one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::in_your_graveyard(16 | 32),
+            base: &TargetRule::in_your_graveyard(ARTIFACT_KIND | ENCHANTMENT_KIND),
             amount: AmountValue::ChosenX,
             maximum: None,
         }),

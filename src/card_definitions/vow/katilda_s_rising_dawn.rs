@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         subtype: Some("Spirit"),
                         ..CountFilter::controlled(0)
                     },
-                    CountFilter::controlled(32),
+                    CountFilter::controlled(ENCHANTMENT_KIND),
                 ]),
                 1,
                 1,

@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ScalingModifier(
             ScalingModifier::source(
                 StatValue::Count(CountFilter {
-                    exclude: 3,
+                    exclude: CREATURE_KIND | LAND_KIND,
                     ..CountFilter::in_your_graveyard(0)
                 }),
                 1,

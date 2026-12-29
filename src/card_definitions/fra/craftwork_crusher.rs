@@ -1,5 +1,5 @@
 // Direct Oracle and pinned XMage behavior; gated pending interaction validation.
-const DAMAGE_TARGET: TargetPlan = one(object(1 | PLANESWALKER_KIND));
+const DAMAGE_TARGET: TargetPlan = one(TargetRule::CREATURE_OR_PLANESWALKER);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 5),
     keywords: Keywords::TRAMPLE,

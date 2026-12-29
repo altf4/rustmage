@@ -9,7 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,
-                amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(17))),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                    CREATURE_KIND | ARTIFACT_KIND,
+                ))),
             },
         ],
     }],

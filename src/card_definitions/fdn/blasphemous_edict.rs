@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 0,
         }],
         cost_alternative_guard: Some(StepGuard::at_least(
-            StatValue::Count(CountFilter::battlefield(CastRelation::Any, 1)),
+            StatValue::Count(CountFilter::battlefield(CastRelation::Any, CREATURE_KIND)),
             13,
         )),
         ..CardExtras::EMPTY

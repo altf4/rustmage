@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::scry(3),
             Instruction::RevealTopDrawIf(LibrarySelectionFilter::AnyOf(&[
-                LibrarySelectionFilter::Kinds(2),
+                LibrarySelectionFilter::Kinds(LAND_KIND),
                 LibrarySelectionFilter::DoubleFaced,
             ])),
         ],

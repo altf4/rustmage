@@ -6,7 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(32),
+                    kind: EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(
+                        ENCHANTMENT_KIND,
+                    ),
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::ANY,
                     amount: AmountValue::Fixed(4),

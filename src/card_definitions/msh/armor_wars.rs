@@ -1,5 +1,5 @@
 // Direct typed behavior for all three frozen Oracle chapters.
-const ARTIFACTS: CountFilter = CountFilter::controlled(16);
+const ARTIFACTS: CountFilter = CountFilter::controlled(ARTIFACT_KIND);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[

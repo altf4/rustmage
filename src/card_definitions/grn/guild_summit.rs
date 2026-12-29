@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::other_enters_you(EntryPredicate::Permanent {
-                kinds: 2,
+                kinds: LAND_KIND,
                 subtypes: &["Gate"],
                 tokens: None,
             }),

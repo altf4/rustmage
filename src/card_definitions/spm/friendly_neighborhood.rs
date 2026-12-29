@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(2))),
+    effect: Effect::Aura(one(TargetRule::LAND)),
     aura: Some(AuraSpec::LAND),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::CREATURE),
         program: &[Instruction::Grow {
             subject: Subject::Targets,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(1))),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
             power: 1,
             toughness: 1,
         }],

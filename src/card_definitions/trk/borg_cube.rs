@@ -1,5 +1,5 @@
 // Complete Oracle and official Star Trek release-note behavior; no pinned XMage class exists.
-const ARTIFACT_CREATURES: CountFilter = CountFilter::controlled(1 | 16);
+const ARTIFACT_CREATURES: CountFilter = CountFilter::controlled(CREATURE_KIND | ARTIFACT_KIND);
 const AFFINITY: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
@@ -47,7 +47,7 @@ const GROUPS: &[StaticAbilityGroup] = &[
         fragments: &[StaticAbilityFragment::KeywordGrant(
             KeywordGrant::matching(
                 CreatureFilter {
-                    required_kinds: 16,
+                    required_kinds: ARTIFACT_KIND,
                     ..CreatureFilter::YOURS
                 },
                 Keywords::FLYING,

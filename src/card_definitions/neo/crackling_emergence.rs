@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::your_permanent(2))),
+    effect: Effect::Aura(one(TargetRule::your_permanent(LAND_KIND))),
     aura: Some(AuraSpec {
-        kinds: 2,
+        kinds: LAND_KIND,
         relation: CastRelation::You,
     }),
     static_groups: &[
@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[
                 StaticAbilityFragment::AttachedCharacteristics(&AttachedCharacteristics {
                     name: None,
-                    form: PermanentForm::AddCardTypes(1),
+                    form: PermanentForm::AddCardTypes(CREATURE_KIND),
                     creature_types: &["Spirit"],
                     colors: &[ChoiceColor::Red],
                     base: Some((3, 3)),

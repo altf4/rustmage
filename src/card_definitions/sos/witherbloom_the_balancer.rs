@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 source_only: true,
                 filter: CastFilter::Any,
                 amount: SpellReductionAmount::Stat {
-                    value: StatValue::Count(CountFilter::controlled(1)),
+                    value: StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
                     factor: 1,
                 },
                 turn: CostTurn::Any,
@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 source_only: false,
                 filter: CastFilter::InstantSorcery,
                 amount: SpellReductionAmount::Stat {
-                    value: StatValue::Count(CountFilter::controlled(1)),
+                    value: StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
                     factor: 1,
                 },
                 turn: CostTurn::Any,

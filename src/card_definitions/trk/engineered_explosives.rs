@@ -23,8 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::DestroyManaValueExactly {
-            kinds: 1 | 16 | 32 | 64 | 256,
-            excluded: 2,
+            kinds: PERMANENT_KINDS & !LAND_KIND,
+            excluded: LAND_KIND,
             amount: AmountValue::SourceCounterQuantity(CounterKind::Charge),
         }],
         sorcery: false,

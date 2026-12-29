@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ReturnGraveyardToHandMatching(SearchFilter::Kinds(
-                        1 | 64,
+                        CREATURE_KIND | PLANESWALKER_KIND,
                     )),
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::ANY,

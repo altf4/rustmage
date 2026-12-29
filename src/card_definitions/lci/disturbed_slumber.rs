@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::your_permanent(2)),
+        one(TargetRule::your_permanent(LAND_KIND)),
         &[
             Instruction::AnimateTargets(AnimationSpec {
                 artifact: false,

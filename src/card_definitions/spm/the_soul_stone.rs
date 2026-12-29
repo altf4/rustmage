@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
-        targets: one(TargetRule::in_your_graveyard(1)),
+        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
     ..CardRules::EMPTY

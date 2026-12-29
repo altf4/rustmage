@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::PLAYER),
-            TargetSpec::up_to(1, object(1 | PLANESWALKER_KIND)),
+            TargetSpec::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
         ]),
         &[
             Instruction::Draw(PlayerSet::Targeted, AmountValue::ChosenX),

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(
             1,
             TargetRule::Object(ObjectTarget {
-                kinds: 1 | 16,
+                kinds: CREATURE_KIND | ARTIFACT_KIND,
                 other: true,
                 ..ObjectTarget::ANY
             }),
@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 0,
             alternatives: &[],
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                kinds: 16,
+                kinds: ARTIFACT_KIND,
                 ..SacrificeFilter::OTHER_CREATURE
             })),
             mana_component: true,

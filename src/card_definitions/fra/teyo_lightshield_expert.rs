@@ -11,12 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::HEXPROOF,
             },
             Instruction::PutCountersOnTargetKinds {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 kind: CounterKind::PlusOne,
                 amount: 1,
             },
             Instruction::PutCountersOnTargetKinds {
-                kinds: 64,
+                kinds: PLANESWALKER_KIND,
                 kind: CounterKind::Loyalty,
                 amount: 1,
             },

@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(
                 usize::MAX,
                 TargetRule::Grouped {
-                    base: &TargetRule::graveyard(1, TargetRelation::DamagedPlayer),
+                    base: &TargetRule::graveyard(CREATURE_KIND, TargetRelation::DamagedPlayer),
                     constraint: TargetGroupConstraint::TotalManaValueAtMostX,
                 },
             ),

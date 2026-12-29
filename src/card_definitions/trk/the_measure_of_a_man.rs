@@ -1,6 +1,6 @@
 // Oracle and official Star Trek release notes reviewed; XMage class absent at the pinned revision.
 const NONTOKEN_ARTIFACT_OR_CREATURE: TargetRule = TargetRule::Filtered {
-    base: &object(1 | 16),
+    base: &TargetRule::ARTIFACT_OR_CREATURE,
     predicate: &TargetPredicate::Nontoken,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {

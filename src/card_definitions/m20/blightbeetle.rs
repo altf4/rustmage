@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::PermanentCounterKindProhibition {
-            kinds: 1,
+            kinds: CREATURE_KIND,
             kind: CounterKind::PlusOne,
             relation: CastRelation::Opponent,
         }],

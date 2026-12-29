@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::tap_mana(
-            ManaRecipients::Controlled(1),
+            ManaRecipients::Controlled(CREATURE_KIND),
             ManaProduction::Tagged {
                 production: &ManaProduction::Fixed([0, 0, 0, 0, 0, 1]),
                 quality: &ManaQuality::restricted(ManaRestriction::ExceptNonArtifactSpells),

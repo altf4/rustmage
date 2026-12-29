@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ReduceSpellCostsOfKindsThisTurn {
-                    kinds: 4 | 8 | 16,
+                    kinds: ARTIFACT_KIND | INSTANT_OR_SORCERY,
                     amount: 2,
                 },
                 Instruction::gain_life(2),
@@ -77,7 +77,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::grant_group(
                     BattlefieldGroup::ControlledBy {
                         players: PlayerSet::Controller,
-                        kinds: 80,
+                        kinds: ARTIFACT_KIND | PLANESWALKER_KIND,
                     },
                     Keywords::INDESTRUCTIBLE,
                 ),

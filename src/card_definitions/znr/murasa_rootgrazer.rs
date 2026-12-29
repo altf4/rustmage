@@ -3,7 +3,7 @@ const TAP: ActivationCost = ActivationCost {
     ..ActivationCost::ZERO
 };
 const CONTROLLED_BASIC: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::your_permanent(2),
+    base: &TargetRule::your_permanent(LAND_KIND),
     predicate: &TargetPredicate::Basic,
 };
 

@@ -12,8 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::your_permanent(2),
-            predicate: &TargetPredicate::WithoutKinds(1),
+            base: &TargetRule::your_permanent(LAND_KIND),
+            predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
         }),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 7),

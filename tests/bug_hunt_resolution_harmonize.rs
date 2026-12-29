@@ -24,6 +24,13 @@ fn bilbos_attack_permission_allows_mammoth_bellow_for_harmonize() {
     }
 
     assert!(matches!(g.state.pending, Pending::ResolutionCasts { .. }));
+    for viewer in [p, p.other()] {
+        let offer = g.observe(viewer).resolution_free_casts.unwrap();
+        assert_eq!(offer.origin, Zone::Graveyard);
+        assert_eq!(offer.spell_kinds, 16 | 4 | 8);
+        assert_eq!(offer.casts_remaining, Some(1));
+        assert!(offer.paid.unwrap().exile_instants_sorceries);
+    }
     assert_eq!(g.state.step, Step::Attackers);
     assert_eq!(g.state.players[p.index()].mana, [0, 1, 0, 1, 1, 0]);
     assert_eq!(g.object_view(helper).power, 4);

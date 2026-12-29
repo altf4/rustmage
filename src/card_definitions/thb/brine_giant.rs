@@ -4,7 +4,7 @@ const AFFINITY: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Always,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Count(CountFilter::controlled(32)),
+        value: StatValue::Count(CountFilter::controlled(ENCHANTMENT_KIND)),
         factor: 1,
     },
 };

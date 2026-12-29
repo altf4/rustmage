@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(object(2)),
+            targets: one(TargetRule::LAND),
             program: &[Instruction::Untap(Subject::Targets)],
             cycling: false,
             exhaust: false,
@@ -29,11 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: object(2),
-                min: 2,
-                max: 2,
-            }),
+            targets: TargetPlan::exactly(2, TargetRule::LAND),
             program: &[Instruction::ExertCost, Instruction::Untap(Subject::Targets)],
             cycling: false,
             exhaust: false,

@@ -6,7 +6,9 @@ const DRAW: Instruction = Instruction::Draw(
 );
 const LIFE_LOSS: Instruction = Instruction::LoseLife(
     PlayerSet::Opponent,
-    AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(1))),
+    AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+        CREATURE_KIND,
+    ))),
 );
 
 const fn mode(text: &'static str, program: &'static [Instruction]) -> SpellMode {

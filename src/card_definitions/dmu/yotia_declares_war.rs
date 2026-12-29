@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::up_to(1, TargetRule::your_permanent(16)),
+            targets: TargetPlan::up_to(1, TargetRule::your_permanent(ARTIFACT_KIND)),
             program: &[Instruction::AnimateTargets(AnimationSpec {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Unchanged,
@@ -40,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(object(1 | PLANESWALKER_KIND)),
+            targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[Instruction::Damage(AmountValue::ReflexiveTargetLimit)],
         },
     ],

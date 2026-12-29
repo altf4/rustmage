@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: one(TargetRule::OPPONENT),
             program: &[Instruction::RevealTargetHandChoose {
-                kinds: 1 | 64,
+                kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 exile: false,
             }],
         },
@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: one(TargetRule::graveyard(1, TargetRelation::Any)),
+            targets: one(TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),
             program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
         },
     ],

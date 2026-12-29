@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(TargetRule::in_your_graveyard(2)),
+        targets: one(TargetRule::in_your_graveyard(LAND_KIND)),
         program: &[Instruction::ReturnSourceAndTargetsTapped],
         sorcery: false,
         once_per_turn: false,

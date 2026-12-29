@@ -4,9 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             usize::MAX,
             TargetRule::ManaValueAtMost {
                 base: &TargetRule::Union(&[
-                    TargetRule::in_your_graveyard(16),
+                    TargetRule::in_your_graveyard(ARTIFACT_KIND),
                     TargetRule::Filtered {
-                        base: &TargetRule::in_your_graveyard(32),
+                        base: &TargetRule::in_your_graveyard(ENCHANTMENT_KIND),
                         predicate: &TargetPredicate::WithoutSubtype("Aura"),
                     },
                 ]),

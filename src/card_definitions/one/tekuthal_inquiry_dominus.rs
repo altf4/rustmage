@@ -23,10 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::RemoveOtherPermanentCounters {
                     amount: printed_nonzero!(3),
-                    bearer_kinds: 1 | 16 | 64,
+                    bearer_kinds: CREATURE_KIND | ARTIFACT_KIND | PLANESWALKER_KIND,
                 },
                 filter: SacrificeFilter {
-                    kinds: 1 | 16 | 64,
+                    kinds: CREATURE_KIND | ARTIFACT_KIND | PLANESWALKER_KIND,
                     ..SacrificeFilter::OTHER_CREATURE
                 },
             }),

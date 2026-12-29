@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::sacrifice(
                 PlayerSet::Controller,
                 SacrificeFilter {
-                    kinds: 1 | 2,
+                    kinds: CREATURE_KIND | LAND_KIND,
                     ..SacrificeFilter::ANY
                 },
                 1,

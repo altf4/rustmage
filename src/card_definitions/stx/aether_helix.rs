@@ -3,7 +3,7 @@ const GRAVEYARD_PERMANENT: TargetRule = TargetRule::in_your_graveyard(PERMANENT_
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(object(0)),
+            TargetSpec::one(TargetRule::PERMANENT),
             TargetSpec::one(GRAVEYARD_PERMANENT),
         ]),
         &[

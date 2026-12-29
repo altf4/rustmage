@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[
                 StaticAbilityFragment::AttachedCharacteristics(&AttachedCharacteristics {
                     name: None,
-                    form: PermanentForm::AddCardTypes(1 | 16),
+                    form: PermanentForm::AddCardTypes(CREATURE_KIND | ARTIFACT_KIND),
                     creature_types: &["Toy"],
                     colors: &[],
                     base: Some((0, 2)),

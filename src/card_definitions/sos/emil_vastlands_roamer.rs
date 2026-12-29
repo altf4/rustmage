@@ -32,7 +32,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             token: Card::SosFractalToken,
             amount: 1,
             kind: CounterKind::PlusOne,
-            counters: AmountValue::Stat(StatValue::DistinctNames(CountFilter::controlled(2))),
+            counters: AmountValue::Stat(StatValue::DistinctNames(CountFilter::controlled(
+                LAND_KIND,
+            ))),
         }],
         sorcery: false,
         once_per_turn: false,

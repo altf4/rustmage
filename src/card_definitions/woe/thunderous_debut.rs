@@ -3,7 +3,7 @@ const LOOK: LibrarySelectionEffect = LibrarySelectionEffect::to_hand(
     LibraryLook::Fixed(20),
     LibrarySelectionSpec {
         count: LibrarySelectionCount::Fixed(2),
-        filter: LibrarySelectionFilter::Kinds(1),
+        filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
         optional: true,
         reveal: true,
         remainder: LibraryRemainder::Shuffle,

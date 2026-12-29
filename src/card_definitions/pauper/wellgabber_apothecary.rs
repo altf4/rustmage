@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Union(&[
             TargetRule::Filtered {
                 base: &TargetRule::Object(ObjectTarget {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     tapped: true,
                     ..ObjectTarget::ANY
                 }),
@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             TargetRule::Filtered {
                 base: &TargetRule::Object(ObjectTarget {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     tapped: true,
                     ..ObjectTarget::ANY
                 }),

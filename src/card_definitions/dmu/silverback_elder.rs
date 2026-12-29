@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::modal(&[
             SpellMode {
                 text: "Destroy target artifact or enchantment.",
-                targets: one(object(16 | 32)),
+                targets: one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
                 program: &[Instruction::DESTROY],
             },
             SpellMode {
@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
                         count: LibrarySelectionCount::Fixed(1),
-                        filter: LibrarySelectionFilter::Kinds(2),
+                        filter: LibrarySelectionFilter::Kinds(LAND_KIND),
                         optional: true,
                         reveal: false,
                         remainder: LibraryRemainder::BottomRandom,

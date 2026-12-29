@@ -52,7 +52,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(-3, TargetPlan::NONE, &[Instruction::draw(2)]),
         loyalty(
             -7,
-            TargetPlan::up_to(5, object(0)),
+            TargetPlan::up_to(5, TargetRule::PERMANENT),
             &[
                 Instruction::ExileTargetsRememberControllers,
                 Instruction::CreateTokensForRememberedControllers(Card::from_catalogue_id(8983)),

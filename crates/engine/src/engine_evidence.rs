@@ -214,12 +214,10 @@ impl Game {
             Zone::Exile,
             remaining,
             Some(1),
+            crate::cards::INSTANT_KIND | crate::cards::SORCERY_KIND,
             ResolutionPaidCast {
-                generic_reduction: 0,
-                kinds: 12,
-                exile_instants_sorceries: false,
                 bottom_on_graveyard: true,
-                spend_any_mana: false,
+                ..ResolutionPaidCast::default()
             },
         );
         true

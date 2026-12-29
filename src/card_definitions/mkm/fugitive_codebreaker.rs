@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             alternatives: &[],
             modifier: DisguiseCostModifier::GenericReduction(StatValue::Count(
-                CountFilter::in_your_graveyard(4 | 8),
+                CountFilter::in_your_graveyard(INSTANT_OR_SORCERY),
             )),
         }),
         ..CardExtras::EMPTY

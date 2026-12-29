@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
             CreatureFilter {
-                required_kinds: 16,
+                required_kinds: ARTIFACT_KIND,
                 ..CreatureFilter::YOURS
             },
             Keywords::INDESTRUCTIBLE,
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_END_STEP,
-        targets: one(TargetRule::graveyard(1, TargetRelation::Any)),
+        targets: one(TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),
         program: &[Instruction::Assimilate(Subject::Targets)],
     }],
     ..CardRules::EMPTY

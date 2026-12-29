@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::SacrificeGreatestManaValue,
                 players: PlayerSet::Targeted,
                 filter: SacrificeFilter {
-                    kinds: 65,
+                    kinds: CREATURE_KIND | PLANESWALKER_KIND,
                     ..SacrificeFilter::ANY
                 },
                 amount: AmountValue::Fixed(1),

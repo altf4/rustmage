@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::affect_group(
                 BattlefieldGroup::ControlledBy {
                     players: PlayerSet::Each,
-                    kinds: 64,
+                    kinds: PLANESWALKER_KIND,
                 },
                 BattlefieldGroupEffect::RemoveCounters {
                     kind: CounterKind::Loyalty,

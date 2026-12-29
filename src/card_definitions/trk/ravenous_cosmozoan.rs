@@ -4,7 +4,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
         value: StatValue::Count(CountFilter {
-            exclude: 1 | 2,
+            exclude: CREATURE_KIND | LAND_KIND,
             ..CountFilter::in_your_graveyard(0)
         }),
         factor: 1,

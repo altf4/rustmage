@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Exile target enchantment with mana value 4 or greater.",
             targets: one(TargetRule::Object(ObjectTarget {
-                kinds: 32,
+                kinds: ENCHANTMENT_KIND,
                 min_mana: 4,
                 ..ObjectTarget::ANY
             })),
@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     predicate: &TargetPredicate::ToughnessAtLeast(4),
                 }),
                 TargetSpec::one(TargetRule::Object(ObjectTarget {
-                    kinds: 32,
+                    kinds: ENCHANTMENT_KIND,
                     min_mana: 4,
                     ..ObjectTarget::ANY
                 })),

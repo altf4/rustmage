@@ -4,13 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::All,
-                filter: LibrarySelectionFilter::Kinds(2),
+                filter: LibrarySelectionFilter::Kinds(LAND_KIND),
                 optional: false,
                 reveal: false,
                 remainder: LibraryRemainder::BottomRandom,
             },
             look: LibraryLook::UntilCount {
-                kinds: 2,
+                kinds: LAND_KIND,
                 amount: AmountValue::ChosenX,
             },
             destination: LibraryPickDestination::BattlefieldTapped,

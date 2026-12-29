@@ -68,7 +68,7 @@ impl CastCostClause {
                 AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyard,
                     filter: crate::cards::SacrificeFilter {
-                        kinds,
+                        kinds: u16::from(kinds),
                         ..ORIGIN_CREATURE_SACRIFICE.filter
                     },
                 },

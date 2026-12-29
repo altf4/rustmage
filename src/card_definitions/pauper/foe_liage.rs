@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::Enters {
                 relation: CastRelation::Any,
                 other: false,
-                predicate: EntryPredicate::kinds(2),
+                predicate: EntryPredicate::kinds(LAND_KIND),
             },
             guard: StepGuard::YourTurn,
         },

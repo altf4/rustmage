@@ -35,12 +35,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 text: "Return target Saga or enchantment creature you control.",
                 targets: one(TargetRule::Union(&[
                     TargetRule::Filtered {
-                        base: &TargetRule::your_permanent(32),
+                        base: &TargetRule::your_permanent(ENCHANTMENT_KIND),
                         predicate: &TargetPredicate::Subtype("Saga"),
                     },
                     TargetRule::Filtered {
                         base: &TargetRule::YOUR_CREATURE,
-                        predicate: &TargetPredicate::Kinds(32),
+                        predicate: &TargetPredicate::Kinds(ENCHANTMENT_KIND),
                     },
                 ])),
                 program: &[Instruction::RETURN_TO_HAND],

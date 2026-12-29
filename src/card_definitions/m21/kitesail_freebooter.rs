@@ -5,7 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPONENT),
         program: &[
-            Instruction::RevealTargetHandExileExceptKindsUntilSourceLeaves { excluded: 1 | 2 },
+            Instruction::RevealTargetHandExileExceptKindsUntilSourceLeaves {
+                excluded: CREATURE_KIND | LAND_KIND,
+            },
         ],
     }],
     ..CardRules::EMPTY

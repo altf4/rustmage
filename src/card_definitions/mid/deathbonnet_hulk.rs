@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: Some(0),
             },
-            Instruction::IfRememberedExileCardKind { kinds: 1, skip: 1 },
+            Instruction::IfRememberedExileCardKind {
+                kinds: CREATURE_KIND,
+                skip: 1,
+            },
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],

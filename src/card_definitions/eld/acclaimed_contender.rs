@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     LibrarySelectionFilter::Subtype("Equipment"),
                     LibrarySelectionFilter::AllOf(&[
                         LibrarySelectionFilter::Legendary,
-                        LibrarySelectionFilter::Kinds(16),
+                        LibrarySelectionFilter::Kinds(ARTIFACT_KIND),
                     ]),
                 ]),
                 optional: true,

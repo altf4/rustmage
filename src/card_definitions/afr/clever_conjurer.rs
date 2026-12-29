@@ -1,4 +1,4 @@
-const ANY_PERMANENT: TargetRule = object(0);
+const ANY_PERMANENT: TargetRule = TargetRule::PERMANENT;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),

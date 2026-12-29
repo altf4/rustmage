@@ -25,11 +25,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
             TargetRule::Filtered {
                 base: &TargetRule::Object(ObjectTarget {
-                    kinds: 16,
+                    kinds: ARTIFACT_KIND,
                     max_mana: 3,
                     ..ObjectTarget::ANY
                 }),
-                predicate: &TargetPredicate::WithoutKinds(1),
+                predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
             },
         ),
         program: &[Instruction::DESTROY],

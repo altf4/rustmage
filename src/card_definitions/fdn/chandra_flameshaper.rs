@@ -53,7 +53,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -4,
-            TargetPlan::up_to(8, object(1 | PLANESWALKER_KIND)),
+            TargetPlan::up_to(8, TargetRule::CREATURE_OR_PLANESWALKER),
             &[Instruction::DamageDivided {
                 total: AmountValue::Fixed(8),
                 remember_creatures: false,

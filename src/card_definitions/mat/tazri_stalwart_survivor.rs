@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::tap_mana(
-            ManaRecipients::Controlled(1),
+            ManaRecipients::Controlled(CREATURE_KIND),
             MANA,
         )],
     }],

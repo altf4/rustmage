@@ -1,7 +1,7 @@
 // Both live power and max-speed artifact-copy permission use the current controller.
 const DYNAMIC: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::Count(CountFilter::controlled(16)),
+        value: StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
         multiplier: 1,
         offset: 0,
     }),

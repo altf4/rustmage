@@ -12,7 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
-            targets: one(TargetRule::in_your_graveyard(16 | 32)),
+            targets: one(TargetRule::in_your_graveyard(
+                ARTIFACT_KIND | ENCHANTMENT_KIND,
+            )),
             program: &[Instruction::RETURN_TO_HAND],
         },
     ],

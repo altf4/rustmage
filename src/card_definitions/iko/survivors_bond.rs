@@ -1,4 +1,4 @@
-const GRAVE: TargetRule = TargetRule::in_your_graveyard(1);
+const GRAVE: TargetRule = TargetRule::in_your_graveyard(CREATURE_KIND);
 const HUMAN: TargetSpec = TargetSpec::one(TargetRule::Filtered {
     base: &GRAVE,
     predicate: &TargetPredicate::Subtype("Human"),

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnToHandCounting,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter {
-                    kinds: 32,
+                    kinds: ENCHANTMENT_KIND,
                     ..SacrificeFilter::ANY
                 },
                 amount: AmountValue::Fixed(1),

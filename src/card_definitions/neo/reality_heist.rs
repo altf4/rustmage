@@ -2,7 +2,7 @@ const AFFINITY: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Count(CountFilter::controlled(16)),
+        value: StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
         factor: 1,
     },
     turn: CostTurn::Any,
@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             LibraryLook::Fixed(7),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(2),
-                filter: LibrarySelectionFilter::Kinds(16),
+                filter: LibrarySelectionFilter::Kinds(ARTIFACT_KIND),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,

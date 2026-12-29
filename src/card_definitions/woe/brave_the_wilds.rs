@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     extras: &CardExtras {
         bargain_reduction: Some(0),
-        bargain_targets: Some(one(TargetRule::your_permanent(2))),
+        bargain_targets: Some(one(TargetRule::your_permanent(LAND_KIND))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

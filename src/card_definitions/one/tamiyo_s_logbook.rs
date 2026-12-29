@@ -1,6 +1,6 @@
 const OTHER_ARTIFACTS: StatValue = StatValue::Count(CountFilter {
     other: true,
-    ..CountFilter::controlled(16)
+    ..CountFilter::controlled(ARTIFACT_KIND)
 });
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

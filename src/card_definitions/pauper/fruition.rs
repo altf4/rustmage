@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Forest"),
-                ..CountFilter::battlefield(CastRelation::Any, 2)
+                ..CountFilter::battlefield(CastRelation::Any, LAND_KIND)
             })),
         )],
     ),

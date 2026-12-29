@@ -40,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colors: 17,
             amount: &StatValue::Count(CountFilter {
                 other: true,
-                ..CountFilter::controlled(1)
+                ..CountFilter::controlled(CREATURE_KIND)
             }),
         })],
         sorcery: false,

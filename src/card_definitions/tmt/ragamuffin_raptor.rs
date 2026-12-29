@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(
             1,
             TargetRule::Union(&[
-                TargetRule::in_your_graveyard(1),
+                TargetRule::in_your_graveyard(CREATURE_KIND),
                 TargetRule::Filtered {
                     base: &TargetRule::in_your_graveyard(0),
                     predicate: &TargetPredicate::Subtype("Food"),

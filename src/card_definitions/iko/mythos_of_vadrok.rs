@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::up_to(5, object(1 | PLANESWALKER_KIND)),
+        TargetPlan::up_to(5, TargetRule::CREATURE_OR_PLANESWALKER),
         &[
             Instruction::DamageDivided {
                 total: AmountValue::Fixed(5),

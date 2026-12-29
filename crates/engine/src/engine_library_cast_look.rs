@@ -63,7 +63,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         amount: u16,
-        spell_kinds: u8,
+        spell_kinds: u16,
     ) {
         let power = self.signed_source_power(item);
         self.offer_library_cast_look(
@@ -144,7 +144,7 @@ impl Game {
         amount: u128,
         maximum_mana_value: Option<u64>,
         greatest_power: i128,
-        spell_kinds: u8,
+        spell_kinds: u16,
         mode: LibraryCastMode,
     ) {
         let objects = exile::top_library_cards(self, player, amount)
@@ -172,28 +172,13 @@ impl Game {
             public,
             objects: objects.clone().into(),
         }));
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
+        self.offer_resolution_casts(ResolutionFreeCasts {
             uncast_to_hand: play_or_hand,
-            siege_transformed: false,
             spell_kinds,
-            paid: None,
-            casts_remaining: Some(1),
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
             maximum_mana_value,
-            origin: Zone::Library,
-            exile_on_graveyard: false,
             allow_lands: play_or_hand,
-            player,
-            remaining: objects,
-        }));
-        self.state.pending = Pending::ResolutionCasts { player };
+            ..ResolutionFreeCasts::new(player, Zone::Library, objects, Some(1))
+        });
     }
     pub(super) fn reveal_library_top_play_free_else_exile(&mut self, player: Player) -> bool {
         let Some(id) = self.top_library_card(player) else {

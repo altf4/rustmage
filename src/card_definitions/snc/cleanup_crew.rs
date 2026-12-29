@@ -14,12 +14,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::modal(&[
             SpellMode {
                 text: "Destroy an artifact",
-                targets: target(TargetZone::Battlefield, 16),
+                targets: target(TargetZone::Battlefield, ARTIFACT_KIND),
                 program: &[Instruction::DESTROY],
             },
             SpellMode {
                 text: "Destroy an enchantment",
-                targets: target(TargetZone::Battlefield, 32),
+                targets: target(TargetZone::Battlefield, ENCHANTMENT_KIND),
                 program: &[Instruction::DESTROY],
             },
             SpellMode {

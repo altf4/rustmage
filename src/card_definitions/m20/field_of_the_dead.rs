@@ -24,9 +24,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::at_least(StatValue::DistinctNames(CountFilter::controlled(2)), 7),
+            guard: StepGuard::at_least(
+                StatValue::DistinctNames(CountFilter::controlled(LAND_KIND)),
+                7,
+            ),
             event: &TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
-                2,
+                LAND_KIND,
             ))),
         },
         targets: TargetPlan::NONE,

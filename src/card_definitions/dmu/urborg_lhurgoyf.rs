@@ -1,5 +1,5 @@
 const CREATURES: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter::in_your_graveyard(1)),
+    value: StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
     multiplier: 1,
     offset: 0,
 };

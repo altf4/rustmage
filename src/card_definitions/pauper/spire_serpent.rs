@@ -1,6 +1,6 @@
 const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
     StatValue::AtLeast {
-        value: &StatValue::Count(CountFilter::controlled(16)),
+        value: &StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
         minimum: 3,
     },
     2,
@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 1,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
-                StepGuard::at_least(StatValue::Count(CountFilter::controlled(16)), 3),
+                StepGuard::at_least(StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)), 3),
             )],
         },
     ],

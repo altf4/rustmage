@@ -1,11 +1,7 @@
 // Direct typed Oracle/XMage behavior; full printed obligations pinned in paired provenance.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::CREATURE,
-            min: 1,
-            max: 2,
-        }),
+        TargetPlan::between(1, 2, TargetRule::CREATURE),
         &[Instruction::grow(Subject::Targets, 2, 2)],
     ),
     extras: &CardExtras {

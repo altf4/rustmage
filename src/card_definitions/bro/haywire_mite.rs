@@ -18,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &object(16 | 32),
-            predicate: &TargetPredicate::WithoutKinds(1),
+            base: &TargetRule::ARTIFACT_OR_ENCHANTMENT,
+            predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
         }),
         program: &[Instruction::EXILE],
         sorcery: false,

@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::in_your_graveyard(1)),
+        one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     static_groups: &[StaticAbilityGroup {
@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::TargetCostReduction(
             TargetSpellReduction {
                 rule: TargetRule::Object(ObjectTarget {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     max_mana: 3,
                     ..ObjectTarget::YOUR_GRAVEYARD
                 }),

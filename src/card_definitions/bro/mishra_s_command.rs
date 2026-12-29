@@ -15,7 +15,7 @@ const HASTE: Instruction = Instruction::GrantKeywords {
     keywords: Keywords::HASTE,
 };
 const PLAYER: TargetRule = TargetRule::PLAYER;
-const WALKER: TargetRule = object(PLANESWALKER_KIND);
+const WALKER: TargetRule = TargetRule::PLANESWALKER;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {

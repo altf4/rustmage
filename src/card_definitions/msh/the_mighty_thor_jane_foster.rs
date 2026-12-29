@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(
                 1,
                 TargetRule::Filtered {
-                    base: &object(1 | 16),
+                    base: &TargetRule::ARTIFACT_OR_CREATURE,
                     predicate: &TargetPredicate::Nontoken,
                 },
             ),

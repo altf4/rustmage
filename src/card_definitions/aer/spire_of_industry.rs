@@ -10,7 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..COLORLESS.cost
             },
             program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            guard: ActivationGuard::at_least(StatValue::Count(CountFilter::controlled(16)), 1),
+            guard: ActivationGuard::at_least(
+                StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
+                1,
+            ),
             ..COLORLESS
         },
     ],

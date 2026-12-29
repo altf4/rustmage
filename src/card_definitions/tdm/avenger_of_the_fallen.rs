@@ -5,7 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::Mobilize {
             token: Card(5255),
-            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(1))),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                CREATURE_KIND,
+            ))),
         }],
     }],
     activated: &[],

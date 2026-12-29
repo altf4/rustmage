@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::BecomesClassLevel(2),
-            targets: TargetPlan::up_to(2, TargetRule::in_your_graveyard(16)),
+            targets: TargetPlan::up_to(2, TargetRule::in_your_graveyard(ARTIFACT_KIND)),
             program: &[Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::ClassLevelAtLeast(3),
                 event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
-            targets: one(TargetRule::your_permanent(16)),
+            targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
                 Instruction::AnimateNoncreatureTargets(AnimationSpec {

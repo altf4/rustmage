@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::IfRememberedExileMatches {
                 filter: LibrarySelectionFilter::AllOf(&[
-                    LibrarySelectionFilter::Kinds(1),
+                    LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     LibrarySelectionFilter::Subtype("Goblin"),
                 ]),
                 skip: 1,

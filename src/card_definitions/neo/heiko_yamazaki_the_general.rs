@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::TRAMPLE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSubtypeAttacksAlone(&["Samurai", "Warrior"]),
-        targets: one(TargetRule::in_your_graveyard(16)),
+        targets: one(TargetRule::in_your_graveyard(ARTIFACT_KIND)),
         program: &[Instruction::GrantGraveyardCast(GraveyardCastKind::Cast)],
     }],
     ..CardRules::EMPTY

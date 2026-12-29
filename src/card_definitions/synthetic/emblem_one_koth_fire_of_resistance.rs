@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Emblem,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::other_enters_you(EntryPredicate::Permanent {
-            kinds: 2,
+            kinds: LAND_KIND,
             subtypes: &["Mountain"],
             tokens: None,
         }),

@@ -1,5 +1,7 @@
-const DESCEND_FOUR: StepGuard =
-    StepGuard::at_least(StatValue::Count(CountFilter::in_your_graveyard(371)), 4);
+const DESCEND_FOUR: StepGuard = StepGuard::at_least(
+    StatValue::Count(CountFilter::in_your_graveyard(PERMANENT_KINDS)),
+    4,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(

@@ -2006,7 +2006,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         amount: u16,
-        kinds: u8,
+        kinds: u16,
     ) -> bool {
         let filter = SacrificeFilter {
             kinds,
@@ -2021,7 +2021,7 @@ impl Game {
                 card.zone == Zone::Graveyard
                     && card.owner == item.controller
                     && card.is_card()
-                    && (kinds == 0 || self.current_kinds(*id as CardId) & u16::from(kinds) != 0)
+                    && (kinds == 0 || self.current_kinds(*id as CardId) & kinds != 0)
                     && !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
                         self,
                         *id as CardId,

@@ -7,7 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card::from_catalogue_id(11679),
-            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(1))),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                CREATURE_KIND,
+            ))),
             tapped: false,
         }],
     }],

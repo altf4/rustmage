@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::RemovePermanentCounters {
                     amount: printed_nonzero!(2),
                     kind: CounterKind::PlusOne,
-                    bearer_kinds: 1,
+                    bearer_kinds: CREATURE_KIND,
                 },
                 filter: SacrificeFilter::ANY,
             }),
@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         sorcery: false,
-        targets: one(object(16 | 32)),
+        targets: one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
         program: &[Instruction::DESTROY],
         cycling: false,
         exhaust: false,

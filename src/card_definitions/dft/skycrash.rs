@@ -1,6 +1,6 @@
 // Direct typed obligations reviewed against complete Oracle and pinned XMage.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(16)), &[Instruction::DESTROY]),
+    effect: Effect::Spell(one(TargetRule::ARTIFACT), &[Instruction::DESTROY]),
     triggers: &[],
     activated: &[ActivatedAbility {
         exhaust: false,

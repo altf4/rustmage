@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ScalingModifier::attached_creature(
                 StatValue::Count(CountFilter {
                     other: true,
-                    ..CountFilter::battlefield(CastRelation::Any, 32)
+                    ..CountFilter::battlefield(CastRelation::Any, ENCHANTMENT_KIND)
                 }),
                 2,
                 2,

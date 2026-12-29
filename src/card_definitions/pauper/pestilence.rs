@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::at_most(
-                StatValue::Count(CountFilter::battlefield(CastRelation::Any, 1)),
+                StatValue::Count(CountFilter::battlefield(CastRelation::Any, CREATURE_KIND)),
                 0,
             ),
             event: &TriggerCondition::EACH_END_STEP,

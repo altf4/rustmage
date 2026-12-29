@@ -1,6 +1,6 @@
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(1));
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(CREATURE_KIND));
 const AURA: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::in_your_graveyard(32),
+    base: &TargetRule::in_your_graveyard(ENCHANTMENT_KIND),
     predicate: &TargetPredicate::Subtype("Aura"),
 });
 const RETURN: Instruction = Instruction::return_targets(ReturnSpec::OWNER);

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subject: Subject::Source,
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Forest"),
-                ..CountFilter::controlled(2)
+                ..CountFilter::controlled(LAND_KIND)
             })),
             power: 1,
             toughness: 1,

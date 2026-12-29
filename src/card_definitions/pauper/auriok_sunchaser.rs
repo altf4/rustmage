@@ -1,6 +1,6 @@
 const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
     StatValue::AtLeast {
-        value: &StatValue::Count(CountFilter::controlled(16)),
+        value: &StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
         minimum: 3,
     },
     2,
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::ScalingModifier(BONUSES[0]),
             StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::FLYING).when(
                 StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter::controlled(16)),
+                    value: &StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
                     minimum: 3,
                 },
             )),

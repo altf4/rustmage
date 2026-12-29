@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::OPPONENT),
             TargetSpec::one(TargetRule::Grouped {
-                base: &object(2),
+                base: &TargetRule::LAND,
                 constraint: TargetGroupConstraint::ControllerOfPlayerGroup(0),
             }),
         ]),

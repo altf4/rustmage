@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::mill(PlayerSet::Controller, 3),
-            Instruction::may_return_from_graveyard(1 | 2),
+            Instruction::may_return_from_graveyard(CREATURE_KIND | LAND_KIND),
         ],
     ),
     activated: &[ActivatedAbility {

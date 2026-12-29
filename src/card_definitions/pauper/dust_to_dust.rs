@@ -1,10 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: object(16),
-            min: 2,
-            max: 2,
-        }),
+        TargetPlan::exactly(2, TargetRule::ARTIFACT),
         &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY

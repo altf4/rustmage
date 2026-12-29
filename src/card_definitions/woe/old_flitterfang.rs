@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 0, 1, 0, 0, 0],
             generic: 2,
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                kinds: 17,
+                kinds: CREATURE_KIND | ARTIFACT_KIND,
                 ..SacrificeFilter::OTHER_CREATURE
             })),
             mana_component: true,

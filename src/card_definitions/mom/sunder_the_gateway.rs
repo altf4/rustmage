@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Remove an opposing artifact or enchantment and incubate",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::opposing_permanent(16 | 32),
+                base: &TargetRule::opposing_permanent(ARTIFACT_KIND | ENCHANTMENT_KIND),
                 predicate: &TargetPredicate::Nontoken,
             }),
             program: &[Instruction::DESTROY, INCUBATE_TWO],

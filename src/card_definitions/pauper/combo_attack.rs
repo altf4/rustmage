@@ -1,11 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec {
-                rule: TargetRule::YOUR_CREATURE,
-                min: 2,
-                max: 2,
-            },
+            TargetSpec::exactly(2, TargetRule::YOUR_CREATURE),
             TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[Instruction::power_damage(&[0], 1)],

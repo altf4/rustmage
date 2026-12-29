@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
             &EntryPredicate::LegendaryCreature,
         )),
-        targets: one(TargetRule::in_your_graveyard(16)),
+        targets: one(TargetRule::in_your_graveyard(ARTIFACT_KIND)),
         program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY

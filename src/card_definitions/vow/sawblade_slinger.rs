@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Destroy target artifact an opponent controls",
-                targets: one(TargetRule::opposing_permanent(16)),
+                targets: one(TargetRule::opposing_permanent(ARTIFACT_KIND)),
                 program: &[Instruction::DESTROY],
             },
             SpellMode {

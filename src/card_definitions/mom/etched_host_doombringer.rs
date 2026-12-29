@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Change a battle’s defense",
-                targets: one(object(BATTLE_KIND)),
+                targets: one(TargetRule::BATTLE),
                 program: &[
                     Instruction::IfLiveTarget {
                         predicate: LiveTargetPredicate::BattleProtectedByOpponent,

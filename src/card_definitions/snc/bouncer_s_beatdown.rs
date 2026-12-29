@@ -1,4 +1,4 @@
-const RECIPIENT: TargetRule = object(1 | PLANESWALKER_KIND);
+const RECIPIENT: TargetRule = TargetRule::CREATURE_OR_PLANESWALKER;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(

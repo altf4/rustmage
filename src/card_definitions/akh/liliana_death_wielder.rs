@@ -49,7 +49,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnOwnedGraveyardPermanentsOfKinds(1)],
+            program: &[Instruction::ReturnOwnedGraveyardPermanentsOfKinds(
+                CREATURE_KIND,
+            )],
             sorcery: true,
             once_per_turn: false,
             cycling: false,

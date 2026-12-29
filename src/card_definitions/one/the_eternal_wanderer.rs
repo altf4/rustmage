@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::up_to(1, object(1 | 16)),
+            targets: TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
             program: &[Instruction::BlinkUntilOwnersEndStep],
             ..LOYALTY
         },

@@ -1,7 +1,7 @@
 // The filter matches either type once, including an artifact enchantment.
 const STATS: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::Count(CountFilter::controlled(16 | 32)),
+        value: StatValue::Count(CountFilter::controlled(ARTIFACT_KIND | ENCHANTMENT_KIND)),
         multiplier: 1,
         offset: 0,
     }),

@@ -1,7 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND))),
+    effect: Effect::Aura(one(TargetRule::opposing_permanent(
+        CREATURE_KIND | PLANESWALKER_KIND,
+    ))),
     aura: Some(AuraSpec {
-        kinds: 65,
+        kinds: CREATURE_KIND | PLANESWALKER_KIND,
         relation: CastRelation::Opponent,
     }),
     triggers: &[TriggeredAbility {

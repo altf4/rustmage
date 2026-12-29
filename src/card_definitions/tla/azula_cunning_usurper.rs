@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: EffectChoiceKind::ExileControlledLinked,
                     players: PlayerSet::Targeted,
                     filter: SacrificeFilter {
-                        kinds: 1,
+                        kinds: CREATURE_KIND,
                         nonland: false,
                         tokens: Some(false),
                         ..NONLAND

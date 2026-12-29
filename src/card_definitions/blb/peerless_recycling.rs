@@ -20,11 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             const SPEC: GiftSpec = GiftSpec {
                 kind: GiftKind::Card,
                 token: None,
-                promised_targets: TargetPlan::Single(TargetSpec {
-                    rule: TargetRule::in_your_graveyard(PERMANENT_KINDS),
-                    min: 2,
-                    max: 2,
-                }),
+                promised_targets: TargetPlan::exactly(
+                    2,
+                    TargetRule::in_your_graveyard(PERMANENT_KINDS),
+                ),
             };
             Some(SPEC)
         },

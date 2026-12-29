@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Fixed(1),
             turn: CostTurn::Any,
-            guard: StepGuard::at_least(StatValue::CountAllKinds(CountFilter::controlled(17)), 1),
+            guard: StepGuard::at_least(
+                StatValue::CountAllKinds(CountFilter::controlled(CREATURE_KIND | ARTIFACT_KIND)),
+                1,
+            ),
         })],
     }],
     ..CardRules::EMPTY

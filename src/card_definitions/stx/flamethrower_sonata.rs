@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::DiscardOneReflexiveManaValueMatching {
-                kinds: 4 | 8,
+                kinds: INSTANT_OR_SORCERY,
                 ability: 0,
             },
             Instruction::draw(1),
@@ -11,7 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
+        targets: one(TargetRule::opposing_permanent(
+            CREATURE_KIND | PLANESWALKER_KIND,
+        )),
         program: &[Instruction::Damage(AmountValue::DiscardedCardManaValue)],
     }],
     ..CardRules::EMPTY

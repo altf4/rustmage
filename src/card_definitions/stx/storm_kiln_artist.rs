@@ -1,5 +1,8 @@
-const BONUS: ScalingModifier =
-    ScalingModifier::source(StatValue::Count(CountFilter::controlled(16)), 1, 0);
+const BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
+    1,
+    0,
+);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,

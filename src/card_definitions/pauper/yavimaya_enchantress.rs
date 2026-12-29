@@ -1,5 +1,8 @@
 const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
-    StatValue::Count(CountFilter::battlefield(CastRelation::Any, 32)),
+    StatValue::Count(CountFilter::battlefield(
+        CastRelation::Any,
+        ENCHANTMENT_KIND,
+    )),
     1,
     1,
 )];

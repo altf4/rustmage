@@ -1,6 +1,6 @@
 const POWER: StatExpr = StatExpr {
     value: StatValue::Sum(&[
-        StatValue::Count(CountFilter::in_your_graveyard(4 | 8)),
+        StatValue::Count(CountFilter::in_your_graveyard(INSTANT_OR_SORCERY)),
         StatValue::OwnedExileCardsWithFlashback,
     ]),
     multiplier: 1,

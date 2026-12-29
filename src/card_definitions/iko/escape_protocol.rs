@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::your_permanent(1 | 16)),
+            targets: one(TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND)),
             program: &[Instruction::BlinkImmediately {
                 counter: None,
                 tapped: false,

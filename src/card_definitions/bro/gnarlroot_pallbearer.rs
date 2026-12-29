@@ -6,7 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::CREATURE),
         program: &[Instruction::Grow {
             subject: Subject::Targets,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(1))),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                CREATURE_KIND,
+            ))),
             power: 1,
             toughness: 1,
         }],

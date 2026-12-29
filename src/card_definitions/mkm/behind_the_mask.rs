@@ -9,7 +9,7 @@ const ARTIFACT_CREATURE: AnimationSpec = AnimationSpec {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | 16)),
+        one(TargetRule::ARTIFACT_OR_CREATURE),
         &[
             Instruction::IfEvidence { skip: 2 },
             Instruction::AnimateTargets(AnimationSpec {

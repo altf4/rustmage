@@ -26,7 +26,7 @@ const ANIMATE: Instruction = Instruction::AnimateRememberedPermanents(AnimationS
     keywords: Keywords::HASTE,
     duration: AnimationDuration::Permanent,
 });
-const ENCHANTMENT: TargetSpec = TargetSpec::one(object(32));
+const ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::ENCHANTMENT);
 const DESTROY: Instruction = Instruction::DESTROY;
 const NEXT_TARGET: Instruction = Instruction::SelectGroup(1);
 const LAST_TARGET: Instruction = Instruction::SelectGroup(2);

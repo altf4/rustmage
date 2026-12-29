@@ -9,26 +9,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::CountUnion(&[
-                    CountFilter::controlled(64),
+                    CountFilter::controlled(PLANESWALKER_KIND),
                     CountFilter {
                         subtype: Some("Cleric"),
-                        ..CountFilter::controlled(1)
+                        ..CountFilter::controlled(CREATURE_KIND)
                     },
                     CountFilter {
                         subtype: Some("Druid"),
-                        ..CountFilter::controlled(1)
+                        ..CountFilter::controlled(CREATURE_KIND)
                     },
                     CountFilter {
                         subtype: Some("Shaman"),
-                        ..CountFilter::controlled(1)
+                        ..CountFilter::controlled(CREATURE_KIND)
                     },
                     CountFilter {
                         subtype: Some("Warlock"),
-                        ..CountFilter::controlled(1)
+                        ..CountFilter::controlled(CREATURE_KIND)
                     },
                     CountFilter {
                         subtype: Some("Wizard"),
-                        ..CountFilter::controlled(1)
+                        ..CountFilter::controlled(CREATURE_KIND)
                     },
                 ])),
                 minimum: 1,

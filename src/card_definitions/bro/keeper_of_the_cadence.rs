@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: false,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::graveyard(28, TargetRelation::Any)),
+        targets: one(TargetRule::graveyard(
+            ARTIFACT_KIND | INSTANT_OR_SORCERY,
+            TargetRelation::Any,
+        )),
         program: &[Instruction::BottomLibrary],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

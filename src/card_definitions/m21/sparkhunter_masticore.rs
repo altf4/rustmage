@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(object(PLANESWALKER_KIND)),
+            targets: one(TargetRule::PLANESWALKER),
             program: &[Instruction::damage(1)],
             ..ACTIVATE
         },

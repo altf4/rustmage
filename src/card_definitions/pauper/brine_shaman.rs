@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::spell(1)),
+            targets: one(TargetRule::spell(CREATURE_KIND)),
             program: &[Instruction::Counter],
             once_per_turn: false,
             sorcery: false,

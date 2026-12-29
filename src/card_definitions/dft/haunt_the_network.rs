@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::create_tokens(Card(5266), 2),
             Instruction::LoseOpponentGainSame(AmountValue::Stat(StatValue::Count(
-                CountFilter::controlled(16),
+                CountFilter::controlled(ARTIFACT_KIND),
             ))),
         ],
     ),

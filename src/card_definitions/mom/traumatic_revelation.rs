@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::OPPONENT),
         &[
             Instruction::RevealTargetHandMayDiscard {
-                kinds: 1 | 256,
+                kinds: CREATURE_KIND | BATTLE_KIND,
                 skip_if_chosen: 1,
             },
             Instruction::CreateTokensEnteringWithCounters {

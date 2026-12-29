@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Object(ObjectTarget {
-            kinds: 1 | PLANESWALKER_KIND,
+            kinds: CREATURE_KIND | PLANESWALKER_KIND,
             other: true,
             ..ObjectTarget::ANY
         })),

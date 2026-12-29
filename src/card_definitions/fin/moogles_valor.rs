@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::CreateTokens {
                 players: PlayerSet::Controller,
                 token: Card(5260),
-                amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(1))),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
                 tapped: false,
             },
             Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::INDESTRUCTIBLE),

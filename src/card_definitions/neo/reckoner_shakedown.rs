@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RevealTargetHandMayDiscardNonland { skip_if_chosen: 2 },
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::RememberPermanentsMatching(&[
-                    CostMatch::Kinds(1),
+                    CostMatch::Kinds(CREATURE_KIND),
                     CostMatch::Subtype("Vehicle"),
                 ]),
                 players: PlayerSet::Controller,

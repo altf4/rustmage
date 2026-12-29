@@ -5,12 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::in_your_graveyard(1 | 32)),
+            targets: one(TargetRule::in_your_graveyard(
+                CREATURE_KIND | ENCHANTMENT_KIND,
+            )),
             program: &[Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                kinds: 32,
+                kinds: ENCHANTMENT_KIND,
                 relation: CastRelation::You,
                 ..DepartureRule::DIES
             }),

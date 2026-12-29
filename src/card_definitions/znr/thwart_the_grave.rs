@@ -1,4 +1,4 @@
-const OWN_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
+const OWN_CREATURE: TargetRule = TargetRule::in_your_graveyard(CREATURE_KIND);
 const fn party_role(predicate: &'static TargetPredicate) -> TargetRule {
     TargetRule::Filtered {
         base: &OWN_CREATURE,

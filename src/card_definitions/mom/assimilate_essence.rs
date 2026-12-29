@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::spell(1 | BATTLE_KIND)),
+        one(TargetRule::spell(CREATURE_KIND | BATTLE_KIND)),
         &[
             Instruction::CounterUnlessPay {
                 amount: AmountValue::Fixed(4),

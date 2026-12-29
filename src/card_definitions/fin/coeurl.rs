@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
-            predicate: &TargetPredicate::WithoutKinds(32),
+            predicate: &TargetPredicate::WithoutKinds(ENCHANTMENT_KIND),
         }),
         program: &[Instruction::Tap(Subject::Targets)],
         sorcery: false,

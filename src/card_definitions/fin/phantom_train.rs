@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cycling: false,
         cost: ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                kinds: 17,
+                kinds: CREATURE_KIND | ARTIFACT_KIND,
                 ..SacrificeFilter::OTHER_CREATURE
             })),
             ..ActivationCost::ZERO

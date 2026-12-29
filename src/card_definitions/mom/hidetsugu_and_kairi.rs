@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::LoseLife(PlayerSet::Targeted, AmountValue::RememberedExileManaValue),
                 Instruction::IfRememberedExileCardKind {
-                    kinds: 4 | 8,
+                    kinds: INSTANT_OR_SORCERY,
                     skip: 1,
                 },
                 Instruction::CastRememberedExileFree,

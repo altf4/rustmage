@@ -13,9 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exhaust: false,
             cycling: false,
             targets: TargetPlan::Groups(&[
-                TargetSpec::up_to(1, object(16)),
+                TargetSpec::up_to(1, TargetRule::ARTIFACT),
                 TargetSpec::up_to(1, TargetRule::CREATURE),
-                TargetSpec::up_to(1, object(2)),
+                TargetSpec::up_to(1, TargetRule::LAND),
             ]),
             program: &[
                 Instruction::UntapOwnAndTapOtherTargets,

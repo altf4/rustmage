@@ -2,7 +2,7 @@ const BONUS: ScalingModifier = ScalingModifier::source(
     StatValue::OwnTurnCountAtLeast {
         filter: CountFilter {
             subtype: Some("Mountain"),
-            ..CountFilter::controlled(2)
+            ..CountFilter::controlled(LAND_KIND)
         },
         minimum: 4,
     },

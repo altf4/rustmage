@@ -43,7 +43,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 size: AmountValue::SourceCounterQuantity(CounterKind::Loyalty),
             }],
         ),
-        loyalty(-1, one(object(16 | 32)), &[Instruction::DESTROY]),
+        loyalty(
+            -1,
+            one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
+            &[Instruction::DESTROY],
+        ),
         loyalty(
             -7,
             TargetPlan::NONE,

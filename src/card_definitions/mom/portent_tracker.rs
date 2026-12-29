@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: TAP,
-            targets: one(object(2)),
+            targets: one(TargetRule::LAND),
             program: &[Instruction::Untap(Subject::Targets)],
             sorcery: false,
             once_per_turn: false,
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: TAP,
-            targets: one(object(BATTLE_KIND)),
+            targets: one(TargetRule::BATTLE),
             program: &[
                 Instruction::IfLiveTarget {
                     predicate: LiveTargetPredicate::BattleProtectedByOpponent,

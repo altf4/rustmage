@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::RETURN_TO_HAND,
             Instruction::IfAmountAtLeast {
-                value: AmountValue::Stat(StatValue::ControlsEachPermanentType(16)),
+                value: AmountValue::Stat(StatValue::ControlsEachPermanentType(ARTIFACT_KIND)),
                 minimum: 1,
                 skip: 1,
             },

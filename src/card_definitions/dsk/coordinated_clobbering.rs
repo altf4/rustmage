@@ -2,14 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec {
-                rule: TargetRule::Filtered {
+            TargetSpec::between(
+                1,
+                2,
+                TargetRule::Filtered {
                     base: &TargetRule::YOUR_CREATURE,
                     predicate: &TargetPredicate::Untapped,
                 },
-                min: 1,
-                max: 2,
-            },
+            ),
             TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
         &[

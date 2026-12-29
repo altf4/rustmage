@@ -1,6 +1,8 @@
 // Direct Oracle and pinned XMage behavior; gated pending interaction validation.
 const GRAVEYARD_SCALING: ScalingModifier = ScalingModifier::source(
-    StatValue::Count(CountFilter::in_your_graveyard(1 | 64)),
+    StatValue::Count(CountFilter::in_your_graveyard(
+        CREATURE_KIND | PLANESWALKER_KIND,
+    )),
     1,
     0,
 );
@@ -13,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::may_sacrifice(
                     SacrificeFilter {
-                        kinds: 1 | 64,
+                        kinds: CREATURE_KIND | PLANESWALKER_KIND,
                         ..SacrificeFilter::ANY
                     },
                     1,

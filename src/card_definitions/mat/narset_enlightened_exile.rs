@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         nonland: true,
                         ..ObjectTarget::GRAVEYARD
                     }),
-                    predicate: &TargetPredicate::WithoutKinds(1),
+                    predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
                 },
                 predicate: &TargetPredicate::ManaValueLessThanSourcePower,
             }),

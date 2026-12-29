@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             LibraryLook::Amount(AmountValue::Stat(StatValue::CONTROLLER_LANDS)),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Kinds(3),
+                filter: LibrarySelectionFilter::Kinds(CREATURE_KIND | LAND_KIND),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,

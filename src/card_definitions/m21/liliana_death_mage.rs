@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(1)),
+            targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(CREATURE_KIND)),
             program: &[Instruction::RETURN_TO_HAND],
             ..LOYALTY
         },
@@ -49,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 AmountValue::Multiple {
                     value: &AmountValue::Stat(StatValue::Count(CountFilter::graveyard(
                         CastRelation::Opponent,
-                        1,
+                        CREATURE_KIND,
                     ))),
                     factor: 2,
                 },

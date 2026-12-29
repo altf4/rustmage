@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::mill(PlayerSet::Controller, 3),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHandOrSubtype {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     subtype: "Spacecraft",
                 },
                 players: PlayerSet::Controller,

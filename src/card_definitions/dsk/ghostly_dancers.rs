@@ -14,7 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     skip: 4,
                 },
                 Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 32 },
+                    kind: EffectChoiceKind::ReturnGraveyardToHand {
+                        kinds: ENCHANTMENT_KIND,
+                    },
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::ANY,
                     amount: AmountValue::Fixed(1),
@@ -27,7 +29,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::Skip(1),
                 Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 32 },
+                    kind: EffectChoiceKind::ReturnGraveyardToHand {
+                        kinds: ENCHANTMENT_KIND,
+                    },
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter::ANY,
                     amount: AmountValue::Fixed(1),

@@ -53,7 +53,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Charge), 10),
             event: &TriggerCondition::YouAttack,
         },
-        targets: TargetPlan::up_to(1, object(1 | PLANESWALKER_KIND)),
+        targets: TargetPlan::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
         program: &[Instruction::damage(100)],
     }],
     ..CardRules::EMPTY

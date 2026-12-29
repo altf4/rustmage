@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::ControlledActivationReduction {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             amount: ActivationReductionAmount::Fixed(1),
             leave_one_mana: true,
         }],

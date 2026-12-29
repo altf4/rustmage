@@ -5,14 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Destroy target nonartifact creature.",
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::CREATURE,
-                predicate: &TargetPredicate::WithoutKinds(16),
+                predicate: &TargetPredicate::WithoutKinds(ARTIFACT_KIND),
             }),
             program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Return target artifact creature card with mana value 3 or less from your graveyard to the battlefield.",
             targets: one(TargetRule::Object(ObjectTarget {
-                kinds: 1 | 16,
+                kinds: CREATURE_KIND | ARTIFACT_KIND,
                 max_mana: 3,
                 ..ObjectTarget::YOUR_GRAVEYARD
             })),

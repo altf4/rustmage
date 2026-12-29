@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(
             KeywordGrant::source(Keywords::INDESTRUCTIBLE).when(StatValue::Sum(&[
-                StatValue::CountAllKinds(CountFilter::controlled(17)),
+                StatValue::CountAllKinds(CountFilter::controlled(CREATURE_KIND | ARTIFACT_KIND)),
                 StatValue::Count(CountFilter {
                     subtype: Some("Plan"),
                     ..CountFilter::controlled(0)

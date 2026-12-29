@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::TRAMPLE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: one(object(2)),
+        targets: one(TargetRule::LAND),
         program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY

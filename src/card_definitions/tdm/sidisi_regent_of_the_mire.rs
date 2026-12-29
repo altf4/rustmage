@@ -1,5 +1,5 @@
 // Source-audited direct typed definition; see paired provenance.
-const GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
+const GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(CREATURE_KIND);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     activated: &[ActivatedAbility {

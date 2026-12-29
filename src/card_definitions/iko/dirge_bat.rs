@@ -15,7 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfMutates,
-        targets: one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
+        targets: one(TargetRule::opposing_permanent(
+            CREATURE_KIND | PLANESWALKER_KIND,
+        )),
         program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY

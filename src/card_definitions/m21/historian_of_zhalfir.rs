@@ -1,7 +1,7 @@
 const TEFERI: StepGuard = StepGuard::at_least(
     StatValue::Count(CountFilter {
         subtype: Some("Teferi"),
-        ..CountFilter::controlled(64)
+        ..CountFilter::controlled(PLANESWALKER_KIND)
     }),
     1,
 );

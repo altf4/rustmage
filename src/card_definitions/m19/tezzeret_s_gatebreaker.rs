@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AnyOf(&[
                     LibrarySelectionFilter::Color(ChoiceColor::Blue),
-                    LibrarySelectionFilter::Kinds(16),
+                    LibrarySelectionFilter::Kinds(ARTIFACT_KIND),
                 ]),
                 optional: true,
                 reveal: true,

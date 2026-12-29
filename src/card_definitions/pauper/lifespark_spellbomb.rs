@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
-            targets: one(object(2)),
+            targets: one(TargetRule::LAND),
             program: &[Instruction::AnimateTargets(AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Unchanged,

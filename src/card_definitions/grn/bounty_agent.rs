@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &object(1 | 16 | 32),
+            base: &object(CREATURE_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND),
             predicate: &TargetPredicate::Legendary,
         }),
         program: &[Instruction::DESTROY],

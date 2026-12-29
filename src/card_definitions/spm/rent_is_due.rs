@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::TapPermanents(2),
-                    any: &[CostMatch::Kinds(1), CostMatch::Subtype("Treasure")],
+                    any: &[
+                        CostMatch::Kinds(CREATURE_KIND),
+                        CostMatch::Subtype("Treasure"),
+                    ],
                 },
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,

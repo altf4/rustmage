@@ -13,22 +13,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Return one or two target nonland permanents to their owners’ hands.",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::NONLAND_PERMANENT,
-                min: 1,
-                max: 2,
-            }),
+            targets: TargetPlan::between(1, 2, TargetRule::NONLAND_PERMANENT),
             program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Both, in printed order.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::PLAYER),
-                TargetSpec {
-                    rule: TargetRule::NONLAND_PERMANENT,
-                    min: 1,
-                    max: 2,
-                },
+                TargetSpec::between(1, 2, TargetRule::NONLAND_PERMANENT),
             ]),
             program: &[
                 Instruction::CreateTokens {

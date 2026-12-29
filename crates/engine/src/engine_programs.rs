@@ -1362,7 +1362,7 @@ impl Game {
                                 && (!own_turn || self.state.active == source.controller)
                                 && (!f.source_only || source.reference == event.before.reference)
                                 && (!f.other || source.reference != event.before.reference)
-                                && (f.kinds == 0 || event.before.kinds & u16::from(f.kinds) != 0)
+                                && (f.kinds == 0 || event.before.kinds & f.kinds != 0)
                                 && (!f.nonland || event.before.kinds & 2 == 0)
                                 && event.before.keywords.contains(f.keywords)
                                 && f.tokens
@@ -11762,13 +11762,7 @@ impl Game {
                     spend_any_mana,
                     exile_on_graveyard,
                 } => {
-                    let paid = ResolutionPaidCast {
-                        generic_reduction: 0,
-                        kinds: u8::MAX,
-                        exile_instants_sorceries: false,
-                        bottom_on_graveyard: false,
-                        spend_any_mana,
-                    };
+                    let paid = ResolutionPaidCast { spend_any_mana, ..ResolutionPaidCast::default() };
                     if self.offer_targeted_graveyard_cast(
                         &item,
                         Some(paid),

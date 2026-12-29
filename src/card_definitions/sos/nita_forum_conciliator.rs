@@ -33,7 +33,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(TargetRule::graveyard(4 | 8, TargetRelation::Opponent)),
+        targets: one(TargetRule::graveyard(
+            INSTANT_OR_SORCERY,
+            TargetRelation::Opponent,
+        )),
         program: &[Instruction::ExileTargetsForModifiedCast],
         sorcery: true,
         once_per_turn: false,

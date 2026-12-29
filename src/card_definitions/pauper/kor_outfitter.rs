@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::your_permanent(16),
+                base: &TargetRule::your_permanent(ARTIFACT_KIND),
                 predicate: &TargetPredicate::Subtype("Equipment"),
             }),
             TargetSpec::one(TargetRule::YOUR_CREATURE),

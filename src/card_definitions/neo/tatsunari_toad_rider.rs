@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::at_most(
                 StatValue::NamedCount {
-                    filter: CountFilter::controlled(1),
+                    filter: CountFilter::controlled(CREATURE_KIND),
                     name: "Keimi",
                 },
                 0,

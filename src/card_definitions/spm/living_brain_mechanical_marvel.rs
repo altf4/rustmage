@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::your_permanent(16),
+            base: &TargetRule::your_permanent(ARTIFACT_KIND),
             predicate: &TargetPredicate::WithoutSubtype("Equipment"),
         }),
         program: &[

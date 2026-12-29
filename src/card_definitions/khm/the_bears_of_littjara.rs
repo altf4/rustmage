@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::up_to(1, object(1 | PLANESWALKER_KIND)),
+            targets: TargetPlan::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[Instruction::PermanentsDealPowerDamageAtLeast {
                 filters: &[BattlefieldFilter::YOUR_CREATURE],
                 exclude_source: false,

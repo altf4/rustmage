@@ -14,8 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::ManaValueExactly {
             base: &TargetRule::Filtered {
-                base: &object(16),
-                predicate: &TargetPredicate::WithoutKinds(1),
+                base: &TargetRule::ARTIFACT,
+                predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
             },
             amount: AmountValue::ChosenX,
             value: None,

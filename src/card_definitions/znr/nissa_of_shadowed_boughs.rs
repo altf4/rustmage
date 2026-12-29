@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::your_permanent(2)),
+            targets: one(TargetRule::your_permanent(LAND_KIND)),
             program: &[
                 Instruction::Untap(Subject::Targets),
                 Instruction::may(1),

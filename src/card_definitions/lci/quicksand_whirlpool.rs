@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::TargetCostReduction(
             TargetSpellReduction {
                 rule: TargetRule::Object(ObjectTarget {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     tapped: true,
                     ..ObjectTarget::ANY
                 }),

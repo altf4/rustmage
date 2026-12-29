@@ -2,13 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Untap target permanent.",
-            targets: one(object(0)),
+            targets: one(TargetRule::PERMANENT),
             program: &[Instruction::Untap(Subject::Targets)],
         },
         SpellMode {
             text: "Destroy target non-Aura enchantment.",
             targets: one(TargetRule::Filtered {
-                base: &object(32),
+                base: &TargetRule::ENCHANTMENT,
                 predicate: &TargetPredicate::WithoutSubtype("Aura"),
             }),
             program: &[Instruction::DESTROY],

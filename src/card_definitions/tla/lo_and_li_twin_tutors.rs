@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
                 CreatureFilter {
                     subtype: Some("Noble"),
-                    required_kinds: 1,
+                    required_kinds: CREATURE_KIND,
                     ..CreatureFilter::YOURS
                 },
                 Keywords::LIFELINK,

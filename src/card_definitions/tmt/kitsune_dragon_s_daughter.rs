@@ -5,26 +5,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
+            targets: TargetPlan::exactly(
+                2,
+                TargetRule::Grouped {
                     base: &TargetRule::OTHER_CREATURE,
                     constraint: TargetGroupConstraint::DifferentControllers,
                 },
-                min: 2,
-                max: 2,
-            }),
+            ),
             program: &[Instruction::may(1), Instruction::ExchangeControlTargets],
         },
         TriggeredAbility {
             condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
+            targets: TargetPlan::exactly(
+                2,
+                TargetRule::Grouped {
                     base: &TargetRule::OTHER_CREATURE,
                     constraint: TargetGroupConstraint::DifferentControllers,
                 },
-                min: 2,
-                max: 2,
-            }),
+            ),
             program: &[Instruction::may(1), Instruction::ExchangeControlTargets],
         },
     ],

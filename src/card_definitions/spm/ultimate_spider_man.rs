@@ -4,7 +4,7 @@ const SPIDER_OR_LEGENDARY_CREATURE: &[ControlledPermanentFilter] = &[
         ..ControlledPermanentFilter::ANY
     },
     ControlledPermanentFilter {
-        all_kinds: 1,
+        all_kinds: CREATURE_KIND,
         legendary: true,
         ..ControlledPermanentFilter::ANY
     },

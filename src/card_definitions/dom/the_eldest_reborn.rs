@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter {
-                    kinds: 1 | PLANESWALKER_KIND as u8,
+                    kinds: CREATURE_KIND | PLANESWALKER_KIND,
                     ..SacrificeFilter::ANY
                 },
                 1,
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::graveyard(
-                1 | PLANESWALKER_KIND,
+                CREATURE_KIND | PLANESWALKER_KIND,
                 TargetRelation::Any,
             )),
             program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],

@@ -3,17 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Rewrite the Past",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Union(&[
-                    TargetRule::in_your_graveyard(1),
+            targets: TargetPlan::between(
+                1,
+                2,
+                TargetRule::Union(&[
+                    TargetRule::in_your_graveyard(CREATURE_KIND),
                     TargetRule::Filtered {
                         base: &TargetRule::in_your_graveyard(0),
                         predicate: &TargetPredicate::Subtype("Spacecraft"),
                     },
                 ]),
-                min: 1,
-                max: 2,
-            }),
+            ),
             program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {

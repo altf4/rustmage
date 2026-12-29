@@ -3,7 +3,7 @@ const ATTACK: CombatRestriction = CombatRestriction {
     attack: true,
     block: false,
     unless: Some(StepGuard::at_least(
-        StatValue::Count(CountFilter::controlled(16)),
+        StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
         1,
     )),
 };

@@ -1,5 +1,5 @@
 // Pinned Oracle and complete XMage class: only the generic activation cost is reduced.
-const LAND_NAMES: StatValue = StatValue::DistinctNames(CountFilter::controlled(2));
+const LAND_NAMES: StatValue = StatValue::DistinctNames(CountFilter::controlled(LAND_KIND));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     extras: &CardExtras {

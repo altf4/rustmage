@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 effect: LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
                         count: LibrarySelectionCount::Fixed(2),
-                        filter: LibrarySelectionFilter::Kinds(2),
+                        filter: LibrarySelectionFilter::Kinds(LAND_KIND),
                         optional: true,
                         reveal: false,
                         remainder: LibraryRemainder::BottomRandom,
@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     public: false,
                     maximum_mana_value: None,
                 },
-                kinds: 2,
+                kinds: LAND_KIND,
             },
             Instruction::Proliferate(AmountValue::MovedCountShortfall(2)),
         ],

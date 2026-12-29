@@ -1,4 +1,4 @@
-const ARTIFACTS: StatValue = StatValue::Count(CountFilter::controlled(16));
+const ARTIFACTS: StatValue = StatValue::Count(CountFilter::controlled(ARTIFACT_KIND));
 const BONUS: ScalingModifier = ScalingModifier::source(
     StatValue::AtLeast {
         value: &ARTIFACTS,

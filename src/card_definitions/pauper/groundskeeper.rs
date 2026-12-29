@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::in_your_graveyard(2),
+            base: &TargetRule::in_your_graveyard(LAND_KIND),
             predicate: &TargetPredicate::Basic,
         }),
         program: &[Instruction::RETURN_TO_HAND],

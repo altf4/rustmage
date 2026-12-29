@@ -1,5 +1,6 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const CREATURE_COUNT: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter::controlled(1)));
+const CREATURE_COUNT: AmountValue =
+    AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND)));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {

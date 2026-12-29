@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::ExileRandomGraveyardRemember(3),
             Instruction::CopyRememberedExileCastFree {
-                excluded_kinds: 1 | 2,
+                excluded_kinds: CREATURE_KIND | LAND_KIND,
             },
         ],
     }],

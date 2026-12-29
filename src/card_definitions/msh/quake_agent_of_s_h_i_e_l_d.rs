@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: one(object(3)),
+        targets: one(object(CREATURE_KIND | LAND_KIND)),
         program: &[Instruction::Tap(Subject::Targets)],
     }],
     ..CardRules::EMPTY

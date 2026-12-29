@@ -12,7 +12,7 @@ const ABILITY: ActivatedAbility = ActivatedAbility {
 
 const SIZE: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::Count(CountFilter::in_your_graveyard(2)),
+        value: StatValue::Count(CountFilter::in_your_graveyard(LAND_KIND)),
         multiplier: 1,
         offset: 0,
     }),

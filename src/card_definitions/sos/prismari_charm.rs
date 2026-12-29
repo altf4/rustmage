@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Deal 1 damage to each of one or two targets.",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Any,
-                min: 1,
-                max: 2,
-            }),
+            targets: TargetPlan::between(1, 2, TargetRule::Any),
             program: &[Instruction::damage(1)],
         },
         SpellMode {

@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             // Every Plains is already excluded by the land exemption.
             Instruction::DestroyOtherPermanentsExcept {
-                kinds: 1 | 2,
+                kinds: CREATURE_KIND | LAND_KIND,
                 subtype: "Plains",
             },
         ],

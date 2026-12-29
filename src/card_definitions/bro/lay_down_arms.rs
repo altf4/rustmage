@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Plains"),
-                ..CountFilter::controlled(2)
+                ..CountFilter::controlled(LAND_KIND)
             })),
             maximum: None,
         }),

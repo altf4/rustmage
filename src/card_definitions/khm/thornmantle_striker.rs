@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::modal(&[
             SpellMode {
                 text: "Remove counters",
-                targets: one(object(0)),
+                targets: one(TargetRule::PERMANENT),
                 program: &[Instruction::RemoveTargetCountersForCount(ELVES)],
             },
             SpellMode {

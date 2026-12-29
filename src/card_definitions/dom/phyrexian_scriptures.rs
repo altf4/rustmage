@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyCreaturesWithoutKinds(16)],
+            program: &[Instruction::DestroyCreaturesWithoutKinds(ARTIFACT_KIND)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

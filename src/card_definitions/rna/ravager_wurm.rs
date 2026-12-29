@@ -1,5 +1,5 @@
 const NONMANA_LAND: TargetRule = TargetRule::Filtered {
-    base: &object(2),
+    base: &TargetRule::LAND,
     predicate: &TargetPredicate::HasNonmanaActivatedAbility,
 };
 

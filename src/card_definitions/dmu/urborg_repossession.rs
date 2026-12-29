@@ -1,4 +1,4 @@
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(1));
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(CREATURE_KIND));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(

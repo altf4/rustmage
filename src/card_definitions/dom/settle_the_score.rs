@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::EXILE,
             Instruction::ChooseControlledPermanentForCounters {
                 filter: SacrificeFilter {
-                    kinds: PLANESWALKER_KIND as u8,
+                    kinds: PLANESWALKER_KIND,
                     ..SacrificeFilter::ANY
                 },
                 kind: CounterKind::Loyalty,

@@ -1,6 +1,6 @@
 // Complete Oracle and pinned TheDestructionOfPraxis.java reviewed. X is
 // sampled once for the global modifier and the six-name token threshold.
-const DISTINCT_OWN_LANDS: StatValue = StatValue::DistinctNames(CountFilter::controlled(2));
+const DISTINCT_OWN_LANDS: StatValue = StatValue::DistinctNames(CountFilter::controlled(LAND_KIND));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

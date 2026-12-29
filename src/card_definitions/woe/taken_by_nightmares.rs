@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::EXILE,
             Instruction::If {
-                guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(32)), 1),
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter::controlled(ENCHANTMENT_KIND)),
+                    1,
+                ),
                 skip: 1,
             },
             Instruction::scry(2),

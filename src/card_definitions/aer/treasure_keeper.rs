@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::RevealLibraryUntilMayCastFree(LibrarySelectionFilter::AllOf(&[
-                LibrarySelectionFilter::ExcludingKinds(2),
+                LibrarySelectionFilter::ExcludingKinds(LAND_KIND),
                 LibrarySelectionFilter::ManaValueAtMost(3),
             ])),
             Instruction::BottomLookedLibraryRandom,

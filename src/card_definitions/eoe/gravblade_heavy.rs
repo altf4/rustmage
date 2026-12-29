@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[
             StaticAbilityFragment::ScalingModifier(ScalingModifier::source(
                 StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter::controlled(16)),
+                    value: &StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
                     minimum: 1,
                 },
                 1,
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )),
             StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::DEATHTOUCH).when(
                 StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter::controlled(16)),
+                    value: &StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
                     minimum: 1,
                 },
             )),

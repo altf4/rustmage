@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::up_to(usize::MAX, object(0)),
+        TargetPlan::up_to(usize::MAX, TargetRule::PERMANENT),
         &[
             Instruction::TargetsExactlyX,
             Instruction::CreateCopiesOfEachTarget(AmountValue::ChosenX),

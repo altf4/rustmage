@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             filter: CastFilter::Targeted {
                 filter: &CastFilter::Any,
-                target: CastTarget::PermanentKinds(1 | 2 | 16 | 32 | 64 | 256),
+                target: CastTarget::PermanentKinds(PERMANENT_KINDS),
             },
             ordinal: None,
         },

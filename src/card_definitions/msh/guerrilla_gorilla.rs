@@ -22,12 +22,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::Union(&[
             TargetRule::Filtered {
-                base: &object(16),
-                predicate: &TargetPredicate::WithoutKinds(1),
+                base: &TargetRule::ARTIFACT,
+                predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
             },
             TargetRule::Filtered {
-                base: &object(32),
-                predicate: &TargetPredicate::WithoutKinds(1),
+                base: &TargetRule::ENCHANTMENT,
+                predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
             },
         ])),
         program: &[Instruction::DESTROY],

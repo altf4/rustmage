@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Any,
-            min: 1,
-            max: 3,
-        }),
+        targets: TargetPlan::between(1, 3, TargetRule::Any),
         program: &[Instruction::DamageDivided {
             total: AmountValue::Fixed(3),
             remember_creatures: false,

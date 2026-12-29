@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             LibraryLook::Fixed(4),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(2),
-                filter: LibrarySelectionFilter::Kinds(12),
+                filter: LibrarySelectionFilter::Kinds(INSTANT_OR_SORCERY),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomAny,

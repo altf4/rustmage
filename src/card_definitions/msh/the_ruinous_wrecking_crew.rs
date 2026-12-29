@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Destroy token",
                     targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Filtered {
-                        base: &object(0),
+                        base: &TargetRule::PERMANENT,
                         predicate: &TargetPredicate::Token,
                     })]),
                     program: &[Instruction::SelectGroup(0), Instruction::DESTROY],
@@ -50,7 +50,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Rummage + Destroy token",
                     targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Filtered {
-                        base: &object(0),
+                        base: &TargetRule::PERMANENT,
                         predicate: &TargetPredicate::Token,
                     })]),
                     program: &[
@@ -65,7 +65,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     targets: TargetPlan::Groups(&[
                         TargetSpec::one(TargetRule::OPPONENT),
                         TargetSpec::one(TargetRule::Filtered {
-                            base: &object(0),
+                            base: &TargetRule::PERMANENT,
                             predicate: &TargetPredicate::Token,
                         }),
                     ]),
@@ -81,7 +81,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     targets: TargetPlan::Groups(&[
                         TargetSpec::one(TargetRule::OPPONENT),
                         TargetSpec::one(TargetRule::Filtered {
-                            base: &object(0),
+                            base: &TargetRule::PERMANENT,
                             predicate: &TargetPredicate::Token,
                         }),
                     ]),
@@ -135,7 +135,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Destroy token + Each player sacrifices",
                     targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Filtered {
-                        base: &object(0),
+                        base: &TargetRule::PERMANENT,
                         predicate: &TargetPredicate::Token,
                     })]),
                     program: &[
@@ -147,7 +147,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Rummage + Destroy token + Each player sacrifices",
                     targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Filtered {
-                        base: &object(0),
+                        base: &TargetRule::PERMANENT,
                         predicate: &TargetPredicate::Token,
                     })]),
                     program: &[
@@ -163,7 +163,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     targets: TargetPlan::Groups(&[
                         TargetSpec::one(TargetRule::OPPONENT),
                         TargetSpec::one(TargetRule::Filtered {
-                            base: &object(0),
+                            base: &TargetRule::PERMANENT,
                             predicate: &TargetPredicate::Token,
                         }),
                     ]),
@@ -180,7 +180,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     targets: TargetPlan::Groups(&[
                         TargetSpec::one(TargetRule::OPPONENT),
                         TargetSpec::one(TargetRule::Filtered {
-                            base: &object(0),
+                            base: &TargetRule::PERMANENT,
                             predicate: &TargetPredicate::Token,
                         }),
                     ]),

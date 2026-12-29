@@ -1,5 +1,5 @@
 // Complete Oracle behavior, checked against pinned XMage.
-const LAND_NAMES: StatValue = StatValue::DistinctNames(CountFilter::controlled(2));
+const LAND_NAMES: StatValue = StatValue::DistinctNames(CountFilter::controlled(LAND_KIND));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
     triggers: &[TriggeredAbility {

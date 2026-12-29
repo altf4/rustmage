@@ -1,7 +1,7 @@
 const LEGENDARY_CREATURES: TargetSpec = TargetSpec::up_to(
     2,
     TargetRule::Filtered {
-        base: &TargetRule::in_your_graveyard(1),
+        base: &TargetRule::in_your_graveyard(CREATURE_KIND),
         predicate: &TargetPredicate::Legendary,
     },
 );

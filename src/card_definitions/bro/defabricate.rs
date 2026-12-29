@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Counter an artifact or enchantment spell and exile it",
-            targets: one(TargetRule::spell(16 | 32)),
+            targets: one(TargetRule::spell(ARTIFACT_KIND | ENCHANTMENT_KIND)),
             program: &[Instruction::CounterExile],
         },
         SpellMode {

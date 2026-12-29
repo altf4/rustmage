@@ -1,6 +1,6 @@
 const EQUIPMENT: StatValue = StatValue::Count(CountFilter {
     subtype: Some("Equipment"),
-    ..CountFilter::controlled(16)
+    ..CountFilter::controlled(ARTIFACT_KIND)
 });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::your_permanent(16),
+                    base: &TargetRule::your_permanent(ARTIFACT_KIND),
                     predicate: &TargetPredicate::Subtype("Equipment"),
                 }),
                 TargetSpec::one(TargetRule::YOUR_CREATURE),

@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: one(TargetRule::ManaValueExactly {
-            base: &TargetRule::in_your_graveyard(4 | 8),
+            base: &TargetRule::in_your_graveyard(INSTANT_OR_SORCERY),
             amount: AmountValue::SourceCounterQuantity(CounterKind::Coin),
             value: None,
         }),

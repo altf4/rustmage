@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[loyalty(
         -1,
-        one(object(0)),
+        one(TargetRule::PERMANENT),
         &[Instruction::Untap(Subject::Targets)],
     )],
     extras: &CardExtras {

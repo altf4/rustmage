@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
                 TargetRule::Grouped {
                     base: &TargetRule::Filtered {
-                        base: &object(0),
+                        base: &TargetRule::PERMANENT,
                         predicate: &TargetPredicate::Subtype("Equipment"),
                     },
                     constraint: TargetGroupConstraint::AttachedToGroup(0),

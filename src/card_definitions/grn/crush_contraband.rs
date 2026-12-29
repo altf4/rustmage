@@ -2,19 +2,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Exile target artifact",
-            targets: one(object(16)),
+            targets: one(TargetRule::ARTIFACT),
             program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Exile target enchantment",
-            targets: one(object(32)),
+            targets: one(TargetRule::ENCHANTMENT),
             program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Choose both modes",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(object(16)),
-                TargetSpec::one(object(32)),
+                TargetSpec::one(TargetRule::ARTIFACT),
+                TargetSpec::one(TargetRule::ENCHANTMENT),
             ]),
             program: &[
                 Instruction::EXILE,

@@ -1,6 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::your_permanent(19)),
+        one(TargetRule::your_permanent(
+            CREATURE_KIND | LAND_KIND | ARTIFACT_KIND,
+        )),
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
             Instruction::Untap(Subject::Targets),

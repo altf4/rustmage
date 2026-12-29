@@ -7,7 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::OpponentControlsNoCounter(CounterKind::Bounty),
                 event: &TriggerCondition::YOUR_UPKEEP,
             },
-            targets: one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
+            targets: one(TargetRule::opposing_permanent(
+                CREATURE_KIND | PLANESWALKER_KIND,
+            )),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::Bounty,

@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::TRAMPLE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrDies,
-        targets: one(TargetRule::Union(&[TargetRule::PLAYER, object(0)])),
+        targets: one(TargetRule::Union(&[
+            TargetRule::PLAYER,
+            TargetRule::PERMANENT,
+        ])),
         program: &[Instruction::AddOneOfEachCounterKind],
     }],
     ..CardRules::EMPTY

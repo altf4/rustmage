@@ -11,12 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::your_permanent(16)),
+        targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
         program: &[Instruction::CreateCopyTokenWithExceptions {
             subject: Subject::Targets,
             amount: 1,
             exceptions: CopyExceptions {
-                add_card_types: 1,
+                add_card_types: CREATURE_KIND,
                 add_soldier_subtype: true,
                 base: Some((1, 1)),
                 ..CopyExceptions::NONE
@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
             filters: &[CreatureFilter {
-                required_kinds: 16,
+                required_kinds: ARTIFACT_KIND,
                 ..CreatureFilter::YOURS
             }],
             stats: Stats {

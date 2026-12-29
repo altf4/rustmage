@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::your_spell(4 | 8)),
+        targets: one(TargetRule::your_spell(INSTANT_OR_SORCERY)),
         program: &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,

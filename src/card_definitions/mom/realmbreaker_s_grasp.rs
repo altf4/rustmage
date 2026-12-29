@@ -13,9 +13,9 @@ const AURA_RESTRICTIONS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1 | 16))),
+    effect: Effect::Aura(one(TargetRule::ARTIFACT_OR_CREATURE)),
     aura: Some(AuraSpec {
-        kinds: 1 | 16,
+        kinds: CREATURE_KIND | ARTIFACT_KIND,
         relation: CastRelation::Any,
     }),
     static_groups: AURA_RESTRICTIONS,
