@@ -18,7 +18,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCastByController,
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapControlledLands],
+        program: &[Instruction::affect_group(
+            &[BattlefieldFilter {
+                kinds: 2,
+                ..BattlefieldFilter::YOURS
+            }],
+            BattlefieldGroupEffect::UNTAP,
+        )],
     }],
     activated: &[
         ActivatedAbility {

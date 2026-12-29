@@ -23,12 +23,8 @@ const SCROUNGER: CardRules = CardRules {
                 kind: CounterKind::Loyalty,
                 filter: BattlefieldFilter {
                     kinds: 64,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
                     subtype: Some("Liliana"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 },
             },
             players: PlayerSet::Controller,

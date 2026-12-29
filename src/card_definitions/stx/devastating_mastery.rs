@@ -40,18 +40,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: -1,
-                    nonland: true,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: false,
-            },
+            Instruction::affect_group(
+                &[BattlefieldFilter::NONLAND],
+                BattlefieldGroupEffect::Destroy,
+            ),
         ],
     ),
     static_groups: &[StaticAbilityGroup {

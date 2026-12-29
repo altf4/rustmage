@@ -25,11 +25,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Smash to Dust deals 1 damage to each creature your opponents control.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayerPermanents {
-                players: PlayerSet::Opponent,
-                kinds: 1,
-                amount: AmountValue::Fixed(1),
-            }],
+            program: &[Instruction::damage_group(
+                &[BattlefieldFilter::OPPOSING_CREATURE],
+                AmountValue::Fixed(1),
+            )],
         },
     ]),
     ..CardRules::EMPTY

@@ -79,9 +79,14 @@ fn cartouche_offers_the_fight_only_if_the_exact_enchanted_creature_can_fight() {
 const FLYING_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageCreaturesWithKeyword {
-            keyword: Keywords::FLYING,
-            amount: AmountValue::Fixed(1),
+        &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::CREATURE],
+            predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(1),
+                players: None,
+                target_amount: 0,
+            },
         }],
     ),
     ..CardRules::EMPTY
@@ -89,17 +94,17 @@ const FLYING_DAMAGE: CardRules = CardRules {
 const GROUND_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageBattlefieldScaled {
+        &[Instruction::AffectBattlefieldGroup {
             filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
                 without: Keywords::FLYING,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::CREATURE
             }],
-            amount: AmountValue::Fixed(1),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(1),
+                players: None,
+                target_amount: 0,
+            },
         }],
     ),
     ..CardRules::EMPTY

@@ -4,13 +4,8 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
 const CONTROLLED_CREATURES_OR_WALKERS: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1 | 64,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
+    kinds: 1 | PLANESWALKER_KIND,
+    ..BattlefieldFilter::YOURS
 };
 const COPY: EntryCopySpec = EntryCopySpec {
     filters: &[CONTROLLED_CREATURES_OR_WALKERS],

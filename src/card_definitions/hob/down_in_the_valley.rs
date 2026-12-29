@@ -1,23 +1,18 @@
 // Direct typed behavior from the full pinned Oracle and XMage implementation.
 const ELVES: &[BattlefieldFilter] = &[BattlefieldFilter {
-    kinds: 0,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
     subtype: Some("Elf"),
-    max_mana: u32::MAX,
+    ..BattlefieldFilter::YOURS
 }];
 const ELF_BOOST: &[Instruction] = &[
-    Instruction::GrowPermanentGroup {
-        filters: ELVES,
-        power: 1,
-        toughness: 0,
-    },
-    Instruction::GrantPermanentGroupKeywords {
-        filters: ELVES,
-        keywords: Keywords::VIGILANCE,
-    },
+    Instruction::affect_group(
+        ELVES,
+        BattlefieldGroupEffect::Grow {
+            power: 1,
+            toughness: 0,
+            amount: AmountValue::Fixed(1),
+        },
+    ),
+    Instruction::affect_group(ELVES, BattlefieldGroupEffect::Grant(Keywords::VIGILANCE)),
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

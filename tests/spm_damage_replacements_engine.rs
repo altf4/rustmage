@@ -237,13 +237,8 @@ const DAMAGE_GROUP: CardRules = CardRules {
         one(TargetRule::Creature),
         &[Instruction::PermanentsDealPowerDamage {
             filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
                 subtype: Some("Bear"),
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOUR_CREATURE
             }],
             exclude_source: false,
         }],

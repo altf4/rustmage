@@ -41,11 +41,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one(TargetRule::Player {
                 opponent_only: false,
             }),
-            &[Instruction::DamageTargetPlayerAndTheirPermanents {
-                group: 0,
-                player_amount: 10,
+            &[Instruction::DamageTargetAndPermanents {
+                target_group: 0,
+                player_group: 0,
+                target_amount: 10,
                 permanent_amount: 10,
                 kinds: 1 | PLANESWALKER_KIND,
+                excluded_kinds: 0,
             }],
         ),
     ],

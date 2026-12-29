@@ -52,15 +52,7 @@ const ENTRANT: CardRules = CardRules {
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CreatureTypes(&["Giant"])),
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::CREATURE],
             optional: true,
         }),
         devour: Some(DevourSpec {

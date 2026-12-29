@@ -43,9 +43,9 @@ fn a_live_permanent_replaces_lethal_life_loss_and_exiles_itself() {
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayersAndPermanents {
-            players: PlayerSet::Opponent,
-            permanent_controllers: PlayerSet::Opponent,
+        &[Instruction::DamageControlled {
+            players: Some(PlayerSet::Opponent),
+            controllers: PlayerSet::Opponent,
             kinds: 1,
             amount: AmountValue::Fixed(5),
         }],

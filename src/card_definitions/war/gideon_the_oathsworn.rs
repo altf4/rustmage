@@ -54,15 +54,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[Instruction::ExileSourceAndBattlefieldGroup(&[
-                BattlefieldFilter {
-                    kinds: 1,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                },
+                BattlefieldFilter::OPPOSING_CREATURE,
             ])],
             ..LOYALTY
         },

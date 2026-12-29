@@ -20,29 +20,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GrantPermanentGroupKeywords {
-                filters: &[
+            Instruction::affect_group(
+                &[
+                    BattlefieldFilter::YOUR_CREATURE,
                     BattlefieldFilter {
-                        kinds: 1,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    },
-                    BattlefieldFilter {
-                        kinds: 0,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
                         subtype: Some("Vehicle"),
-                        max_mana: u32::MAX,
+                        ..BattlefieldFilter::YOURS
                     },
                 ],
-                keywords: Keywords::TRAMPLE,
-            },
+                BattlefieldGroupEffect::Grant(Keywords::TRAMPLE),
+            ),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
         ],
         sorcery: false,

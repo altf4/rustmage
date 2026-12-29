@@ -75,17 +75,13 @@ const EXCLUSION_OBSERVER: CardRules = CardRules {
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::MoveBattlefield {
+        &[Instruction::AffectBattlefieldGroup {
             filters: &[BattlefieldFilter {
                 kinds: 1 | 16,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::ANY
             }],
-            exile: false,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Destroy,
         }],
     ),
     ..CardRules::EMPTY

@@ -507,19 +507,14 @@ fn mandatory_filtered_sacrifice_reports_actual_success_even_with_a_replaced_dest
             &[
                 MOUNTAIN_SACRIFICE,
                 SACRIFICE_SUCCEEDED,
-                Instruction::DamageBattlefieldAndTargets {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    players: None,
-                    amount: 3,
-                    target_amount: 0,
+                Instruction::AffectBattlefieldGroup {
+                    filters: &[BattlefieldFilter::CREATURE],
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::Damage {
+                        amount: AmountValue::Fixed(3),
+                        players: None,
+                        target_amount: 0,
+                    },
                 },
             ],
         ),
@@ -696,11 +691,13 @@ fn one_player_target_takes_damage_with_only_their_creatures_and_planeswalkers() 
             TargetPlan::Single(TargetSpec::one(TargetRule::Player {
                 opponent_only: false,
             })),
-            &[Instruction::DamageTargetPlayerAndTheirPermanents {
-                group: 0,
-                player_amount: 5,
+            &[Instruction::DamageTargetAndPermanents {
+                target_group: 0,
+                player_group: 0,
+                target_amount: 5,
                 permanent_amount: 3,
                 kinds: 1 | PLANESWALKER_KIND,
+                excluded_kinds: 0,
             }],
         ),
         ..CardRules::EMPTY
@@ -1355,19 +1352,14 @@ fn resolved_color_damage_increase_applies_to_red_combat_and_each_recipient_until
     const GROUP: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::DamageBattlefieldAndTargets {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: Some(PlayerSet::Opponent),
-                amount: 1,
-                target_amount: 0,
+            &[Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::OPPOSING_CREATURE],
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(1),
+                    players: Some(PlayerSet::Opponent),
+                    target_amount: 0,
+                },
             }],
         ),
         ..CardRules::EMPTY

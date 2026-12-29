@@ -11,9 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Take Down deals 1 damage to each creature with flying.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageCreaturesWithKeyword {
-                keyword: Keywords::FLYING,
-                amount: AmountValue::Fixed(1),
+            program: &[Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::CREATURE],
+                predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(1),
+                    players: None,
+                    target_amount: 0,
+                },
             }],
         },
     ]),

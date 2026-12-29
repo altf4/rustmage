@@ -2,8 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayersAndTheirCreatures {
-            players: PlayerSet::Opponent,
+        &[Instruction::DamageControlled {
+            players: Some(PlayerSet::Opponent),
+            controllers: PlayerSet::Opponent,
+            kinds: 1,
             amount: AmountValue::ChosenX,
         }],
     ),

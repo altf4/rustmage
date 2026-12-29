@@ -5,18 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: false,
-            }],
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroupEffect::Destroy,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },

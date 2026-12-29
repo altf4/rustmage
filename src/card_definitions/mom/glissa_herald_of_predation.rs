@@ -25,13 +25,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 targets: TargetPlan::NONE,
                 program: &[Instruction::TransformPermanents(TransformationFilter {
                     permanents: BattlefieldFilter {
-                        kinds: 0,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
                         subtype: Some("Incubator"),
-                        max_mana: u32::MAX,
+                        ..BattlefieldFilter::YOURS
                     },
                     tokens_only: true,
                 })],
@@ -39,18 +34,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Grant first strike and deathtouch",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GrantPermanentGroupKeywords {
-                    filters: &[BattlefieldFilter {
-                        kinds: 0,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
+                program: &[Instruction::affect_group(
+                    &[BattlefieldFilter {
                         subtype: Some("Phyrexian"),
-                        max_mana: u32::MAX,
+                        ..BattlefieldFilter::YOURS
                     }],
-                    keywords: Keywords::FIRST_STRIKE.union(Keywords::DEATHTOUCH),
-                }],
+                    BattlefieldGroupEffect::Grant(
+                        Keywords::FIRST_STRIKE.union(Keywords::DEATHTOUCH),
+                    ),
+                )],
             },
         ])],
     }],

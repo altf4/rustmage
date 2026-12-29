@@ -4,17 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::GrantOtherPermanentGroupKeywords {
+        program: &[Instruction::AffectBattlefieldGroup {
             filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
                 subtype: Some("Villain"),
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
-            keywords: Keywords::FLYING,
+            predicates: &[TargetPredicate::OtherThanSource],
+            effect: BattlefieldGroupEffect::Grant(Keywords::FLYING),
         }],
     }],
     activated: &[],

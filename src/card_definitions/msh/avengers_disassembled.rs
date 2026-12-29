@@ -9,19 +9,8 @@ const LAND: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
     min_mana: 0,
     max_mana: u32::MAX,
 }));
-const SWEEP: Instruction = Instruction::DamageBattlefield {
-    filters: &[BattlefieldFilter {
-        kinds: 1,
-        relation: -1,
-        nonland: false,
-        tapped: None,
-        without: Keywords::NONE,
-        subtype: None,
-        max_mana: u32::MAX,
-    }],
-    players: None,
-    amount: 3,
-};
+const SWEEP: Instruction =
+    Instruction::damage_group(&[BattlefieldFilter::CREATURE], AmountValue::Fixed(3));
 const SEARCH: Instruction = Instruction::SearchFor {
     player: PlayerSet::TargetController,
     required: false,

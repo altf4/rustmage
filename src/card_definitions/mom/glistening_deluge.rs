@@ -1,27 +1,25 @@
-const CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter {
-    kinds: 1,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-}];
+const CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter::CREATURE];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrowPermanentGroup {
+            Instruction::affect_group(
+                CREATURES,
+                BattlefieldGroupEffect::Grow {
+                    power: -1,
+                    toughness: -1,
+                    amount: AmountValue::Fixed(1),
+                },
+            ),
+            Instruction::AffectBattlefieldGroup {
                 filters: CREATURES,
-                power: -1,
-                toughness: -1,
-            },
-            Instruction::GrowColoredPermanentGroup {
-                filters: CREATURES,
-                colors: 1 | 16,
-                power: -2,
-                toughness: -2,
+                predicates: &[TargetPredicate::Colors(1 | 16)],
+                effect: BattlefieldGroupEffect::Grow {
+                    power: -2,
+                    toughness: -2,
+                    amount: AmountValue::Fixed(1),
+                },
             },
         ],
     ),

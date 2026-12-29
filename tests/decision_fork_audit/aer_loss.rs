@@ -8,9 +8,9 @@ const ANGEL: CardRules = CardRules {
     }],
     ..opener(5, 5)
 };
-const SWEEP: CardRules = spell(&[Instruction::DamagePlayersAndPermanents {
-    players: PlayerSet::Opponent,
-    permanent_controllers: PlayerSet::Opponent,
+const SWEEP: CardRules = spell(&[Instruction::DamageControlled {
+    players: Some(PlayerSet::Opponent),
+    controllers: PlayerSet::Opponent,
     kinds: 1,
     amount: AmountValue::Fixed(20),
 }]);

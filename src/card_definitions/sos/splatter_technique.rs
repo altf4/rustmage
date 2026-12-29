@@ -9,19 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Splatter Technique deals 4 damage to each creature and planeswalker.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 65,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: 4294967295,
-                }],
-                players: None,
-                amount: 4,
-            }],
+            program: &[Instruction::damage_group(
+                &[BattlefieldFilter::CREATURE_OR_PLANESWALKER],
+                AmountValue::Fixed(4),
+            )],
         },
     ]),
     triggers: &[],

@@ -20,19 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamageBattlefield {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            players: None,
-            amount: 1,
-        }],
+        program: &[Instruction::damage_group(
+            &[BattlefieldFilter::OPPOSING_CREATURE],
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };

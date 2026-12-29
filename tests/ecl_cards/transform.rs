@@ -1752,15 +1752,7 @@ fn ecl_transform_grub_self_blight_freezes_simultaneous_lethal_and_legend_choices
     }
 }
 
-const ALL_NONLAND_PERMANENTS: BattlefieldFilter = BattlefieldFilter {
-    kinds: 0,
-    relation: -1,
-    nonland: true,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const ALL_NONLAND_PERMANENTS: BattlefieldFilter = BattlefieldFilter::NONLAND;
 const TRANSFORM_ONE: authored::CardRules = authored::CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),

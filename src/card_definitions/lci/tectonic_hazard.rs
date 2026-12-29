@@ -2,19 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
-        &[Instruction::DamageBattlefield {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: 4294967295,
-            }],
-            players: Some(PlayerSet::Opponent),
-            amount: 1,
-        }],
+        &[Instruction::affect_group(
+            &[BattlefieldFilter::OPPOSING_CREATURE],
+            BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(1),
+                players: Some(PlayerSet::Opponent),
+                target_amount: 0,
+            },
+        )],
     ),
     triggers: &[],
     activated: &[],

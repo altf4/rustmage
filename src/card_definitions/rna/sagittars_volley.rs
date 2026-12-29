@@ -6,10 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::Destroy,
-            Instruction::DamagePlayerCreaturesWithKeyword {
-                players: PlayerSet::Opponent,
-                keyword: Keywords::FLYING,
-                amount: AmountValue::Fixed(1),
+            Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::OPPOSING_CREATURE],
+                predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(1),
+                    players: None,
+                    target_amount: 0,
+                },
             },
         ],
     ),

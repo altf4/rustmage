@@ -12,19 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Attacking creatures get +1/+0 until end of turn.",
             targets: TargetPlan::NONE,
             program: &[Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                predicate: &TargetPredicate::Attacking,
+                filters: &[BattlefieldFilter::CREATURE],
+                predicates: &[TargetPredicate::Attacking],
                 effect: BattlefieldGroupEffect::Grow {
                     power: 1,
                     toughness: 0,
+                    amount: AmountValue::Fixed(1),
                 },
             }],
         },

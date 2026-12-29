@@ -30,20 +30,21 @@ const ENTRY_GUARD: CardRules = CardRules {
 const COUNTER_GROUP: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
-        program: &[Instruction::ChangeNewlyEnteredPermanentGroupCounters {
+        program: &[Instruction::AffectBattlefieldGroup {
             filters: &[
-                ControlledPermanentFilter {
+                BattlefieldFilter {
                     subtype: Some("Frog"),
-                    ..ControlledPermanentFilter::ANY
+                    ..BattlefieldFilter::YOURS
                 },
-                ControlledPermanentFilter {
+                BattlefieldFilter {
                     subtype: Some("Squirrel"),
-                    ..ControlledPermanentFilter::ANY
+                    ..BattlefieldFilter::YOURS
                 },
             ],
-            effect: PermanentGroupCounters::Add {
+            predicates: &[TargetPredicate::EnteredBattlefieldThisTurn],
+            effect: BattlefieldGroupEffect::AddCounters {
                 kind: CounterKind::PlusOne,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
             },
         }],
         ..START

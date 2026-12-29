@@ -228,12 +228,7 @@ fn prototype_copies_preserve_the_selected_size_color_and_mana_value() {
 const METAMORPH_ENTRY: EntryCopySpec = EntryCopySpec {
     filters: &[BattlefieldFilter {
         kinds: 17,
-        relation: 0,
-        nonland: false,
-        tapped: None,
-        without: Keywords::NONE,
-        subtype: None,
-        max_mana: u32::MAX,
+        ..BattlefieldFilter::YOURS
     }],
     optional: true,
 };

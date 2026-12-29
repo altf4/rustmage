@@ -23,22 +23,18 @@ const CREATURE_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     ..OBSERVER
 };
-const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter::CREATURE;
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageBattlefield {
+        &[Instruction::AffectBattlefieldGroup {
             filters: &[ALL_CREATURES],
-            players: None,
-            amount: 3,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(3),
+                players: None,
+                target_amount: 0,
+            },
         }],
     ),
     ..CardRules::EMPTY

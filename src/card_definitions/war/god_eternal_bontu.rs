@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     other: true,
                     ..SacrificeFilter::ANY
                 }),
-                Instruction::DrawMoved,
+                Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             ],
         },
         TriggeredAbility {

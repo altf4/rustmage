@@ -1,7 +1,5 @@
-const DAMAGE: Instruction = Instruction::DamagePlayerCreatures {
-    players: PlayerSet::Each,
-    amount: 3,
-};
+const DAMAGE: Instruction =
+    Instruction::damage_group(&[BattlefieldFilter::CREATURE], AmountValue::Fixed(3));
 const LIFELINK: Instruction = Instruction::grant_creatures(CreatureSet::YOURS, Keywords::LIFELINK);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

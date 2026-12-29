@@ -9,19 +9,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowPermanentGroup {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            power: 1,
-            toughness: 1,
-        }],
+        program: &[Instruction::affect_group(
+            &[BattlefieldFilter::YOUR_CREATURE],
+            BattlefieldGroupEffect::Grow {
+                power: 1,
+                toughness: 1,
+                amount: AmountValue::Fixed(1),
+            },
+        )],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

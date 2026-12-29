@@ -26,7 +26,15 @@ const PLACEMENT: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfLeaves),
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageEachCreatureByDepartureManaValue],
+            program: &[Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::CREATURE],
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::DepartureManaValue,
+                    players: None,
+                    target_amount: 0,
+                },
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::AtStep {

@@ -20,10 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayerCreatures {
-            players: PlayerSet::Opponent,
-            amount: 1,
-        }],
+        program: &[Instruction::damage_group(
+            &[BattlefieldFilter::OPPOSING_CREATURE],
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };

@@ -14,7 +14,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::UntapControlledTokens],
+            program: &[Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::YOURS],
+                predicates: &[TargetPredicate::Token],
+                effect: BattlefieldGroupEffect::UNTAP,
+            }],
         },
     ],
     ..CardRules::EMPTY

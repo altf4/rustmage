@@ -29,7 +29,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::UntapControlledLands,
+                Instruction::affect_group(
+                    &[BattlefieldFilter {
+                        kinds: 2,
+                        ..BattlefieldFilter::YOURS
+                    }],
+                    BattlefieldGroupEffect::UNTAP,
+                ),
                 Instruction::AdditionalLandCreatureCombat,
             ],
         },

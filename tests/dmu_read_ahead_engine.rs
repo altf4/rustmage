@@ -84,13 +84,8 @@ const COPY: CardRules = CardRules {
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
-                kinds: 32,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
                 subtype: Some("Saga"),
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::ENCHANTMENT
             }],
             optional: false,
         }),

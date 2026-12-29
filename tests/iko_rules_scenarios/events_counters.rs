@@ -21,15 +21,7 @@ const MODES: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
-const FILTER: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const FILTER: BattlefieldFilter = BattlefieldFilter::YOUR_CREATURE;
 const COPY: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     extras: &CardExtras {

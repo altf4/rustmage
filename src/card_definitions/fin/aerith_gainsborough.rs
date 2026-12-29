@@ -17,18 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutLegendaryPermanentCountersScaled {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                kind: CounterKind::PlusOne,
-                amount: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+            program: &[Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
+                predicates: &[TargetPredicate::Legendary],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+                },
             }],
         },
     ],

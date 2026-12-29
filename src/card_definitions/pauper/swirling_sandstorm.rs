@@ -19,19 +19,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
+            Instruction::damage_group(
+                &[BattlefieldFilter {
                     without: Keywords::FLYING,
-                    subtype: None,
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::CREATURE
                 }],
-                players: None,
-                amount: 5,
-            },
+                AmountValue::Fixed(5),
+            ),
         ],
     ),
     ..CardRules::EMPTY

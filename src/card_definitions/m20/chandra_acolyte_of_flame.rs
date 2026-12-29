@@ -27,19 +27,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             0,
             TargetPlan::NONE,
-            &[Instruction::PutPermanentCountersWithAnyColor {
+            &[Instruction::AffectBattlefieldGroup {
                 filters: &[BattlefieldFilter {
                     kinds: PLANESWALKER_KIND,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
-                colors: 8,
-                kind: CounterKind::Loyalty,
-                amount: AmountValue::Fixed(1),
+                predicates: &[TargetPredicate::Colors(8)],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::Loyalty,
+                    amount: AmountValue::Fixed(1),
+                },
             }],
         ),
         loyalty(

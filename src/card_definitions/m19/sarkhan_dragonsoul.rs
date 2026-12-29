@@ -30,20 +30,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             2,
             TargetPlan::NONE,
-            &[Instruction::DamageBattlefieldAndTargets {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: Some(PlayerSet::Opponent),
-                amount: 1,
-                target_amount: 0,
-            }],
+            &[Instruction::affect_group(
+                &[BattlefieldFilter::OPPOSING_CREATURE],
+                BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(1),
+                    players: Some(PlayerSet::Opponent),
+                    target_amount: 0,
+                },
+            )],
         ),
         loyalty(
             -3,

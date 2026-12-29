@@ -7,19 +7,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::PutPermanentCountersScaled {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
+        program: &[Instruction::affect_group(
+            &[BattlefieldFilter {
                 subtype: Some("Cleric"),
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
-            kind: CounterKind::PlusOne,
-            amount: AmountValue::Fixed(1),
-        }],
+            BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+            },
+        )],
     }],
     activated: &[],
     enters: Counters {

@@ -824,6 +824,8 @@ pub enum TargetPredicate {
     EnteredGraveyardFromBattlefieldThisTurn,
     /// This exact battlefield incarnation entered during the current turn.
     EnteredBattlefieldThisTurn,
+    /// The exact permanent entered under this player's control, even if control changed.
+    EnteredUnderYourControlThisTurn,
     Basic,
     Snow,
     Nonsnow,
@@ -931,6 +933,8 @@ pub enum TargetPredicate {
     WithoutColors(u8),
     ColorCount(ColorCount),
     Keyword(Keywords),
+    /// At least one live keyword in this mask.
+    AnyKeyword(Keywords),
     WithoutKeyword(Keywords),
     /// The exact battlefield object has a positive effective toxic value.
     HasToxic,
@@ -4272,7 +4276,7 @@ pub enum CreaturePowerDamageRecipients {
 /// A predicate and one counter quantity in a simultaneous controlled permanent batch.
 pub type ControlledPermanentCounterClause = (ControlledPermanentFilter, CounterKind, u32);
 
-/// Immutable rule bytecode. Only the program counter and choices live in state.
+/// One clause of a battlefield union. A zero kind mask matches every permanent.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct BattlefieldFilter {
@@ -4283,6 +4287,59 @@ pub struct BattlefieldFilter {
     pub without: Keywords,
     pub subtype: Option<&'static str>,
     pub max_mana: u32,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl BattlefieldFilter {
+    pub const ANY: Self = Self {
+        kinds: 0,
+        relation: -1,
+        nonland: false,
+        tapped: None,
+        without: Keywords::NONE,
+        subtype: None,
+        max_mana: u32::MAX,
+    };
+    pub const YOURS: Self = Self {
+        relation: 0,
+        ..Self::ANY
+    };
+    pub const OPPONENTS: Self = Self {
+        relation: 1,
+        ..Self::ANY
+    };
+    pub const NONLAND: Self = Self {
+        nonland: true,
+        ..Self::ANY
+    };
+    pub const CREATURE: Self = Self {
+        kinds: 1,
+        ..Self::ANY
+    };
+    pub const YOUR_CREATURE: Self = Self {
+        relation: 0,
+        ..Self::CREATURE
+    };
+    pub const OPPOSING_CREATURE: Self = Self {
+        relation: 1,
+        ..Self::CREATURE
+    };
+    pub const ARTIFACT: Self = Self {
+        kinds: 16,
+        ..Self::ANY
+    };
+    pub const ENCHANTMENT: Self = Self {
+        kinds: 32,
+        ..Self::ANY
+    };
+    pub const LAND: Self = Self {
+        kinds: 2,
+        ..Self::ANY
+    };
+    pub const CREATURE_OR_PLANESWALKER: Self = Self {
+        kinds: 1 | PLANESWALKER_KIND,
+        ..Self::ANY
+    };
 }
 
 /// Select battlefield permanents for an untargeted transformation effect.
@@ -4322,13 +4379,46 @@ impl ControlledPermanentFilter {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BattlefieldGroupEffect {
-    Grow { power: i32, toughness: i32 },
+    Grow {
+        power: i32,
+        toughness: i32,
+        amount: AmountValue,
+    },
     Grant(Keywords),
+    RemoveKeywords(Keywords),
+    RemoveCounters {
+        kind: CounterKind,
+        amount: u16,
+    },
     Tap,
-    Damage(i32),
-    DamageAndPlayers { amount: i32, players: PlayerSet },
-    AddCounter(CounterKind),
+    /// Any follow-up uses the same recipients, even when untapping changes their characteristics.
+    Untap {
+        power: i32,
+        toughness: i32,
+        keywords: Keywords,
+    },
+    /// Each permanent and listed player takes one hit. Damage to a target
+    /// already in that group is added to the same hit before prevention.
+    Damage {
+        amount: AmountValue,
+        players: Option<PlayerSet>,
+        target_amount: i32,
+    },
+    AddCounters {
+        kind: CounterKind,
+        amount: AmountValue,
+    },
     Destroy,
+    Exile,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl BattlefieldGroupEffect {
+    pub const UNTAP: Self = Self::Untap {
+        power: 0,
+        toughness: 0,
+        keywords: Keywords::NONE,
+    };
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -4882,45 +4972,6 @@ pub enum Instruction {
         subject: Subject,
         amount: u16,
         player: PlayerSet,
-    },
-    PutPermanentCountersScaled {
-        filters: &'static [BattlefieldFilter],
-        kind: CounterKind,
-        amount: AmountValue,
-    },
-    /// Add counters to the matching live permanents with exactly this color mask.
-    PutPermanentCountersWithColors {
-        filters: &'static [BattlefieldFilter],
-        colors: u8,
-        kind: CounterKind,
-        amount: AmountValue,
-    },
-    /// Add counters to matching live permanents that share at least one of these colors.
-    PutPermanentCountersWithAnyColor {
-        filters: &'static [BattlefieldFilter],
-        colors: u8,
-        kind: CounterKind,
-        amount: AmountValue,
-    },
-    /// Restrict a simultaneous scaled counter placement to current legendary recipients.
-    PutLegendaryPermanentCountersScaled {
-        filters: &'static [BattlefieldFilter],
-        kind: CounterKind,
-        amount: AmountValue,
-    },
-    /// A simultaneous placement on the live group with this effective name.
-    PutNamedPermanentCountersScaled {
-        filters: &'static [BattlefieldFilter],
-        name: &'static str,
-        kind: CounterKind,
-        amount: AmountValue,
-    },
-    /// Place counters on the named live group except for the exact source.
-    PutOtherNamedPermanentCountersScaled {
-        filters: &'static [BattlefieldFilter],
-        name: &'static str,
-        kind: CounterKind,
-        amount: AmountValue,
     },
     Paradigm {
         ability: u16,
@@ -7260,10 +7311,6 @@ pub enum Instruction {
         skip: usize,
     },
     Skip(usize),
-    MoveBattlefield {
-        filters: &'static [BattlefieldFilter],
-        exile: bool,
-    },
     /// Exile the exact surviving source and the filtered battlefield group simultaneously.
     ExileSourceAndBattlefieldGroup(&'static [BattlefieldFilter]),
     /// Simultaneously destroy other permanents with none of these live kinds or subtype.
@@ -7518,60 +7565,32 @@ pub enum Instruction {
     /// Return the group simultaneously, saving the number of opposing controllers
     /// whose permanents actually moved to hand as MovedCount.
     ReturnBattlefieldCountOpposingControllers(&'static [BattlefieldFilter]),
-    DamageBattlefield {
-        filters: &'static [BattlefieldFilter],
-        players: Option<PlayerSet>,
-        amount: i32,
-    },
-    /// Sample a resolution-time quantity once for all recipients.
-    DamageBattlefieldScaled {
-        filters: &'static [BattlefieldFilter],
-        amount: AmountValue,
-    },
-    /// Simultaneous untargeted damage to all creatures with this live keyword.
     /// Damage the other live creatures of the current or last-known target controller.
     DamageOtherCreaturesOfTargetController {
         group: u16,
         amount: i32,
     },
-    DamageCreaturesWithKeyword {
-        keyword: Keywords,
-        amount: AmountValue,
-    },
-    DamagePlayerCreaturesWithKeyword {
-        players: PlayerSet,
-        keyword: Keywords,
-        amount: AmountValue,
-    },
-    /// Deal damage to the selected targets and a battlefield group in one event.
-    DamageBattlefieldAndTargets {
-        filters: &'static [BattlefieldFilter],
-        players: Option<PlayerSet>,
-        amount: i32,
-        target_amount: i32,
-    },
-    /// Damage target group zero and eligible creatures controlled by the player in group one.
-    DamageTargetAndTargetPlayersCreatures {
-        target_amount: i32,
-        creature_amount: i32,
-        excluded_kinds: u16,
-    },
     /// Destroy the target player's creatures and retain their exact initial cohort.
     DestroyTargetPlayersCreaturesRememberPower(u16),
     /// Damage the previously sampled player using signed live and departure power.
     DamagePlayerByRememberedCreaturePower,
-    /// In the same event, damage the player target and their current creatures.
-    DamageTargetPlayerAndTheirCreatures {
-        group: u16,
-        player_amount: i32,
-        creature_amount: i32,
-    },
-    /// In one damage event, affect the target and their current permanents of these types.
-    DamageTargetPlayerAndTheirPermanents {
-        group: u16,
-        player_amount: i32,
+    /// The target and the player defining the affected group can be
+    /// independent choices. Revalidate each group even if the other is illegal.
+    DamageTargetAndPermanents {
+        target_group: u16,
+        player_group: u16,
+        target_amount: i32,
         permanent_amount: i32,
         kinds: u16,
+        excluded_kinds: u16,
+    },
+    /// Player-first damage, including groups whose controllers are determined
+    /// by targets or a triggering event rather than the source controller.
+    DamageControlled {
+        players: Option<PlayerSet>,
+        controllers: PlayerSet,
+        kinds: u16,
+        amount: AmountValue,
     },
     /// Damage the specified players and the Battles they currently protect in one event.
     DamagePlayersAndProtectedBattles {
@@ -7580,10 +7599,6 @@ pub enum Instruction {
     },
     /// One damage batch to all creatures except the controller’s tokens.
     DamageCreaturesExceptControlledTokens(i32),
-    /// Deal damage to every nontoken creature simultaneously.
-    DamageNontokenCreatures(i32),
-    /// A single damage batch, even when one creature blocks several attackers.
-    DamageAttackingOrBlockingCreatures(i32),
     /// One batch of damage to the creatures blocking this ability's source.
     DamageCreaturesBlockingSource(i32),
     /// Damage each creature and each planeswalker without the given subtype once.
@@ -7591,34 +7606,12 @@ pub enum Instruction {
         subtype: &'static str,
         amount: i32,
     },
-    /// Damage each creature except this exact source incarnation.
-    DamageOtherCreatures(i32),
     DamageCreaturesWithoutSubtypeAndPlaneswalkers {
         subtype: &'static str,
         amount: i32,
     },
-    DamageCreaturesByOutlaw {
-        outlaw: bool,
-        amount: i32,
-    },
-    /// A granted departure trigger deals its source's last battlefield mana value to each creature.
-    DamageEachCreatureByDepartureManaValue,
-    /// One simultaneous damage batch, excluding creatures with a live subtype.
-    DamageBattlefieldExceptSubtype {
-        filters: &'static [BattlefieldFilter],
-        excluded_subtype: &'static str,
-        players: Option<PlayerSet>,
-        amount: i32,
-    },
-    DamageBattlefieldExceptSubtypeScaled {
-        filters: &'static [BattlefieldFilter],
-        excluded_subtype: &'static str,
-        amount: AmountValue,
-    },
     /// Split the original damage event at lethal before applying prevention or other replacements.
     DamageTargetExcessToController(u16),
-    DrawMoved,
-    GainLifeMoved,
     CreateEmblem(Card),
     /// The selected players each own and control one new command-zone emblem.
     CreateEmblems {
@@ -9082,10 +9075,6 @@ pub enum Instruction {
     },
     /// Sample the amount once per resolution. Each legal target occurrence contributes to its recipient’s single simultaneous damage event.
     DamageAllTargetsScaled(AmountValue),
-    DamagePlayerCreatures {
-        players: PlayerSet,
-        amount: u16,
-    },
     EnteringPowerDamagePlayers(PlayerSet),
     ChooseCreatureType,
     ChooseSecretCreatureType(&'static [&'static str]),
@@ -9141,23 +9130,6 @@ pub enum Instruction {
         /// An unqualified search must find the maximum, or all remaining cards.
         required: bool,
         spec: SearchSpec,
-    },
-    DamagePlayersAndTheirCreatures {
-        players: PlayerSet,
-        amount: AmountValue,
-    },
-    /// Damage the selected players and the selected controllers' matching permanents in one event.
-    DamagePlayersAndPermanents {
-        players: PlayerSet,
-        permanent_controllers: PlayerSet,
-        kinds: u16,
-        amount: AmountValue,
-    },
-    /// Simultaneously damage the chosen players' permanents of any listed kind.
-    DamagePlayerPermanents {
-        players: PlayerSet,
-        kinds: u16,
-        amount: AmountValue,
     },
     /// Damage legal targets in the selected group using the other legal target's
     /// power captured at resolution start, before any instruction moves it.
@@ -9222,20 +9194,13 @@ pub enum Instruction {
         filter: CreatureFilter,
         color: ChoiceColor,
     },
-    /// Untap every token currently controlled by the resolving player.
-    UntapControlledTokens,
-    /// Untap all currently controlled snow permanents as one untap event.
-    UntapControlledSnowPermanents,
-    /// Untap every land currently controlled by the resolving player.
-    UntapControlledLands,
-    /// Tap the current deduplicated non-targeted battlefield recipient union.
-    /// Freeze matching, untargeted permanents at resolution, before affecting any of them.
+    /// Freeze the union of the filters at resolution. All additional predicates
+    /// must hold. These are characteristic checks, never targeting restrictions.
     AffectBattlefieldGroup {
         filters: &'static [BattlefieldFilter],
-        predicate: &'static TargetPredicate,
+        predicates: &'static [TargetPredicate],
         effect: BattlefieldGroupEffect,
     },
-    TapPermanentGroup(&'static [BattlefieldFilter]),
     /// Tap the chosen players' current permanents as one event.
     TapPlayerPermanents(PlayerSet),
     /// Tap all lands controlled by the selected players as one event.
@@ -9249,26 +9214,8 @@ pub enum Instruction {
         players: PlayerSet,
         kinds: u16,
     },
-    /// Untap the current deduplicated non-targeted battlefield recipient union.
-    UntapPermanentGroup(&'static [BattlefieldFilter]),
-    /// Untap and grant through cleanup to the same exact non-targeted group.
-    UntapPermanentGroupAndGrantKeywords {
-        filters: &'static [BattlefieldFilter],
-        keywords: Keywords,
-    },
-    /// Untap a frozen battlefield group, then grow its surviving exact objects through cleanup.
-    UntapPermanentGroupAndGrow {
-        filters: &'static [BattlefieldFilter],
-        power: i32,
-        toughness: i32,
-    },
     /// Freeze controlled creatures with any kind of counter, then grant through cleanup.
     GrantCounterBearingCreatures(Keywords),
-    /// Remove only these keyword abilities from a frozen union through cleanup.
-    RemovePermanentGroupKeywords {
-        filters: &'static [BattlefieldFilter],
-        keywords: Keywords,
-    },
     /// Freeze the selected players' current creatures and remove these keywords until cleanup.
     RemovePlayerCreatureKeywords {
         players: PlayerSet,
@@ -9533,16 +9480,6 @@ pub enum Instruction {
         subject: Subject,
         keywords: Keywords,
     },
-    /// Freeze a union of current battlefield recipients, including noncreatures.
-    GrantPermanentGroupKeywords {
-        filters: &'static [BattlefieldFilter],
-        keywords: Keywords,
-    },
-    /// As above, excluding the originating ability's exact source incarnation.
-    GrantOtherPermanentGroupKeywords {
-        filters: &'static [BattlefieldFilter],
-        keywords: Keywords,
-    },
     /// Grant to the current matching creatures for their current incarnations.
     GrantCreaturesForIncarnation {
         filter: CreatureFilter,
@@ -9624,31 +9561,6 @@ pub enum Instruction {
         name: &'static str,
         power: i32,
         toughness: i32,
-    },
-    /// Freeze a non-targeted permanent set and one scalar at resolution.
-    GrowPermanentGroup {
-        filters: &'static [BattlefieldFilter],
-        power: i32,
-        toughness: i32,
-    },
-    /// Freeze matching permanents that have at least one of the listed colors.
-    GrowColoredPermanentGroup {
-        filters: &'static [BattlefieldFilter],
-        colors: u8,
-        power: i32,
-        toughness: i32,
-    },
-    /// Freeze the union of group members with any of the specified live keywords.
-    GrowKeywordPermanentGroup {
-        filters: &'static [BattlefieldFilter],
-        keywords: Keywords,
-        power: i32,
-        toughness: i32,
-    },
-    GrowPermanentGroupScaled {
-        filters: &'static [BattlefieldFilter],
-        exclude_source: bool,
-        amount: AmountValue,
     },
     /// Freeze a battlefield group using earlier-layer kinds and one sampled scalar.
     GrowFilteredScaled {
@@ -10041,30 +9953,6 @@ pub enum Instruction {
         amount: u32,
         remember: bool,
     },
-    /// Place counters once per permanent in the union of the battlefield filters.
-    PutPermanentGroupCounters {
-        filters: &'static [BattlefieldFilter],
-        kind: CounterKind,
-        amount: u32,
-    },
-    /// Remove up to this many counters of one kind from each matching permanent.
-    RemovePermanentGroupCounters {
-        filters: &'static [BattlefieldFilter],
-        kind: CounterKind,
-        amount: u16,
-    },
-    /// Place counters on matching permanents other than this exact source incarnation.
-    PutOtherPermanentGroupCounters {
-        filters: &'static [BattlefieldFilter],
-        kind: CounterKind,
-        amount: u32,
-    },
-    /// Place counters on currently matching permanents that entered under this controller this turn.
-    PutGroupCountersOnControllerEntrants {
-        filters: &'static [BattlefieldFilter],
-        kind: CounterKind,
-        amount: u32,
-    },
     /// Place all matching clauses' counters in one simultaneous event.
     PutControlledPermanentCounterBatch(&'static [ControlledPermanentCounterClause]),
     /// Place both sets of counters simultaneously, excluding the exact source only for `other`.
@@ -10079,11 +9967,6 @@ pub enum Instruction {
     },
     /// Apply one simultaneous counter event to the union of the live clauses.
     ChangeControlledPermanentGroupCounters {
-        filters: &'static [ControlledPermanentFilter],
-        effect: PermanentGroupCounters,
-    },
-    /// Filter by the current permanent and its exact entry in the current turn.
-    ChangeNewlyEnteredPermanentGroupCounters {
         filters: &'static [ControlledPermanentFilter],
         effect: PermanentGroupCounters,
     },
@@ -10138,17 +10021,6 @@ pub enum Instruction {
         kind: CounterKind,
         amount: u32,
         ability: u16,
-    },
-    /// Place counters simultaneously on the current controlled tapped creatures.
-    /// One counter-placement batch for exact creatures that entered this turn.
-    PutCountersOnEnteredCreatures {
-        players: PlayerSet,
-        kind: CounterKind,
-        amount: u16,
-    },
-    PutCountersOnTappedControlledCreatures {
-        kind: CounterKind,
-        amount: u32,
     },
     /// Place counters on surviving targets that currently have any specified kind.
     /// Put counters only on legal targets in the selected target group.
@@ -10617,6 +10489,29 @@ impl Instruction {
         }
     }
 
+    /// Apply one effect to the union of these filters, once per permanent.
+    pub const fn affect_group(
+        filters: &'static [BattlefieldFilter],
+        effect: BattlefieldGroupEffect,
+    ) -> Self {
+        Self::AffectBattlefieldGroup {
+            filters,
+            predicates: &[],
+            effect,
+        }
+    }
+
+    pub const fn damage_group(filters: &'static [BattlefieldFilter], amount: AmountValue) -> Self {
+        Self::affect_group(
+            filters,
+            BattlefieldGroupEffect::Damage {
+                amount,
+                players: None,
+                target_amount: 0,
+            },
+        )
+    }
+
     pub const fn damage(amount: u16) -> Self {
         Self::Damage(AmountValue::Fixed(amount))
     }
@@ -10919,15 +10814,16 @@ impl Instruction {
             | Self::CreateTokensWithSourceDeparture { amount: value, .. }
             | Self::CreateTokensWithTemporaryKeywords { amount: value, .. }
             | Self::DamageAllTargetsScaled(value)
-            | Self::DamageBattlefieldExceptSubtypeScaled { amount: value, .. }
-            | Self::DamageBattlefieldScaled { amount: value, .. }
-            | Self::DamageCreaturesWithKeyword { amount: value, .. }
+            | Self::AffectBattlefieldGroup {
+                effect:
+                    BattlefieldGroupEffect::Grow { amount: value, .. }
+                    | BattlefieldGroupEffect::Damage { amount: value, .. }
+                    | BattlefieldGroupEffect::AddCounters { amount: value, .. },
+                ..
+            }
+            | Self::DamageControlled { amount: value, .. }
             | Self::DamageDivided { total: value, .. }
             | Self::DamageForExcess(value)
-            | Self::DamagePlayerCreaturesWithKeyword { amount: value, .. }
-            | Self::DamagePlayerPermanents { amount: value, .. }
-            | Self::DamagePlayersAndPermanents { amount: value, .. }
-            | Self::DamagePlayersAndTheirCreatures { amount: value, .. }
             | Self::DamagePlayers(_, value)
             | Self::DamageRemember { amount: value, .. }
             | Self::Damage(value)
@@ -10974,7 +10870,6 @@ impl Instruction {
             | Self::GainLife(_, value)
             | Self::GrowCreaturesScaled { amount: value, .. }
             | Self::GrowFilteredScaled { amount: value, .. }
-            | Self::GrowPermanentGroupScaled { amount: value, .. }
             | Self::Grow { amount: value, .. }
             | Self::IfAmountAtLeast { value, .. }
             | Self::IfAmountParity { value, .. }
@@ -11012,12 +10907,6 @@ impl Instruction {
             | Self::PutHandLands { maximum: value, .. }
             | Self::PutHandPermanent { maximum: value, .. }
             | Self::PutLandCards { maximum: value, .. }
-            | Self::PutLegendaryPermanentCountersScaled { amount: value, .. }
-            | Self::PutNamedPermanentCountersScaled { amount: value, .. }
-            | Self::PutOtherNamedPermanentCountersScaled { amount: value, .. }
-            | Self::PutPermanentCountersScaled { amount: value, .. }
-            | Self::PutPermanentCountersWithAnyColor { amount: value, .. }
-            | Self::PutPermanentCountersWithColors { amount: value, .. }
             | Self::PutPlayerCountersScaled { amount: value, .. }
             | Self::PutRememberedPermanentCounters { amount: value, .. }
             | Self::ReduceColoredSpellCostsThisTurn { amount: value, .. }
@@ -11146,6 +11035,20 @@ pub struct LiveStaticEffect {
 pub struct Stats {
     pub power: i128,
     pub toughness: i128,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Stats {
+    pub fn scaled(power: i32, toughness: i32, amount: u128) -> Self {
+        let factor = i128::try_from(amount).capacity("growth amount representation exhausted");
+        Self {
+            power: i128::from(power)
+                .checked_mul(factor)
+                .capacity("power representation exhausted"),
+            toughness: i128::from(toughness)
+                .checked_mul(factor)
+                .capacity("toughness representation exhausted"),
+        }
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl From<i128> for Stats {
@@ -11336,6 +11239,8 @@ pub enum AmountValue {
         reason = "Core quantity is scenario-tested while its consumer cards remain gated"
     )]
     DamageEventAmount,
+    /// Last battlefield mana value saved by a granted departure trigger.
+    DepartureManaValue,
     /// Nonnegative power of the exact entrant, including its departure value.
     EnteringPower,
     /// Actual excess from the preceding damage or fight in this resolution.

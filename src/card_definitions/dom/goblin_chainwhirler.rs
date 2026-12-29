@@ -4,20 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamageBattlefieldAndTargets {
-            filters: &[BattlefieldFilter {
+        program: &[Instruction::affect_group(
+            &[BattlefieldFilter {
                 kinds: 1 | PLANESWALKER_KIND,
-                relation: 1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::OPPONENTS
             }],
-            players: Some(PlayerSet::Opponent),
-            amount: 1,
-            target_amount: 0,
-        }],
+            BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(1),
+                players: Some(PlayerSet::Opponent),
+                target_amount: 0,
+            },
+        )],
     }],
     ..CardRules::EMPTY
 };

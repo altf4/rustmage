@@ -449,12 +449,7 @@ fn loyalty_exiling_damage_marks_actual_positive_recipients_of_the_exact_packet()
 const FOLLOWER: Card = Card::from_catalogue_id(5547);
 const RED_WALKERS: BattlefieldFilter = BattlefieldFilter {
     kinds: 64,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
+    ..BattlefieldFilter::YOURS
 };
 const FOLLOWERS: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -464,11 +459,13 @@ const FOLLOWERS: CardRules = CardRules {
                 loyalty: Some(0),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::PutPermanentCountersWithAnyColor {
+            program: &[Instruction::AffectBattlefieldGroup {
                 filters: &[RED_WALKERS],
-                colors: 8,
-                kind: CounterKind::Loyalty,
-                amount: AmountValue::Fixed(1),
+                predicates: &[TargetPredicate::Colors(8)],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::Loyalty,
+                    amount: AmountValue::Fixed(1),
+                },
             }],
             ..ACTIVATE
         },

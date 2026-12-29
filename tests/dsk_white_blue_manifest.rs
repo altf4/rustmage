@@ -111,7 +111,9 @@ fn manifest_indexes_the_face_down_cards_once_per_menu() {
         })
         .collect::<Vec<_>>();
     assert_eq!(offers, expected);
+    Game::take_entry_history_rows();
     let opponent = game.observe(OPPONENT);
+    assert_eq!(Game::take_entry_history_rows(), ids.len());
     let visible = Game::take_relation_reads();
     assert_eq!(opponent.face_down_permanents.len(), ids.len());
     assert!(

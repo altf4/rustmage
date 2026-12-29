@@ -1,19 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GrowColoredPermanentGroup {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            colors: 1,
-            power: 2,
-            toughness: 2,
+        &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
+            predicates: &[TargetPredicate::Colors(1)],
+            effect: BattlefieldGroupEffect::Grow {
+                power: 2,
+                toughness: 2,
+                amount: AmountValue::Fixed(1),
+            },
         }],
     ),
     ..CardRules::EMPTY

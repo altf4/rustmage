@@ -143,7 +143,7 @@ const RETURN_LAND: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::DrawMoved,
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     }],
     ..CardRules::EMPTY

@@ -34,13 +34,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[Instruction::PermanentsDealPowerDamage {
             filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
                 subtype: Some("Bird"),
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
             exclude_source: true,
         }],

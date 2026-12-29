@@ -1754,7 +1754,15 @@ fn merely_becoming_blocked_uses_one_damage_batch_and_the_defenders_private_hand(
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::DamageCreaturesBlockingSource(1),
-                Instruction::DamageAttackingOrBlockingCreatures(1),
+                Instruction::AffectBattlefieldGroup {
+                    filters: &[BattlefieldFilter::CREATURE],
+                    predicates: &[TargetPredicate::AttackingOrBlocking],
+                    effect: BattlefieldGroupEffect::Damage {
+                        amount: AmountValue::Fixed(1),
+                        players: None,
+                        target_amount: 0,
+                    },
+                },
                 Instruction::LookEventPlayerHand,
             ],
         }],

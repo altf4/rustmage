@@ -4,20 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::create_tokens(Card::from_catalogue_id(5316), 3),
-            Instruction::GrantPermanentGroupKeywords {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
+            Instruction::affect_group(
+                &[BattlefieldFilter {
                     subtype: Some("Gremlin"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
-                keywords: Keywords::MENACE
-                    .union(Keywords::LIFELINK)
-                    .union(Keywords::HASTE),
-            },
+                BattlefieldGroupEffect::Grant(
+                    Keywords::MENACE
+                        .union(Keywords::LIFELINK)
+                        .union(Keywords::HASTE),
+                ),
+            ),
         ],
     ),
     ..CardRules::EMPTY

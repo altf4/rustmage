@@ -1,21 +1,11 @@
 const MENACE_RECIPIENTS: &[BattlefieldFilter] = &[
     BattlefieldFilter {
-        kinds: 0,
-        relation: 0,
-        nonland: false,
-        tapped: None,
-        without: Keywords::NONE,
         subtype: Some("Goblin"),
-        max_mana: u32::MAX,
+        ..BattlefieldFilter::YOURS
     },
     BattlefieldFilter {
-        kinds: 0,
-        relation: 0,
-        nonland: false,
-        tapped: None,
-        without: Keywords::NONE,
         subtype: Some("Orc"),
-        max_mana: u32::MAX,
+        ..BattlefieldFilter::YOURS
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -64,10 +54,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantPermanentGroupKeywords {
-            filters: MENACE_RECIPIENTS,
-            keywords: Keywords::MENACE,
-        }],
+        program: &[Instruction::affect_group(
+            MENACE_RECIPIENTS,
+            BattlefieldGroupEffect::Grant(Keywords::MENACE),
+        )],
         sorcery: false,
         once_per_turn: false,
     }],

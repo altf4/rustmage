@@ -135,15 +135,7 @@ const DEALERS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::PermanentsDealPowerDamageToPlayers {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
             players: PlayerSet::Opponent,
         }],
     ),

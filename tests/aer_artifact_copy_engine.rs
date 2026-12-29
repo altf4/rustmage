@@ -122,17 +122,10 @@ fn simultaneous_departure_preserves_the_copiable_exact_attachment() {
     const CLEAR: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: -1,
-                    nonland: true,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: false,
+            &[Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::NONLAND],
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Destroy,
             }],
         ),
         ..CardRules::EMPTY

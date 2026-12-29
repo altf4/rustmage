@@ -8,8 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Player {
                 opponent_only: true,
             }),
-            program: &[Instruction::DamagePlayersAndTheirCreatures {
-                players: PlayerSet::Targeted,
+            program: &[Instruction::DamageControlled {
+                players: Some(PlayerSet::Targeted),
+                controllers: PlayerSet::Targeted,
+                kinds: 1,
                 amount: AmountValue::Fixed(3),
             }],
         },

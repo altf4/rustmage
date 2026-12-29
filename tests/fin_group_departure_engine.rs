@@ -61,22 +61,15 @@ const OBSERVER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const ALL_PERMANENTS: BattlefieldFilter = BattlefieldFilter {
-    kinds: 0,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const ALL_PERMANENTS: BattlefieldFilter = BattlefieldFilter::ANY;
 
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::MoveBattlefield {
+        &[Instruction::AffectBattlefieldGroup {
             filters: &[ALL_PERMANENTS],
-            exile: false,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Destroy,
         }],
     ),
     ..CardRules::EMPTY
@@ -87,14 +80,17 @@ const COUNTER_LEGENDS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutLegendaryPermanentCountersScaled {
+        program: &[Instruction::AffectBattlefieldGroup {
             filters: &[BattlefieldFilter {
                 kinds: 1,
                 relation: 0,
                 ..ALL_PERMANENTS
             }],
-            kind: CounterKind::PlusOne,
-            amount: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+            predicates: &[TargetPredicate::Legendary],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+            },
         }],
     }],
     ..CardRules::EMPTY

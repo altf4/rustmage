@@ -41,13 +41,8 @@ const BATCH: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::PermanentsDealPowerDamageToThemselves(&[
             BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
                 tapped: Some(true),
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::CREATURE
             },
         ])],
     ),

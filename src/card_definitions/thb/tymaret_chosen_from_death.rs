@@ -37,7 +37,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 2,
         }),
-        program: &[Instruction::ExileGraveTargets, Instruction::GainLifeMoved],
+        program: &[
+            Instruction::ExileGraveTargets,
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
+        ],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

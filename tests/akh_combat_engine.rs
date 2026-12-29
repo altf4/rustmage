@@ -796,22 +796,18 @@ fn live_god_guard_work_stays_bounded_when_candidates_and_board_width_double() {
 
 #[test]
 fn untap_then_grow_keeps_creatures_that_were_present_before_the_untap() {
-    const OWN_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter {
-        kinds: 1,
-        relation: 0,
-        nonland: false,
-        tapped: None,
-        without: Keywords::NONE,
-        subtype: None,
-        max_mana: u32::MAX,
-    }];
+    const OWN_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter::YOUR_CREATURE];
     const UNTAP_AND_GROW: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::UntapPermanentGroupAndGrow {
+            &[Instruction::AffectBattlefieldGroup {
                 filters: OWN_CREATURES,
-                power: 1,
-                toughness: 1,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Untap {
+                    power: 1,
+                    toughness: 1,
+                    keywords: Keywords::NONE,
+                },
             }],
         ),
         ..CardRules::EMPTY

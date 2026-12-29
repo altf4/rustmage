@@ -1,13 +1,5 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
-const CREATURES: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const CREATURES: BattlefieldFilter = BattlefieldFilter::CREATURE;
 const GROUP: &[BattlefieldFilter] = &[
     CREATURES,
     BattlefieldFilter {
@@ -20,14 +12,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::RemovePermanentGroupKeywords {
-                filters: GROUP,
-                keywords: Keywords::INDESTRUCTIBLE,
-            },
-            Instruction::MoveBattlefield {
-                filters: GROUP,
-                exile: false,
-            },
+            Instruction::affect_group(
+                GROUP,
+                BattlefieldGroupEffect::RemoveKeywords(Keywords::INDESTRUCTIBLE),
+            ),
+            Instruction::affect_group(GROUP, BattlefieldGroupEffect::Destroy),
         ],
     ),
     activated: &[ActivatedAbility {

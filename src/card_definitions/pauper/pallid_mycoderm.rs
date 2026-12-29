@@ -41,30 +41,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowPermanentGroup {
-                filters: &[
+            program: &[Instruction::affect_group(
+                &[
                     BattlefieldFilter {
-                        kinds: 1,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
                         subtype: Some("Fungus"),
-                        max_mana: u32::MAX,
+                        ..BattlefieldFilter::YOUR_CREATURE
                     },
                     BattlefieldFilter {
-                        kinds: 1,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
                         subtype: Some("Saproling"),
-                        max_mana: u32::MAX,
+                        ..BattlefieldFilter::YOUR_CREATURE
                     },
                 ],
-                power: 1,
-                toughness: 1,
-            }],
+                BattlefieldGroupEffect::Grow {
+                    power: 1,
+                    toughness: 1,
+                    amount: AmountValue::Fixed(1),
+                },
+            )],
             sorcery: false,
             cycling: false,
             exhaust: false,

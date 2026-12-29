@@ -88,15 +88,7 @@ const X_STATS_ACTIVATION: CardRules = CardRules {
         program: &[
             Instruction::WaterbendXCost { minimum: 1 },
             Instruction::SetPermanentGroupBaseStats {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
                 exclude_source: false,
                 power: Some(ResolvedStatValue::ChosenX),
                 toughness: Some(ResolvedStatValue::ChosenX),
@@ -861,12 +853,7 @@ const FOREIGN_ENTRY_COPY: CardRules = CardRules {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
                 kinds: 17,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
             optional: true,
         }),

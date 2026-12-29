@@ -46,15 +46,7 @@ const COUNTER_PARITY: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const OWN_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter {
-    kinds: 1,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-}];
+const OWN_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter::YOUR_CREATURE];
 const SET_GROUP: Instruction = Instruction::SetPermanentGroupBaseStats {
     filters: OWN_CREATURES,
     exclude_source: true,

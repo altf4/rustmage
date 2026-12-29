@@ -36,9 +36,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one(TargetRule::Player {
                 opponent_only: false,
             }),
-            &[Instruction::DamagePlayersAndPermanents {
-                players: PlayerSet::Targeted,
-                permanent_controllers: PlayerSet::Targeted,
+            &[Instruction::DamageControlled {
+                players: Some(PlayerSet::Targeted),
+                controllers: PlayerSet::Targeted,
                 kinds: 1,
                 amount: AmountValue::Fixed(10),
             }],

@@ -4,11 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Deal 1 damage to each opposing creature",
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayerPermanents {
-                players: PlayerSet::Opponent,
-                kinds: 1,
-                amount: AmountValue::Fixed(1),
-            }],
+            program: &[Instruction::damage_group(
+                &[BattlefieldFilter::OPPOSING_CREATURE],
+                AmountValue::Fixed(1),
+            )],
         },
         SpellMode {
             text: "Deal 4 damage to target creature",

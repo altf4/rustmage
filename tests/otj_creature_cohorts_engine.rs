@@ -60,10 +60,13 @@ const ENTERTAINER: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersOnEnteredCreatures {
-            players: PlayerSet::Controller,
-            kind: CounterKind::PlusOne,
-            amount: 1,
+        program: &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
+            predicates: &[TargetPredicate::EnteredBattlefieldThisTurn],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+            },
         }],
         sorcery: false,
         once_per_turn: false,

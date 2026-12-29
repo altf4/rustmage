@@ -5,15 +5,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const CREATURES: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const CREATURES: BattlefieldFilter = BattlefieldFilter::CREATURE;
 const VEHICLES: BattlefieldFilter = BattlefieldFilter {
     kinds: 0,
     subtype: Some("Vehicle"),
@@ -48,7 +40,11 @@ const PROTECT: CardRules = CardRules {
 const UNTAP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::UntapPermanentGroup(&[OWN_NONLAND])],
+        &[Instruction::AffectBattlefieldGroup {
+            filters: &[OWN_NONLAND],
+            predicates: &[],
+            effect: BattlefieldGroupEffect::UNTAP,
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -77,9 +73,10 @@ const INDESTRUCTIBLE_VEHICLE: CardRules = CardRules {
 const REMOVE_ONLY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::RemovePermanentGroupKeywords {
+        &[Instruction::AffectBattlefieldGroup {
             filters: &[CREATURES, VEHICLES],
-            keywords: Keywords::INDESTRUCTIBLE,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::RemoveKeywords(Keywords::INDESTRUCTIBLE),
         }],
     ),
     ..CardRules::EMPTY
@@ -88,13 +85,15 @@ const REMOVE_DESTROY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::RemovePermanentGroupKeywords {
+            Instruction::AffectBattlefieldGroup {
                 filters: &[CREATURES, VEHICLES],
-                keywords: Keywords::INDESTRUCTIBLE,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::RemoveKeywords(Keywords::INDESTRUCTIBLE),
             },
-            Instruction::MoveBattlefield {
+            Instruction::AffectBattlefieldGroup {
                 filters: &[CREATURES, VEHICLES],
-                exile: false,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Destroy,
             },
         ],
     ),

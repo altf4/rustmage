@@ -9,19 +9,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Shoot to Kill — Encounter the Unknown deals 2 damage to each creature and each player.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: Some(PlayerSet::Each),
-                amount: 2,
-            }],
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(2),
+                    players: Some(PlayerSet::Each),
+                    target_amount: 0,
+                },
+            )],
         },
     ]),
     ..CardRules::EMPTY

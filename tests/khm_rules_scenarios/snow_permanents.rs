@@ -10,7 +10,11 @@ const ATTACKER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapControlledSnowPermanents],
+        program: &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::YOURS],
+            predicates: &[TargetPredicate::Snow],
+            effect: BattlefieldGroupEffect::UNTAP,
+        }],
     }],
     extras: &CardExtras {
         snow: true,
@@ -53,15 +57,7 @@ const COPY: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOURS],
             optional: true,
         }),
         entry_copy_options: Some(&EntryCopyOptions {

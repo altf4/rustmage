@@ -43,10 +43,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetPlan::NONE,
             &[
                 Instruction::draw(7),
-                Instruction::DamagePlayerCreatures {
-                    players: PlayerSet::Opponent,
-                    amount: 7,
-                },
+                Instruction::damage_group(
+                    &[BattlefieldFilter::OPPOSING_CREATURE],
+                    AmountValue::Fixed(7),
+                ),
             ],
         ),
     ],

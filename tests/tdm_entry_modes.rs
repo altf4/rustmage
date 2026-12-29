@@ -154,12 +154,7 @@ const COPY: CardRules = CardRules {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
                 kinds: 32,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
             optional: false,
         }),

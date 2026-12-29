@@ -15,10 +15,10 @@ const TAP: ActivatedAbility = ActivatedAbility {
     once_per_turn: false,
 };
 
-const fn subtype(name: &'static str) -> ControlledPermanentFilter {
-    ControlledPermanentFilter {
+const fn subtype(name: &'static str) -> BattlefieldFilter {
+    BattlefieldFilter {
         subtype: Some(name),
-        ..ControlledPermanentFilter::ANY
+        ..BattlefieldFilter::YOURS
     }
 }
 
@@ -43,16 +43,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..TAP.cost
             },
-            program: &[Instruction::ChangeNewlyEnteredPermanentGroupCounters {
+            program: &[Instruction::AffectBattlefieldGroup {
                 filters: &[
                     subtype("Frog"),
                     subtype("Rabbit"),
                     subtype("Raccoon"),
                     subtype("Squirrel"),
                 ],
-                effect: PermanentGroupCounters::Add {
+                predicates: &[TargetPredicate::EnteredBattlefieldThisTurn],
+                effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::PlusOne,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                 },
             }],
             ..TAP

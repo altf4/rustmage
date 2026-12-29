@@ -13,10 +13,17 @@ const FIRESTORM: CardRules = CardRules {
                 kinds: CREATURES_AND_WALKERS,
                 maximum: AmountValue::KickerCount,
             },
-            Instruction::DamagePlayerPermanents {
-                players: PlayerSet::Each,
-                kinds: CREATURES_AND_WALKERS,
-                amount: AmountValue::Fixed(5),
+            Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter {
+                    kinds: CREATURES_AND_WALKERS,
+                    ..BattlefieldFilter::ANY
+                }],
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(5),
+                    players: None,
+                    target_amount: 0,
+                },
             },
         ],
     ),

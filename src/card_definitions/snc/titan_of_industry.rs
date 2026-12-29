@@ -16,15 +16,7 @@ const RHINO: Instruction = Instruction::create_tokens(Card(7239), 1);
 const SHIELD: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::CounterDistribution {
         kind: CounterKind::Shield,
-        filter: BattlefieldFilter {
-            kinds: 1,
-            relation: 0,
-            nonland: false,
-            tapped: None,
-            without: Keywords::NONE,
-            subtype: None,
-            max_mana: u32::MAX,
-        },
+        filter: BattlefieldFilter::YOUR_CREATURE,
     },
     players: PlayerSet::Controller,
     filter: SacrificeFilter::ANY,

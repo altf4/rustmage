@@ -14,18 +14,14 @@ const WATCH: CardRules = CardRules {
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageBattlefield {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            players: None,
-            amount: 1,
+        &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::CREATURE],
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(1),
+                players: None,
+                target_amount: 0,
+            },
         }],
     ),
     ..CardRules::EMPTY

@@ -3,15 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const CONTROLLED: BattlefieldFilter = BattlefieldFilter {
-    kinds: 0,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const CONTROLLED: BattlefieldFilter = BattlefieldFilter::YOURS;
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
@@ -36,7 +28,7 @@ const SOURCE: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutPermanentGroupCounters {
+            program: &[Instruction::AffectBattlefieldGroup {
                 filters: &[
                     BattlefieldFilter {
                         subtype: Some("Scout"),
@@ -51,8 +43,11 @@ const SOURCE: CardRules = CardRules {
                         ..CONTROLLED
                     },
                 ],
-                kind: CounterKind::PlusOne,
-                amount: 1,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(1),
+                },
             }],
         },
     ],

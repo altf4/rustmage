@@ -1,10 +1,20 @@
-const OUTLAWS: Instruction = Instruction::DamageCreaturesByOutlaw {
-    outlaw: true,
-    amount: 2,
+const OUTLAWS: Instruction = Instruction::AffectBattlefieldGroup {
+    filters: &[BattlefieldFilter::CREATURE],
+    predicates: &[TargetPredicate::Outlaw],
+    effect: BattlefieldGroupEffect::Damage {
+        amount: AmountValue::Fixed(2),
+        players: None,
+        target_amount: 0,
+    },
 };
-const OTHERS: Instruction = Instruction::DamageCreaturesByOutlaw {
-    outlaw: false,
-    amount: 2,
+const OTHERS: Instruction = Instruction::AffectBattlefieldGroup {
+    filters: &[BattlefieldFilter::CREATURE],
+    predicates: &[TargetPredicate::NonOutlaw],
+    effect: BattlefieldGroupEffect::Damage {
+        amount: AmountValue::Fixed(2),
+        players: None,
+        target_amount: 0,
+    },
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

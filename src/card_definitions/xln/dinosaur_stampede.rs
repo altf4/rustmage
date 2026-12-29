@@ -10,18 +10,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 2,
                 0,
             ),
-            Instruction::GrantPermanentGroupKeywords {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
+            Instruction::affect_group(
+                &[BattlefieldFilter {
                     subtype: Some("Dinosaur"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
-                keywords: Keywords::TRAMPLE,
-            },
+                BattlefieldGroupEffect::Grant(Keywords::TRAMPLE),
+            ),
         ],
     ),
     ..CardRules::EMPTY

@@ -2,29 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
-        &[Instruction::MoveBattlefield {
-            filters: &[
+        &[Instruction::affect_group(
+            &[
+                BattlefieldFilter::CREATURE,
                 BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: 4294967295,
-                },
-                BattlefieldFilter {
-                    kinds: 0,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
                     subtype: Some("Spacecraft"),
-                    max_mana: 4294967295,
+                    ..BattlefieldFilter::ANY
                 },
             ],
-            exile: true,
-        }],
+            BattlefieldGroupEffect::Exile,
+        )],
     ),
     triggers: &[],
     activated: &[],

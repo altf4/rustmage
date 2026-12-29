@@ -199,18 +199,16 @@ fn group_counters_include_kindred_and_exclude_only_the_exact_source() {
             guard: ActivationGuard::Always,
             cost: ActivationCost::ZERO,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutOtherPermanentGroupCounters {
+            program: &[Instruction::AffectBattlefieldGroup {
                 filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
                     subtype: Some("Goblin"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
-                kind: CounterKind::PlusOne,
-                amount: 1,
+                predicates: &[TargetPredicate::OtherThanSource],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(1),
+                },
             }],
             sorcery: false,
             once_per_turn: false,

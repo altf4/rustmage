@@ -6,12 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::ExileBattlefieldUntilSourceLeaves {
             filters: &[BattlefieldFilter {
                 kinds: 16,
-                relation: 1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::OPPONENTS
             }],
         }],
     }],

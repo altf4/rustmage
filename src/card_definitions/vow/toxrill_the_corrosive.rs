@@ -22,19 +22,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutPermanentGroupCounters {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                kind: CounterKind::Slime,
-                amount: 1,
-            }],
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter::OPPOSING_CREATURE],
+                BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::Slime,
+                    amount: AmountValue::Fixed(1),
+                },
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureDiesWithCounter {

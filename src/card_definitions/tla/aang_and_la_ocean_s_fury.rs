@@ -5,10 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersOnTappedControlledCreatures {
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::affect_group(
+            &[BattlefieldFilter {
+                tapped: Some(true),
+                ..BattlefieldFilter::YOUR_CREATURE
+            }],
+            BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+            },
+        )],
     }],
     ..CardRules::EMPTY
 };

@@ -21,19 +21,13 @@ const TRIPLETS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutNamedPermanentCountersScaled {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                name: NAME,
-                kind: CounterKind::PlusOne,
-                amount: AmountValue::SourcePower,
+            program: &[Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
+                predicates: &[TargetPredicate::Name(NAME)],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::SourcePower,
+                },
             }],
         },
     ],

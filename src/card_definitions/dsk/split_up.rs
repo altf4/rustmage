@@ -4,34 +4,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy all tapped creatures.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter {
                     tapped: Some(true),
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: 4294967295,
+                    ..BattlefieldFilter::CREATURE
                 }],
-                exile: false,
-            }],
+                BattlefieldGroupEffect::Destroy,
+            )],
         },
         SpellMode {
             text: "Destroy all untapped creatures.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter {
                     tapped: Some(false),
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: 4294967295,
+                    ..BattlefieldFilter::CREATURE
                 }],
-                exile: false,
-            }],
+                BattlefieldGroupEffect::Destroy,
+            )],
         },
     ]),
     triggers: &[],

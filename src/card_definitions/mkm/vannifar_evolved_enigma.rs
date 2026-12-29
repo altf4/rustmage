@@ -16,19 +16,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Put a +1/+1 counter on each colorless creature you control.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::PutPermanentCountersWithColors {
-                    filters: &[BattlefieldFilter {
-                        relation: 0,
-                        kinds: 1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    colors: 0,
-                    kind: CounterKind::PlusOne,
-                    amount: AmountValue::Fixed(1),
+                program: &[Instruction::AffectBattlefieldGroup {
+                    filters: &[BattlefieldFilter::YOUR_CREATURE],
+                    predicates: &[TargetPredicate::ColorCount(ColorCount::Exactly(0))],
+                    effect: BattlefieldGroupEffect::AddCounters {
+                        kind: CounterKind::PlusOne,
+                        amount: AmountValue::Fixed(1),
+                    },
                 }],
             },
         ])],

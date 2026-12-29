@@ -9,19 +9,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::ChosenX,
                 tapped: false,
             },
-            Instruction::PutPermanentCountersScaled {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
+            Instruction::affect_group(
+                &[BattlefieldFilter {
                     subtype: Some("Fractal"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
-                kind: CounterKind::PlusOne,
-                amount: AmountValue::ChosenX,
-            },
+                BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::ChosenX,
+                },
+            ),
         ],
     ),
     extras: &CardExtras {

@@ -25,17 +25,10 @@ const DRAW_THEN_DESTROY: CardRules = CardRules {
                 PlayerSet::ControllingMulticoloredCreature,
                 AmountValue::Fixed(1),
             ),
-            Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: false,
+            Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::CREATURE],
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Destroy,
             },
         ],
     ),

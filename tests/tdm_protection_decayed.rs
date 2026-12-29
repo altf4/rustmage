@@ -1000,17 +1000,10 @@ fn distinct_resolution_and_copiable_decayed_instances_follow_keyword_removal_and
     const REMOVE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::RemovePermanentGroupKeywords {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                keywords: Keywords::DECAYED,
+            &[Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::CREATURE],
+                predicates: &[],
+                effect: BattlefieldGroupEffect::RemoveKeywords(Keywords::DECAYED),
             }],
         ),
         ..CardRules::EMPTY

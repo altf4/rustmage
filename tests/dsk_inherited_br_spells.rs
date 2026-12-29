@@ -55,29 +55,34 @@ fn the_inherited_targeted_removal_spells_apply_their_printed_follow_ons() {
 
 #[test]
 fn pyroclasm_damages_both_sides_and_cackling_slasher_checks_an_actual_death() {
-    let mut game = scenario(PLAYER);
-    let our_creature = put(&mut game, PLAYER, "Grizzly Bears", Zone::Battlefield);
-    let their_creature = put(&mut game, OTHER, "Bear Cub", Zone::Battlefield);
-    let survivor = put(&mut game, OTHER, "Hill Giant", Zone::Battlefield);
-    let slasher = put(&mut game, PLAYER, "Cackling Slasher", Zone::Hand);
-    let spell = put(&mut game, PLAYER, "Pyroclasm", Zone::Hand);
-    let mut early = game.clone();
-    cast(&mut early, slasher, None);
-    settle(&mut early);
-    assert_eq!(early.counter_count(slasher, CounterKind::PlusOne), 0);
+    for (name, small, damage) in [
+        ("Pyroclasm", "Grizzly Bears", 2),
+        ("Desert Sandstorm", "Llanowar Elves", 1),
+    ] {
+        let mut game = scenario(PLAYER);
+        let our_creature = put(&mut game, PLAYER, small, Zone::Battlefield);
+        let their_creature = put(&mut game, OTHER, small, Zone::Battlefield);
+        let survivor = put(&mut game, OTHER, "Hill Giant", Zone::Battlefield);
+        let slasher = put(&mut game, PLAYER, "Cackling Slasher", Zone::Hand);
+        let spell = put(&mut game, PLAYER, name, Zone::Hand);
+        let mut early = game.clone();
+        cast(&mut early, slasher, None);
+        settle(&mut early);
+        assert_eq!(early.counter_count(slasher, CounterKind::PlusOne), 0);
 
-    cast(&mut game, spell, None);
-    settle(&mut game);
-    assert_eq!(game.object_view(our_creature).zone, Zone::Graveyard);
-    assert_eq!(game.object_view(their_creature).zone, Zone::Graveyard);
-    assert_eq!(game.object_view(survivor).damage, 2);
-    assert_eq!(game.state.players[OTHER.index()].life, 20);
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        assert_eq!(game.object_view(our_creature).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(their_creature).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(survivor).damage, damage, "{name}");
+        assert_eq!(game.state.players[OTHER.index()].life, 20);
 
-    cast(&mut game, slasher, None);
-    settle(&mut game);
-    assert_eq!(game.counter_count(slasher, CounterKind::PlusOne), 1);
-    assert_eq!(stats(&game, slasher), (4, 4));
-    assert!(game.keywords(slasher).contains(Keywords::DEATHTOUCH));
+        cast(&mut game, slasher, None);
+        settle(&mut game);
+        assert_eq!(game.counter_count(slasher, CounterKind::PlusOne), 1);
+        assert_eq!(stats(&game, slasher), (4, 4));
+        assert!(game.keywords(slasher).contains(Keywords::DEATHTOUCH));
+    }
 }
 
 #[test]

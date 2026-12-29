@@ -8,19 +8,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Remove loyalty",
             targets: TargetPlan::NONE,
-            program: &[Instruction::RemovePermanentGroupCounters {
-                filters: &[BattlefieldFilter {
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter {
                     kinds: 64,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::ANY
                 }],
-                kind: CounterKind::Loyalty,
-                amount: 2,
-            }],
+                BattlefieldGroupEffect::RemoveCounters {
+                    kind: CounterKind::Loyalty,
+                    amount: 2,
+                },
+            )],
         },
     ]),
     ..CardRules::EMPTY

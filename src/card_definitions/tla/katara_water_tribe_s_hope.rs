@@ -17,15 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::WaterbendXCost { minimum: 1 },
             Instruction::SetPermanentGroupBaseStats {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
                 exclude_source: false,
                 power: Some(ResolvedStatValue::ChosenX),
                 toughness: Some(ResolvedStatValue::ChosenX),

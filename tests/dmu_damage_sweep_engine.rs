@@ -8,9 +8,9 @@ use rustmage_core::{cards::*, engine::*};
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayersAndPermanents {
-            players: PlayerSet::Opponent,
-            permanent_controllers: PlayerSet::Each,
+        &[Instruction::DamageControlled {
+            players: Some(PlayerSet::Opponent),
+            controllers: PlayerSet::Each,
             kinds: 1,
             amount: AmountValue::Fixed(2),
         }],

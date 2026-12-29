@@ -9,18 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Exile all artifacts with mana value 3 or less.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 16,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter {
                     max_mana: 3,
+                    ..BattlefieldFilter::ARTIFACT
                 }],
-                exile: true,
-            }],
+                BattlefieldGroupEffect::Exile,
+            )],
         },
     ]),
     triggers: &[],

@@ -2,15 +2,7 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const CREATURE: BattlefieldFilter = BattlefieldFilter::YOUR_CREATURE;
 const DISTRIBUTE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[

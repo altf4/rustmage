@@ -1,29 +1,13 @@
-const CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter {
-    kinds: 1,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-}];
+const CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter::CREATURE];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::DamageBattlefield {
-                filters: CREATURES,
-                players: None,
-                amount: 2,
-            },
+            Instruction::damage_group(CREATURES, AmountValue::Fixed(2)),
             Instruction::Skip(1),
-            Instruction::DamageBattlefield {
-                filters: CREATURES,
-                players: None,
-                amount: 1,
-            },
+            Instruction::damage_group(CREATURES, AmountValue::Fixed(1)),
         ],
     ),
     extras: &CardExtras {

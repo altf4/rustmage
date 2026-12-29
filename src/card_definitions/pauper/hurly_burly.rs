@@ -3,26 +3,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Deal 1 damage to each creature without flying.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
+            program: &[Instruction::damage_group(
+                &[BattlefieldFilter {
                     without: Keywords::FLYING,
-                    subtype: None,
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::CREATURE
                 }],
-                players: None,
-                amount: 1,
-            }],
+                AmountValue::Fixed(1),
+            )],
         },
         SpellMode {
             text: "Deal 1 damage to each creature with flying.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageCreaturesWithKeyword {
-                keyword: Keywords::FLYING,
-                amount: AmountValue::Fixed(1),
+            program: &[Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::CREATURE],
+                predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(1),
+                    players: None,
+                    target_amount: 0,
+                },
             }],
         },
     ]),

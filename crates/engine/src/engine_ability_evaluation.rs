@@ -74,6 +74,7 @@ struct Layers {
     block_pairs: Option<linear::IdSet>,
     blockers_by_attacker: Option<Rc<linear::IdMap<Vec<ObjectRef>>>>,
     entries: Option<Vec<usize>>,
+    turn_entries: Option<linear::IdIndex>,
     recipes: Option<Vec<usize>>,
     named_counters: Option<Vec<usize>>,
     attachments: Option<Rc<linear::IdMap<Vec<CardId>>>>,
@@ -180,6 +181,7 @@ pub(super) fn during_visit<T>(
             block_pairs: None,
             blockers_by_attacker: None,
             entries: None,
+            turn_entries: None,
             recipes: None,
             named_counters: None,
             attachments: None,
@@ -1684,6 +1686,22 @@ pub(super) fn declared_blockers(
         legality_work::charge(1);
         Some(blocker)
     })
+}
+
+/// Unlike a current battlefield choice, the history can contain multiple
+/// incarnations of one card. Share an exact-object index for this visit only.
+pub(super) fn entry_controller(game: &Game, object: ObjectRef) -> Option<Player> {
+    let history = game.state.entered_this_turn.as_ref()?;
+    exact_reference_row(
+        game,
+        || history.iter(),
+        |i| &history[i],
+        object,
+        |layers| &mut layers.turn_entries,
+        |entry| entry.object,
+        legality_work::entry_history_rows,
+    )
+    .map(|entry| entry.controller)
 }
 
 pub(super) fn entry<W: CharacteristicWorld + ?Sized>(

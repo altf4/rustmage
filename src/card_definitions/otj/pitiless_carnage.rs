@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::MaySacrificeAnyNumber(SacrificeFilter::ANY),
-            Instruction::DrawMoved,
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     extras: &CardExtras {

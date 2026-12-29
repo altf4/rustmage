@@ -19,15 +19,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::TapPermanentGroup(&[BattlefieldFilter {
-                    kinds: 2,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }]),
+                Instruction::affect_group(
+                    &[BattlefieldFilter {
+                        kinds: 2,
+                        ..BattlefieldFilter::OPPONENTS
+                    }],
+                    BattlefieldGroupEffect::Tap,
+                ),
                 Instruction::ExileBattlefieldSourceReturn {
                     transformed: false,
                     under_owner: false,

@@ -33,11 +33,16 @@ const STORM: CardRules = CardRules {
 const STORM_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageCreaturesWithKeyword {
-            keyword: Keywords::FLYING,
-            amount: AmountValue::Multiple {
-                value: &AmountValue::ChosenX,
-                factor: 2,
+        &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::CREATURE],
+            predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Multiple {
+                    value: &AmountValue::ChosenX,
+                    factor: 2,
+                },
+                players: None,
+                target_amount: 0,
             },
         }],
     ),

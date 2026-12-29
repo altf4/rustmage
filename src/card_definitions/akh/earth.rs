@@ -2,18 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageBattlefieldScaled {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
+        &[Instruction::damage_group(
+            &[BattlefieldFilter {
                 without: Keywords::FLYING,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::CREATURE
             }],
-            amount: AmountValue::ChosenX,
-        }],
+            AmountValue::ChosenX,
+        )],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(17674)),

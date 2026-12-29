@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::May { skip: 4 },
             Instruction::DiscardHandRememberCount(PlayerSet::Controller),
-            Instruction::DrawMoved,
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::HasEnduringStory,

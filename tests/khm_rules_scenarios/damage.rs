@@ -73,15 +73,7 @@ const INDESTRUCTIBLE_TWO: CardRules = CardRules {
     keywords: Keywords::INDESTRUCTIBLE,
     ..CardRules::EMPTY
 };
-const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter::CREATURE;
 const GROUP: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
@@ -98,13 +90,17 @@ const GROUP: CardRules = CardRules {
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageBattlefield {
+        &[Instruction::AffectBattlefieldGroup {
             filters: &[BattlefieldFilter {
                 kinds: 1 | 64,
                 ..ALL_CREATURES
             }],
-            players: None,
-            amount: 5,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(5),
+                players: None,
+                target_amount: 0,
+            },
         }],
     ),
     ..CardRules::EMPTY

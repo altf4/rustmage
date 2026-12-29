@@ -7,23 +7,21 @@ use rustmage_core::{cards::*, engine::*};
 
 const WALKERS: BattlefieldFilter = BattlefieldFilter {
     kinds: 64,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
+    ..BattlefieldFilter::ANY
 };
 const SWEEP: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Remove loyalty",
             targets: TargetPlan::NONE,
-            program: &[Instruction::RemovePermanentGroupCounters {
-                // Both alternatives can match one permanent.
+            // Both alternatives can match one permanent.
+            program: &[Instruction::AffectBattlefieldGroup {
                 filters: &[WALKERS, WALKERS],
-                kind: CounterKind::Loyalty,
-                amount: 2,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::RemoveCounters {
+                    kind: CounterKind::Loyalty,
+                    amount: 2,
+                },
             }],
         },
         SpellMode {

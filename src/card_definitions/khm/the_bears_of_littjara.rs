@@ -30,15 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             }),
             program: &[Instruction::PermanentsDealPowerDamageAtLeast {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
                 exclude_source: false,
                 minimum: 4,
             }],

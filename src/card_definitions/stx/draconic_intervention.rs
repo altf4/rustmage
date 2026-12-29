@@ -1,20 +1,16 @@
-const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter::CREATURE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DamageBattlefieldExceptSubtypeScaled {
+            Instruction::AffectBattlefieldGroup {
                 filters: &[ALL_CREATURES],
-                excluded_subtype: "Dragon",
-                amount: AmountValue::ExiledCostManaValue,
+                predicates: &[TargetPredicate::WithoutSubtype("Dragon")],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::ExiledCostManaValue,
+                    players: None,
+                    target_amount: 0,
+                },
             },
             Instruction::ExileDamagedIfDiesThisTurn,
             Instruction::ExileResolvingSpell,

@@ -4,20 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageBattlefieldAndTargets {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
+            program: &[Instruction::damage_group(
+                &[BattlefieldFilter {
                     without: Keywords::FLYING,
-                    subtype: None,
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::CREATURE
                 }],
-                players: None,
-                amount: 1,
-                target_amount: 0,
-            }],
+                AmountValue::Fixed(1),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
@@ -45,20 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::DamageBattlefieldAndTargets {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    players: None,
-                    amount: 3,
-                    target_amount: 0,
-                },
+                Instruction::damage_group(&[BattlefieldFilter::CREATURE], AmountValue::Fixed(3)),
             ],
         },
     ],

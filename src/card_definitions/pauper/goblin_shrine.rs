@@ -18,17 +18,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfLeaves,
         targets: TargetPlan::NONE,
         program: &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            predicate: &TargetPredicate::Subtype("Goblin"),
-            effect: BattlefieldGroupEffect::Damage(1),
+            filters: &[BattlefieldFilter::CREATURE],
+            predicates: &[TargetPredicate::Subtype("Goblin")],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(1),
+                players: None,
+                target_amount: 0,
+            },
         }],
     }],
     static_groups: &[StaticAbilityGroup {

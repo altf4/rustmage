@@ -74,17 +74,10 @@ const OTHER_SUBTYPE_OBSERVER: CardRules = CardRules {
 const EXILE_ALL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::MoveBattlefield {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            exile: true,
+        &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::ANY],
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Exile,
         }],
     ),
     ..CardRules::EMPTY

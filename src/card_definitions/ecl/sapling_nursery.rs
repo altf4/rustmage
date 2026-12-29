@@ -26,29 +26,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantPermanentGroupKeywords {
-            filters: &[
+        program: &[Instruction::affect_group(
+            &[
                 BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
                     subtype: Some("Forest"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 },
                 BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
                     subtype: Some("Treefolk"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 },
             ],
-            keywords: Keywords::INDESTRUCTIBLE,
-        }],
+            BattlefieldGroupEffect::Grant(Keywords::INDESTRUCTIBLE),
+        )],
         sorcery: false,
         once_per_turn: false,
     }],

@@ -20,27 +20,24 @@ const GRAVE_CAVES: CountFilter = CountFilter {
     cards_only: true,
     ..CONTROLLED_CAVES
 };
-const ANY_PERMANENT: BattlefieldFilter = BattlefieldFilter {
-    kinds: 0,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const ANY_PERMANENT: BattlefieldFilter = BattlefieldFilter::ANY;
 const CAVE_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageBattlefieldScaled {
+        &[Instruction::AffectBattlefieldGroup {
             filters: &[BattlefieldFilter {
                 kinds: 1 | 64,
                 ..ANY_PERMANENT
             }],
-            amount: AmountValue::Stat(StatValue::Sum(&[
-                StatValue::Count(CONTROLLED_CAVES),
-                StatValue::Count(GRAVE_CAVES),
-            ])),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Stat(StatValue::Sum(&[
+                    StatValue::Count(CONTROLLED_CAVES),
+                    StatValue::Count(GRAVE_CAVES),
+                ])),
+                players: None,
+                target_amount: 0,
+            },
         }],
     ),
     ..CardRules::EMPTY

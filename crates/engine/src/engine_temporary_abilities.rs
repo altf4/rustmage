@@ -1,6 +1,12 @@
 //! Sparse exact-incarnation grants reuse static programs and owned trigger packets.
 use super::*;
 
+fn reads_departure_mana_value(program: &[Instruction]) -> bool {
+    linear::reads_amount(program, |value| {
+        matches!(value, AmountValue::DepartureManaValue)
+    })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct TemporaryAbilityView {
@@ -570,9 +576,9 @@ impl Game {
             rows.iter().any(|grant| {
                 grant.recipient == before.reference
                     && (grant.permanent || grant.expires_turn == self.state.turn)
-                    && grant.granting_card.triggers()[usize::from(grant.ability)]
-                        .program
-                        .contains(&Instruction::DamageEachCreatureByDepartureManaValue)
+                    && reads_departure_mana_value(
+                        grant.granting_card.triggers()[usize::from(grant.ability)].program,
+                    )
                     && before.grant_available(
                         grant.grantor,
                         grant.granting_card,
@@ -639,11 +645,7 @@ impl Game {
             let captured = self.capture_token_entry_departure_facts(event, ability.program);
             if let Some(filter) = return_death {
                 self.capture_return_death(event, filter);
-            } else if !captured
-                && ability
-                    .program
-                    .contains(&Instruction::DamageEachCreatureByDepartureManaValue)
-            {
+            } else if !captured && reads_departure_mana_value(ability.program) {
                 self.state
                     .pending_trigger_mut()
                     .set_event_object(EventObjectView {

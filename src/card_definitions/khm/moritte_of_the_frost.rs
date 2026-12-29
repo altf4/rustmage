@@ -1,12 +1,4 @@
-const CONTROLLED: BattlefieldFilter = BattlefieldFilter {
-    kinds: 0,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const CONTROLLED: BattlefieldFilter = BattlefieldFilter::YOURS;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     keywords: Keywords::CHANGELING,

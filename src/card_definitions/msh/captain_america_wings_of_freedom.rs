@@ -19,18 +19,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowPermanentGroupScaled {
+            program: &[Instruction::AffectBattlefieldGroup {
                 filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
                     subtype: Some("Hero"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
-                exclude_source: true,
-                amount: AmountValue::SourceToughness,
+                predicates: &[TargetPredicate::OtherThanSource],
+                effect: BattlefieldGroupEffect::Grow {
+                    power: 1,
+                    toughness: 1,
+                    amount: AmountValue::SourceToughness,
+                },
             }],
         },
     ],

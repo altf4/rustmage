@@ -4275,28 +4275,29 @@ impl Game {
         &self,
         item: &SpellView,
         ids: &mut Vec<CardId>,
-        predicate: &'static TargetPredicate,
+        predicates: &'static [TargetPredicate],
     ) {
         let query = self.characteristic_query();
-        let rule = TargetRule::Filtered {
-            base: &TargetRule::Any,
-            predicate,
-        };
         let greatest_power = OnceCell::new();
         let source = item.source.or_rollback("group effect has a source").object;
         ids.retain(|&id| {
-            self.target_clause(
-                &query,
-                rule,
-                item.controller,
-                source,
-                TargetCandidate {
-                    target: Target::Card(id),
-                    stack_item: None,
-                    greatest_power: &greatest_power,
-                },
-                None,
-            )
+            predicates.iter().all(|predicate| {
+                self.target_clause(
+                    &query,
+                    TargetRule::Filtered {
+                        base: &TargetRule::Any,
+                        predicate,
+                    },
+                    item.controller,
+                    source,
+                    TargetCandidate {
+                        target: Target::Card(id),
+                        stack_item: None,
+                        greatest_power: &greatest_power,
+                    },
+                    None,
+                )
+            })
         });
     }
 
@@ -4676,6 +4677,9 @@ impl Game {
                                 world.reference(id),
                             )
                     }
+                    TargetPredicate::EnteredUnderYourControlThisTurn => {
+                        world.entry_controller_this_turn(world.reference(id)) == Some(controller)
+                    }
                     TargetPredicate::EnteredBattlefieldThisTurn => {
                         object.zone == Zone::Battlefield
                             && self.entered_this_turn(self.object_ref(id))
@@ -4978,10 +4982,13 @@ impl Game {
                     TargetPredicate::WithoutColors(mask) => world.colors(id) & mask == 0,
                     TargetPredicate::ColorCount(count) => count.matches(world.colors(id)),
                     TargetPredicate::Keyword(keyword) => {
-                        characteristics().keywords(id).contains(keyword)
+                        world.effective_keywords(id).contains(keyword)
+                    }
+                    TargetPredicate::AnyKeyword(keywords) => {
+                        world.effective_keywords(id).intersects(keywords)
                     }
                     TargetPredicate::WithoutKeyword(keyword) => {
-                        !characteristics().keywords(id).contains(keyword)
+                        !world.effective_keywords(id).contains(keyword)
                     }
                     TargetPredicate::HasToxic => characteristics().toxic_value(id) != 0,
                     TargetPredicate::WithoutKinds(kinds) => world.kinds(id) & kinds == 0,

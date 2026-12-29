@@ -4,20 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::NONE),
         &[
             Instruction::GiveGift,
-            Instruction::DamageBattlefieldAndTargets {
-                target_amount: 1,
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: 4294967295,
-                }],
-                players: None,
-                amount: 2,
-            },
+            Instruction::affect_group(
+                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(2),
+                    players: None,
+                    target_amount: 1,
+                },
+            ),
         ],
     ),
     triggers: &[],

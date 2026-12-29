@@ -45,9 +45,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayersAndPermanents {
-                players: PlayerSet::Opponent,
-                permanent_controllers: PlayerSet::Opponent,
+            program: &[Instruction::DamageControlled {
+                players: Some(PlayerSet::Opponent),
+                controllers: PlayerSet::Opponent,
                 kinds: PLANESWALKER_KIND,
                 amount: AmountValue::Stat(StatValue::Count(LANDS_IN_GRAVEYARD)),
             }],

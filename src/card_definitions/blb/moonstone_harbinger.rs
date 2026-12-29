@@ -1,11 +1,6 @@
 const BATS: &[BattlefieldFilter] = &[BattlefieldFilter {
-    kinds: 0,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
     subtype: Some("Bat"),
-    max_mana: u32::MAX,
+    ..BattlefieldFilter::YOURS
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -15,15 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::LifeGainedOrLostOwnTurn),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GrowPermanentGroup {
-                filters: BATS,
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::GrantPermanentGroupKeywords {
-                filters: BATS,
-                keywords: Keywords::DEATHTOUCH,
-            },
+            Instruction::affect_group(
+                BATS,
+                BattlefieldGroupEffect::Grow {
+                    power: 1,
+                    toughness: 0,
+                    amount: AmountValue::Fixed(1),
+                },
+            ),
+            Instruction::affect_group(BATS, BattlefieldGroupEffect::Grant(Keywords::DEATHTOUCH)),
         ],
     }],
     ..CardRules::EMPTY

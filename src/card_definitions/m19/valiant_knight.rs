@@ -26,18 +26,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantPermanentGroupKeywords {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
+        program: &[Instruction::affect_group(
+            &[BattlefieldFilter {
                 subtype: Some("Knight"),
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
-            keywords: Keywords::DOUBLE_STRIKE,
-        }],
+            BattlefieldGroupEffect::Grant(Keywords::DOUBLE_STRIKE),
+        )],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cycling: false,

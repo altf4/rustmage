@@ -23,18 +23,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::RemovePermanentGroupKeywords {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                keywords: Keywords::HEXPROOF_ABILITIES.union(Keywords::INDESTRUCTIBLE),
-            }],
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter::OPPONENTS],
+                BattlefieldGroupEffect::RemoveKeywords(
+                    Keywords::HEXPROOF_ABILITIES.union(Keywords::INDESTRUCTIBLE),
+                ),
+            )],
             sorcery: false,
             exhaust: false,
             once_per_turn: false,

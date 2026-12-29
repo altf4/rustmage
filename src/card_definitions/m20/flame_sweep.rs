@@ -1,11 +1,6 @@
 const NONFLYING: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: -1,
-    nonland: false,
-    tapped: None,
     without: Keywords::FLYING,
-    subtype: None,
-    max_mana: u32::MAX,
+    ..BattlefieldFilter::CREATURE
 };
 const OPPOSING: BattlefieldFilter = BattlefieldFilter {
     relation: 1,
@@ -16,11 +11,10 @@ const OPPOSING: BattlefieldFilter = BattlefieldFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageBattlefield {
-            filters: &[NONFLYING, OPPOSING],
-            players: None,
-            amount: 2,
-        }],
+        &[Instruction::damage_group(
+            &[NONFLYING, OPPOSING],
+            AmountValue::Fixed(2),
+        )],
     ),
     ..CardRules::EMPTY
 };

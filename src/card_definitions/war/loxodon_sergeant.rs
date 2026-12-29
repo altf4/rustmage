@@ -4,17 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantOtherPermanentGroupKeywords {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            keywords: Keywords::VIGILANCE,
+        program: &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
+            predicates: &[TargetPredicate::OtherThanSource],
+            effect: BattlefieldGroupEffect::Grant(Keywords::VIGILANCE),
         }],
     }],
     ..CardRules::EMPTY

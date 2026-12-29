@@ -1453,6 +1453,12 @@ impl Game {
                 .map_or(0, |(source, player)| {
                     self.stat_value(value, source.object, player).max(0) as u128
                 }),
+            AmountValue::DepartureManaValue => u128::from(
+                item.event_object
+                    .as_ref()
+                    .and_then(|event| event.facts.departure_mana_value())
+                    .or_rollback("departure amount requires the saved battlefield mana value"),
+            ),
             AmountValue::EnteringPower => self
                 .resolved_stat_value(item, ResolvedStatValue::EnteringPower)
                 .unwrap_or(0)

@@ -29,19 +29,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::PutPermanentCountersScaled {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    kind: CounterKind::PlusOne,
-                    amount: subtype_count("Elf"),
-                },
+                Instruction::affect_group(
+                    &[BattlefieldFilter::YOUR_CREATURE],
+                    BattlefieldGroupEffect::AddCounters {
+                        kind: CounterKind::PlusOne,
+                        amount: subtype_count("Elf"),
+                    },
+                ),
                 Instruction::Draw(PlayerSet::Controller, subtype_count("Wolf")),
             ],
         },

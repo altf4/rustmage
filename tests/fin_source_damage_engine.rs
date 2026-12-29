@@ -45,15 +45,7 @@ const MULTI: CardRules = CardRules {
             max: 3,
         }),
         &[Instruction::PermanentsDealPowerDamage {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
             exclude_source: false,
         }],
     ),

@@ -19,13 +19,8 @@ const WAVE: CardRules = CardRules {
                 kind: EffectChoiceKind::CounterDistribution {
                     kind: CounterKind::Stun,
                     filter: BattlefieldFilter {
-                        kinds: 1,
-                        relation: 1,
-                        nonland: false,
                         tapped: Some(true),
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
+                        ..BattlefieldFilter::OPPOSING_CREATURE
                     },
                 },
                 players: PlayerSet::Controller,

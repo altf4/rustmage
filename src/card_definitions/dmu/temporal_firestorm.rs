@@ -6,11 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kinds: 1 | 64,
                 maximum: AmountValue::KickerCount,
             },
-            Instruction::DamagePlayerPermanents {
-                players: PlayerSet::Each,
-                kinds: 1 | 64,
-                amount: AmountValue::Fixed(5),
-            },
+            Instruction::damage_group(
+                &[BattlefieldFilter::CREATURE_OR_PLANESWALKER],
+                AmountValue::Fixed(5),
+            ),
         ],
     ),
     extras: &CardExtras {

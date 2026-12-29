@@ -31,13 +31,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 INCUBATE_TWO,
                 Instruction::ChoosePermanentToAttemptTransform(TransformationFilter {
                     permanents: BattlefieldFilter {
-                        kinds: 0,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
                         subtype: Some("Incubator"),
-                        max_mana: u32::MAX,
+                        ..BattlefieldFilter::YOURS
                     },
                     tokens_only: true,
                 }),

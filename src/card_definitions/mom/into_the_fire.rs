@@ -3,11 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Damage creatures, planeswalkers, and battles",
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayerPermanents {
-                players: PlayerSet::Each,
-                kinds: 1 | 64 | 256,
-                amount: AmountValue::Fixed(2),
-            }],
+            program: &[Instruction::damage_group(
+                &[BattlefieldFilter {
+                    kinds: 1 | 64 | 256,
+                    ..BattlefieldFilter::ANY
+                }],
+                AmountValue::Fixed(2),
+            )],
         },
         SpellMode {
             text: "Put cards from hand on bottom and draw",

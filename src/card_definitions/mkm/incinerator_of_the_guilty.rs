@@ -21,8 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayerPermanents {
-                players: PlayerSet::DamagedPlayer,
+            program: &[Instruction::DamageControlled {
+                players: None,
+                controllers: PlayerSet::DamagedPlayer,
                 kinds: 1 | 64,
                 amount: AmountValue::ChosenX,
             }],

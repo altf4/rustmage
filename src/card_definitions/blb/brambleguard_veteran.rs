@@ -1,12 +1,7 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 const RACCOONS: &[BattlefieldFilter] = &[BattlefieldFilter {
-    kinds: 0,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
     subtype: Some("Raccoon"),
-    max_mana: u32::MAX,
+    ..BattlefieldFilter::YOURS
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -15,15 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::Expend(4),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GrowPermanentGroup {
-                filters: RACCOONS,
-                power: 1,
-                toughness: 1,
-            },
-            Instruction::GrantPermanentGroupKeywords {
-                filters: RACCOONS,
-                keywords: Keywords::VIGILANCE,
-            },
+            Instruction::affect_group(
+                RACCOONS,
+                BattlefieldGroupEffect::Grow {
+                    power: 1,
+                    toughness: 1,
+                    amount: AmountValue::Fixed(1),
+                },
+            ),
+            Instruction::affect_group(RACCOONS, BattlefieldGroupEffect::Grant(Keywords::VIGILANCE)),
         ],
     }],
     ..CardRules::EMPTY

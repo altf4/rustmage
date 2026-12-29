@@ -5,29 +5,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2)),
-            Instruction::GrantPermanentGroupKeywords {
-                filters: &[
+            Instruction::affect_group(
+                &[
                     BattlefieldFilter {
-                        kinds: 0,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
                         subtype: Some("Ninja"),
-                        max_mana: u32::MAX,
+                        ..BattlefieldFilter::YOURS
                     },
                     BattlefieldFilter {
-                        kinds: 0,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
                         subtype: Some("Rogue"),
-                        max_mana: u32::MAX,
+                        ..BattlefieldFilter::YOURS
                     },
                 ],
-                keywords: Keywords::MENACE,
-            },
+                BattlefieldGroupEffect::Grant(Keywords::MENACE),
+            ),
         ],
     ),
     ..CardRules::EMPTY

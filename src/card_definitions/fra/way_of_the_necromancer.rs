@@ -18,19 +18,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutPermanentCountersScaled {
-                filters: &[BattlefieldFilter {
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter {
                     kinds: 64,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
-                kind: CounterKind::Loyalty,
-                amount: AmountValue::Fixed(1),
-            }],
+                BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::Loyalty,
+                    amount: AmountValue::Fixed(1),
+                },
+            )],
         },
     ],
     ..CardRules::EMPTY

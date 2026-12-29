@@ -2,19 +2,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            predicate: &TargetPredicate::Keyword(Keywords::FLYING),
-            effect: BattlefieldGroupEffect::DamageAndPlayers {
-                amount: 3,
-                players: PlayerSet::Each,
+            filters: &[BattlefieldFilter::CREATURE],
+            predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(3),
+                players: Some(PlayerSet::Each),
+                target_amount: 0,
             },
         }],
     ),

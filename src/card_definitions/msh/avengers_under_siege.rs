@@ -10,19 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageBattlefieldExceptSubtype {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                excluded_subtype: "Villain",
-                players: Some(PlayerSet::Opponent),
-                amount: 2,
+            program: &[Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::CREATURE],
+                predicates: &[TargetPredicate::WithoutSubtype("Villain")],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(2),
+                    players: Some(PlayerSet::Opponent),
+                    target_amount: 0,
+                },
             }],
         },
         TriggeredAbility {

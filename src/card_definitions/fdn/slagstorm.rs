@@ -4,19 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Slagstorm deals 3 damage to each creature.",
             targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: 4294967295,
-                }],
-                players: None,
-                amount: 3,
-            }],
+            program: &[Instruction::damage_group(
+                &[BattlefieldFilter::CREATURE],
+                AmountValue::Fixed(3),
+            )],
         },
         SpellMode {
             text: "Slagstorm deals 3 damage to each player.",

@@ -3,50 +3,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Artifacts",
             targets: TargetPlan::NONE,
-            program: &[Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 16,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: true,
-            }],
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter::ARTIFACT],
+                BattlefieldGroupEffect::Exile,
+            )],
         },
         SpellMode {
             text: "Creatures",
             targets: TargetPlan::NONE,
-            program: &[Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: true,
-            }],
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroupEffect::Exile,
+            )],
         },
         SpellMode {
             text: "Enchantments",
             targets: TargetPlan::NONE,
-            program: &[Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 32,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: true,
-            }],
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter::ENCHANTMENT],
+                BattlefieldGroupEffect::Exile,
+            )],
         },
         SpellMode {
             text: "Graveyards",
@@ -57,78 +33,38 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Artifacts and Creatures",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 16,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ARTIFACT],
+                    BattlefieldGroupEffect::Exile,
+                ),
+                Instruction::affect_group(
+                    &[BattlefieldFilter::CREATURE],
+                    BattlefieldGroupEffect::Exile,
+                ),
             ],
         },
         SpellMode {
             text: "Artifacts and Enchantments",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 16,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 32,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ARTIFACT],
+                    BattlefieldGroupEffect::Exile,
+                ),
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ENCHANTMENT],
+                    BattlefieldGroupEffect::Exile,
+                ),
             ],
         },
         SpellMode {
             text: "Artifacts and Graveyards",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 16,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ARTIFACT],
+                    BattlefieldGroupEffect::Exile,
+                ),
                 Instruction::ExileGraveyard(PlayerSet::Each),
             ],
         },
@@ -136,48 +72,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Creatures and Enchantments",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 32,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
+                Instruction::affect_group(
+                    &[BattlefieldFilter::CREATURE],
+                    BattlefieldGroupEffect::Exile,
+                ),
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ENCHANTMENT],
+                    BattlefieldGroupEffect::Exile,
+                ),
             ],
         },
         SpellMode {
             text: "Creatures and Graveyards",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
+                Instruction::affect_group(
+                    &[BattlefieldFilter::CREATURE],
+                    BattlefieldGroupEffect::Exile,
+                ),
                 Instruction::ExileGraveyard(PlayerSet::Each),
             ],
         },
@@ -185,18 +97,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Enchantments and Graveyards",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 32,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ENCHANTMENT],
+                    BattlefieldGroupEffect::Exile,
+                ),
                 Instruction::ExileGraveyard(PlayerSet::Each),
             ],
         },
@@ -204,72 +108,32 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Artifacts and Creatures and Enchantments",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 16,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 32,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ARTIFACT],
+                    BattlefieldGroupEffect::Exile,
+                ),
+                Instruction::affect_group(
+                    &[BattlefieldFilter::CREATURE],
+                    BattlefieldGroupEffect::Exile,
+                ),
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ENCHANTMENT],
+                    BattlefieldGroupEffect::Exile,
+                ),
             ],
         },
         SpellMode {
             text: "Artifacts and Creatures and Graveyards",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 16,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ARTIFACT],
+                    BattlefieldGroupEffect::Exile,
+                ),
+                Instruction::affect_group(
+                    &[BattlefieldFilter::CREATURE],
+                    BattlefieldGroupEffect::Exile,
+                ),
                 Instruction::ExileGraveyard(PlayerSet::Each),
             ],
         },
@@ -277,30 +141,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Artifacts and Enchantments and Graveyards",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 16,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 32,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ARTIFACT],
+                    BattlefieldGroupEffect::Exile,
+                ),
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ENCHANTMENT],
+                    BattlefieldGroupEffect::Exile,
+                ),
                 Instruction::ExileGraveyard(PlayerSet::Each),
             ],
         },
@@ -308,30 +156,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Creatures and Enchantments and Graveyards",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 32,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
+                Instruction::affect_group(
+                    &[BattlefieldFilter::CREATURE],
+                    BattlefieldGroupEffect::Exile,
+                ),
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ENCHANTMENT],
+                    BattlefieldGroupEffect::Exile,
+                ),
                 Instruction::ExileGraveyard(PlayerSet::Each),
             ],
         },
@@ -339,42 +171,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Artifacts and Creatures and Enchantments and Graveyards",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 16,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 32,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: true,
-                },
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ARTIFACT],
+                    BattlefieldGroupEffect::Exile,
+                ),
+                Instruction::affect_group(
+                    &[BattlefieldFilter::CREATURE],
+                    BattlefieldGroupEffect::Exile,
+                ),
+                Instruction::affect_group(
+                    &[BattlefieldFilter::ENCHANTMENT],
+                    BattlefieldGroupEffect::Exile,
+                ),
                 Instruction::ExileGraveyard(PlayerSet::Each),
             ],
         },

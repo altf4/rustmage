@@ -737,10 +737,14 @@ fn a_keyword_damage_cohort_includes_only_the_selected_players_current_creatures(
             TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
             &[
                 Instruction::Destroy,
-                Instruction::DamagePlayerCreaturesWithKeyword {
-                    players: PlayerSet::Opponent,
-                    keyword: Keywords::FLYING,
-                    amount: AmountValue::Fixed(1),
+                Instruction::AffectBattlefieldGroup {
+                    filters: &[BattlefieldFilter::OPPOSING_CREATURE],
+                    predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
+                    effect: BattlefieldGroupEffect::Damage {
+                        amount: AmountValue::Fixed(1),
+                        players: None,
+                        target_amount: 0,
+                    },
                 },
             ],
         ),

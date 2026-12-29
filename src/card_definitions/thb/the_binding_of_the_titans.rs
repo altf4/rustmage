@@ -22,7 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     max_mana: u32::MAX,
                 },
             }),
-            program: &[Instruction::ExileGraveTargets, Instruction::GainLifeMoved],
+            program: &[
+                Instruction::ExileGraveTargets,
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

@@ -26,25 +26,22 @@ const GIFT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const FILTER: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const FILTER: BattlefieldFilter = BattlefieldFilter::YOUR_CREATURE;
 const GROW: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GrowKeywordPermanentGroup {
+        &[Instruction::AffectBattlefieldGroup {
             filters: &[FILTER],
-            keywords: Keywords::FLYING
-                .union(Keywords::DEATHTOUCH)
-                .union(Keywords::LIFELINK),
-            power: 1,
-            toughness: 0,
+            predicates: &[TargetPredicate::AnyKeyword(
+                Keywords::FLYING
+                    .union(Keywords::DEATHTOUCH)
+                    .union(Keywords::LIFELINK),
+            )],
+            effect: BattlefieldGroupEffect::Grow {
+                power: 1,
+                toughness: 0,
+                amount: AmountValue::Fixed(1),
+            },
         }],
     ),
     ..CardRules::EMPTY

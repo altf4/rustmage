@@ -25,19 +25,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Put a +1/+1 counter on each creature you control.",
                     targets: TargetPlan::NONE,
-                    program: &[Instruction::PutPermanentCountersScaled {
-                        filters: &[BattlefieldFilter {
-                            kinds: 1,
-                            relation: 0,
-                            nonland: false,
-                            tapped: None,
-                            without: Keywords::NONE,
-                            subtype: None,
-                            max_mana: u32::MAX,
-                        }],
-                        kind: CounterKind::PlusOne,
-                        amount: AmountValue::Fixed(1),
-                    }],
+                    program: &[Instruction::affect_group(
+                        &[BattlefieldFilter::YOUR_CREATURE],
+                        BattlefieldGroupEffect::AddCounters {
+                            kind: CounterKind::PlusOne,
+                            amount: AmountValue::Fixed(1),
+                        },
+                    )],
                 },
                 SpellMode {
                     text: "Scry 2, then draw a card.",

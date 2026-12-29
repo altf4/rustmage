@@ -74,19 +74,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -7,
             TargetPlan::NONE,
-            &[Instruction::GrowPermanentGroup {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
+            &[Instruction::affect_group(
+                &[BattlefieldFilter {
                     subtype: Some("Dinosaur"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
-                power: 4,
-                toughness: 4,
-            }],
+                BattlefieldGroupEffect::Grow {
+                    power: 4,
+                    toughness: 4,
+                    amount: AmountValue::Fixed(1),
+                },
+            )],
         ),
     ],
     ..CardRules::EMPTY

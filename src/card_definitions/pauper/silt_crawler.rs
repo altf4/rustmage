@@ -3,15 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::TapPermanentGroup(&[BattlefieldFilter {
-            kinds: 2,
-            relation: 0,
-            nonland: false,
-            tapped: None,
-            without: Keywords::NONE,
-            subtype: None,
-            max_mana: u32::MAX,
-        }])],
+        program: &[Instruction::affect_group(
+            &[BattlefieldFilter {
+                kinds: 2,
+                ..BattlefieldFilter::YOURS
+            }],
+            BattlefieldGroupEffect::Tap,
+        )],
     }],
     ..CardRules::EMPTY
 };

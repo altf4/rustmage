@@ -38,29 +38,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantPermanentGroupKeywords {
-            filters: &[
+        program: &[Instruction::affect_group(
+            &[
+                BattlefieldFilter::YOUR_CREATURE,
                 BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                },
-                BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
                     subtype: Some("Vehicle"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 },
             ],
-            keywords: Keywords::HASTE,
-        }],
+            BattlefieldGroupEffect::Grant(Keywords::HASTE),
+        )],
         sorcery: false,
         once_per_turn: false,
     }],

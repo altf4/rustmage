@@ -29,10 +29,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 object(64),
             ])),
-            program: &[Instruction::DamageTargetPlayerAndTheirCreatures {
-                group: 0,
-                player_amount: 1,
-                creature_amount: 1,
+            program: &[Instruction::DamageTargetAndPermanents {
+                target_group: 0,
+                player_group: 0,
+                target_amount: 1,
+                permanent_amount: 1,
+                kinds: 1,
+                excluded_kinds: 0,
             }],
             ..ABILITY
         },

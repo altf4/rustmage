@@ -7,24 +7,20 @@ use rustmage_core::{cards::*, engine::*};
 
 const BOTH_KINDS: BattlefieldFilter = BattlefieldFilter {
     kinds: 16 | 32,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
+    ..BattlefieldFilter::ANY
 };
 
 const OPPOSING_ARTIFACTS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::MoveBattlefield {
+        &[Instruction::AffectBattlefieldGroup {
             filters: &[BattlefieldFilter {
                 kinds: 16,
                 relation: 1,
                 ..BOTH_KINDS
             }],
-            exile: false,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Destroy,
         }],
     ),
     ..CardRules::EMPTY
@@ -32,9 +28,10 @@ const OPPOSING_ARTIFACTS: CardRules = CardRules {
 const ARTIFACTS_AND_ENCHANTMENTS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::MoveBattlefield {
+        &[Instruction::AffectBattlefieldGroup {
             filters: &[BOTH_KINDS],
-            exile: false,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Destroy,
         }],
     ),
     ..CardRules::EMPTY

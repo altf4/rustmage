@@ -506,17 +506,14 @@ const PROTECTED_UNTAP_KEYWORDS: Keywords = Keywords::HEXPROOF.union(Keywords::IN
 const PROTECTED_UNTAP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::UntapPermanentGroupAndGrantKeywords {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            keywords: PROTECTED_UNTAP_KEYWORDS,
+        &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Untap {
+                power: 0,
+                toughness: 0,
+                keywords: PROTECTED_UNTAP_KEYWORDS,
+            },
         }],
     ),
     ..CardRules::EMPTY

@@ -29,18 +29,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 4 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrantPermanentGroupKeywords {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter {
                     subtype: Some("Dinosaur"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
-                keywords: Keywords::DOUBLE_STRIKE.union(Keywords::TRAMPLE),
-            }],
+                BattlefieldGroupEffect::Grant(Keywords::DOUBLE_STRIKE.union(Keywords::TRAMPLE)),
+            )],
         },
     ],
     ..CardRules::EMPTY

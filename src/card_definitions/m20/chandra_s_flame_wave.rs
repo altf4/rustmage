@@ -4,9 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
         }),
         &[
-            Instruction::DamagePlayersAndPermanents {
-                players: PlayerSet::Targeted,
-                permanent_controllers: PlayerSet::Targeted,
+            Instruction::DamageControlled {
+                players: Some(PlayerSet::Targeted),
+                controllers: PlayerSet::Targeted,
                 kinds: 1,
                 amount: AmountValue::Fixed(2),
             },

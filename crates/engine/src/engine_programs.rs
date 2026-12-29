@@ -7411,10 +7411,8 @@ impl Game {
                     | Instruction::MoveCounterBetweenTargets { .. }
                     | Instruction::DamageByGroup { .. }
                     | Instruction::DamageAllTargetsScaled(_)
-                    | Instruction::DamageTargetAndTargetPlayersCreatures { .. }
+                    | Instruction::DamageTargetAndPermanents { .. }
                     | Instruction::DestroyTargetPlayersCreaturesRememberPower(_)
-                    | Instruction::DamageTargetPlayerAndTheirCreatures { .. }
-                    | Instruction::DamageTargetPlayerAndTheirPermanents { .. }
                     | Instruction::GrantKeywordsToUnchosenTargets { .. }
                     | Instruction::LoyaltyDamage { .. }
                     | Instruction::PowerDamage { .. }
@@ -11198,9 +11196,6 @@ impl Game {
                     let link = item.related_stack.ok_or("ward stack association")?;
                     self.counter_stack_item(link.id, false);
                 }
-                Instruction::MoveBattlefield { filters, exile } => {
-                    self.move_battlefield_group(&item, filters, exile);
-                }
                 Instruction::ExileSourceAndBattlefieldGroup(filters) => {
                     self.exile_source_and_battlefield_group(&item, filters);
                 }
@@ -11515,15 +11510,7 @@ impl Game {
                         u32::try_from(self.item_amount(maximum, &item)).unwrap_or(u32::MAX);
                     self.move_battlefield_group(
                         &item,
-                        &[BattlefieldFilter {
-                            kinds,
-                            relation: -1,
-                            nonland,
-                            tapped: None,
-                            without: Keywords::NONE,
-                            subtype: None,
-                            max_mana: maximum,
-                        }],
+                        &[BattlefieldFilter { kinds, nonland, max_mana: maximum, ..BattlefieldFilter::ANY }],
                         false,
                     );
                 }
@@ -11833,137 +11820,39 @@ impl Game {
                 }
                 Instruction::AffectBattlefieldGroup {
                     filters,
-                    predicate,
+                    predicates,
                     effect,
-                } => self.affect_battlefield_group(&item, filters, predicate, effect),
-                Instruction::DamageBattlefield {
-                    filters,
-                    players,
-                    amount,
-                } => self.damage_battlefield_group(
-                    &item,
-                    filters,
-                    players,
-                    i128::from(amount),
-                    None,
-                    None,
-                ),
+                } => self.affect_battlefield_group(&item, filters, predicates, effect),
                 Instruction::DamageOtherCreaturesOfTargetController { group, amount } => {
                     self.damage_other_creatures_of_target_controller(&item, group, amount);
-                }
-                Instruction::DamageCreaturesWithKeyword { keyword, amount }
-                | Instruction::DamagePlayerCreaturesWithKeyword {
-                    keyword, amount, ..
-                } => {
-                    let amount = i128::try_from(self.item_amount(amount, &item))
-                        .capacity("damage amount exhausted");
-                    let mut affected = [true; 2];
-                    if let Instruction::DamagePlayerCreaturesWithKeyword { players, .. } =
-                        instruction
-                    {
-                        affected = [false; 2];
-                        for player in self.program_players(players, &item) {
-                            affected[player.index()] = true;
-                        }
-                    }
-                    self.damage_creatures_with_keyword(&item, affected, keyword, amount);
-                }
-                Instruction::DamageBattlefieldScaled { filters, amount } => {
-                    let amount = i128::try_from(self.item_amount(amount, &item))
-                        .capacity("damage amount exhausted");
-                    self.damage_battlefield_group(&item, filters, None, amount, None, None);
-                }
-                Instruction::DamageBattlefieldExceptSubtypeScaled {
-                    filters,
-                    excluded_subtype,
-                    amount,
-                } => {
-                    let amount = i128::try_from(self.item_amount(amount, &item))
-                        .capacity("damage amount exhausted");
-                    self.damage_battlefield_group(
-                        &item,
-                        filters,
-                        None,
-                        amount,
-                        Some(excluded_subtype),
-                        None,
-                    );
                 }
                 Instruction::DamageTargetExcessToController(amount) => {
                     self.damage_target_excess_to_controller(&item, amount);
                 }
-                Instruction::DamageBattlefieldAndTargets {
-                    filters,
-                    players,
-                    amount,
+                Instruction::DamageTargetAndPermanents {
+                    target_group,
+                    player_group,
                     target_amount,
-                } => self.damage_battlefield_group(
-                    &item,
-                    filters,
-                    players,
-                    i128::from(amount),
-                    None,
-                    Some(target_amount),
-                ),
-                Instruction::DamageTargetAndTargetPlayersCreatures {
-                    target_amount,
-                    creature_amount,
+                    permanent_amount,
+                    kinds,
                     excluded_kinds,
                 } => self.damage_target_and_target_players_permanents(
-                    &item,
-                    0,
-                    1,
-                    target_amount,
-                    creature_amount,
-                    (1, excluded_kinds),
+                    &item, target_group, player_group, target_amount, permanent_amount, (kinds, excluded_kinds),
                 ),
+                Instruction::DamageControlled { players, controllers, kinds, amount } => {
+                    self.damage_controlled(&item, players, controllers, kinds, amount);
+                }
                 Instruction::DestroyTargetPlayersCreaturesRememberPower(group) => {
                     self.destroy_target_players_creatures_remember_power(&item, group);
                 }
                 Instruction::DamagePlayerByRememberedCreaturePower => {
                     self.damage_player_by_remembered_creature_power(&item);
                 }
-                Instruction::DamageTargetPlayerAndTheirCreatures {
-                    group,
-                    player_amount,
-                    creature_amount,
-                } => self.damage_target_and_target_players_permanents(
-                    &item,
-                    group,
-                    group,
-                    player_amount,
-                    creature_amount,
-                    (1, 0),
-                ),
-                Instruction::DamageTargetPlayerAndTheirPermanents {
-                    group,
-                    player_amount,
-                    permanent_amount,
-                    kinds,
-                } => self.damage_target_and_target_players_permanents(
-                    &item,
-                    group,
-                    group,
-                    player_amount,
-                    permanent_amount,
-                    (kinds, 0),
-                ),
                 Instruction::DamagePlayersAndProtectedBattles { players, amount } => {
                     self.damage_players_and_protected_battles(&item, players, amount);
                 }
                 Instruction::DamageCreaturesExceptControlledTokens(amount) => {
                     self.damage_creatures_except_controlled_tokens(&item, amount);
-                }
-                Instruction::DamageAttackingOrBlockingCreatures(amount) => {
-                    self.damage_permanents_matching(&item, amount, |game, id, _| {
-                        game.on_battlefield(id)
-                            && game.is_creature(id)
-                            && (ability_evaluation::attacker(game, id).is_some()
-                                || ability_evaluation::blocking(game, id))
-                    });
-                }
-                Instruction::DamageNontokenCreatures(amount) => {
-                    self.damage_nontoken_creatures(&item, amount);
                 }
                 Instruction::DamageCreaturesAndPlaneswalkersWithoutSubtype { subtype, amount } => {
                     self.damage_permanents_matching(&item, amount, |game, id, _| {
@@ -11971,47 +11860,8 @@ impl Game {
                         kinds & 1 != 0 || (kinds & 64 != 0 && !game.has_subtype(id, subtype))
                     });
                 }
-                Instruction::DamageOtherCreatures(amount) => {
-                    let source = item.source.map(|source| source.object);
-                    self.damage_permanents_matching(&item, amount, |game, id, _| {
-                        source != Some(game.object_ref(id)) && game.is_creature(id)
-                    });
-                }
                 Instruction::DamageCreaturesWithoutSubtypeAndPlaneswalkers { subtype, amount } => {
                     self.damage_creatures_without_subtype_and_planeswalkers(&item, subtype, amount);
-                }
-                Instruction::DamageCreaturesByOutlaw { outlaw, amount } => {
-                    self.damage_creatures_by_outlaw(&item, outlaw, amount);
-                }
-                Instruction::DamageEachCreatureByDepartureManaValue => {
-                    self.damage_each_creature_by_departure_mana_value(&item);
-                }
-                Instruction::DamageBattlefieldExceptSubtype {
-                    filters,
-                    excluded_subtype,
-                    players,
-                    amount,
-                } => self.damage_battlefield_group(
-                    &item,
-                    filters,
-                    players,
-                    i128::from(amount),
-                    Some(excluded_subtype),
-                    None,
-                ),
-                Instruction::DrawMoved | Instruction::GainLifeMoved => {
-                    let count = self
-                        .state
-                        .resolving
-                        .as_ref()
-                        .ok_or("active resolution")?
-                        .moved_count
-                        .ok_or("result instruction requires a preceding group move")?;
-                    if instruction == Instruction::DrawMoved {
-                        self.draw_many(item.controller, u128::from(count));
-                    } else {
-                        self.gain_life(item.controller, i128::from(count));
-                    }
                 }
                 Instruction::Connive { subject, amount } => {
                     let amount = u32::try_from(self.item_amount(amount, &item)).unwrap_or(u32::MAX);
@@ -15167,67 +15017,6 @@ impl Game {
                     {
                         self.stage_copy_creation(controller, recipe, u128::from(amount));
                     }
-                }
-                Instruction::PutPermanentCountersScaled {
-                    filters,
-                    kind,
-                    amount,
-                }
-                | Instruction::PutPermanentCountersWithColors {
-                    filters,
-                    kind,
-                    amount,
-                    ..
-                }
-                | Instruction::PutPermanentCountersWithAnyColor {
-                    filters,
-                    kind,
-                    amount,
-                    ..
-                }
-                | Instruction::PutLegendaryPermanentCountersScaled {
-                    filters,
-                    kind,
-                    amount,
-                }
-                | Instruction::PutNamedPermanentCountersScaled {
-                    filters,
-                    kind,
-                    amount,
-                    ..
-                }
-                | Instruction::PutOtherNamedPermanentCountersScaled {
-                    filters,
-                    kind,
-                    amount,
-                    ..
-                } => {
-                    self.put_permanent_counters_scaled(&item, filters, kind, amount, |game, id| {
-                        match instruction {
-                            Instruction::PutPermanentCountersWithColors { colors, .. } => {
-                                ability_world::CharacteristicWorld::colors(game, id) == colors
-                            }
-                            Instruction::PutPermanentCountersWithAnyColor { colors, .. } => {
-                                ability_world::CharacteristicWorld::colors(game, id) & colors != 0
-                            }
-                            Instruction::PutLegendaryPermanentCountersScaled { .. } => {
-                                ability_world::CharacteristicWorld::legendary(game, id)
-                            }
-                            Instruction::PutNamedPermanentCountersScaled { name, .. }
-                            | Instruction::PutOtherNamedPermanentCountersScaled { name, .. } => {
-                                let other_only = matches!(
-                                    instruction,
-                                    Instruction::PutOtherNamedPermanentCountersScaled { .. }
-                                );
-                                (!other_only
-                                    || item
-                                        .source
-                                        .is_none_or(|source| source.object != game.object_ref(id)))
-                                    && crate::card_names::same_name(game.object_name(id), name)
-                            }
-                            _ => true,
-                        }
-                    });
                 }
                 Instruction::CreateCreatureFormCopyToken {
                     subtype,
@@ -20684,40 +20473,6 @@ impl Game {
                         self.skip_next_untap_step(player);
                     }
                 }
-                Instruction::TapPermanentGroup(filters) => {
-                    let recipients = self.battlefield_group(&item, filters);
-                    self.tap_objects_as(item.controller, &recipients);
-                }
-                Instruction::UntapPermanentGroup(filters)
-                | Instruction::UntapPermanentGroupAndGrantKeywords { filters, .. } => {
-                    let recipients = self.battlefield_group(&item, filters);
-                    self.untap_objects(&recipients, untap_rules::UntapCause::Effect);
-                    if let Instruction::UntapPermanentGroupAndGrantKeywords { keywords, .. } =
-                        instruction
-                    {
-                        let source = item.source.ok_or("untap grant has an object source")?;
-                        self.grant_keyword_effects(&recipients, source.object, keywords);
-                    }
-                }
-                Instruction::UntapPermanentGroupAndGrow {
-                    filters,
-                    power,
-                    toughness,
-                } => {
-                    let recipients = self.battlefield_group(&item, filters);
-                    let cohort: Vec<_> = recipients.iter().map(|&id| self.object_ref(id)).collect();
-                    self.untap_objects(&recipients, untap_rules::UntapCause::Effect);
-                    let growth = Stats {
-                        power: i128::from(power),
-                        toughness: i128::from(toughness),
-                    };
-                    for recipient in cohort {
-                        let id = recipient.card;
-                        if self.on_battlefield(id) && self.object_ref(id) == recipient {
-                            self.state.objects[id as usize].growth += growth;
-                        }
-                    }
-                }
                 Instruction::UntapSubtype {
                     players,
                     subtype,
@@ -20761,9 +20516,6 @@ impl Game {
                         self.grant_keyword_effects(&recipients, source.object, keywords);
                     }
                 }
-                Instruction::RemovePermanentGroupKeywords { filters, keywords } => {
-                    self.remove_permanent_group_keywords(&item, filters, keywords);
-                }
                 Instruction::TapPlayerCreatures(players) => {
                     let recipients = self.player_creature_recipients(players, &item);
                     self.tap_objects_as(item.controller, &recipients);
@@ -20773,41 +20525,6 @@ impl Game {
                         let recipients = self.player_creature_recipients(players, &item);
                         self.remove_group_keywords(source.object, recipients, keywords, None);
                     }
-                }
-                Instruction::UntapControlledLands => {
-                    let ids: Vec<_> = self
-                        .state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .filter_map(|(id, object)| {
-                            (object.zone == Zone::Battlefield
-                                && object.controller == item.controller
-                                && self.current_kinds(id as CardId) & 2 != 0)
-                                .then_some(id as CardId)
-                        })
-                        .collect();
-                    self.untap_objects(&ids, untap_rules::UntapCause::Effect);
-                }
-                Instruction::UntapControlledTokens | Instruction::UntapControlledSnowPermanents => {
-                    let ids: Vec<_> = self
-                        .state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .filter_map(|(id, o)| {
-                            (o.zone == Zone::Battlefield
-                                && o.controller == item.controller
-                                && match instruction {
-                                    Instruction::UntapControlledTokens => o.is_token(),
-                                    _ => {
-                                        ability_world::CharacteristicWorld::snow(self, id as CardId)
-                                    }
-                                })
-                            .then_some(id as CardId)
-                        })
-                        .collect();
-                    self.untap_objects(&ids, untap_rules::UntapCause::Effect);
                 }
                 Instruction::UntapCreatures(filter) | Instruction::TapCreatures(filter) => {
                     let ids: Vec<_> = self
@@ -21041,64 +20758,6 @@ impl Game {
                 }
                 Instruction::EnteringPowerDamagePlayers(players) => {
                     self.event_object_power_damage_players(&item, players)
-                }
-                Instruction::DamagePlayersAndTheirCreatures { .. }
-                | Instruction::DamagePlayersAndPermanents { .. }
-                | Instruction::DamagePlayerCreatures { .. }
-                | Instruction::DamagePlayerPermanents { .. } => {
-                    let (players, controllers, kinds, amount) = match instruction {
-                        Instruction::DamagePlayerCreatures { players, amount } => {
-                            (None, players, 1, AmountValue::Fixed(amount))
-                        }
-                        Instruction::DamagePlayersAndTheirCreatures { players, amount } => {
-                            (Some(players), players, 1, amount)
-                        }
-                        Instruction::DamagePlayersAndPermanents {
-                            players,
-                            permanent_controllers,
-                            kinds,
-                            amount,
-                        } => (Some(players), permanent_controllers, kinds, amount),
-                        Instruction::DamagePlayerPermanents {
-                            players,
-                            kinds,
-                            amount,
-                        } => (None, players, kinds, amount),
-                        _ => unreachable!(),
-                    };
-                    let amount = i128::try_from(self.item_amount(amount, &item))
-                        .capacity("damage amount representation exhausted");
-                    let source = self.program_damage_source(&item);
-                    let mut affected_controllers = [false; 2];
-                    for controller in self.program_players(controllers, &item) {
-                        affected_controllers[controller.index()] = true;
-                    }
-                    let targets = players
-                        .into_iter()
-                        .flat_map(|players| self.program_players(players, &item))
-                        .map(Target::Player)
-                        .chain(
-                            self.state
-                                .objects
-                                .iter()
-                                .enumerate()
-                                .filter(|(id, o)| {
-                                    o.zone == Zone::Battlefield
-                                        && affected_controllers[o.controller.index()]
-                                        && self.current_kinds(*id as CardId) & kinds != 0
-                                })
-                                .map(|(id, _)| Target::Card(id as CardId)),
-                        );
-                    let events: Vec<_> = targets
-                        .map(|target| DamageEvent {
-                            preventable: true,
-                            source,
-                            target,
-                            amount,
-                            combat: false,
-                        })
-                        .collect();
-                    self.apply_damage_batch(&events);
                 }
                 Instruction::GrantKeywordsToUnchosenTargets { group, keywords } => {
                     let chosen = self
@@ -21894,18 +21553,6 @@ impl Game {
                         keywords,
                     );
                 }
-                Instruction::GrantPermanentGroupKeywords { filters, keywords }
-                | Instruction::GrantOtherPermanentGroupKeywords { filters, keywords } => {
-                    self.grant_permanent_group_keywords(
-                        &item,
-                        filters,
-                        keywords,
-                        matches!(
-                            instruction,
-                            Instruction::GrantOtherPermanentGroupKeywords { .. }
-                        ),
-                    );
-                }
                 Instruction::GrantCreaturesForIncarnation { filter, keywords }
                 | Instruction::GrantCreaturesRemembering { filter, keywords }
                 | Instruction::GrantCreatureKeywordAbilities { filter, keywords }
@@ -22086,50 +21733,6 @@ impl Game {
                     toughness,
                 } => {
                     self.grow_named_controlled_creatures(item.controller, name, power, toughness);
-                }
-                Instruction::GrowPermanentGroup {
-                    filters,
-                    power,
-                    toughness,
-                } => {
-                    self.grow_permanent_group(
-                        &item,
-                        filters,
-                        None,
-                        Keywords::NONE,
-                        power,
-                        toughness,
-                    );
-                }
-                Instruction::GrowColoredPermanentGroup {
-                    filters,
-                    colors,
-                    power,
-                    toughness,
-                } => {
-                    self.grow_permanent_group(
-                        &item,
-                        filters,
-                        Some(colors),
-                        Keywords::NONE,
-                        power,
-                        toughness,
-                    );
-                }
-                Instruction::GrowKeywordPermanentGroup {
-                    filters,
-                    keywords,
-                    power,
-                    toughness,
-                } => {
-                    self.grow_permanent_group(&item, filters, None, keywords, power, toughness);
-                }
-                Instruction::GrowPermanentGroupScaled {
-                    filters,
-                    exclude_source,
-                    amount,
-                } => {
-                    self.grow_permanent_group_scaled(&item, filters, exclude_source, amount);
                 }
                 Instruction::GrowFilteredScaled {
                     filter,
@@ -22407,55 +22010,6 @@ impl Game {
                 Instruction::PutPowerExcessCounters { filter } => {
                     self.put_power_excess_counters(&item, filter);
                 }
-                Instruction::PutPermanentGroupCounters {
-                    filters,
-                    kind,
-                    amount,
-                }
-                | Instruction::PutOtherPermanentGroupCounters {
-                    filters,
-                    kind,
-                    amount,
-                }
-                | Instruction::PutGroupCountersOnControllerEntrants {
-                    filters,
-                    kind,
-                    amount,
-                } => {
-                    let excluded = match instruction {
-                        Instruction::PutOtherPermanentGroupCounters { .. } => {
-                            item.source.map(|s| s.object)
-                        }
-                        _ => None,
-                    };
-                    let controller_at_entry = matches!(
-                        instruction,
-                        Instruction::PutGroupCountersOnControllerEntrants { .. }
-                    );
-                    let changes = self
-                        .battlefield_group(&item, filters)
-                        .into_iter()
-                        .filter(|&id| {
-                            let object = self.object_ref(id);
-                            Some(object) != excluded
-                                && (!controller_at_entry
-                                    || self.entry_controller_this_turn(object)
-                                        == Some(item.controller))
-                        })
-                        .map(|id| (self.object_ref(id), Counters::of(kind, u64::from(amount))))
-                        .collect();
-                    self.effect_counters(changes, replacements::ResumeMode::Program);
-                }
-                Instruction::RemovePermanentGroupCounters {
-                    filters,
-                    kind,
-                    amount,
-                } => {
-                    for id in self.battlefield_group(&item, filters) {
-                        let removed = u64::from(amount).min(self.counter_count(id, kind));
-                        self.pay_counters(id, &Counters::of(kind, removed));
-                    }
-                }
                 Instruction::PutControlledPermanentCounterBatch(clauses) => {
                     self.put_controlled_permanent_counter_batch(
                         item.controller,
@@ -22479,17 +22033,8 @@ impl Game {
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
-                Instruction::ChangeControlledPermanentGroupCounters { filters, effect }
-                | Instruction::ChangeNewlyEnteredPermanentGroupCounters { filters, effect } => {
-                    self.change_controlled_permanent_group_counters(
-                        item.controller,
-                        filters,
-                        effect,
-                        matches!(
-                            instruction,
-                            Instruction::ChangeNewlyEnteredPermanentGroupCounters { .. }
-                        ),
-                    );
+                Instruction::ChangeControlledPermanentGroupCounters { filters, effect } => {
+                    self.change_controlled_permanent_group_counters(item.controller, filters, effect);
                 }
                 Instruction::DoubleCounterKind { subject, kind } => {
                     let changes = self
@@ -22739,34 +22284,6 @@ impl Game {
                             self.remove_all_counters(id);
                         }
                     }
-                }
-                Instruction::PutCountersOnEnteredCreatures {
-                    players,
-                    kind,
-                    amount,
-                } => {
-                    let changes = self
-                        .player_creature_recipients(players, &item)
-                        .into_iter()
-                        .map(|id| self.object_ref(id))
-                        .filter(|&object| self.entered_this_turn(object))
-                        .map(|object| (object, Counters::of(kind, u64::from(amount))))
-                        .collect();
-                    self.effect_counters(changes, replacements::ResumeMode::Program);
-                }
-                Instruction::PutCountersOnTappedControlledCreatures { kind, amount } => {
-                    let changes = (0..self.state.objects.len())
-                        .map(|id| id as CardId)
-                        .filter(|&id| {
-                            let object = &self.state.objects[id as usize];
-                            object.zone == Zone::Battlefield
-                                && object.controller == item.controller
-                                && object.tapped
-                                && self.current_kinds(id) & 1 != 0
-                        })
-                        .map(|id| (self.object_ref(id), Counters::of(kind, u64::from(amount))))
-                        .collect();
-                    self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
                 Instruction::PutCountersOnTargetGroup {
                     group,

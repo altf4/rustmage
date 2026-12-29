@@ -13,19 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
+            program: &[Instruction::damage_group(
+                &[BattlefieldFilter {
                     without: QUALIFYING,
-                    subtype: None,
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::CREATURE
                 }],
-                players: None,
-                amount: 1,
-            }],
+                AmountValue::Fixed(1),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast {

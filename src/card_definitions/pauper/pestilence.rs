@@ -32,8 +32,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayersAndTheirCreatures {
-            players: PlayerSet::Each,
+        program: &[Instruction::DamageControlled {
+            players: Some(PlayerSet::Each),
+            controllers: PlayerSet::Each,
+            kinds: 1,
             amount: AmountValue::Fixed(1),
         }],
         sorcery: false,

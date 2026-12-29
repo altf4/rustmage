@@ -8,18 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: usize::MAX,
         }),
         &[
-            Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: false,
-            },
+            Instruction::affect_group(
+                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroupEffect::Destroy,
+            ),
             Instruction::Mill(PlayerSet::Targeted, MillAmount::HalfLibraryRoundedDown),
         ],
     ),

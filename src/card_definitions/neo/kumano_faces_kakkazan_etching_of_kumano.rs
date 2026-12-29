@@ -4,9 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayersAndPermanents {
-                players: PlayerSet::Opponent,
-                permanent_controllers: PlayerSet::Opponent,
+            program: &[Instruction::DamageControlled {
+                players: Some(PlayerSet::Opponent),
+                controllers: PlayerSet::Opponent,
                 kinds: 64,
                 amount: AmountValue::Fixed(1),
             }],

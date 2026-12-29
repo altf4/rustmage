@@ -663,10 +663,14 @@ const DISCARD_DAMAGE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayerPermanents {
-            players: PlayerSet::Each,
-            kinds: 1,
-            amount: AmountValue::DiscardedCardManaValue,
+        program: &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::CREATURE],
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::DiscardedCardManaValue,
+                players: None,
+                target_amount: 0,
+            },
         }],
     }],
     ..CardRules::EMPTY

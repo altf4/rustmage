@@ -24,19 +24,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutPermanentGroupCounters {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
+        program: &[Instruction::affect_group(
+            &[BattlefieldFilter {
                 subtype: Some("Soldier"),
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+            BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+            },
+        )],
         guard: ActivationGuard::Always,
         exhaust: false,
         cycling: false,

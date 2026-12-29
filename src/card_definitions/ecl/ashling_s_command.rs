@@ -59,9 +59,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::DamagePlayerCreatures {
-                    players: PlayerSet::Targeted,
-                    amount: 2,
+                Instruction::DamageControlled {
+                    players: None,
+                    controllers: PlayerSet::Targeted,
+                    kinds: 1,
+                    amount: AmountValue::Fixed(2),
                 },
             ],
         },
@@ -114,9 +116,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(0),
                 Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
                 Instruction::SelectGroup(1),
-                Instruction::DamagePlayerCreatures {
-                    players: PlayerSet::Targeted,
-                    amount: 2,
+                Instruction::DamageControlled {
+                    players: None,
+                    controllers: PlayerSet::Targeted,
+                    kinds: 1,
+                    amount: AmountValue::Fixed(2),
                 },
             ],
         },
@@ -154,9 +158,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::DamagePlayerCreatures {
-                    players: PlayerSet::Targeted,
-                    amount: 2,
+                Instruction::DamageControlled {
+                    players: None,
+                    controllers: PlayerSet::Targeted,
+                    kinds: 1,
+                    amount: AmountValue::Fixed(2),
                 },
                 Instruction::SelectGroup(1),
                 Instruction::CreateTokens {

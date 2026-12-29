@@ -6,15 +6,14 @@ use rustmage_core::{cards::*, engine::*};
 const TAP_OPPOSING_LANDS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::TapPermanentGroup(&[BattlefieldFilter {
-            kinds: 2,
-            relation: 1,
-            nonland: false,
-            tapped: None,
-            without: Keywords::NONE,
-            subtype: None,
-            max_mana: u32::MAX,
-        }])],
+        &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter {
+                kinds: 2,
+                ..BattlefieldFilter::OPPONENTS
+            }],
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Tap,
+        }],
     ),
     ..CardRules::EMPTY
 };

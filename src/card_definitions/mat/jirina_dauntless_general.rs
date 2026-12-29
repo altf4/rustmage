@@ -1,11 +1,6 @@
 const HUMANS: &[BattlefieldFilter] = &[BattlefieldFilter {
-    kinds: 0,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
     subtype: Some("Human"),
-    max_mana: u32::MAX,
+    ..BattlefieldFilter::YOURS
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -27,10 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantPermanentGroupKeywords {
-            filters: HUMANS,
-            keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
-        }],
+        program: &[Instruction::affect_group(
+            HUMANS,
+            BattlefieldGroupEffect::Grant(Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE)),
+        )],
         sorcery: false,
         once_per_turn: false,
     }],

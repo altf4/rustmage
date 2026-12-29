@@ -5,15 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
         })),
         &[Instruction::ReturnBattlefield {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: -1,
-                nonland: true,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: 4294967295,
-            }],
+            filters: &[BattlefieldFilter::NONLAND],
             attacking: false,
             players: Some(PlayerSet::Targeted),
         }],

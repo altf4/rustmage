@@ -842,15 +842,7 @@ fn temporary_token_keywords_and_delay_wait_for_as_entry_copy_choices_and_actual_
         effect: Effect::Creature(1, 1),
         extras: &CardExtras {
             entry_copy: Some(EntryCopySpec {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
                 optional: true,
             }),
             ..CardExtras::EMPTY
@@ -1468,15 +1460,7 @@ fn temporary_token_entry_choice_preserves_owned_completion_and_real_recipients_a
         effect: Effect::Creature(1, 1),
         extras: &CardExtras {
             entry_copy: Some(EntryCopySpec {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
                 optional: true,
             }),
             ..CardExtras::EMPTY

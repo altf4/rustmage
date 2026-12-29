@@ -815,6 +815,21 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         ("engine_targeting.rs", "target_clause", "paid_contributor"),
         (
+            "engine_power_up.rs",
+            "entry_controller_this_turn",
+            "entry_controller",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "entry_controller",
+            "exact_reference_row",
+        ),
+        (
+            "engine_battlefield_groups.rs",
+            "affect_battlefield_group",
+            "during_visit",
+        ),
+        (
             "engine_targeting.rs",
             "target_clause",
             "entered_graveyard_from_battlefield",

@@ -7,18 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::GainedLife,
                 skip: 2,
             },
-            Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: 4294967295,
-                }],
-                exile: false,
-            },
+            Instruction::affect_group(
+                &[BattlefieldFilter::CREATURE],
+                BattlefieldGroupEffect::Destroy,
+            ),
             Instruction::Skip(1),
             Instruction::grow_creatures(CreatureSet::ALL, -2, -2),
         ],

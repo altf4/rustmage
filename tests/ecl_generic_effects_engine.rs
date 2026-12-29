@@ -219,9 +219,11 @@ const DAMAGE: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: false,
         })),
-        &[Instruction::DamagePlayerCreatures {
-            players: PlayerSet::Targeted,
-            amount: 2,
+        &[Instruction::DamageControlled {
+            players: None,
+            controllers: PlayerSet::Targeted,
+            kinds: 1,
+            amount: AmountValue::Fixed(2),
         }],
     ),
     ..CardRules::EMPTY

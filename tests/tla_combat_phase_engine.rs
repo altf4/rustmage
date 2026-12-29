@@ -20,7 +20,14 @@ const LAND_COMBAT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::UntapControlledLands,
+            Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter {
+                    kinds: 2,
+                    ..BattlefieldFilter::YOURS
+                }],
+                predicates: &[],
+                effect: BattlefieldGroupEffect::UNTAP,
+            },
             Instruction::AdditionalLandCreatureCombat,
         ],
     ),

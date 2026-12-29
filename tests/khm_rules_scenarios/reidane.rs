@@ -26,12 +26,7 @@ const COPY_LAND_AS_SNOW: CardRules = CardRules {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
                 kinds: 2,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
             optional: true,
         }),
@@ -229,8 +224,10 @@ const SHIELD: CardRules = CardRules {
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayersAndTheirCreatures {
-            players: PlayerSet::Each,
+        &[Instruction::DamageControlled {
+            players: Some(PlayerSet::Each),
+            controllers: PlayerSet::Each,
+            kinds: 1,
             amount: AmountValue::Fixed(3),
         }],
     ),

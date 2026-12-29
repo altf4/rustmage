@@ -199,8 +199,10 @@ const EXILE_CREATURE_CARD: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DEAL_DAMAGE: ActivatedAbility = ActivatedAbility {
-    program: &[Instruction::DamagePlayersAndTheirCreatures {
-        players: PlayerSet::Opponent,
+    program: &[Instruction::DamageControlled {
+        players: Some(PlayerSet::Opponent),
+        controllers: PlayerSet::Opponent,
+        kinds: 1,
         amount: AmountValue::Fixed(1),
     }],
     ..ACTIVATION

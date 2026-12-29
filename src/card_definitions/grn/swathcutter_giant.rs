@@ -4,9 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksDefendingPlayer,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayerCreatures {
-            players: PlayerSet::EventPlayer,
-            amount: 1,
+        program: &[Instruction::DamageControlled {
+            players: None,
+            controllers: PlayerSet::EventPlayer,
+            kinds: 1,
+            amount: AmountValue::Fixed(1),
         }],
     }],
     ..CardRules::EMPTY

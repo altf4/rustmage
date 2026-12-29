@@ -31,19 +31,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         cycling: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutPermanentGroupCounters {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::affect_group(
+            &[BattlefieldFilter::YOUR_CREATURE],
+            BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+            },
+        )],
     }],
     ..CardRules::EMPTY
 };

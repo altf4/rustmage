@@ -11,11 +11,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Deal twice X damage to each creature with flying",
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageCreaturesWithKeyword {
-                keyword: Keywords::FLYING,
-                amount: AmountValue::Multiple {
-                    value: &AmountValue::ChosenX,
-                    factor: 2,
+            program: &[Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::CREATURE],
+                predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Multiple {
+                        value: &AmountValue::ChosenX,
+                        factor: 2,
+                    },
+                    players: None,
+                    target_amount: 0,
                 },
             }],
         },

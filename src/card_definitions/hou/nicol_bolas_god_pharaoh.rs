@@ -72,18 +72,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 1,
+            program: &[Instruction::affect_group(
+                &[BattlefieldFilter {
                     nonland: true,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::OPPONENTS
                 }],
-                exile: true,
-            }],
+                BattlefieldGroupEffect::Exile,
+            )],
             cycling: false,
             exhaust: false,
             sorcery: true,

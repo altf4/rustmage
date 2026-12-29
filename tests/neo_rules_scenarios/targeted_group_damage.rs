@@ -11,9 +11,12 @@ const WAVE: CardRules = CardRules {
                 opponent_only: true,
             }),
         ]),
-        &[Instruction::DamageTargetAndTargetPlayersCreatures {
+        &[Instruction::DamageTargetAndPermanents {
+            target_group: 0,
+            player_group: 1,
             target_amount: 2,
-            creature_amount: 1,
+            permanent_amount: 1,
+            kinds: 1,
             excluded_kinds: 16,
         }],
     ),

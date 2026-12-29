@@ -29,18 +29,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantPermanentGroupKeywords {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
+        program: &[Instruction::affect_group(
+            &[BattlefieldFilter {
                 subtype: Some("Zombie"),
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::ANY
             }],
-            keywords: Keywords::MENACE,
-        }],
+            BattlefieldGroupEffect::Grant(Keywords::MENACE),
+        )],
         cycling: false,
         sorcery: false,
         once_per_turn: false,

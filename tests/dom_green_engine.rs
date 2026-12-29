@@ -100,12 +100,7 @@ const LAND_ANIMATION: CardRules = CardRules {
         &[Instruction::AnimatePermanentGroupUntilNextTurn {
             filters: &[BattlefieldFilter {
                 kinds: 2,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
             creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
             base: (2, 2),

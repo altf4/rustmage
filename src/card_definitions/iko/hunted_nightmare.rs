@@ -9,15 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::CounterDistribution {
                 kind: CounterKind::Deathtouch,
-                filter: BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                },
+                filter: BattlefieldFilter::YOUR_CREATURE,
             },
             players: PlayerSet::Targeted,
             amount: AmountValue::Fixed(1),

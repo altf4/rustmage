@@ -6,17 +6,14 @@ use rustmage_core::{cards::*, engine::*};
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageBattlefieldScaled {
-            filters: &[BattlefieldFilter {
-                kinds: 1 | 64,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            amount: AmountValue::ChosenCostCreaturePower,
+        &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::CREATURE_OR_PLANESWALKER],
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::ChosenCostCreaturePower,
+                players: None,
+                target_amount: 0,
+            },
         }],
     ),
     extras: &CardExtras {

@@ -1,13 +1,5 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const CONTROLLED: BattlefieldFilter = BattlefieldFilter {
-    kinds: 0,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const CONTROLLED: BattlefieldFilter = BattlefieldFilter::YOURS;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -33,8 +25,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutPermanentGroupCounters {
-                filters: &[
+            program: &[Instruction::affect_group(
+                &[
                     BattlefieldFilter {
                         subtype: Some("Scout"),
                         ..CONTROLLED
@@ -48,9 +40,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ..CONTROLLED
                     },
                 ],
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+                BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(1),
+                },
+            )],
         },
     ],
     ..CardRules::EMPTY

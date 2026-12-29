@@ -4,17 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::AffectBattlefieldGroup {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                predicate: &TargetPredicate::HasCounter(CounterKind::PlusOne),
-                effect: BattlefieldGroupEffect::AddCounter(CounterKind::PlusOne),
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
+                predicates: &[TargetPredicate::HasCounter(CounterKind::PlusOne)],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(1),
+                },
             },
         ],
     ),

@@ -15,9 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
                 Instruction::AddMana(ManaProduction::Fixed([1, 1, 0, 1, 1, 0])),
                 Instruction::IfThisAbilityResolutionNumber { number: 3, skip: 1 },
-                Instruction::DamagePlayersAndPermanents {
-                    players: PlayerSet::Opponent,
-                    permanent_controllers: PlayerSet::Opponent,
+                Instruction::DamageControlled {
+                    players: Some(PlayerSet::Opponent),
+                    controllers: PlayerSet::Opponent,
                     kinds: 64,
                     amount: AmountValue::Fixed(4),
                 },

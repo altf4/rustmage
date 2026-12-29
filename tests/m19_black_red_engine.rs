@@ -133,10 +133,13 @@ const TARGET_PLAYER_AND_BOARD_DAMAGE: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Player {
             opponent_only: false,
         })),
-        &[Instruction::DamageTargetPlayerAndTheirCreatures {
-            group: 0,
-            player_amount: 3,
-            creature_amount: 1,
+        &[Instruction::DamageTargetAndPermanents {
+            target_group: 0,
+            player_group: 0,
+            target_amount: 3,
+            permanent_amount: 1,
+            kinds: 1,
+            excluded_kinds: 0,
         }],
     ),
     ..CardRules::EMPTY
@@ -469,19 +472,17 @@ fn creature_spell_power_ranges_dispatch_one_trigger_at_each_committed_boundary()
                     ordinal: None,
                 },
                 targets: TargetPlan::NONE,
-                program: &[Instruction::DamageBattlefieldAndTargets {
+                program: &[Instruction::AffectBattlefieldGroup {
                     filters: &[BattlefieldFilter {
                         kinds: 1 | PLANESWALKER_KIND,
-                        relation: 1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
+                        ..BattlefieldFilter::OPPONENTS
                     }],
-                    players: Some(PlayerSet::Opponent),
-                    amount: 4,
-                    target_amount: 0,
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::Damage {
+                        amount: AmountValue::Fixed(4),
+                        players: Some(PlayerSet::Opponent),
+                        target_amount: 0,
+                    },
                 }],
             },
         ],

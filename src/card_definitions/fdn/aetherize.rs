@@ -3,15 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
         &[Instruction::ReturnBattlefield {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: 4294967295,
-            }],
+            filters: &[BattlefieldFilter::CREATURE],
             attacking: true,
             players: None,
         }],

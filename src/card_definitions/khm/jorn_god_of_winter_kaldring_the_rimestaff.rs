@@ -7,7 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapControlledSnowPermanents],
+        program: &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::YOURS],
+            predicates: &[TargetPredicate::Snow],
+            effect: BattlefieldGroupEffect::UNTAP,
+        }],
     }],
     ..CardRules::EMPTY
 };

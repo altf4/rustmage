@@ -491,12 +491,7 @@ fn a_retained_late_choice_replays_its_concrete_output_and_quality_exactly_once()
             entry_copy: Some(EntryCopySpec {
                 filters: &[BattlefieldFilter {
                     kinds: 17,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
                 optional: true,
             }),

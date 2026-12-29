@@ -28,12 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::AnimatePermanentGroup {
                 filters: &[BattlefieldFilter {
                     kinds: 16,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
                 spec: AnimationSpec {
                     artifact: true,

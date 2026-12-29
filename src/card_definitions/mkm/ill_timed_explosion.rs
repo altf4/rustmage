@@ -18,11 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayerPermanents {
-            players: PlayerSet::Each,
-            kinds: 1,
-            amount: AmountValue::DiscardedCardManaValue,
-        }],
+        program: &[Instruction::damage_group(
+            &[BattlefieldFilter::CREATURE],
+            AmountValue::DiscardedCardManaValue,
+        )],
     }],
     ..CardRules::EMPTY
 };

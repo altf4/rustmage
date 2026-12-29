@@ -27,19 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power: Some(4),
                 toughness: Some(4),
             },
-            Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: None,
-                amount: 3,
-            },
+            Instruction::damage_group(&[BattlefieldFilter::CREATURE], AmountValue::Fixed(3)),
         ],
     ),
     ..CardRules::EMPTY

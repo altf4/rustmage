@@ -1,13 +1,5 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const CONTROLLED_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter {
-    kinds: 1,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-}];
+const CONTROLLED_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter::YOUR_CREATURE];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 10),
@@ -15,11 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfTurnedFaceUp,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GrantPermanentGroupKeywords {
-                filters: CONTROLLED_CREATURES,
-                keywords: Keywords::HEXPROOF,
-            },
-            Instruction::UntapPermanentGroup(CONTROLLED_CREATURES),
+            Instruction::affect_group(
+                CONTROLLED_CREATURES,
+                BattlefieldGroupEffect::Grant(Keywords::HEXPROOF),
+            ),
+            Instruction::affect_group(CONTROLLED_CREATURES, BattlefieldGroupEffect::UNTAP),
         ],
     }],
     extras: &CardExtras {

@@ -22,7 +22,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cycling: false,
         exhaust: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapControlledLands],
+        program: &[Instruction::affect_group(
+            &[BattlefieldFilter {
+                kinds: 2,
+                ..BattlefieldFilter::YOURS
+            }],
+            BattlefieldGroupEffect::UNTAP,
+        )],
     }],
     ..CardRules::EMPTY
 };

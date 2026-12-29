@@ -8,15 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapPermanentGroup(&[BattlefieldFilter {
-            kinds: 0,
-            relation: 0,
-            nonland: true,
-            tapped: None,
-            without: Keywords::NONE,
-            subtype: None,
-            max_mana: u32::MAX,
-        }])],
+        program: &[Instruction::affect_group(
+            &[BattlefieldFilter {
+                nonland: true,
+                ..BattlefieldFilter::YOURS
+            }],
+            BattlefieldGroupEffect::UNTAP,
+        )],
     }],
     ..CardRules::EMPTY
 };

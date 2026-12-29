@@ -3,19 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::NONE),
         &[
-            Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
+            Instruction::affect_group(
+                &[BattlefieldFilter {
                     kinds: 33,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: 4294967295,
+                    ..BattlefieldFilter::ANY
                 }],
-                exile: false,
-            },
-            Instruction::DrawMoved,
+                BattlefieldGroupEffect::Destroy,
+            ),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     triggers: &[],

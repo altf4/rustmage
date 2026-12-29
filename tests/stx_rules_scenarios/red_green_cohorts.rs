@@ -15,18 +15,13 @@ const OTHERS: CardRules = CardRules {
 const ENTERED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::PutGroupCountersOnControllerEntrants {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            kind: CounterKind::PlusOne,
-            amount: 1,
+        &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::CREATURE],
+            predicates: &[TargetPredicate::EnteredUnderYourControlThisTurn],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+            },
         }],
     ),
     ..CardRules::EMPTY

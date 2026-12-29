@@ -8,19 +8,13 @@ use rustmage_core::{cards::*, engine::*};
 const COUNTERS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::PutPermanentCountersWithColors {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            colors: 0,
-            kind: CounterKind::PlusOne,
-            amount: AmountValue::Fixed(1),
+        &[Instruction::AffectBattlefieldGroup {
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
+            predicates: &[TargetPredicate::ColorCount(ColorCount::Exactly(0))],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+            },
         }],
     ),
     ..CardRules::EMPTY

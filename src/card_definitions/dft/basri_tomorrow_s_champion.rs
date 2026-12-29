@@ -42,18 +42,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantPermanentGroupKeywords {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
+        program: &[Instruction::affect_group(
+            &[BattlefieldFilter {
                 subtype: Some("Cat"),
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
-            keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
-        }],
+            BattlefieldGroupEffect::Grant(Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE)),
+        )],
     }],
     ..CardRules::EMPTY
 };

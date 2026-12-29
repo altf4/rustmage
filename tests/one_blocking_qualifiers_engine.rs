@@ -19,9 +19,14 @@ const BLOCK_PROHIBITION: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DamagePlayerCreatures {
-                players: PlayerSet::Opponent,
-                amount: 1,
+            Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::OPPOSING_CREATURE],
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(1),
+                    players: None,
+                    target_amount: 0,
+                },
             },
             Instruction::ProhibitBlocksThisTurn(PlayerSet::Opponent),
         ],

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 artifact_enchantment_or_token: true,
                 ..SacrificeFilter::ANY
             }),
-            Instruction::DrawMoved,
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     }],
     ..CardRules::EMPTY

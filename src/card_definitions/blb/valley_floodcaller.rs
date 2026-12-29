@@ -1,12 +1,4 @@
-const CONTROLLED: BattlefieldFilter = BattlefieldFilter {
-    kinds: 0,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const CONTROLLED: BattlefieldFilter = BattlefieldFilter::YOURS;
 const VALLEY: &[BattlefieldFilter] = &[
     BattlefieldFilter {
         subtype: Some("Bird"),
@@ -37,12 +29,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GrowPermanentGroup {
-                filters: VALLEY,
-                power: 1,
-                toughness: 1,
-            },
-            Instruction::UntapPermanentGroup(VALLEY),
+            Instruction::affect_group(
+                VALLEY,
+                BattlefieldGroupEffect::Grow {
+                    power: 1,
+                    toughness: 1,
+                    amount: AmountValue::Fixed(1),
+                },
+            ),
+            Instruction::affect_group(VALLEY, BattlefieldGroupEffect::UNTAP),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

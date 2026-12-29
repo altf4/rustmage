@@ -8,15 +8,7 @@ fn akh_embalmed_entry_copy_replays_creation_origin_and_copiable_exceptions() {
         effect: Effect::Creature(0, 0),
         extras: &CardExtras {
             entry_copy: Some(EntryCopySpec {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
+                filters: &[BattlefieldFilter::CREATURE],
                 optional: true,
             }),
             entry_copy_options: Some(&EntryCopyOptions {

@@ -20,19 +20,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutPermanentCountersWithAnyColor {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                colors: 1,
-                kind: CounterKind::PlusOne,
-                amount: AmountValue::Fixed(1),
+            program: &[Instruction::AffectBattlefieldGroup {
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
+                predicates: &[TargetPredicate::Colors(1)],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(1),
+                },
             }],
         },
     ],

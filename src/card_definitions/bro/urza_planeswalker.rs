@@ -83,30 +83,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GrantPermanentGroupKeywords {
-                    filters: &[BattlefieldFilter {
+                Instruction::affect_group(
+                    &[BattlefieldFilter {
                         kinds: 80,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
+                        ..BattlefieldFilter::YOURS
                     }],
-                    keywords: Keywords::INDESTRUCTIBLE,
-                },
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 0,
-                        relation: -1,
-                        nonland: true,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: false,
-                },
+                    BattlefieldGroupEffect::Grant(Keywords::INDESTRUCTIBLE),
+                ),
+                Instruction::affect_group(
+                    &[BattlefieldFilter::NONLAND],
+                    BattlefieldGroupEffect::Destroy,
+                ),
             ],
             sorcery: true,
             once_per_turn: false,
