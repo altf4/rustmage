@@ -18,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[TriggeredAbility::on_departure(
-        DepartureRule {
-            kinds: LAND_KIND,
-            subject: DepartureSubject::AttachedToSource,
-            ..DepartureRule::DIES
-        },
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
         &[Instruction::ReturnEventCardToHand],
     )],
     ..CardRules::EMPTY

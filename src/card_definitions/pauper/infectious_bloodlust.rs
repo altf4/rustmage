@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility::on_departure(
-        DepartureRule::ATTACHED_CREATURE_DIES,
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
         &[
             Instruction::may(1),
             Instruction::search(SearchSpec::reveal_to_hand(

@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         relation: CastRelation::Any,
     }),
     triggers: &[TriggeredAbility::on_departure(
-        DepartureRule {
-            kinds: ARTIFACT_KIND,
-            subject: DepartureSubject::AttachedToSource,
-            ..DepartureRule::DIES
-        },
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
         &[Instruction::gain_life(6)],
     )],
 

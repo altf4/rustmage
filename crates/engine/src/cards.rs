@@ -14813,7 +14813,14 @@ impl DepartureRule {
         relation: CastRelation::Opponent,
         ..Self::CREATURE_DIES
     };
-    pub const ATTACHED_CREATURE_DIES: Self = Self {
+    /// CR 303.4m and 700.4. An Aura refers to its exact host, even if
+    /// a type change made the attachment illegal during resolution.
+    pub const ENCHANTED_PERMANENT_DIES: Self = Self {
+        subject: DepartureSubject::AttachedToSource,
+        ..Self::DIES
+    };
+    /// CR 301.5a and 301.5f. “Equipped creature” requires a creature.
+    pub const EQUIPPED_CREATURE_DIES: Self = Self {
         subject: DepartureSubject::AttachedToSource,
         ..Self::CREATURE_DIES
     };

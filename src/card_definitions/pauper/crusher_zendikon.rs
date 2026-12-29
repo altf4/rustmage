@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::LAND)),
     aura: Some(AuraSpec::LAND),
     triggers: &[TriggeredAbility::on_departure(
-        DepartureRule {
-            kinds: LAND_KIND,
-            subject: DepartureSubject::AttachedToSource,
-            ..DepartureRule::DIES
-        },
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
         &[Instruction::ReturnEventCardToHand],
     )],
     static_groups: &[StaticAbilityGroup {

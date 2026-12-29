@@ -283,6 +283,46 @@ fn only_players_accepting_raphaels_technique_discard_and_draw() {
 }
 
 #[test]
+fn raphaels_technique_finishes_redirected_entries_before_an_interrupted_draw() {
+    let p = Player::P0;
+    let q = p.other();
+    let mut g = scenario(p);
+    put(&mut g, p, "God-Eternal Kefnet", Zone::Battlefield);
+    let top = put(&mut g, p, "Opt", Zone::Library);
+    let own = put(&mut g, p, "Shock", Zone::Hand);
+    let first = put(&mut g, q, "Wilt-Leaf Liege", Zone::Hand);
+    let second = put(&mut g, q, "Wilt-Leaf Liege", Zone::Hand);
+    spell(&mut g, p, "Raphael's Technique", None);
+    advance(&mut g, |g| g.observe(p).optional_wheel_choices.is_some());
+    act(&mut g, Action::ChooseOptional { accept: true });
+    act(&mut g, Action::ChooseOptional { accept: true });
+    act(&mut g, Action::Discard { card: own });
+    act(&mut g, Action::Discard { card: first });
+    checked(&mut g, Action::Discard { card: second });
+
+    // The Lieges enter together. Neither player draws until their order is set.
+    assert_eq!(g.actor(), Some(q));
+    assert_eq!(g.object_view(own).zone, Zone::Hand);
+    assert_eq!(g.object_view(top).zone, Zone::Library);
+    let object = g.object_ref(second);
+    checked(&mut g, Action::ChooseEntryTimestamp { object });
+    assert!(g.on_battlefield(first) && g.on_battlefield(second));
+    assert_eq!(g.object_view(own).zone, Zone::Graveyard);
+    assert_eq!(g.observe(p).first_draw_reveal.unwrap().object.card, top);
+    assert!(g.observe(q).first_draw_reveal.is_none());
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 1);
+    assert_eq!(g.state.players[q.index()].cards_drawn_this_turn, 0);
+    checked(&mut g, Action::DeclineDrawnCardReveal);
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].cards_discarded_this_turn, 1);
+    assert_eq!(g.state.players[q.index()].cards_discarded_this_turn, 2);
+    for player in [p, q] {
+        assert_eq!(g.state.players[player.index()].cards_drawn_this_turn, 7);
+        assert_eq!(g.hand_count(player), 7);
+    }
+}
+
+#[test]
 fn tmt_north_wind_single_outside_wish_keeps_the_new_hand_card_private() {
     for p in [Player::P0, Player::P1] {
         for admit in [false, true] {

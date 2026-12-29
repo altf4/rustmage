@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::YOUR_CREATURE)),
     aura: Some(AuraSpec::YOUR_CREATURE),
     triggers: &[TriggeredAbility::on_departure(
-        DepartureRule::ATTACHED_CREATURE_DIES,
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
         &[
             Instruction::Mill(
                 PlayerSet::Controller,

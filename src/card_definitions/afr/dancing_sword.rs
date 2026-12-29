@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility::on_departure(
-            DepartureRule::ATTACHED_CREATURE_DIES,
+            DepartureRule::EQUIPPED_CREATURE_DIES,
             &[
                 Instruction::may(2),
                 Instruction::ChangeForm {

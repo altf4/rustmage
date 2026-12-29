@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH,
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility::on_departure(
-        DepartureRule::ATTACHED_CREATURE_DIES,
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
         &[Instruction::create_tokens(Card(5302), 2)],
     )],
     static_groups: &[StaticAbilityGroup {

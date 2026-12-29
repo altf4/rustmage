@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         ),
         TriggeredAbility::on_departure(
-            DepartureRule::ATTACHED_CREATURE_DIES,
+            DepartureRule::ENCHANTED_PERMANENT_DIES,
             &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Amount(AmountValue::DeathEventPower),
                 LibrarySelectionSpec {

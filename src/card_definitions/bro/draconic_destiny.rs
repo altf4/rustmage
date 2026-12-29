@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::grow(Subject::Source, 1, 0)],
     )],
     triggers: &[TriggeredAbility::on_departure(
-        DepartureRule::ATTACHED_CREATURE_DIES,
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
         &[Instruction::ReturnSourceFromFirstPublicZoneToHand],
     )],
     static_groups: &[StaticAbilityGroup {

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::attachment_stats(1, 1)],
     }],
     triggers: &[TriggeredAbility::on_departure(
-        DepartureRule::ATTACHED_CREATURE_DIES,
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
         &[Instruction::ReturnEventCardToHand],
     )],
     ..CardRules::EMPTY

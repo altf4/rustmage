@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::on_departure(
-        DepartureRule::ATTACHED_CREATURE_DIES,
+        DepartureRule::EQUIPPED_CREATURE_DIES,
         &[Instruction::ExileGraveyardArrival {
             from: TriggerObject::Event,
             result: ArrivalExile::Link,

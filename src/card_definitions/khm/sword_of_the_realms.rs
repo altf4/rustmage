@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[TriggeredAbility::on_departure(
-        DepartureRule::ATTACHED_CREATURE_DIES,
+        DepartureRule::EQUIPPED_CREATURE_DIES,
         &[Instruction::ReturnEventCardToHand],
     )],
     activated: &[ActivatedAbility::equip(ManaCost::with_symbols(

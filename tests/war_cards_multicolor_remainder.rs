@@ -77,15 +77,111 @@ fn walker(game: &mut Game, player: Player, name: &str, loyalty: u64) -> CardId {
     card
 }
 
+fn announce_casualties(game: &mut Game, mode: u16, targets: &[CardId]) {
+    announce_modal(game, "Casualties of War", mode);
+    for &id in targets {
+        pick(game, Target::Card(id));
+    }
+    complete_payment(game);
+}
+
+fn enchanted_forest(name: &str) -> (Game, CardId, CardId, CardId) {
+    let mut game = scenario(P);
+    let land = put(&mut game, P, "Forest", Zone::Battlefield);
+    let wind = cast_named(&mut game, "Wind Zendikon", Some(Target::Card(land)));
+    settle(&mut game);
+    let aura = cast_named(&mut game, name, Some(Target::Card(land)));
+    settle(&mut game);
+    assert_eq!(game.object_view(land).kinds, LAND_KIND | CREATURE_KIND);
+    (game, land, wind, aura)
+}
+
+#[test]
+fn casualties_of_war_checks_the_enchanted_object_between_modes() {
+    let (mut base, land, wind, guide) = enchanted_forest("Elephant Guide");
+    let staff = put(&mut base, P, "Sylvok Lifestaff", Zone::Battlefield);
+    activate(&mut base, staff, 0);
+    pick(&mut base, Target::Card(land));
+    complete_payment(&mut base);
+    settle(&mut base);
+    assert_eq!(
+        base.state.objects[staff as usize].attached_to,
+        Some(base.object_ref(land))
+    );
+
+    // Destroy just the land, or destroy its animator immediately before it.
+    // State-based actions do not detach either observer between modes.
+    for (mode, targets, zone, life) in [
+        (3, &[land][..], Zone::Hand, 23),
+        (12, &[wind, land][..], Zone::Graveyard, 20),
+    ] {
+        let mut g = base.clone();
+        announce_casualties(&mut g, mode, targets);
+        finish_triggers(&mut g);
+        assert_eq!(g.object_view(land).zone, zone);
+        assert_eq!(g.object_view(guide).zone, Zone::Graveyard);
+        assert_eq!(g.state.players[0].life, life);
+        assert_eq!(g.controlled_token_ids(P).count(), 1, "mode {mode}");
+        let elephant = g.controlled_token_ids(P).next().unwrap();
+        assert!(g.has_subtype(elephant, "Elephant"));
+    }
+}
+
+#[test]
+fn casualties_of_war_does_not_recheck_enchant_artifact_on_departure() {
+    let mut g = scenario(P);
+    let mycosynth = put(&mut g, P, "Encroaching Mycosynth", Zone::Battlefield);
+    let bear = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    cast_named(&mut g, "Viridian Harvest", Some(Target::Card(bear)));
+    settle(&mut g);
+    assert_ne!(g.object_view(bear).kinds & ARTIFACT_KIND, 0);
+
+    announce_casualties(&mut g, 5, &[mycosynth, bear]);
+    settle(&mut g);
+    assert_eq!(g.object_view(bear).zone, Zone::Graveyard);
+    assert_eq!(g.state.players[0].life, 26);
+}
+
+#[test]
+fn casualties_of_war_does_not_recheck_enchant_land_on_departure() {
+    let mut g = scenario(P);
+    let ashaya = put(&mut g, P, "Ashaya, Soul of the Wild", Zone::Battlefield);
+    let guardian = put(&mut g, P, "Grim Guardian", Zone::Battlefield);
+    cast_named(&mut g, "Wind Zendikon", Some(Target::Card(guardian)));
+    settle(&mut g);
+    assert_ne!(g.object_view(guardian).kinds & LAND_KIND, 0);
+
+    announce_casualties(&mut g, 9, &[ashaya, guardian]);
+    settle(&mut g);
+    assert_eq!(g.object_view(ashaya).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(guardian).zone, Zone::Hand);
+}
+
+#[test]
+fn casualties_of_war_distinguishes_returning_the_aura_and_its_host() {
+    for (name, host_zone, aura_zone) in [
+        ("Angelic Destiny", Zone::Graveyard, Zone::Hand),
+        ("Demonic Vigor", Zone::Hand, Zone::Graveyard),
+        ("Ferocity of the Hunt", Zone::Battlefield, Zone::Graveyard),
+    ] {
+        let (mut g, land, wind, aura) = enchanted_forest(name);
+        announce_casualties(&mut g, 12, &[wind, land]);
+        settle(&mut g);
+        assert_eq!(g.object_view(land).zone, host_zone, "{name}");
+        assert_eq!(g.object_view(aura).zone, aura_zone, "{name}");
+        if host_zone == Zone::Battlefield {
+            assert_eq!(g.object_view(land).kinds, LAND_KIND);
+            assert!(g.object_view(land).tapped);
+        }
+    }
+}
+
 #[test]
 fn casualties_of_war_resolves_the_other_modes_when_one_target_leaves() {
     let mut game = scenario(P);
     let artifact = put(&mut game, Q, "Short Bow", Zone::Battlefield);
     let creature = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
-    announce_modal(&mut game, "Casualties of War", 5);
-    pick(&mut game, Target::Card(artifact));
-    pick(&mut game, Target::Card(creature));
-    complete_payment(&mut game);
+    announce_casualties(&mut game, 5, &[artifact, creature]);
     game.move_object(artifact, Zone::Exile);
     settle(&mut game);
     assert_eq!(game.object_view(artifact).zone, Zone::Exile);

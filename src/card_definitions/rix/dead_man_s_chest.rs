@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         relation: CastRelation::Opponent,
     }),
     triggers: &[TriggeredAbility::on_departure(
-        DepartureRule::ATTACHED_CREATURE_DIES,
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
         &[Instruction::ExileTopLibrary {
             players: PlayerSet::DepartureOwner,
             amount: AmountValue::DeathEventPower,

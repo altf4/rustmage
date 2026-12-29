@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule::ATTACHED_CREATURE_DIES),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule::EQUIPPED_CREATURE_DIES),
         targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::AttachSource],
     }],

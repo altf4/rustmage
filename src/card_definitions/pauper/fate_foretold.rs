@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::enters(&[Instruction::draw(1)]),
         TriggeredAbility::on_departure(
-            DepartureRule::ATTACHED_CREATURE_DIES,
+            DepartureRule::ENCHANTED_PERMANENT_DIES,
             &[Instruction::Draw(
                 PlayerSet::EventPlayer,
                 AmountValue::Fixed(1),

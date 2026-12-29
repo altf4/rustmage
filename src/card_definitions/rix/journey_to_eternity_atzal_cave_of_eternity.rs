@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras::TRANSFORMING,
     aura: Some(AuraSpec::YOUR_CREATURE),
     triggers: &[TriggeredAbility::on_departure(
-        DepartureRule::ATTACHED_CREATURE_DIES,
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
         &[
             Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL),
             Instruction::ReturnDepartedSourceTransformedUnderControl,
