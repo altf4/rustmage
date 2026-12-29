@@ -4,10 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentTapMana {
-            kinds: 1,
-            production: ManaProduction::Fixed([0, 0, 0, 0, 2, 0]),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::Controlled(1),
+            ManaProduction::Fixed([0, 0, 0, 0, 2, 0]),
+        )],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,

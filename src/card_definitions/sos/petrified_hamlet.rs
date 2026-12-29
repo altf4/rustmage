@@ -9,10 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::LandMana {
-            recipients: LandManaRecipients::SourceChosenName,
-            production: ManaProduction::Fixed([0, 0, 0, 0, 0, 1]),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::NamedLands,
+            ManaProduction::Fixed([0, 0, 0, 0, 0, 1]),
+        )],
     }],
     activated: &[ActivatedAbility::TAP_COLORLESS],
     extras: &CardExtras {

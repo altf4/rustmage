@@ -45,10 +45,10 @@ const ARTIFACT_MANA: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentTapMana {
-            kinds: 16,
-            production: NONHAND,
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::Controlled(16),
+            NONHAND,
+        )],
     },
 ];
 const PROVIDER: CardRules = CardRules {
@@ -518,10 +518,10 @@ const RECIPIENT_COLOR_MANA: ManaProduction = ManaProduction::Tagged {
 const RECIPIENT_COLOR_GRANTS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::ControlledPermanentTapMana {
-        kinds: 1,
-        production: RECIPIENT_COLOR_MANA,
-    }],
+    fragments: &[StaticAbilityFragment::tap_mana(
+        ManaRecipients::Controlled(1),
+        RECIPIENT_COLOR_MANA,
+    )],
 }];
 const MILL_RETRIEVER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

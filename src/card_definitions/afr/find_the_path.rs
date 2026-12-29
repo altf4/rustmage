@@ -12,7 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentLandMana(
+        fragments: &[StaticAbilityFragment::attached_mana(
+            2,
             ManaProduction::Fixed([0, 0, 0, 0, 2, 0]),
         )],
     }],

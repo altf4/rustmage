@@ -7,13 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::KeywordGrant(VIGILANCE),
-            StaticAbilityFragment::ControlledPermanentTapMana {
-                kinds: 1,
-                production: ManaProduction::Tagged {
+            StaticAbilityFragment::tap_mana(
+                ManaRecipients::Controlled(1),
+                ManaProduction::Tagged {
                     production: &ManaProduction::any_color(1),
                     quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),
                 },
-            },
+            ),
         ],
     }],
     triggers: &[TriggeredAbility {

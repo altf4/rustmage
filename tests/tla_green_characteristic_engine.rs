@@ -70,11 +70,13 @@ const GUIDE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledKindOrSubtypeTapMana {
-            kinds: 2,
-            subtype: "Ally",
-            production: ManaProduction::any_color(1),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::ControlledKindOrSubtype {
+                kinds: 2,
+                subtype: "Ally",
+            },
+            ManaProduction::any_color(1),
+        )],
     }],
     ..CardRules::EMPTY
 };

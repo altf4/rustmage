@@ -109,13 +109,13 @@ const LAND_MANA_ROOM: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::LandMana {
-            recipients: LandManaRecipients::YouControl,
-            production: ManaProduction::Choice {
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::Controlled(2),
+            ManaProduction::Choice {
                 mask: 31,
                 amount: 1,
             },
-        }],
+        )],
     }],
     extras: &CardExtras {
         room: Some(&RoomSpec {

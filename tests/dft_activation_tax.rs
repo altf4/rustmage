@@ -325,7 +325,8 @@ fn a_granted_mana_packet_keeps_quality_and_cost_after_its_provider_leaves_while_
     const GRANTS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentMana(
+        fragments: &[StaticAbilityFragment::attached_mana(
+            0,
             ManaProduction::Tagged {
                 production: &ManaProduction::Fixed([8, 0, 0, 0, 0, 0]),
                 quality: &ManaQuality {

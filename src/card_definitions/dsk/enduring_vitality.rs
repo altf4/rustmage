@@ -5,10 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentTapMana {
-            kinds: 1,
-            production: ManaProduction::any_color(1),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::Controlled(1),
+            ManaProduction::any_color(1),
+        )],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {

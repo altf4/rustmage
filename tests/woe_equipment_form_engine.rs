@@ -75,10 +75,10 @@ const MANA_GRANT: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentTapMana {
-            kinds: 16 | 32,
-            production: ManaProduction::Fixed(GREEN),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::Controlled(16 | 32),
+            ManaProduction::Fixed(GREEN),
+        )],
     }],
     ..CardRules::EMPTY
 };

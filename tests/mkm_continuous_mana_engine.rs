@@ -220,13 +220,13 @@ const CREATURE_TOKEN_MANA: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledTokenTapMana {
-            kinds: 1,
-            production: ManaProduction::Choice {
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::ControlledTokens(1),
+            ManaProduction::Choice {
                 mask: 31,
                 amount: 1,
             },
-        }],
+        )],
     }],
     ..CardRules::EMPTY
 };

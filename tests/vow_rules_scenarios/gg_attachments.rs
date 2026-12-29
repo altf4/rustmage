@@ -6,7 +6,8 @@ const MANA: [u32; 6] = [0, 0, 0, 0, 2, 0];
 const GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::AttachmentLandMana(
+    fragments: &[StaticAbilityFragment::attached_mana(
+        2,
         ManaProduction::Fixed(MANA),
     )],
 }];

@@ -1027,44 +1027,7 @@ impl<'g> FundingState<'g> {
                     .map(move |fragment| (card, fragment))
             })
             .filter_map(|(card, fragment)| match *fragment {
-                crate::cards::StaticAbilityFragment::LandMana { production, .. }
-                | crate::cards::StaticAbilityFragment::ControlledPermanentTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::SourceConditionalTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::ConditionalControlledPermanentTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::ControlledTokenTapMana {
-                    production, ..
-                }
-                | crate::cards::StaticAbilityFragment::ControlledCounteredCreatureTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::ControlledKindOrSubtypeTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::ControlledKindAndSubtypeTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(
-                    production,
-                )
-                | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(
-                    production,
-                ) => Some(production),
+                crate::cards::StaticAbilityFragment::TapMana { production, .. } => Some(production),
                 fragment => fragment
                     .controlled_subtype_mana_template(card, true)
                     .and_then(|(_, slot)| card.activation(slot).mana_production()),
@@ -4161,21 +4124,11 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::ChosenBasicLandType
                         | StaticAbilityFragment::ChosenBasicLandTypeInAddition => false,
                         StaticAbilityFragment::AttachmentManaBonus(_)
-                        | StaticAbilityFragment::AttachmentSacrificeMana(_) => {
+                        | StaticAbilityFragment::AttachmentMana{sacrifice:true,..} => {
                             !self.attached_to_opposing_permanent(id)
                         }
-                        StaticAbilityFragment::LandMana { .. }
-                        | StaticAbilityFragment::ControlledPermanentTapMana { .. }
-                        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-                        | StaticAbilityFragment::ControlledTokenTapMana { .. }
-                        | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                        | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
-                        | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-                        | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
-                        | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
-                        | StaticAbilityFragment::AttachmentMana(_)
-                        | StaticAbilityFragment::AttachmentCreatureMana(_)
-                        | StaticAbilityFragment::AttachmentLandMana(_) => false,
+                        StaticAbilityFragment::TapMana{ condition: None, .. }
+                        | StaticAbilityFragment::AttachmentMana{..} => false,
                         _ => true,
                     }
                 }))
@@ -4554,21 +4507,9 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
                                         | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                                         | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
-                                        | StaticAbilityFragment::AttachmentMana(_)
+                                        | StaticAbilityFragment::AttachmentMana{..}
                                         | StaticAbilityFragment::AttachmentManaActivation(_)
-                                        | StaticAbilityFragment::AttachmentCreatureMana(_)
-                                        | StaticAbilityFragment::AttachmentLandMana(_)
-                                        | StaticAbilityFragment::AttachmentSacrificeMana(_)
-                                        | StaticAbilityFragment::LandMana { .. }
-                                        | StaticAbilityFragment::ControlledPermanentTapMana { .. }
-                                        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-                                        | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
-                                        | StaticAbilityFragment::SourceConditionalTapMana { .. }
-                                        | StaticAbilityFragment::ControlledTokenTapMana { .. }
-                                        | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                                        | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-                                        | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
-                                        | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
+                                        | StaticAbilityFragment::TapMana{..}
                                         | StaticAbilityFragment::SpendAnyColorForCreatureActivations
                                         | StaticAbilityFragment::SpendManaAsAnyColor
                                 ) || fragment.controlled_subtype_mana_template(card, true).is_some()
@@ -4884,9 +4825,14 @@ impl<'g> FundingState<'g> {
                     && source.card.static_fragments().any(|fragment| {
                         matches!(
                             fragment,
-                            StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
-                                | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-                                | StaticAbilityFragment::SourceConditionalTapMana { .. }
+                            StaticAbilityFragment::TapMana {
+                                condition: Some(_),
+                                ..
+                            } | StaticAbilityFragment::TapMana {
+                                recipients:
+                                    crate::cards::ManaRecipients::ControlledCreaturesWithCounter(_),
+                                ..
+                            }
                         )
                     })
             })
@@ -7916,8 +7862,10 @@ impl FundingState<'_> {
                         || card.static_fragments().any(|fragment| {
                             matches!(
                                 fragment,
-                                StaticAbilityFragment::AttachmentSacrificeMana(_)
-                                    | StaticAbilityFragment::AttachmentManaActivation(_)
+                                StaticAbilityFragment::AttachmentMana {
+                                    sacrifice: true,
+                                    ..
+                                } | StaticAbilityFragment::AttachmentManaActivation(_)
                             )
                         }))
             {

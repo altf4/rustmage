@@ -16,8 +16,8 @@ pub mod ability_layers;
 pub use ability_layers::{
     AbilityLayer, ActivationReductionAmount, AdditionalTriggerScope, AnimationCreatureTypes,
     AnimationDuration, AnimationSpec, AttachedCharacteristics, CharacteristicAddition,
-    CreatureSubtypeGrant, LandManaRecipients, PermanentForm, SourceCreatureForm,
-    StaticAbilityFragment, StaticAbilityGroup, UntapRestriction,
+    CreatureSubtypeGrant, ManaRecipients, PermanentForm, SourceCreatureForm, StaticAbilityFragment,
+    StaticAbilityGroup, UntapRestriction,
 };
 
 #[doc(hidden)]

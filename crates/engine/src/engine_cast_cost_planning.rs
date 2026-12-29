@@ -915,11 +915,13 @@ impl FundingState<'_> {
                                 _,
                                 crate::cards::ReplacementSpec::DoubleControlledChosenTypeDamage,
                             ) => false,
-                            AttachmentMana(production)
+                            AttachmentMana{ kinds:0,sacrifice:false, production }
                             | AttachmentManaBonus(production)
-                            | LandMana { production, .. }
-                            | OtherControlledLegendaryCreatureTapMana(production)
-                            | OtherControlledPermanentTapMana(production) => {
+                            | TapMana {recipients:crate::cards::ManaRecipients::Controlled(2)
+                                | crate::cards::ManaRecipients::NamedLands
+                                | crate::cards::ManaRecipients::OpposingNamedLands
+                                | crate::cards::ManaRecipients::OtherControlledLegendaryCreatures
+                                | crate::cards::ManaRecipients::OtherControlled, condition:None,production} => {
                                 !read_only_output(production)
                             }
                             _ => true,
@@ -2577,32 +2579,26 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             if resource.object.zone != Zone::Battlefield {
                 continue;
             }
-            if card.static_fragments()
-                    .any(|f| {
-                        !matches!(
-                            f,
-                            crate::cards::StaticAbilityFragment::Changeling
-                                | crate::cards::StaticAbilityFragment::AttachmentStats(_)
-                                | crate::cards::StaticAbilityFragment::AttachmentKeywords(_)
-                                | crate::cards::StaticAbilityFragment::AttachmentTrigger(_)
-                                | crate::cards::StaticAbilityFragment::SpellImprovise(_)
-                                | crate::cards::StaticAbilityFragment::LandMana { .. }
-                                | crate::cards::StaticAbilityFragment::ControlledPermanentTapMana { .. }
-                                | crate::cards::StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-                                | crate::cards::StaticAbilityFragment::ControlledTokenTapMana { .. }
-                                | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                                | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-                        | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
-                        | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_)
-                                | crate::cards::StaticAbilityFragment::NoMaximumHandSize
-                                | crate::cards::StaticAbilityFragment::PlayersNoMaximumHandSize
-                                | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
-                                | crate::cards::StaticAbilityFragment::AdjustMaximumHandSize { .. }
-                                | crate::cards::StaticAbilityFragment::SpendAnyManaForCreatures
-                                | crate::cards::StaticAbilityFragment::SpendAnyColorForSpellSubtype(_)
-                        )
-                    })
-            {
+            if card.static_fragments().any(|f| {
+                !matches!(
+                    f,
+                    crate::cards::StaticAbilityFragment::Changeling
+                        | crate::cards::StaticAbilityFragment::AttachmentStats(_)
+                        | crate::cards::StaticAbilityFragment::AttachmentKeywords(_)
+                        | crate::cards::StaticAbilityFragment::AttachmentTrigger(_)
+                        | crate::cards::StaticAbilityFragment::SpellImprovise(_)
+                        | crate::cards::StaticAbilityFragment::TapMana {
+                            condition: None,
+                            ..
+                        }
+                        | crate::cards::StaticAbilityFragment::NoMaximumHandSize
+                        | crate::cards::StaticAbilityFragment::PlayersNoMaximumHandSize
+                        | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
+                        | crate::cards::StaticAbilityFragment::AdjustMaximumHandSize { .. }
+                        | crate::cards::StaticAbilityFragment::SpendAnyManaForCreatures
+                        | crate::cards::StaticAbilityFragment::SpendAnyColorForSpellSubtype(_)
+                )
+            }) {
                 return false;
             }
         }

@@ -4,13 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::LandMana {
-            recipients: LandManaRecipients::YouControl,
-            production: ManaProduction::Tagged {
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::Controlled(2),
+            ManaProduction::Tagged {
                 production: &ManaProduction::any_color(2),
                 quality: &ManaQuality::restricted(ManaRestriction::InstantSorcery),
             },
-        }],
+        )],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

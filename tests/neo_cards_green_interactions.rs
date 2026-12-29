@@ -118,29 +118,37 @@ fn favor_enchants_an_uncrewed_vehicle_and_can_instead_be_channeled_from_hand() {
 #[test]
 fn grafted_growth_grants_land_mana_and_visitors_cast_trigger_can_target_an_enemy() {
     let p = Player::P0;
-    let mut g = scenario(p);
-    put(&mut g, p, "Generous Visitor", Zone::Battlefield);
-    let vehicle = put(&mut g, p, "Brute Suit", Zone::Battlefield);
-    let enemy = put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
-    let land = put(&mut g, p.other(), "Forest", Zone::Battlefield);
-    let aura = put(&mut g, p, "Grafted Growth", Zone::Hand);
-    cast(&mut g, aura, Some(Target::Card(land)));
-    act(&mut g, target(enemy));
-    pass_pair(&mut g);
-    pass_pair(&mut g);
-    reject(&mut g, target(enemy));
-    act(&mut g, target(vehicle));
-    settle(&mut g);
-    assert_eq!(g.counter_count(enemy, CounterKind::PlusOne), 1);
-    assert_eq!(g.counter_count(vehicle, CounterKind::PlusOne), 1);
-    act(&mut g, Action::Pass);
-    let before = g.state.players[p.other().index()].mana;
-    choose(
-        &mut g,
-        |a| matches!(a, Action::TapGrantedMana { card, grantor, production } if *card==land && grantor.card==aura && *production==[0,0,2,0,0,0]),
-    );
-    assert_eq!(g.state.players[p.other().index()].mana[2], before[2] + 2);
-    assert!(g.object_view(land).tapped);
+    for (name, can_target_vehicle) in [("Grafted Growth", true), ("New Horizons", false)] {
+        let mut g = scenario(p);
+        let visitor = put(&mut g, p, "Generous Visitor", Zone::Battlefield);
+        let vehicle = put(&mut g, p, "Brute Suit", Zone::Battlefield);
+        let enemy = put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
+        let land = put(&mut g, p.other(), "Forest", Zone::Battlefield);
+        let aura = put(&mut g, p, name, Zone::Hand);
+        cast(&mut g, aura, Some(Target::Card(land)));
+        act(&mut g, target(enemy));
+        pass_pair(&mut g);
+        pass_pair(&mut g);
+        reject(&mut g, target(enemy));
+        let recipient = if can_target_vehicle {
+            vehicle
+        } else {
+            reject(&mut g, target(vehicle));
+            visitor
+        };
+        act(&mut g, target(recipient));
+        settle(&mut g);
+        assert_eq!(g.counter_count(enemy, CounterKind::PlusOne), 1);
+        assert_eq!(g.counter_count(recipient, CounterKind::PlusOne), 1);
+        act(&mut g, Action::Pass);
+        let before = g.state.players[p.other().index()].mana;
+        choose(
+            &mut g,
+            |a| matches!(a, Action::TapGrantedMana { card, grantor, production } if *card==land && grantor.card==aura && *production==[0,0,2,0,0,0]),
+        );
+        assert_eq!(g.state.players[p.other().index()].mana[2], before[2] + 2);
+        assert!(g.object_view(land).tapped);
+    }
 }
 
 #[test]

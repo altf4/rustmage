@@ -230,10 +230,10 @@ fn priority_basic_intrinsic_granted_and_zero_cost_mana_abilities_remain_availabl
     const LAND: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::LandMana {
-            recipients: LandManaRecipients::YouControl,
-            production: ManaProduction::Fixed([0, 0, 0, 0, 0, 1]),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::Controlled(2),
+            ManaProduction::Fixed([0, 0, 0, 0, 0, 1]),
+        )],
     }];
     const GRANT: CardRules = CardRules {
         effect: Effect::Permanent,

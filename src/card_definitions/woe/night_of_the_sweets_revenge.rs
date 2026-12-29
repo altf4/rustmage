@@ -9,10 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledSubtypeTapMana {
-            subtype: "Food",
-            production: ManaProduction::Fixed([0, 0, 0, 0, 1, 0]),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::ControlledSubtype("Food"),
+            ManaProduction::Fixed([0, 0, 0, 0, 1, 0]),
+        )],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

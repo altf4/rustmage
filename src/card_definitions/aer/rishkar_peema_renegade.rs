@@ -13,10 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledCounteredCreatureTapMana {
-            counter: None,
-            production: ManaProduction::Fixed([0, 0, 0, 0, 1, 0]),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::ControlledCreaturesWithCounter(None),
+            ManaProduction::Fixed([0, 0, 0, 0, 1, 0]),
+        )],
     }],
     ..CardRules::EMPTY
 };

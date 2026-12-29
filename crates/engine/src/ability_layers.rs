@@ -1260,63 +1260,16 @@ pub enum StaticAbilityFragment {
     OtherEnchantmentStepTrigger(u16),
     /// Grant the exact attached permanent an indexed tap mana ability with its printed costs.
     AttachmentManaActivation(u16),
-    /// Grants an independent tap mana ability to the attached permanent.
-    AttachmentMana(ManaProduction),
-    /// The attached permanent has this tap ability only while it is a creature.
-    AttachmentCreatureMana(ManaProduction),
-    /// Grant the tap ability only while the exact recipient is a land.
-    AttachmentLandMana(ManaProduction),
-    AttachmentSacrificeMana(ManaProduction),
-    LandMana {
-        recipients: LandManaRecipients,
-        production: ManaProduction,
-    },
-    /// Grant a tap mana ability to each other permanent its controller controls.
-    OtherControlledPermanentTapMana(ManaProduction),
-    OtherControlledLegendaryCreatureTapMana(ManaProduction),
-    /// Grant a tap mana ability to controlled permanents of the indicated card types.
-    ControlledPermanentTapMana {
+    /// A tap ability on the exact attached object. Zero accepts any kind.
+    AttachmentMana {
         kinds: u16,
+        sacrifice: bool,
         production: ManaProduction,
     },
-    /// Grant controlled permanents of these types a tap mana ability while the
-    /// granting permanent's statistic is nonzero.
-    ConditionalControlledPermanentTapMana {
-        kinds: u16,
-        condition: StatValue,
-        production: ManaProduction,
-    },
-    /// Grant this permanent a tap mana ability while the live statistic is nonzero.
-    SourceConditionalTapMana {
-        condition: StatValue,
-        production: ManaProduction,
-    },
-    /// Grant one tap mana ability to the controller's creatures bearing the
-    /// specified counter, or any counter when the printed rule names no kind.
-    ControlledCounteredCreatureTapMana {
-        counter: Option<CounterKind>,
-        production: ManaProduction,
-    },
-    /// Grant a tap mana ability to controlled tokens of the indicated live card types.
-    ControlledTokenTapMana {
-        kinds: u16,
-        production: ManaProduction,
-    },
-    /// Grant a tap mana ability to controlled permanents with this effective subtype.
-    ControlledSubtypeTapMana {
-        subtype: &'static str,
-        production: ManaProduction,
-    },
-    /// Grant one tap mana ability to controlled permanents of either qualification.
-    ControlledKindOrSubtypeTapMana {
-        kinds: u16,
-        subtype: &'static str,
-        production: ManaProduction,
-    },
-    /// A single tap mana ability for controlled permanents matching both effective kind and subtype.
-    ControlledKindAndSubtypeTapMana {
-        kinds: u16,
-        subtype: &'static str,
+    /// A separate tap ability on each matching permanent while the source condition holds.
+    TapMana {
+        recipients: ManaRecipients,
+        condition: Option<StatValue>,
         production: ManaProduction,
     },
     /// Other controlled permanents of this subtype gain the indexed mana ability.
@@ -1638,21 +1591,26 @@ impl StaticAbilityFragment {
         }
     }
 
-    #[doc(hidden)]
-    pub fn attachment_mana_matches_kinds(self, kinds: u16) -> bool {
-        match self {
-            Self::AttachmentCreatureMana(_) => kinds & 1 != 0,
-            Self::AttachmentLandMana(_) => kinds & 2 != 0,
-            _ => true,
+    pub const fn tap_mana(recipients: ManaRecipients, production: ManaProduction) -> Self {
+        Self::TapMana {
+            recipients,
+            condition: None,
+            production,
         }
     }
+
+    pub const fn attached_mana(kinds: u16, production: ManaProduction) -> Self {
+        Self::AttachmentMana {
+            kinds,
+            sacrifice: false,
+            production,
+        }
+    }
+
     #[doc(hidden)]
     pub fn attachment_mana(self) -> Option<ManaProduction> {
         match self {
-            Self::AttachmentMana(production)
-            | Self::AttachmentCreatureMana(production)
-            | Self::AttachmentLandMana(production)
-            | Self::AttachmentSacrificeMana(production) => Some(production),
+            Self::AttachmentMana { production, .. } => Some(production),
             _ => None,
         }
     }
@@ -1727,10 +1685,18 @@ pub struct AttachedCharacteristics {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum LandManaRecipients {
-    YouControl,
-    SourceChosenName,
-    OpposingSourceChosenName,
+pub enum ManaRecipients {
+    Source,
+    Controlled(u16),
+    OtherControlled,
+    OtherControlledLegendaryCreatures,
+    ControlledTokens(u16),
+    ControlledCreaturesWithCounter(Option<CounterKind>),
+    ControlledSubtype(&'static str),
+    ControlledKindOrSubtype { kinds: u16, subtype: &'static str },
+    ControlledKindAndSubtype { kinds: u16, subtype: &'static str },
+    NamedLands,
+    OpposingNamedLands,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

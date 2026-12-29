@@ -944,10 +944,10 @@ const CHOSEN_LAND_BLANKER_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     first_layer: AbilityLayer::Type,
     fragments: &[
         StaticAbilityFragment::BlankOpposingNamedLands,
-        StaticAbilityFragment::LandMana {
-            recipients: LandManaRecipients::OpposingSourceChosenName,
-            production: ManaProduction::any_color(1),
-        },
+        StaticAbilityFragment::tap_mana(
+            ManaRecipients::OpposingNamedLands,
+            ManaProduction::any_color(1),
+        ),
     ],
 }];
 

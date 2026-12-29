@@ -13,10 +13,10 @@ const FOOD_GRANT: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledSubtypeTapMana {
-            subtype: "Food",
-            production: ManaProduction::Fixed(GREEN),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::ControlledSubtype("Food"),
+            ManaProduction::Fixed(GREEN),
+        )],
     }],
     ..CardRules::EMPTY
 };

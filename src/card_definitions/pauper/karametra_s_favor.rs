@@ -9,7 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentCreatureMana(
+        fragments: &[StaticAbilityFragment::attached_mana(
+            1,
             ManaProduction::any_color(1),
         )],
     }],

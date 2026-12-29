@@ -8,7 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[
                 StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE),
-                StaticAbilityFragment::AttachmentSacrificeMana(ManaProduction::any_color(3)),
+                StaticAbilityFragment::AttachmentMana {
+                    kinds: 1,
+                    sacrifice: true,
+                    production: ManaProduction::any_color(3),
+                },
             ],
         },
         StaticAbilityGroup {

@@ -4,8 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalTapMana {
-            condition: StatValue::SourceModified,
+        fragments: &[StaticAbilityFragment::TapMana {
+            recipients: ManaRecipients::Source,
+            condition: Some(StatValue::SourceModified),
             production: ManaProduction::Fixed([0, 0, 0, 0, 2, 0]),
         }],
     }],

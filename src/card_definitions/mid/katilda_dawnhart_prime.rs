@@ -9,11 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledKindAndSubtypeTapMana {
-                kinds: 1,
-                subtype: "Human",
-                production: ManaProduction::SourceColors,
-            }],
+            fragments: &[StaticAbilityFragment::tap_mana(
+                ManaRecipients::ControlledKindAndSubtype {
+                    kinds: 1,
+                    subtype: "Human",
+                },
+                ManaProduction::SourceColors,
+            )],
         },
     ],
     activated: &[ActivatedAbility {

@@ -93,7 +93,8 @@ const AURA_MANA: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentMana(
+        fragments: &[StaticAbilityFragment::attached_mana(
+            0,
             ManaProduction::Fixed(WHITE),
         )],
     }],

@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: Some((1, 1)),
             }),
             StaticAbilityFragment::RemoveAttachedAbilities,
-            StaticAbilityFragment::AttachmentMana(ManaProduction::Fixed([0, 0, 0, 0, 0, 1])),
+            StaticAbilityFragment::attached_mana(1, ManaProduction::Fixed([0, 0, 0, 0, 0, 1])),
         ],
     }],
     ..CardRules::EMPTY

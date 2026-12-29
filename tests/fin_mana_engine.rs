@@ -170,7 +170,8 @@ fn cargo_mana_pays_only_for_artifact_spells_and_abilities_of_artifacts() {
 const REALM_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::OtherControlledPermanentTapMana(
+    fragments: &[StaticAbilityFragment::tap_mana(
+        ManaRecipients::OtherControlled,
         ManaProduction::any_color(1),
     )],
 }];

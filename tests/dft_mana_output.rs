@@ -801,7 +801,8 @@ fn granted_dynamic_mana_uses_the_actual_power_after_manual_counter_removal() {
     const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentMana(
+        fragments: &[StaticAbilityFragment::attached_mana(
+            0,
             ManaProduction::SourcePower { color: 4 },
         )],
     }];

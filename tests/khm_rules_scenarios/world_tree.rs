@@ -44,19 +44,17 @@ const TREE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::ConditionalControlledPermanentTapMana {
-                kinds: 2,
-                condition: StatValue::AtLeast {
-                    value: &StatValue::CONTROLLER_LANDS,
-                    minimum: 6,
-                },
-                production: ManaProduction::Choice {
-                    mask: 31,
-                    amount: 1,
-                },
+        fragments: &[StaticAbilityFragment::TapMana {
+            recipients: ManaRecipients::Controlled(2),
+            condition: Some(StatValue::AtLeast {
+                value: &StatValue::CONTROLLER_LANDS,
+                minimum: 6,
+            }),
+            production: ManaProduction::Choice {
+                mask: 31,
+                amount: 1,
             },
-        ],
+        }],
     }],
     ..CardRules::EMPTY
 };

@@ -8,11 +8,13 @@ const HUMAN_MANA: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledKindAndSubtypeTapMana {
-            kinds: 1,
-            subtype: "Human",
-            production: ManaProduction::SourceColors,
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::ControlledKindAndSubtype {
+                kinds: 1,
+                subtype: "Human",
+            },
+            ManaProduction::SourceColors,
+        )],
     }],
     ..CardRules::EMPTY
 };

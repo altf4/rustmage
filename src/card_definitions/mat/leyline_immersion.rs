@@ -14,13 +14,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::AttachmentTrigger(0),
-            StaticAbilityFragment::AttachmentMana(ManaProduction::Tagged {
-                production: &ManaProduction::Combination {
-                    mask: 31,
-                    amount: 5,
+            StaticAbilityFragment::attached_mana(
+                1,
+                ManaProduction::Tagged {
+                    production: &ManaProduction::Combination {
+                        mask: 31,
+                        amount: 5,
+                    },
+                    quality: &ManaQuality::restricted(ManaRestriction::SpellManaValueAtLeast(0)),
                 },
-                quality: &ManaQuality::restricted(ManaRestriction::SpellManaValueAtLeast(0)),
-            }),
+            ),
         ],
     }],
     extras: &CardExtras {

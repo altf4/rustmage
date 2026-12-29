@@ -18,7 +18,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: None,
             }),
             StaticAbilityFragment::RemoveAttachedAbilities,
-            StaticAbilityFragment::AttachmentSacrificeMana(ManaProduction::any_color(1)),
+            StaticAbilityFragment::AttachmentMana {
+                kinds: 0,
+                sacrifice: true,
+                production: ManaProduction::any_color(1),
+            },
         ],
     }],
     ..CardRules::EMPTY

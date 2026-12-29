@@ -58,19 +58,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::ConditionalControlledPermanentTapMana {
-                kinds: 1,
-                condition: StatValue::SourceClassLevelAtLeast(2),
-                production: ManaProduction::Tagged {
-                    production: &ManaProduction::Choice {
-                        mask: 10,
-                        amount: 1,
-                    },
-                    quality: &ManaQuality::restricted(ManaRestriction::InstantSorceryOrClassLevel),
+        fragments: &[StaticAbilityFragment::TapMana {
+            recipients: ManaRecipients::Controlled(1),
+            condition: Some(StatValue::SourceClassLevelAtLeast(2)),
+            production: ManaProduction::Tagged {
+                production: &ManaProduction::Choice {
+                    mask: 10,
+                    amount: 1,
                 },
+                quality: &ManaQuality::restricted(ManaRestriction::InstantSorceryOrClassLevel),
             },
-        ],
+        }],
     }],
     ..CardRules::EMPTY
 };

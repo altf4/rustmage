@@ -672,14 +672,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ExpiringManaBecomesRed
                             | crate::cards::StaticAbilityFragment::ExpiringManaBecomesBlack
                             | crate::cards::StaticAbilityFragment::PlotFromLibraryTop
-                            | crate::cards::StaticAbilityFragment::LandMana { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledPermanentTapMana { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-                            | crate::cards::StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
-                            | crate::cards::StaticAbilityFragment::SourceConditionalTapMana { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledTokenTapMana { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | crate::cards::StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
+                            | crate::cards::StaticAbilityFragment::TapMana { .. }
                             | crate::cards::StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
                             | crate::cards::StaticAbilityFragment::ControlledArtifactFood(_)
                             | crate::cards::StaticAbilityFragment::OtherCreaturesFood(_)
@@ -695,8 +688,6 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::SubtypeActivation { .. }
                             | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
-                        | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
-                        | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                             | crate::cards::StaticAbilityFragment::ChosenBasicLandType
                             | crate::cards::StaticAbilityFragment::ChosenBasicLandTypeInAddition
                             | crate::cards::StaticAbilityFragment::ControlledLandsAllBasicTypes

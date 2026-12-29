@@ -3,10 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledTokenTapMana {
-            kinds: 1,
-            production: ManaProduction::any_color(1),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::ControlledTokens(1),
+            ManaProduction::any_color(1),
+        )],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CardsLeaveGraveyardKinds(1),

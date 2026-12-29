@@ -14,7 +14,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     fragments: &[
         StaticAbilityFragment::LiveKeywords(0, BONUS),
         StaticAbilityFragment::LiveBonus(0, BONUS),
-        StaticAbilityFragment::AttachmentCreatureMana(ManaProduction::Fixed([0, 0, 0, 0, 2, 0])),
+        StaticAbilityFragment::attached_mana(1, ManaProduction::Fixed([0, 0, 0, 0, 2, 0])),
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {

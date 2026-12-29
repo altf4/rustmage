@@ -77,10 +77,7 @@ const RALLY: CardRules = CardRules {
                 CreatureFilter::YOURS,
                 Keywords::VIGILANCE,
             )),
-            StaticAbilityFragment::ControlledPermanentTapMana {
-                kinds: 1,
-                production: CREATURE_TAP,
-            },
+            StaticAbilityFragment::tap_mana(ManaRecipients::Controlled(1), CREATURE_TAP),
         ],
     }],
     triggers: &[CREATURE_RECEIPT],

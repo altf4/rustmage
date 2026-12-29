@@ -38,23 +38,21 @@ const PROVIDER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::ConditionalControlledPermanentTapMana {
-                kinds: 1,
-                condition: StatValue::SourceClassLevelAtLeast(2),
-                production: ManaProduction::Tagged {
-                    production: &ManaProduction::Choice {
-                        mask: 10,
-                        amount: 1,
-                    },
-                    quality: &ManaQuality {
-                        restriction: ManaRestriction::InstantSorceryOrClassLevel,
-                        spell_bonus: ManaSpellBonus::None,
-                        retention: ManaRetention::Step,
-                    },
+        fragments: &[StaticAbilityFragment::TapMana {
+            recipients: ManaRecipients::Controlled(1),
+            condition: Some(StatValue::SourceClassLevelAtLeast(2)),
+            production: ManaProduction::Tagged {
+                production: &ManaProduction::Choice {
+                    mask: 10,
+                    amount: 1,
+                },
+                quality: &ManaQuality {
+                    restriction: ManaRestriction::InstantSorceryOrClassLevel,
+                    spell_bonus: ManaSpellBonus::None,
+                    retention: ManaRetention::Step,
                 },
             },
-        ],
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -222,13 +220,11 @@ const TAPPED_PROVIDER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::ConditionalControlledPermanentTapMana {
-                kinds: 1,
-                condition: StatValue::Not(&StatValue::SourceUntapped),
-                production: ManaProduction::Fixed(RED),
-            },
-        ],
+        fragments: &[StaticAbilityFragment::TapMana {
+            recipients: ManaRecipients::Controlled(1),
+            condition: Some(StatValue::Not(&StatValue::SourceUntapped)),
+            production: ManaProduction::Fixed(RED),
+        }],
     }],
     ..CardRules::EMPTY
 };

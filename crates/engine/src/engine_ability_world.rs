@@ -2328,22 +2328,14 @@ pub(super) trait CharacteristicWorld {
         id: CardId,
         fragment: crate::cards::StaticAbilityFragment,
     ) -> Option<ManaProduction> {
-        use crate::cards::{LandManaRecipients, StaticAbilityFragment};
-        let production = match fragment {
-            StaticAbilityFragment::LandMana { production, .. }
-            | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(production)
-            | StaticAbilityFragment::OtherControlledPermanentTapMana(production)
-            | StaticAbilityFragment::ControlledPermanentTapMana { production, .. }
-            | StaticAbilityFragment::ConditionalControlledPermanentTapMana { production, .. }
-            | StaticAbilityFragment::SourceConditionalTapMana { production, .. }
-            | StaticAbilityFragment::ControlledTokenTapMana { production, .. }
-            | StaticAbilityFragment::ControlledCounteredCreatureTapMana { production, .. }
-            | StaticAbilityFragment::ControlledSubtypeTapMana { production, .. }
-            | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { production, .. }
-            | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { production, .. } => {
-                production
-            }
-            _ => return None,
+        use crate::cards::{ManaRecipients, StaticAbilityFragment};
+        let StaticAbilityFragment::TapMana {
+            recipients,
+            condition,
+            production,
+        } = fragment
+        else {
+            return None;
         };
         let provider = self.object(source.card);
         let target = self.object(id);
@@ -2354,57 +2346,43 @@ pub(super) trait CharacteristicWorld {
             return None;
         }
         let own = provider.controller == target.controller;
-        let qualifies = match fragment {
-            StaticAbilityFragment::LandMana { recipients, .. } => {
-                let qualifies = match recipients {
-                    LandManaRecipients::YouControl => own,
-                    LandManaRecipients::SourceChosenName => {
-                        matches!(self.entry_value(source), Some(EntryChoiceValue::CardName(name)) if name.matches(self.name(id)))
-                    }
-                    LandManaRecipients::OpposingSourceChosenName => {
-                        self.chosen_opposing_land_name_matches(source, id)
-                    }
-                };
-                qualifies && self.kinds(id) & 2 != 0
+        let qualifies = match recipients {
+            ManaRecipients::Source => id == source.card,
+            ManaRecipients::NamedLands => {
+                matches!(self.entry_value(source), Some(EntryChoiceValue::CardName(name)) if name.matches(self.name(id)))
+                    && self.kinds(id) & 2 != 0
             }
-            StaticAbilityFragment::OtherControlledPermanentTapMana(_) => own && id != source.card,
-            StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_) => {
+            ManaRecipients::OpposingNamedLands => {
+                self.chosen_opposing_land_name_matches(source, id) && self.kinds(id) & 2 != 0
+            }
+            ManaRecipients::OtherControlled => own && id != source.card,
+            ManaRecipients::OtherControlledLegendaryCreatures => {
                 self.other_controlled_legendary_creature(source, id)
             }
-            StaticAbilityFragment::ControlledPermanentTapMana { kinds, .. } => {
-                own && self.kinds(id) & kinds != 0
-            }
-            StaticAbilityFragment::ConditionalControlledPermanentTapMana {
-                kinds,
-                condition,
-                ..
-            } => own && self.kinds(id) & kinds != 0 && self.value(condition, source.card) != 0,
-            StaticAbilityFragment::SourceConditionalTapMana { condition, .. } => {
-                source.card == id && self.value(condition, id) != 0
-            }
-            StaticAbilityFragment::ControlledCounteredCreatureTapMana { counter, .. } => {
+            ManaRecipients::Controlled(kinds) => own && self.kinds(id) & kinds != 0,
+            ManaRecipients::ControlledCreaturesWithCounter(counter) => {
                 own && self.kinds(id) & 1 != 0 && {
                     let counters = self.counter_amounts(id);
                     counter.map_or_else(|| counters.has_any(), |kind| counters.get(kind) != 0)
                 }
             }
-            StaticAbilityFragment::ControlledTokenTapMana { kinds, .. } => {
+            ManaRecipients::ControlledTokens(kinds) => {
                 own && target.is_token() && self.kinds(id) & kinds != 0
             }
-            StaticAbilityFragment::ControlledSubtypeTapMana { subtype, .. } => {
+            ManaRecipients::ControlledSubtype(subtype) => {
                 own && self.subtypes(id).has(target.card, subtype)
             }
-            StaticAbilityFragment::ControlledKindAndSubtypeTapMana { kinds, subtype, .. } => {
+            ManaRecipients::ControlledKindAndSubtype { kinds, subtype } => {
                 own && self.kinds(id) & kinds != 0
                     && self.subtypes(id).has(self.definition(id), subtype)
             }
-            StaticAbilityFragment::ControlledKindOrSubtypeTapMana { kinds, subtype, .. } => {
+            ManaRecipients::ControlledKindOrSubtype { kinds, subtype } => {
                 own && (self.kinds(id) & kinds != 0
                     || self.subtypes(id).has(self.definition(id), subtype))
             }
-            _ => unreachable!("static mana grant"),
         };
-        qualifies.then_some(production)
+        (qualifies && condition.is_none_or(|check| self.value(check, source.card) != 0))
+            .then_some(production)
     }
     fn granted_mana_templates(&self, id: CardId) -> Vec<(ability_order::GrantedAbilityKey, u16)> {
         use crate::cards::StaticAbilityFragment;
@@ -2619,18 +2597,19 @@ pub(super) trait CharacteristicWorld {
                 continue;
             }
             for fragment in self.object(source).card.static_fragments() {
-                if let Some(production) = fragment.attachment_mana()
-                    && fragment.attachment_mana_matches_kinds(self.kinds(id))
+                if let crate::cards::StaticAbilityFragment::AttachmentMana {
+                    kinds,
+                    sacrifice,
+                    production,
+                } = *fragment
+                    && (kinds == 0 || self.kinds(id) & kinds != 0)
                 {
                     result.push(ability_order::GrantedManaAbility {
                         source: reference,
                         production,
                         subtype_derived: false,
                         origin: None,
-                        sacrifice: matches!(
-                            *fragment,
-                            crate::cards::StaticAbilityFragment::AttachmentSacrificeMana(_)
-                        ),
+                        sacrifice,
                     });
                 }
             }

@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(Keywords::VIGILANCE),
-            StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(ANY),
+            StaticAbilityFragment::tap_mana(ManaRecipients::OtherControlledLegendaryCreatures, ANY),
         ],
     }],
     ..CardRules::EMPTY

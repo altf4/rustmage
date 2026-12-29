@@ -2247,7 +2247,10 @@ pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<Layer
         | SourceConditionalDeathTrigger { .. }
         | SourceConditionalWard { .. }
         | LinkedExileKeywords(_)
-        | SourceConditionalTapMana { .. } => LayerSixRecipients::Source,
+        | TapMana {
+            recipients: crate::cards::ManaRecipients::Source,
+            ..
+        } => LayerSixRecipients::Source,
         AttachmentKeywords(..)
         | AttachmentConditionalBonus { .. }
         | EnchantedEquipmentGrantsBonus(_)
@@ -2266,10 +2269,7 @@ pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<Layer
         | AttachmentActivation { .. }
         | AttachmentConditionalActivation { .. }
         | AttachmentManaActivation(_)
-        | AttachmentMana(..)
-        | AttachmentCreatureMana(..)
-        | AttachmentLandMana(..)
-        | AttachmentSacrificeMana(..)
+        | AttachmentMana { .. }
         | AttachmentToxic(_)
         | AttachmentProtectionFromSubtype(_) => LayerSixRecipients::Attached,
         PlusOnePlacedKeywords { .. }
@@ -2285,17 +2285,8 @@ pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<Layer
         | OtherControlledColoredCreatureTapTrigger { .. }
         | ControlledSubtypeCastTrigger { .. }
         | GrantLinkedExileCreatureActivationsWithCounter(_)
-        | LandMana { .. }
-        | ControlledPermanentTapMana { .. }
-        | ControlledCounteredCreatureTapMana { .. }
-        | ConditionalControlledPermanentTapMana { .. }
-        | ControlledTokenTapMana { .. }
-        | ControlledSubtypeTapMana { .. }
-        | ControlledKindOrSubtypeTapMana { .. }
-        | ControlledKindAndSubtypeTapMana { .. }
+        | TapMana { .. }
         | OtherControlledSubtypeTapManaActivation { .. }
-        | OtherControlledLegendaryCreatureTapMana(_)
-        | OtherControlledPermanentTapMana(_)
         | CounterKeywords(..)
         | DeathBaronLord
         | KeywordGrant(..)
@@ -2617,16 +2608,23 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 other_turn
             }
         }
-        StaticAbilityFragment::AttachmentMana(production)
-        | StaticAbilityFragment::AttachmentCreatureMana(production)
-        | StaticAbilityFragment::AttachmentLandMana(production)
-        | StaticAbilityFragment::AttachmentSacrificeMana(production) => {
-            if !world.attachment_link(source, world.reference(id))
-                || !fragment.attachment_mana_matches_kinds(world.kinds(id))
-                || world.kinds(source.card) & 1 != 0
-            {
-                return None;
-            }
+        StaticAbilityFragment::AttachmentMana { .. } | StaticAbilityFragment::TapMana { .. } => {
+            let (production, sacrifice) = match *fragment {
+                StaticAbilityFragment::AttachmentMana {
+                    kinds,
+                    production,
+                    sacrifice,
+                } => {
+                    if !world.attachment_link(source, world.reference(id))
+                        || kinds != 0 && world.kinds(id) & kinds == 0
+                        || world.kinds(source.card) & 1 != 0
+                    {
+                        return None;
+                    }
+                    (production, sacrifice)
+                }
+                _ => (world.static_tap_mana(source, id, *fragment)?, false),
+            };
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
@@ -2636,37 +2634,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: vec![GrantedManaAbility {
                     source,
                     production,
-                    subtype_derived: false,
-                    origin: Some(mana_origin),
-                    sacrifice: matches!(
-                        fragment,
-                        StaticAbilityFragment::AttachmentSacrificeMana(_)
-                    ),
-                }],
-            });
-        }
-        StaticAbilityFragment::LandMana { .. }
-        | StaticAbilityFragment::ControlledPermanentTapMana { .. }
-        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-        | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
-        | StaticAbilityFragment::SourceConditionalTapMana { .. }
-        | StaticAbilityFragment::ControlledTokenTapMana { .. }
-        | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-        | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
-        | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-        | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
-        | StaticAbilityFragment::OtherControlledPermanentTapMana(_) => {
-            let production = world.static_tap_mana(source, id, *fragment)?;
-            return Some(LayerSixGrant {
-                recipient: id,
-                toxic: 0,
-                condition: GrantCondition::Always,
-                keywords: Keywords::NONE,
-                abilities: Vec::new(),
-                mana: vec![GrantedManaAbility {
-                    source,
-                    production,
-                    sacrifice: false,
+                    sacrifice,
                     subtype_derived: false,
                     origin: Some(mana_origin),
                 }],
@@ -3768,9 +3736,8 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                             fragment,
                             StaticAbilityFragment::EntryMode(_)
                                 | StaticAbilityFragment::BlankOpposingNamedLands
-                                | StaticAbilityFragment::LandMana {
-                                    recipients:
-                                        crate::cards::LandManaRecipients::OpposingSourceChosenName,
+                                | StaticAbilityFragment::TapMana {
+                                    recipients: crate::cards::ManaRecipients::OpposingNamedLands,
                                     ..
                                 }
                         )
