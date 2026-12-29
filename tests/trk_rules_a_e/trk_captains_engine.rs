@@ -74,7 +74,7 @@ const COMMUNICATOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::OtherControlledCreatureWithAttachedSubtype("Communicator"),
-            event: &TriggerCondition::GrantedAttacks,
+            event: &TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::GrantKeywords {

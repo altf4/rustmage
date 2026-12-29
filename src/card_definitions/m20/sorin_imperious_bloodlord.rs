@@ -41,13 +41,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             1,
             TargetPlan::NONE,
-            &[Instruction::MaySacrificeReflexive {
-                filter: SacrificeFilter {
-                    subtype: Some("Vampire"),
-                    ..SacrificeFilter::ANY
+            &[
+                Instruction::MaySacrifice {
+                    filter: SacrificeFilter {
+                        subtype: Some("Vampire"),
+                        ..SacrificeFilter::ANY
+                    },
+                    relative_to_grantor: false,
+                    skip_if_unpaid: 1,
                 },
-                ability: 0,
-            }],
+                Instruction::Reflexive { ability: 0 },
+            ],
         ),
         loyalty(
             -3,

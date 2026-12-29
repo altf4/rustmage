@@ -22,10 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::MaySacrificeOrLoseLife {
             players: PlayerSet::Controller,
             life: 1,
-            filter: SacrificeFilter {
-                source_only: true,
-                ..SacrificeFilter::ANY
-            },
+            filter: SacrificeFilter::SOURCE,
         }],
     }],
     static_groups: &[

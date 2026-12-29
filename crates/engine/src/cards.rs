@@ -3889,6 +3889,10 @@ impl SacrificeFilter {
         artifact_enchantment_or_token: false,
         subtype: None,
     };
+    pub const SOURCE: Self = Self {
+        source_only: true,
+        ..Self::ANY
+    };
     pub const CREATURE: Self = Self {
         kinds: 1,
         ..Self::ANY
@@ -6731,15 +6735,13 @@ pub enum Instruction {
     MaySacrificeSourceReflexive {
         ability: u16,
     },
-    /// Offer one filtered permanent sacrifice and queue a separate trigger if it happens.
-    MaySacrificeReflexive {
+    /// A sacrifice cost paid by the ability's controller. For an attachment
+    /// grant the filter's "this" and "other" refer to the grantor, even if it
+    /// has moved. A following Reflexive instruction supplies "when you do".
+    MaySacrifice {
         filter: SacrificeFilter,
-        ability: u16,
-    },
-    /// Filter a sacrifice relative to the exact ability grantor; the bearer owns the reflexive trigger.
-    MaySacrificeForGrantedReflexive {
-        filter: SacrificeFilter,
-        ability: u16,
+        relative_to_grantor: bool,
+        skip_if_unpaid: usize,
     },
     /// Offer a tap of the exact untapped source; queue only after the actual tap.
     Train,
@@ -7773,10 +7775,6 @@ pub enum Instruction {
     ReturnAttachmentGrantorToHand,
     /// The exact attachment's controller sacrifices it. Exposes that controller to the program.
     SacrificeAttachmentGrantor,
-    /// The controller of a granted ability may sacrifice its exact grantor as a cost.
-    MaySacrificeAttachmentGrantor {
-        skip_if_unpaid: usize,
-    },
     ReturnSourceFromFirstPublicZoneToHand,
     ReturnDepartedSourceTransformedAttachedToTargetPlayer,
     /// Return this exact death's card transformed attached to the targeted permanent.
@@ -15163,7 +15161,6 @@ pub enum TriggerCondition {
     AttackPlayerOrPlaneswalkerWithPowerAtMost(i32),
     /// One event for the controller's declaration if any of its creatures had a counter.
     ControlledCounteredCreaturesAttackDeclaration,
-    GrantedAttacks,
     AttachedAttacks,
     AttachedBlocks,
     AttachedAttacksOrBlocks,
@@ -15417,7 +15414,7 @@ impl TriggerCondition {
     pub fn is_granted(self) -> bool {
         self.clauses()
             .take_while(|c| !matches!(c, Self::CopiedTemplate(_)))
-            .any(|c| matches!(c, Self::Granted(_) | Self::GrantedAttacks))
+            .any(|c| matches!(c, Self::Granted(_)))
     }
     #[doc(hidden)]
     pub fn requires_opponents_turn(self) -> bool {

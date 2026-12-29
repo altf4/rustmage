@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::sacrifice(
                 PlayerSet::Controller,
-                SacrificeFilter {
-                    source_only: true,
-                    ..SacrificeFilter::ANY
-                },
+                SacrificeFilter::SOURCE,
                 1,
             )],
         },

@@ -3351,10 +3351,10 @@ impl Game {
         }
         let source = if matches!(
             resolution.program.get(pc.saturating_sub(1)),
-            Some(
-                Instruction::MaySacrificeForGrantedReflexive { .. }
-                    | Instruction::MaySacrificeAttachmentGrantor { .. }
-            )
+            Some(Instruction::MaySacrifice {
+                relative_to_grantor: true,
+                ..
+            })
         ) {
             let Some(grant) = item
                 .attachment_trigger
@@ -5006,40 +5006,28 @@ impl Game {
             }
             return false;
         }
-        if matches!(
-            instruction,
-            Some(Instruction::MaySacrificeAttachmentGrantor { .. })
-        ) {
+        if matches!(instruction, Some(Instruction::MaySacrifice { .. })) {
+            // "If you do" checks payment (CR 118.12). A "when you do"
+            // trigger needs the sacrifice event itself (CR 603.12).
+            let reflexive = matches!(
+                resolution.program.get(resolution.pc),
+                Some(Instruction::Reflexive { .. })
+            );
             let player = resolution.item.controller;
             let paid = choice.selected[player.index()]
                 .first()
                 .is_some_and(|&object| {
-                    object == choice.source
-                        && self.object_ref(object.card) == object
-                        && self.sacrifice_cost_batch_atomic(&[(player, object.card)])
+                    self.object_ref(object.card) == object
+                        && self
+                            .sacrifice_cost_batch_events(&[(player, object.card)])
+                            .is_some_and(|events| {
+                                !reflexive
+                                    || events.iter().any(|event| event.sacrificed_by.is_some())
+                            })
                 });
             if !paid {
                 self.state.active_resolution_mut().pc =
-                    choice.skip_to.or_rollback("optional grantor cost");
-            }
-            return false;
-        }
-        if let Some(
-            Instruction::MaySacrificeReflexive { ability, .. }
-            | Instruction::MaySacrificeForGrantedReflexive { ability, .. },
-        ) = instruction.copied()
-        {
-            let controller = resolution.item.controller;
-            if let Some(&object) = choice.selected[controller.index()].first()
-                && self.object_ref(object.card) == object
-                && self
-                    .sacrifice_cost_batch_outcome(&[(controller, object.card)])
-                    .is_some_and(|receipt| receipt.count != 0)
-            {
-                // Sacrificing the source can update its last known information
-                // before the separate reflexive trigger takes its own targets.
-                let item = self.state.active_resolution().item.clone();
-                self.queue_reflexive_objects(&item, ability, item.reflexive_action_objects());
+                    choice.skip_to.or_rollback("optional sacrifice cost");
             }
             return false;
         }

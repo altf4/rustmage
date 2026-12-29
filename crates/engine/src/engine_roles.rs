@@ -344,11 +344,10 @@ impl Game {
                 ReflexiveAction::Sacrifice,
                 Some(
                     Instruction::SacrificeSourceReflexive { .. }
-                    | Instruction::MaySacrificeSourceReflexive { .. }
-                    | Instruction::MaySacrificeReflexive { .. }
-                    | Instruction::MaySacrificeForGrantedReflexive { .. },
+                    | Instruction::MaySacrificeSourceReflexive { .. },
                 ),
             ) => true,
+            (ReflexiveAction::Sacrifice, Some(Instruction::MaySacrifice { .. })) => follows,
             (ReflexiveAction::Mill, Some(Instruction::MillThenReflexive { .. })) => true,
             (ReflexiveAction::Sacrifice, Some(Instruction::ChooseObjects { kind, .. })) => {
                 follows

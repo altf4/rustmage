@@ -113,8 +113,7 @@ impl Game {
             | TriggerCondition::SelfAttacksWithTotalPowerAtLeast(_)
             | TriggerCondition::SelfAttacksWithCreatureToken
             | TriggerCondition::SelfAttacksWhileSaddled
-            | TriggerCondition::SelfEntersOrAttacksWhileSaddled
-            | TriggerCondition::GrantedAttacks => true,
+            | TriggerCondition::SelfEntersOrAttacksWhileSaddled => true,
             TriggerCondition::AttackDeclared { power_min, .. } => {
                 power_min.is_none_or(|minimum| self.stats(source.card).power >= i128::from(minimum))
             }

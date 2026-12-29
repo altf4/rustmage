@@ -2091,7 +2091,6 @@ impl Game {
                     | TriggerCondition::SelfPaysTeamwork
                     | TriggerCondition::EquippedAttacks
                     | TriggerCondition::EquippedAttacksAlone
-                    | TriggerCondition::GrantedAttacks
                     | TriggerCondition::AttachedAttacks
                     | TriggerCondition::AttachedAttacksOrBlocks
                     | TriggerCondition::AttachedBlocks
@@ -5692,7 +5691,6 @@ impl Game {
                     {
                         false
                     }
-                    TriggerCondition::GrantedAttacks if !blocking => true,
                     TriggerCondition::SelfAttacksAlone
                         if !blocking
                             && alone == Some(recipient)
@@ -10843,22 +10841,6 @@ impl Game {
                         self.move_object(grant.grantor.card, Zone::Hand);
                     }
                 }
-                Instruction::MaySacrificeAttachmentGrantor { skip_if_unpaid } => {
-                    let filter = SacrificeFilter {
-                        source_only: true,
-                        ..evidence::cost(0).filter
-                    };
-                    if self.start_effect_choice(
-                        &item,
-                        EffectChoiceKind::Sacrifice,
-                        PlayerSet::Controller,
-                        filter,
-                        1,
-                        Some(skip_if_unpaid),
-                    ) {
-                        return Ok(());
-                    }
-                }
                 Instruction::SacrificeAttachmentGrantor => {
                     if let Some(grant) = &item.attachment_trigger
                         && self.on_battlefield(grant.grantor.card)
@@ -14070,15 +14052,14 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::MaySacrificeReflexive { filter, .. }
-                | Instruction::MaySacrificeForGrantedReflexive { filter, .. } => {
+                Instruction::MaySacrifice { filter, skip_if_unpaid, .. } => {
                     if self.start_effect_choice(
                         &item,
                         EffectChoiceKind::Sacrifice,
                         PlayerSet::Controller,
                         filter,
                         1,
-                        Some(0),
+                        Some(skip_if_unpaid),
                     ) {
                         return Ok(());
                     }

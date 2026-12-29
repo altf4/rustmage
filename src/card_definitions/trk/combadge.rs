@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::OtherControlledCreatureWithAttachedSubtype("Communicator"),
-                event: &TriggerCondition::GrantedAttacks,
+                event: &TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::GrantKeywords {

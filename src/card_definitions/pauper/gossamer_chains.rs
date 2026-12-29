@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cost: ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::ReturnToHand,
-                filter: SacrificeFilter {
-                    source_only: true,
-                    ..SacrificeFilter::ANY
-                },
+                filter: SacrificeFilter::SOURCE,
             }),
             ..ActivationCost::ZERO
         },

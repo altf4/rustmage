@@ -16,15 +16,19 @@ const TORCH: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::GrantedAttacks,
+            condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
             targets: TargetPlan::NONE,
-            program: &[Instruction::MaySacrificeForGrantedReflexive {
-                filter: SacrificeFilter {
-                    source_only: true,
-                    ..ANY_PERMANENT
+            program: &[
+                Instruction::MaySacrifice {
+                    filter: SacrificeFilter {
+                        source_only: true,
+                        ..ANY_PERMANENT
+                    },
+                    relative_to_grantor: true,
+                    skip_if_unpaid: 1,
                 },
-                ability: 1,
-            }],
+                Instruction::Reflexive { ability: 1 },
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
@@ -54,16 +58,20 @@ const BLUNDERBUSS: CardRules = CardRules {
     ],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::GrantedAttacks,
+            condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
             targets: TargetPlan::NONE,
-            program: &[Instruction::MaySacrificeForGrantedReflexive {
-                filter: SacrificeFilter {
-                    kinds: 16,
-                    other: true,
-                    ..ANY_PERMANENT
+            program: &[
+                Instruction::MaySacrifice {
+                    filter: SacrificeFilter {
+                        kinds: 16,
+                        other: true,
+                        ..ANY_PERMANENT
+                    },
+                    relative_to_grantor: true,
+                    skip_if_unpaid: 1,
                 },
-                ability: 1,
-            }],
+                Instruction::Reflexive { ability: 1 },
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
@@ -89,14 +97,18 @@ const SACRIFICE_ANOTHER_CREATURE: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::MaySacrificeReflexive {
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    other: true,
-                    ..ANY_PERMANENT
+            program: &[
+                Instruction::MaySacrifice {
+                    filter: SacrificeFilter {
+                        kinds: 1,
+                        other: true,
+                        ..ANY_PERMANENT
+                    },
+                    relative_to_grantor: false,
+                    skip_if_unpaid: 1,
                 },
-                ability: 1,
-            }],
+                Instruction::Reflexive { ability: 1 },
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
@@ -115,13 +127,17 @@ const SACRIFICE_VAMPIRE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::MaySacrificeReflexive {
-            filter: SacrificeFilter {
-                subtype: Some("Vampire"),
-                ..ANY_PERMANENT
+        program: &[
+            Instruction::MaySacrifice {
+                filter: SacrificeFilter {
+                    subtype: Some("Vampire"),
+                    ..ANY_PERMANENT
+                },
+                relative_to_grantor: false,
+                skip_if_unpaid: 1,
             },
-            ability: 0,
-        }],
+            Instruction::Reflexive { ability: 0 },
+        ],
         sorcery: true,
         once_per_turn: false,
         exhaust: false,

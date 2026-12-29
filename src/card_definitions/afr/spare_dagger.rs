@@ -19,7 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MaySacrificeAttachmentGrantor { skip_if_unpaid: 1 },
+                Instruction::MaySacrifice {
+                    filter: SacrificeFilter::SOURCE,
+                    relative_to_grantor: true,
+                    skip_if_unpaid: 1,
+                },
                 Instruction::Reflexive { ability: 1 },
             ],
         },

@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::GrantedAttacks,
+        condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5302), 1)],
     }],

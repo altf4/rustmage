@@ -148,10 +148,7 @@ const EGG: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Sacrificed {
                 own_turn: false,
-                filter: SacrificeFilter {
-                    source_only: true,
-                    ..SacrificeFilter::ANY
-                },
+                filter: SacrificeFilter::SOURCE,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::ScheduleNextEndStepWithDepartedSource { ability: 1 }],

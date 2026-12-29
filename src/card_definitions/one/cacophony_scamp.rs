@@ -10,13 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::may_sacrifice(
-                    SacrificeFilter {
-                        source_only: true,
-                        ..SacrificeFilter::ANY
-                    },
-                    1,
-                ),
+                Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
                 Instruction::Proliferate(AmountValue::Fixed(1)),
             ],
         },

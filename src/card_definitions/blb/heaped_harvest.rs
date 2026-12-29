@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Sacrificed {
-                filter: SacrificeFilter {
-                    source_only: true,
-                    ..SacrificeFilter::ANY
-                },
+                filter: SacrificeFilter::SOURCE,
                 own_turn: false,
             },
             targets: TargetPlan::NONE,

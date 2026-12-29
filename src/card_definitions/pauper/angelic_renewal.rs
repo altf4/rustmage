@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::MayPayCosts {
                 costs: &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
-                        cost: AdditionalCost::sacrifice(SacrificeFilter {
-                            source_only: true,
-                            ..SacrificeFilter::ANY
-                        }),
+                        cost: AdditionalCost::sacrifice(SacrificeFilter::SOURCE),
                         count: 1,
                     }),
                     ..ResolutionCost::FREE

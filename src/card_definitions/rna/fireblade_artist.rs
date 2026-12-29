@@ -10,10 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::MaySacrificeReflexive {
-                filter: SacrificeFilter::CREATURE,
-                ability: 1,
-            }],
+            program: &[
+                Instruction::MaySacrifice {
+                    filter: SacrificeFilter::CREATURE,
+                    relative_to_grantor: false,
+                    skip_if_unpaid: 1,
+                },
+                Instruction::Reflexive { ability: 1 },
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,

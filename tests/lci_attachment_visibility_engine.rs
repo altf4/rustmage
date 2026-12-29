@@ -16,7 +16,7 @@ const LANTERN: CardRules = CardRules {
         ],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::GrantedAttacks,
+        condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
         targets: TargetPlan::NONE,
         program: &[Instruction::Explore(Subject::Source)],
     }],

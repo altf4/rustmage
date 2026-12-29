@@ -113,7 +113,9 @@ fn order_and_observe(game: &mut Game, bearer: CardId) -> Vec<AttachmentTriggerVi
 fn attack_and_entry_observers_preserve_each_static_fragment() {
     const ATTACK: CardRules = CardRules {
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(&TriggerCondition::GrantedAttacks),
+            condition: TriggerCondition::OncePerTurn(&TriggerCondition::Granted(
+                &TriggerCondition::SelfAttacks,
+            )),
             ..BENEFIT
         }],
         ..TURN

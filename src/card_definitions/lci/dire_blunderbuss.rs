@@ -15,15 +15,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::GrantedAttacks,
+            condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
             targets: TargetPlan::NONE,
-            program: &[Instruction::MaySacrificeForGrantedReflexive {
-                filter: SacrificeFilter {
-                    kinds: 16,
-                    ..SacrificeFilter::OTHER_CREATURE
+            program: &[
+                Instruction::MaySacrifice {
+                    filter: SacrificeFilter {
+                        kinds: 16,
+                        ..SacrificeFilter::OTHER_CREATURE
+                    },
+                    relative_to_grantor: true,
+                    skip_if_unpaid: 1,
                 },
-                ability: 1,
-            }],
+                Instruction::Reflexive { ability: 1 },
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,

@@ -12,15 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GRANT,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::GrantedAttacks,
+            condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
             targets: TargetPlan::NONE,
-            program: &[Instruction::MaySacrificeForGrantedReflexive {
-                filter: SacrificeFilter {
-                    source_only: true,
-                    ..SacrificeFilter::ANY
+            program: &[
+                Instruction::MaySacrifice {
+                    filter: SacrificeFilter::SOURCE,
+                    relative_to_grantor: true,
+                    skip_if_unpaid: 1,
                 },
-                ability: 1,
-            }],
+                Instruction::Reflexive { ability: 1 },
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,

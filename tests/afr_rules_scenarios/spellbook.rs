@@ -247,6 +247,16 @@ fn high_roll_copies_each_still_exiled_card_linked_to_the_old_source_and_allows_a
     assert_eq!(copies(&g).len(), 1);
 }
 
+fn prevent_move(object: ObjectRef) -> impl Drop {
+    struct Restore(Option<ObjectRef>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|cell| cell.set(self.0));
+        }
+    }
+    Restore(zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|cell| cell.replace(Some(object))))
+}
+
 #[test]
 fn prevented_exile_can_copy_the_original_from_its_public_zone_but_adds_no_link() {
     let _rules = fixture_rules::activate(&[(Card::Plains, &BOOK)]);
@@ -255,14 +265,7 @@ fn prevented_exile_can_copy_the_original_from_its_public_zone_but_adds_no_link()
     let book = spawn(&mut g, p, Card::Plains, Zone::Battlefield);
     let target = put(&mut g, p.other(), "Divination", Zone::Graveyard);
     activate(&mut g, book, target);
-    struct Clear;
-    impl Drop for Clear {
-        fn drop(&mut self) {
-            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|cell| cell.set(None));
-        }
-    }
-    let _clear = Clear;
-    zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|cell| cell.set(Some(g.object_ref(target))));
+    let _clear = prevent_move(g.object_ref(target));
     resolve(&mut g, 26);
     let copy = copies(&g)[0];
     assert_eq!(g.object_view(target).zone, Zone::Graveyard);
@@ -382,7 +385,11 @@ const TALISMAN: CardRules = CardRules {
         condition: TriggerCondition::Granted(&TriggerCondition::SourceDealtCombatDamage),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrificeAttachmentGrantor { skip_if_unpaid: 1 },
+            Instruction::MaySacrifice {
+                filter: SacrificeFilter::SOURCE,
+                relative_to_grantor: true,
+                skip_if_unpaid: 1,
+            },
             Instruction::CreateCopyToken {
                 subject: Subject::Source,
                 amount: 1,
@@ -561,6 +568,21 @@ fn combat_trigger_copies_the_bearers_last_copiable_values_only_after_its_control
     };
     reject(&mut root, wrong);
     let action = Action::Sacrifice { object: grantor };
+    // The Talisman's "if you do" follows a paid cost even if a replacement
+    // prevents the move. A "when you do" trigger needs an actual event.
+    let mut prevented = root.clone();
+    {
+        let _prevent = prevent_move(grantor);
+        act(&mut prevented, action.clone());
+    }
+    assert_eq!(prevented.object_ref(first), grantor);
+    assert!(
+        prevented
+            .state
+            .objects
+            .iter()
+            .any(|o| o.is_token() && o.zone == Zone::Battlefield)
+    );
     let saved = root.snapshot();
     let i = root
         .legal_actions()

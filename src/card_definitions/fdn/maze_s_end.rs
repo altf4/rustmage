@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 alternatives: &[],
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ReturnToHand,
-                    filter: SacrificeFilter {
-                        source_only: true,
-                        ..SacrificeFilter::ANY
-                    },
+                    filter: SacrificeFilter::SOURCE,
                 }),
                 mana_component: true,
                 tap: true,

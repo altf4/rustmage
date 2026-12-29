@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::SourceToughnessAtMost(3),
-            event: &TriggerCondition::GrantedAttacks,
+            event: &TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(
