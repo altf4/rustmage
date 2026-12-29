@@ -675,16 +675,7 @@ impl Game {
     pub(super) fn creature_counter_spec(amount: u16) -> AdditionalCost {
         AdditionalCost {
             kind: EffectChoiceKind::RemoveCreatureCounters(amount),
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }
     }
     pub(super) fn visit_distributed_counter_cost(
@@ -885,14 +876,8 @@ impl SpellView {
             AdditionalCost {
                 kind,
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
                     other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
             },
         ))

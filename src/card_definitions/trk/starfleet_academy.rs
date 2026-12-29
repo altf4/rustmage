@@ -8,10 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::mana(generic(5))
             },
-            &[Instruction::AddManaChosenScaled {
-                players: PlayerSet::Controller,
-                amount: AmountValue::Stat(StatValue::DistinctControlledCreatureTypesExcept("Borg")),
-            }],
+            &[Instruction::AddMana(ManaProduction::ChoiceStat {
+                colors: colors::ALL,
+                amount: &StatValue::DistinctControlledCreatureTypesExcept("Borg"),
+            })],
         ),
     ],
     ..CardRules::EMPTY

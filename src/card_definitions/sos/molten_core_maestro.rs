@@ -19,10 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 5,
                 skip: 1,
             },
-            Instruction::AddManaScaled {
-                color: ChoiceColor::Red,
-                amount: AmountValue::SourcePower,
-            },
+            Instruction::add_mana(
+                ManaUnit::Colored(ChoiceColor::Red),
+                AmountValue::SourcePower,
+            ),
         ],
     )],
     ..CardRules::EMPTY

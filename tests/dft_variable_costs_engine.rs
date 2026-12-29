@@ -37,12 +37,14 @@ const LOTUS: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         PLAYER,
-        &[Instruction::AddManaChosenScaled {
+        &[Instruction::AddManaScaled {
             players: PlayerSet::Targeted,
+            unit: ManaUnit::AnyColor,
             amount: AmountValue::Multiple {
                 value: &AmountValue::PaidAdditionalCostCount,
                 factor: 3,
             },
+            quality: &ManaQuality::ORDINARY,
         }],
     )],
     ..CardRules::EMPTY

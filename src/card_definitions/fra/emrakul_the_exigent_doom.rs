@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::Ward,
-            &[Instruction::CounterRelatedUnlessSacrifice(3)],
+            &[Instruction::CounterRelatedUnlessSacrifice {
+                filter: SacrificeFilter::ANY,
+                amount: 3,
+            }],
         ),
     ],
     activated: &[ActivatedAbility {

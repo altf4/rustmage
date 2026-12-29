@@ -17,9 +17,8 @@ pub(super) fn exile_cost(amount: u16) -> AdditionalCost {
     AdditionalCost {
         kind: EffectChoiceKind::ExileGraveyardCards(u32::from(amount)),
         filter: crate::cards::SacrificeFilter {
-            kinds: 0,
             other: true,
-            ..cast_costs::ORIGIN_CREATURE_SACRIFICE.filter
+            ..SacrificeFilter::ANY
         },
     }
 }

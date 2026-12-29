@@ -1,11 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::attacks(&[
-        Instruction::AddRetainedManaScaled {
-            color: 0,
-            amount: AmountValue::Fixed(3),
-            retention: ManaRetention::Turn,
-        },
+        Instruction::add_turn_mana(ManaUnit::Colored(ChoiceColor::White), AmountValue::Fixed(3)),
         Instruction::gain_life(3),
     ])],
     activated: &[ActivatedAbility::crew::<6>()],

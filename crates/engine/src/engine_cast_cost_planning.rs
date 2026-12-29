@@ -3088,16 +3088,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             return self.complete_counter_cost(accept, c, later, remaining, requirement);
         }
         if any_graveyard {
-            spec.filter = SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            };
+            spec.filter = SacrificeFilter::ANY;
         }
         // A printed cost can already own a specific permanent while a
         // different clause (e.g. forage) still needs its own witness.

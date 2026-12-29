@@ -625,7 +625,7 @@ impl Game {
         any: &'static [CostMatch],
     ) -> bool {
         let source = item.source.or_rollback("sacrifice effect source").object;
-        let filter = evidence::cost(0).filter;
+        let filter = SacrificeFilter::ANY;
         let kind = EffectChoiceKind::FilteredCost {
             action: CostAction::Sacrifice,
             any,

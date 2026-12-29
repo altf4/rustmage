@@ -41,10 +41,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetPlan::up_to(usize::MAX, TargetRule::in_your_graveyard(0)),
                 &[
                     Instruction::ExileTargetsPlay { next_turn: false },
-                    Instruction::AddManaScaled {
-                        color: ChoiceColor::Red,
-                        amount: AmountValue::MovedCount,
-                    },
+                    Instruction::add_mana(
+                        ManaUnit::Colored(ChoiceColor::Red),
+                        AmountValue::MovedCount,
+                    ),
                 ],
             )
         },

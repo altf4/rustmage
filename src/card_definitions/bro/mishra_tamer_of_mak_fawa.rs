@@ -2,7 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::Ward),
-        &[Instruction::CounterRelatedUnlessSacrifice(1)],
+        &[Instruction::CounterRelatedUnlessSacrifice {
+            filter: SacrificeFilter::ANY,
+            amount: 1,
+        }],
     )],
     activated: &[ActivatedAbility::unearth(ManaCost::with_symbols(
         1,

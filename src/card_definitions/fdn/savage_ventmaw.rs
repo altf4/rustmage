@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::attacks(&[Instruction::AddMana(
         ManaProduction::Tagged {
             production: &ManaProduction::Fixed([0, 0, 0, 3, 3, 0]),
-            quality: &ManaQuality {
-                restriction: ManaRestriction::Unrestricted,
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Turn,
-            },
+            quality: &ManaQuality::THROUGH_TURN,
         },
     )])],
     keywords: Keywords::FLYING,

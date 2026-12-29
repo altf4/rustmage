@@ -10,10 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_SECOND_MAIN,
-            &[Instruction::AddManaScaled {
-                color: ChoiceColor::Red,
-                amount: AmountValue::OpponentLifeLostThisTurn,
-            }],
+            &[Instruction::add_mana(
+                ManaUnit::Colored(ChoiceColor::Red),
+                AmountValue::OpponentLifeLostThisTurn,
+            )],
         ),
     ],
     ..CardRules::EMPTY

@@ -3,14 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_FIRST_MAIN,
-            &[Instruction::AddManaSplitScaled {
-                first: ChoiceColor::Red,
-                second: ChoiceColor::Green,
-                amount: AmountValue::Stat(StatValue::Count(CountFilter {
+            &[Instruction::add_mana(
+                ManaUnit::Split(ChoiceColor::Red, ChoiceColor::Green),
+                AmountValue::Stat(StatValue::Count(CountFilter {
                     subtype: Some("Raccoon"),
                     ..CountFilter::controlled(0)
                 })),
-            }],
+            )],
         ),
         TriggeredAbility::untargeted(TriggerCondition::Expend(4), &[Instruction::gain_life(3)]),
         TriggeredAbility::untargeted(

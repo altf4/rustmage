@@ -16,11 +16,7 @@ const RETAINED_SNOW_SPELL: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[
             Instruction::damage(4),
-            Instruction::AddRetainedManaScaled {
-                color: 5,
-                amount: AmountValue::SnowManaSpent,
-                retention: ManaRetention::Turn,
-            },
+            Instruction::add_turn_mana(ManaUnit::Colorless, AmountValue::SnowManaSpent),
         ],
     ),
     extras: &CardExtras {

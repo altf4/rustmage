@@ -101,11 +101,10 @@ fn waiting_trigger(audit: &mut Audit) {
 }
 
 fn variable_cost(audit: &mut Audit) {
-    const SPLIT: CardRules = spell(&[Instruction::AddManaSplitScaled {
-        first: ChoiceColor::Blue,
-        second: ChoiceColor::Green,
-        amount: AmountValue::Fixed(200),
-    }]);
+    const SPLIT: CardRules = spell(&[Instruction::add_mana(
+        ManaUnit::Split(ChoiceColor::Blue, ChoiceColor::Green),
+        AmountValue::Fixed(200),
+    )]);
     const TAGGED: CardRules = CardRules {
         activated: &[ActivatedAbility {
             cost: ActivationCost {

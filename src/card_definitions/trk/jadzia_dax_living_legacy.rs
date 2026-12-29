@@ -5,10 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::YOUR_FIRST_MAIN,
         &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
-            Instruction::AddManaScaled {
-                color: ChoiceColor::Green,
-                amount: AmountValue::SourceTotalCounters,
-            },
+            Instruction::add_mana(
+                ManaUnit::Colored(ChoiceColor::Green),
+                AmountValue::SourceTotalCounters,
+            ),
         ],
     )],
     activated: &[ActivatedAbility {

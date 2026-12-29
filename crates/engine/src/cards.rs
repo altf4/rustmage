@@ -1897,6 +1897,12 @@ pub struct ManaQuality {
     pub retention: ManaRetention,
 }
 impl ManaQuality {
+    pub const ORDINARY: Self = Self::restricted(ManaRestriction::Unrestricted);
+    pub const THROUGH_TURN: Self = Self {
+        retention: ManaRetention::Turn,
+        ..Self::ORDINARY
+    };
+
     pub const fn restricted(restriction: ManaRestriction) -> Self {
         Self {
             restriction,
@@ -1905,6 +1911,37 @@ impl ManaQuality {
         }
     }
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ManaUnit {
+    Colorless,
+    Colored(ChoiceColor),
+    /// Choose one color for the entire amount, shared by all recipients.
+    AnyColor,
+    /// Divide the amount in any proportion between these two colors.
+    Split(ChoiceColor, ChoiceColor),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl ManaUnit {
+    /// Preserve the full two-pool range when dividing a large amount.
+    #[doc(hidden)]
+    pub fn production(self, amount: u128) -> Option<ManaProduction> {
+        let single = || u32::try_from(amount).capacity("mana representation exhausted");
+        Some(match self {
+            Self::Colorless => ManaProduction::colorless(single()),
+            Self::Colored(color) => ManaProduction::colored(color, single()),
+            Self::AnyColor => ManaProduction::any_color(single()),
+            Self::Split(..) if amount == 0 => return None,
+            Self::Split(first, second) => ManaProduction::Split(ManaSplit {
+                first,
+                second,
+                total: u64::try_from(amount).capacity("split mana quantity exhausted"),
+            }),
+        })
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ManaProduction {
@@ -2050,6 +2087,14 @@ impl ManaSplit {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaProduction {
+    #[doc(hidden)]
+    pub fn quality(self) -> ManaQuality {
+        match self {
+            Self::Tagged { quality, .. } => *quality,
+            _ => ManaQuality::ORDINARY,
+        }
+    }
+
     /// The sixth mana component is available to mana production but not color choices.
     pub const COLORLESS_MASK: u8 = 1 << 5;
 
@@ -6286,10 +6331,11 @@ pub enum Instruction {
     /// Ward payer may discard one card or decline and have the associated object countered.
     CounterRelatedUnlessDiscard,
     CounterRelatedUnlessDiscardRandom,
-    /// Captured ward payer may sacrifice exactly this many permanents.
-    CounterRelatedUnlessSacrifice(u16),
-    /// Captured ward payer may sacrifice one permanent of the given subtype.
-    CounterRelatedUnlessSacrificeSubtype(&'static str),
+    /// The related object's controller must pay the entire ward cost at once.
+    CounterRelatedUnlessSacrifice {
+        filter: SacrificeFilter,
+        amount: u16,
+    },
     /// One combined ward cost, paid atomically or the related item is countered.
     CounterRelatedUnlessPayManaLife {
         cost: ManaCost,
@@ -8710,12 +8756,12 @@ pub enum Instruction {
         recipient: u16,
     },
     AddMana(ManaProduction),
-    AddColorlessScaled(AmountValue),
-    AddColorlessScaledFor(PlayerSet, AmountValue),
-    /// The resolving controller chooses one color; indicated recipients receive the same production.
-    AddManaChosenScaled {
+    /// A resolving effect can use an amount captured on its stack item.
+    AddManaScaled {
         players: PlayerSet,
+        unit: ManaUnit,
         amount: AmountValue,
+        quality: &'static ManaQuality,
     },
     IfSacrificedVehicle {
         skip: usize,
@@ -8745,31 +8791,8 @@ pub enum Instruction {
     IfPaidDiscardWasNonland {
         skip: usize,
     },
-    /// A resolving effect divides this quantity between two distinct colors.
-    AddManaSplitScaled {
-        first: ChoiceColor,
-        second: ChoiceColor,
-        amount: AmountValue,
-    },
-    /// Divide this quantity and keep only the produced mana through this turn.
-    AddTurnRetainedManaSplitScaled {
-        first: ChoiceColor,
-        second: ChoiceColor,
-        amount: AmountValue,
-    },
-    AddManaScaled {
-        color: ChoiceColor,
-        amount: AmountValue,
-    },
     /// Resolve one instance of firebending and add its combat-retained red mana.
     AddCombatRed(AmountValue),
-    AddRetainedManaScaled {
-        color: u8,
-        amount: AmountValue,
-        retention: ManaRetention,
-    },
-    /// Colorless mana retained through the turn that can't pay for nonartifact spells.
-    AddTurnColorlessManaExceptNonArtifactSpells(AmountValue),
     /// Scry or surveil for one player, preserving private card order
     /// and the appropriate follow-up for cards that actually moved.
     ArrangeLibrary {
@@ -10453,6 +10476,26 @@ pub enum Instruction {
 }
 
 impl Instruction {
+    pub const fn add_mana(unit: ManaUnit, amount: AmountValue) -> Self {
+        Self::AddManaScaled {
+            players: PlayerSet::Controller,
+            unit,
+            amount,
+            quality: &ManaQuality::ORDINARY,
+        }
+    }
+
+    /// Keep just this production until cleanup. Effects such as The Last
+    /// Agni Kai that retain a player's other mana use RetainManaColorThisTurn.
+    pub const fn add_turn_mana(unit: ManaUnit, amount: AmountValue) -> Self {
+        Self::AddManaScaled {
+            players: PlayerSet::Controller,
+            unit,
+            amount,
+            quality: &ManaQuality::THROUGH_TURN,
+        }
+    }
+
     /// Targeted protection from a color of the controller's choice until cleanup.
     pub const PROTECTION_FROM_COLOR: Self = Self::ChooseGrantKeywords {
         subject: Subject::Targets,
@@ -10923,15 +10966,8 @@ impl Instruction {
             }
             | Self::Mill(_, MillAmount::Amount(value))
             | Self::AddCastEntryCounters { amount: value, .. }
-            | Self::AddColorlessScaled(value)
-            | Self::AddColorlessScaledFor(_, value)
             | Self::AddCombatRed(value)
-            | Self::AddManaChosenScaled { amount: value, .. }
             | Self::AddManaScaled { amount: value, .. }
-            | Self::AddManaSplitScaled { amount: value, .. }
-            | Self::AddRetainedManaScaled { amount: value, .. }
-            | Self::AddTurnColorlessManaExceptNonArtifactSpells(value)
-            | Self::AddTurnRetainedManaSplitScaled { amount: value, .. }
             | Self::AdditionalLandPlays(value)
             | Self::AdditionalUpkeepsAfterCombat(value)
             | Self::Amass { amount: value, .. }

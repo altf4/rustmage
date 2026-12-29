@@ -13,7 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
                 amount: 1,
             },
-            Instruction::AddColorlessScaledFor(PlayerSet::Active, AmountValue::SourceTotalCounters),
+            Instruction::AddManaScaled {
+                players: PlayerSet::Active,
+                unit: ManaUnit::Colorless,
+                amount: AmountValue::SourceTotalCounters,
+                quality: &ManaQuality::ORDINARY,
+            },
         ],
     )],
     extras: &CardExtras {

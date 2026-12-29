@@ -1472,7 +1472,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                     owner: interaction.victim.or_rollback("victim"),
                 },
                 PlayerSet::Controller,
-                evidence::cost(0).filter,
+                SacrificeFilter::ANY,
                 1,
                 Some(0),
             ) {

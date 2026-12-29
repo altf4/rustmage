@@ -171,7 +171,7 @@ impl Game {
             item,
             EffectChoiceKind::SaddleRider(effect),
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             u16::from(effect != SaddleRiderEffect::ReturnAnyToHand),
             (effect == SaddleRiderEffect::SacrificeOneForPower).then_some(0),
         )

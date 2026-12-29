@@ -9,11 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfDamaged,
-        &[Instruction::AddRetainedManaScaled {
-            color: 3,
-            amount: AmountValue::DamageReceivedAmount,
-            retention: ManaRetention::Turn,
-        }],
+        &[Instruction::add_turn_mana(
+            ManaUnit::Colored(ChoiceColor::Red),
+            AmountValue::DamageReceivedAmount,
+        )],
     )],
     ..CardRules::EMPTY
 };

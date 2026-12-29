@@ -7647,7 +7647,7 @@ impl Game {
         if recipients.len() == 1 {
             self.finish_empower_jace(player, recipients[0], amount);
         } else if recipients.len() > 1 {
-            let mut filter = evidence::cost(0).filter;
+            let mut filter = SacrificeFilter::ANY;
             filter.subtype = Some("Jace");
             filter.kinds = 64;
             filter.tokens = Some(true);

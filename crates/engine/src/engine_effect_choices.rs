@@ -169,7 +169,7 @@ impl Game {
             variable_discard: None,
             discarded: None,
             kind: EffectChoiceKind::ColorCounter { color, subtype },
-            filter: evidence::cost(0).filter,
+            filter: SacrificeFilter::ANY,
             amount: 1,
             source,
             required,
@@ -193,7 +193,7 @@ impl Game {
             variable_discard: None,
             discarded: None,
             kind: EffectChoiceKind::Discard,
-            filter: evidence::cost(0).filter,
+            filter: SacrificeFilter::ANY,
             amount: 1,
             source: item
                 .source
@@ -288,7 +288,7 @@ impl Game {
                 available,
             },
             PlayerSet::Each,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             None,
         )
@@ -1883,7 +1883,7 @@ impl Game {
                 limit,
             }),
             kind: EffectChoiceKind::Discard,
-            filter: evidence::cost(0).filter,
+            filter: SacrificeFilter::ANY,
             amount: u32::try_from(limit.unwrap_or(0)).unwrap_or(u32::MAX),
             source: item
                 .source
@@ -1909,7 +1909,7 @@ impl Game {
         players: PlayerSet,
     ) -> bool {
         self.state.active_resolution_mut().sacrificed_power = None;
-        let mut filter = evidence::cost(0).filter;
+        let mut filter = SacrificeFilter::ANY;
         filter.kinds = 1;
         self.start_effect_choice_inner(
             item,
@@ -1977,7 +1977,7 @@ impl Game {
                 },
                 SacrificeFilter {
                     nonland: true,
-                    ..evidence::cost(0).filter
+                    ..SacrificeFilter::ANY
                 },
                 1,
                 Some(0),
@@ -1990,7 +1990,7 @@ impl Game {
         item: &SpellView,
         amount: u16,
     ) -> bool {
-        let mut filter = evidence::cost(0).filter;
+        let mut filter = SacrificeFilter::ANY;
         filter.kinds = 1;
         self.start_effect_choice(
             item,
@@ -2010,7 +2010,7 @@ impl Game {
     ) -> bool {
         let filter = SacrificeFilter {
             kinds,
-            ..evidence::cost(0).filter
+            ..SacrificeFilter::ANY
         };
         let eligible = self
             .state
@@ -2065,7 +2065,7 @@ impl Game {
             item,
             EffectChoiceKind::CopyCastSpellToOtherCreature,
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             None,
         )
@@ -2104,7 +2104,7 @@ impl Game {
                 item,
                 EffectChoiceKind::ExileFromHandGraveyardOrControlledPermanent,
                 PlayerSet::Controller,
-                evidence::cost(0).filter,
+                SacrificeFilter::ANY,
                 amount,
                 None,
                 false,
@@ -2131,7 +2131,7 @@ impl Game {
             item,
             EffectChoiceKind::OrderOwnGraveyardTargetsOnTop,
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             u32::try_from(cards.len()).capacity("graveyard ordering count exhausted"),
             None,
             false,
@@ -2148,7 +2148,7 @@ impl Game {
             item,
             EffectChoiceKind::OrderTransformations(filter),
             PlayerSet::Each,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             u32::MAX,
             None,
             false,
@@ -2214,7 +2214,7 @@ impl Game {
             item,
             EffectChoiceKind::HandPermanent { maximum, tapped },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             Some(0),
             false,
@@ -2242,7 +2242,7 @@ impl Game {
                 maximum_total_stats,
             },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             Some(0),
             false,
@@ -2254,7 +2254,7 @@ impl Game {
             item,
             EffectChoiceKind::HandCreature,
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             Some(0),
             false,
@@ -2267,7 +2267,7 @@ impl Game {
                 item,
                 EffectChoiceKind::HandCreatures { maximum },
                 PlayerSet::Controller,
-                evidence::cost(0).filter,
+                SacrificeFilter::ANY,
                 0,
                 None,
                 false,
@@ -2390,7 +2390,7 @@ impl Game {
             item,
             EffectChoiceKind::HandPermanent { maximum, tapped },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             Some(0),
             false,
@@ -2409,7 +2409,7 @@ impl Game {
             PlayerSet::Controller,
             SacrificeFilter {
                 subtype,
-                ..evidence::cost(0).filter
+                ..SacrificeFilter::ANY
             },
             1,
             Some(0),
@@ -2422,7 +2422,7 @@ impl Game {
             item,
             EffectChoiceKind::HandLand { tapped },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             Some(skip),
             false,
@@ -2439,7 +2439,7 @@ impl Game {
         }
     }
     pub(super) fn start_graveyard_aura_return(&mut self, item: &SpellView) -> bool {
-        let mut filter = evidence::cost(0).filter;
+        let mut filter = SacrificeFilter::ANY;
         filter.subtype = Some("Aura");
         self.start_graveyard_return_with_filter(item, 32, u32::MAX, u64::MAX, true, filter)
     }
@@ -2467,7 +2467,7 @@ impl Game {
             maximum,
             mana_budget,
             optional,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
         )
     }
 
@@ -2483,7 +2483,7 @@ impl Game {
             .or_rollback("active resolution")
             .chosen_creature_type
             .or_rollback("preceding creature-type choice");
-        let mut filter = evidence::cost(0).filter;
+        let mut filter = SacrificeFilter::ANY;
         filter.subtype = Some(chosen.name());
         self.start_graveyard_return_with_filter(item, 1, maximum, u64::MAX, true, filter)
     }
@@ -2561,7 +2561,7 @@ impl Game {
                 item,
                 EffectChoiceKind::GraveyardPermanentFromEachPlayer { kinds },
                 PlayerSet::Controller,
-                evidence::cost(0).filter,
+                SacrificeFilter::ANY,
                 amount,
                 None,
                 false,
@@ -2696,7 +2696,7 @@ impl Game {
                 item,
                 EffectChoiceKind::TargetGraveyardPermanentToBattlefield { maximum_mana_value },
                 PlayerSet::Controller,
-                evidence::cost(0).filter,
+                SacrificeFilter::ANY,
                 1,
                 Some(0),
                 false,
@@ -2882,7 +2882,7 @@ impl Game {
             item,
             EffectChoiceKind::LandCards { maximum: 1, tapped },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             (!self.graveyard_land_return_required()).then_some(0),
         )
@@ -2901,7 +2901,7 @@ impl Game {
             item,
             EffectChoiceKind::LandCards { maximum, tapped },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             0,
             Some(0),
             false,
@@ -2932,7 +2932,7 @@ impl Game {
             variable_discard: None,
             discarded: Some(objects.into_boxed_slice()),
             kind: EffectChoiceKind::DiscardedLand { tapped },
-            filter: evidence::cost(0).filter,
+            filter: SacrificeFilter::ANY,
             amount: 1,
             source,
             required: [0; 2],
@@ -3066,7 +3066,7 @@ impl Game {
             variable_discard: None,
             discarded: None,
             kind: EffectChoiceKind::TargetAttackingReturn { counter },
-            filter: evidence::cost(0).filter,
+            filter: SacrificeFilter::ANY,
             amount: 1,
             source: item
                 .source
@@ -3188,7 +3188,7 @@ impl Game {
             item,
             EffectChoiceKind::Discard,
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             None,
             false,
@@ -3444,7 +3444,7 @@ impl Game {
         // restriction makes eligibility private, so retain its phase and quota.
         let private_optional_discard = kind == EffectChoiceKind::Discard
             && optional_skip.is_some()
-            && filter != evidence::cost(0).filter;
+            && filter != SacrificeFilter::ANY;
         let mut prohibited = false;
         for player in self.program_players(players, item) {
             if discard_events::is_discard_or_sacrifice(kind)
@@ -5091,13 +5091,7 @@ impl Game {
             .or_rollback("active resolution")
             .program
             .get(self.state.active_resolution().pc.saturating_sub(1))
-            .is_some_and(|i| {
-                matches!(
-                    i,
-                    Instruction::CounterRelatedUnlessSacrifice(_)
-                        | Instruction::CounterRelatedUnlessSacrificeSubtype(_)
-                )
-            });
+            .is_some_and(|i| matches!(i, Instruction::CounterRelatedUnlessSacrifice { .. }));
         if ward {
             let valid = choice.selected.iter().enumerate().all(|(seat, rows)| {
                 let player = if seat == 0 { Player::P0 } else { Player::P1 };
@@ -6057,8 +6051,7 @@ impl Game {
             .is_some_and(|instruction| {
                 matches!(
                     instruction,
-                    Instruction::CounterRelatedUnlessSacrifice(_)
-                        | Instruction::CounterRelatedUnlessSacrificeSubtype(_)
+                    Instruction::CounterRelatedUnlessSacrifice { .. }
                 )
             })
             .then_some(resolution.item.related_stack)
@@ -6196,7 +6189,7 @@ impl Game {
                 remember_exiles,
             },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             0,
             None,
         )
@@ -6230,7 +6223,7 @@ impl Game {
                 hand_exile_token,
             },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             0,
             None,
         )
@@ -6491,7 +6484,7 @@ impl Game {
         });
         self.state.active_resolution_mut().choice = Some(Box::new(effect_choices::EffectChoice {
             kind: EffectChoiceKind::KeepSharedCreatureTypes,
-            filter: evidence::cost(0).filter,
+            filter: SacrificeFilter::ANY,
             amount: 1,
             source: item.source.or_rollback("choice source").object,
             required,

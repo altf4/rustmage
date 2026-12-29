@@ -22,9 +22,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_UPKEEP,
-        &[Instruction::AddTurnColorlessManaExceptNonArtifactSpells(
-            AmountValue::Stat(StatValue::Count(ARTIFACTS)),
-        )],
+        &[Instruction::AddManaScaled {
+            players: PlayerSet::Controller,
+            unit: ManaUnit::Colorless,
+            amount: AmountValue::Stat(StatValue::Count(ARTIFACTS)),
+            quality: &ManaQuality {
+                restriction: ManaRestriction::ExceptNonArtifactSpells,
+                ..ManaQuality::THROUGH_TURN
+            },
+        }],
     )],
     ..CardRules::EMPTY
 };

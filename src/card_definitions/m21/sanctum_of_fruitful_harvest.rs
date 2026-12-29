@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_FIRST_MAIN,
-        &[Instruction::AddManaChosenScaled {
-            players: PlayerSet::Controller,
-            amount: SHRINES,
-        }],
+        &[Instruction::add_mana(ManaUnit::AnyColor, SHRINES)],
     )],
     ..CardRules::EMPTY
 };

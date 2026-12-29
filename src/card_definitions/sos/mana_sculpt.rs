@@ -9,7 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Reflexive,
-        &[Instruction::AddColorlessScaled(AmountValue::ManaSpent)],
+        &[Instruction::add_mana(
+            ManaUnit::Colorless,
+            AmountValue::ManaSpent,
+        )],
     )],
     ..CardRules::EMPTY
 };

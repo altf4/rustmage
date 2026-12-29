@@ -10,14 +10,13 @@ const SPLITTER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_FIRST_MAIN,
         targets: TargetPlan::NONE,
-        program: &[Instruction::AddManaSplitScaled {
-            first: ChoiceColor::Red,
-            second: ChoiceColor::Green,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter {
+        program: &[Instruction::add_mana(
+            ManaUnit::Split(ChoiceColor::Red, ChoiceColor::Green),
+            AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Raccoon"),
                 ..CountFilter::controlled(0)
             })),
-        }],
+        )],
     }],
     ..CardRules::EMPTY
 };

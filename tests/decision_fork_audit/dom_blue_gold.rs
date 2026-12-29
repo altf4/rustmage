@@ -123,11 +123,10 @@ fn countered_exile_replacement(audit: &mut Audit) {
 }
 
 fn retained_split_choice(audit: &mut Audit) {
-    const SPLIT: CardRules = spell(&[Instruction::AddTurnRetainedManaSplitScaled {
-        first: ChoiceColor::Red,
-        second: ChoiceColor::Green,
-        amount: AmountValue::Fixed(5),
-    }]);
+    const SPLIT: CardRules = spell(&[Instruction::add_turn_mana(
+        ManaUnit::Split(ChoiceColor::Red, ChoiceColor::Green),
+        AmountValue::Fixed(5),
+    )]);
     let mut t = Deal::new(&["Opt"]).rules("Opt", &SPLIT).start(audit);
     t.resolve("Opt");
     assert_eq!(t.kind(), K::EffectMana);

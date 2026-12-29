@@ -140,7 +140,7 @@ impl Game {
             item,
             kind,
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             None,
         )

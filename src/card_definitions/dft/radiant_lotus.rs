@@ -10,12 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::TAP
         },
         one(TargetRule::PLAYER),
-        &[Instruction::AddManaChosenScaled {
+        &[Instruction::AddManaScaled {
             players: PlayerSet::Targeted,
+            unit: ManaUnit::AnyColor,
             amount: AmountValue::Multiple {
                 value: &AmountValue::PaidAdditionalCostCount,
                 factor: 3,
             },
+            quality: &ManaQuality::ORDINARY,
         }],
     )],
     ..CardRules::EMPTY

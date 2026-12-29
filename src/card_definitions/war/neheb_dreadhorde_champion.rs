@@ -7,11 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::DiscardAnyRememberCount(PlayerSet::Controller),
             Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
-            Instruction::AddRetainedManaScaled {
-                color: ChoiceColor::Red as u8,
-                amount: AmountValue::MovedCount,
-                retention: ManaRetention::Turn,
-            },
+            Instruction::add_turn_mana(
+                ManaUnit::Colored(ChoiceColor::Red),
+                AmountValue::MovedCount,
+            ),
         ],
     )],
     ..CardRules::EMPTY

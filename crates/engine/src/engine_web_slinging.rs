@@ -5,16 +5,7 @@ use crate::cards::{BlitzSpec, StaticAbilityFragment};
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) const RETURN_COST: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::ReturnTappedCreature,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 1,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::CREATURE,
 };
 
 pub(super) const BEAM_RETURN_COST: AdditionalCost = AdditionalCost {

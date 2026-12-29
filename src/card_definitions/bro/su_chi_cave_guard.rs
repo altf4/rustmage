@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::ward::<4>(),
         TriggeredAbility::dies(&[Instruction::AddMana(ManaProduction::Tagged {
             production: &ManaProduction::colorless(8),
-            quality: &ManaQuality {
-                restriction: ManaRestriction::Unrestricted,
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Turn,
-            },
+            quality: &ManaQuality::THROUGH_TURN,
         })]),
     ],
     ..CardRules::EMPTY

@@ -3,19 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::LIFELINK),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Ward,
-        &[Instruction::CounterUnlessPayCosts {
-            subject: CounterSubject::Related,
-            costs: &[ResolutionCost {
-                objects: Some(ResolutionObjectCost {
-                    cost: AdditionalCost::sacrifice(SacrificeFilter {
-                        nonland: true,
-                        ..SacrificeFilter::ANY
-                    }),
-                    count: 3,
-                }),
-                ..ResolutionCost::FREE
-            }],
-            exile: false,
+        &[Instruction::CounterRelatedUnlessSacrifice {
+            filter: SacrificeFilter {
+                nonland: true,
+                ..SacrificeFilter::ANY
+            },
+            amount: 3,
         }],
     )],
     static_groups: &[StaticAbilityGroup {

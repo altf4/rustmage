@@ -743,11 +743,10 @@ fn exact_recovery_returns_only_current_own_creature_arrivals() {
 const RETAINED_SPLIT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::AddTurnRetainedManaSplitScaled {
-            first: ChoiceColor::Red,
-            second: ChoiceColor::Green,
-            amount: AmountValue::Fixed(5),
-        }],
+        &[Instruction::add_turn_mana(
+            ManaUnit::Split(ChoiceColor::Red, ChoiceColor::Green),
+            AmountValue::Fixed(5),
+        )],
     ),
     ..CardRules::EMPTY
 };

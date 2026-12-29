@@ -3,11 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::TRAMPLE,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfTransforms,
-        &[Instruction::AddRetainedManaScaled {
-            color: 3,
-            amount: AmountValue::Fixed(2),
-            retention: ManaRetention::Turn,
-        }],
+        &[Instruction::add_turn_mana(
+            ManaUnit::Colored(ChoiceColor::Red),
+            AmountValue::Fixed(2),
+        )],
     )],
     activated: &[ActivatedAbility::battlefield(
         ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red; 2])),

@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::SelfTurnedFaceUp,
         &[Instruction::AddMana(ManaProduction::Tagged {
             production: &ManaProduction::any_color(2),
-            quality: &ManaQuality {
-                restriction: ManaRestriction::Unrestricted,
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Turn,
-            },
+            quality: &ManaQuality::THROUGH_TURN,
         })],
     )],
     activated: &[ActivatedAbility::TAP_COLORLESS],

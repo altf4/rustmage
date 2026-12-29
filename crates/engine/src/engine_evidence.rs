@@ -106,16 +106,7 @@ pub(super) fn threshold(spec: AdditionalCost) -> Option<u64> {
 pub(super) fn cost(n: u64) -> AdditionalCost {
     AdditionalCost {
         kind: EffectChoiceKind::CollectEvidence(n),
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 0,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::ANY,
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

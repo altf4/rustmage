@@ -12,10 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_FIRST_MAIN,
-            &[Instruction::AddManaScaled {
-                color: ChoiceColor::Green,
-                amount: AmountValue::SourceCounterQuantity(CounterKind::Charge),
-            }],
+            &[Instruction::add_mana(
+                ManaUnit::Colored(ChoiceColor::Green),
+                AmountValue::SourceCounterQuantity(CounterKind::Charge),
+            )],
         ),
     ],
     ..CardRules::EMPTY

@@ -69,7 +69,7 @@ impl CastCostClause {
                     kind: EffectChoiceKind::ExileGraveyard,
                     filter: crate::cards::SacrificeFilter {
                         kinds: u16::from(kinds),
-                        ..ORIGIN_CREATURE_SACRIFICE.filter
+                        ..SacrificeFilter::ANY
                     },
                 },
                 selected,
@@ -97,16 +97,7 @@ impl CastCostClause {
 
 pub(super) const ORIGIN_CREATURE_SACRIFICE: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::Sacrifice,
-    filter: crate::cards::SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 1,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: crate::cards::SacrificeFilter::CREATURE,
 };
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]

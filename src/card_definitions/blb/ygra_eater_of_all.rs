@@ -16,7 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::Ward,
-            &[Instruction::CounterRelatedUnlessSacrificeSubtype("Food")],
+            &[Instruction::CounterRelatedUnlessSacrifice {
+                filter: SacrificeFilter::FOOD,
+                amount: 1,
+            }],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::BattlefieldDeparture(DepartureRule {

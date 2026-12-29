@@ -84,16 +84,7 @@ impl Announcement {
 pub(super) fn food_cost() -> AdditionalCost {
     AdditionalCost {
         kind: EffectChoiceKind::Sacrifice,
-        filter: SacrificeFilter {
-            artifact_enchantment_or_token: false,
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 0,
-            nonland: false,
-            other: false,
-            tokens: None,
-            subtype: Some("Food"),
-        },
+        filter: SacrificeFilter::FOOD,
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -109,10 +100,7 @@ impl ForageCost for ForageRoute {
             Self::ExileThree => Some((
                 AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyard,
-                    filter: SacrificeFilter {
-                        subtype: None,
-                        ..food_cost().filter
-                    },
+                    filter: SacrificeFilter::ANY,
                 },
                 3,
             )),

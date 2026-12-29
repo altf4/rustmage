@@ -825,9 +825,7 @@ impl Game {
                     amount: offer.amount,
                 };
                 let item = &self.state.active_resolution().item;
-                let quality = self.item_mana_quality(item, production).map(|quality| {
-                    quality.with_definition(item.source.or_rollback("library effect source").card)
-                });
+                let quality = self.item_mana_quality(item, production.quality());
                 self.state
                     .library_top
                     .as_mut()

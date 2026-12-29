@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
             Instruction::damage(4),
-            Instruction::AddRetainedManaScaled {
-                color: 5,
-                amount: AmountValue::SnowManaSpent,
-                retention: ManaRetention::Turn,
-            },
+            Instruction::add_turn_mana(ManaUnit::Colorless, AmountValue::SnowManaSpent),
         ],
     ),
     extras: &CardExtras {

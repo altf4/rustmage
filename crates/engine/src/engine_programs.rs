@@ -7989,7 +7989,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::CopyOtherControlledCastTarget,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         None,
                     ) {
@@ -8224,7 +8224,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::DrawChosenCreatureToxic,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         None,
                     ) {
@@ -9037,7 +9037,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::CloakFromHand,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         None,
                     ) {
@@ -9075,7 +9075,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::TurnControlledCreatureFaceUp,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         Some(0),
                     ) {
@@ -9296,7 +9296,7 @@ impl Game {
                             &item,
                             EffectChoiceKind::ExileNoncreatureNonlandFromGraveyard { owner },
                             PlayerSet::Controller,
-                            evidence::cost(0).filter,
+                            SacrificeFilter::ANY,
                             1,
                             Some(0),
                         )
@@ -9592,43 +9592,6 @@ impl Game {
                 Instruction::Skip(skip) => {
                     self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip
                 }
-                Instruction::AddRetainedManaScaled {
-                    color,
-                    amount,
-                    retention,
-                } => {
-                    let mut mana = [0; 6];
-                    mana[usize::from(color)] = u32::try_from(self.item_amount(amount, &item))
-                        .capacity("mana representation exhausted");
-                    let quality = self
-                        .item_mana_quality(&item, ManaProduction::Fixed(mana))
-                        .unwrap_or(mana_lots::Quality::ORDINARY);
-                    self.add_quality_mana(
-                        item.controller,
-                        mana,
-                        Some(mana_lots::Quality {
-                            retention,
-                            ..quality
-                        }),
-                    );
-                }
-                Instruction::AddTurnColorlessManaExceptNonArtifactSpells(amount) => {
-                    let amount = u32::try_from(self.item_amount(amount, &item))
-                        .capacity("mana representation exhausted");
-                    let mana = [0, 0, 0, 0, 0, amount];
-                    let quality = self
-                        .item_mana_quality(&item, ManaProduction::Fixed(mana))
-                        .unwrap_or(mana_lots::Quality::ORDINARY);
-                    self.add_quality_mana(
-                        item.controller,
-                        mana,
-                        Some(mana_lots::Quality {
-                            retention: crate::cards::ManaRetention::Turn,
-                            restriction: mana_lots::ManaRestrictionView::ExceptNonArtifactSpells,
-                            ..quality
-                        }),
-                    );
-                }
                 Instruction::AddCombatRed(value) => {
                     let amount = self.item_amount(value, &item);
                     self.add_combat_red(item.controller, amount);
@@ -9840,7 +9803,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::BlinkControlledCreatures,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         0,
                         None,
                     ) {
@@ -10906,7 +10869,7 @@ impl Game {
                             filter: Some(filter),
                         },
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         0,
                         Some(0),
                     ) {
@@ -10944,7 +10907,7 @@ impl Game {
                         &item,
                         kind,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         None,
                     ) {
@@ -11001,7 +10964,7 @@ impl Game {
                                 counter,
                             },
                             chooser,
-                            evidence::cost(0).filter,
+                            SacrificeFilter::ANY,
                             1,
                             None,
                         )
@@ -11025,7 +10988,7 @@ impl Game {
                                 },
                             ),
                             PlayerSet::Controller,
-                            evidence::cost(0).filter,
+                            SacrificeFilter::ANY,
                             1,
                             None,
                         )
@@ -11046,7 +11009,7 @@ impl Game {
                             current: None,
                         },
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         None,
                     ) {
@@ -11098,7 +11061,7 @@ impl Game {
                         &item,
                         kind,
                         PlayerSet::Each,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         None,
                     ) {
@@ -11120,7 +11083,7 @@ impl Game {
                         &item,
                         choice,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         None,
                     ) {
@@ -11142,7 +11105,7 @@ impl Game {
                         &item,
                         kind,
                         PlayerSet::Each,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         0,
                         None,
                     ) {
@@ -11200,7 +11163,7 @@ impl Game {
                             &item,
                             EffectChoiceKind::PhaseOutControlledPermanents { kinds, maximum },
                             PlayerSet::Controller,
-                            evidence::cost(0).filter,
+                            SacrificeFilter::ANY,
                             0,
                             None,
                         )
@@ -12029,7 +11992,7 @@ impl Game {
                             maximum,
                         },
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         0,
                         None,
                     ) {
@@ -12480,7 +12443,7 @@ impl Game {
                         &item,
                         kind,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         Some(0),
                     ) {
@@ -12557,7 +12520,7 @@ impl Game {
                             &item,
                             EffectChoiceKind::MoveExiledAdventureToGraveyard { owner },
                             PlayerSet::Controller,
-                            evidence::cost(0).filter,
+                            SacrificeFilter::ANY,
                             1,
                             Some(0),
                         )
@@ -12978,7 +12941,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::ControlledAttachmentRecipient(subtype),
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         None,
                     ) {
@@ -13026,7 +12989,7 @@ impl Game {
                             subtype: recipient_subtype,
                         },
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         Some(0),
                     ) {
@@ -13047,7 +13010,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::AttachedEquipmentToDestroy { recipient },
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         Some(0),
                     ) {
@@ -13247,7 +13210,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::EquipmentRecipient,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         None,
                     ) {
@@ -13366,7 +13329,7 @@ impl Game {
                         PlayerSet::Each,
                         SacrificeFilter {
                             kinds,
-                            ..evidence::cost(0).filter
+                            ..SacrificeFilter::ANY
                         },
                         1,
                         None,
@@ -13560,7 +13523,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::HandExileCopy,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         Some(0),
                     ) {
@@ -13615,7 +13578,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::BlightCost(1),
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         Some(0),
                     ) {
@@ -13724,7 +13687,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::SacrificeMatchingCardTypes(kinds),
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         Some(skip),
                     ) {
@@ -13763,7 +13726,7 @@ impl Game {
                             &item,
                             EffectChoiceKind::SacrificeMatchingCardTypes(card_types),
                             PlayerSet::Opponent,
-                            evidence::cost(0).filter,
+                            SacrificeFilter::ANY,
                             1,
                             Some(0),
                         )
@@ -13780,7 +13743,7 @@ impl Game {
                             &item,
                             EffectChoiceKind::SacrificeMatchingCardTypes(kinds),
                             PlayerSet::Opponent,
-                            evidence::cost(0).filter,
+                            SacrificeFilter::ANY,
                             1,
                             None,
                         )
@@ -13815,7 +13778,7 @@ impl Game {
                             other_toughness,
                         },
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         None,
                     ) {
@@ -14440,7 +14403,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::CopyExiledTriggerCreature,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         Some(0),
                     ) {
@@ -14824,7 +14787,7 @@ impl Game {
                 | Instruction::ChooseHalfRoundedUp { .. } => {
                     let (players, kind, filter, round_up) = match instruction {
                         Instruction::ChooseHalf { kind } => {
-                            (PlayerSet::Each, kind, evidence::cost(0).filter, false)
+                            (PlayerSet::Each, kind, SacrificeFilter::ANY, false)
                         }
                         Instruction::ChooseHalfRoundedUp {
                             players,
@@ -14988,7 +14951,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::TransformAnyControlledWithSubtypes(subtypes),
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         0,
                         None,
                     ) {
@@ -15007,7 +14970,7 @@ impl Game {
                         &item,
                         kind,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         None,
                     ) {
@@ -15531,72 +15494,6 @@ impl Game {
                 Instruction::LoyaltyDamage { source, recipient } => {
                     self.planeswalker_loyalty_damage(&item, source, recipient);
                 }
-                Instruction::AddColorlessScaled(amount)
-                | Instruction::AddColorlessScaledFor(_, amount) => {
-                    let players = match instruction {
-                        Instruction::AddColorlessScaledFor(players, _) => players,
-                        _ => PlayerSet::Controller,
-                    };
-                    let amount = u32::try_from(self.item_amount(amount, &item))
-                        .capacity("mana representation exhausted");
-                    let mana = [0, 0, 0, 0, 0, amount];
-                    let quality = self.item_mana_quality(&item, ManaProduction::Fixed(mana));
-                    for player in self.program_players(players, &item) {
-                        if quality.is_some() {
-                            self.add_quality_mana(player, mana, quality);
-                        } else {
-                            self.add_mana(player, mana);
-                        }
-                    }
-                }
-                Instruction::AddManaSplitScaled {
-                    first,
-                    second,
-                    amount,
-                }
-                | Instruction::AddTurnRetainedManaSplitScaled {
-                    first,
-                    second,
-                    amount,
-                } => {
-                    let total = u64::try_from(self.item_amount(amount, &item))
-                        .capacity("split mana quantity exhausted");
-                    if total != 0 {
-                        let production = ManaProduction::Split(crate::cards::ManaSplit {
-                            first,
-                            second,
-                            total,
-                        });
-                        let mut quality = self.item_mana_quality(&item, production);
-                        if matches!(
-                            instruction,
-                            Instruction::AddTurnRetainedManaSplitScaled { .. }
-                        ) {
-                            quality
-                                .get_or_insert(mana_lots::Quality::ORDINARY)
-                                .retention = crate::cards::ManaRetention::Turn;
-                        }
-                        self.offer_effect_mana(
-                            item.controller,
-                            production,
-                            std::array::from_fn(|i| i == item.controller.index()),
-                            quality,
-                        );
-                        return Ok(());
-                    }
-                }
-                Instruction::AddManaScaled { color, amount } => {
-                    let amount = u32::try_from(self.item_amount(amount, &item))
-                        .capacity("mana representation exhausted");
-                    let mut mana = [0; 6];
-                    mana[color.index()] = amount;
-                    let quality = self.item_mana_quality(&item, ManaProduction::Fixed(mana));
-                    if quality.is_some() {
-                        self.add_quality_mana(item.controller, mana, quality);
-                    } else {
-                        self.add_mana(item.controller, mana);
-                    }
-                }
                 Instruction::IfSacrificedVehicle { skip }
                 | Instruction::IfSacrificedOutlaw { skip }
                 | Instruction::IfSacrificedSuspected { skip }
@@ -15635,76 +15532,20 @@ impl Game {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
-                Instruction::AddManaChosenScaled { players, amount } => {
-                    let amount = u32::try_from(self.item_amount(amount, &item))
-                        .capacity("chosen mana amount exhausted");
-                    let mut recipients = [false; 2];
-                    for player in self.program_players(players, &item) {
-                        recipients[player.index()] = true;
-                    }
-                    if recipients.iter().any(|&recipient| recipient) {
-                        let production = ManaProduction::any_color(amount);
-                        let quality = self.item_mana_quality(&item, production);
-                        self.offer_effect_mana(item.controller, production, recipients, quality);
+                Instruction::AddManaScaled { players, unit, amount, quality } => {
+                    if let Some(production) = unit.production(self.item_amount(amount, &item))
+                        && self.resolve_effect_mana(&item, players, production, *quality)
+                    {
                         return Ok(());
                     }
                 }
                 Instruction::AddMana(production) => {
-                    let quality = self.item_mana_quality(&item, production).map(|quality| {
-                        quality.with_definition(
-                            item.source
-                                .or_rollback("instruction requires an object source")
-                                .card,
-                        )
-                    });
-                    match production.base().in_world(
-                        self,
-                        item.source
-                            .ok_or("instruction requires an object source")?
-                            .id,
+                    let source = item.source.ok_or("instruction requires an object source")?;
+                    let produced = production.base().in_world(self, source.id);
+                    if self.resolve_effect_mana(
+                        &item, PlayerSet::Controller, produced, production.quality(),
                     ) {
-                        ManaProduction::ChosenColor(_)
-                        | ManaProduction::CommanderIdentity
-                        | ManaProduction::ColorsAmongControlledPermanents
-                        | ManaProduction::ControlledLandManaTypes { .. }
-                        | ManaProduction::LandManaColors { .. }
-                        | ManaProduction::BasicLandManaColors
-                        | ManaProduction::TapLegendaryPermanentColor
-                        | ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor
-                        | ManaProduction::AnyColorChangingSource(_)
-                        | ManaProduction::ChoiceStat { .. }
-                        | ManaProduction::MonocoloredPermanentColors
-                        | ManaProduction::CraftMaterialColors
-                        | ManaProduction::LinkedExileCardColor
-                        | ManaProduction::SourceColorsWithOtherActivation
-                        | ManaProduction::SourceColors
-                        | ManaProduction::DistinctCreaturePowers
-                        | ManaProduction::CountSubtype { .. }
-                        | ManaProduction::SourcePower { .. }
-                        | ManaProduction::SacrificeManaValue(_)
-                        | ManaProduction::SourcePowerSplit { .. }
-                        | ManaProduction::TapSourcePowerChoice { .. }
-                        | ManaProduction::TapGreatestControlledCreaturePower { .. }
-                        | ManaProduction::TapManaAtCreaturePowerThreshold { .. }
-                        | ManaProduction::TapChoiceAtCreaturePowerThreshold { .. }
-                        | ManaProduction::Devotion
-                        | ManaProduction::Tagged { .. } => unreachable!("resolved production"),
-                        ManaProduction::Fixed(mana) => {
-                            self.add_quality_mana(item.controller, mana, quality)
-                        }
-                        production @ (ManaProduction::Choice { .. }
-                        | ManaProduction::ColorAmounts(_)
-                        | ManaProduction::Combination { .. }
-                        | ManaProduction::DistinctColorPair { .. }
-                        | ManaProduction::Split(_)) => {
-                            self.offer_effect_mana(
-                                item.controller,
-                                production,
-                                std::array::from_fn(|i| i == item.controller.index()),
-                                quality,
-                            );
-                            return Ok(());
-                        }
+                        return Ok(());
                     }
                 }
                 Instruction::EventObjectDamagePlayers(players, amount) => {
@@ -17212,7 +17053,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::ReturnOwnedCounteredExileToHand(counter),
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         optional.then_some(0),
                     ) {
@@ -17402,7 +17243,7 @@ impl Game {
                             ),
                         },
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         0,
                         None,
                     ) {
@@ -17669,15 +17510,7 @@ impl Game {
                         }
                     }
                 }
-                Instruction::CounterRelatedUnlessSacrifice(_)
-                | Instruction::CounterRelatedUnlessSacrificeSubtype(_) => {
-                    let (amount, subtype) = match instruction {
-                        Instruction::CounterRelatedUnlessSacrifice(amount) => (amount, None),
-                        Instruction::CounterRelatedUnlessSacrificeSubtype(subtype) => {
-                            (1, Some(subtype))
-                        }
-                        _ => unreachable!(),
-                    };
+                Instruction::CounterRelatedUnlessSacrifice { filter, amount } => {
                     let related = item.related_stack.ok_or("ward payer and related object")?;
                     let mut payer_item = item.clone();
                     payer_item.controller = related.controller;
@@ -17685,10 +17518,7 @@ impl Game {
                         &payer_item,
                         EffectChoiceKind::Sacrifice,
                         PlayerSet::Controller,
-                        SacrificeFilter {
-                            subtype,
-                            ..evidence::cost(0).filter
-                        },
+                        filter,
                         amount,
                         Some(0),
                     );
@@ -18325,7 +18155,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::HandCreatureAndLand,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         2,
                         Some(0),
                     ) {
@@ -18550,7 +18380,7 @@ impl Game {
                             &item,
                             EffectChoiceKind::CopyControlledNonlegendaryPermanent { kinds },
                             PlayerSet::Controller,
-                            evidence::cost(0).filter,
+                            SacrificeFilter::ANY,
                             1,
                             Some(0),
                         )
@@ -19271,7 +19101,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::DiscardOneMatchingOr { filter, otherwise },
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         Some(0),
                     ) {
@@ -20148,7 +19978,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::GrantChosenGraveyardSpellCast,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         None,
                     ) {
@@ -21627,7 +21457,7 @@ impl Game {
                         &item,
                         EffectChoiceKind::ReturnCombatDamageContributor,
                         PlayerSet::Controller,
-                        evidence::cost(0).filter,
+                        SacrificeFilter::ANY,
                         1,
                         Some(0),
                     ) {

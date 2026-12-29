@@ -6,11 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             ordinal: None,
         },
-        &[Instruction::AddRetainedManaScaled {
-            color: 3,
-            amount: AmountValue::Fixed(1),
-            retention: ManaRetention::Turn,
-        }],
+        &[Instruction::add_turn_mana(
+            ManaUnit::Colored(ChoiceColor::Red),
+            AmountValue::Fixed(1),
+        )],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 1,

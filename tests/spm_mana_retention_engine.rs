@@ -337,10 +337,10 @@ const FIGHT: CardRules = CardRules {
                 source: 0,
                 recipient: 1,
             },
-            Instruction::AddManaScaled {
-                color: ChoiceColor::Red,
-                amount: AmountValue::ExcessDamage,
-            },
+            Instruction::add_mana(
+                ManaUnit::Colored(ChoiceColor::Red),
+                AmountValue::ExcessDamage,
+            ),
             Instruction::RetainManaColorThisTurn(ChoiceColor::Red),
         ],
     ),
@@ -430,9 +430,15 @@ const RESTRICTED_TURN_MANA: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::AddTurnColorlessManaExceptNonArtifactSpells(
-            AmountValue::Fixed(4),
-        )],
+        program: &[Instruction::AddManaScaled {
+            players: PlayerSet::Controller,
+            unit: ManaUnit::Colorless,
+            amount: AmountValue::Fixed(4),
+            quality: &ManaQuality {
+                restriction: ManaRestriction::ExceptNonArtifactSpells,
+                ..ManaQuality::THROUGH_TURN
+            },
+        }],
     }],
     ..CardRules::EMPTY
 };

@@ -33,7 +33,10 @@ const WORLD_FOOD: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Ward,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessSacrificeSubtype("Food")],
+            program: &[Instruction::CounterRelatedUnlessSacrifice {
+                filter: SacrificeFilter::FOOD,
+                amount: 1,
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {

@@ -5,7 +5,7 @@ use super::*;
 pub(super) fn discard_cost() -> AdditionalCost {
     AdditionalCost {
         kind: EffectChoiceKind::Discard,
-        filter: evidence::cost(0).filter,
+        filter: SacrificeFilter::ANY,
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

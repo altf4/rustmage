@@ -2114,7 +2114,7 @@ fn simultaneous_hand_exile_preserves_apnap_choice_privacy_until_every_player_has
             &item,
             EffectChoiceKind::ExileFromHand,
             PlayerSet::Each,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             2,
             None,
         );

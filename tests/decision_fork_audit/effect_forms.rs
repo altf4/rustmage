@@ -342,11 +342,7 @@ fn private_discards(audit: &mut Audit) {
 fn count_private_discards(audit: &mut Audit) {
     const COUNT: CardRules = spell(&[
         DiscardAnyRememberCount(PlayerSet::Controller),
-        AddRetainedManaScaled {
-            color: ChoiceColor::Red as u8,
-            amount: AmountValue::MovedCount,
-            retention: ManaRetention::Turn,
-        },
+        Instruction::add_turn_mana(ManaUnit::Colored(ChoiceColor::Red), AmountValue::MovedCount),
     ]);
     let mut t = Deal::new(&["Opt", "Bear Cub", "Shock"])
         .rules("Opt", &COUNT)

@@ -11,14 +11,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 3 },
-            &[Instruction::AddRetainedManaScaled {
-                color: 3,
-                amount: AmountValue::Stat(StatValue::Count(CountFilter {
+            &[Instruction::add_turn_mana(
+                ManaUnit::Colored(ChoiceColor::Red),
+                AmountValue::Stat(StatValue::Count(CountFilter {
                     subtype: Some("Berserker"),
                     ..CountFilter::controlled(0)
                 })),
-                retention: ManaRetention::Turn,
-            }],
+            )],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::DelayedCreatureAttacksSubtypeAny(&["Berserker"]),

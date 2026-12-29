@@ -39,7 +39,7 @@ fn ecl_green_fixed_color_timeline_matches_funding_aura_order_expiry_and_incarnat
                 g.object_ref(bear),
                 AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
-                    filter: evidence::cost(0).filter,
+                    filter: SacrificeFilter::ANY,
                 },
             )),
         };

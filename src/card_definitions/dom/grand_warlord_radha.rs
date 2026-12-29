@@ -4,11 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::HASTE,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::attack_with(1, AttackerFilter::Any),
-        &[Instruction::AddTurnRetainedManaSplitScaled {
-            first: ChoiceColor::Red,
-            second: ChoiceColor::Green,
-            amount: AmountValue::DeclaredAttackerCount,
-        }],
+        &[Instruction::add_turn_mana(
+            ManaUnit::Split(ChoiceColor::Red, ChoiceColor::Green),
+            AmountValue::DeclaredAttackerCount,
+        )],
     )],
     ..CardRules::EMPTY
 };

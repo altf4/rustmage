@@ -113,7 +113,7 @@ impl Game {
             &item,
             EffectChoiceKind::OrderExiledTypeReplacements,
             players,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             None,
         );

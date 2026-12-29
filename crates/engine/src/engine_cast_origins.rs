@@ -1508,7 +1508,7 @@ impl Game {
             item,
             EffectChoiceKind::ExcludeExiledCardFromCast { maximum_casts },
             PlayerSet::Opponent,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             None,
         )
@@ -1580,7 +1580,7 @@ impl Game {
             item,
             EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             None,
         )

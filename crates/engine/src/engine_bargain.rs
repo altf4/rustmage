@@ -5,14 +5,8 @@ use super::*;
 pub(super) const COST: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::Sacrifice,
     filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 0,
-        nonland: false,
-        other: false,
-        tokens: None,
         artifact_enchantment_or_token: true,
-        subtype: None,
+        ..SacrificeFilter::ANY
     },
 };
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

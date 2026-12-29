@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mask: colors::RED | colors::GREEN,
                 amount: 1,
             },
-            quality: &ManaQuality {
-                restriction: ManaRestriction::Unrestricted,
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Turn,
-            },
+            quality: &ManaQuality::THROUGH_TURN,
         },
     )])],
     extras: &CardExtras {
