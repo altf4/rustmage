@@ -1017,6 +1017,19 @@ impl Game {
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl SpellView {
+    pub(crate) fn pays_x_life(&self) -> bool {
+        self.source.is_some_and(|source| match self.kind {
+            StackKind::Spell => source.card.life_x_cost(),
+            StackKind::ActivatedAbility { ability } => {
+                source.card.activation(ability).life_x_cost()
+            }
+            _ => false,
+        })
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Announcement {
     pub(super) fn has_x_cost(&self) -> bool {
         match self.item.kind {
@@ -1025,36 +1038,13 @@ impl Announcement {
                     || self.blight_x_cost()
                     || self.nonmana_x()
                     || self.payment_x_symbols() > 0
-                    || match self.item.source {
-                        Some(value) => value,
-                        None => return false,
-                    }
-                    .card
-                    .life_x_cost()
+                    || self.item.pays_x_life()
             }
-            StackKind::ActivatedAbility { ability } => {
-                match self.item.source {
-                    Some(value) => value,
-                    None => return false,
-                }
-                .card
-                .activation_x_symbols(ability)
-                    > 0
-                    || match self.item.source {
-                        Some(value) => value,
-                        None => return false,
-                    }
-                    .card
-                    .activation(ability)
-                    .life_x_cost()
-                    || match self.item.source {
-                        Some(value) => value,
-                        None => return false,
-                    }
-                    .card
-                    .activation(ability)
-                    .nonmana_x()
-            }
+            StackKind::ActivatedAbility { ability } => self.item.source.is_some_and(|source| {
+                source.card.activation_x_symbols(ability) > 0
+                    || self.item.pays_x_life()
+                    || source.card.activation(ability).nonmana_x()
+            }),
             _ => false,
         }
     }

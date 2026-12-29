@@ -688,9 +688,15 @@ impl Game {
         intervals
     }
     fn life_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
-        let goal = self.funding_goal(a);
-        let purpose = self.purpose_for_item(&a.item);
-        let fundable = |x| self.can_fund_life_cost(goal.clone(), purpose, x);
+        // Keep the full announcement, including any cost of casting from
+        // another zone. The chosen life payment is in addition to those costs.
+        let cost = Self::announcement_base_cost(a);
+        let fundable = |x| {
+            let mut proposal = a.clone();
+            proposal.declare_x(x);
+            proposal.add_life_cost(x);
+            self.behold_announcement_fundable(&proposal, cost)
+        };
         if !fundable(0) {
             return Vec::new();
         }

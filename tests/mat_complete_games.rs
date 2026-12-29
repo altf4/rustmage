@@ -336,8 +336,7 @@ fn run_pair(pair_index: usize) {
 
         let mut coverage = Coverage::default();
         let mut journal = Vec::new();
-        let mut rejected_attackers = BTreeSet::new();
-        let mut last_attacker = None;
+        let mut attacks = policy::AttackAttempts::default();
         let started = Instant::now();
         let played = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             while game.outcome().is_none() && journal.len() < MAX_DECISIONS {
@@ -350,11 +349,8 @@ fn run_pair(pair_index: usize) {
                     .actions
                     .iter()
                     .enumerate()
-                    .filter(|(_, action)| match action {
-                        Action::Attack { card } | Action::AttackPlaneswalker { card, .. } => {
-                            !rejected_attackers.contains(card)
-                        }
-                        _ => !matches!(action, Action::Concede),
+                    .filter(|(_, action)| {
+                        !matches!(action, Action::Concede) && attacks.allows(action)
                     })
                     .collect();
                 assert!(!eligible.is_empty(), "{label} has no natural continuation");
@@ -365,21 +361,7 @@ fn run_pair(pair_index: usize) {
                 let selected = policy::smoke_index_from_observation(&before, &actions);
                 let (index, action) = eligible[selected];
 
-                // An attack tax can leave a declaration fundable only after
-                // omitting a previously proposed attacker. Avoid retrying it.
-                match action {
-                    Action::Attack { card } | Action::AttackPlaneswalker { card, .. } => {
-                        last_attacker = Some(*card)
-                    }
-                    Action::CancelAttackDeclaration => {
-                        rejected_attackers.extend(last_attacker.take())
-                    }
-                    Action::FinishAttackers => {
-                        rejected_attackers.clear();
-                        last_attacker = None;
-                    }
-                    _ => {}
-                }
+                attacks.record(action);
                 if (!coverage.owned_branch || (private && !coverage.private_branch))
                     && !matches!(action, Action::Pass | Action::Keep)
                     && prove_owned_branch(&game, &before, index)

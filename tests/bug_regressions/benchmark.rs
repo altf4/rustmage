@@ -124,3 +124,98 @@ fn reports_invalid_rotated_deck() {
         "All Islands vs Five Elves at seed 1",
     );
 }
+
+#[test]
+fn smoke_play_does_not_repeat_an_unfunded_attack_after_cancellation() {
+    use crate::support::{put, scenario};
+    use rustmage::{Action, Player, Step, Zone, policy};
+    use rustmage_core::engine::Pending;
+
+    for source in [
+        "Dáin, Lord of the Iron Hills",
+        "Baird, Steward of Argive",
+        "Archon of Absolution",
+        "Archangel of Tithes",
+    ] {
+        let player = Player::P0;
+        let mut game = scenario(player);
+        let card = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        for name in [source, "Short Bow", "Short Bow"] {
+            put(&mut game, player.other(), name, Zone::Battlefield);
+        }
+        game.refresh_continuous_designations();
+        game.state.players[player.index()].mana = [0; 6];
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
+        let initial = game.snapshot();
+        let attack = Action::Attack { card };
+        let mut attempts = policy::AttackAttempts::default();
+        for expected in [
+            attack.clone(),
+            Action::CancelAttackDeclaration,
+            Action::FinishAttackers,
+        ] {
+            let actions = game.legal_actions();
+            let index = attempts.smoke_index(&game, &actions);
+            assert_eq!(actions[index], expected, "{source}");
+            game.apply_index(player, game.revision(), index).unwrap();
+            attempts.record(&expected);
+            if expected == Action::CancelAttackDeclaration {
+                assert_eq!(game.snapshot(), initial);
+                assert!(game.legal_actions().contains(&attack));
+            }
+        }
+        assert!(game.state.attackers.is_empty());
+        assert!(attempts.allows(&attack));
+    }
+}
+
+#[test]
+fn dain_taxes_only_the_player_so_smoke_play_can_still_attack_a_planeswalker() {
+    use crate::support::{act, put, scenario};
+    use rustmage::{Action, CounterKind, Player, Step, Zone, policy};
+    use rustmage_core::engine::Pending;
+
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let card = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    put(
+        &mut game,
+        opponent,
+        "Dáin, Lord of the Iron Hills",
+        Zone::Battlefield,
+    );
+    let walker = put(
+        &mut game,
+        opponent,
+        "Oko, the Ringleader",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 4);
+    put(&mut game, opponent, "Short Bow", Zone::Battlefield);
+    game.refresh_continuous_designations();
+    assert!(game.observe(opponent).players[opponent.index()].enduring_story);
+    game.state.players[player.index()].mana = [0; 6];
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    let attack = Action::Attack { card };
+    let mut attempts = policy::AttackAttempts::default();
+    for action in [attack.clone(), Action::CancelAttackDeclaration] {
+        act(&mut game, action.clone());
+        attempts.record(&action);
+    }
+    let other = Action::AttackPlaneswalker {
+        card,
+        defender: game.object_ref(walker),
+    };
+    assert!(!attempts.allows(&attack));
+    assert!(attempts.allows(&other));
+    let menu = game.legal_actions();
+    let index = attempts.smoke_index(&game, &menu);
+    assert_eq!(menu[index], other);
+    game.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, Action::FinishAttackers);
+    assert_eq!(game.state.attackers.len(), 1);
+    assert!(game.observe(player).attack_payment.is_none());
+}

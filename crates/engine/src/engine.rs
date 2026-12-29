@@ -12073,33 +12073,16 @@ impl Game {
                 self.continue_announcement_choices(false);
             }
             Action::ChooseX { value } => {
-                self.state
-                    .announcing
-                    .as_mut()
-                    .ok_or(Error::InvalidState("active announcement"))?
-                    .declare_x(value);
                 let a = self
                     .state
                     .announcing
                     .as_mut()
                     .ok_or(Error::InvalidState("active announcement"))?;
-                if (a.item.kind == StackKind::Spell
-                    && a.item
-                        .source
-                        .ok_or(Error::InvalidState(
-                            "cast or activated ability has a source",
-                        ))?
-                        .card
-                        .life_x_cost())
-                    || matches!(a.item.kind, StackKind::ActivatedAbility { ability } if a.item.source.is_some_and(|source| source.card.activation(ability).life_x_cost()))
-                {
-                    a.add_cast_cost_clause(CastCostClause::Life(value));
+                a.declare_x(value);
+                if a.item.pays_x_life() {
+                    a.add_life_cost(value);
                 }
-                let a = self
-                    .state
-                    .announcing
-                    .as_ref()
-                    .ok_or(Error::InvalidState("active announcement"))?;
+                let a = self.state.active_announcement();
                 let plan = self.chosen_x_target_plan(a, value);
                 self.state
                     .announcing

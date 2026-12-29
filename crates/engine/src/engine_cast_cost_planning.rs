@@ -4225,65 +4225,6 @@ impl Game {
             world.reachable(&goal)
         })
     }
-    /// One resource solver handles mana and ordered additional life costs, including previews before announcement.
-    pub(in crate::engine) fn can_fund_life_cost(
-        &self,
-        goal: FundingGoal,
-        purpose: mana_lots::Purpose,
-        life: u32,
-    ) -> bool {
-        let mut world = FundingState::from_game(self, &goal);
-        world.set_purpose(purpose);
-        if world.cast_costs.is_none() {
-            world.install_cost_context(Some(Box::new(CostContext {
-                delve_selected: false,
-                tap_payment_used: 0,
-                mana_closed: false,
-                teammates: Default::default(),
-                teamwork_exact: false,
-                actor: goal.actor,
-                life_cost_kind: goal.life_cost_kind(purpose),
-                mana: None,
-                source_tap_reserved: false,
-                source_counter_reservation: Counters::default(),
-                source: ObjectRef {
-                    card: 0,
-                    generation: 0,
-                },
-                clauses: Default::default(),
-                active: None,
-                casualty: Default::default(),
-                conspire: Default::default(),
-                additional: None,
-                additional_life: false,
-                forage: None,
-                origin_forage: None,
-                paid_evidence: Default::default(),
-                escape_exiles: Default::default(),
-                selected: Default::default(),
-                exact: false,
-                counters: Default::default(),
-            })));
-        }
-        let Some(c) = world.cast_costs.as_mut() else {
-            return false;
-        };
-        if !c
-            .clauses
-            .iter()
-            .any(|r| matches!(r.clause, CastCostClause::Life(_)))
-        {
-            c.clauses.push(CastCostRow {
-                clause: CastCostClause::Life(life),
-                paid: false,
-            });
-        }
-        world.reachable(&goal)
-    }
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Game {
     /// Preview declarations that are still optional; fixed declarations stay fixed.
     #[allow(clippy::too_many_arguments)]
     pub(in crate::engine) fn preview_optional_cast_costs(

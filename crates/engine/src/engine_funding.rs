@@ -6156,7 +6156,7 @@ impl Game {
         {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);
-            proposal.add_cast_cost_clause(CastCostClause::Life(a.item.x.unwrap_or(0)));
+            proposal.add_life_cost(a.item.x.unwrap_or(0));
             proposal.initialize_cast_costs(false);
             return self.activation_packet_fundable(&proposal);
         }

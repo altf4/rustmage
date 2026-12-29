@@ -1,24 +1,86 @@
 //! Smoke policies for tests and benchmarks; not a training implementation.
 use crate::cards::{CounterKind, Effect, Instruction, PlayerSet, ReturnSpec, TargetMove};
 use crate::engine::AttachmentControl;
-use crate::{Action, CastMethod, Game, Observation, StackKind, Target, Zone};
+use crate::{Action, CardId, CastMethod, Game, ObjectRef, Observation, StackKind, Target, Zone};
+
+/// Per-game memory for deterministic smoke play. A proposed attack can be
+/// legal to select even when the final declaration cannot be paid for.
+/// Keep the engine's menu intact and skip the last cancelled proposal only
+/// while choosing the remaining attackers for this combat.
+#[derive(Clone, Debug, Default)]
+pub struct AttackAttempts {
+    last: Option<Attack>,
+    cancelled: std::collections::BTreeSet<Attack>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Attack {
+    Player(CardId),
+    Planeswalker(CardId, ObjectRef),
+    Battle(CardId, ObjectRef),
+}
+
+fn attack(action: &Action) -> Option<Attack> {
+    match *action {
+        Action::Attack { card } => Some(Attack::Player(card)),
+        Action::AttackPlaneswalker { card, defender } => Some(Attack::Planeswalker(card, defender)),
+        Action::AttackBattle { card, defender } => Some(Attack::Battle(card, defender)),
+        _ => None,
+    }
+}
+
+impl AttackAttempts {
+    /// Different defenders can have different costs for the same creature.
+    pub fn allows(&self, action: &Action) -> bool {
+        self.cancelled.is_empty() || attack(action).is_none_or(|a| !self.cancelled.contains(&a))
+    }
+
+    /// Remember a chosen action. Returns true for a newly cancelled attack.
+    pub fn record(&mut self, action: &Action) -> bool {
+        match action {
+            Action::CancelAttackDeclaration => {
+                return self.last.take().is_some_and(|a| self.cancelled.insert(a));
+            }
+            Action::FinishAttackers => {
+                self.last = None;
+                self.cancelled.clear();
+            }
+            _ => {
+                if let Some(proposal) = attack(action) {
+                    self.last = Some(proposal);
+                }
+            }
+        }
+        false
+    }
+
+    /// Select an original menu index, ignoring cancelled attack proposals.
+    /// Call `record` with the action actually chosen, including overrides.
+    pub fn smoke_index(&self, game: &Game, actions: &[Action]) -> usize {
+        let Some(actor) = game.actor() else {
+            return actions.len();
+        };
+        let Ok(observation) = game.try_observe(actor) else {
+            return actions.len();
+        };
+        choose(&observation, actions, self)
+    }
+}
 
 /// Deterministic simple policy: keep, play lands, cast, attack, block, tap, pass.
 /// Uses only the acting player's observation and the offered action list.
 /// Returns `actions.len()` if there is no actor or no action to choose.
 pub fn smoke_index(game: &Game, actions: &[Action]) -> usize {
-    let Some(actor) = game.actor() else {
-        return actions.len();
-    };
-    let Ok(observation) = game.try_observe(actor) else {
-        return actions.len();
-    };
-    smoke_index_from_observation(&observation, actions)
+    AttackAttempts::default().smoke_index(game, actions)
 }
 
 /// Score offered actions from the actor's observation, without observing twice.
 /// Returns `actions.len()` if there is no actor or no action to choose.
 pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action]) -> usize {
+    choose(observation, actions, &AttackAttempts::default())
+}
+
+fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttempts) -> usize {
     let Some(actor) = observation.actor else {
         return actions.len();
     };
@@ -338,7 +400,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 let life_cost = observation
                     .announcing
                     .as_ref()
-                    .is_some_and(|s| s.source.is_some_and(|source| source.card.life_x_cost()));
+                    .is_some_and(crate::SpellView::pays_x_life);
                 if life_cost
                     && i128::from(*value) >= observation.players[actor.index()].life
                     && *value != 0
@@ -1033,6 +1095,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
     actions
         .iter()
         .enumerate()
+        .filter(|(_, action)| attempts.allows(action))
         .max_by_key(|(_, a)| score(a))
         .map_or(actions.len(), |(i, _)| i)
 }

@@ -1520,8 +1520,7 @@ fn run_one(
     let mut trace = Vec::new();
     let mut tracker = (mode == Mode::Verify).then(Tracker::default);
     let mut basic = Basic::default();
-    let mut rejected_attacks = BTreeSet::new();
-    let mut pending_attack = None;
+    let mut attacks = policy::AttackAttempts::default();
     let mut rejected_attack_attempts = 0;
     let mut roots = BTreeSet::new();
     let mut root_attempts = BTreeSet::new();
@@ -1543,50 +1542,20 @@ fn run_one(
             }
             game.legal_actions_into(&mut actions);
             let actor = game.actor().ok_or("nonterminal game has no actor")?;
-            // Exactly the FRA/HOB generic rejected-attack memory. No card-aware filter.
-            let eligible: Vec<_> = actions
-                .iter()
-                .enumerate()
-                .filter(|(_, a)| match a {
-                    Action::Attack { card } | Action::AttackPlaneswalker { card, .. } => {
-                        !rejected_attacks.contains(card)
-                    }
-                    _ => true,
-                })
-                .map(|(i, a)| (i, a.clone()))
-                .collect();
-            ensure(
-                !eligible.is_empty(),
-                "generic rejection memory filtered every action",
-            )?;
-            let offered: Vec<_> = eligible.iter().map(|(_, a)| a.clone()).collect();
-            let index = eligible
-                .get(policy::smoke_index(&game, &offered))
+            let index = attacks.smoke_index(&game, &actions);
+            let action = actions
+                .get(index)
                 .ok_or("no eligible TDM policy choice")?
-                .0;
-            let action = actions[index].clone();
+                .clone();
             if matches!(action, Action::Concede) {
                 return Err(format!(
-                    "{} decision{decisions}: policy selected concession; refusing artificial terminal; offered{offered:?}; observation{:?}",
+                    "{} decision{decisions}: policy selected concession; refusing artificial terminal; offered{actions:?}; observation{:?}",
                     case.id(),
                     game.observe(actor)
                 ));
             }
-            match action {
-                Action::Attack { card } | Action::AttackPlaneswalker { card, .. } => {
-                    pending_attack = Some(card)
-                }
-                Action::CancelAttackDeclaration => {
-                    if let Some(card) = pending_attack.take() {
-                        rejected_attacks.insert(card);
-                        rejected_attack_attempts += 1;
-                    }
-                }
-                Action::FinishAttackers => {
-                    rejected_attacks.clear();
-                    pending_attack = None;
-                }
-                _ => (),
+            if attacks.record(&action) {
+                rejected_attack_attempts += 1;
             }
             // Four ordinary root categories plus one reserved Harmonize category
             // bound *all* verification branch points to five distinct roots.

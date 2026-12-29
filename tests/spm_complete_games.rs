@@ -181,8 +181,7 @@ fn verify_pairings(
             let mut trace = Vec::new();
             let mut seen_stack = BTreeSet::new();
             let mut mechanics = BTreeSet::new();
-            let mut rejected = BTreeSet::new();
-            let mut pending_attack = None;
+            let mut attacks = policy::AttackAttempts::default();
             let mut proved = false;
             let mut casts = 0usize;
             let mut seek_back_face = run.prefer_back_face;
@@ -234,10 +233,8 @@ fn verify_pairings(
                 let eligible: Vec<_> = actions
                     .iter()
                     .enumerate()
+                    .filter(|(_, action)| attacks.allows(action))
                     .filter(|(_, action)| match action {
-                        Action::Attack { card } | Action::AttackPlaneswalker { card, .. } => {
-                            !rejected.contains(card)
-                        }
                         // In the designated modal-face replay, hold the front
                         // until its alternative can be announced with normal mana.
                         Action::AnnounceCast { card } | Action::Cast { card, .. }
@@ -265,17 +262,8 @@ fn verify_pairings(
                     !matches!(action, Action::Concede),
                     "{label} attempted concession"
                 );
+                attacks.record(action);
                 match action {
-                    Action::Attack { card } | Action::AttackPlaneswalker { card, .. } => {
-                        pending_attack = Some(*card);
-                    }
-                    Action::CancelAttackDeclaration => {
-                        rejected.extend(pending_attack.take());
-                    }
-                    Action::FinishAttackers => {
-                        rejected.clear();
-                        pending_attack = None;
-                    }
                     Action::ChooseEntryRiot { .. } => {
                         mechanics.insert("riot entry choice");
                     }
