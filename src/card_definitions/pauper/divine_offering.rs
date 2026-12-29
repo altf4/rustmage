@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
             Instruction::DESTROY,
-            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

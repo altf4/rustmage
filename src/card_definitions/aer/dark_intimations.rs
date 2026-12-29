@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 1,
             ),
-            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHand {
                     kinds: CREATURE_KIND | PLANESWALKER_KIND,

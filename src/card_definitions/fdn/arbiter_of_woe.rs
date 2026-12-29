@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility::enters(&[
-        Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+        Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),
         Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
         Instruction::draw(1),
         Instruction::gain_life(2),

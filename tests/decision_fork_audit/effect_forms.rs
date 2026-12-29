@@ -244,6 +244,36 @@ fn wheel_choices_are_public_before_either_hand_moves() {
 }
 
 #[test]
+fn whole_hand_discards_keep_the_order_private_across_decision_forks() {
+    let mut audit = Audit::default();
+    for name in ["Dangerous Wager", "Tolarian Winds"] {
+        let mut trial = Deal::new(&[name, "Shock", "Opt"]).start(&mut audit);
+        trial.resolve(name);
+        let count = trial.game().observe(P0).players[0].hand_count;
+        assert!(count >= 2);
+        let shock = trial.id("Shock");
+        trial.act(Action::Discard { card: shock });
+        assert_eq!(trial.game().object_view(shock).zone, Zone::Hand);
+        assert!(
+            trial
+                .game()
+                .observe(P1)
+                .objects
+                .iter()
+                .all(|object| object.id != shock)
+        );
+        for _ in 1..count {
+            trial.first(K::EffectDiscard);
+        }
+        assert_eq!(trial.game().object_view(shock).zone, Zone::Graveyard);
+        assert_eq!(
+            trial.game().observe(P0).players[0].hand_count,
+            if name == "Dangerous Wager" { 2 } else { count }
+        );
+    }
+}
+
+#[test]
 fn one_card_optional_discards_use_the_same_private_choice() {
     let mut audit = Audit::default();
     for name in [

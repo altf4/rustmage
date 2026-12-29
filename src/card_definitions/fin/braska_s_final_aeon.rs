@@ -1,7 +1,7 @@
 const JECHT_BEAM: TriggeredAbility = TriggeredAbility::untargeted(
     TriggerCondition::Chapter { number: 1 },
     &[
-        Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+        Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),
         Instruction::draw(1),
     ],
 );

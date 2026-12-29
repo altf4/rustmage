@@ -1738,6 +1738,14 @@ fn awaken_the_erstwhile_counts_replaced_discards_by_their_own_players() {
     ];
     let spell = put(&mut game, P, "Awaken the Erstwhile", Zone::Hand);
     cast(&mut game, spell, None);
+    pass_pair(&mut game);
+    act(&mut game, Action::Discard { card: own_discard });
+    assert_eq!(game.actor(), Some(Q));
+    for card in opposing_discards {
+        assert_eq!(game.object_view(own_discard).zone, Zone::Hand);
+        assert!(game.observe(Q).objects.iter().all(|o| o.id != own_discard));
+        act(&mut game, Action::Discard { card });
+    }
     settle(&mut game);
     for card in [own_discard, opposing_discards[0], opposing_discards[1]] {
         assert_eq!(game.object_view(card).zone, Zone::Exile);

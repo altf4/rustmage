@@ -11815,15 +11815,6 @@ impl Game {
                         tapped,
                     });
                 }
-                Instruction::DiscardHand(players) => {
-                    for player in self.program_players(players, &item) {
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .ok_or("active resolution")?
-                            .discards[player.index()] = self.hand_count(player);
-                    }
-                }
                 Instruction::ReturnDiscardedByManaValue {
                     kinds,
                     minimum,
@@ -11843,39 +11834,6 @@ impl Game {
                     ) {
                         return Ok(());
                     }
-                }
-                Instruction::DiscardHandRememberCount(players)
-                | Instruction::DiscardHandRememberControllers(players)
-                | Instruction::DiscardHandRememberCards(players) => {
-                    let participants: Vec<_> = self.program_players(players, &item).collect();
-                    let ids: Vec<_> = self
-                        .state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, object)| {
-                            object.zone == Zone::Hand
-                                && object.is_card()
-                                && participants.contains(&object.owner)
-                        })
-                        .map(|(id, _)| id as CardId)
-                        .collect();
-                    // Reset before dispatch: a linked entry may pause the batch, and
-                    // an empty hand must overwrite any earlier instruction result.
-                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
-                    resolution.moved_count = Some(0);
-                    let after = match instruction {
-                        Instruction::DiscardHandRememberCards(_) => {
-                            resolution.remembered_objects = None;
-                            discard_events::DiscardAfter::RememberActualCards
-                        }
-                        Instruction::DiscardHandRememberControllers(_) => {
-                            self.remember_controller_counts([0, 0]);
-                            discard_events::DiscardAfter::RememberActualControllers
-                        }
-                        _ => discard_events::DiscardAfter::RememberActual,
-                    };
-                    self.discard_batch_with_after(&ids, None, Some(item.controller), Some(after));
                 }
                 Instruction::PutPlayerCountersWithSelf {
                     players,
@@ -18639,37 +18597,44 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::Discard(set, _)
-                | Instruction::DiscardRememberKinds(set, _)
-                | Instruction::DiscardRememberCount { players: set, .. } => {
-                    let amount = match instruction {
-                        Instruction::DiscardRememberKinds(_, n)
-                        | Instruction::DiscardRememberCount { amount: n, .. } => usize::from(n),
-                        Instruction::Discard(_, value) => {
-                            usize::try_from(self.item_amount(value, &item))
-                                .capacity("discard amount exhausted")
-                        }
-                        _ => unreachable!(),
+                Instruction::Discard { players, amount, remember } => {
+                    use crate::cards::{DiscardAmount, DiscardResult};
+                    use discard_events::DiscardAfter;
+                    let count = match amount {
+                        DiscardAmount::Hand => None,
+                        DiscardAmount::Cards(n) => Some(usize::try_from(self.item_amount(n, &item))
+                            .capacity("discard amount exhausted")),
                     };
-                    for player in self.program_players(set, &item) {
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .ok_or("active resolution")?
-                            .discards[player.index()] = amount;
+                    for player in self.program_players(players, &item) {
+                        // CR 404.3. A whole hand can still have a private
+                        // order. Commit all selected cards as one batch.
+                        let n = count.unwrap_or_else(|| self.hand_count(player));
+                        self.state.active_resolution_mut().discards[player.index()] = n;
                     }
-                    if matches!(instruction, Instruction::DiscardRememberCount { .. }) {
-                        let resolution =
-                            self.state.resolving.as_mut().ok_or("active resolution")?;
-                        resolution.moved_count = None;
-                        resolution.discard_after =
-                            Some(discard_events::DiscardAfter::RememberActual);
-                    } else if matches!(instruction, Instruction::DiscardRememberKinds(..)) {
-                        let resolution =
-                            self.state.resolving.as_mut().ok_or("active resolution")?;
-                        resolution.discarded_kinds = 0;
-                        resolution.discard_after =
-                            Some(discard_events::DiscardAfter::RememberKinds);
+                    if let Some(result) = remember {
+                        // An empty or prohibited discard must replace any
+                        // earlier result, even across a replacement choice.
+                        let after = match result {
+                            DiscardResult::Count => {
+                                self.state.active_resolution_mut().moved_count = None;
+                                DiscardAfter::RememberActual
+                            }
+                            DiscardResult::Cards => {
+                                let r = self.state.active_resolution_mut();
+                                r.moved_count = None;
+                                r.remembered_objects = None;
+                                DiscardAfter::RememberActualCards
+                            }
+                            DiscardResult::PerPlayer => {
+                                self.remember_controller_counts([0, 0]);
+                                DiscardAfter::RememberActualControllers
+                            }
+                            DiscardResult::Kinds => {
+                                self.state.active_resolution_mut().discarded_kinds = 0;
+                                DiscardAfter::RememberKinds
+                            }
+                        };
+                        self.state.active_resolution_mut().discard_after = Some(after);
                     }
                 }
                 Instruction::CreateEmblem(factory) => self.create_emblem(item.controller, factory),
@@ -18755,7 +18720,7 @@ impl Game {
                     let threshold = if instruction == Instruction::WinIfLibraryEmpty {
                         0
                     } else {
-                        self.item_amount(AmountValue::RememberedCount, &item)
+                        self.item_amount(AmountValue::MovedCount, &item)
                     };
                     if self.library_card_count(item.controller) as u128 <= threshold {
                         self.try_win_game(item.controller);

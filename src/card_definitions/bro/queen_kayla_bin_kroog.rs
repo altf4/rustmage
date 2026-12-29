@@ -8,7 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::mana(generic(4))
             },
             &[
-                Instruction::DiscardHandRememberCards(PlayerSet::Controller),
+                Instruction::Discard {
+                    players: PlayerSet::Controller,
+                    amount: DiscardAmount::Hand,
+                    remember: Some(DiscardResult::Cards),
+                },
                 Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
                 Instruction::ReturnDiscardedByManaValue {
                     kinds: CREATURE_KIND | ARTIFACT_KIND,

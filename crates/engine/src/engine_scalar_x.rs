@@ -913,7 +913,7 @@ impl Game {
                         && self.current_kinds(object.card) & kinds != 0
                 })
                 .count() as u128,
-            AmountValue::MovedCount | AmountValue::RememberedCount => moved_count(),
+            AmountValue::MovedCount => moved_count(),
             AmountValue::RememberedControllerCount => self
                 .state
                 .resolving

@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 0,
                 skip: 1,
             },
-            Instruction::DiscardHandRememberCount(PlayerSet::Controller),
+            Instruction::discard_hand(PlayerSet::Controller),
             Instruction::IfDieResult {
                 minimum: 1,
                 maximum: 9,

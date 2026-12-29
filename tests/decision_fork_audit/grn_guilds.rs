@@ -157,7 +157,11 @@ fn greatest_mana_value_return(audit: &mut Audit) {
             amount: AmountValue::Fixed(1),
             optional_skip: None,
         },
-        Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+        Instruction::Discard {
+            players: PlayerSet::Opponent,
+            amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+            remember: None,
+        },
     ]);
     let mut t = Deal::new(&["Opt"])
         .other(&["Grizzly Bears", "Bear Cub", "Shock"])

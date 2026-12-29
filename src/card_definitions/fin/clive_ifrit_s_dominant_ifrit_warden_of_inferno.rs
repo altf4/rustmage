@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[TriggeredAbility::enters(&[
         Instruction::may_if(OptionalCondition::CanDraw, 2),
-        Instruction::DiscardHand(PlayerSet::Controller),
+        Instruction::discard_hand(PlayerSet::Controller),
         Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::Devotion(ChoiceColor::Red)),

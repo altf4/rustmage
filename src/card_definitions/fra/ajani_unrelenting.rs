@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -2,
             &[
-                Instruction::DiscardHand(PlayerSet::Controller),
+                Instruction::discard_hand(PlayerSet::Controller),
                 Instruction::Draw(
                     PlayerSet::Controller,
                     AmountValue::Stat(StatValue::Count(OWN_CREATURES)),

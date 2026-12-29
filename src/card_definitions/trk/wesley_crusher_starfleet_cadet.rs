@@ -16,7 +16,7 @@ const UNLESS_TWO: Instruction = Instruction::counter_unless_pay::<2>(CounterSubj
 const BOUNCE: Instruction = Instruction::RETURN_TO_HAND;
 const UNBLOCK: Instruction = Instruction::cannot_be_blocked(Subject::Targets);
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2));
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2));
+const DISCARD: Instruction = Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(2));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLASH,

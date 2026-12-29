@@ -1800,28 +1800,6 @@ impl Game {
             DiscardCount::UpTo(value) => {
                 Some(usize::try_from(self.item_amount(value, item)).unwrap_or(usize::MAX))
             }
-            DiscardCount::Hand => {
-                let ids: Vec<_> = self
-                    .state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, o)| {
-                        o.zone == Zone::Hand && o.is_card() && participants[o.owner.index()]
-                    })
-                    .map(|(id, _)| id as CardId)
-                    .collect();
-                self.discard_batch_with_after(
-                    &ids,
-                    None,
-                    Some(item.controller),
-                    Some(discard_events::DiscardAfter::DrawActual {
-                        players: participants,
-                        bonus,
-                    }),
-                );
-                return false;
-            }
         };
         self.start_variable_discard(item, participants, Some(bonus), limit)
     }

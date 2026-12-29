@@ -239,7 +239,11 @@ const REENTER_GRAVEYARD: CardRules = CardRules {
         one(TargetRule::in_your_graveyard(1)),
         &[
             Instruction::RETURN_TO_HAND,
-            Instruction::DiscardHand(PlayerSet::Controller),
+            Instruction::Discard {
+                players: PlayerSet::Controller,
+                amount: DiscardAmount::Hand,
+                remember: None,
+            },
         ],
     ),
     ..CardRules::EMPTY

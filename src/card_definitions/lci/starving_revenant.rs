@@ -13,14 +13,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(2),
             },
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 1,
                 skip: 2,
             },
             Instruction::draw(1),
             Instruction::lose_life(3),
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 2,
                 skip: 2,
             },

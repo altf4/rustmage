@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Attacked,
         },
         targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::Discard(
+        program: &[Instruction::discard_from(
             PlayerSet::Targeted,
             AmountValue::Fixed(1),
         )],

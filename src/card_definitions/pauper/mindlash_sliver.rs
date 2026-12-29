@@ -16,7 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::mana(generic(1))
         },
-        &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1))],
+        &[Instruction::discard_from(
+            PlayerSet::Each,
+            AmountValue::Fixed(1),
+        )],
     )],
     ..CardRules::EMPTY
 };

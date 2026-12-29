@@ -213,7 +213,7 @@ const EXILE_LOSS: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::LoseLife(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

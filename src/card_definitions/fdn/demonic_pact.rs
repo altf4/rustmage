@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Target opponent discards two cards.",
                     targets: one(TargetRule::OPPONENT),
-                    program: &[Instruction::Discard(
+                    program: &[Instruction::discard_from(
                         PlayerSet::Targeted,
                         AmountValue::Fixed(2),
                     )],

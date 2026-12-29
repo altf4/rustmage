@@ -23,7 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 2 },
-            &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1))],
+            &[Instruction::discard_from(
+                PlayerSet::Each,
+                AmountValue::Fixed(1),
+            )],
         ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

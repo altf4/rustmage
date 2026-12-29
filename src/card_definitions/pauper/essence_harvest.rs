@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::PLAYER),
         &[
             Instruction::RememberCount(AmountValue::GreatestCreaturePower(CreatureFilter::YOURS)),
-            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::RememberedCount),
-            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::MovedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

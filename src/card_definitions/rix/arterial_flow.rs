@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(2)),
+            Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(2)),
             Instruction::If {
                 guard: StepGuard::ControlsPermanentSubtypeAny(&["Vampire"]),
                 skip: 1,

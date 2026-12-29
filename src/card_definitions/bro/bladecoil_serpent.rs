@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[
         TriggeredAbility::enters(&[Instruction::Draw(PlayerSet::Controller, BLUE)]),
-        TriggeredAbility::enters(&[Instruction::Discard(PlayerSet::Opponent, BLACK)]),
+        TriggeredAbility::enters(&[Instruction::discard_from(PlayerSet::Opponent, BLACK)]),
         TriggeredAbility::enters(&[
             Instruction::Grow {
                 subject: Subject::Source,

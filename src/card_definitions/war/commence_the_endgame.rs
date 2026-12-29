@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ensure_army(Card::from_catalogue_id(11159)),
             Instruction::Amass {
                 player: PlayerSet::Controller,
-                amount: AmountValue::RememberedCount,
+                amount: AmountValue::MovedCount,
                 subtype: &["Zombie"],
                 remember: false,
             },

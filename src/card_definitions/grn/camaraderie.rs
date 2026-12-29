@@ -6,8 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RememberCount(AmountValue::Stat(StatValue::Count(
                 CountFilter::controlled(CREATURE_KIND),
             ))),
-            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
-            Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 1, 1),
         ],
     ),

@@ -4504,6 +4504,25 @@ pub enum DamageActor {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DiscardAmount {
+    Cards(AmountValue),
+    /// Each affected player's entire hand, including an empty hand.
+    Hand,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DiscardResult {
+    Count,
+    Kinds,
+    /// Total and exact public arrivals for Queen Kayla and similar effects.
+    Cards,
+    /// Count completed discards separately for each player.
+    PerPlayer,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DamageRecord {
     Players,
     Creatures,
@@ -4964,8 +4983,6 @@ impl BackupGrants {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DiscardCount {
-    /// Discard the entire hand without choosing individual cards.
-    Hand,
     /// The player chooses any number, including zero.
     Any,
     /// The player chooses zero through the resolved maximum.
@@ -5705,7 +5722,7 @@ pub enum Instruction {
         skip: usize,
     },
     /// Exile surviving targets with the source and remember the greatest mana
-    /// value among the actual exiles as RememberedCount (zero on no exile).
+    /// value among the actual exiles as MovedCount (zero on no exile).
     ExileTargetsLinkedRememberGreatestManaValue,
     ExileTargetLibraryLinked(u16),
     /// Exile the targeted player's hand with this source; nobody may look.
@@ -8124,12 +8141,6 @@ pub enum Instruction {
         amount: u16,
         tapped: bool,
     },
-    DiscardHand(PlayerSet),
-    /// Discard every selected player's hand; retain actual completed discard count.
-    DiscardHandRememberCount(PlayerSet),
-    /// Remember the actual count and exact public arrivals of the discarded physical cards.
-    DiscardHandRememberCards(PlayerSet),
-    DiscardHandRememberControllers(PlayerSet),
     /// Return up to one qualifying discarded card for each mana value, together.
     ReturnDiscardedByManaValue {
         kinds: u16,
@@ -10289,17 +10300,16 @@ pub enum Instruction {
         amount: AmountValue,
         discard: u16,
     },
-    Discard(PlayerSet, AmountValue),
-    DiscardRememberKinds(PlayerSet, u16),
+    /// Players choose privately in turn order, then discard together.
+    Discard {
+        players: PlayerSet,
+        amount: DiscardAmount,
+        remember: Option<DiscardResult>,
+    },
     /// The controller may discard one matching card. Otherwise they discard the stated number.
     DiscardOneMatchingOr {
         filter: SearchFilter,
         otherwise: u16,
-    },
-    /// Mandatory private discard, saving the total actual moves as MovedCount.
-    DiscardRememberCount {
-        players: PlayerSet,
-        amount: u16,
     },
     /// At each repetition, the chosen player may discard or sacrifice a nonland
     /// to avoid losing life. "Another" excludes the exact targeted permanent.
@@ -10676,7 +10686,23 @@ impl Instruction {
     }
 
     pub const fn discard(amount: u16) -> Self {
-        Self::Discard(PlayerSet::Controller, AmountValue::Fixed(amount))
+        Self::discard_from(PlayerSet::Controller, AmountValue::Fixed(amount))
+    }
+
+    pub const fn discard_from(players: PlayerSet, amount: AmountValue) -> Self {
+        Self::Discard {
+            players,
+            amount: DiscardAmount::Cards(amount),
+            remember: None,
+        }
+    }
+
+    pub const fn discard_hand(players: PlayerSet) -> Self {
+        Self::Discard {
+            players,
+            amount: DiscardAmount::Hand,
+            remember: None,
+        }
     }
 
     pub const fn draw(amount: u16) -> Self {
@@ -11053,7 +11079,10 @@ impl Instruction {
             | Self::DestroyManaValueExactly { amount: value, .. }
             | Self::DestroyNonlandsAtMostManaValue(value)
             | Self::DestroyTargetsAtMostManaValue(value)
-            | Self::Discard(_, value)
+            | Self::Discard {
+                amount: DiscardAmount::Cards(value),
+                ..
+            }
             | Self::DiscardThenDraw {
                 count: DiscardCount::UpTo(value),
                 ..
@@ -11586,7 +11615,7 @@ pub enum AmountValue {
     ReflexiveSubjectCount,
     /// Count the event's exact objects, including those that have since moved.
     EventObjectCount,
-    /// Actual result of the preceding remembered zone-move instruction.
+    /// Numeric result of the preceding zone move or RememberCount.
     MovedCount,
     /// Successful moves recorded for the resolving controller before they occurred.
     RememberedControllerCount,
@@ -11596,8 +11625,6 @@ pub enum AmountValue {
     MovedCountShortfall(u16),
     /// Whether CaptureEntryResult recorded an actual battlefield entry.
     CapturedEntryResultCount,
-    /// The value saved by RememberCount. Other count-producing instructions replace it.
-    RememberedCount,
     /// Mana value of the first exact remembered exile, or zero if absent.
     RememberedExileManaValue,
     /// Actual completed departure events of this packet's additional cost.

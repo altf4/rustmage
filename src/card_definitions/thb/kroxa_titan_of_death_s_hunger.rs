@@ -5,7 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::SelfEntersOrAttacks,
             &[
-                Instruction::DiscardRememberKinds(PlayerSet::Opponent, 1),
+                Instruction::Discard {
+                    players: PlayerSet::Opponent,
+                    amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                    remember: Some(DiscardResult::Kinds),
+                },
                 Instruction::UnlessDiscardedNonland { skip: 1 },
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
             ],

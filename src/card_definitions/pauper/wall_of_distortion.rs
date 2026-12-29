@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
             },
             one(TargetRule::PLAYER),
-            &[Instruction::Discard(
+            &[Instruction::discard_from(
                 PlayerSet::Targeted,
                 AmountValue::Fixed(1),
             )],

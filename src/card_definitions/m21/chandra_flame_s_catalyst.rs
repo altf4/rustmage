@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: ActivationCost::loyalty(-8),
             program: &[
-                Instruction::DiscardHand(PlayerSet::Controller),
+                Instruction::discard_hand(PlayerSet::Controller),
                 Instruction::draw(7),
                 Instruction::GrantFreeHandCastThisTurn,
             ],

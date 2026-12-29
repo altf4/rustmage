@@ -1,5 +1,5 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(2));
+const DISCARD: Instruction = Instruction::discard_from(PlayerSet::Each, AmountValue::Fixed(2));
 const LOSE_LIFE: Instruction = Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(4));
 const SACRIFICE: Instruction =
     Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 2);

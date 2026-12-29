@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Black]))
             },
-            &[Instruction::Discard(
+            &[Instruction::discard_from(
                 PlayerSet::Opponent,
                 AmountValue::Fixed(1),
             )],

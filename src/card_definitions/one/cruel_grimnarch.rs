@@ -2,9 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::DEATHTOUCH,
     triggers: &[TriggeredAbility::enters(&[
-        Instruction::DiscardRememberCount {
+        Instruction::Discard {
             players: PlayerSet::Opponent,
-            amount: 1,
+            amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+            remember: Some(DiscardResult::Count),
         },
         Instruction::IfAmountAtLeast {
             value: AmountValue::MovedCount,

@@ -10,7 +10,7 @@ const REMOVAL: TargetSpec = TargetSpec::one(TargetRule::Object(ObjectTarget {
     ..ObjectTarget::ANY
 }));
 
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2));
+const DISCARD: Instruction = Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(2));
 const RETURN: Instruction = Instruction::return_targets(ReturnSpec::OWNER);
 const DESTROY: Instruction = Instruction::DESTROY;
 const SECOND: Instruction = Instruction::SelectGroup(1);

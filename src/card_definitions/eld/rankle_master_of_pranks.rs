@@ -1,4 +1,4 @@
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1));
+const DISCARD: Instruction = Instruction::discard_from(PlayerSet::Each, AmountValue::Fixed(1));
 const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(1));
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(1));
 const SACRIFICE: Instruction =

@@ -12,7 +12,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]))),
         &[
             Instruction::may(4),
-            Instruction::DiscardHandRememberCount(PlayerSet::Controller),
+            Instruction::Discard {
+                players: PlayerSet::Controller,
+                amount: DiscardAmount::Hand,
+                remember: Some(DiscardResult::Count),
+            },
             Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::If {
                 guard: StepGuard::at_least(StatValue::HasEnduringStory, 1),

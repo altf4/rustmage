@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..ActivatedAbility::battlefield(
             ActivationCost::loyalty(-1),
             one(TargetRule::PLAYER),
-            &[Instruction::Discard(
+            &[Instruction::discard_from(
                 PlayerSet::Targeted,
                 AmountValue::Fixed(1),
             )],

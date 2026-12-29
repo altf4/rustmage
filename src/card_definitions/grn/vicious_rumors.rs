@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::damage_players(PlayerSet::Opponent, 1),
-            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::mill(PlayerSet::Opponent, 1),
             Instruction::gain_life(1),
         ],

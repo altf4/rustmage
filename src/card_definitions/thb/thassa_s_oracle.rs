@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: false,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Amount(AmountValue::RememberedCount),
+            look: LibraryLook::Amount(AmountValue::MovedCount),
             destination: LibraryPickDestination::Top,
             public: false,
             maximum_mana_value: None,

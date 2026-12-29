@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: Some((Some(CounterKind::Divinity), 1)),
             ..ActivationCost::ZERO
         },
-        &[Instruction::DiscardHand(PlayerSet::Opponent)],
+        &[Instruction::discard_hand(PlayerSet::Opponent)],
     )],
     ..CardRules::EMPTY
 };

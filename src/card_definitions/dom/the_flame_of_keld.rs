@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 1 },
-            &[Instruction::DiscardHand(PlayerSet::Controller)],
+            &[Instruction::discard_hand(PlayerSet::Controller)],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 2 },

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 excluded_kinds: LAND_KIND,
             },
             Instruction::Skip(1),
-            Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
+            Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(1)),
         ],
     ),
 

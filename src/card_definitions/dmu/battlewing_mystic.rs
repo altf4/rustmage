@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfKicked,
         &[
-            Instruction::DiscardHand(PlayerSet::Controller),
+            Instruction::discard_hand(PlayerSet::Controller),
             Instruction::draw(2),
         ],
     )],

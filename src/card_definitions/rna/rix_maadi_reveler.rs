@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             paid: true,
             skip: 3,
         },
-        Instruction::DiscardHand(PlayerSet::Controller),
+        Instruction::discard_hand(PlayerSet::Controller),
         Instruction::draw(3),
         Instruction::Skip(2),
         Instruction::discard(1),

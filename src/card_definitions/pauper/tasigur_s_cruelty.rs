@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Discard(
+        &[Instruction::discard_from(
             PlayerSet::Opponent,
             AmountValue::Fixed(2),
         )],

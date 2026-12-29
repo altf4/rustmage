@@ -722,7 +722,11 @@ const fn return_maximum_then_discard(players: PlayerSet) -> CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1)),
+            Instruction::Discard {
+                players: PlayerSet::Each,
+                amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                remember: None,
+            },
         ],
         _ => &[
             Instruction::ChooseObjects {
@@ -732,7 +736,11 @@ const fn return_maximum_then_discard(players: PlayerSet) -> CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::Discard {
+                players: PlayerSet::Opponent,
+                amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                remember: None,
+            },
         ],
     };
     CardRules {

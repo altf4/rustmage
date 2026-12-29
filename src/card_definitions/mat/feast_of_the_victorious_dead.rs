@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::CreaturesDiedThisTurn)),
-            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::CounterDistribution {
                     kind: CounterKind::PlusOne,
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
-                amount: AmountValue::RememberedCount,
+                amount: AmountValue::MovedCount,
                 optional_skip: Some(0),
             },
         ],

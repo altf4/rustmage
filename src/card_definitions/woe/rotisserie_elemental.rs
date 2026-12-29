@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
             Instruction::ExileTopPlay {
                 player: PlayerSet::Controller,
-                amount: AmountValue::RememberedCount,
+                amount: AmountValue::MovedCount,
                 next_turn: false,
             },
         ],

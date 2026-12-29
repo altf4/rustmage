@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 2 },
-            &[Instruction::Discard(
+            &[Instruction::discard_from(
                 PlayerSet::Opponent,
                 AmountValue::Fixed(1),
             )],

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::CreateTokens {
                 players: PlayerSet::Controller,
                 token: TREASURE,
-                amount: AmountValue::RememberedCount,
+                amount: AmountValue::MovedCount,
                 tapped: false,
             },
         ],

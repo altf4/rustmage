@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode::untargeted(
             "Each opponent discards and loses life",
             &[
-                Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(2)),
+                Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(2)),
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
             ],
         ),

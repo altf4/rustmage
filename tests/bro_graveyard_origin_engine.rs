@@ -9,7 +9,11 @@ const ENTRANT: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may(2),
-            Instruction::DiscardHand(PlayerSet::Controller),
+            Instruction::Discard {
+                players: PlayerSet::Controller,
+                amount: DiscardAmount::Hand,
+                remember: None,
+            },
             Instruction::draw(3),
         ],
     }],

@@ -334,12 +334,12 @@ const HAND: CardRules = CardRules {
         &[
             Instruction::RememberCount(AmountValue::OpponentHandSizeExcess),
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 1,
                 skip: 4,
             },
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 4,
                 skip: 2,
             },

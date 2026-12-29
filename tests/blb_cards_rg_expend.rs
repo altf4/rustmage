@@ -16,6 +16,7 @@ fn settle_expend(game: &mut Game, recipient: CardId, discard: bool) {
         choose(game, |action| match *action {
             Action::ChooseTarget { target } => target == Target::Card(recipient),
             Action::ChooseOptional { accept } => accept == discard,
+            Action::Discard { .. } => discard,
             Action::PutTrigger { .. } | Action::Pass => true,
             _ => false,
         });
@@ -93,6 +94,11 @@ fn expending_four_resolves_each_printed_reward_and_only_crosses_once() {
             pay(&mut game);
         }
         assert_eq!(game.object_view(overflow).zone, Zone::Graveyard);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        for _ in 0..2 {
+            choose(&mut game, |a| matches!(a, Action::Discard { .. }));
+        }
         settle(&mut game);
         assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 4);
 

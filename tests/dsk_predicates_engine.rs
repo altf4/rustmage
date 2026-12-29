@@ -95,8 +95,8 @@ const POWER_OBSERVER: CardRules = CardRules {
                     other: false,
                 },
             )),
-            Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::RememberedCount),
-            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::MovedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::ControlledCreaturePowerAtMost {

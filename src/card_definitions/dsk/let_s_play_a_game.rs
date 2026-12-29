@@ -3,7 +3,7 @@ const DELIRIUM: StatValue = StatValue::AtLeast {
     minimum: 4,
 };
 const SHRINK: Instruction = Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -1, -1);
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(2));
+const DISCARD: Instruction = Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(2));
 const CHANGE_LIFE: Instruction = Instruction::lose_and_gain_life(3);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

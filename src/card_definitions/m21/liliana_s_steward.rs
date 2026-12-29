@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::TAP
             },
             one(TargetRule::OPPONENT),
-            &[Instruction::Discard(
+            &[Instruction::discard_from(
                 PlayerSet::Targeted,
                 AmountValue::Fixed(1),
             )],

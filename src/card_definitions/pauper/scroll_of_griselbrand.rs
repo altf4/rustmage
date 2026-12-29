@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         one(TargetRule::OPPONENT),
         &[
-            Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
+            Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::Count(CountFilter {
                     subtype: Some("Demon"),

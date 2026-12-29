@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::OPPONENT),
         &[
-            Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
+            Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(5),
                 LibrarySelectionSpec {

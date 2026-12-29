@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::enters(&[
             Instruction::draw(1),
-            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),
         ]),
         TriggeredAbility::untargeted(
             TriggerCondition::Surveilled,

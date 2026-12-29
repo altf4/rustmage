@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::up_to(1, TargetRule::YOUR_CREATURE),
         ]),
         &[
-            Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2)),
+            Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::SelectGroup(1),
             Instruction::CreateRole {
                 token: Card(5248),

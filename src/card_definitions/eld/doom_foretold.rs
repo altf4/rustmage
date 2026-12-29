@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(6),
-            Instruction::Discard(PlayerSet::Active, AmountValue::Fixed(1)),
+            Instruction::discard_from(PlayerSet::Active, AmountValue::Fixed(1)),
             Instruction::LoseLife(PlayerSet::Active, AmountValue::Fixed(2)),
             Instruction::draw(1),
             Instruction::gain_life(2),

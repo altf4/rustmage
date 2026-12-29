@@ -9,7 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sorcery: true,
             ..ActivatedAbility::untargeted(
                 ActivationCost::loyalty(1),
-                &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1))],
+                &[Instruction::discard_from(
+                    PlayerSet::Each,
+                    AmountValue::Fixed(1),
+                )],
             )
         },
         ActivatedAbility {

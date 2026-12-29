@@ -35,7 +35,11 @@ const MILL: CardRules = CardRules {
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DiscardHand(PlayerSet::Each)],
+        &[Instruction::Discard {
+            players: PlayerSet::Each,
+            amount: DiscardAmount::Hand,
+            remember: None,
+        }],
     ),
     ..CardRules::EMPTY
 };

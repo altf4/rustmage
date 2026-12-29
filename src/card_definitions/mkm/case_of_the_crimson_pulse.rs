@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::YOUR_UPKEEP,
             },
             &[
-                Instruction::DiscardHand(PlayerSet::Controller),
+                Instruction::discard_hand(PlayerSet::Controller),
                 Instruction::draw(2),
             ],
         ),

@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 own_turn: false,
             },
             &[
-                Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+                Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),
                 Instruction::draw(1),
                 Instruction::gain_life(2),
             ],

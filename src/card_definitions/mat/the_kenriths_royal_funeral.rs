@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::Single(LEGENDARY_CREATURES),
         program: &[
             Instruction::ExileTargetsLinkedRememberGreatestManaValue,
-            Instruction::DrawAndLoseLife(AmountValue::RememberedCount),
+            Instruction::DrawAndLoseLife(AmountValue::MovedCount),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

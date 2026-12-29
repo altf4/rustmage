@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
             Instruction::DESTROY,
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 4,
                 skip: 1,
             },

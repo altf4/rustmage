@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RememberCount(AmountValue::TargetDamagedThisTurn(0)),
             Instruction::EXILE,
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 1,
                 skip: 1,
             },

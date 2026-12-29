@@ -16,9 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::Stun,
-                amount: AmountValue::RememberedCount,
+                amount: AmountValue::MovedCount,
             },
-            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     }],
     ..CardRules::EMPTY

@@ -225,6 +225,10 @@ fn heartwarming_redemption_draws_one_more_than_discarded_and_gains_for_the_new_h
     let second = put(&mut game, P, "Grizzly Bears", Zone::Hand);
     let spell = put(&mut game, P, "Heartwarming Redemption", Zone::Hand);
     cast(&mut game, spell, None);
+    passes(&mut game);
+    for card in [discard, second] {
+        act(&mut game, Action::Discard { card });
+    }
     settle(&mut game);
     for id in [discard, second] {
         assert_eq!(game.object_view(id).zone, Zone::Graveyard);

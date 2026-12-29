@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_END_STEP,
-            &[Instruction::DiscardHand(PlayerSet::Controller)],
+            &[Instruction::discard_hand(PlayerSet::Controller)],
         ),
     ],
     ..CardRules::EMPTY

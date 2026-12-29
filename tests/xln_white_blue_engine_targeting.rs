@@ -251,7 +251,7 @@ const BLINK_FOR_PIRATE: CardRules = CardRules {
             Instruction::BlinkFollowingPublicMoveRememberExiledSubtype(CreatureType::printed(
                 "Pirate",
             )),
-            Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

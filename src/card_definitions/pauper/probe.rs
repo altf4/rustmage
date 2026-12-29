@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::draw(3),
             Instruction::discard(2),
             Instruction::IfKicked { skip: 1 },
-            Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2)),
+            Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(2)),
         ],
     ),
     extras: &CardExtras {

@@ -1858,7 +1858,6 @@ impl Game {
             | AmountValue::LinkedExileCardsOfKinds(_)
             | AmountValue::MovedCountShortfall(_)
             | AmountValue::CapturedEntryResultCount
-            | AmountValue::RememberedCount
             | AmountValue::RememberedControllerCount
             | AmountValue::RememberedExileManaValue
             | AmountValue::PaidAdditionalCostCount

@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one(TargetRule::PLAYER),
                 &[
                     Instruction::damage(3),
-                    Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
+                    Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(1)),
                 ],
             )
         },

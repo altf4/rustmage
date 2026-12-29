@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::OpponentLostLife,
             event: &TriggerCondition::SelfEnters,
         },
-        &[Instruction::Discard(
+        &[Instruction::discard_from(
             PlayerSet::Opponent,
             AmountValue::Fixed(1),
         )],

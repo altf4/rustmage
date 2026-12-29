@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 SpellMode::untargeted(
                     "Discard your hand.",
-                    &[Instruction::DiscardHand(PlayerSet::Controller)],
+                    &[Instruction::discard_hand(PlayerSet::Controller)],
                 ),
                 SpellMode::untargeted(
                     "Each opponent creates five 2/2 black Zombie creature tokens.",

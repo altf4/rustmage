@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     look: LibraryLook::UntilMatchAboveManaValue {
                         filter: CREATURE,
-                        bound: AmountValue::RememberedCount,
+                        bound: AmountValue::MovedCount,
                     },
                     destination: LibraryPickDestination::Battlefield,
                     public: true,

@@ -71,7 +71,11 @@ const FIRST_DISCARD: CardRules = CardRules {
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DiscardHand(PlayerSet::Controller)],
+        &[Instruction::Discard {
+            players: PlayerSet::Controller,
+            amount: DiscardAmount::Hand,
+            remember: None,
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -80,8 +84,8 @@ const COUNT: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
             Instruction::RememberCount(AmountValue::ControllerCyclingCardsInGraveyard),
-            Instruction::Damage(AmountValue::RememberedCount),
-            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Damage(AmountValue::MovedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

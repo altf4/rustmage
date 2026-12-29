@@ -134,12 +134,12 @@ const PRAXIS: CardRules = CardRules {
                 effect: BattlefieldGroupEffect::Modify {
                     power: -1,
                     toughness: -1,
-                    amount: AmountValue::RememberedCount,
+                    amount: AmountValue::MovedCount,
                     keywords: Keywords::NONE,
                 },
             },
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 6,
                 skip: 1,
             },

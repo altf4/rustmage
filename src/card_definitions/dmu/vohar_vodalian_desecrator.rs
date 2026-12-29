@@ -1,6 +1,10 @@
 const LOOT: ActivatedAbility = ActivatedAbility::tap(&[
     Instruction::draw(1),
-    Instruction::DiscardRememberKinds(PlayerSet::Controller, 1),
+    Instruction::Discard {
+        players: PlayerSet::Controller,
+        amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+        remember: Some(DiscardResult::Kinds),
+    },
     Instruction::IfDiscardedKinds {
         kinds: INSTANT_OR_SORCERY,
         skip: 1,

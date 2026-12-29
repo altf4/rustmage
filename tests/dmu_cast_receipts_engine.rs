@@ -63,7 +63,11 @@ const LOOT: ActivatedAbility = ActivatedAbility {
     targets: TargetPlan::NONE,
     program: &[
         Instruction::draw(1),
-        Instruction::DiscardRememberKinds(PlayerSet::Controller, 1),
+        Instruction::Discard {
+            players: PlayerSet::Controller,
+            amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+            remember: Some(DiscardResult::Kinds),
+        },
         Instruction::IfDiscardedKinds {
             kinds: 4 | 8,
             skip: 1,

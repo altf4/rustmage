@@ -40,8 +40,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetPlan::NONE,
             &[
                 Instruction::RememberCount(AmountValue::Stat(ARTIFACTS)),
-                Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::RememberedCount),
-                Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
+                Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::MovedCount),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
             ],
         ),
         loyalty(

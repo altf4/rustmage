@@ -19,11 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subtype: Some("Zombie"),
                     ..CountFilter::controlled(0)
                 }))),
-                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::RememberedCount),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::MovedCount),
                 Instruction::ArrangeLibrary {
                     player: PlayerSet::Controller,
                     operation: LibraryArrangement::Scry,
-                    amount: AmountValue::RememberedCount,
+                    amount: AmountValue::MovedCount,
                 },
             ],
         ),

@@ -19,9 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode::untargeted(
             "I Am Starfleet — discard a card; if you do, draw two",
             &[
-                Instruction::DiscardRememberCount {
+                Instruction::Discard {
                     players: PlayerSet::Controller,
-                    amount: 1,
+                    amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                    remember: Some(DiscardResult::Count),
                 },
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::MovedCount,

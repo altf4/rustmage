@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(0),
                 optional_skip: None,
             },
-            Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ]),
         TriggeredAbility::untargeted(
             TriggerCondition::other_enters_you(EntryPredicate::Permanent {

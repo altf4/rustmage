@@ -2,9 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::OPPONENT),
         &[
-            Instruction::DiscardRememberCount {
+            Instruction::Discard {
                 players: PlayerSet::Targeted,
-                amount: 2,
+                amount: DiscardAmount::Cards(AmountValue::Fixed(2)),
+                remember: Some(DiscardResult::Count),
             },
             Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCountShortfall(2)),
         ],

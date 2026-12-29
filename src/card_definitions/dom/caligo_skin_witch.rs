@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfKicked,
-        &[Instruction::Discard(
+        &[Instruction::discard_from(
             PlayerSet::Opponent,
             AmountValue::Fixed(2),
         )],

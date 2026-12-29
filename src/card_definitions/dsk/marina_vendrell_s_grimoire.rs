@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::You,
             },
             &[
-                Instruction::Discard(PlayerSet::Controller, AmountValue::LifeEventAmount),
+                Instruction::discard_from(PlayerSet::Controller, AmountValue::LifeEventAmount),
                 Instruction::If {
                     guard: StepGuard::at_most(StatValue::ControllerHandSize, 0),
                     skip: 1,

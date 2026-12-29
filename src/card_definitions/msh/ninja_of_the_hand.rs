@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::untargeted(
         ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Black])),
         &[
-            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     )],

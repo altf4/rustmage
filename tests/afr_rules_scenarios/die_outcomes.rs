@@ -25,7 +25,11 @@ const DECK: CardRules = CardRules {
                 maximum: 0,
                 skip: 1,
             },
-            Instruction::DiscardHandRememberCount(PlayerSet::Controller),
+            Instruction::Discard {
+                players: PlayerSet::Controller,
+                amount: DiscardAmount::Hand,
+                remember: Some(DiscardResult::Count),
+            },
             Instruction::IfDieResult {
                 minimum: 1,
                 maximum: 9,
@@ -166,6 +170,9 @@ fn deck_random_return_uses_the_owned_stream_and_discards_or_draws_in_the_other_b
             .map(|_| put(&mut discard, player, "Forest", Zone::Hand))
             .collect::<Vec<_>>();
         roll(&mut discard, deck, 7); // 8 - 9
+        for &card in hand.iter().rev() {
+            act(&mut discard, Action::Discard { card });
+        }
         assert!(
             hand.iter()
                 .all(|&id| discard.object_view(id).zone == Zone::Graveyard)

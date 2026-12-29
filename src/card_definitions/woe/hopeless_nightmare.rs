@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility::enters(&[
-            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
         ]),
         TriggeredAbility::dies(&[Instruction::scry(2)]),

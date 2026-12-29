@@ -499,7 +499,7 @@ const DISTRIBUTE_DEATH_COUNT: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::CreaturesDiedThisTurn)),
-            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::CounterDistribution {
                     kind: CounterKind::PlusOne,
@@ -507,7 +507,7 @@ const DISTRIBUTE_DEATH_COUNT: CardRules = CardRules {
                 },
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
-                amount: AmountValue::RememberedCount,
+                amount: AmountValue::MovedCount,
                 optional_skip: Some(0),
             },
         ],
@@ -571,8 +571,8 @@ const LINKED_MAXIMUM: CardRules = CardRules {
         }),
         &[
             Instruction::ExileTargetsLinkedRememberGreatestManaValue,
-            Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedCount),
-            Instruction::LoseLife(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

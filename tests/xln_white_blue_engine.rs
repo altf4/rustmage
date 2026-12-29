@@ -186,7 +186,7 @@ const COUNTER_FOR_VALUE: CardRules = CardRules {
             Instruction::CreateTokens {
                 players: PlayerSet::Controller,
                 token: TREASURE,
-                amount: AmountValue::RememberedCount,
+                amount: AmountValue::MovedCount,
                 tapped: false,
             },
         ],

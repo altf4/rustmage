@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_END_STEP,
-        &[Instruction::Discard(
+        &[Instruction::discard_from(
             PlayerSet::Opponent,
             AmountValue::Fixed(1),
         )],

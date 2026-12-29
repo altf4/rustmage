@@ -1,6 +1,6 @@
 const OPPONENT: TargetRule = TargetRule::OPPONENT;
 const ARTIFACT_OR_WALKER: TargetRule = object(ARTIFACT_KIND | PLANESWALKER_KIND);
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2));
+const DISCARD: Instruction = Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(2));
 const DAMAGE: Instruction = Instruction::damage(3);
 const DESTROY: Instruction = Instruction::DESTROY;
 const MENACE_TRAMPLE: Instruction = Instruction::grant_group(

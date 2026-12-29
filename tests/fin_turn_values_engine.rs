@@ -337,7 +337,7 @@ const REMEMBER_LANDS: CardRules = CardRules {
                 }],
                 skip: 0,
             },
-            Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

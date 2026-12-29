@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "An opponent discards a card",
             targets: TargetPlan::Single(DISCARD),
-            program: &[Instruction::Discard(
+            program: &[Instruction::discard_from(
                 PlayerSet::Targeted,
                 AmountValue::Fixed(1),
             )],
@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
+                Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(1)),
             ],
         },
         SpellMode {
@@ -49,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Discard and look",
             targets: TargetPlan::Single(DISCARD),
             program: &[
-                Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
+                Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(1)),
                 LOOK,
             ],
         },
@@ -59,7 +59,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
+                Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(1)),
                 LOOK,
             ],
         },

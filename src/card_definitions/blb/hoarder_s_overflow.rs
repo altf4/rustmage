@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
         },
         &[
-            Instruction::DiscardHandRememberCount(PlayerSet::Controller),
+            Instruction::discard_hand(PlayerSet::Controller),
             Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::SourceCounterQuantity(CounterKind::Stash),

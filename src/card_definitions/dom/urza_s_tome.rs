@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: Some(0),
             },
-            Instruction::Discard(PlayerSet::Controller, AmountValue::MovedCountShortfall(1)),
+            Instruction::discard_from(PlayerSet::Controller, AmountValue::MovedCountShortfall(1)),
         ],
     )],
     ..CardRules::EMPTY

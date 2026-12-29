@@ -45,9 +45,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::SelfAttacks,
             },
             &[
-                Instruction::DiscardRememberCount {
+                Instruction::Discard {
                     players: PlayerSet::Opponent,
-                    amount: 1,
+                    amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                    remember: Some(DiscardResult::Count),
                 },
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::MovedCount,

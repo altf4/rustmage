@@ -6,9 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TriggerCondition::attack_with(1, AttackerFilter::Subtype("Faerie")),
             &[
                 Instruction::draw(1),
-                Instruction::DiscardRememberCount {
+                Instruction::Discard {
                     players: PlayerSet::Controller,
-                    amount: 1,
+                    amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                    remember: Some(DiscardResult::Count),
                 },
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::MovedCount,

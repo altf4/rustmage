@@ -124,6 +124,11 @@ fn ox_of_agonas_exiles_eight_then_replaces_even_an_empty_hand() {
         g.state.players[p.index()].mana = [0, 0, 0, 2, 0, 0];
         branch(&mut g, action);
         pay_escape(&mut g, &fuel);
+        pass_pair(&mut g);
+        pass_pair(&mut g);
+        for &card in &old {
+            branch(&mut g, Action::Discard { card });
+        }
         settle(&mut g);
         assert_eq!(stats(&g, ox), (5, 3));
         assert_eq!(g.counter_count(ox, CounterKind::PlusOne), 1);

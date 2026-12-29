@@ -3,7 +3,7 @@ const RECIPIENT: TargetSpec = TargetSpec::one(TargetRule::Any);
 const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::ARTIFACT);
 const DAMAGE: Instruction = Instruction::damage(2);
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2));
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2));
+const DISCARD: Instruction = Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(2));
 const TREASURE: Instruction = Instruction::CreateTokens {
     players: PlayerSet::Targeted,
     token: Card::from_catalogue_id(5302),

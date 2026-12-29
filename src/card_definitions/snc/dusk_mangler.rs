@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[TriggeredAbility::enters(&[
         Instruction::sacrifice(PlayerSet::Opponent, CREATURE, 1),
-        Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+        Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),
         Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(4)),
     ])],
     extras: &CardExtras {

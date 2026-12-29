@@ -13,14 +13,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ))),
             Instruction::Grow {
                 subject: Subject::Targets,
-                amount: AmountValue::RememberedCount,
+                amount: AmountValue::MovedCount,
                 power: 1,
                 toughness: 0,
             },
             Instruction::SelectGroup(1),
             Instruction::Grow {
                 subject: Subject::Targets,
-                amount: AmountValue::RememberedCount,
+                amount: AmountValue::MovedCount,
                 power: 0,
                 toughness: -1,
             },

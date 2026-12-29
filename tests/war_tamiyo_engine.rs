@@ -18,7 +18,11 @@ const SIMULTANEOUS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1)),
+            Instruction::Discard {
+                players: PlayerSet::Each,
+                amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                remember: None,
+            },
             Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1),
         ],
     ),

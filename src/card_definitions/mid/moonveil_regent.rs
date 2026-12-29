@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             &[
                 Instruction::may(2),
-                Instruction::DiscardHandRememberCount(PlayerSet::Controller),
+                Instruction::discard_hand(PlayerSet::Controller),
                 Instruction::Draw(PlayerSet::Controller, AmountValue::SpellColors),
             ],
         ),

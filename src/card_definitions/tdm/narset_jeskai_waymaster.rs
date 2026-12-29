@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::YOUR_END_STEP,
         &[
             Instruction::may(2),
-            Instruction::DiscardHand(PlayerSet::Controller),
+            Instruction::discard_hand(PlayerSet::Controller),
             Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::SpellsCastThisTurn),

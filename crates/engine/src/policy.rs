@@ -138,7 +138,10 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 | Instruction::Damage(_)
                 | Instruction::Tap(crate::cards::Subject::Targets)
                 | Instruction::LoseLife(PlayerSet::Targeted, _)
-                | Instruction::Discard(PlayerSet::Targeted, _)
+                | Instruction::Discard {
+                    players: PlayerSet::Targeted,
+                    ..
+                }
                 | Instruction::Mill(PlayerSet::Targeted, _) => Some(false),
                 _ => None,
             })

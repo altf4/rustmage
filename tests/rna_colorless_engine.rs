@@ -526,7 +526,11 @@ fn each_players_actual_discard_count_creates_its_own_token_cohort() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::DiscardHandRememberControllers(PlayerSet::Each),
+                Instruction::Discard {
+                    players: PlayerSet::Each,
+                    amount: DiscardAmount::Hand,
+                    remember: Some(DiscardResult::PerPlayer),
+                },
                 Instruction::CreateTokensForRememberedControllers(ZOMBIE),
             ],
         ),
@@ -555,6 +559,15 @@ fn each_players_actual_discard_count_creates_its_own_token_cohort() {
         ];
         let spell = spawn(&mut game, player, awaken, Zone::Hand);
         cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Discard { card: own });
+        if !protected {
+            for card in theirs {
+                assert_eq!(game.object_view(own).zone, Zone::Hand);
+                act(&mut game, Action::Discard { card });
+            }
+        }
         settle(&mut game);
 
         assert_eq!(game.object_view(own).zone, Zone::Exile);

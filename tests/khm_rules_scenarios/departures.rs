@@ -67,10 +67,11 @@ const BACK: CardRules = CardRules {
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Discard(
-            PlayerSet::Opponent,
-            AmountValue::Fixed(2),
-        )],
+        &[Instruction::Discard {
+            players: PlayerSet::Opponent,
+            amount: DiscardAmount::Cards(AmountValue::Fixed(2)),
+            remember: None,
+        }],
     ),
     ..CardRules::EMPTY
 };

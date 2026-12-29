@@ -65,6 +65,12 @@ fn nibelheim_uses_the_creatures_lifelink_and_graveyard_cast_is_the_only_wheel() 
         } else {
             cast(&mut game, spell, Some(target));
         }
+        if flashback {
+            passes(&mut game);
+            for card in [extra, other_extra] {
+                act(&mut game, Action::Discard { card });
+            }
+        }
         settle(&mut game);
         assert_eq!(game.object_view(caster).damage, 0);
         for id in [own, foe] {

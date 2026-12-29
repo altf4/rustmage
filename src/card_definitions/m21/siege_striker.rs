@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         Instruction::Grow {
             subject: Subject::Source,
-            amount: AmountValue::RememberedCount,
+            amount: AmountValue::MovedCount,
             power: 1,
             toughness: 1,
         },

@@ -10,7 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_UPKEEP,
-        &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1))],
+        &[Instruction::discard_from(
+            PlayerSet::Each,
+            AmountValue::Fixed(1),
+        )],
     )],
     ..CardRules::EMPTY
 };

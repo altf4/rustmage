@@ -29,7 +29,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     skip: 6,
                 },
                 Instruction::may(5),
-                Instruction::DiscardRememberKinds(PlayerSet::Controller, 1),
+                Instruction::Discard {
+                    players: PlayerSet::Controller,
+                    amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                    remember: Some(DiscardResult::Kinds),
+                },
                 Instruction::IfDiscardedKinds {
                     kinds: CREATURE_KIND,
                     skip: 2,

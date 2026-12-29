@@ -125,7 +125,7 @@ const REANIMATE: CardRules = CardRules {
         &[
             Instruction::RememberCount(AmountValue::TargetCardManaValue(0)),
             Instruction::return_targets(ReturnSpec::OWNER),
-            Instruction::LoseLife(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SelectGroup(0),
             Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(3)),
             Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),
-            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::SelectGroup(1),
             Instruction::damage(3),
             Instruction::SelectGroup(2),

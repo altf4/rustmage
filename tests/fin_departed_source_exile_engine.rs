@@ -24,7 +24,11 @@ const REINCARNATE: CardRules = CardRules {
         ))),
         &[
             Instruction::RETURN_TO_HAND,
-            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::Discard {
+                players: PlayerSet::Opponent,
+                amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                remember: None,
+            },
         ],
     ),
     ..CardRules::EMPTY

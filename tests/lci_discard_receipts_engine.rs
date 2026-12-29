@@ -46,7 +46,11 @@ const LAND_WATCHER: CardRules = CardRules {
 const EACH_DISCARDS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(2))],
+        &[Instruction::Discard {
+            players: PlayerSet::Each,
+            amount: DiscardAmount::Cards(AmountValue::Fixed(2)),
+            remember: None,
+        }],
     ),
     ..CardRules::EMPTY
 };
