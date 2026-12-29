@@ -5,97 +5,79 @@ use crate::cards::{CastFilter, StaticAbilityFragment};
 fn is_false(value: &bool) -> bool {
     !*value
 }
-pub(super) trait CastOrigins {
-    fn reveals_library_top(self) -> bool;
-    fn has_activation_mana_flexibility(self) -> bool;
-    fn has_cast_origin_abilities(self) -> bool;
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn activation_mana_flexibility(fragment: &StaticAbilityFragment) -> bool {
+    use crate::cards::StaticAbilityFragment as F;
+    matches!(
+        fragment,
+        F::SpendManaAsAnyColor | F::SpendAnyColorForCreatureActivations
+    )
 }
 
-impl CastOrigins for Card {
-    fn reveals_library_top(self) -> bool {
-        self.static_ability_groups().iter().any(|group| {
-            group
-                .fragments
-                .iter()
-                .any(|fragment| matches!(fragment, StaticAbilityFragment::RevealLibraryTop))
-        })
-    }
-
-    fn has_activation_mana_flexibility(self) -> bool {
-        self.static_fragments().any(|fragment| {
-            matches!(
-                fragment,
-                StaticAbilityFragment::SpendManaAsAnyColor
-                    | StaticAbilityFragment::SpendAnyColorForCreatureActivations
-            )
-        })
-    }
-    fn has_cast_origin_abilities(self) -> bool {
-        self.static_fragments().any(|f| {
-                matches!(
-                    f,
-                    StaticAbilityFragment::HandMiracle { .. }
-                        | StaticAbilityFragment::RevealFirstDraw { .. }
-                        | StaticAbilityFragment::CascadeFromHand { .. }
-                        | StaticAbilityFragment::LookAtLibraryTop
-                        | StaticAbilityFragment::LookAtLibraryTopIf(_)
-                        | StaticAbilityFragment::RevealLibraryTop
-                        | StaticAbilityFragment::CastCreatureFromLibraryTop
-                        | StaticAbilityFragment::CastCreatureOfChosenTypeFromLibraryTop
-                        | StaticAbilityFragment::CastFromLibraryTop(_)
-                        | StaticAbilityFragment::CastFromLibraryTopIf { .. }
-                        | StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter
-                        | StaticAbilityFragment::CastInstantSorceryFromLibraryTopOnceEachTurn
-                            | StaticAbilityFragment::CastFromLibraryTopSharingLinkedTypeOnceEachTurn
-                        | StaticAbilityFragment::CastFromLibraryTopOnceEachOwnTurn(_)
-                        | StaticAbilityFragment::CastCreaturePowerAtMostFromLibraryTopOnceEachTurn(
-                            _
-                        )
-                        | StaticAbilityFragment::PlayFromLibraryTopWhileAttachedToCreature
-                        | StaticAbilityFragment::PlayFromLibraryTopAfterAttacking
-                        | StaticAbilityFragment::CastSubtypesFromLibraryTopWithCounter(_)
-                        | StaticAbilityFragment::PlayLandFromLibraryTop
-                        | StaticAbilityFragment::PlayFromLibraryTopForLife
-                        | StaticAbilityFragment::PlayLandFromGraveyard
-                        | StaticAbilityFragment::PlayFromGraveyardDuringOwnTurn
-                        | StaticAbilityFragment::CastCyclingSpellsFromGraveyard
-                        | StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
-                        | StaticAbilityFragment::EmblemPlaySourceExilesAnyColor
-                        | StaticAbilityFragment::CastArtifactCreatureFromGraveyardOnceEachTurnWithFinality
-                        | StaticAbilityFragment::CastAuraOrEquipmentFromGraveyardOnceEachOwnTurn
-                        | StaticAbilityFragment::PlayPermanentFromGraveyardOrOutsideOnceEachTurn
-                        | StaticAbilityFragment::PlayFromGraveyardOnceEachOwnTurn { .. }
-                        | StaticAbilityFragment::CastFromGraveyardOnceEachOwnTurnBySacrificingCreature(_)
-                        | StaticAbilityFragment::GraveyardInstantSorceryFlashback
-                        | StaticAbilityFragment::OwnTurnGraveyardFlashbackExceptSubtype(_)
-                        | StaticAbilityFragment::OwnTurnGraveyardSubtypeFlashback { .. }
-                        | StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
-                        | StaticAbilityFragment::LinkedExilePaidCastAnyOwner(_)
-                        | StaticAbilityFragment::PlayLinkedExileAnyColorAtClassLevel(_)
-                        | StaticAbilityFragment::PlayCollectedExileOnceEachTurn
-                        | StaticAbilityFragment::PlayOwnedExileWithCounter(_)
-                        | StaticAbilityFragment::CastOpponentsIceExileWithSnowMana
-                        | StaticAbilityFragment::GrantManaCostMayhem
-                        | StaticAbilityFragment::GrantGraveyardJumpStartForColorCount(_)
-                        | StaticAbilityFragment::GrantGraveyardEscape(_)
-                        | StaticAbilityFragment::CastFromGraveyardWithLife { .. }
-                        | StaticAbilityFragment::CastFromGraveyardWithLifeDuringOwnTurn { .. }
-                        | StaticAbilityFragment::SpendAnyManaForCreatures
-                        | StaticAbilityFragment::SpendAnyColorForSpellSubtype(_)
-                        | StaticAbilityFragment::GraveyardPermanentTypes
-                        | StaticAbilityFragment::GraveyardSmallCreaturesWithFinality
-                        | StaticAbilityFragment::GrantGraveyardCreatureSneak { .. }
-                        | StaticAbilityFragment::CastGraveyardCreaturesUsingSneak { .. }
-                        | StaticAbilityFragment::ForeignStashPlay
-                        | StaticAbilityFragment::FreeSpellCast(_)
-                        | StaticAbilityFragment::FreeFirstSpellOnOwnTurn
-                        | StaticAbilityFragment::FreeSpellCastAtMostControlledLands
-                        | StaticAbilityFragment::GrantHandWarp { .. }
-                        | StaticAbilityFragment::ColoredLegendaryWebSlinging(_)
-                )
-            })
-    }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn is_cast_origin_effect(fragment: &StaticAbilityFragment) -> bool {
+    use crate::cards::StaticAbilityFragment as F;
+    matches!(
+        fragment,
+        F::HandMiracle { .. }
+            | F::RevealFirstDraw { .. }
+            | F::CascadeFromHand { .. }
+            | F::LookAtLibraryTop
+            | F::LookAtLibraryTopIf(_)
+            | F::RevealLibraryTop
+            | F::CastCreatureFromLibraryTop
+            | F::CastCreatureOfChosenTypeFromLibraryTop
+            | F::CastFromLibraryTop(_)
+            | F::CastFromLibraryTopIf { .. }
+            | F::CastFromLibraryTopByRemovingCreatureCounter
+            | F::CastInstantSorceryFromLibraryTopOnceEachTurn
+            | F::CastFromLibraryTopSharingLinkedTypeOnceEachTurn
+            | F::CastFromLibraryTopOnceEachOwnTurn(_)
+            | F::CastCreaturePowerAtMostFromLibraryTopOnceEachTurn(_)
+            | F::PlayFromLibraryTopWhileAttachedToCreature
+            | F::PlayFromLibraryTopAfterAttacking
+            | F::CastSubtypesFromLibraryTopWithCounter(_)
+            | F::PlayLandFromLibraryTop
+            | F::PlayFromLibraryTopForLife
+            | F::PlayLandFromGraveyard
+            | F::PlayFromGraveyardDuringOwnTurn
+            | F::CastCyclingSpellsFromGraveyard
+            | F::EmblemPlayPermanentFromGraveyard
+            | F::EmblemPlaySourceExilesAnyColor
+            | F::CastArtifactCreatureFromGraveyardOnceEachTurnWithFinality
+            | F::CastAuraOrEquipmentFromGraveyardOnceEachOwnTurn
+            | F::PlayPermanentFromGraveyardOrOutsideOnceEachTurn
+            | F::PlayFromGraveyardOnceEachOwnTurn { .. }
+            | F::CastFromGraveyardOnceEachOwnTurnBySacrificingCreature(_)
+            | F::GraveyardInstantSorceryFlashback
+            | F::OwnTurnGraveyardFlashbackExceptSubtype(_)
+            | F::OwnTurnGraveyardSubtypeFlashback { .. }
+            | F::LinkedExilePaidCastOnOwnTurnWithFlash
+            | F::LinkedExilePaidCastAnyOwner(_)
+            | F::PlayLinkedExileAnyColorAtClassLevel(_)
+            | F::PlayCollectedExileOnceEachTurn
+            | F::PlayOwnedExileWithCounter(_)
+            | F::CastOpponentsIceExileWithSnowMana
+            | F::GrantManaCostMayhem
+            | F::GrantGraveyardJumpStartForColorCount(_)
+            | F::GrantGraveyardEscape(_)
+            | F::CastFromGraveyardWithLife { .. }
+            | F::CastFromGraveyardWithLifeDuringOwnTurn { .. }
+            | F::SpendAnyManaForCreatures
+            | F::SpendAnyColorForSpellSubtype(_)
+            | F::GraveyardPermanentTypes
+            | F::GraveyardSmallCreaturesWithFinality
+            | F::GrantGraveyardCreatureSneak { .. }
+            | F::CastGraveyardCreaturesUsingSneak { .. }
+            | F::ForeignStashPlay
+            | F::FreeSpellCast(_)
+            | F::FreeFirstSpellOnOwnTurn
+            | F::FreeSpellCastAtMostControlledLands
+            | F::GrantHandWarp { .. }
+            | F::ColoredLegendaryWebSlinging(_)
+    )
 }
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn has_fragment<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -104,7 +86,8 @@ pub(super) fn has_fragment<W: ability_world::CharacteristicWorld + ?Sized>(
 ) -> bool {
     has_fragment_from(world, Some(player), |_, fragment| predicate(fragment))
 }
-fn has_fragment_from<W: ability_world::CharacteristicWorld + ?Sized>(
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn has_fragment_from<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     player: Option<Player>,
     predicate: impl Fn(CardId, &StaticAbilityFragment) -> bool,

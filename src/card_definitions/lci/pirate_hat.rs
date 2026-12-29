@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     base: &TargetRule::YOUR_CREATURE,
                     predicate: &TargetPredicate::Subtype("Pirate"),
                 }),
-                &[Instruction::AttachSource],
+                &[Instruction::Equip(EquipMode::Standard)],
             )
         },
         ActivatedAbility::equip(generic(2)),

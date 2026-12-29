@@ -63,7 +63,7 @@ const BOTH: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Single(CONTROLLED),
-            program: &[Instruction::AttachSource],
+            program: &[Instruction::Equip(EquipMode::Standard)],
             sorcery: true,
             ..BASE
         },

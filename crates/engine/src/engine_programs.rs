@@ -282,12 +282,23 @@ impl Game {
         let arrivals = events
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Exile);
-        let moved = arrivals.clone().next().is_some();
-        if matches!(result, ArrivalExile::RememberOrSkip(_)) {
-            self.state
-                .active_resolution_mut()
-                .milled
-                .extend(arrivals.flat_map(|event| event.objects_after()));
+        let mut moved = false;
+        for event in arrivals {
+            moved = true;
+            match result {
+                ArrivalExile::WithCounter(kind) if event.was_card => {
+                    for object in event.objects_after() {
+                        self.add_counter(object.card, kind, 1);
+                    }
+                }
+                ArrivalExile::RememberOrSkip(_) => {
+                    self.state
+                        .active_resolution_mut()
+                        .milled
+                        .extend(event.objects_after());
+                }
+                _ => {}
+            }
         }
         self.finish_zone_events(&events, &[]);
         moved
@@ -11146,9 +11157,6 @@ impl Game {
                 Instruction::ReturnOwnedGraveyardLandsTapped => {
                     self.return_owned_graveyard_permanents(&item, 2, 0, true, None, false);
                 }
-                Instruction::ExileGraveyardArrivalWithCounter(kind) => {
-                    self.exile_graveyard_arrival_with_counter(&item, kind)
-                }
                 Instruction::ReturnGraveyardArrivalBatch { tapped } => {
                     self.return_graveyard_arrival_batch(&item, tapped);
                 }
@@ -12827,11 +12835,11 @@ impl Game {
                     }
                 }
                 Instruction::AttachSource
-                | Instruction::EquipPlaneswalker
+                | Instruction::Equip(_)
                 | Instruction::ReconfigureAttach => {
                     if let Some(target) = item.targets.iter().find_map(|bound| bound.object) {
-                        let source = item.source.ok_or("equip ability source")?.object;
-                        if matches!(instruction, Instruction::EquipPlaneswalker) {
+                        let source = item.source.ok_or("attachment source")?.object;
+                        if matches!(instruction, Instruction::Equip(crate::cards::EquipMode::Planeswalker)) {
                             self.equip_planeswalker(source, target);
                         } else {
                             self.attach_equipment(source, target);
@@ -14694,9 +14702,7 @@ impl Game {
                 Instruction::RequireAllBlockersForSubject { subject } => {
                     self.require_subject_blocked(&item, subject, true);
                 }
-                Instruction::EquipDiscardAlternative
-                | Instruction::EquipPayLifeForHand
-                | Instruction::ActivationX
+                Instruction::ActivationX
                 | Instruction::ActivationXWithSourceCounters { .. }
                 | Instruction::ActivationXWithMinimum { .. }
                 | Instruction::ActivationCannotBeCopied

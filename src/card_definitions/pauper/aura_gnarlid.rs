@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[
         StaticAbilityGroup {
-            line: 0,
+            line: 1,
             first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::ScalingModifier(BONUSES[0])],
         },

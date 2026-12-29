@@ -63,11 +63,12 @@ impl Game {
             .iter()
             .copied()
             .filter(|&id| {
-                self.on_battlefield(id)
-                    && self.state.objects[id as usize].controller == player
-                    && self.state.objects[id as usize].card.static_fragments().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::AdditionalDrawWithAtMostOneCard))
-                    && self.continuous_fragment_available(id, |fragment| {
-                        matches!(fragment, crate::cards::StaticAbilityFragment::AdditionalDrawWithAtMostOneCard)
+                self.state.objects[id as usize].controller == player
+                    && self.active_rule_fragment(id, |fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::AdditionalDrawWithAtMostOneCard
+                        )
                     })
             })
             .map(|id| self.object_ref(id))

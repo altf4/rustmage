@@ -9,7 +9,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ]),
         &[
-            Instruction::SelectGroup(0),
             Instruction::grow(Subject::Targets, 1, 0),
             Instruction::power_damage(&[0], 1),
         ],

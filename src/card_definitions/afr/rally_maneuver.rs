@@ -11,7 +11,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
         ]),
         &[
-            Instruction::SelectGroup(0),
             Instruction::grow(Subject::Targets, 2, 0),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,

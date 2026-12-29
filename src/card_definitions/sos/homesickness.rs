@@ -6,7 +6,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::up_to(2, TargetRule::CREATURE),
         ]),
         &[
-            Instruction::SelectGroup(0),
             Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::SelectGroup(1),
             Instruction::Tap(Subject::Targets),

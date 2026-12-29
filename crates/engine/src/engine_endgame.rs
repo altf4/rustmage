@@ -26,9 +26,13 @@ impl Game {
             }
             if source.zone == Zone::Command && source.card.is_emblem() {
                 for fragment in source.card.static_fragments() {
-                    if let StaticAbilityFragment::EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(subtype) = *fragment {
-                            emblem_subtypes.insert(subtype);
-                        }
+                    if let StaticAbilityFragment::
+                        EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(
+                            subtype,
+                        ) = *fragment
+                    {
+                        emblem_subtypes.insert(subtype);
+                    }
                 }
             } else if self.active_rule_fragment(id, |fragment| {
                 matches!(

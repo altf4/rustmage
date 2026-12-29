@@ -237,17 +237,10 @@ impl Game {
     }
 
     fn phase_in_prohibited(&self) -> bool {
-        self.state.static_sources.iter().copied().any(|id| {
-            self.on_battlefield(id)
-                && self.state.objects[id as usize]
-                    .card
-                    .static_fragments()
-                    .any(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::PermanentsCantPhaseIn)
-                    })
-                && self.continuous_fragment_available(id, |fragment| {
-                    matches!(fragment, StaticAbilityFragment::PermanentsCantPhaseIn)
-                })
+        self.state.static_sources.iter().any(|&id| {
+            self.active_rule_fragment(id, |fragment| {
+                matches!(fragment, StaticAbilityFragment::PermanentsCantPhaseIn)
+            })
         })
     }
 

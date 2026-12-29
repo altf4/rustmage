@@ -14,19 +14,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]))),
         &[Instruction::mill(PlayerSet::Opponent, 2)],
     )],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(
+    static_groups: &[StaticAbilityGroup {
+        line: 2,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::KeywordGrant(
                 KeywordGrant::source(Keywords::DEATHTOUCH).when(EIGHT_CARDS),
-            )],
-        },
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(BONUS)],
-        },
-    ],
+            ),
+            StaticAbilityFragment::ScalingModifier(BONUS),
+        ],
+    }],
     ..CardRules::EMPTY
 };

@@ -824,8 +824,6 @@ pub use self::{ability_timeline::CardLayers, ability_world::ManaInWorld};
 use self::{
     battlefield_departures::DepartureMatch,
     blitz::BlitzCard,
-    cast_origins::CastOrigins,
-    cast_permissions::FreeHandCast,
     cast_route_costs::GraveyardCastCosts,
     entry_batch_triggers::EntryProhibition,
     escape::EscapeCard,
@@ -833,7 +831,6 @@ use self::{
     mana_output::ManaAtStart,
     nonmana_x::{NonmanaActivation, NonmanaSpell},
     scalar_x::ScalarXFilter,
-    storm::StormGrant,
 };
 use crate::rng::Rng;
 use crate::{Card, Keywords, Mana, TokenInfo};
@@ -16673,10 +16670,9 @@ impl Game {
             self.on_battlefield(source)
                 && self.state.objects[source as usize].controller == self.state.objects[id as usize].controller
                 && self.is_creature(id)
-                && self.state.objects[source as usize].card.static_fragments().any(|fragment| matches!(fragment,
-                        crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness))
-                && self.continuous_fragment_available(source, |fragment| matches!(fragment,
-                    crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness))
+                && self.active_rule_fragment(source, |fragment| {
+                    matches!(fragment, crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness)
+                })
         })) && stats.toughness > stats.power
         {
             stats.toughness.max(0)

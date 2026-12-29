@@ -113,7 +113,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 }
                 | Instruction::ReturnToBattlefieldWithRole { .. }
                 | Instruction::AttachSource
-                | Instruction::EquipPlaneswalker => Some(true),
+                | Instruction::Equip(_) => Some(true),
                 Instruction::Draw(PlayerSet::Targeted, _)
                 | Instruction::GainLife(PlayerSet::Targeted, _) => Some(true),
                 Instruction::MoveTargets {
@@ -190,7 +190,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             && activation.program.iter().any(|instruction| {
                 matches!(
                     instruction,
-                    Instruction::AttachSource | Instruction::EquipPlaneswalker
+                    Instruction::AttachSource | Instruction::Equip(_)
                 )
             })
             && u32::from(*ability) < u64::BITS

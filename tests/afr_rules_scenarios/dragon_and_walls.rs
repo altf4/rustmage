@@ -87,7 +87,7 @@ const TOOLS: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
+        program: &[Instruction::Equip(EquipMode::Standard)],
         sorcery: true,
         once_per_turn: false,
         cycling: false,

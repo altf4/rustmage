@@ -14,21 +14,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )),
         ],
     )],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[
-                StaticAbilityFragment::attachment_stats(2, 1),
-                StaticAbilityFragment::AttachmentKeywords(Keywords::HASTE),
-            ],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::AttachedCreatureAttacksEachCombat],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::attachment_stats(2, 1),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::HASTE),
+            StaticAbilityFragment::AttachedCreatureAttacksEachCombat,
+        ],
+    }],
 
     ..CardRules::EMPTY
 };

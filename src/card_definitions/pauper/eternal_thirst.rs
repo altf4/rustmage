@@ -12,20 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
         )],
     )],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentKeywords(
-                Keywords::LIFELINK,
-            )],
-        },
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::AttachmentKeywords(Keywords::LIFELINK),
+            StaticAbilityFragment::AttachmentTrigger(0),
+        ],
+    }],
 
     ..CardRules::EMPTY
 };

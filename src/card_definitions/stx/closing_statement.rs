@@ -17,7 +17,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::up_to(1, TargetRule::YOUR_CREATURE),
         ]),
         &[
-            Instruction::SelectGroup(0),
             Instruction::DESTROY,
             Instruction::SelectGroup(1),
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),

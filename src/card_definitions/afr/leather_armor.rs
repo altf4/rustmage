@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..ActivatedAbility::battlefield(
             ActivationCost::mana(ManaCost::ZERO),
             one(TargetRule::YOUR_CREATURE),
-            &[Instruction::AttachSource],
+            &[Instruction::Equip(EquipMode::Standard)],
         )
     }],
     ..CardRules::EMPTY

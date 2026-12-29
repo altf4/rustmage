@@ -32,24 +32,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::damage_amount(AmountValue::ChosenX),
         ],
     )],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::KeywordGrant(
                 KeywordGrant::matching(CreatureFilter::YOURS, Keywords::FIRST_STRIKE)
                     .during_your_turn(),
-            )],
-        },
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::EquipActivationReductionIf {
+            ),
+            StaticAbilityFragment::EquipActivationReductionIf {
                 amount: 1,
                 condition: StatValue::ControllerTurn,
-            }],
-        },
-    ],
+            },
+        ],
+    }],
     extras: &CardExtras {
         starting_loyalty: 6,
         ..CardExtras::EMPTY

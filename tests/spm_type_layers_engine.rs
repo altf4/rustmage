@@ -322,7 +322,7 @@ const SUBTYPE_EQUIPMENT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
-        program: &[Instruction::AttachSource],
+        program: &[Instruction::Equip(EquipMode::Standard)],
         exhaust: false,
         guard: ActivationGuard::Always,
         cycling: false,

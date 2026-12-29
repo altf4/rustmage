@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivatedAbility::battlefield(
                 ActivationCost::ZERO,
                 one(TargetRule::YOUR_CREATURE),
-                &[Instruction::EquipPayLifeForHand, Instruction::AttachSource],
+                &[Instruction::Equip(EquipMode::LifeForHand)],
             )
         },
         ActivatedAbility::equip(generic(2)),

@@ -4,14 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[
         StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
+            line: 2,
+            first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::AttachedUntap(
                 UntapRestriction::ControllerStep,
             )],
         },
         StaticAbilityGroup {
-            line: 2,
+            line: 3,
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::AttachmentActivation {
                 ability: 0,

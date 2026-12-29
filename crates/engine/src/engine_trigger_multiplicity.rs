@@ -174,8 +174,16 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
                 continue;
             }
             if query.value(condition, provider) == 0
-                    || !query.continuous_fragment_available(provider, |f| matches!(f, StaticAbilityFragment::AdditionalTriggers { scope: s, condition: c } if *s == scope && *c == condition))
-                { continue; }
+                || !query.continuous_fragment_available(provider, |f| {
+                    matches!(
+                        f,
+                        StaticAbilityFragment::AdditionalTriggers { scope: s, condition: c }
+                            if *s == scope && *c == condition
+                    )
+                })
+            {
+                continue;
+            }
             let applies = match scope {
                 AdditionalTriggerScope::ControlledSubtype(subtype)
                 | AdditionalTriggerScope::OtherControlledSubtype(subtype)

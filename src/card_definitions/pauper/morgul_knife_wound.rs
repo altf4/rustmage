@@ -9,18 +9,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ExileBattlefieldSource,
         ],
     )],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::attachment_stats(-3, 0)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::attachment_stats(-3, 0),
+            StaticAbilityFragment::AttachmentTrigger(0),
+        ],
+    }],
 
     ..CardRules::EMPTY
 };

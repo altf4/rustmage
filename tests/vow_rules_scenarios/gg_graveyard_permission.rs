@@ -13,7 +13,10 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileGraveyardArrivalWithCounter(MARKER)],
+        program: &[Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Event,
+            result: ArrivalExile::WithCounter(MARKER),
+        }],
     }],
     static_groups: GROUP,
     ..CardRules::EMPTY

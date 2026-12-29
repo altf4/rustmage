@@ -1,12 +1,12 @@
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
-        first_layer: AbilityLayer::Ability,
+        first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CantGainLife],
     },
     StaticAbilityGroup {
         line: 1,
-        first_layer: AbilityLayer::Ability,
+        first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::DamageCantBePrevented],
     },
 ];

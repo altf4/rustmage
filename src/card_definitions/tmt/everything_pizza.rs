@@ -16,7 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::up_to(1, TargetRule::CREATURE),
         ]),
         &[
-            Instruction::SelectGroup(0),
             Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(3)),
             Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),

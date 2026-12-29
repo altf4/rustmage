@@ -1,7 +1,7 @@
 // Directly authored from the pinned Oracle and XMage implementation.
 const ATTACHMENT: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
+    line: 2,
+    first_layer: AbilityLayer::Modify,
     fragments: &[StaticAbilityFragment::attachment_stats(2, 0)],
 }];
 

@@ -13,7 +13,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
         &[
-            Instruction::SelectGroup(0),
             Instruction::Tap(Subject::Targets),
             Instruction::power_damage(&[0], 1),
         ],

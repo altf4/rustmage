@@ -5239,6 +5239,20 @@ pub enum LibraryArrangement {
     ReturnSurveilledNoncreatureNonland,
 }
 
+/// A printed equip ability. Other attachment effects use AttachSource and
+/// do not qualify for equip costs, restricted mana, or first-equip tracking.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EquipMode {
+    Standard,
+    /// Treat the targeted planeswalker as a creature for this attachment.
+    Planeswalker,
+    /// A card may be discarded instead of paying the printed mana cost.
+    DiscardAlternative,
+    /// Pay life equal to the number of cards in the activating player's hand.
+    LifeForHand,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instruction {
@@ -7907,8 +7921,6 @@ pub enum Instruction {
     /// Simultaneously return every land card in the controller's graveyard tapped.
     ReturnOwnedGraveyardLandsTapped,
     /// Put the still-present graveyard arrivals recorded by this trigger onto the battlefield.
-    /// Exile the exact graveyard arrival with this counter if the card is still there.
-    ExileGraveyardArrivalWithCounter(CounterKind),
     ReturnGraveyardArrivalBatch {
         tapped: bool,
     },
@@ -8508,12 +8520,7 @@ pub enum Instruction {
     UnattachSource,
     /// Unattach the Equipment currently enchanted by this Aura, using its last bearer if it left.
     UnattachEnchantedEquipment,
-    /// Equip a planeswalker as though the resolving recipient were a creature.
-    EquipPlaneswalker,
-    /// The equip ability may replace its printed cost with discarding a card.
-    EquipDiscardAlternative,
-    /// Equip cost paid in life equal to the activating player's hand size.
-    EquipPayLifeForHand,
+    Equip(EquipMode),
     /// Attach the source to the announced creature, or skip the conditional instructions.
     MayAttachSource {
         recipient: u16,
@@ -12594,6 +12601,8 @@ pub enum EndureRecipient {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ArrivalExile {
     Only,
+    /// Put a counter on each actual exile before announcing the zone change.
+    WithCounter(CounterKind),
     /// Link the actual exiles to this ability (for example, Bag of Holding).
     Link,
     /// Remember every resulting card. Skip the dependent effect if none moved.
@@ -16045,6 +16054,15 @@ impl TriggeredAbility {
         )
     }
 
+    /// Once when this creature blocks or becomes blocked, regardless of the
+    /// number of creatures on the other side of the block.
+    pub const fn blocks_or_becomes_blocked(program: &'static [Instruction]) -> [Self; 2] {
+        [
+            Self::untargeted(TriggerCondition::SelfBlocks, program),
+            Self::untargeted(TriggerCondition::SelfBecomesBlocked, program),
+        ]
+    }
+
     pub const fn ward<const GENERIC: u16>() -> Self {
         Self::untargeted(
             TriggerCondition::Ward,
@@ -16503,7 +16521,7 @@ impl ActivatedAbility {
             ..Self::battlefield(
                 ActivationCost::mana(mana),
                 TargetPlan::Single(TargetSpec::one(recipient)),
-                &[Instruction::AttachSource],
+                &[Instruction::Equip(EquipMode::Standard)],
             )
         }
     }
@@ -16682,30 +16700,25 @@ impl ActivatedAbility {
     pub fn life_x_cost(&self) -> bool {
         self.program.contains(&Instruction::ActivationLifeX)
     }
+    fn equip_mode(&self) -> Option<EquipMode> {
+        match self.program {
+            [Instruction::Equip(mode)] if self.origin == ActivationOrigin::Battlefield => {
+                Some(*mode)
+            }
+            _ => None,
+        }
+    }
     #[doc(hidden)]
     pub fn equip_discard_alternative(&self) -> bool {
-        self.origin == ActivationOrigin::Battlefield
-            && self.program
-                == [
-                    Instruction::EquipDiscardAlternative,
-                    Instruction::AttachSource,
-                ]
+        self.equip_mode() == Some(EquipMode::DiscardAlternative)
     }
     #[doc(hidden)]
     pub fn equip_pays_life_for_hand(&self) -> bool {
-        self.origin == ActivationOrigin::Battlefield
-            && self.program == [Instruction::EquipPayLifeForHand, Instruction::AttachSource]
+        self.equip_mode() == Some(EquipMode::LifeForHand)
     }
-    /// Entry attachments, channel and animation programs are different abilities.
     #[doc(hidden)]
     pub fn is_equip(&self) -> bool {
-        self.equip_discard_alternative()
-            || self.equip_pays_life_for_hand()
-            || self.origin == ActivationOrigin::Battlefield
-                && matches!(
-                    self.program,
-                    [Instruction::AttachSource | Instruction::EquipPlaneswalker]
-                )
+        self.equip_mode().is_some()
     }
     #[doc(hidden)]
     pub fn exerts(&self) -> bool {
@@ -18104,16 +18117,8 @@ impl Card {
     }
     #[doc(hidden)]
     pub fn inherits_activations(self) -> bool {
-        self.static_fragments().any(|fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::InheritControlledCreatureActivations
-                        | StaticAbilityFragment::InheritLibraryTopActivations(_)
-                        | StaticAbilityFragment::InheritOtherPlaneswalkerLoyaltyAbilities
-                        | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
-                        | StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
-                )
-            })
+        self.static_fragments()
+            .any(StaticAbilityFragment::inherits_activations)
     }
     #[doc(hidden)]
     pub fn borrows_exiled_activations(self) -> bool {

@@ -6,7 +6,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[
-            Instruction::SelectGroup(0),
             Instruction::put_group_counters(
                 BattlefieldGroup::TARGET_PLAYERS_CREATURES,
                 CounterKind::PlusOne,

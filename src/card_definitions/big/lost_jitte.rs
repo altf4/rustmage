@@ -1,18 +1,6 @@
 // Complete Oracle body authored from the paired pinned XMage source.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentKeywords(Keywords::NONE)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::attachment_stats(0, 0)],
-        },
-    ],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::AttachedDealtCombatDamage,
         &[Instruction::put_counters(

@@ -2354,8 +2354,10 @@ pub(super) trait CharacteristicWorld {
         let qualifies = match recipients {
             ManaRecipients::Source => id == source.card,
             ManaRecipients::NamedLands => {
-                matches!(self.entry_value(source), Some(EntryChoiceValue::CardName(name)) if name.matches(self.name(id)))
-                    && self.kinds(id) & 2 != 0
+                matches!(
+                    self.entry_value(source),
+                    Some(EntryChoiceValue::CardName(name)) if name.matches(self.name(id))
+                ) && self.kinds(id) & 2 != 0
             }
             ManaRecipients::OpposingNamedLands => {
                 self.chosen_opposing_land_name_matches(source, id) && self.kinds(id) & 2 != 0

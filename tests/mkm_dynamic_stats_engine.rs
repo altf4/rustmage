@@ -52,10 +52,10 @@ const TYPE_AND_BASE: CardRules = CardRules {
     }],
     ..RECIPIENT_STAT
 };
-const BLANK_AURA: CardRules = CardRules {
+const BLANK_PERMANENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
-            32,
+            PERMANENT_KINDS,
             TargetRelation::Any,
         ))),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
@@ -71,7 +71,7 @@ fn attachment_base_stats_follow_the_same_static_groups_layer_six_availability() 
             Card::from_name("Witness Protection").unwrap(),
             &TYPE_AND_BASE,
         ),
-        (Card::from_name("Opt").unwrap(), &BLANK_AURA),
+        (Card::from_name("Opt").unwrap(), &BLANK_PERMANENT),
     ]);
     let player = Player::P0;
     for (aura_name, started_earlier) in [("Pacifism", false), ("Witness Protection", true)] {
@@ -149,6 +149,117 @@ const ENTRANT_THRESHOLD: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+
+#[test]
+fn printed_type_changes_keep_only_the_rest_of_that_same_ability() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &BLANK_PERMANENT)]);
+    let p = Player::P0;
+    for (name, target, bonus, keyword, same_ability) in [
+        ("Wind Zendikon", "Forest", (2, 2), Keywords::FLYING, true),
+        (
+            "Guardian Zendikon",
+            "Forest",
+            (2, 6),
+            Keywords::DEFENDER,
+            true,
+        ),
+        (
+            "Crusher Zendikon",
+            "Forest",
+            (4, 2),
+            Keywords::TRAMPLE,
+            true,
+        ),
+        ("Call to Serve", "Bear Cub", (3, 4), Keywords::FLYING, true),
+        (
+            "Aerial Modification",
+            "Cultivator's Caravan",
+            (7, 7),
+            Keywords::FLYING,
+            false,
+        ),
+        (
+            "Siege Modification",
+            "Cultivator's Caravan",
+            (8, 5),
+            Keywords::FIRST_STRIKE,
+            false,
+        ),
+    ] {
+        let mut game = scenario(p);
+        let recipient = put(&mut game, p, target, Zone::Battlefield);
+        let aura = put(&mut game, p, name, Zone::Hand);
+        let blank = put(&mut game, p, "Opt", Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(recipient)));
+        settle(&mut game);
+        assert_eq!(stats(&game, recipient), bonus, "{name}");
+        assert!(game.keywords(recipient).contains(keyword), "{name}");
+
+        // A later removal from the recipient still wins in layer six.
+        let mut stripped = game.clone();
+        cast(&mut stripped, blank, Some(Target::Card(recipient)));
+        settle(&mut stripped);
+        assert_eq!(stats(&stripped, recipient), bonus, "{name}");
+        assert!(!stripped.keywords(recipient).contains(keyword), "{name}");
+
+        // Observe before state-based actions detach the Aura without enchant.
+        cast(&mut game, blank, Some(Target::Card(aura)));
+        game.resolve_top();
+        assert!(!game.printed_abilities_available(aura), "{name}");
+        assert!(game.is_creature(recipient), "{name}");
+        assert_eq!(
+            game.keywords(recipient).contains(keyword),
+            same_ability,
+            "{name}"
+        );
+        assert_eq!(
+            stats(&game, recipient),
+            if same_ability { bonus } else { (5, 5) },
+            "{name}"
+        );
+        game.state_based_actions();
+        assert_eq!(game.object_view(aura).zone, Zone::Graveyard, "{name}");
+        assert_eq!(game.is_creature(recipient), target == "Bear Cub", "{name}");
+    }
+}
+
+#[test]
+fn equipment_that_sets_all_creature_types_keeps_its_linked_bonus() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &BLANK_PERMANENT)]);
+    let p = Player::P0;
+    for (name, before, after) in [
+        ("Amorphous Axe", (5, 2), (5, 2)),
+        ("Runed Stalactite", (3, 3), (3, 3)),
+        ("Vulshok Morningstar", (4, 4), (2, 2)),
+    ] {
+        let mut game = scenario(p);
+        let creature = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        let gear = put(&mut game, p, name, Zone::Battlefield);
+        let blank = put(&mut game, p, "Opt", Zone::Hand);
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: gear,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(creature),
+            },
+        );
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(stats(&game, creature), before, "{name}");
+        cast(&mut game, blank, Some(Target::Card(gear)));
+        settle(&mut game);
+        assert!(!game.printed_abilities_available(gear));
+        assert_eq!(game.has_subtype(creature, "Elf"), before == after, "{name}");
+        assert_eq!(stats(&game, creature), after, "{name}");
+    }
+}
 
 #[test]
 fn attachment_scaling_follows_the_attached_creatures_current_controller() {

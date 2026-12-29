@@ -3,11 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::attachment_stats(1, 1),
-            StaticAbilityFragment::AttachmentKeywords(Keywords::NONE),
-        ],
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::attachment_stats(1, 1)],
     }],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::BattlefieldDeparture(DepartureRule {

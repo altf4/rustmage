@@ -19,12 +19,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..ActivatedAbility::battlefield(
             ActivationCost::mana(generic(4)),
             EQUIP_TARGET,
-            &[Instruction::AttachSource],
+            &[Instruction::Equip(EquipMode::Standard)],
         )
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
-        first_layer: AbilityLayer::Ability,
+        first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::AttachmentStats(BONUS)],
     }],
     ..CardRules::EMPTY

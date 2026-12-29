@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: ActivationCost::mana(generic(1)),
             targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
+            program: &[Instruction::Equip(EquipMode::Standard)],
             sorcery: true,
             ..GRANTED
         },

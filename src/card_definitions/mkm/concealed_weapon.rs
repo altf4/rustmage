@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..ActivatedAbility::battlefield(
             ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
             CONTROLLED_CREATURE,
-            &[Instruction::AttachSource],
+            &[Instruction::Equip(EquipMode::Standard)],
         )
     }],
     static_groups: &[StaticAbilityGroup {

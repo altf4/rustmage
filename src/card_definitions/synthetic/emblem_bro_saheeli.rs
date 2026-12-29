@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[
         StaticAbilityGroup {
             line: 0,
-            first_layer: AbilityLayer::Ability,
+            first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::CreatureGroupBonus {
                 filters: &[CreatureFilter {
                     required_kinds: ARTIFACT_KIND,
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         StaticAbilityGroup {
             line: 1,
-            first_layer: AbilityLayer::Rule,
+            first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
         },
     ],

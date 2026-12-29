@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     base: &TargetRule::YOUR_CREATURE,
                     predicate: &TargetPredicate::Legendary,
                 }),
-                &[Instruction::AttachSource],
+                &[Instruction::Equip(EquipMode::Standard)],
             )
         },
         ActivatedAbility::equip(generic(7)),

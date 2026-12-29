@@ -484,26 +484,40 @@ impl Game {
         source: &ObjectView,
         event: TriggerCondition,
     ) -> impl Iterator<Item = (usize, Box<AttachmentTriggerView>)> {
-        source.abilities.iter().flat_map(|view| &view.grants).filter_map(move |instance| {
-            let ability = instance.ability?;
-            let index = usize::from(ability);
-            let card = instance.granting_card;
-            let condition = card.triggers().get(index)?.condition;
-            if !condition.is_granted() || condition.event() != event
-                || !card.static_fragments().any(|fragment| matches!(*fragment, StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability: slot } if slot == ability))
-            {
-                return None;
-            }
-            Some((index,Box::new(AttachmentTriggerView {
-                grantor:instance.grantor,
-                granting_card:card,
-                recipient:source.reference,
-                defender:None,
-                static_origin:None,
-                granted:true,
-                origin:self.copied_grant_origin(instance.grantor),
-            })))
-        })
+        source
+            .abilities
+            .iter()
+            .flat_map(|view| &view.grants)
+            .filter_map(move |instance| {
+                let ability = instance.ability?;
+                let index = usize::from(ability);
+                let card = instance.granting_card;
+                let condition = card.triggers().get(index)?.condition;
+                if !condition.is_granted()
+                    || condition.event() != event
+                    || !card.static_fragments().any(|fragment| {
+                        matches!(
+                            *fragment,
+                            StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability: slot }
+                                if slot == ability
+                        )
+                    })
+                {
+                    return None;
+                }
+                Some((
+                    index,
+                    Box::new(AttachmentTriggerView {
+                        grantor: instance.grantor,
+                        granting_card: card,
+                        recipient: source.reference,
+                        defender: None,
+                        static_origin: None,
+                        granted: true,
+                        origin: self.copied_grant_origin(instance.grantor),
+                    }),
+                ))
+            })
     }
 
     pub(super) fn commander_creature_zone_triggers(

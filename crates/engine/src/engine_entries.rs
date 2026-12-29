@@ -4125,8 +4125,15 @@ impl Game {
                 else {
                     continue;
                 };
-                if !self.continuous_fragment_available(id, |f| matches!(f,
-                        crate::cards::StaticAbilityFragment::OtherSubtypeEntryCounters(s) if s == subtype)) { continue }
+                if !self.continuous_fragment_available(id, |f| {
+                    matches!(
+                        f,
+                        crate::cards::StaticAbilityFragment::OtherSubtypeEntryCounters(s)
+                            if s == subtype
+                    )
+                }) {
+                    continue;
+                }
                 let count = self
                     .state
                     .objects

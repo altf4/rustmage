@@ -8,21 +8,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         &[Instruction::draw(1)],
     )],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentKeywords(Keywords::HASTE)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentActivation {
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::AttachmentKeywords(Keywords::HASTE),
+            StaticAbilityFragment::AttachmentActivation {
                 ability: 0,
                 tap_attachment: false,
-            }],
-        },
-    ],
+            },
+        ],
+    }],
 
     ..CardRules::EMPTY
 };

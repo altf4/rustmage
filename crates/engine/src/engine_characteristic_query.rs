@@ -122,9 +122,14 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             let card = self.world.object(source).card;
             let mut fragments = card.static_fragments();
             let nonempty = fragments.clone().next().is_some();
-            let source_only = nonempty && fragments.clone().all(|fragment| {
-                matches!(fragment, StaticAbilityFragment::ScalingModifier(modifier) if modifier.subject == crate::cards::ScalingSubject::Source)
-            });
+            let source_only = nonempty
+                && fragments.clone().all(|fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::ScalingModifier(modifier)
+                            if modifier.subject == crate::cards::ScalingSubject::Source
+                    )
+                });
             // A CDA already supplied this object's layer-seven base stats.
             let cda_only = nonempty
                 && fragments
@@ -281,15 +286,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     }
     fn granted_subtypes(&self, id: CardId) -> GrantedSubtypes {
         self.subtypes(id)
-    }
-    fn is_enchanted(&self, id: CardId) -> bool {
-        self.on_battlefield(id)
-            && self.attachment_sources().iter().any(|&aura| {
-                let object = self.object(aura);
-                object.zone == Zone::Battlefield
-                    && self.is_aura(aura)
-                    && object.attached_to == Some(self.reference(id))
-            })
     }
     fn stat_count(&self, filter: CountFilter, source: ObjectRef, owner: Player) -> i128 {
         let counts = match filter.zone {

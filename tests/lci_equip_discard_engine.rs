@@ -18,10 +18,7 @@ const FLAIL: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
-        program: &[
-            Instruction::EquipDiscardAlternative,
-            Instruction::AttachSource,
-        ],
+        program: &[Instruction::Equip(EquipMode::DiscardAlternative)],
         sorcery: true,
         once_per_turn: false,
     }],

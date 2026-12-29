@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH.union(Keywords::DOUBLE_STRIKE),
     static_groups: &[StaticAbilityGroup {
         line: 2,
-        first_layer: AbilityLayer::Ability,
+        first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(
             0,
             ReplacementSpec::PreventAllDamageToSelf,

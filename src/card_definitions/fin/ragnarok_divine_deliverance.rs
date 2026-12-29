@@ -16,7 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ]),
         program: &[
-            Instruction::SelectGroup(0),
             Instruction::DESTROY,
             Instruction::SelectGroup(1),
             Instruction::return_targets(ReturnSpec::OWNER),

@@ -31,7 +31,7 @@ const GRANTOR: CardRules = CardRules {
             },
             sorcery: true,
             targets: EQUIP_TARGET,
-            program: &[Instruction::AttachSource],
+            program: &[Instruction::Equip(EquipMode::Standard)],
             ..ACTIVATION
         },
         ActivatedAbility {

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
-        first_layer: AbilityLayer::Ability,
+        first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::ATTACHED_CANT_ATTACK_OR_BLOCK],
     }],
     activated: &[ActivatedAbility {

@@ -228,9 +228,10 @@ impl Game {
             if self.current_kinds(id) & 64 != 0 && object.counters.loyalty == 0
                 && !self.state.objects.iter().enumerate().any(|(provider, source)| {
                     let provider = provider as CardId;
-                    source.zone == Zone::Battlefield && source.controller == object.controller
-                        && source.card.static_fragments().any(|f| matches!(f, crate::cards::StaticAbilityFragment::ControlledPlaneswalkersSurviveZeroLoyalty))
-                        && self.continuous_fragment_available(provider, |f| matches!(f, crate::cards::StaticAbilityFragment::ControlledPlaneswalkersSurviveZeroLoyalty))
+                    source.controller == object.controller
+                        && self.active_rule_fragment(provider, |fragment| {
+                            matches!(fragment, crate::cards::StaticAbilityFragment::ControlledPlaneswalkersSurviveZeroLoyalty)
+                        })
                 }) {
                 batch.deaths.push(id);
             }

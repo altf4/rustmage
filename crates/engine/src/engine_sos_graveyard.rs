@@ -390,28 +390,6 @@ impl Game {
             })
     }
 
-    pub(super) fn exile_graveyard_arrival_with_counter(
-        &mut self,
-        item: &SpellView,
-        kind: CounterKind,
-    ) {
-        let Some(receipt) = item.event_object.as_ref().map(|event| event.object) else {
-            return;
-        };
-        if self.object_ref(receipt.card) != receipt
-            || self.state.objects[receipt.card as usize].zone != Zone::Graveyard
-        {
-            return;
-        }
-        let events = self.move_objects_raw(&[receipt.card], Zone::Exile);
-        for event in &events {
-            if event.moved && event.destination == Zone::Exile && event.was_card {
-                self.add_counter(event.after.card, kind, 1);
-            }
-        }
-        self.finish_zone_events(&events, &[]);
-    }
-
     pub(super) fn return_graveyard_arrival_batch(&mut self, item: &SpellView, tapped: bool) {
         let Some(event) = &item.event_object else {
             return;

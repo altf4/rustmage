@@ -144,7 +144,7 @@ const HOOK: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
-        program: &[Instruction::AttachSource],
+        program: &[Instruction::Equip(EquipMode::Standard)],
         sorcery: true,
         ..ACTIVATION
     }],

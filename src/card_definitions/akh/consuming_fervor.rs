@@ -3,18 +3,14 @@ const BONUS: Stats = Stats {
     power: 3,
     toughness: 3,
 };
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(BONUS)],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
-    },
-];
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 1,
+    first_layer: AbilityLayer::Ability,
+    fragments: &[
+        StaticAbilityFragment::AttachmentStats(BONUS),
+        StaticAbilityFragment::AttachmentTrigger(0),
+    ],
+}];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),

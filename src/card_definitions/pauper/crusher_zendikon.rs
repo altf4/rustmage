@@ -9,26 +9,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[Instruction::ReturnEventCardToHand],
     )],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentKeywords(Keywords::TRAMPLE)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Type,
-            fragments: &[StaticAbilityFragment::AttachedCharacteristics(
-                &AttachedCharacteristics {
-                    name: None,
-                    form: PermanentForm::AddCardTypes(CREATURE_KIND),
-                    creature_types: &["Beast"],
-                    colors: &[ChoiceColor::Red],
-                    base: Some((4, 2)),
-                },
-            )],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Type,
+        fragments: &[
+            StaticAbilityFragment::AttachmentKeywords(Keywords::TRAMPLE),
+            StaticAbilityFragment::AttachedCharacteristics(&AttachedCharacteristics {
+                name: None,
+                form: PermanentForm::AddCardTypes(CREATURE_KIND),
+                creature_types: &["Beast"],
+                colors: &[ChoiceColor::Red],
+                base: Some((4, 2)),
+            }),
+        ],
+    }],
 
     ..CardRules::EMPTY
 };

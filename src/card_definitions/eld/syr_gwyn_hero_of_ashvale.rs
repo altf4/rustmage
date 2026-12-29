@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::YOUR_CREATURE,
                 predicate: &TargetPredicate::Subtype("Knight"),
             }),
-            &[Instruction::AttachSource],
+            &[Instruction::Equip(EquipMode::Standard)],
         )
     }],
     static_groups: &[StaticAbilityGroup {

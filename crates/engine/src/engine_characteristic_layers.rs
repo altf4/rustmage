@@ -1139,17 +1139,6 @@ pub(super) fn other_creatures_food_timestamp<W: CharacteristicWorld + ?Sized>(
     type_providers(world)?.food_time(id)
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn loyalty_affects_entry<W: CharacteristicWorld + ?Sized>(
-    world: &W,
-    kinds: u16,
-    loyalty: u64,
-) -> bool {
-    kinds & 64 != 0
-        && loyalty > 0
-        && type_providers(world).is_some_and(|index| !index.loyalty.is_empty())
-}
-
 /// Fast entry paths have no entrant-specific layer-four changes. The existing
 /// creature-to-Food effects still apply when determining entry replacements.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

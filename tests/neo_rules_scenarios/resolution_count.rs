@@ -23,7 +23,7 @@ const EQUIPMENT: CardRules = CardRules {
         GROW,
         ActivatedAbility {
             targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
+            program: &[Instruction::Equip(EquipMode::Standard)],
             cost: ActivationCost::ZERO,
             sorcery: true,
             ..GROW

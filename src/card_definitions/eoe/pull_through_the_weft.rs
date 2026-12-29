@@ -12,7 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::up_to(2, TargetRule::in_your_graveyard(LAND_KIND)),
         ]),
         &[
-            Instruction::SelectGroup(0),
             Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
             Instruction::return_targets(ReturnSpec::OWNER.tapped()),

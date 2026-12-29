@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         cost: ActivationCost::mana(generic(2)),
         targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
+        program: &[Instruction::Equip(EquipMode::Standard)],
         ..ACTIVATION
     }],
     ..CardRules::EMPTY

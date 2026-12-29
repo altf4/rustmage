@@ -5,7 +5,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
         &[
-            Instruction::SelectGroup(0),
             Instruction::grow(Subject::Targets, 1, 2),
             Instruction::Fight {
                 source: 0,

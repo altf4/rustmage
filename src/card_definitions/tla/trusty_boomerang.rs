@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             sorcery: true,
             targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
+            program: &[Instruction::Equip(EquipMode::Standard)],
             ..ACTIVATION
         },
     ],

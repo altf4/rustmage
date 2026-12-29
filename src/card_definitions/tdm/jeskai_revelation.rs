@@ -9,7 +9,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::Any),
         ]),
         &[
-            Instruction::SelectGroup(0),
             Instruction::ReturnSpellToHand,
             Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),

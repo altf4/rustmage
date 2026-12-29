@@ -1493,12 +1493,11 @@ pub(super) fn global_counters_prohibited<W: super::ability_world::Characteristic
     kinds: u16,
 ) -> bool {
     use crate::cards::StaticAbilityFragment;
-    world.static_sources().iter().any(|&id| {
-        let source = world.object(id);
-        source.zone == Zone::Battlefield
-            && source.card.static_fragments().any(|f| matches!(f, StaticAbilityFragment::CounterProhibition(mask) if *mask & kinds != 0))
-            && world.fragment_available(id, |f| matches!(f, StaticAbilityFragment::CounterProhibition(mask) if *mask & kinds != 0))
-    })
+    cast_origins::has_fragment_from(
+        world,
+        None,
+        |_, fragment| matches!(fragment, StaticAbilityFragment::CounterProhibition(mask) if *mask & kinds != 0),
+    )
 }
 fn prohibited_permanent_counter_kinds<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,

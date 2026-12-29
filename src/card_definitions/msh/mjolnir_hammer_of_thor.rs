@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     predicate: &TargetPredicate::Colors(colors::WHITE | colors::RED),
                 }),
-                &[Instruction::AttachSource],
+                &[Instruction::Equip(EquipMode::Standard)],
             )
         },
         ActivatedAbility {

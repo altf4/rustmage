@@ -5,6 +5,11 @@ use crate::cards::{CastFilter, LibrarySelectionFilter, StaticAbilityFragment};
 pub use rustmage_actions::LibraryTopCastPermission;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn reveals_library_top(fragment: &StaticAbilityFragment) -> bool {
+    matches!(fragment, StaticAbilityFragment::RevealLibraryTop)
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) trait LibraryTopCost: Sized {
     fn counter_cost(self) -> Option<u16>;
 }
@@ -387,11 +392,7 @@ impl Game {
             .iter()
             .any(|&id| {
                 let object = &self.state.objects[id as usize];
-                object.zone == Zone::Battlefield
-                    && object.controller == player
-                    && self.active_rule_fragment(id, |fragment| {
-                        matches!(fragment, StaticAbilityFragment::RevealLibraryTop)
-                    })
+                object.controller == player && self.active_rule_fragment(id, reveals_library_top)
             })
             .then(|| self.top_library_card(player).map(|id| self.object_ref(id)))
             .flatten()
@@ -478,7 +479,7 @@ impl Game {
             let object = &self.state.objects[id as usize];
             // A phased permanent is inactive but returns in the same incarnation.
             matches!(object.zone, Zone::Battlefield | Zone::PhasedOut)
-                && object.card.reveals_library_top()
+                && object.card.static_fragments().any(reveals_library_top)
         });
     }
 

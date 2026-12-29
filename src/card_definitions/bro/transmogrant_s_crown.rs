@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::mana(generic(2))
             },
             one(TargetRule::YOUR_CREATURE),
-            &[Instruction::AttachSource],
+            &[Instruction::Equip(EquipMode::Standard)],
         )
     }],
     static_groups: &[StaticAbilityGroup {

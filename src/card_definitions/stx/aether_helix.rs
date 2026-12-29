@@ -7,7 +7,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(GRAVEYARD_PERMANENT),
         ]),
         &[
-            Instruction::SelectGroup(0),
             Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
             Instruction::RETURN_TO_HAND,

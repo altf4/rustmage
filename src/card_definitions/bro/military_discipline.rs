@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }])],
     static_groups: &[StaticAbilityGroup {
         line: 3,
-        first_layer: AbilityLayer::Ability,
+        first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::attachment_stats(1, 0)],
     }],
     ..CardRules::EMPTY

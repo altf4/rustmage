@@ -7,22 +7,11 @@ use ability_world::CharacteristicWorld;
 pub(super) fn reuse_available<W: CharacteristicWorld + ?Sized>(world: &W, actor: Player) -> bool {
     world.game().state.active == actor
         && !world.exhaust_activated_this_turn(actor)
-        && world.static_sources().iter().any(|&id| {
-            let source = world.object(id);
-            source.zone == Zone::Battlefield
-                && source.controller == actor
-                && source.card.static_fragments().any(|f| {
-                    matches!(
-                        f,
-                        StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn
-                    )
-                })
-                && world.fragment_available(id, |f| {
-                    matches!(
-                        f,
-                        StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn
-                    )
-                })
+        && cast_origins::has_fragment(world, actor, |fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn
+            )
         })
 }
 

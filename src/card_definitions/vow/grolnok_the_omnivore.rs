@@ -7,9 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary,
-            &[Instruction::ExileGraveyardArrivalWithCounter(
-                CounterKind::Croak,
-            )],
+            &[Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Event,
+                result: ArrivalExile::WithCounter(CounterKind::Croak),
+            }],
         ),
     ],
     static_groups: &[StaticAbilityGroup {

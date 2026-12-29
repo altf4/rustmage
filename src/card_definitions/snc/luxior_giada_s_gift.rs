@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivatedAbility::battlefield(
                 ActivationCost::mana(generic(1)),
                 one(TargetRule::your_permanent(PLANESWALKER_KIND)),
-                &[Instruction::EquipPlaneswalker],
+                &[Instruction::Equip(EquipMode::Planeswalker)],
             )
         },
         ActivatedAbility::equip(generic(3)),

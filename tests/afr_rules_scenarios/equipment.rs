@@ -8,7 +8,7 @@ const LIFE_EQUIP: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     cost: ActivationCost::ZERO,
     targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
-    program: &[Instruction::EquipPayLifeForHand, Instruction::AttachSource],
+    program: &[Instruction::Equip(EquipMode::LifeForHand)],
     sorcery: true,
     once_per_turn: false,
     cycling: false,
@@ -24,7 +24,7 @@ const EQUIPMENT: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::AttachSource],
+            program: &[Instruction::Equip(EquipMode::Standard)],
             ..LIFE_EQUIP
         },
     ],

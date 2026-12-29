@@ -20,18 +20,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: SacrificeFilter::SOURCE,
         }],
     )],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Base,
-            fragments: &[StaticAbilityFragment::LiveBase(0, BASE)],
-        },
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::LiveBase(0, BASE),
+            StaticAbilityFragment::AttachmentTrigger(0),
+        ],
+    }],
     extras: &CardExtras {
         live_static_effects: &[BASE],
         ..CardExtras::EMPTY

@@ -19,7 +19,7 @@ const EQUIP: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: equip_targets(1),
-    program: &[Instruction::AttachSource],
+    program: &[Instruction::Equip(EquipMode::Standard)],
     sorcery: true,
     once_per_turn: false,
 };
@@ -55,7 +55,7 @@ const EQUIPMENT: CardRules = CardRules {
                 ..EQUIP.cost
             },
             targets: equip_targets(64),
-            program: &[Instruction::EquipPlaneswalker],
+            program: &[Instruction::Equip(EquipMode::Planeswalker)],
             ..EQUIP
         },
         EQUIP,

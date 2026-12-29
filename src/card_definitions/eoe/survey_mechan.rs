@@ -22,7 +22,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[
-            Instruction::SelectGroup(0),
             Instruction::damage(3),
             Instruction::SelectGroup(1),
             Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(3)),

@@ -17,8 +17,7 @@ impl Game {
                 self.on_battlefield(source)
                     && !self.is_creature(source)
                     && object.attached_to == Some(self.object_ref(id))
-                    && object.card.static_fragments().any(applies)
-                    && self.continuous_fragment_available(source, applies)
+                    && self.active_rule_fragment(source, applies)
             })
     }
     // Reuse sparse event indexes for explicit graveyard observers.
@@ -204,7 +203,11 @@ impl Game {
         self.register_ability_target_source(id);
         self.register_battlefield_observer_indexes(id, false);
         self.register_remaining_static_sources(id);
-        if self.state.objects[id as usize].card.reveals_library_top() {
+        if self.state.objects[id as usize]
+            .card
+            .static_fragments()
+            .any(library_top::reveals_library_top)
+        {
             self.register_continuous_library_reveal(id);
         }
     }
@@ -534,363 +537,414 @@ impl Game {
         }
     }
 
-    fn register_remaining_static_sources(&mut self, id: CardId) {
-        if self.state.objects[id as usize]
-            .card
-            .static_fragments().any(|fragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::ControlledInstantSorcerySplitSecond
-                            | crate::cards::StaticAbilityFragment::PermanentsCantPhaseIn
-                            | crate::cards::StaticAbilityFragment::ControlledInstantSorceryKeywords(_)
-                            | crate::cards::StaticAbilityFragment::ControlledInstantSorcerySubtypeKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledInstantSorceryColorKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
-                            | crate::cards::StaticAbilityFragment::NoSpellsOrNonmanaDuringCombat
-                            | crate::cards::StaticAbilityFragment::OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast
-                            | crate::cards::StaticAbilityFragment::OpponentSorceryTimingOnly
-                            | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellManaValueLimitedByLands
-                            | crate::cards::StaticAbilityFragment::ControllerCannotCastNoncreatureSpells
-                            | crate::cards::StaticAbilityFragment::Storied
-                            | crate::cards::StaticAbilityFragment::Ascend
-                            | crate::cards::StaticAbilityFragment::StartYourEngines
-                            | crate::cards::StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn
-                            | crate::cards::StaticAbilityFragment::NinjutsuActivationReduction(_) | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_)
-                            | crate::cards::StaticAbilityFragment::ArtifactTokenActivationReduction(_)
-                            | crate::cards::StaticAbilityFragment::ControlledActivationReduction { .. }
-                            | crate::cards::StaticAbilityFragment::ControllerNonmanaActivationReduction { .. }
-                            | crate::cards::StaticAbilityFragment::GraveyardCreatureActivationReduction(_)
-                            | crate::cards::StaticAbilityFragment::CyclingZeroManaAtHandSize(_)
-                            | crate::cards::StaticAbilityFragment::BoastTwiceOnOwnTurn
-                            | crate::cards::StaticAbilityFragment::BoastReductionPerControlledSubtype(_)
-                            | crate::cards::StaticAbilityFragment::EquipmentAbilityTargetReduction(_)
-                            | crate::cards::StaticAbilityFragment::OtherEquipActivationReduction(_)
-                            | crate::cards::StaticAbilityFragment::EquipActivationReductionIf { .. }
-                            | crate::cards::StaticAbilityFragment::ChosenPlaneswalkerHexproof
-                            | crate::cards::StaticAbilityFragment::ChosenPlaneswalkerDamageLoyaltyFloor
-                            | crate::cards::StaticAbilityFragment::LoyaltyPlaneswalkerCreature
-                            | crate::cards::StaticAbilityFragment::ControlledLandTapManaBonus(_)
-                            | crate::cards::StaticAbilityFragment::ControlledLandSubtypeTapManaBonus { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledCreatureTapManaBonus(_)
-                            | crate::cards::StaticAbilityFragment::ControlledCreatureEntryTappedAttacking
-                            | crate::cards::StaticAbilityFragment::GrantChosenLinkedCreatureAbilities
-                            | crate::cards::StaticAbilityFragment::ControlledLandColorlessTapManaBonus
-                            | crate::cards::StaticAbilityFragment::ControlledPermanentColorlessTapManaBonus
-                            | crate::cards::StaticAbilityFragment::ControlledArtifactTokenTapManaBonus
-                            | crate::cards::StaticAbilityFragment::ControlledNonlandTapManaBonus
-                            | crate::cards::StaticAbilityFragment::ControlledLandProducedTypeTapManaBonus
-                            | crate::cards::StaticAbilityFragment::AttachmentManaBonus(_)
-                            | crate::cards::StaticAbilityFragment::BasicLandTapManaBonus(_)
-                            | crate::cards::StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
-                            | crate::cards::StaticAbilityFragment::ControlledTapManaMultiplier(_)
-                            | crate::cards::StaticAbilityFragment::LimitLandManaToOneColorless
-                            | crate::cards::StaticAbilityFragment::DoubleDrawExceptFirst
-                            | crate::cards::StaticAbilityFragment::DoubleDraw
-                            | crate::cards::StaticAbilityFragment::ScryBeforeControlledCreatureExplores
-                            | crate::cards::StaticAbilityFragment::ConditionalDoubleDraw(_)
-                            | crate::cards::StaticAbilityFragment::AdditionalDrawWithAtMostOneCard
-                            | crate::cards::StaticAbilityFragment::AdditionalTriggers { .. }
-                            | crate::cards::StaticAbilityFragment::AttachmentAttackingKeywords(..)
-                            | crate::cards::StaticAbilityFragment::AttachedAttackerMustBeBlocked
-                            | crate::cards::StaticAbilityFragment::RequireAttacksAgainstAttachedController
-                            | crate::cards::StaticAbilityFragment::RequireAnAttackAgainstControllerOrPlaneswalker
-                            | crate::cards::StaticAbilityFragment::AttachedCreatureAttacksEachCombat
-                            | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone
-                            | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(_)
-                            | crate::cards::StaticAbilityFragment::AttachedForbiddenBlocker(_)
-                            | crate::cards::StaticAbilityFragment::AttackControllerTax { .. }
-                            | crate::cards::StaticAbilityFragment::AttackControllerOrPlaneswalkerTax { .. }
-                            | crate::cards::StaticAbilityFragment::BlockTaxWhileAttacking(_)
-                            | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTax(_)
-                            | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTaxAtManaValue { .. }
-                            | crate::cards::StaticAbilityFragment::OpponentSpellTaxDuringOwnTurn(_)
-                            | crate::cards::StaticAbilityFragment::OpponentSpellKindTax { .. }
-                            | crate::cards::StaticAbilityFragment::NoncreatureSpellTax(_)
-                            | crate::cards::StaticAbilityFragment::SpellTaxPerPriorCast
-                            | crate::cards::StaticAbilityFragment::OpponentCannotCastLinkedNames
-                            | crate::cards::StaticAbilityFragment::OpponentCannotCastChosenName
-                            | crate::cards::StaticAbilityFragment::OpponentCannotCastAbilityLinkedNames(_)
-                            | crate::cards::StaticAbilityFragment::OpponentNamedSpellTax(_)
-                            | crate::cards::StaticAbilityFragment::EnchantedPlayerNamedSpellTax(_)
-                            | crate::cards::StaticAbilityFragment::OptionalLifeForColoredPermanent(_)
-                            | crate::cards::StaticAbilityFragment::OpponentGraveyardOrExileSpellTax(_)
-                            | crate::cards::StaticAbilityFragment::ExileCastForZeroOncePerTurn
-                            | crate::cards::StaticAbilityFragment::CounterLimitedZeroCast(_)
-                            | crate::cards::StaticAbilityFragment::SpellAlternativeManaCost(_)
-                            | crate::cards::StaticAbilityFragment::SubtypeSpellAlternativeManaCost { .. }
-                            | crate::cards::StaticAbilityFragment::SpellAlternativeEvidenceCost(_)
-                            | crate::cards::StaticAbilityFragment::GrantGraveyardBeamMeUp
-                            | crate::cards::StaticAbilityFragment::AttachedCannotBeBeamedUp
-                            | crate::cards::StaticAbilityFragment::SpellCastLimit(_)
-                            | crate::cards::StaticAbilityFragment::NoncreatureSpellCastLimit(_)
-                            | crate::cards::StaticAbilityFragment::ControllerOwnTurnSpellCastLimit(_)
-                            | crate::cards::StaticAbilityFragment::GraveyardCardsCannotBeTargeted
-                            | crate::cards::StaticAbilityFragment::OpponentLandTargetingProhibited
-                            | crate::cards::StaticAbilityFragment::OpponentOwnLibrarySearchProhibited
-                            | crate::cards::StaticAbilityFragment::OpponentLibrarySearchTopFour
-                            | crate::cards::StaticAbilityFragment::OpponentCausedDiscardAndSacrificeProhibited
-                            | crate::cards::StaticAbilityFragment::OpponentGraveyardLandPlaysProhibited
-                            | crate::cards::StaticAbilityFragment::GraveyardPermanentEntryProhibited
-                            | crate::cards::StaticAbilityFragment::GraveyardCreatureEntryProhibited
-                            | crate::cards::StaticAbilityFragment::CastFromGraveyardProhibited
-                            | crate::cards::StaticAbilityFragment::GraveyardActivationsProhibited
-                            | crate::cards::StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited
-                            | crate::cards::StaticAbilityFragment::CreatureEntryFromGraveyardOrLibraryProhibited
-                            | crate::cards::StaticAbilityFragment::ExileUncastCreatureEntries
-                            | crate::cards::StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
-                            | crate::cards::StaticAbilityFragment::OpponentNonhandCastProhibited
-                            | crate::cards::StaticAbilityFragment::ControllerHandPlayProhibited
-                            | crate::cards::StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
-                            | crate::cards::StaticAbilityFragment::ControllerCannotCastPermanentSpells
-                            | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }
-                            | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceLifeCost(_)
-                            | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceGenericCost(_)
-                            | crate::cards::StaticAbilityFragment::OpposingSpellTaxPerControlledKeywordCreature { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledPermanentTargetTax { .. }
-                            | crate::cards::StaticAbilityFragment::OpponentSpellTargetBundleTax { .. }
-                            | crate::cards::StaticAbilityFragment::OpponentTargetSubtypeBundleTax { .. }
-                            | crate::cards::StaticAbilityFragment::SpellCostPerTarget { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledSpellsTargetingCreatureReduction(_)
-                            | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
-                            | crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_)
-                            | crate::cards::StaticAbilityFragment::OpponentPlaneswalkerLoyaltyActivationTax(_)
-                            | crate::cards::StaticAbilityFragment::PlaneswalkerLoyaltyActivationsProhibited
-                            | crate::cards::StaticAbilityFragment::EnchantedPlayerNonmanaNonloyaltyActivationsProhibited
-                            | crate::cards::StaticAbilityFragment::SourceManaActivationAdditionalLife(_)
-                            | crate::cards::StaticAbilityFragment::NamedNonmanaActivationGenericIncrease(_)
-                            | crate::cards::StaticAbilityFragment::OpponentNonmanaActivationTaxDuringOwnTurn(_)
-                            | crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(_)
-                            | crate::cards::StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(_)
-                            | crate::cards::StaticAbilityFragment::AttachedActivationsProhibited
-                            | crate::cards::StaticAbilityFragment::EntryChosenPermanentActivationsProhibited
-                            | crate::cards::StaticAbilityFragment::AttachedNonmanaActivationsProhibited
-                            | crate::cards::StaticAbilityFragment::AttachedCannotCrewVehicles
-                            | crate::cards::StaticAbilityFragment::PlotCostReduction(_)
-                            | crate::cards::StaticAbilityFragment::ForetellAnyTurnWithReduction(_)
-                            | crate::cards::StaticAbilityFragment::HandNonlandsGainForetell { .. }
-                            | crate::cards::StaticAbilityFragment::RoomUnlockReduction(_)
-                            | crate::cards::StaticAbilityFragment::ExpiringManaBecomesRed
-                            | crate::cards::StaticAbilityFragment::ExpiringManaBecomesBlack
-                            | crate::cards::StaticAbilityFragment::PlotFromLibraryTop
-                            | crate::cards::StaticAbilityFragment::TapMana { .. }
-                            | crate::cards::StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledArtifactFood(_)
-                            | crate::cards::StaticAbilityFragment::OtherCreaturesFood(_)
-                            | crate::cards::StaticAbilityFragment::ControlledArtifactActivation(_)
-                            | crate::cards::StaticAbilityFragment::ControlledLandActivation(_)
-                            | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(_)
-                            | crate::cards::StaticAbilityFragment::HandCreatureActivation(_)
-                            | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(_)
-                        | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
-                        | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
-                        | crate::cards::StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { .. }
-                            | crate::cards::StaticAbilityFragment::SubtypeActivation { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
-                            | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
-                            | crate::cards::StaticAbilityFragment::ChosenBasicLandType
-                            | crate::cards::StaticAbilityFragment::ChosenBasicLandTypeInAddition
-                            | crate::cards::StaticAbilityFragment::ControlledLandsAllBasicTypes
-                            | crate::cards::StaticAbilityFragment::ControlledNontokenArtifactsAreLands
-                            | crate::cards::StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
-                            | crate::cards::StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
-                            | crate::cards::StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
-                            | crate::cards::StaticAbilityFragment::NonbasicLandsEnterTapped
-                            | crate::cards::StaticAbilityFragment::OpponentNonbasicLandsEnterTapped
-                            | crate::cards::StaticAbilityFragment::OpponentSnowLandsEnterTapped
-                            | crate::cards::StaticAbilityFragment::CreaturesEnterTappedExceptSubtype(_)
-                            | crate::cards::StaticAbilityFragment::EnchantedPlayerCreaturesEnterTapped
-                            | crate::cards::StaticAbilityFragment::ControlledNonlandAllColors
-                            | crate::cards::StaticAbilityFragment::SpellImprovise(_)
-                            | crate::cards::StaticAbilityFragment::EntryMode(_)
-                            | crate::cards::StaticAbilityFragment::SourceEntryModeActivation { .. }
-                            | crate::cards::StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
-                            | crate::cards::StaticAbilityFragment::SpellDelve(_)
-                            | crate::cards::StaticAbilityFragment::OtherSubtypeEntryCounters(_)
-                                    | crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureSubtypeEntryCounters { .. } | crate::cards::StaticAbilityFragment::OtherSubtypeEntryCountersAfterOpponentLifeLoss { .. }
-                            | crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
-                            | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
-                            | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
-                            | crate::cards::StaticAbilityFragment::ControlledAdventureCreatureEntryCounter
-                            | crate::cards::StaticAbilityFragment::OtherControlledNonHumanEntryCounter
-                            | crate::cards::StaticAbilityFragment::OtherControlledChosenCreatureEntryCounter
-                            | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
-                            | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerLoyaltyTwice
-                            | crate::cards::StaticAbilityFragment::AttacksEachCombat
-                            | crate::cards::StaticAbilityFragment::AttacksEachCombatUnless(_)
-                            | crate::cards::StaticAbilityFragment::ControlledAttacksRequireSubtype(_)
-                            | crate::cards::StaticAbilityFragment::BlocksEachCombat
-                            | crate::cards::StaticAbilityFragment::MustBeBlockedByAll
-                            | crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_)
-                            | crate::cards::StaticAbilityFragment::ControlledCreaturesAttackEachCombat
-                            | crate::cards::StaticAbilityFragment::CantAttackAlone
-                            | crate::cards::StaticAbilityFragment::CantBlockAlone
-                            | crate::cards::StaticAbilityFragment::FlyingCombatRestriction
-                            | crate::cards::StaticAbilityFragment::FlyingCannotAttackControllerOrPlaneswalkers
-                            | crate::cards::StaticAbilityFragment::AuraEnchantedCantAttackController
-                            | crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(_)
-                            | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(_)
-                            | crate::cards::StaticAbilityFragment::OnlyBlockedByCreaturesOfSubtype(_)
-                            | crate::cards::StaticAbilityFragment::ForbiddenBlocker(_)
-                            | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledSubtypesBlockedOnlyByGroup(_)
-                            | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedBySubtype { .. }
-                            | crate::cards::StaticAbilityFragment::SubtypeCannotBeBlockedBySubtype { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledPermanentsIgnoreLegendRule
-                            | crate::cards::StaticAbilityFragment::ControlledSubtypeIgnoresLegendRule(_)
-                            | crate::cards::StaticAbilityFragment::CannotBeBlockedIfSourcePowerAtMost(_)
-                            | crate::cards::StaticAbilityFragment::CannotBeBlockedAfterHistoricCast
-                            | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
-                            | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
-                            | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtMost(_)
-                            | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithKeyword(_)
-                            | crate::cards::StaticAbilityFragment::ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(_)
-                            | crate::cards::StaticAbilityFragment::ControlledCreaturesWithPlusOneCountersCannotBeBlocked
-                            | crate::cards::StaticAbilityFragment::ControlledCreaturesWithPowerAtLeastMaxOneBlocker(_)
-                            | crate::cards::StaticAbilityFragment::ControlledCreaturesCannotBeBlockedByPower { .. }
-                            | crate::cards::StaticAbilityFragment::SourceConditionalWard { .. }
-                            | crate::cards::StaticAbilityFragment::ConditionalWard { .. }
-                            | crate::cards::StaticAbilityFragment::CounterBearingPermanentWard { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledPermanentWard { .. }
-                            | crate::cards::StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledCreatureTrigger { .. }
-                            | crate::cards::StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
-                            | crate::cards::StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
-                            | crate::cards::StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
-                            | crate::cards::StaticAbilityFragment::HarnessedTrigger(..)
-                            | crate::cards::StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
-                            | crate::cards::StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
-                            | crate::cards::StaticAbilityFragment::PlayerHexproofIfSourceCounter { .. }
-                            | crate::cards::StaticAbilityFragment::PlayerHexproof
-                            | crate::cards::StaticAbilityFragment::PlayerHexproofOnYourTurn
-                            | crate::cards::StaticAbilityFragment::OpponentsVentureOncePerTurn
-                            | crate::cards::StaticAbilityFragment::AdditionalOwnedDungeonRoomTrigger
-                            | crate::cards::StaticAbilityFragment::PlayerProtectionFromOpponents
-                            | crate::cards::StaticAbilityFragment::PlayerProtectionFromChosenName
-                            | crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste
-                            | crate::cards::StaticAbilityFragment::CantLoseGame
-                            | crate::cards::StaticAbilityFragment::ReplaceGameLossWithExileAndStartingLife
-                            | crate::cards::StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
-                            | crate::cards::StaticAbilityFragment::EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(_)
-                            | crate::cards::StaticAbilityFragment::CantLoseFromNonpositiveLife
-                            | crate::cards::StaticAbilityFragment::OpposingCreatureHexproofAndWardDisabled
-                            | crate::cards::StaticAbilityFragment::IgnoreOpposingHexproof
-                            | crate::cards::StaticAbilityFragment::ControlledSpellsUncounterable(_)
-                            | crate::cards::StaticAbilityFragment::SpellsCastByControllerUncounterableAtLeast(_)
-                            | crate::cards::StaticAbilityFragment::ControlledKeywordSpellsUncounterable(_)
-                            | crate::cards::StaticAbilityFragment::StackItemsCannotBeCountered
-                            | crate::cards::StaticAbilityFragment::SpellsCannotBeCountered
-                            | crate::cards::StaticAbilityFragment::ControlledNoncreatureSpellsCannotBeCountered
-                            | crate::cards::StaticAbilityFragment::ControlledSpellsCasualty { .. }
-                            | crate::cards::StaticAbilityFragment::NoncreatureConspire
-                            | crate::cards::StaticAbilityFragment::ConvokeCreatureSpells
-                            | crate::cards::StaticAbilityFragment::ConvokeNoncreatureSpells
-                            | crate::cards::StaticAbilityFragment::ConvokeSpellsFromExile
-                            | crate::cards::StaticAbilityFragment::SelfUntap(_)
-                            | crate::cards::StaticAbilityFragment::MaySkipOwnUntap
-                            | crate::cards::StaticAbilityFragment::UntapDuringOtherUntapSteps
-                            | crate::cards::StaticAbilityFragment::UntapControlledCreaturesDuringOtherUntapSteps
-                            | crate::cards::StaticAbilityFragment::UntapControlledPermanentsDuringOtherUntapSteps
-                            | crate::cards::StaticAbilityFragment::DrawDuringOtherDrawSteps
-                            | crate::cards::StaticAbilityFragment::CounterProhibition(_)
-                            | crate::cards::StaticAbilityFragment::PermanentCounterKindProhibition { .. }
-                            | crate::cards::StaticAbilityFragment::PlayerCounterProhibition { .. }
-                            | crate::cards::StaticAbilityFragment::LifeGainAdditional(_)
-                            | crate::cards::StaticAbilityFragment::LifeGainDouble
-                            | crate::cards::StaticAbilityFragment::TransformOnLethalLifeLoss { .. }
-                            | crate::cards::StaticAbilityFragment::OpponentLifeLossDoubleOnOwnTurn
-                            | crate::cards::StaticAbilityFragment::OpponentMillAdditional(_)
-                            | crate::cards::StaticAbilityFragment::FirstCoinFlipsHeads
-                            | crate::cards::StaticAbilityFragment::NoMaximumHandSize
-                            | crate::cards::StaticAbilityFragment::PlayersNoMaximumHandSize
-                            | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
-                            | crate::cards::StaticAbilityFragment::AdjustMaximumHandSize { .. }
-                            | crate::cards::StaticAbilityFragment::AdditionalLandPlays(_)
-                            | crate::cards::StaticAbilityFragment::ConditionalAdditionalLandPlays { .. }
-                            | crate::cards::StaticAbilityFragment::DamageCantBePrevented
-                            | crate::cards::StaticAbilityFragment::CombatDamageCantBePrevented
-                            | crate::cards::StaticAbilityFragment::ControlledCreatureCombatDamageCantBePrevented
-                            | crate::cards::StaticAbilityFragment::RetainDamageDuringCleanup
-                            | crate::cards::StaticAbilityFragment::RetainManaColor(_)
-                            | crate::cards::StaticAbilityFragment::CantGainLife
-                            | crate::cards::StaticAbilityFragment::CantPayLifeForSpellsOrNonmanaAbilities
-                            | crate::cards::StaticAbilityFragment::CantPayLifeOrSacrificeNonlandsForSpellsOrAbilities
-                            | crate::cards::StaticAbilityFragment::OpponentsCantGainLife
-                            | crate::cards::StaticAbilityFragment::EnchantedPlayerCantGainLife
-                            | crate::cards::StaticAbilityFragment::LookAtOpponentFaceDownCreatures
-                            | crate::cards::StaticAbilityFragment::OpponentFaceUpProhibitedOnOwnTurn
-                            | crate::cards::StaticAbilityFragment::ChosenModifier(..)
-                            | crate::cards::StaticAbilityFragment::ChosenTypeKeywords(..)
-                            | crate::cards::StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(..)
-                            | crate::cards::StaticAbilityFragment::EntryChosenPermanentBonus(_)
-                            | crate::cards::StaticAbilityFragment::EntryChosenPermanentKeywords(_)
-                            | crate::cards::StaticAbilityFragment::ProtectionFromChosenManaValueParity
-                            | crate::cards::StaticAbilityFragment::ProtectionExceptChosenManaValue
-                            | crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes
-                            | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
-                            | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessWithKeyword(_)
-                            | crate::cards::StaticAbilityFragment::ControlledMenaceRequiresThreeBlockers
-                            | crate::cards::StaticAbilityFragment::ControlledCreaturesLethalByPower
-                            | crate::cards::StaticAbilityFragment::CounterRule(..)
-                            | crate::cards::StaticAbilityFragment::CreatureGroupBonus { .. } | crate::cards::StaticAbilityFragment::CreatureGroupTapStateBonus { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledCreaturesWithCounterBonus { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus { .. }
-                            | crate::cards::StaticAbilityFragment::CreatureGroupScaling { .. }
-                            | crate::cards::StaticAbilityFragment::CreatureGroupRecipientScaling { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. }
-                            | crate::cards::StaticAbilityFragment::NontokenCreatureBonusPerSameName
-                            | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_)
-                            | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureBonus(_)
-                            | crate::cards::StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureWithCounterSubtype { .. }
-                            | crate::cards::StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones
-                            | crate::cards::StaticAbilityFragment::AllCreatureSubtypesAcrossZones
-                            | crate::cards::StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_)
-                            | crate::cards::StaticAbilityFragment::SourceOffTurnCreature
-                            | crate::cards::StaticAbilityFragment::SourceNoncreatureBelowDevotion { .. }
-                            | crate::cards::StaticAbilityFragment::DevotionIncrease(_)
-                            | crate::cards::StaticAbilityFragment::DeathBaronLord
-                            | crate::cards::StaticAbilityFragment::SaveOtherPlusOneCreatureFromDestruction
-                            | crate::cards::StaticAbilityFragment::ControlledEquippedCreatureKeywords(_)
-                            | crate::cards::StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledTappedKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
-                            | crate::cards::StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(_)
-                            | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
-                            | crate::cards::StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
-                        | crate::cards::StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
-                            | crate::cards::StaticAbilityFragment::AttachmentToxic(_)
-                            | crate::cards::StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
-                            | crate::cards::StaticAbilityFragment::OtherControlledSubtypeProtection { .. }
-                            | crate::cards::StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
-                            | crate::cards::StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
-                            | crate::cards::StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
-                            | crate::cards::StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::PlusOnePlacedKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::CounterKeywords(..)
-                            | crate::cards::StaticAbilityFragment::ScalingModifier(_)
-                            | crate::cards::StaticAbilityFragment::KeywordGrant(_)
-                            | crate::cards::StaticAbilityFragment::StaticRuleGrant(_)
-                            | crate::cards::StaticAbilityFragment::EntryTriggerSuppression(_)
-                            | crate::cards::StaticAbilityFragment::OpponentEntryTapped(_)
-                            | crate::cards::StaticAbilityFragment::ControlledEntryUntapped(_)
-                            | crate::cards::StaticAbilityFragment::StaticCastRestriction(_)
-                            | crate::cards::StaticAbilityFragment::Replacement(..)
-                            | crate::cards::StaticAbilityFragment::CastTiming(_)
-                            | crate::cards::StaticAbilityFragment::CostReduction(crate::cards::SpellReduction { source_only: false, .. })
-                    )
+    // Registration indexes printed candidates. Actual use still checks the
+    // source's zone, controller, mode, and whether the ability is available.
+    fn indexed_static_fragment(fragment: &crate::cards::StaticAbilityFragment) -> bool {
+        use crate::cards::StaticAbilityFragment as F;
+
+        matches!(
+            fragment,
+            F::ControlledInstantSorcerySplitSecond
+                | F::PermanentsCantPhaseIn
+                | F::ControlledInstantSorceryKeywords(_)
+                | F::ControlledInstantSorcerySubtypeKeywords { .. }
+                | F::ControlledInstantSorceryColorKeywords { .. }
+                | F::ReplaceLifePaymentWithLibraryExile
+                | F::NoSpellsOrNonmanaDuringCombat
+                | F::OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast
+                | F::OpponentSorceryTimingOnly
+                | F::OpponentNoncreatureSpellManaValueLimitedByLands
+                | F::ControllerCannotCastNoncreatureSpells
+                | F::Storied
+                | F::Ascend
+                | F::StartYourEngines
+                | F::ReuseExhaustBeforeFirstActivationOwnTurn
+                | F::NinjutsuActivationReduction(_)
+                | F::OtherControlledExhaustGenericReduction(_)
+                | F::ArtifactTokenActivationReduction(_)
+                | F::ControlledActivationReduction { .. }
+                | F::ControllerNonmanaActivationReduction { .. }
+                | F::GraveyardCreatureActivationReduction(_)
+                | F::CyclingZeroManaAtHandSize(_)
+                | F::BoastTwiceOnOwnTurn
+                | F::BoastReductionPerControlledSubtype(_)
+                | F::EquipmentAbilityTargetReduction(_)
+                | F::OtherEquipActivationReduction(_)
+                | F::EquipActivationReductionIf { .. }
+                | F::ChosenPlaneswalkerHexproof
+                | F::ChosenPlaneswalkerDamageLoyaltyFloor
+                | F::LoyaltyPlaneswalkerCreature
+                | F::ControlledLandTapManaBonus(_)
+                | F::ControlledLandSubtypeTapManaBonus { .. }
+                | F::ControlledCreatureTapManaBonus(_)
+                | F::ControlledCreatureEntryTappedAttacking
+                | F::GrantChosenLinkedCreatureAbilities
+                | F::ControlledLandColorlessTapManaBonus
+                | F::ControlledPermanentColorlessTapManaBonus
+                | F::ControlledArtifactTokenTapManaBonus
+                | F::ControlledNonlandTapManaBonus
+                | F::ControlledLandProducedTypeTapManaBonus
+                | F::AttachmentManaBonus(_)
+                | F::BasicLandTapManaBonus(_)
+                | F::ControlledBasicLandManaMultiplier(_)
+                | F::ControlledTapManaMultiplier(_)
+                | F::LimitLandManaToOneColorless
+                | F::DoubleDrawExceptFirst
+                | F::DoubleDraw
+                | F::ScryBeforeControlledCreatureExplores
+                | F::ConditionalDoubleDraw(_)
+                | F::AdditionalDrawWithAtMostOneCard
+                | F::AdditionalTriggers { .. }
+                | F::AttachmentAttackingKeywords(..)
+                | F::AttachedAttackerMustBeBlocked
+                | F::RequireAttacksAgainstAttachedController
+                | F::RequireAnAttackAgainstControllerOrPlaneswalker
+                | F::AttachedCreatureAttacksEachCombat
+                | F::AttachedCreatureUnblockableWhileAttackingAlone
+                | F::AttachedCreatureUnblockableWithPowerAtMost(_)
+                | F::AttachedForbiddenBlocker(_)
+                | F::AttackControllerTax { .. }
+                | F::AttackControllerOrPlaneswalkerTax { .. }
+                | F::BlockTaxWhileAttacking(_)
+                | F::OpponentNoncreatureSpellTax(_)
+                | F::OpponentNoncreatureSpellTaxAtManaValue { .. }
+                | F::OpponentSpellTaxDuringOwnTurn(_)
+                | F::OpponentSpellKindTax { .. }
+                | F::NoncreatureSpellTax(_)
+                | F::SpellTaxPerPriorCast
+                | F::OpponentCannotCastLinkedNames
+                | F::OpponentCannotCastChosenName
+                | F::OpponentCannotCastAbilityLinkedNames(_)
+                | F::OpponentNamedSpellTax(_)
+                | F::EnchantedPlayerNamedSpellTax(_)
+                | F::OptionalLifeForColoredPermanent(_)
+                | F::OpponentGraveyardOrExileSpellTax(_)
+                | F::ExileCastForZeroOncePerTurn
+                | F::CounterLimitedZeroCast(_)
+                | F::SpellAlternativeManaCost(_)
+                | F::SubtypeSpellAlternativeManaCost { .. }
+                | F::SpellAlternativeEvidenceCost(_)
+                | F::GrantGraveyardBeamMeUp
+                | F::AttachedCannotBeBeamedUp
+                | F::SpellCastLimit(_)
+                | F::NoncreatureSpellCastLimit(_)
+                | F::ControllerOwnTurnSpellCastLimit(_)
+                | F::GraveyardCardsCannotBeTargeted
+                | F::OpponentLandTargetingProhibited
+                | F::OpponentOwnLibrarySearchProhibited
+                | F::OpponentLibrarySearchTopFour
+                | F::OpponentCausedDiscardAndSacrificeProhibited
+                | F::OpponentGraveyardLandPlaysProhibited
+                | F::GraveyardPermanentEntryProhibited
+                | F::GraveyardCreatureEntryProhibited
+                | F::CastFromGraveyardProhibited
+                | F::GraveyardActivationsProhibited
+                | F::NonlandEntryFromGraveyardOrLibraryProhibited
+                | F::CreatureEntryFromGraveyardOrLibraryProhibited
+                | F::ExileUncastCreatureEntries
+                | F::CastFromGraveyardOrLibraryProhibited
+                | F::OpponentNonhandCastProhibited
+                | F::ControllerHandPlayProhibited
+                | F::NoncreatureGraveyardOrExileCastsProhibited
+                | F::ControllerCannotCastPermanentSpells
+                | F::SpellCastLimitExceptCreatureType { .. }
+                | F::OpponentSpellsTargetingSourceLifeCost(_)
+                | F::OpponentSpellsTargetingSourceGenericCost(_)
+                | F::OpposingSpellTaxPerControlledKeywordCreature { .. }
+                | F::ControlledPermanentTargetTax { .. }
+                | F::OpponentSpellTargetBundleTax { .. }
+                | F::OpponentTargetSubtypeBundleTax { .. }
+                | F::SpellCostPerTarget { .. }
+                | F::ControlledSpellsTargetingCreatureReduction(_)
+                | F::ChosenCardTypeSpellTax(_)
+                | F::NamedActivationGenericIncrease(_)
+                | F::OpponentPlaneswalkerLoyaltyActivationTax(_)
+                | F::PlaneswalkerLoyaltyActivationsProhibited
+                | F::EnchantedPlayerNonmanaNonloyaltyActivationsProhibited
+                | F::SourceManaActivationAdditionalLife(_)
+                | F::NamedNonmanaActivationGenericIncrease(_)
+                | F::OpponentNonmanaActivationTaxDuringOwnTurn(_)
+                | F::ActivatedPermanentKindsProhibited(_)
+                | F::OpponentActivatedPermanentKindsProhibited(_)
+                | F::AttachedActivationsProhibited
+                | F::EntryChosenPermanentActivationsProhibited
+                | F::AttachedNonmanaActivationsProhibited
+                | F::AttachedCannotCrewVehicles
+                | F::PlotCostReduction(_)
+                | F::ForetellAnyTurnWithReduction(_)
+                | F::HandNonlandsGainForetell { .. }
+                | F::RoomUnlockReduction(_)
+                | F::ExpiringManaBecomesRed
+                | F::ExpiringManaBecomesBlack
+                | F::PlotFromLibraryTop
+                | F::TapMana { .. }
+                | F::OtherControlledSubtypeTapManaActivation { .. }
+                | F::ControlledArtifactFood(_)
+                | F::OtherCreaturesFood(_)
+                | F::ControlledArtifactActivation(_)
+                | F::ControlledLandActivation(_)
+                | F::GraveyardArtifactActivation(_)
+                | F::HandCreatureActivation(_)
+                | F::ControlledCreatureActivation(_)
+                | F::ControlledCreatureKeywordActivation { .. }
+                | F::ControlledCreatureKeywordGrant { .. }
+                | F::OtherControlledCreatureKeywordGrant { .. }
+                | F::ControlledSubtypeActivation { .. }
+                | F::SubtypeActivation { .. }
+                | F::ControlledNontokenCreatureActivation(_)
+                | F::ControlledFaceDownCreatureActivation(_)
+                | F::ChosenBasicLandType
+                | F::ChosenBasicLandTypeInAddition
+                | F::ControlledLandsAllBasicTypes
+                | F::ControlledNontokenArtifactsAreLands
+                | F::ControlledNontokenCreaturesGainLandType(_)
+                | F::ControlledNonlandPermanentsAreArtifacts
+                | F::NonbasicLandTypeWhileCounter { .. }
+                | F::NonbasicLandsEnterTapped
+                | F::OpponentNonbasicLandsEnterTapped
+                | F::OpponentSnowLandsEnterTapped
+                | F::CreaturesEnterTappedExceptSubtype(_)
+                | F::EnchantedPlayerCreaturesEnterTapped
+                | F::ControlledNonlandAllColors
+                | F::SpellImprovise(_)
+                | F::EntryMode(_)
+                | F::SourceEntryModeActivation { .. }
+                | F::SourceCelebrationCreatureForm { .. }
+                | F::SpellDelve(_)
+                | F::OtherSubtypeEntryCounters(_)
+                | F::ControlledSubtypeEntryCounters { .. }
+                | F::ControlledCreatureSubtypeEntryCounters { .. }
+                | F::OtherSubtypeEntryCountersAfterOpponentLifeLoss { .. }
+                | F::OtherControlledEntryCountersByManaValue { .. }
+                | F::ControlledCreatureEntryCountersForLandsEntered
+                | F::OtherControlledCreatureEntryCountersByStat { .. }
+                | F::OtherControlledCreatureEntryCountersForTreasureMana
+                | F::ControlledAdventureCreatureEntryCounter
+                | F::OtherControlledNonHumanEntryCounter
+                | F::OtherControlledChosenCreatureEntryCounter
+                | F::ControlledLegendaryCreatureEntryCounter(_)
+                | F::ControlledPlaneswalkerLoyaltyTwice
+                | F::AttacksEachCombat
+                | F::AttacksEachCombatUnless(_)
+                | F::ControlledAttacksRequireSubtype(_)
+                | F::BlocksEachCombat
+                | F::MustBeBlockedByAll
+                | F::ControlledSubtypeAttacksEachCombat(_)
+                | F::ControlledCreaturesAttackEachCombat
+                | F::CantAttackAlone
+                | F::CantBlockAlone
+                | F::FlyingCombatRestriction
+                | F::FlyingCannotAttackControllerOrPlaneswalkers
+                | F::AuraEnchantedCantAttackController
+                | F::CannotBeBlockedBySubtype(_)
+                | F::CannotBeBlockedByCreaturesOfColor(_)
+                | F::OnlyBlockedByCreaturesOfSubtype(_)
+                | F::ForbiddenBlocker(_)
+                | F::ControlledSubtypeCannotBeBlockedByKeyword { .. }
+                | F::ControlledSubtypesBlockedOnlyByGroup(_)
+                | F::ControlledSubtypeCannotBeBlockedBySubtype { .. }
+                | F::SubtypeCannotBeBlockedBySubtype { .. }
+                | F::ControlledPermanentsIgnoreLegendRule
+                | F::ControlledSubtypeIgnoresLegendRule(_)
+                | F::CannotBeBlockedIfSourcePowerAtMost(_)
+                | F::CannotBeBlockedAfterHistoricCast
+                | F::CannotBeBlockedByCreaturesWithLessPower
+                | F::CannotBeBlockedByCreaturesWithPowerAtLeast(_)
+                | F::CannotBeBlockedByCreaturesWithPowerAtMost(_)
+                | F::CannotBeBlockedByCreaturesWithKeyword(_)
+                | F::ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(_)
+                | F::ControlledCreaturesWithPlusOneCountersCannotBeBlocked
+                | F::ControlledCreaturesWithPowerAtLeastMaxOneBlocker(_)
+                | F::ControlledCreaturesCannotBeBlockedByPower { .. }
+                | F::SourceConditionalWard { .. }
+                | F::ConditionalWard { .. }
+                | F::CounterBearingPermanentWard { .. }
+                | F::ControlledPermanentWard { .. }
+                | F::OwnTurnSourceAndKindCreatureWard { .. }
+                | F::ControlledTransformedKeywordsAndWard { .. }
+                | F::ControlledCreatureTrigger { .. }
+                | F::OwnedCommanderCreatureTrigger { .. }
+                | F::ControlledArtifactCreatureTrigger { .. }
+                | F::OtherEnchantmentStepTrigger(_)
+                | F::OtherControlledColoredCreatureTapTrigger { .. }
+                | F::ControlledSubtypeCastTrigger { .. }
+                | F::HarnessedTrigger(..)
+                | F::SourceConditionalAttackTrigger { .. }
+                | F::SourceConditionalDeathTrigger { .. }
+                | F::PlayerHexproofIfSourceCounter { .. }
+                | F::PlayerHexproof
+                | F::PlayerHexproofOnYourTurn
+                | F::OpponentsVentureOncePerTurn
+                | F::AdditionalOwnedDungeonRoomTrigger
+                | F::PlayerProtectionFromOpponents
+                | F::PlayerProtectionFromChosenName
+                | F::ActivateControlledCreaturesAsHaste
+                | F::CantLoseGame
+                | F::ReplaceGameLossWithExileAndStartingLife
+                | F::CantLoseGameAndOpponentsCantWin
+                | F::EmblemCantLoseGameAndOpponentsCantWinWhileControlsPlaneswalkerSubtype(_)
+                | F::CantLoseFromNonpositiveLife
+                | F::OpposingCreatureHexproofAndWardDisabled
+                | F::IgnoreOpposingHexproof
+                | F::ControlledSpellsUncounterable(_)
+                | F::SpellsCastByControllerUncounterableAtLeast(_)
+                | F::ControlledKeywordSpellsUncounterable(_)
+                | F::StackItemsCannotBeCountered
+                | F::SpellsCannotBeCountered
+                | F::ControlledNoncreatureSpellsCannotBeCountered
+                | F::ControlledSpellsCasualty { .. }
+                | F::NoncreatureConspire
+                | F::ConvokeCreatureSpells
+                | F::ConvokeNoncreatureSpells
+                | F::ConvokeSpellsFromExile
+                | F::SelfUntap(_)
+                | F::MaySkipOwnUntap
+                | F::UntapDuringOtherUntapSteps
+                | F::UntapControlledCreaturesDuringOtherUntapSteps
+                | F::UntapControlledPermanentsDuringOtherUntapSteps
+                | F::DrawDuringOtherDrawSteps
+                | F::CounterProhibition(_)
+                | F::PermanentCounterKindProhibition { .. }
+                | F::PlayerCounterProhibition { .. }
+                | F::LifeGainAdditional(_)
+                | F::LifeGainDouble
+                | F::TransformOnLethalLifeLoss { .. }
+                | F::OpponentLifeLossDoubleOnOwnTurn
+                | F::OpponentMillAdditional(_)
+                | F::FirstCoinFlipsHeads
+                | F::NoMaximumHandSize
+                | F::PlayersNoMaximumHandSize
+                | F::MaximumHandSize(_)
+                | F::AdjustMaximumHandSize { .. }
+                | F::AdditionalLandPlays(_)
+                | F::ConditionalAdditionalLandPlays { .. }
+                | F::DamageCantBePrevented
+                | F::CombatDamageCantBePrevented
+                | F::ControlledCreatureCombatDamageCantBePrevented
+                | F::RetainDamageDuringCleanup
+                | F::RetainManaColor(_)
+                | F::CantGainLife
+                | F::CantPayLifeForSpellsOrNonmanaAbilities
+                | F::CantPayLifeOrSacrificeNonlandsForSpellsOrAbilities
+                | F::OpponentsCantGainLife
+                | F::EnchantedPlayerCantGainLife
+                | F::LookAtOpponentFaceDownCreatures
+                | F::OpponentFaceUpProhibitedOnOwnTurn
+                | F::ChosenModifier(..)
+                | F::ChosenTypeKeywords(..)
+                | F::ChosenTypeKeywordsWithCitysBlessing(..)
+                | F::EntryChosenPermanentBonus(_)
+                | F::EntryChosenPermanentKeywords(_)
+                | F::ProtectionFromChosenManaValueParity
+                | F::ProtectionExceptChosenManaValue
+                | F::AttachedAllCreatureTypes
+                | F::AttachmentCombatToughnessIfGreater
+                | F::AttachmentCombatToughnessWithKeyword(_)
+                | F::ControlledMenaceRequiresThreeBlockers
+                | F::ControlledCreaturesLethalByPower
+                | F::CounterRule(..)
+                | F::CreatureGroupBonus { .. }
+                | F::CreatureGroupTapStateBonus { .. }
+                | F::ControlledCreaturesWithCounterBonus { .. }
+                | F::ControlledCreaturesWithManaValueAtMostBonus { .. }
+                | F::CreatureGroupScaling { .. }
+                | F::CreatureGroupRecipientScaling { .. }
+                | F::ControlledCreatureBonusPerSubtype { .. }
+                | F::NontokenCreatureBonusPerSameName
+                | F::ControlledLegendaryCreatureBonus(_)
+                | F::OtherControlledLegendaryCreatureBonus(_)
+                | F::ControlledMulticoloredCreatureBonus { .. }
+                | F::ControlledLegendaryCreatureScaling { .. }
+                | F::ControlledCreatureSubtype { .. }
+                | F::ControlledCreatureWithCounterSubtype { .. }
+                | F::ChosenCreatureSubtypeAcrossZones
+                | F::AllCreatureSubtypesAcrossZones
+                | F::ControlledForeignOwnedCreatureSubtype(_)
+                | F::SourceOffTurnCreature
+                | F::SourceNoncreatureBelowDevotion { .. }
+                | F::DevotionIncrease(_)
+                | F::DeathBaronLord
+                | F::SaveOtherPlusOneCreatureFromDestruction
+                | F::ControlledEquippedCreatureKeywords(_)
+                | F::ConditionalEquippedCreatureKeywords { .. }
+                | F::ControlledTappedKeywords { .. }
+                | F::ControlledUntappedCreatureKeywords { .. }
+                | F::ControlledOtherTappedLegendaryCreatureKeywords { .. }
+                | F::OtherControlledLegendaryCreatureKeywords(_)
+                | F::ControlledMulticoloredCreatureKeywords(_)
+                | F::OpponentPlayerAttackerKeywords(..)
+                | F::EnchantedPlayerAttackerKeywords(..)
+                | F::ControlledAttackersWithoutSubtype { .. }
+                | F::ControlledSubtypeUnionKeywords { .. }
+                | F::ControlledEquippedSubtypeKeywords { .. }
+                | F::OtherControlledSubtypeToxic { .. }
+                | F::AttachmentToxic(_)
+                | F::AttachmentProtectionFromSubtype(_)
+                | F::OtherControlledSubtypeProtection { .. }
+                | F::EnchantedEquipmentGrantsBonus(_)
+                | F::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
+                | F::ControlledToxicCreatureKeywords { .. }
+                | F::GrantRiotToOtherControlledSubtype(_)
+                | F::ControlledUntappedSubtypeKeywords { .. }
+                | F::PlusOnePlacedKeywords { .. }
+                | F::CounterKeywords(..)
+                | F::ScalingModifier(_)
+                | F::KeywordGrant(_)
+                | F::StaticRuleGrant(_)
+                | F::EntryTriggerSuppression(_)
+                | F::OpponentEntryTapped(_)
+                | F::ControlledEntryUntapped(_)
+                | F::StaticCastRestriction(_)
+                | F::Replacement(..)
+                | F::CastTiming(_)
+                | F::CostReduction(crate::cards::SpellReduction {
+                    source_only: false,
+                    ..
                 })
+                | F::FirstEquipZeroCost { .. }
+                | F::EquipTargetReduction(_)
+                | F::CantDrawCards
+                | F::OpponentDrawLimit(_)
+                | F::SkipEmptyLibraryDraws
+                | F::WinInsteadOfEmptyLibraryDraw
+                | F::ReplaceDrawWithTopExilePlay(_)
+                | F::ReplaceDrawWithLinkedFaceDownExile
+                | F::ReplaceDrawWithTopThreeChooseHandRestGraveyard
+                | F::OptionalAdditionalSurveilCards(_)
+                | F::ReplaceCyclingDrawWithSharedTypeCast
+                | F::LinkedExileFreeCastBySubtypeUnion(_)
+                | F::LinkedExileCreatureCounterCasting(_)
+                | F::LinkedExilePaidCast { .. }
+                | F::SourceMaxSpeedActivation(_)
+                | F::SourceConditionalActivation { .. }
+                | F::ControlledPlaneswalkerActivation(_)
+                | F::ControlledPlaneswalkerAttackLimit
+                | F::SourcePlaneswalkerAttackLimit
+                | F::ControlledAttackWithoutDefender
+                | F::ControlledModifiedAttackWithoutDefender
+                | F::ControlledCombatDamageByGreaterToughness
+                | F::ControlledCombatDamageByToughness
+                | F::ControlledCombatDamageByToughnessWithKeyword(_)
+                | F::ControlledCombatDamageAsUnblocked { .. }
+                | F::ControlledStationWithGreaterToughness
+                | F::GrantLinkedExileCreatureActivationsWithCounter(_)
+                | F::PreventControlledPermanentGraveyardMove
+                | F::GrantOtherPlaneswalkersSourceLoyaltyAbilities
+        ) || fragment.inherits_activations()
+            || crate::cards::GraveyardActivationScope::from_fragment(*fragment).is_some()
+            || cast_permissions::creature_count_free_hand_cast(fragment)
+            || cast_permissions::free_hand_cast(fragment)
+            || cast_permissions::own_turn_free_hand_cast(fragment)
+            || storm::storm_grant(fragment).is_some()
+            || cast_origins::activation_mana_flexibility(fragment)
+            || cast_origins::is_cast_origin_effect(fragment)
+    }
+
+    fn register_remaining_static_sources(&mut self, id: CardId) {
+        let card = self.state.objects[id as usize].card;
+        if card.static_fragments().any(Self::indexed_static_fragment)
             || matches!(
-                self.state.objects[id as usize].card.zone_replacement(),
+                card.zone_replacement(),
                 Some(
                     crate::cards::ZoneReplacementRule::ExileInstantSorceryCards
                         | crate::cards::ZoneReplacementRule::ExileAllCardsAndTokens
@@ -908,32 +962,7 @@ impl Game {
                         | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(_)
                 )
             )
-            || self.state.objects[id as usize].card.static_fragments().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::FirstEquipZeroCost { .. } | crate::cards::StaticAbilityFragment::EquipTargetReduction(_) | crate::cards::StaticAbilityFragment::CantDrawCards | crate::cards::StaticAbilityFragment::OpponentDrawLimit(_) | crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws | crate::cards::StaticAbilityFragment::WinInsteadOfEmptyLibraryDraw | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopExilePlay(_) | crate::cards::StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopThreeChooseHandRestGraveyard | crate::cards::StaticAbilityFragment::OptionalAdditionalSurveilCards(_) | crate::cards::StaticAbilityFragment::ReplaceCyclingDrawWithSharedTypeCast | crate::cards::StaticAbilityFragment::LinkedExileFreeCastBySubtypeUnion(_) | crate::cards::StaticAbilityFragment::LinkedExileCreatureCounterCasting(_) | crate::cards::StaticAbilityFragment::LinkedExilePaidCast { .. }))
-            || zone_replacements::card_provides_prevention(self.state.objects[id as usize].card)
-            || self.state.objects[id as usize].card.graveyard_activation_scope().is_some()
-            || self.state.objects[id as usize].card.inherits_activations()
-            || self.state.objects[id as usize].card.grants_other_walkers_loyalty()
-            || self.state.objects[id as usize].card.static_fragments().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(_) | crate::cards::StaticAbilityFragment::SourceConditionalActivation { .. } | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerActivation(_) | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit | crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit))
-            || self.state.objects[id as usize].card.static_fragments().any(|fragment| matches!(fragment,
-                    crate::cards::StaticAbilityFragment::ControlledAttackWithoutDefender
-                    | crate::cards::StaticAbilityFragment::ControlledModifiedAttackWithoutDefender
-                    | crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness
-                    | crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughness
-                    | crate::cards::StaticAbilityFragment::ControlledCombatDamageByToughnessWithKeyword(_)
-                    | crate::cards::StaticAbilityFragment::ControlledCombatDamageAsUnblocked { .. }
-                    | crate::cards::StaticAbilityFragment::ControlledStationWithGreaterToughness
-                    | crate::cards::StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)))
             || copied_triggers::tap_mana_triggers(self, id).next().is_some()
-            || self.state.objects[id as usize].card.has_creature_count_free_hand_cast()
-            || self.state.objects[id as usize].card.has_free_hand_cast()
-            || self.state.objects[id as usize].card.has_storm_grant()
-            || self.state.objects[id as usize].card.has_activation_mana_flexibility()
-            || self.state.objects[id as usize]
-                .card
-                .has_own_turn_free_hand_cast()
-            || self.state.objects[id as usize]
-                .card
-                .has_cast_origin_abilities()
         {
             self.state.static_sources.push(id);
         }

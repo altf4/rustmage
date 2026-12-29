@@ -52,7 +52,7 @@ const SOURCE: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Single(TargetSpec::one(CONTROLLED_CREATURE)),
-            program: &[Instruction::AttachSource],
+            program: &[Instruction::Equip(EquipMode::Standard)],
             sorcery: true,
             ..BASE
         },

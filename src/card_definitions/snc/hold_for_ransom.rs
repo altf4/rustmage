@@ -8,21 +8,17 @@ const COMBAT: CombatRestriction = CombatRestriction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CombatRestriction(COMBAT)],
-        },
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentActivation {
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::CombatRestriction(COMBAT),
+            StaticAbilityFragment::AttachmentActivation {
                 ability: 0,
                 tap_attachment: false,
-            }],
-        },
-    ],
+            },
+        ],
+    }],
     activated: &[ActivatedAbility {
         sorcery: true,
         ..ActivatedAbility::untargeted(

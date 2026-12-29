@@ -73,6 +73,51 @@ fn ship_mana(card: CardId) -> Action {
 }
 
 #[test]
+fn freya_crescent_can_pay_to_equip_but_not_to_attach_for_two_red() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let freya = put(&mut game, p, "Freya Crescent", Zone::Battlefield);
+    let collar = put(&mut game, p, "Sparring Collar", Zone::Battlefield);
+    let attach = Action::AnnounceActivate {
+        card: collar,
+        ability: 1,
+        counter_payment: Counters::default(),
+    };
+    let red = [0, 0, 0, 1, 0, 0];
+    game.state.players[p.index()].mana = red;
+    reject(&mut game, attach.clone());
+    act(
+        &mut game,
+        Action::ActivateMana {
+            card: freya,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: red,
+        },
+    );
+    reject(&mut game, attach.clone());
+    assert!(game.legal_actions().contains(&activate(collar)));
+
+    // Two unrestricted red mana can pay the distinct attachment cost.
+    game.state.players[p.index()].mana[3] += 1;
+    act(&mut game, attach);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(freya),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(collar).attached_to,
+        Some(game.object_ref(freya))
+    );
+    assert_eq!(game.state.players[p.index()].mana, red);
+}
+
+#[test]
 fn artifact_and_artifact_source_restrictions_distinguish_cycling_from_equip() {
     let player = Player::P0;
     for (name, amount, from_hand) in [

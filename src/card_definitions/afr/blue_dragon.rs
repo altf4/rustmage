@@ -21,7 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
         ]),
         program: &[
-            Instruction::SelectGroup(0),
             Instruction::TargetStatsUntilNextTurn {
                 power: -3,
                 toughness: 0,

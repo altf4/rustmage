@@ -1506,6 +1506,18 @@ pub enum StaticAbilityFragment {
 }
 
 impl StaticAbilityFragment {
+    #[doc(hidden)]
+    pub fn inherits_activations(&self) -> bool {
+        matches!(
+            self,
+            Self::InheritControlledCreatureActivations
+                | Self::InheritLibraryTopActivations(_)
+                | Self::InheritOtherPlaneswalkerLoyaltyAbilities
+                | Self::InheritOpposingCreatureActivationsWithAnyColor
+                | Self::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
+        )
+    }
+
     pub const ATTACHED_CANT_ATTACK_OR_BLOCK: Self = Self::CombatRestriction(CombatRestriction {
         subject: Subject::Attached,
         attack: true,

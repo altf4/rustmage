@@ -1831,13 +1831,15 @@ impl<'g> FundingState<'g> {
                             {
                                 keywords = keywords.union(grant);
                             }
-                            StaticAbilityFragment::AttachmentConditionalBonus { condition,bonus }
-                                if bonus.keywords!=Keywords::NONE && self.attached(self.reference(source.id), target.id)
-                                && self.stat_value(condition,source)!=0 =>
+                            StaticAbilityFragment::AttachmentConditionalBonus { condition, bonus }
+                                if bonus.keywords != Keywords::NONE
+                                    && self.attached(self.reference(source.id), target.id)
+                                    && self.stat_value(condition, source) != 0 =>
                             {
                                 keywords = keywords.union(bonus.keywords);
                             }
-                            StaticAbilityFragment::KeywordGrant(grant) | StaticAbilityFragment::StaticRuleGrant(grant) => {
+                            StaticAbilityFragment::KeywordGrant(grant)
+                            | StaticAbilityFragment::StaticRuleGrant(grant) => {
                                 let same = target.id == source.id
                                     && target.object.generation == source.object.generation;
                                 if (!grant.source_only() || same)
@@ -4448,27 +4450,25 @@ impl<'g> FundingState<'g> {
                 .chain(self.attachment_sources())
                 .any(|&id| {
                     let card = self.object(id).card;
-                    (matches!(self.purpose, mana_lots::Purpose::Spell(_))
-                        && card.has_cast_origin_abilities())
-                        || card
-                            .static_fragments()
-                            .any(|fragment| {
-                                matches!(
-                                    fragment,
-                                    StaticAbilityFragment::ChosenBasicLandType
-                                        | StaticAbilityFragment::ChosenBasicLandTypeInAddition
-                                        | StaticAbilityFragment::ControlledLandsAllBasicTypes
-                                        | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
-                                        | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
-                                        | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
-                                        | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
-                                        | StaticAbilityFragment::AttachmentMana{..}
-                                        | StaticAbilityFragment::AttachmentManaActivation(_)
-                                        | StaticAbilityFragment::TapMana{..}
-                                        | StaticAbilityFragment::SpendAnyColorForCreatureActivations
-                                        | StaticAbilityFragment::SpendManaAsAnyColor
-                                ) || fragment.controlled_subtype_mana_template(card, true).is_some()
-                            })
+                    card.static_fragments().any(|fragment| {
+                        (matches!(self.purpose, mana_lots::Purpose::Spell(_))
+                            && cast_origins::is_cast_origin_effect(fragment))
+                            || cast_origins::activation_mana_flexibility(fragment)
+                            || matches!(
+                                fragment,
+                                StaticAbilityFragment::ChosenBasicLandType
+                                    | StaticAbilityFragment::ChosenBasicLandTypeInAddition
+                                    | StaticAbilityFragment::ControlledLandsAllBasicTypes
+                                    | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                                    | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
+                                    | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
+                                    | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
+                                    | StaticAbilityFragment::AttachmentMana { .. }
+                                    | StaticAbilityFragment::AttachmentManaActivation(_)
+                                    | StaticAbilityFragment::TapMana { .. }
+                            )
+                            || fragment.controlled_subtype_mana_template(card, true).is_some()
+                    })
                 })
             || state.exile_links.iter().any(|link| {
                 let card = self.object(link.exiled.card).card;
@@ -4753,7 +4753,8 @@ impl<'g> FundingState<'g> {
                 || self.static_sources().iter().any(|&id| {
                     self.game.state.objects[id as usize]
                         .card
-                        .has_cast_origin_abilities()
+                        .static_fragments()
+                        .any(cast_origins::is_cast_origin_effect)
                 }))
         {
             return true;
@@ -4761,10 +4762,12 @@ impl<'g> FundingState<'g> {
         if goal.required[..5] != [0; 5]
             && (cast_origins::spends_mana_as_any_color(self, goal.actor)
                 || (matches!(self.purpose, mana_lots::Purpose::Activation(_))
-                    && self
-                        .static_sources()
-                        .iter()
-                        .any(|&id| self.object(id).card.has_activation_mana_flexibility())))
+                    && self.static_sources().iter().any(|&id| {
+                        self.object(id)
+                            .card
+                            .static_fragments()
+                            .any(cast_origins::activation_mana_flexibility)
+                    })))
         {
             return true;
         }

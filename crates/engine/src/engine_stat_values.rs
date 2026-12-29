@@ -461,7 +461,11 @@ impl Game {
                 // Sum signed stats before flooring a nonnegative cost or amount.
                 let mut total = 0i128;
                 world.visit_controlled_creature_stats(owner, None, &mut |stats| {
-                    let n = if value == StatValue::ControlledTotalCreaturePower { stats.power } else { stats.toughness };
+                    let n = if value == StatValue::ControlledTotalCreaturePower {
+                        stats.power
+                    } else {
+                        stats.toughness
+                    };
                     total = total.checked_add(n).capacity("aggregate creature stat exhausted");
                 });
                 total
@@ -649,8 +653,12 @@ impl Game {
             StatValue::SourceClassLevelAtLeast(level) => i128::from(source_object().is_some_and(|object| {
                 object.zone == Zone::Battlefield && object.class_level >= level
             })),
-            StatValue::SourceHasNotDealtCombatDamage => i128::from(source_object().is_some_and(|object| !object.dealt_combat_damage_this_incarnation)),
-            StatValue::SourceHasNotDealtDamage => i128::from(source_object().is_some_and(|object| !object.dealt_damage_this_incarnation)),
+            StatValue::SourceHasNotDealtCombatDamage => i128::from(
+                source_object().is_some_and(|object| !object.dealt_combat_damage_this_incarnation),
+            ),
+            StatValue::SourceHasNotDealtDamage => i128::from(
+                source_object().is_some_and(|object| !object.dealt_damage_this_incarnation),
+            ),
             StatValue::MulticoloredPermanentsYouControl => objects()
                 .filter(|(id, object)| {
                     object.zone == Zone::Battlefield
@@ -806,12 +814,13 @@ impl Game {
             StatValue::HasEnduringStory => i128::from(world.has_enduring_story(owner)),
             StatValue::HasCitysBlessing => i128::from(world.has_citys_blessing(owner)),
             StatValue::SourceTotalCounters => source_object().map_or(0, |_| {
-                    CounterKind::ALL
-                        .into_iter()
-                        .map(|kind| i128::from(counter_count(source.card, kind)))
-                        .sum()
-                }),
-            StatValue::SourceCounters(kind) => source_object().map_or(0, |_| i128::from(counter_count(source.card, kind))),
+                CounterKind::ALL
+                    .into_iter()
+                    .map(|kind| i128::from(counter_count(source.card, kind)))
+                    .sum()
+            }),
+            StatValue::SourceCounters(kind) => source_object()
+                .map_or(0, |_| i128::from(counter_count(source.card, kind))),
             StatValue::DistinctControlledCreaturePowers => {
                 world.distinct_controlled_creature_powers(owner) as i128
             }

@@ -48,7 +48,7 @@ const WAND: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
+            program: &[Instruction::Equip(EquipMode::Standard)],
         },
     ],
     static_groups: &[StaticAbilityGroup {

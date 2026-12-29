@@ -21,12 +21,12 @@ pub(super) fn available<W: CharacteristicWorld + ?Sized>(
     player: Player,
     definition: Card,
 ) -> bool {
-    definition.has_improvise() || world.static_sources().iter().any(|&id| {
-        let source = world.object(id);
-        source.zone == Zone::Battlefield && source.controller == player
-            && source.card.static_fragments().any(|f| matches!(f, StaticAbilityFragment::SpellImprovise(filter) if filter.matches(definition)))
-            && world.fragment_available(id, |f| matches!(f, StaticAbilityFragment::SpellImprovise(filter) if filter.matches(definition)))
-    })
+    definition.has_improvise()
+        || cast_origins::has_fragment(
+            world,
+            player,
+            |fragment| matches!(fragment, StaticAbilityFragment::SpellImprovise(filter) if filter.matches(definition)),
+        )
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn eligible<W: CharacteristicWorld + ?Sized>(

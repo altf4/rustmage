@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         StaticAbilityGroup {
             line: 1,
-            first_layer: AbilityLayer::Ability,
+            first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
                 condition: StatValue::AttachedPermanentIsLegendary,
                 bonus: EquipmentSpec {

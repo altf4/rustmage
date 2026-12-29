@@ -915,13 +915,22 @@ impl FundingState<'_> {
                                 _,
                                 crate::cards::ReplacementSpec::DoubleControlledChosenTypeDamage,
                             ) => false,
-                            AttachmentMana{ kinds:0,sacrifice:false, production }
+                            AttachmentMana {
+                                kinds: 0,
+                                sacrifice: false,
+                                production,
+                            }
                             | AttachmentManaBonus(production)
-                            | TapMana {recipients:crate::cards::ManaRecipients::Controlled(2)
-                                | crate::cards::ManaRecipients::NamedLands
-                                | crate::cards::ManaRecipients::OpposingNamedLands
-                                | crate::cards::ManaRecipients::OtherControlledLegendaryCreatures
-                                | crate::cards::ManaRecipients::OtherControlled, condition:None,production} => {
+                            | TapMana {
+                                recipients:
+                                    crate::cards::ManaRecipients::Controlled(2)
+                                    | crate::cards::ManaRecipients::NamedLands
+                                    | crate::cards::ManaRecipients::OpposingNamedLands
+                                    | crate::cards::ManaRecipients::OtherControlledLegendaryCreatures
+                                    | crate::cards::ManaRecipients::OtherControlled,
+                                condition: None,
+                                production,
+                            } => {
                                 !read_only_output(production)
                             }
                             _ => true,

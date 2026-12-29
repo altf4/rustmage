@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivatedAbility::battlefield(
                 ActivationCost::mana(generic(2)),
                 TargetPlan::Single(CREATURE_YOU_CONTROL),
-                &[Instruction::AttachSource],
+                &[Instruction::Equip(EquipMode::Standard)],
             )
         },
     ],

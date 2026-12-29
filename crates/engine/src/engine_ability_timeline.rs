@@ -564,17 +564,25 @@ impl Game {
         }
     }
 
-    pub(super) fn permanent_subjects(&self, item: &SpellView, subject: Subject) -> Vec<CardId> {
-        if subject == Subject::Targets {
-            item.targets
-                .iter()
-                .filter_map(|bound| self.subject_target(*bound))
-                .collect()
+    fn subject_ids<'a>(
+        &'a self,
+        item: &'a SpellView,
+        subject: Subject,
+    ) -> impl Iterator<Item = CardId> + 'a {
+        let (single, targets) = if subject == Subject::Targets {
+            (None, item.targets.as_slice())
         } else {
-            self.single_permanent_subject(item, subject)
-                .into_iter()
-                .collect()
-        }
+            (self.single_permanent_subject(item, subject), &[][..])
+        };
+        single.into_iter().chain(
+            targets
+                .iter()
+                .filter_map(|bound| self.subject_target(*bound)),
+        )
+    }
+
+    pub(super) fn permanent_subjects(&self, item: &SpellView, subject: Subject) -> Vec<CardId> {
+        self.subject_ids(item, subject).collect()
     }
 
     /// Roles and base stats use a creature as the recipient of an attachment.
@@ -583,18 +591,9 @@ impl Game {
         item: &SpellView,
         subject: Subject,
     ) -> Vec<ObjectRef> {
-        if subject == Subject::Targets {
-            return item
-                .targets
-                .iter()
-                .filter_map(|bound| self.subject_target(*bound))
-                .map(|id| self.object_ref(id))
-                .collect();
-        }
-        self.single_permanent_subject(item, subject)
+        self.subject_ids(item, subject)
             .filter(|&id| subject != Subject::Attached || self.is_creature(id))
             .map(|id| self.object_ref(id))
-            .into_iter()
             .collect()
     }
 
