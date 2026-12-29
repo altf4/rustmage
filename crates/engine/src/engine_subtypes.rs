@@ -114,6 +114,19 @@ impl CreatureTypeSet {
     pub(super) fn count(self) -> u32 {
         self.0.into_iter().map(u64::count_ones).sum()
     }
+    pub(super) fn add_printed(&mut self, card: Card) {
+        if let Some((_, types)) = card.info().type_line.split_once(" — ") {
+            let mut words = types.split_whitespace().peekable();
+            while let Some(mut word) = words.next() {
+                if word == "Time" && words.next_if_eq(&"Lord").is_some() {
+                    word = "Time Lord";
+                }
+                if let Some(typ) = crate::cards::CreatureType::from_name(word) {
+                    self.insert(typ);
+                }
+            }
+        }
+    }
     fn insert(&mut self, typ: crate::cards::CreatureType) {
         self.insert_index(typ.index());
     }
@@ -408,17 +421,7 @@ impl GrantedSubtypes {
     pub(super) fn creature_type_set(self, card: Card) -> CreatureTypeSet {
         let mut result = CreatureTypeSet::default();
         if self == Self::default() && !card.keywords().contains(Keywords::CHANGELING) {
-            if let Some((_, types)) = card.info().type_line.split_once(" — ") {
-                let mut words = types.split_whitespace().peekable();
-                while let Some(mut word) = words.next() {
-                    if word == "Time" && words.next_if_eq(&"Lord").is_some() {
-                        word = "Time Lord";
-                    }
-                    if let Some(typ) = crate::cards::CreatureType::from_name(word) {
-                        result.insert(typ);
-                    }
-                }
-            }
+            result.add_printed(card);
             for subtype in card.intrinsic_creature_subtype_bundles().flatten() {
                 result.insert(
                     crate::cards::CreatureType::from_name(subtype)

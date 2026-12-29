@@ -452,6 +452,71 @@ fn choose_type(game: &mut Game, name: &str) {
 }
 
 #[test]
+fn deck_mana_types_use_the_source_restriction_without_changing_legal_choices() {
+    let player = Player::P1;
+    let crest = "Kolvori, God of Kinship // The Ringhart Crest";
+    let cards = [
+        "Llanowar Elves",
+        "Llanowar Elves",
+        "Boggart Mischief",  // Kindred Enchantment — Goblin
+        "Three Tree Mascot", // changeling
+        "Forest",
+    ]
+    .map(|name| Card::from_name(name).unwrap());
+    for name in [
+        "Cavern of Souls",
+        "Unclaimed Territory",
+        "Secluded Courtyard",
+        "Pillar of Origins",
+        crest,
+        "Eclipsed Realms",
+        "Three Tree City",
+    ] {
+        let mut game = scenario(player);
+        let card = put(&mut game, player, name, Zone::Hand);
+        match name {
+            "Pillar of Origins" => cast(&mut game, card, None),
+            n if n == crest => {
+                act(&mut game, Action::AnnounceBack { card });
+                pay(&mut game);
+            }
+            _ => act(&mut game, Action::PlayLand { card }),
+        }
+        // Merfolk is a legal choice for every source, absent from the list.
+        let other = Action::ChooseEntryValue {
+            value: EntryChoiceValue::CreatureType(CreatureType::printed("Merfolk")),
+        };
+        reach_action(&mut game, &other);
+        let view = game.observe(player);
+        let prompt = view.entry_value.as_ref().unwrap();
+        let expected: &[&str] = match name {
+            "Eclipsed Realms" => &["Elf", "Goblin"],
+            "Three Tree City" => &[], // counts permanents, no spending restriction
+            _ => &["Druid", "Elf", "Shapeshifter"],
+        };
+        assert_eq!(
+            prompt.deck_mana_types(cards),
+            expected
+                .iter()
+                .map(|s| CreatureType::printed(s))
+                .collect::<Vec<_>>(),
+            "{name}"
+        );
+        assert!(prompt.deck_mana_types([Card::Forest]).is_empty());
+        if name == "Cavern of Souls" {
+            let faces =
+                ["Jennifer Walters", "Visage of Dread"].map(|s| Card::from_name(s).unwrap());
+            assert_eq!(
+                prompt.deck_mana_types(faces),
+                ["Advisor", "Gamma", "Hero", "Human"].map(CreatureType::printed)
+            );
+        }
+        assert_eq!(game.observe(player).actions, view.actions);
+        act(&mut game, other);
+    }
+}
+
+#[test]
 fn pillar_and_territory_mana_pay_only_for_creatures_of_the_chosen_type() {
     for player in BOTH_PLAYERS {
         for (name, is_land) in [("Pillar of Origins", false), ("Unclaimed Territory", true)] {
