@@ -199,6 +199,51 @@ fn move_adventure_and_damage_ally(audit: &mut Audit) {
 }
 
 #[test]
+fn wheel_choices_are_public_before_either_hand_moves() {
+    let mut audit = Audit::default();
+    for name in [
+        "Raphael's Technique",
+        "Step Between Worlds",
+        "Turtles in Time",
+    ] {
+        for accept in [false, true] {
+            let hand = [name, "Shock"];
+            let mut t = Deal::new(&hand).start(&mut audit);
+            t.resolve(name);
+            assert_eq!(t.kind(), K::EffectOptional);
+            assert_eq!(t.game().actor(), Some(P0));
+            t.act(Action::ChooseOptional { accept });
+            assert_eq!(t.kind(), K::EffectOptional);
+            assert_eq!(t.game().actor(), Some(P1));
+            for observer in [P0, P1] {
+                assert_eq!(
+                    t.game().observe(observer).optional_wheel_choices,
+                    Some([Some(accept), None])
+                );
+            }
+            assert_eq!(t.game().object_view(t.id("Shock")).zone, Zone::Hand);
+            let old_count = t.game().observe(P0).players[0].hand_count;
+            let discard = name == "Raphael's Technique";
+            t.act(Action::ChooseOptional {
+                accept: !accept && !discard,
+            });
+            let view = t.game().observe(P0);
+            assert_eq!(view.optional_wheel_choices, None);
+            if accept && discard {
+                // The short fork-audit decks have only five cards left to draw.
+                assert!(t.game().outcome().is_some());
+            } else {
+                assert_eq!(
+                    view.players[0].hand_count,
+                    if accept { 7 } else { old_count }
+                );
+                assert_eq!(t.game().outcome(), None);
+            }
+        }
+    }
+}
+
+#[test]
 fn one_card_optional_discards_use_the_same_private_choice() {
     let mut audit = Audit::default();
     for name in [

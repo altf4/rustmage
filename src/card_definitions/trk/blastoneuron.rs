@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CardsLeaveGraveyard,
+            condition: TriggerCondition::CardsLeaveGraveyard(0),
             targets: TargetPlan::NONE,
             program: &[Instruction::LoseOpponentGainSame(AmountValue::Fixed(1))],
         },

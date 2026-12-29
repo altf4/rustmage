@@ -266,60 +266,27 @@ impl Game {
             }
         }
     }
-    pub(super) fn shuffle_graveyard_targets_into_player_library(
+    pub(super) fn shuffle_graveyard_targets(
         &mut self,
         item: &SpellView,
-        player_group: u16,
+        library: crate::cards::ShuffleLibrary,
         cards_group: u16,
     ) {
-        let Some(player) = item.targets.iter().find_map(|bound| {
-            if bound.group == player_group
-                && let Target::Player(player) = bound.target
-            {
+        use crate::cards::ShuffleLibrary;
+        let player = match library {
+            ShuffleLibrary::Controller => Some(item.controller),
+            ShuffleLibrary::Owners => None,
+            ShuffleLibrary::Target(group) => {
+                let Some(player) = item.targets.iter().find_map(|bound| match bound.target {
+                    Target::Player(player) if bound.group == group => Some(player),
+                    _ => None,
+                }) else {
+                    return;
+                };
                 Some(player)
-            } else {
-                None
             }
-        }) else {
-            return;
         };
-        self.shuffle_graveyard_targets_into_library(item, player, cards_group);
-    }
-
-    pub(super) fn shuffle_graveyard_targets_into_library(
-        &mut self,
-        item: &SpellView,
-        player: Player,
-        cards_group: u16,
-    ) {
-        let mut ids = Vec::new();
-        for bound in item
-            .targets
-            .iter()
-            .filter(|bound| bound.group == cards_group)
-        {
-            let Some(reference) = bound.object else {
-                continue;
-            };
-            if self.same_target_object(*bound) {
-                let object = &self.state.objects[reference.card as usize];
-                if object.zone == Zone::Graveyard
-                    && object.owner == player
-                    && object.is_card()
-                    && !ids.contains(&reference.card)
-                {
-                    ids.push(reference.card);
-                }
-            }
-        }
-        self.shuffle_cards_into_library(player, &ids);
-    }
-
-    pub(super) fn shuffle_graveyard_targets_into_owners_libraries(
-        &mut self,
-        item: &SpellView,
-        cards_group: u16,
-    ) {
+        let mut seen = linear::IdSet::default();
         let mut ids = Vec::new();
         for bound in item
             .targets
@@ -333,13 +300,19 @@ impl Game {
                 continue;
             }
             let object = &self.state.objects[reference.card as usize];
-            if object.zone != Zone::Graveyard || !object.is_card() || ids.contains(&reference.card)
+            if object.zone == Zone::Graveyard
+                && object.is_card()
+                && player.is_none_or(|owner| object.owner == owner)
+                && seen.insert(linear::identity(bound.object))
             {
-                continue;
+                ids.push(reference.card);
             }
-            ids.push(reference.card);
         }
-        self.shuffle_into_owners_libraries(&ids);
+        if let Some(player) = player {
+            self.shuffle_cards_into_library(player, &ids);
+        } else {
+            self.shuffle_into_owners_libraries(&ids);
+        }
     }
 
     pub(super) fn shuffle_graveyard_into_library_count(
@@ -429,34 +402,6 @@ impl Game {
                     destination: LibraryDestination::Shuffle,
                 }));
             }
-        }
-    }
-    pub(super) fn multiply_target_stats(&mut self, item: &SpellView, factor: u8) {
-        let extra = i128::from(factor)
-            .checked_sub(1)
-            .or_rollback("positive multiplier");
-        let affected = item
-            .targets
-            .iter()
-            .filter(|bound| self.valid_library_target(item, **bound))
-            .filter_map(|bound| match bound.target {
-                Target::Card(id) if self.on_battlefield(id) => Some((id, self.stats(id))),
-                _ => None,
-            })
-            .collect::<Vec<_>>();
-        // A resolving multiplier adds a signed snapshot delta in layer7c.
-        // Later changes are not multiplied again; base setters retain their layer.
-        for (id, stats) in affected {
-            self.state.objects[id as usize].growth += Stats {
-                power: stats
-                    .power
-                    .checked_mul(extra)
-                    .capacity("power multiplication exhausted"),
-                toughness: stats
-                    .toughness
-                    .checked_mul(extra)
-                    .capacity("toughness multiplication exhausted"),
-            };
         }
     }
 }

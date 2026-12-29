@@ -1454,7 +1454,10 @@ const SHUFFLE_BOTH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ShuffleHandsAndGraveyardsThenDraw(3),
+            Instruction::ShuffleHandAndGraveyardThenDraw {
+                players: PlayerSet::Each,
+                amount: 3,
+            },
             Instruction::ExileResolvingSpell,
         ],
     ),
@@ -1465,7 +1468,7 @@ const SHUFFLE_TARGET_GRAVEYARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         &[
-            Instruction::ShuffleGraveyardIntoLibraryFor(PlayerSet::Targeted),
+            Instruction::ShuffleGraveyardIntoLibrary(PlayerSet::Targeted),
             Instruction::draw(1),
         ],
     ),

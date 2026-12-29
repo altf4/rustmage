@@ -20,7 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ShuffleGraveyardIntoLibrary],
+        program: &[Instruction::ShuffleGraveyardIntoLibrary(
+            PlayerSet::Controller,
+        )],
         sorcery: false,
         once_per_turn: false,
     }],

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::YourTurn,
-            event: &TriggerCondition::CardsLeaveGraveyardKinds(1 | 16),
+            event: &TriggerCondition::CardsLeaveGraveyard(1 | 16),
         },
         targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::put_counters(

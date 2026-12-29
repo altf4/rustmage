@@ -389,7 +389,7 @@ fn only_live_controlled_creature_tokens_gain_the_tap_mana_ability() {
 
 const GRAVEYARD_TOKEN_MANA: CardRules = CardRules {
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardsLeaveGraveyardKinds(1),
+        condition: TriggerCondition::CardsLeaveGraveyard(1),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card::DrakeToken, 1),

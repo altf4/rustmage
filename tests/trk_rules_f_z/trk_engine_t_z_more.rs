@@ -32,7 +32,10 @@ const OWNERS_SHUFFLE: CardRules = CardRules {
             min: 0,
             max: 2,
         }),
-        &[Instruction::ShuffleGraveyardTargetsIntoOwnersLibraries { cards_group: 0 }],
+        &[Instruction::ShuffleGraveyardTargets {
+            library: ShuffleLibrary::Owners,
+            cards_group: 0,
+        }],
     ),
     ..CardRules::EMPTY
 };

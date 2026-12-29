@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Two-Weapon Fighting",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::DoublePowerAndToughness(Subject::Targets)],
+            program: &[Instruction::double_stats(Subject::Targets)],
         },
         SpellMode {
             text: "Archery",

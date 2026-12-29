@@ -15,8 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::SelectGroup(0),
             Instruction::RETURN_TO_HAND,
-            Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary {
-                player_group: 1,
+            Instruction::ShuffleGraveyardTargets {
+                library: ShuffleLibrary::Target(1),
                 cards_group: 2,
             },
             Instruction::ExileResolvingSpell,

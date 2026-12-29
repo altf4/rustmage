@@ -54,7 +54,7 @@ fn land_entry_threshold_counts_only_other_controlled_lands_before_the_batch() {
 const DOUBLE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
-        &[Instruction::DoublePowerAndToughness(Subject::Targets)],
+        &[Instruction::double_stats(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };

@@ -742,9 +742,7 @@ impl Game {
                     known.iter().map(|event| event.before.reference),
                 );
                 if let Some(packet) = self.state.pending_triggers.get_mut(before) {
-                    for event in known {
-                        packet.refer_zone_event(event);
-                    }
+                    packet.refer_zone_events(known);
                     packet.set_event_object(EventObjectView {
                         object,
                         facts: EventObjectFacts::DiscardedManaValue(mana_value),

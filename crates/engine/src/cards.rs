@@ -4881,6 +4881,16 @@ pub enum ExileFollowUp {
     CountPowerAtMost(i32),
 }
 
+/// A named player shuffles even if no cards move. Owners are determined
+/// from the exact legal cards selected for the move.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShuffleLibrary {
+    Controller,
+    Target(u16),
+    Owners,
+}
+
 /// One simultaneous move of the exact surviving targets. Destruction
 /// follows its own replacement rules, including regeneration and shields.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -9092,22 +9102,17 @@ pub enum Instruction {
     },
     /// Search up to the saved actual result of the preceding move instruction.
     SearchTargetPlayerMovedCount(SearchSpec),
-    /// Single-player optional effect, including zero-card searches.
-    /// Record APNAP optional wheel decisions before performing either player's action.
-    BeginOptionalWheel(u16),
-    BeginOptionalShuffleWheel(u16),
-    ShuffleHandAndGraveyardThenDraw(u16),
-    /// Both players shuffle their hands and graveyards first, then draw in turn order.
-    ShuffleHandsAndGraveyardsThenDraw(u16),
-    AskOptionalWheel {
-        first: bool,
-        skip: usize,
+    /// Get both public choices in turn order before either hand moves.
+    /// Shuffle includes the graveyard. Otherwise discard the hand.
+    OptionalWheel {
+        amount: u16,
+        shuffle: bool,
     },
-    RecordOptionalWheel {
-        first: bool,
-        accept: bool,
+    /// Shuffle all selected hands and graveyards first, then draw in turn order.
+    ShuffleHandAndGraveyardThenDraw {
+        players: PlayerSet,
+        amount: u16,
     },
-    ExecuteOptionalWheel,
     /// Freeze the current controlled attacking creatures, then save successful moves.
     ExileAttackingCreatures(PlayerSet),
     ExileAndGainLifeEqualPower,
@@ -9812,41 +9817,31 @@ pub enum Instruction {
     /// Exchange all cards in the controller’s hand and graveyard in one event.
     ExchangeHandAndGraveyard,
     ShuffleYourLibrary,
-    ShuffleGraveyardIntoLibrary,
     /// Each selected player shuffles their graveyard into their library, even if empty.
-    ShuffleGraveyardIntoLibraryFor(PlayerSet),
+    ShuffleGraveyardIntoLibrary(PlayerSet),
     /// Each selected player shuffles their controlled nonlands into their owners’ libraries.
     ShuffleControlledNonlandsIntoOwnersLibraries(PlayerSet),
     /// Shuffle the controller's qualifying graveyard cards and record actual arrivals.
     ShuffleGraveyardIntoLibraryCount {
         excluded_kinds: u16,
     },
-    /// Shuffle the selected player even when the selected card group is empty.
-    ShuffleGraveyardTargetsIntoPlayerLibrary {
-        player_group: u16,
+    ShuffleGraveyardTargets {
+        library: ShuffleLibrary,
         cards_group: u16,
     },
-    /// Shuffle the controller's library even when the selected group is empty.
-    ShuffleGraveyardTargetsIntoControllerLibrary {
-        cards_group: u16,
-    },
-    /// Move up to the chosen exact graveyard cards together, then each
-    /// represented owner shuffles their library once, even if a move is replaced.
-    ShuffleGraveyardTargetsIntoOwnersLibraries {
-        cards_group: u16,
-    },
-    DoubleTargetPower,
     /// Each doubling uses the signed power after all preceding doublings.
-    DoubleTargetPowerTimes(AmountValue),
-    DoubleSourcePower,
-    /// CR 701.10b. Sample both signed characteristics before applying the bonus.
-    DoublePowerAndToughness(Subject),
-    /// Set each subject's turn-duration power and toughness bonus to its signed current power.
-    GrowByOwnPower(Subject),
-    DrawAndProtectCounterCreatures,
-    MultiplyTargetStats {
+    DoublePower {
+        subject: Subject,
+        times: AmountValue,
+    },
+    /// Sample both signed characteristics before applying the bonus.
+    MultiplyStats {
+        subject: Subject,
         factor: u8,
     },
+    /// Give each subject a turn-duration bonus to both stats equal to its signed power.
+    GrowByOwnPower(Subject),
+    DrawAndProtectCounterCreatures,
     /// Return the exact graveyard target, then gain life equal to its resulting toughness.
     ReturnTargetAndGainToughness,
     ReturnArtifactAsRobot,
@@ -10434,6 +10429,17 @@ impl Instruction {
         }
     }
 
+    pub const fn double_power(subject: Subject) -> Self {
+        Self::DoublePower {
+            subject,
+            times: AmountValue::Fixed(1),
+        }
+    }
+
+    pub const fn double_stats(subject: Subject) -> Self {
+        Self::MultiplyStats { subject, factor: 2 }
+    }
+
     pub const EXILE: Self = Self::selected_targets(TargetMove::Exile);
     pub const EXILE_LINKED: Self = Self::selected_targets(TargetMove::ExileLinked);
     pub const RETURN_TO_HAND: Self = Self::selected_targets(TargetMove::Hand);
@@ -10944,7 +10950,7 @@ impl Instruction {
             }
             | Self::Discover(value)
             | Self::DistributeCounters { total: value, .. }
-            | Self::DoubleTargetPowerTimes(value)
+            | Self::DoublePower { times: value, .. }
             | Self::DrainLifeScaled(value)
             | Self::DrawAndLoseLife(value)
             | Self::DrawRemembered(value)
@@ -14621,9 +14627,8 @@ pub enum TriggerCondition {
     LoyaltyAbilityActivatedRemoving(u64),
     /// An opponent committed a loyalty activation.
     OpponentLoyaltyAbilityActivated,
-    CardsLeaveGraveyard,
-    /// One simultaneous departure batch containing a physical card of these kinds.
-    CardsLeaveGraveyardKinds(u16),
+    /// One or more physical cards leave your graveyard together. Zero accepts all kinds.
+    CardsLeaveGraveyard(u16),
     /// One physical-card batch from either battlefield or graveyard to exile.
     CardsExiledFromBattlefieldOrGraveyard,
     /// One or more physical cards entered exile from any zone in the same event.

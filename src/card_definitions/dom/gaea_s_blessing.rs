@@ -11,8 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
         ]),
         &[
-            Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary {
-                player_group: 0,
+            Instruction::ShuffleGraveyardTargets {
+                library: ShuffleLibrary::Target(0),
                 cards_group: 1,
             },
             Instruction::draw(1),
@@ -24,7 +24,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfEntersGraveyardFromLibrary,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ShuffleGraveyardIntoLibrary],
+        program: &[Instruction::ShuffleGraveyardIntoLibrary(
+            PlayerSet::Controller,
+        )],
     }],
     ..CardRules::EMPTY
 };

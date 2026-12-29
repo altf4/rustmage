@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::surveil(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(&TriggerCondition::CardsLeaveGraveyard),
+            condition: TriggerCondition::OncePerTurn(&TriggerCondition::CardsLeaveGraveyard(0)),
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },

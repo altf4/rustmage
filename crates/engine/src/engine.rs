@@ -12868,6 +12868,17 @@ impl Game {
                 let Pending::EffectOptional { skip_to, .. } = self.state.pending else {
                     unreachable!()
                 };
+                if let Some(wheel) = self
+                    .state
+                    .resolving
+                    .as_mut()
+                    .and_then(|r| r.optional_wheel.as_mut())
+                    && wheel.choices[actor.index()].is_none()
+                {
+                    wheel.choices[actor.index()] = Some(accept);
+                    self.try_run_program().map_err(Error::InvalidState)?;
+                    return Ok(());
+                }
                 if self.finish_ward_random_discard(accept) {
                     return Ok(());
                 }

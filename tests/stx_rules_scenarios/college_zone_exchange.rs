@@ -16,7 +16,7 @@ const EXCHANGE: CardRules = CardRules {
 const WATCH: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardsLeaveGraveyard,
+        condition: TriggerCondition::CardsLeaveGraveyard(0),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

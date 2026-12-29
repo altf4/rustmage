@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DoublePowerAndToughness(Subject::Source)],
+        program: &[Instruction::double_stats(Subject::Source)],
     }],
     ..CardRules::EMPTY
 };

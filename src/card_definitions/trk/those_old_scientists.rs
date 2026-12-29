@@ -16,7 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::Any)),
-            program: &[Instruction::ShuffleGraveyardTargetsIntoOwnersLibraries { cards_group: 0 }],
+            program: &[Instruction::ShuffleGraveyardTargets {
+                library: ShuffleLibrary::Owners,
+                cards_group: 0,
+            }],
         },
     ],
     ..CardRules::EMPTY

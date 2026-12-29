@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfWaterbendPaid { skip: 4 },
-            Instruction::ShuffleGraveyardIntoLibrary,
+            Instruction::ShuffleGraveyardIntoLibrary(PlayerSet::Controller),
             Instruction::draw(7),
             Instruction::NoMaximumHandSize,
             Instruction::Skip(1),

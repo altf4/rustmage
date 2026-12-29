@@ -67,7 +67,6 @@ pub(super) struct OptionalWheel {
     pub choices: [Option<bool>; 2],
     pub amount: u16,
     pub next: u8,
-    pub running: bool,
     pub shuffle: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1732,8 +1731,7 @@ impl Game {
                     | TriggerCondition::AbilityActivatedOfPlaneswalkerSubtype(_)
                     | TriggerCondition::LoyaltyAbilityActivatedRemoving(_)
                     | TriggerCondition::OpponentLoyaltyAbilityActivated
-                    | TriggerCondition::CardsLeaveGraveyard
-                    | TriggerCondition::CardsLeaveGraveyardKinds(_)
+                    | TriggerCondition::CardsLeaveGraveyard(_)
                     | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
                     | TriggerCondition::CardsPutIntoExile
                     | TriggerCondition::CreatureCardLeavesYourGraveyard
@@ -6763,13 +6761,7 @@ impl Game {
 
     /// Move chosen hands together, then draw in APNAP order.
     /// Entry replacements and interrupted draws suspend between stages.
-    fn advance_optional_wheel(&mut self) -> bool {
-        let Some(wheel) = self.state.resolving.as_ref().and_then(|r| r.optional_wheel) else {
-            return false;
-        };
-        if !wheel.running {
-            return false;
-        }
+    fn advance_optional_wheel(&mut self, wheel: OptionalWheel) -> bool {
         if wheel.next >= 3 {
             self.state.active_resolution_mut().optional_wheel = None;
             return false;
@@ -6951,8 +6943,35 @@ impl Game {
                 }
                 continue;
             }
-            if self.advance_optional_wheel() {
-                continue;
+            if let Some(wheel) = self.state.active_resolution().optional_wheel {
+                if let Some(player) = [wheel.first, wheel.first.other()]
+                    .into_iter()
+                    .find(|player| wheel.choices[player.index()].is_none())
+                {
+                    // A combined optional discard and draw must be possible.
+                    // An independent shuffle can still be chosen.
+                    if !wheel.shuffle
+                        && (self.draw_amount_prohibited(player, u128::from(wheel.amount))
+                            || (self.hand_count(player) != 0
+                                && self.resolution_discard_or_sacrifice_prohibited(player)))
+                    {
+                        self.state
+                            .active_resolution_mut()
+                            .optional_wheel
+                            .as_mut()
+                            .or_rollback("optional wheel")
+                            .choices[player.index()] = Some(false);
+                        continue;
+                    }
+                    self.state.pending = Pending::EffectOptional {
+                        player,
+                        skip_to: self.state.active_resolution().pc,
+                    };
+                    return Ok(());
+                }
+                if self.advance_optional_wheel(wheel) {
+                    continue;
+                }
             }
             if self.resume_exile_continuation() {
                 continue;
@@ -7161,9 +7180,7 @@ impl Game {
                     | Instruction::BecomeCopy(..)
                     | Instruction::CopyTargetOntoSourceUntilEnd(_)
                     | Instruction::CopyTargetGroupsForIncarnation { .. }
-                    | Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary { .. }
-                    | Instruction::ShuffleGraveyardTargetsIntoControllerLibrary { .. }
-                    | Instruction::ShuffleGraveyardTargetsIntoOwnersLibraries { .. }
+                    | Instruction::ShuffleGraveyardTargets { .. }
                     | Instruction::GainControl {
                         controller: PlayerSet::Targeted,
                         ..
@@ -8543,25 +8560,8 @@ impl Game {
                 Instruction::CopyControlledEquipmentTokensFromTargetUntilEndOfTurn => {
                     self.copy_controlled_equipment_tokens_from_target(&item);
                 }
-                Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary {
-                    player_group,
-                    cards_group,
-                } => {
-                    self.shuffle_graveyard_targets_into_player_library(
-                        &item,
-                        player_group,
-                        cards_group,
-                    );
-                }
-                Instruction::ShuffleGraveyardTargetsIntoControllerLibrary { cards_group } => {
-                    self.shuffle_graveyard_targets_into_library(
-                        &item,
-                        item.controller,
-                        cards_group,
-                    );
-                }
-                Instruction::ShuffleGraveyardTargetsIntoOwnersLibraries { cards_group } => {
-                    self.shuffle_graveyard_targets_into_owners_libraries(&item, cards_group);
+                Instruction::ShuffleGraveyardTargets {library,cards_group} => {
+                    self.shuffle_graveyard_targets(&item,library,cards_group);
                 }
                 Instruction::ShuffleGraveyardIntoLibraryCount { excluded_kinds } => {
                     self.shuffle_graveyard_into_library_count(item.controller, excluded_kinds);
@@ -8593,73 +8593,46 @@ impl Game {
                 Instruction::ShuffleYourLibrary => {
                     self.shuffle_library_cards(item.controller);
                 }
-                Instruction::ShuffleGraveyardIntoLibraryFor(players) => {
+                Instruction::ShuffleGraveyardIntoLibrary(players) => {
                     self.shuffle_owned_zones_into_libraries(
                         self.program_players(players, &item),
                         false,
                     );
                 }
-                Instruction::ShuffleGraveyardIntoLibrary => {
-                    let ids: Vec<_> = self
-                        .state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, o)| {
-                            o.zone == Zone::Graveyard && o.owner == item.controller && o.is_card()
-                        })
-                        .map(|(id, _)| id as CardId)
-                        .collect();
-                    for id in ids {
-                        self.move_object(id, Zone::Library);
-                    }
-                    self.shuffle_library_cards(item.controller);
-                }
-                Instruction::DoubleTargetPowerTimes(count) => {
-                    let times = self.item_amount(count, &item);
-                    for id in self.keyword_subjects(&item, Subject::Targets) {
-                        if !self.is_creature(id) {
-                            continue;
-                        }
-                        for _ in 0..times {
-                            let power = self.stats(id).power;
-                            if power == 0 {
-                                break;
-                            }
-                            let growth = &mut self.state.objects[id as usize].growth;
-                            growth.power = growth
-                                .power
-                                .checked_add(power)
-                                .capacity("power representation exhausted");
-                        }
-                    }
-                }
-                Instruction::DoubleTargetPower
-                | Instruction::DoubleSourcePower
-                | Instruction::DoublePowerAndToughness(_)
-                | Instruction::GrowByOwnPower(_) => {
-                    let subject = match instruction {
-                        Instruction::DoublePowerAndToughness(subject)
-                        | Instruction::GrowByOwnPower(subject) => subject,
-                        Instruction::DoubleSourcePower => Subject::Source,
-                        _ => Subject::Targets,
+                Instruction::DoublePower { subject, .. }
+                | Instruction::MultiplyStats { subject, .. }
+                | Instruction::GrowByOwnPower(subject) => {
+                    let times = match instruction {
+                        Instruction::DoublePower { times, .. } => self.item_amount(times, &item),
+                        _ => 1,
                     };
-                    let affected: Vec<_> = self
-                        .keyword_subjects(&item, subject)
-                        .into_iter()
-                        .filter(|&id| self.is_creature(id))
-                        .map(|id| {
-                            let mut bonus = self.stats(id);
-                            bonus.toughness = match instruction {
-                                Instruction::GrowByOwnPower(_) => bonus.power,
-                                Instruction::DoublePowerAndToughness(_) => bonus.toughness,
-                                _ => 0,
-                            };
-                            (id, bonus)
-                        })
-                        .collect();
-                    for (id, bonus) in affected {
-                        self.state.objects[id as usize].growth += bonus;
+                    let recipients = self.keyword_subjects(&item, subject);
+                    // Freeze signed deltas together. Successive doublings sample
+                    // the new power, including continuous effects, each time.
+                    let mut changes=Vec::new();
+                    for _ in 0..times {
+                        for &id in &recipients {
+                            if !self.is_creature(id) {continue;}
+                            let mut bonus=self.stats(id);
+                            match instruction {
+                                Instruction::MultiplyStats {factor,..} => {
+                                    let extra=i128::from(factor)-1;
+                                    bonus.power=bonus.power.checked_mul(extra).capacity("power multiplication exhausted");
+                                    bonus.toughness=bonus.toughness.checked_mul(extra).capacity("toughness multiplication exhausted");
+                                }
+                                Instruction::GrowByOwnPower(_) => bonus.toughness=bonus.power,
+                                _ => bonus.toughness=0,
+                            }
+                            if bonus.power != 0 || bonus.toughness != 0 {
+                                changes.push((id,bonus));
+                            }
+                        }
+                        if changes.is_empty() {
+                            break;
+                        }
+                        for (id,bonus) in changes.drain(..) {
+                            self.state.objects[id as usize].growth += bonus;
+                        }
                     }
                 }
                 Instruction::DrawAndProtectCounterCreatures => {
@@ -8696,9 +8669,6 @@ impl Game {
                 Instruction::ShuffleTargetIntoLibrary => self.shuffle_target_into_library(&item),
                 Instruction::ShuffleSourceAndTargetIntoLibraries => {
                     self.shuffle_source_and_target_into_libraries(&item)
-                }
-                Instruction::MultiplyTargetStats { factor } => {
-                    self.multiply_target_stats(&item, factor)
                 }
                 Instruction::OwnerLibrary => {
                     if self.start_target_library(&item, false) {
@@ -9703,91 +9673,27 @@ impl Game {
                 Instruction::ExileAttackingCreatures(players) => {
                     self.exile_attacking_creatures(players, &item)
                 }
-                Instruction::ShuffleHandAndGraveyardThenDraw(amount)
-                | Instruction::ShuffleHandsAndGraveyardsThenDraw(amount) => {
-                    let (first, choices) = if matches!(
-                        instruction,
-                        Instruction::ShuffleHandsAndGraveyardsThenDraw(_)
-                    ) {
-                        (self.state.active, [Some(true); 2])
-                    } else {
-                        let mut choices = [Some(false); 2];
-                        choices[item.controller.index()] = Some(true);
-                        (item.controller, choices)
-                    };
-                    self.state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .optional_wheel = Some(OptionalWheel {
-                        first,
-                        choices,
-                        amount,
-                        next: 0,
-                        running: true,
-                        shuffle: true,
-                    });
-                }
-                Instruction::BeginOptionalWheel(amount)
-                | Instruction::BeginOptionalShuffleWheel(amount) => {
-                    self.state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .optional_wheel = Some(OptionalWheel {
+                Instruction::OptionalWheel{amount,shuffle} => {
+                    self.state.active_resolution_mut().optional_wheel = Some(OptionalWheel {
                         first: self.state.active,
                         choices: [None; 2],
                         amount,
                         next: 0,
-                        running: false,
-                        shuffle: matches!(instruction, Instruction::BeginOptionalShuffleWheel(_)),
+                        shuffle,
                     });
                 }
-                Instruction::AskOptionalWheel { first, skip } => {
-                    let wheel = resolution.optional_wheel.ok_or("optional wheel")?;
-                    let player = if first {
-                        wheel.first
-                    } else {
-                        wheel.first.other()
-                    };
-                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
-                    assert!(skip_to <= resolution.program.len());
-                    if !wheel.shuffle
-                        && (self.draw_amount_prohibited(player, u128::from(wheel.amount))
-                            || (self.hand_count(player) != 0
-                                && self.resolution_discard_or_sacrifice_prohibited(player)))
-                    {
-                        self.state.active_resolution_mut().pc = skip_to;
-                    } else {
-                        self.state.pending = Pending::EffectOptional { player, skip_to };
-                        return Ok(());
+                Instruction::ShuffleHandAndGraveyardThenDraw{players,amount} => {
+                    let mut choices=[Some(false);2];
+                    for player in self.program_players(players,&item) {
+                        choices[player.index()]=Some(true);
                     }
-                }
-                Instruction::RecordOptionalWheel { first, accept } => {
-                    let wheel = self
-                        .state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .optional_wheel
-                        .as_mut()
-                        .ok_or("optional wheel")?;
-                    let player = if first {
-                        wheel.first
-                    } else {
-                        wheel.first.other()
-                    };
-                    wheel.choices[player.index()] = Some(accept);
-                }
-                Instruction::ExecuteOptionalWheel => {
-                    self.state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .optional_wheel
-                        .as_mut()
-                        .ok_or("optional wheel")?
-                        .running = true;
+                    self.state.active_resolution_mut().optional_wheel = Some(OptionalWheel {
+                        first: self.state.active,
+                        choices,
+                        amount,
+                        next: 0,
+                        shuffle: true,
+                    });
                 }
                 Instruction::ExileRememberToughness => {
                     let target = item

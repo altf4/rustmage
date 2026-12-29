@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YouAttack,
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::DoubleTargetPower],
+        program: &[Instruction::double_power(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

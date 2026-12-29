@@ -18,7 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ..ObjectTarget::YOUR_GRAVEYARD
                     }),
                 ),
-                program: &[Instruction::ShuffleGraveyardTargetsIntoControllerLibrary {
+                program: &[Instruction::ShuffleGraveyardTargets {
+                    library: ShuffleLibrary::Controller,
                     cards_group: 0,
                 }],
             },

@@ -2,7 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::up_to(3, TargetRule::graveyard(0, TargetRelation::Any)),
         &[
-            Instruction::ShuffleGraveyardTargetsIntoOwnersLibraries { cards_group: 0 },
+            Instruction::ShuffleGraveyardTargets {
+                library: ShuffleLibrary::Owners,
+                cards_group: 0,
+            },
             Instruction::gain_life(2),
         ],
     ),

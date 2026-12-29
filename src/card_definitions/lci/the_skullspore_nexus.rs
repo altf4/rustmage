@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::DoubleTargetPower],
+        program: &[Instruction::double_power(Subject::Targets)],
         sorcery: false,
         once_per_turn: false,
     }],

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::SelectGroup(0),
-            Instruction::MultiplyTargetStats { factor: 2 },
+            Instruction::double_stats(Subject::Targets),
             Instruction::Fight {
                 source: 0,
                 recipient: 1,

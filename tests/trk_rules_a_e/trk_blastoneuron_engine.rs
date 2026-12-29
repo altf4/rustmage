@@ -25,7 +25,7 @@ const EXILE_COPY: CardRules = CardRules {
 const LEAVE_WITNESS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardsLeaveGraveyard,
+        condition: TriggerCondition::CardsLeaveGraveyard(0),
         targets: TargetPlan::NONE,
         program: &[Instruction::LoseOpponentGainSame(AmountValue::Fixed(1))],
     }],

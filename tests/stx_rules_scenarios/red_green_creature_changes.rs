@@ -7,7 +7,10 @@ use rustmage_core::{cards::*, engine::*};
 const GROW: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::DoubleTargetPowerTimes(AmountValue::ChosenX)],
+        &[Instruction::DoublePower {
+            subject: Subject::Targets,
+            times: AmountValue::ChosenX,
+        }],
     ),
     extras: &CardExtras {
         x_symbols: 1,

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::YouAttack,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DoubleSourcePower],
+        program: &[Instruction::double_power(Subject::Source)],
     }],
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,

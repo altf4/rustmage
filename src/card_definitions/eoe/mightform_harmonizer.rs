@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LANDFALL,
         targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::DoubleTargetPower],
+        program: &[Instruction::double_power(Subject::Targets)],
     }],
     extras: &CardExtras {
         warp_cost: Some(ManaCost {

@@ -18,7 +18,7 @@ const ABILITYLESS: CardRules = CardRules {
 const GRAVE_DEPARTURE_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardsLeaveGraveyardKinds(1 | 16),
+        condition: TriggerCondition::CardsLeaveGraveyard(1 | 16),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

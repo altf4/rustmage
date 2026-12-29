@@ -11,7 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ShuffleGraveyardIntoLibrary],
+        program: &[Instruction::ShuffleGraveyardIntoLibrary(
+            PlayerSet::Controller,
+        )],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cycling: false,

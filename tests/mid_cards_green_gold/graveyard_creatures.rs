@@ -64,6 +64,32 @@ fn sprout_mills_a_third_creature_and_hulk_exiles_only_the_chosen_card_before_gro
     assert_eq!(g.object_view(forest).zone, Zone::Graveyard);
 }
 
+#[test]
+fn willow_geist_sees_one_graveyard_shuffle_even_when_several_cards_leave() {
+    let p = Player::P0;
+    for name in ["Feldon's Cane", "Enhanced Surveillance", "Clear the Mind"] {
+        let mut g = scenario(p);
+        let geist = put(&mut g, p, "Willow Geist", Zone::Battlefield);
+        let cards = ["Bear Cub", "Opt", "Island"].map(|card| put(&mut g, p, card, Zone::Graveyard));
+        let other = put(&mut g, p.other(), "Forest", Zone::Graveyard);
+        if name == "Clear the Mind" {
+            cast_card(&mut g, name, Some(Target::Player(p)));
+        } else {
+            let source = put(&mut g, p, name, Zone::Battlefield);
+            activate(&mut g, source, 0);
+        }
+        finish(&mut g);
+        for id in cards {
+            assert!(
+                matches!(g.object_view(id).zone, Zone::Library | Zone::Hand),
+                "{name}"
+            );
+        }
+        assert_eq!(g.object_view(other).zone, Zone::Graveyard);
+        assert_eq!(g.counter_count(geist, CounterKind::PlusOne), 1, "{name}");
+    }
+}
+
 // MID 207,212,226
 #[test]
 fn grave_departures_pump_willow_and_deaths_produce_ghoul_entry_counters_before_tribal_bonuses() {

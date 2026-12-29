@@ -33,7 +33,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::up_to(5, TargetRule::in_your_graveyard(0)),
-            program: &[Instruction::ShuffleGraveyardTargetsIntoControllerLibrary {
+            program: &[Instruction::ShuffleGraveyardTargets {
+                library: ShuffleLibrary::Controller,
                 cards_group: 0,
             }],
             ..ABILITY

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Double target creature's power and toughness until end of turn.",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::MultiplyTargetStats { factor: 2 }],
+            program: &[Instruction::double_stats(Subject::Targets)],
         },
         SpellMode {
             text: "Target creature you control fights target creature an opponent controls.",
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(TargetRule::OPPOSING_CREATURE),
             ]),
             program: &[
-                Instruction::MultiplyTargetStats { factor: 2 },
+                Instruction::double_stats(Subject::Targets),
                 Instruction::SelectGroup(1),
                 Instruction::Fight {
                     source: 1,

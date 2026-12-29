@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::YourTurn,
-            event: &TriggerCondition::CardsLeaveGraveyard,
+            event: &TriggerCondition::CardsLeaveGraveyard(0),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5302), 1)],

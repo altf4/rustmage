@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksBattle,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DoubleSourcePower],
+        program: &[Instruction::double_power(Subject::Source)],
     }],
     ..CardRules::EMPTY
 };

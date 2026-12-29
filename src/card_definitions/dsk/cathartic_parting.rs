@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::ShuffleTargetIntoLibrary,
             Instruction::may(1),
-            Instruction::ShuffleGraveyardTargetsIntoControllerLibrary { cards_group: 1 },
+            Instruction::ShuffleGraveyardTargets {
+                library: ShuffleLibrary::Controller,
+                cards_group: 1,
+            },
         ],
     ),
     ..CardRules::EMPTY

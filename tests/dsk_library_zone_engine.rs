@@ -80,7 +80,10 @@ const SHUFFLE: CardRules = CardRules {
         &[
             Instruction::ShuffleTargetIntoLibrary,
             Instruction::may(1),
-            Instruction::ShuffleGraveyardTargetsIntoControllerLibrary { cards_group: 1 },
+            Instruction::ShuffleGraveyardTargets {
+                library: ShuffleLibrary::Controller,
+                cards_group: 1,
+            },
         ],
     ),
     ..CardRules::EMPTY
@@ -89,7 +92,7 @@ const SHUFFLE: CardRules = CardRules {
 const GRAVEYARD_DEPARTURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardsLeaveGraveyard,
+        condition: TriggerCondition::CardsLeaveGraveyard(0),
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
     }],

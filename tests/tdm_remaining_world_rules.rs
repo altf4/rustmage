@@ -99,8 +99,8 @@ const RITE: CardRules = CardRules {
         &[
             Instruction::SelectGroup(0),
             Instruction::RETURN_TO_HAND,
-            Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary {
-                player_group: 1,
+            Instruction::ShuffleGraveyardTargets {
+                library: ShuffleLibrary::Target(1),
                 cards_group: 2,
             },
             Instruction::ExileResolvingSpell,
@@ -2760,7 +2760,7 @@ fn source_world_completion_simultaneous_deaths_refer_to_all_matching_old_and_pub
 #[test]
 fn source_world_completion_graveyard_departure_batches_retain_only_matching_owner_and_kind() {
     const OBS: CardRules =
-        event_observer(&[event_trigger(TriggerCondition::CardsLeaveGraveyardKinds(1))]);
+        event_observer(&[event_trigger(TriggerCondition::CardsLeaveGraveyard(1))]);
     let _scope = fixture_rules::activate(&[(card("Opt"), &NWF), (card("Bear Cub"), &OBS)]);
     let p = Player::P0;
     let mut g = scenario(p);

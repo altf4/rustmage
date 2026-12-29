@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ReturnOwnedGraveyardPermanentsOfKinds(2),
-                Instruction::ShuffleGraveyardIntoLibrary,
+                Instruction::ShuffleGraveyardIntoLibrary(PlayerSet::Controller),
             ],
         },
     ],

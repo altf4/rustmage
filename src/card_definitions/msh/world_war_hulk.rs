@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(OWN_CREATURE),
             program: &[
-                Instruction::MultiplyTargetStats { factor: 2 },
+                Instruction::double_stats(Subject::Targets),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::TRAMPLE,

@@ -12,8 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ),
         ]),
-        program: &[Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary {
-            player_group: 0,
+        program: &[Instruction::ShuffleGraveyardTargets {
+            library: ShuffleLibrary::Target(0),
             cards_group: 1,
         }],
     }],

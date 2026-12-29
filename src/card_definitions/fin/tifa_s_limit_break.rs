@@ -8,12 +8,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Meteor Strikes — {2} — Double target creature's power and toughness until end of turn.",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::MultiplyTargetStats { factor: 2 }],
+            program: &[Instruction::double_stats(Subject::Targets)],
         },
         SpellMode {
             text: "Final Heaven — {6}{G} — Triple target creature's power and toughness until end of turn.",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::MultiplyTargetStats { factor: 3 }],
+            program: &[Instruction::MultiplyStats {
+                subject: Subject::Targets,
+                factor: 3,
+            }],
         },
     ]),
     triggers: &[],

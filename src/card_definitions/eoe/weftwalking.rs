@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCast,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ShuffleHandAndGraveyardThenDraw(7)],
+        program: &[Instruction::ShuffleHandAndGraveyardThenDraw {
+            players: PlayerSet::Controller,
+            amount: 7,
+        }],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

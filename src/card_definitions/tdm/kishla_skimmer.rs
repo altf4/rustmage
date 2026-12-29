@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::When {
             guard: StepGuard::YourTurn,
-            event: &TriggerCondition::CardsLeaveGraveyard,
+            event: &TriggerCondition::CardsLeaveGraveyard(0),
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],

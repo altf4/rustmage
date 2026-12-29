@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::CardsLeaveGraveyardKinds(17),
+            condition: TriggerCondition::CardsLeaveGraveyard(17),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],
         },

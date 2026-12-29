@@ -2,7 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ShuffleHandsAndGraveyardsThenDraw(7),
+            Instruction::ShuffleHandAndGraveyardThenDraw {
+                players: PlayerSet::Each,
+                amount: 7,
+            },
             Instruction::ExileResolvingSpell,
             Instruction::IfCastDuringYourMainPhase { skip: 1 },
             Instruction::PutHandFilteredUpTo {

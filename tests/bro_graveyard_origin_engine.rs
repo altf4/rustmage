@@ -20,7 +20,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::YourTurn,
-            event: &TriggerCondition::CardsLeaveGraveyardKinds(1 | 16),
+            event: &TriggerCondition::CardsLeaveGraveyard(1 | 16),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],

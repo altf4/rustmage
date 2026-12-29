@@ -11,8 +11,8 @@ const GRAVEYARD: TargetSpec = TargetSpec::up_to(
 );
 const SECOND: Instruction = Instruction::SelectGroup(1);
 const COUNTERS: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2);
-const SHUFFLE: Instruction = Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary {
-    player_group: 1,
+const SHUFFLE: Instruction = Instruction::ShuffleGraveyardTargets {
+    library: ShuffleLibrary::Target(1),
     cards_group: 2,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {

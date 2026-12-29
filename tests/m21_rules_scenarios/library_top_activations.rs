@@ -322,7 +322,9 @@ fn below_top_placement_preserves_the_exact_used_exhaust_ability() {
 const SHUFFLE_GRAVEYARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ShuffleGraveyardIntoLibrary],
+        &[Instruction::ShuffleGraveyardIntoLibrary(
+            PlayerSet::Controller,
+        )],
     ),
     ..CardRules::EMPTY
 };

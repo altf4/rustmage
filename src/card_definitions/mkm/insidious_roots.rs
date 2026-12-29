@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardsLeaveGraveyardKinds(1),
+        condition: TriggerCondition::CardsLeaveGraveyard(1),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::create_tokens(Card(5682), 1),

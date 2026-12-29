@@ -37,7 +37,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ShuffleHandAndGraveyardThenDraw(7),
+                Instruction::ShuffleHandAndGraveyardThenDraw {
+                    players: PlayerSet::Controller,
+                    amount: 7,
+                },
                 Instruction::ExileBattlefieldSource,
             ],
         },

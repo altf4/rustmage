@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::EXILE],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CardsLeaveGraveyard,
+            condition: TriggerCondition::CardsLeaveGraveyard(0),
             targets: TargetPlan::NONE,
             program: &[Instruction::create_tapped_tokens(Card(6012), 1)],
         },

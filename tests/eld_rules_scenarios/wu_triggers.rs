@@ -110,7 +110,7 @@ const GRAVE_OBSERVER: CardRules = CardRules {
             program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CardsLeaveGraveyard,
+            condition: TriggerCondition::CardsLeaveGraveyard(0),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(2)],
         },

@@ -23,7 +23,7 @@ const DOUBLE_ON_LANDFALL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LANDFALL,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DoubleSourcePower],
+        program: &[Instruction::double_power(Subject::Source)],
     }],
     ..CardRules::EMPTY
 };
