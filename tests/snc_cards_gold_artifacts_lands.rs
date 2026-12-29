@@ -529,7 +529,18 @@ fn scuttling_butler_rechecks_both_permanents_and_bookcase_grants_evasion() {
     pay(&mut game);
     settle(&mut game);
     assert!(game.object_view(bookcase).tapped);
-    assert!(!game.keywords(butler).contains(Keywords::CANT_BE_BLOCKED));
+    assert!(game.keywords(butler).contains(Keywords::CANT_BE_BLOCKED));
+    for observer in [p, p.other()] {
+        assert!(game.observe(observer).keyword_effects.iter().any(|row| {
+            row.recipient == game.object_ref(butler)
+                && row.origin
+                    == (KeywordEffectOrigin::Resolution {
+                        source: game.object_ref(bookcase),
+                    })
+                && row.keywords == Keywords::NONE
+                && row.rules == Keywords::CANT_BE_BLOCKED
+        }));
+    }
     assert!(!game.can_block_pair(blocker, butler));
     let mut blanked = game.clone();
     let spell = put(&mut blanked, p, "Mercurial Transformation", Zone::Hand);

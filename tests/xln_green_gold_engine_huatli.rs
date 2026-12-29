@@ -209,11 +209,12 @@ fn wide_divided_loyalty_checks_exact_membership_once_per_target_and_hit() {
         }
         let locked: Vec<_> = game
             .observe(player)
-            .source_linked_effects
-            .unwrap()
+            .keyword_effects
             .into_iter()
             .filter(|row| {
-                row.source == source && row.kind == SourceLinkedEffectKind::BlockLockUntilCleanup
+                row.origin == (KeywordEffectOrigin::Resolution { source })
+                    && row.keywords == Keywords::NONE
+                    && row.rules == Keywords::CANT_BLOCK
             })
             .map(|row| row.recipient)
             .collect();

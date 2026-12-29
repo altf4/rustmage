@@ -40,10 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtMost(2),
         }),
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Targets,
-            keywords: Keywords::CANT_BE_BLOCKED,
-        }],
+        program: &[Instruction::cannot_be_blocked(Subject::Targets)],
         sorcery: false,
         once_per_turn: false,
     }],

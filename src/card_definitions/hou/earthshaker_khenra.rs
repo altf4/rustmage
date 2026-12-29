@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtMostSourcePower,
         }),
-        program: &[Instruction::PreventTargetsBlockingThisTurn],
+        program: &[Instruction::prevent_blocking(Subject::Targets)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,

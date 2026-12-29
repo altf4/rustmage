@@ -557,7 +557,7 @@ fn entry_triggers_modify_one_creature_until_cleanup() {
         ("Soaring Seacliff", U, (2, 2), Keywords::FLYING),
         ("Teetering Peaks", R, (4, 2), Keywords::NONE),
         ("Turntimber Grove", G, (3, 3), Keywords::NONE),
-        ("Smoldering Spires", R, (2, 2), Keywords::NONE),
+        ("Smoldering Spires", R, (2, 2), Keywords::CANT_BLOCK),
     ] {
         let mut g = scenario(P);
         let attacker = put(&mut g, P, "Bear Cub", Zone::Battlefield);

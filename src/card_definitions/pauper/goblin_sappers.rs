@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[
-                Instruction::CannotBeBlockedThisTurn(Subject::Targets),
+                Instruction::cannot_be_blocked(Subject::Targets),
                 Instruction::ScheduleEndCombatWithTargets {
                     ability: 0,
                     include_source: true,
@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[
-                Instruction::CannotBeBlockedThisTurn(Subject::Targets),
+                Instruction::cannot_be_blocked(Subject::Targets),
                 Instruction::ScheduleEndCombatWithTargets {
                     ability: 0,
                     include_source: false,

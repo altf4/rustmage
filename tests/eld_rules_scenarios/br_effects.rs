@@ -183,7 +183,7 @@ fn wall_destruction_only_hits_live_matching_targets_and_preserves_the_prior_bloc
                 rule: TargetRule::Any,
             }),
             &[
-                Instruction::PreventTargetsBlockingThisTurn,
+                Instruction::prevent_blocking(Subject::Targets),
                 Instruction::DestroyTargetsWithSubtype("Wall"),
             ],
         ),

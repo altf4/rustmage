@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::PreventTargetsBlockingThisTurn],
+            program: &[Instruction::prevent_blocking(Subject::Targets)],
             once_per_turn: false,
             sorcery: false,
             cycling: false,

@@ -26,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::CREATURE)]),
                         program: &[
                             Instruction::SelectGroup(0),
-                            Instruction::GrantKeywords {
-                                subject: Subject::Targets,
-                                keywords: Keywords::CANT_BLOCK,
-                            },
+                            Instruction::prevent_blocking(Subject::Targets),
                         ],
                     },
                     SpellMode {
@@ -45,10 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ]),
                         program: &[
                             Instruction::SelectGroup(0),
-                            Instruction::GrantKeywords {
-                                subject: Subject::Targets,
-                                keywords: Keywords::CANT_BLOCK,
-                            },
+                            Instruction::prevent_blocking(Subject::Targets),
                             Instruction::SelectGroup(1),
                             Instruction::damage(2),
                         ],
@@ -63,10 +57,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::CREATURE)]),
                         program: &[
                             Instruction::SelectGroup(0),
-                            Instruction::GrantKeywords {
-                                subject: Subject::Targets,
-                                keywords: Keywords::CANT_BLOCK,
-                            },
+                            Instruction::prevent_blocking(Subject::Targets),
                             Instruction::discard(1),
                             Instruction::draw(1),
                         ],
@@ -89,10 +80,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ]),
                         program: &[
                             Instruction::SelectGroup(0),
-                            Instruction::GrantKeywords {
-                                subject: Subject::Targets,
-                                keywords: Keywords::CANT_BLOCK,
-                            },
+                            Instruction::prevent_blocking(Subject::Targets),
                             Instruction::SelectGroup(1),
                             Instruction::damage(2),
                             Instruction::discard(1),

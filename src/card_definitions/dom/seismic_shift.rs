@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Destroy,
             Instruction::SelectGroup(1),
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BLOCK,
-            },
+            Instruction::prevent_blocking(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::grow(Subject::Source, -2, 0),
-            Instruction::CannotBeBlockedThisTurn(Subject::Source),
+            Instruction::cannot_be_blocked(Subject::Source),
         ],
         once_per_turn: false,
         sorcery: false,

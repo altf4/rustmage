@@ -119,11 +119,10 @@ pub struct BlockerSubtypeProhibitionView {
     pub attacker: ObjectRef,
     pub subtype: &'static str,
 }
-/// Independent until-cleanup restrictions on blocking this exact attacker.
+/// Subtypes required to block this exact attacker until cleanup.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct BlockerRestrictionView {
     pub attacker: ObjectRef,
-    pub unblockable: bool,
     pub required_subtypes: Vec<&'static str>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -829,11 +828,11 @@ impl Game {
         }
     }
 
-    pub(super) fn restrict_blocks_of_subjects(
+    pub(super) fn require_blocker_subtype(
         &mut self,
         item: &SpellView,
         subject: Subject,
-        required_subtype: Option<&'static str>,
+        subtype: &'static str,
     ) {
         let recipients = self.keyword_subjects(item, subject);
         for id in recipients {
@@ -857,18 +856,12 @@ impl Game {
             {
                 *row = Some(BlockerRestrictionView {
                     attacker,
-                    unblockable: false,
                     required_subtypes: Vec::new(),
                 });
             }
             let row = row.as_mut().or_rollback("blocker restriction");
-            if let Some(subtype) = required_subtype {
-                if !row.unblockable && !row.required_subtypes.contains(&subtype) {
-                    row.required_subtypes.push(subtype);
-                }
-            } else {
-                row.unblockable = true;
-                row.required_subtypes.clear();
+            if !row.required_subtypes.contains(&subtype) {
+                row.required_subtypes.push(subtype);
             }
         }
     }

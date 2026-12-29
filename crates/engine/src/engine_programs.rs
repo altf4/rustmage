@@ -15429,11 +15429,8 @@ impl Game {
                 Instruction::ProhibitBlocksThisCombat(subject) => {
                     self.prohibit_subject_blocks_this_combat(&item, subject);
                 }
-                Instruction::CannotBeBlockedThisTurn(subject) => {
-                    self.restrict_blocks_of_subjects(&item, subject, None);
-                }
                 Instruction::OnlyBlockedBySubtypeThisTurn { subject, subtype } => {
-                    self.restrict_blocks_of_subjects(&item, subject, Some(subtype));
+                    self.require_blocker_subtype(&item, subject, subtype);
                 }
                 Instruction::ControlledCreaturesCannotBeBlockedThisTurn(players) => {
                     self.restrict_blocks_of_controlled_creatures(&item, players);
@@ -21768,12 +21765,6 @@ impl Game {
                     self.resolve_source_linked_effect(
                         &item,
                         SourceLinkedEffectKind::CombatLockUntilCleanup,
-                    );
-                }
-                Instruction::PreventTargetsBlockingThisTurn => {
-                    self.resolve_source_linked_effect(
-                        &item,
-                        SourceLinkedEffectKind::BlockLockUntilCleanup,
                     );
                 }
                 Instruction::OwnersGainControlOfOwnedPermanents

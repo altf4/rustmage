@@ -14,10 +14,7 @@ const CREATURE: TargetRule = TargetRule::CREATURE;
 const PLAYER: TargetRule = TargetRule::PLAYER;
 const UNLESS_TWO: Instruction = Instruction::counter_unless_pay(CounterSubject::Targets, 2);
 const BOUNCE: Instruction = Instruction::ReturnToHand;
-const UNBLOCK: Instruction = Instruction::GrantKeywords {
-    subject: Subject::Targets,
-    keywords: Keywords::CANT_BE_BLOCKED,
-};
+const UNBLOCK: Instruction = Instruction::cannot_be_blocked(Subject::Targets);
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2));
 const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2));
 pub(in crate::cards) const RULES: CardRules = CardRules {

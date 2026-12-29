@@ -32,10 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
             program: &[
-                Instruction::GrantKeywords {
-                    subject: Subject::Targets,
-                    keywords: Keywords::CANT_BE_BLOCKED,
-                },
+                Instruction::cannot_be_blocked(Subject::Targets),
                 Instruction::DelayTargetEvent {
                     event: DelayedTargetEvent::DealsDamage,
                     ability: 1,

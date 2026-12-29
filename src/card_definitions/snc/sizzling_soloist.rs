@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: one(TargetRule::OPPOSING_CREATURE),
         program: &[
-            Instruction::PreventTargetsBlockingThisTurn,
+            Instruction::prevent_blocking(Subject::Targets),
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
             Instruction::RequireTargetsAttackNextControllerCombat,
         ],

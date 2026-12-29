@@ -7,10 +7,7 @@ const DELAYED_RETURN: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::YOUR_CREATURE),
         &[
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            },
+            Instruction::cannot_be_blocked(Subject::Targets),
             Instruction::DelayTargetEvent {
                 event: DelayedTargetEvent::DealsDamage,
                 ability: 0,

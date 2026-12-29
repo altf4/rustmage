@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::EquippedAttacks,
         targets: TargetPlan::up_to(1, TargetRule::CREATURE),
         program: &[
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            },
+            Instruction::cannot_be_blocked(Subject::Targets),
             Instruction::SetBaseStats {
                 subject: Subject::Targets,
                 power: Some(1),

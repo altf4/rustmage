@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrantKeywords {
-                subject: Subject::Source,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            }],
+            program: &[Instruction::cannot_be_blocked(Subject::Source)],
         },
     ],
     ..CardRules::EMPTY

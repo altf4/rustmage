@@ -318,7 +318,7 @@ fn self_only_activated_combat_bonuses_expire_this_turn() {
             (4, 6),
             (4, 6),
             Keywords::NONE,
-            Keywords::NONE,
+            Keywords::CANT_BE_BLOCKED,
         ),
         (
             "Metropolis Sprite",
@@ -348,6 +348,11 @@ fn self_only_activated_combat_bonuses_expire_this_turn() {
         assert_eq!(stats(&game, creature), expected, "{name}");
         assert_eq!(game.keywords(creature), existing.union(gain), "{name}");
         if name == "Frilled Sea Serpent" {
+            assert!(game.observe(player).keyword_effects.iter().any(|effect| {
+                effect.recipient == game.object_ref(creature)
+                    && effect.keywords == Keywords::NONE
+                    && effect.rules == Keywords::CANT_BE_BLOCKED
+            }));
             assert!(!game.can_block_pair(blocker, creature));
         }
         game.state.step = Step::End;

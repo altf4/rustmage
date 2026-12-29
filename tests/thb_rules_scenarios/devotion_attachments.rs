@@ -19,10 +19,7 @@ const WINGS: CardRules = CardRules {
         cycling: false,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GrantKeywords {
-                subject: Subject::Attached,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            },
+            Instruction::cannot_be_blocked(Subject::Attached),
             Instruction::SacrificeAttachedAtNextEndStep,
         ],
     }],

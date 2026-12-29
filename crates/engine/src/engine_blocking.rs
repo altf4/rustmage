@@ -441,15 +441,6 @@ impl Game {
                     .is_none_or(|ceiling| {
                         self.stats(id).power > i128::try_from(ceiling).unwrap_or(i128::MAX)
                     })
-                && {
-                    let keywords = self.keywords(id);
-                    !keywords.intersects(Keywords::CANT_BLOCK.union(Keywords::DECAYED))
-                        && !rules
-                            .and_then(|rules| rules.blocker_keywords_prohibited_this_turn)
-                            .is_some_and(|prohibited| keywords.intersects(prohibited))
-                        && (!rules.is_some_and(|rules| rules.nonflying_cannot_block_this_turn)
-                            || keywords.contains(Keywords::FLYING))
-                }
                 && !self.combat_restricted(id, false)
         })
     }
@@ -612,11 +603,10 @@ impl Game {
                     .and_then(Option::as_ref)
                     .is_some_and(|row| {
                         row.attacker == self.object_ref(attacker)
-                            && (row.unblockable
-                                || row
-                                    .required_subtypes
-                                    .iter()
-                                    .any(|subtype| !self.has_subtype(blocker, subtype)))
+                            && row
+                                .required_subtypes
+                                .iter()
+                                .any(|subtype| !self.has_subtype(blocker, subtype))
                     })
         })
     }

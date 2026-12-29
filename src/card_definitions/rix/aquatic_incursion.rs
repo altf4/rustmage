@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &object(0),
             predicate: &TargetPredicate::Subtype("Merfolk"),
         }),
-        program: &[Instruction::CannotBeBlockedThisTurn(Subject::Targets)],
+        program: &[Instruction::cannot_be_blocked(Subject::Targets)],
         ..ABILITY
     }],
     ..CardRules::EMPTY

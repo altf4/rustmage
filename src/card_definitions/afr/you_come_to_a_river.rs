@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::grow(Subject::Targets, 1, 0),
-                Instruction::GrantKeywords {
-                    subject: Subject::Targets,
-                    keywords: Keywords::CANT_BE_BLOCKED,
-                },
+                Instruction::cannot_be_blocked(Subject::Targets),
             ],
         },
     ]),

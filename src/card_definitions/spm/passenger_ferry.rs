@@ -24,10 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 predicate: &TargetPredicate::OtherThanSource,
             }),
-            program: &[Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            }],
+            program: &[Instruction::cannot_be_blocked(Subject::Targets)],
         },
     ],
     activated: &[ActivatedAbility {

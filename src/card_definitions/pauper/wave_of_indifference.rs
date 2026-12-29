@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
         &[
             Instruction::TargetsExactlyX,
-            Instruction::PreventTargetsBlockingThisTurn,
+            Instruction::prevent_blocking(Subject::Targets),
         ],
     ),
     extras: &CardExtras {

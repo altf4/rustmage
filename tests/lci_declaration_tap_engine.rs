@@ -149,10 +149,7 @@ fn each_declared_pirate_reserves_a_separate_unused_mode() {
         SpellMode {
             text: "Target creature can't block this turn",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-            program: &[Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BLOCK,
-            }],
+            program: &[Instruction::prevent_blocking(Subject::Targets)],
         },
         SpellMode {
             text: "Draw a card",

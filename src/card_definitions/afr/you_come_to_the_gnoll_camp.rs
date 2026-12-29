@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Intimidate Them",
             targets: TargetPlan::up_to(2, TargetRule::CREATURE),
-            program: &[Instruction::PreventTargetsBlockingThisTurn],
+            program: &[Instruction::prevent_blocking(Subject::Targets)],
         },
         SpellMode {
             text: "Fend Them Off",

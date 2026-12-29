@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(merfolk(1, true)),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::CannotBeBlockedThisTurn(Subject::Source)],
+            program: &[Instruction::cannot_be_blocked(Subject::Source)],
             ..ABILITY
         },
         ActivatedAbility {

@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Targets,
-            keywords: Keywords::CANT_BLOCK,
-        }],
+        program: &[Instruction::prevent_blocking(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

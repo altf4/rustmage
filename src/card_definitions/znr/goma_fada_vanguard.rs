@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::OPPOSING_CREATURE,
             predicate: &TargetPredicate::PowerAtMostStat(WARRIORS),
         }),
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Targets,
-            keywords: Keywords::CANT_BLOCK,
-        }],
+        program: &[Instruction::prevent_blocking(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

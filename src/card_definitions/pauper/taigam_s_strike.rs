@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[
             Instruction::grow(Subject::Targets, 2, 0),
-            Instruction::CannotBeBlockedThisTurn(Subject::Targets),
+            Instruction::cannot_be_blocked(Subject::Targets),
         ],
     ),
     keywords: Keywords::REBOUND,

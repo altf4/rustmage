@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: one(TargetRule::OPPOSING_CREATURE),
-            program: &[Instruction::PreventTargetsBlockingThisTurn],
+            program: &[Instruction::prevent_blocking(Subject::Targets)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),

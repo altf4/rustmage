@@ -22,10 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Targets,
-            keywords: Keywords::CANT_BLOCK,
-        }],
+        program: &[Instruction::prevent_blocking(Subject::Targets)],
         sorcery: false,
         once_per_turn: false,
     }],

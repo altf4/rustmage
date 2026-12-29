@@ -274,6 +274,28 @@ impl Game {
             state.continue_stack_characteristics(before, after, destination);
         }
     }
+    pub(super) fn prevent_damaged_creatures_blocking(&mut self, item: &SpellView) {
+        let Some(source) = item.source else { return };
+        let recipients = self
+            .state
+            .resolving
+            .as_mut()
+            .and_then(|resolution| resolution.facts.as_mut())
+            .and_then(|facts| facts.damage.as_mut())
+            .and_then(|damage| damage.permanents.take())
+            .unwrap_or_default();
+        let recipients = recipients
+            .into_iter()
+            .filter(|object| {
+                self.object_ref(object.card) == *object
+                    && self.on_battlefield(object.card)
+                    && self.is_creature(object.card)
+            })
+            .map(|object| object.card)
+            .collect::<Vec<_>>();
+        self.grant_keyword_effects(&recipients, source.object, Keywords::CANT_BLOCK);
+    }
+
     pub(super) fn grant_keyword_effects(
         &mut self,
         ids: &[CardId],

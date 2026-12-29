@@ -1,6 +1,36 @@
 use std::process::Command;
 
 #[test]
+fn smoke_policy_distinguishes_cannot_block_from_cannot_be_blocked() {
+    use crate::support::{act, put, scenario};
+    use rustmage::{Action, Player, Target, Zone, policy};
+
+    for player in [Player::P0, Player::P1] {
+        for (name, own) in [
+            ("Panic Attack", false),
+            ("Daring Discovery", false),
+            ("Infiltrate", true),
+            ("Enter the Enigma", true),
+        ] {
+            let mut game = scenario(player);
+            let friendly = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+            let opposing = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+            let card = put(&mut game, player, name, Zone::Hand);
+            act(&mut game, Action::AnnounceCast { card });
+            let view = game.observe(player);
+            let selected = policy::smoke_index_from_observation(&view, &view.actions);
+            assert_eq!(
+                view.actions[selected],
+                Action::ChooseTarget {
+                    target: Target::Card(if own { friendly } else { opposing }),
+                },
+                "{name}"
+            );
+        }
+    }
+}
+
+#[test]
 fn smoke_policy_handles_empty_and_terminal_menus() {
     use rustmage::{Action, Player, Target, policy};
     let mut game = crate::support::scenario(Player::P0);

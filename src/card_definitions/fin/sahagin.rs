@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
-            Instruction::GrantKeywords {
-                subject: Subject::Source,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            },
+            Instruction::cannot_be_blocked(Subject::Source),
         ],
     }],
     activated: &[],

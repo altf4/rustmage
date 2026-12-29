@@ -1307,6 +1307,19 @@ impl Game {
         false
     }
     pub(super) fn combat_restricted(&self, id: CardId, attack: bool) -> bool {
+        if !attack {
+            let rules = self.state.combat_rules.as_ref();
+            let keywords = self.keywords(id);
+            if keywords.intersects(Keywords::CANT_BLOCK.union(Keywords::DECAYED))
+                || rules
+                    .and_then(|rules| rules.blocker_keywords_prohibited_this_turn)
+                    .is_some_and(|prohibited| keywords.intersects(prohibited))
+                || (rules.is_some_and(|rules| rules.nonflying_cannot_block_this_turn)
+                    && !keywords.contains(Keywords::FLYING))
+            {
+                return true;
+            }
+        }
         self.state.roles.as_ref().is_some_and(|roles| {
             roles.source_linked_effects.iter().any(|row| {
                 (matches!(
@@ -1321,8 +1334,7 @@ impl Game {
                         row.kind,
                         SourceLinkedEffectKind::AttackLockUntilNextTurn
                             | SourceLinkedEffectKind::AttackLockUntilCleanup
-                    ))
-                    || (!attack && row.kind == SourceLinkedEffectKind::BlockLockUntilCleanup))
+                    )))
                     && row.recipient == self.object_ref(id)
                     && source_linked_effects::active(self, row)
             })

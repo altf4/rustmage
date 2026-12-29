@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPOSING_CREATURE),
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Targets,
-            keywords: Keywords::CANT_BLOCK,
-        }],
+        program: &[Instruction::prevent_blocking(Subject::Targets)],
     }],
     activated: &[],
     enters: Counters {

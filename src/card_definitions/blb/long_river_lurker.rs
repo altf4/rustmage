@@ -35,10 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[
-                Instruction::GrantKeywords {
-                    subject: Subject::Targets,
-                    keywords: Keywords::CANT_BE_BLOCKED,
-                },
+                Instruction::cannot_be_blocked(Subject::Targets),
                 Instruction::DelayTargetEvent {
                     event: DelayedTargetEvent::CombatDamage,
                     ability: 3,

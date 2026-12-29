@@ -19,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power: Some(3),
                 toughness: Some(3),
             },
-            Instruction::GrantKeywords {
-                subject: Subject::Source,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            },
+            Instruction::cannot_be_blocked(Subject::Source),
         ],
     }],
     extras: &CardExtras {

@@ -62,8 +62,6 @@ pub enum SourceLinkedEffectKind {
     CombatLockUntilNextTurn,
     /// Only attacking is prohibited until the resolving controller's next turn.
     AttackLockUntilNextTurn,
-    /// The exact recipient cannot block until cleanup, independent of the source.
-    BlockLockUntilCleanup,
     CombatLockUntilCleanup,
     AttackLockUntilCleanup,
     /// Exact player-qualified attack requirement until the captured controller's next turn.
@@ -167,7 +165,6 @@ impl SourceLinkedEffectKind {
                 | Self::AttackLockUntilNextTurn
                 | Self::CombatLockUntilCleanup
                 | Self::AttackLockUntilCleanup
-                | Self::BlockLockUntilCleanup
                 | Self::AttackPlayerUntilNextTurn
         )
     }
@@ -444,32 +441,6 @@ impl Game {
                 .collect()
         };
         self.install_source_linked_effects(source.object, item.controller, kind, recipients);
-    }
-
-    pub(super) fn prevent_damaged_creatures_blocking(&mut self, item: &SpellView) {
-        let Some(source) = item.source else { return };
-        let recipients = self
-            .state
-            .resolving
-            .as_mut()
-            .and_then(|resolution| resolution.facts.as_mut())
-            .and_then(|facts| facts.damage.as_mut())
-            .and_then(|damage| damage.permanents.take())
-            .unwrap_or_default();
-        let recipients = recipients
-            .into_iter()
-            .filter(|object| {
-                self.object_ref(object.card) == *object
-                    && self.on_battlefield(object.card)
-                    && self.is_creature(object.card)
-            })
-            .collect();
-        self.install_source_linked_effects(
-            source.object,
-            item.controller,
-            SourceLinkedEffectKind::BlockLockUntilCleanup,
-            recipients,
-        );
     }
 
     fn install_source_linked_effects(
@@ -777,7 +748,6 @@ impl Game {
                 }
                 SourceLinkedEffectKind::CombatLockUntilCleanup
                 | SourceLinkedEffectKind::AttackLockUntilCleanup
-                | SourceLinkedEffectKind::BlockLockUntilCleanup
                 | SourceLinkedEffectKind::PreventActivationsUntilCleanup => false,
                 _ => true,
             });

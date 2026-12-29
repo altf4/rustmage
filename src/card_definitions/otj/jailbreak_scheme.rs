@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
-                Instruction::GrantKeywords {
-                    subject: Subject::Targets,
-                    keywords: Keywords::CANT_BE_BLOCKED,
-                },
+                Instruction::cannot_be_blocked(Subject::Targets),
             ],
         },
         SpellMode {
@@ -26,10 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
-                Instruction::GrantKeywords {
-                    subject: Subject::Targets,
-                    keywords: Keywords::CANT_BE_BLOCKED,
-                },
+                Instruction::cannot_be_blocked(Subject::Targets),
                 Instruction::SelectGroup(1),
                 Instruction::OwnerLibrary,
             ],

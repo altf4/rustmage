@@ -131,7 +131,7 @@ fn turn_scoped_block_prohibition_includes_new_and_newly_controlled_creatures() {
 const EXACT_BLOCK_LOCK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::PreventTargetsBlockingThisTurn],
+        &[Instruction::prevent_blocking(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };
@@ -147,6 +147,7 @@ fn exact_block_lock_survives_blanking_and_source_departure_until_cleanup() {
         let spell = put(&mut game, player, "Shock", Zone::Hand);
         assert!(game.can_block_pair(blocker, attacker));
         cast(&mut game, spell, Some(Target::Card(blocker)));
+        let source = game.object_ref(spell);
         settle(&mut game);
         game.move_object(spell, Zone::Exile);
         assert!(!game.can_block_pair(blocker, attacker));
@@ -157,7 +158,13 @@ fn exact_block_lock_survives_blanking_and_source_departure_until_cleanup() {
         cast(&mut game, blank, Some(Target::Card(blocker)));
         settle(&mut game);
         assert!(!game.can_block_pair(blocker, attacker));
-        assert!(!game.keywords(blocker).contains(Keywords::CANT_BLOCK));
+        assert!(game.keywords(blocker).contains(Keywords::CANT_BLOCK));
+        assert!(game.observe(player).keyword_effects.iter().any(|row| {
+            row.recipient == game.object_ref(blocker)
+                && row.origin == (KeywordEffectOrigin::Resolution { source })
+                && row.keywords == Keywords::NONE
+                && row.rules == Keywords::CANT_BLOCK
+        }));
 
         let checkpoint = game.snapshot();
         let mut blinked = game.clone();

@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: CreatureFilter::ANY,
                 skip: 1,
             },
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BLOCK,
-            },
+            Instruction::prevent_blocking(Subject::Targets),
             Instruction::CreateTokensEnteringWithCounters {
                 token: Card::from_catalogue_id(6068),
                 amount: 1,

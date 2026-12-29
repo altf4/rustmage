@@ -23,10 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BLOCK,
-            }],
+            program: &[Instruction::prevent_blocking(Subject::Targets)],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureDies {

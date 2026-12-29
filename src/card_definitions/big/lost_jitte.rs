@@ -76,10 +76,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Target creature can't block this turn.",
                     targets: one(TargetRule::CREATURE),
-                    program: &[Instruction::GrantKeywords {
-                        subject: Subject::Targets,
-                        keywords: Keywords::CANT_BLOCK,
-                    }],
+                    program: &[Instruction::prevent_blocking(Subject::Targets)],
                 },
                 SpellMode {
                     text: "Put a +1/+1 counter on equipped creature.",

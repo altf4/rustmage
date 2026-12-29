@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
         }),
-        &[Instruction::PreventTargetsBlockingThisTurn],
+        &[Instruction::prevent_blocking(Subject::Targets)],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCast,

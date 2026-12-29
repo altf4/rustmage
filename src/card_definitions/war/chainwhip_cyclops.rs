@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cycling: false,
         exhaust: false,
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::PreventTargetsBlockingThisTurn],
+        program: &[Instruction::prevent_blocking(Subject::Targets)],
         sorcery: false,
         once_per_turn: false,
     }],

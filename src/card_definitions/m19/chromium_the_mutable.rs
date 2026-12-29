@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::HEXPROOF,
                 duration: AnimationDuration::EndOfTurn,
             }),
-            Instruction::CannotBeBlockedThisTurn(Subject::Source),
+            Instruction::cannot_be_blocked(Subject::Source),
         ],
         cycling: false,
         exhaust: false,

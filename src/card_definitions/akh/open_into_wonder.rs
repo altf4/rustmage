@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
         &[
             Instruction::TargetsExactlyX,
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            },
+            Instruction::cannot_be_blocked(Subject::Targets),
             Instruction::GrantTargetTriggerUntilEndOfTurn(0),
         ],
     ),

@@ -8,10 +8,7 @@ const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Target creature can't block this turn.",
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Targets,
-            keywords: Keywords::CANT_BLOCK,
-        }],
+        program: &[Instruction::prevent_blocking(Subject::Targets)],
     },
     SpellMode {
         text: "Exile the top card of your library. You may play it this turn.",

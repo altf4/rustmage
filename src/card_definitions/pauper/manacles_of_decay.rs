@@ -28,10 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrantKeywords {
-                subject: Subject::Attached,
-                keywords: Keywords::CANT_BLOCK,
-            }],
+            program: &[Instruction::prevent_blocking(Subject::Attached)],
             sorcery: false,
             cycling: false,
             exhaust: false,

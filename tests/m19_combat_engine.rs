@@ -10,7 +10,7 @@ const EXACT_UNBLOCKABLE: CardRules = CardRules {
             min: 0,
             max: 2,
         }),
-        &[Instruction::CannotBeBlockedThisTurn(Subject::Targets)],
+        &[Instruction::cannot_be_blocked(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };

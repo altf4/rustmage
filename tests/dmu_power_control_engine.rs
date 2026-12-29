@@ -39,7 +39,7 @@ const FIREBRAND: CardRules = CardRules {
             base: &TargetRule::DEFENDING_CREATURE,
             predicate: &TargetPredicate::PowerLessThanSourcePower,
         })),
-        program: &[Instruction::PreventTargetsBlockingThisTurn],
+        program: &[Instruction::prevent_blocking(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

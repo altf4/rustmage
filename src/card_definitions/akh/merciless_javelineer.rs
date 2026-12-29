@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::MinusOne, 1),
-            Instruction::PreventTargetsBlockingThisTurn,
+            Instruction::prevent_blocking(Subject::Targets),
         ],
         cycling: false,
         sorcery: false,

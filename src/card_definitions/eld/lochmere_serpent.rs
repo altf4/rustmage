@@ -18,10 +18,7 @@ const ISLAND: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::GrantKeywords {
-        subject: Subject::Source,
-        keywords: Keywords::CANT_BE_BLOCKED,
-    }],
+    program: &[Instruction::cannot_be_blocked(Subject::Source)],
     sorcery: false,
     once_per_turn: false,
     cycling: false,

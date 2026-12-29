@@ -676,9 +676,16 @@ fn manifold_key_untaps_another_artifact_or_makes_a_creature_unblockable() {
     settle(&mut game);
     assert!(!game.object_view(artifact).tapped);
     game.state.objects[key as usize].tapped = false;
+    assert!(game.can_block_pair(artifact, bear));
     activate(&mut game, key, 1, Some(Target::Card(bear)));
     settle(&mut game);
     assert!(game.keywords(bear).contains(Keywords::CANT_BE_BLOCKED));
+    assert!(!game.can_block_pair(artifact, bear));
+    for _ in 0..2 {
+        game.begin_step(Step::Cleanup);
+        game.finish_cleanup();
+    }
+    assert!(game.can_block_pair(artifact, bear));
 }
 
 #[test]

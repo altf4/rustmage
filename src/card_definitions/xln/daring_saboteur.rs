@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Source,
-            keywords: Keywords::CANT_BE_BLOCKED,
-        }],
+        program: &[Instruction::cannot_be_blocked(Subject::Source)],
         targets: TargetPlan::NONE,
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

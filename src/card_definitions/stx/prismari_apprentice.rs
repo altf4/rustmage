@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GrantKeywords {
-                subject: Subject::Source,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            },
+            Instruction::cannot_be_blocked(Subject::Source),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::CastOrCopySpellManaValue,
                 minimum: 5,

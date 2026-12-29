@@ -4,12 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::up_to(2, TargetRule::CREATURE),
-            program: &[Instruction::PreventTargetsBlockingThisTurn],
+            program: &[Instruction::prevent_blocking(Subject::Targets)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfCycled,
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::PreventTargetsBlockingThisTurn],
+            program: &[Instruction::prevent_blocking(Subject::Targets)],
         },
     ],
     activated: &[ActivatedAbility {

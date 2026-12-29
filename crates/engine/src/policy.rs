@@ -77,7 +77,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     Some(*kind == CounterKind::PlusOne)
                 }
                 Instruction::DoubleCounters => Some(true),
-                Instruction::GrantKeywords { .. } => Some(true),
+                Instruction::GrantKeywords { keywords, .. } => {
+                    Some(!keywords.contains(crate::Keywords::CANT_BLOCK))
+                }
                 Instruction::Connive { .. }
                 | Instruction::CreateCopyToken { .. }
                 | Instruction::CreateTappedCopyToken { .. }

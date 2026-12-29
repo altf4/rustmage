@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::CannotBeBlockedThisTurn(Subject::Targets)],
+        program: &[Instruction::cannot_be_blocked(Subject::Targets)],
         cycling: false,
         exhaust: false,
         once_per_turn: false,

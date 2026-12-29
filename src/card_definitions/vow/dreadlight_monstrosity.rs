@@ -28,10 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         sorcery: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Source,
-            keywords: Keywords::CANT_BE_BLOCKED,
-        }],
+        program: &[Instruction::cannot_be_blocked(Subject::Source)],
         cycling: false,
         exhaust: false,
         once_per_turn: false,

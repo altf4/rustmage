@@ -4907,8 +4907,6 @@ pub enum Instruction {
     GrantChosenColorProtection(Subject),
     /// This turn the exact subjects cannot be blocked by creatures of the chosen color.
     CannotBeBlockedByChosenColor(Subject),
-    /// An independent blocker restriction on each exact subject until cleanup.
-    CannotBeBlockedThisTurn(Subject),
     OnlyBlockedBySubtypeThisTurn {
         subject: Subject,
         subtype: &'static str,
@@ -9857,8 +9855,6 @@ pub enum Instruction {
     /// The captured entry cannot attack or block while you continuously control
     /// the exact source of this effect.
     PreventEntryResultAttackAndBlockWhileSourceControlled,
-    /// Exact target creatures cannot block through this turn’s cleanup.
-    PreventTargetsBlockingThisTurn,
     RemoveTargetAbilitiesUntilSourceLeaves,
     MakeTargetsTreasureWhileSourceRemains,
     /// Replace the exact recipients' types and abilities for their battlefield incarnation.
@@ -10432,6 +10428,21 @@ impl Instruction {
                 keywords: Keywords::NONE,
             },
         )
+    }
+
+    /// Temporary rules follow the exact subjects even if they lose all abilities.
+    pub const fn cannot_be_blocked(subject: Subject) -> Self {
+        Self::GrantKeywords {
+            subject,
+            keywords: Keywords::CANT_BE_BLOCKED,
+        }
+    }
+
+    pub const fn prevent_blocking(subject: Subject) -> Self {
+        Self::GrantKeywords {
+            subject,
+            keywords: Keywords::CANT_BLOCK,
+        }
     }
 
     pub const fn grant_group(group: BattlefieldGroup, keywords: Keywords) -> Self {
@@ -16336,16 +16347,16 @@ impl Keywords {
     pub const fn resolution_rules(self) -> Self {
         Self(
             self.0
-                & (2048
-                    | 16384
-                    | 65536
-                    | 131072
-                    | 262144
-                    | 2097152
-                    | 4194304
-                    | 8388608
-                    | 16777216
-                    | 33554432
+                & (Self::CANT_BLOCK.0
+                    | Self::CANT_BE_BLOCKED.0
+                    | Self::MAX_ONE_BLOCKER.0
+                    | Self::MIN_THREE_BLOCKERS.0
+                    | Self::NO_TOKEN_BLOCKERS.0
+                    | Self::NO_POWER_LE_TWO_BLOCKERS.0
+                    | Self::NO_POWER_GE_THREE_BLOCKERS.0
+                    | Self::NO_GREATER_POWER_BLOCKERS.0
+                    | Self::PREVENT_COMBAT_TO.0
+                    | Self::PREVENT_COMBAT_BY.0
                     | Self::ONLY_HASTE_BLOCKERS.0
                     | Self::ONLY_FLYING_OR_REACH_BLOCKERS.0),
         )

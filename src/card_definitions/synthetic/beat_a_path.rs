@@ -2,10 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::up_to(2, TargetRule::CREATURE),
-        &[Instruction::GrantKeywords {
-            subject: Subject::Targets,
-            keywords: Keywords::CANT_BLOCK,
-        }],
+        &[Instruction::prevent_blocking(Subject::Targets)],
     ),
     triggers: &[],
     activated: &[],

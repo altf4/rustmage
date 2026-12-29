@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::up_to(3, TargetRule::CREATURE),
         &[
             Instruction::damage(1),
-            Instruction::PreventTargetsBlockingThisTurn,
+            Instruction::prevent_blocking(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY
