@@ -351,12 +351,9 @@ fn redirection_uses_exact_aura_recipients_and_dynamic_stats_count_attachments_on
     assert_eq!(indexed.object_view(second).damage, 2);
 }
 
-const ANIMATABLE: u8 = 2 | 64;
+const ANIMATABLE: u16 = LAND_KIND | PLANESWALKER_KIND;
 const ANIMATING_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
-        ANIMATABLE as u16,
-        TargetRelation::Any,
-    )))),
+    effect: Effect::Aura(one(TargetRule::permanent(ANIMATABLE, TargetRelation::Any))),
     aura: Some(AuraSpec {
         kinds: ANIMATABLE,
         relation: CastRelation::Any,
