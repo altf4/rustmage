@@ -17,7 +17,9 @@ const CLASS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::Ward),
         targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(CounterSubject::Related, 1)],
+        program: &[Instruction::counter_unless_pay::<1>(
+            CounterSubject::Related,
+        )],
     }],
     activated: &[
         CLASS_LEVEL_FIELDS,

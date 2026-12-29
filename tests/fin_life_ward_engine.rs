@@ -9,14 +9,9 @@ const WARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Ward,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPayCosts {
-            subject: CounterSubject::Related,
-            costs: &[ResolutionCost {
-                life: Some(AmountValue::SourcePower),
-                ..ResolutionCost::FREE
-            }],
-            exile: false,
-        }],
+        program: &[Instruction::ward_costs(&[ResolutionCost::life(
+            AmountValue::SourcePower,
+        )])],
     }],
     ..CardRules::EMPTY
 };
@@ -140,11 +135,7 @@ const COMPOUND_WARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Ward,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPayCosts {
-            subject: CounterSubject::Related,
-            costs: COMPOUND_COSTS,
-            exile: false,
-        }],
+        program: &[Instruction::ward_costs(COMPOUND_COSTS)],
     }],
     ..CardRules::EMPTY
 };
@@ -536,15 +527,11 @@ fn counter_scaled_resolution_costs_keep_the_sources_last_exact_counters() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Ward,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPayCosts {
-                subject: CounterSubject::Related,
-                costs: &[ResolutionCost {
-                    extra_generic: Some(AmountValue::SourceCounterQuantity(CounterKind::PlusOne)),
-                    life: Some(AmountValue::SourceTotalCounters),
-                    ..ResolutionCost::FREE
-                }],
-                exile: false,
-            }],
+            program: &[Instruction::ward_costs(&[ResolutionCost {
+                extra_generic: Some(AmountValue::SourceCounterQuantity(CounterKind::PlusOne)),
+                life: Some(AmountValue::SourceTotalCounters),
+                ..ResolutionCost::FREE
+            }])],
         }],
         ..WARD
     };

@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::SPELL),
         &[
             Instruction::CounterUnlessPay {
-                amount: AmountValue::Fixed(2),
                 subject: CounterSubject::Targets,
+                costs: &[ResolutionCost::generic(AmountValue::Fixed(2))],
                 exile: false,
                 unpaid_skip: 1,
             },

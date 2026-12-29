@@ -2,7 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::Ward),
-        &[Instruction::counter_unless_pay(CounterSubject::Related, 1)],
+        &[Instruction::counter_unless_pay::<1>(
+            CounterSubject::Related,
+        )],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 0,

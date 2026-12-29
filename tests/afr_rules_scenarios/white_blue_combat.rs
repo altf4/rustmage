@@ -18,7 +18,9 @@ const WARD_AND_DRAW: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::Ward),
             targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 4)],
+            program: &[Instruction::counter_unless_pay::<4>(
+                CounterSubject::Related,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,

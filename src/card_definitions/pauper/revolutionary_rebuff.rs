@@ -5,7 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: 0,
             excluded: ARTIFACT_KIND,
         }),
-        &[Instruction::counter_unless_pay(CounterSubject::Targets, 2)],
+        &[Instruction::counter_unless_pay::<2>(
+            CounterSubject::Targets,
+        )],
     ),
     ..CardRules::EMPTY
 };

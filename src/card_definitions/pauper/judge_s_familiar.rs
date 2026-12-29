@@ -11,7 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         one(TargetRule::spell(INSTANT_OR_SORCERY)),
-        &[Instruction::counter_unless_pay(CounterSubject::Targets, 1)],
+        &[Instruction::counter_unless_pay::<1>(
+            CounterSubject::Targets,
+        )],
     )],
     ..CardRules::EMPTY
 };

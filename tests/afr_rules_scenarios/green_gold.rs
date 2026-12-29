@@ -39,7 +39,9 @@ const TARRASQUE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::Ward),
         targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(CounterSubject::Related, 10)],
+        program: &[Instruction::counter_unless_pay::<10>(
+            CounterSubject::Related,
+        )],
     }],
     ..CardRules::EMPTY
 };

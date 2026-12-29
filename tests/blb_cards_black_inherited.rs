@@ -303,7 +303,7 @@ fn maha_sets_only_enemy_base_toughness_and_its_ward_can_be_paid_or_declined() {
     cast(&mut game, fell, Some(Target::Card(maha)));
     pass_pair(&mut game);
     let mut decline = game.clone();
-    act(&mut decline, Action::DeclineEffectPayment);
+    act(&mut decline, Action::DeclineResolutionMana);
     settle(&mut decline);
     assert_eq!(decline.object_view(maha).zone, Zone::Battlefield);
     act(&mut game, Action::Discard { card: discard });

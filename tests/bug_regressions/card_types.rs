@@ -257,6 +257,16 @@ fn matching_printed_abilities_share_the_same_typed_rules_across_sets() {
     // abilities and their printed order can differ between the cards.
     for family in [
         &["Sejiri Steppe", "Midvast Protector"][..],
+        &["Armored Armadillo", "Cetacean Ops"],
+        &[
+            "Spectral Snatcher",
+            "Maha, Its Feathers Night",
+            "Forum Necroscribe",
+            "Tragedy Feaster",
+        ],
+        &["Abuelo, Ancestral Echo", "Summon: Leviathan"],
+        &["Spinewoods Armadillo", "Ancient Adamantoise"],
+        &["Strife Scholar", "Gev, Scaled Scorch", "Hexing Squelcher"],
         &["Rimekin Recluse", "Matterbending Mage"],
         &["Elderfang Ritualist", "Morcant's Loyalist"],
         &[

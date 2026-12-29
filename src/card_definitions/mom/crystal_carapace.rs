@@ -12,7 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::Ward),
-        &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
+        &[Instruction::counter_unless_pay::<2>(
+            CounterSubject::Related,
+        )],
     )],
     activated: &[ActivatedAbility::cycling(generic(2))],
     ..CardRules::EMPTY

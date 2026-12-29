@@ -29,7 +29,9 @@ const AURA: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
-const WARD: &[Instruction] = &[Instruction::counter_unless_pay(CounterSubject::Related, 2)];
+const WARD: &[Instruction] = &[Instruction::counter_unless_pay::<2>(
+    CounterSubject::Related,
+)];
 const EQUIPMENT: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[

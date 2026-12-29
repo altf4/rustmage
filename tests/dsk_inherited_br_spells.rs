@@ -238,14 +238,13 @@ fn spectral_snatchers_ward_requires_a_discard_from_its_opposing_targeter() {
     assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
 }
 
-#[test]
-fn spectral_snatchers_copied_ward_keeps_the_original_targeting_player() {
+fn copy_ward(name: &str) -> (Game, CardId, [CardId; 2], CardId) {
     let mut game = scenario(PLAYER);
-    let snatcher = put(&mut game, OTHER, "Spectral Snatcher", Zone::Battlefield);
+    let warded = put(&mut game, OTHER, name, Zone::Battlefield);
     let discards = ["Forest", "Swamp"].map(|name| put(&mut game, PLAYER, name, Zone::Hand));
     let opposing_hand = put(&mut game, OTHER, "Plains", Zone::Hand);
     let favor = put(&mut game, PLAYER, "Return the Favor", Zone::Hand);
-    cast_target(&mut game, "Murder", snatcher);
+    cast_target(&mut game, "Murder", warded);
     let ward = game.state.stack.last().unwrap();
     assert_eq!(ward.controller, OTHER);
     let target = Target::Stack(ward.id);
@@ -265,22 +264,55 @@ fn spectral_snatchers_copied_ward_keeps_the_original_targeting_player() {
     assert_eq!(copy.controller, PLAYER);
     assert_eq!(copy.related_stack, Some(victim));
 
-    pass_pair(&mut game);
-    assert_eq!(game.actor(), Some(PLAYER));
-    reject(
-        &mut game,
-        Action::Discard {
-            card: opposing_hand,
-        },
-    );
-    act(&mut game, Action::Discard { card: discards[0] });
-    pass_pair(&mut game);
-    assert_eq!(game.actor(), Some(PLAYER));
-    act(&mut game, Action::Discard { card: discards[1] });
-    settle(&mut game);
-    assert_eq!(game.object_view(snatcher).zone, Zone::Graveyard);
-    assert_eq!(game.object_view(opposing_hand).zone, Zone::Hand);
-    for card in discards {
-        assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    (game, warded, discards, opposing_hand)
+}
+
+#[test]
+fn copied_discard_ward_keeps_the_original_targeting_player() {
+    for name in [
+        "Spectral Snatcher",
+        "Maha, Its Feathers Night",
+        "Forum Necroscribe",
+        "Tragedy Feaster",
+    ] {
+        let (mut game, warded, discards, opposing_hand) = copy_ward(name);
+        pass_pair(&mut game);
+        assert_eq!(game.actor(), Some(PLAYER), "{name}");
+        reject(
+            &mut game,
+            Action::Discard {
+                card: opposing_hand,
+            },
+        );
+        act(&mut game, Action::Discard { card: discards[0] });
+        pass_pair(&mut game);
+        assert_eq!(game.actor(), Some(PLAYER), "{name}");
+        act(&mut game, Action::Discard { card: discards[1] });
+        settle(&mut game);
+        assert_eq!(game.object_view(warded).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(opposing_hand).zone, Zone::Hand);
+        for card in discards {
+            assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+        }
     }
+}
+
+#[test]
+fn copied_sacrifice_ward_keeps_the_original_targeting_player() {
+    let (mut game, ripper, _, _) = copy_ward("Vein Ripper");
+    let ours = put(&mut game, PLAYER, "Bear Cub", Zone::Battlefield);
+    let theirs = put(&mut game, OTHER, "Hill Giant", Zone::Battlefield);
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(PLAYER));
+    let sacrifice = |card| Action::Sacrifice {
+        object: game.object_ref(card),
+    };
+    let actions = game.legal_actions();
+    assert!(actions.contains(&sacrifice(ours)));
+    assert!(!actions.contains(&sacrifice(theirs)));
+    assert!(!actions.contains(&sacrifice(ripper)));
+    act(&mut game, Action::DeclineEffectPayment);
+    assert!(game.on_battlefield(ripper));
+    assert!(game.on_battlefield(ours));
+    assert!(game.on_battlefield(theirs));
 }

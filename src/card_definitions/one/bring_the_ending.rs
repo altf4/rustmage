@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Counter,
             Instruction::Skip(1),
-            Instruction::counter_unless_pay(CounterSubject::Targets, 2),
+            Instruction::counter_unless_pay::<2>(CounterSubject::Targets),
         ],
     ),
     ..CardRules::EMPTY

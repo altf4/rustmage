@@ -39,7 +39,9 @@ const NONCREATURE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Ward,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterRelatedUnlessPayLife(2)],
+        program: &[Instruction::ward_costs(&[ResolutionCost::life(
+            AmountValue::Fixed(2),
+        )])],
     }],
     ..CardRules::EMPTY
 };
@@ -138,7 +140,9 @@ fn live_controller_can_ignore_creature_hexproof_and_rechecks_on_resolution() {
 const WARD: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Ward,
     targets: TargetPlan::NONE,
-    program: &[Instruction::CounterRelatedUnlessPayLife(2)],
+    program: &[Instruction::ward_costs(&[ResolutionCost::life(
+        AmountValue::Fixed(2),
+    )])],
 };
 const WARD_AND_TARGETED: CardRules = CardRules {
     effect: Effect::Creature(2, 4),

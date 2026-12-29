@@ -6,7 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
         },
         one(TargetRule::SPELL),
-        &[Instruction::counter_unless_pay(CounterSubject::Targets, 1)],
+        &[Instruction::counter_unless_pay::<1>(
+            CounterSubject::Targets,
+        )],
     )],
     ..CardRules::EMPTY
 };

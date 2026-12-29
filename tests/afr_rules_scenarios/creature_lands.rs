@@ -50,7 +50,9 @@ const TRIGGER_LAND: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::Ward),
             targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 3)],
+            program: &[Instruction::counter_unless_pay::<3>(
+                CounterSubject::Related,
+            )],
         },
     ],
     ..CardRules::EMPTY

@@ -3,9 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::PermanentEntryCausedAbilityToTrigger,
-        &[Instruction::counter_unless_pay(
+        &[Instruction::counter_unless_pay::<2>(
             CounterSubject::RelatedAbilityController,
-            2,
         )],
     )],
     ..CardRules::EMPTY

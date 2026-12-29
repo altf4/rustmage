@@ -1,4 +1,6 @@
-const WARD: &[Instruction] = &[Instruction::counter_unless_pay(CounterSubject::Related, 1)];
+const WARD: &[Instruction] = &[Instruction::counter_unless_pay::<1>(
+    CounterSubject::Related,
+)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),

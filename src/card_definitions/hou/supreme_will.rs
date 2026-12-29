@@ -3,7 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Counter unless its controller pays three",
             targets: one(TargetRule::SPELL),
-            program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
+            program: &[Instruction::counter_unless_pay::<3>(
+                CounterSubject::Targets,
+            )],
         },
         SpellMode::untargeted(
             "Look at the top four cards",

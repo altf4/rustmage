@@ -379,9 +379,8 @@ const TARGET_TOLL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OpponentTargetsControllerOrOtherPermanent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(
+        program: &[Instruction::counter_unless_pay::<1>(
             CounterSubject::RelatedAbilityController,
-            1,
         )],
     }],
     ..CardRules::EMPTY

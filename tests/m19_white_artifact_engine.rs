@@ -282,9 +282,8 @@ fn opponent_exile_prefix_without_an_instant_or_sorcery_returns_the_entire_librar
 const PLAYER_TAX: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::OpponentTargetsController,
     targets: TargetPlan::NONE,
-    program: &[Instruction::counter_unless_pay(
+    program: &[Instruction::counter_unless_pay::<1>(
         CounterSubject::RelatedAbilityController,
-        1,
     )],
 };
 const TOKEN_DEBUFF: LiveStaticEffect = LiveStaticEffect {

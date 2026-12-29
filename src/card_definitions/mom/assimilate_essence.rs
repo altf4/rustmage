@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::spell(CREATURE_KIND | BATTLE_KIND)),
         &[
             Instruction::CounterUnlessPay {
-                amount: AmountValue::Fixed(4),
                 subject: CounterSubject::Targets,
+                costs: &[ResolutionCost::generic(AmountValue::Fixed(4))],
                 exile: false,
                 unpaid_skip: 1,
             },

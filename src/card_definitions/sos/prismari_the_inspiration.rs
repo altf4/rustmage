@@ -10,7 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::Ward,
-            &[Instruction::CounterRelatedUnlessPayLife(5)],
+            &[Instruction::ward_costs(&[ResolutionCost::life(
+                AmountValue::Fixed(5),
+            )])],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::Granted(&TriggerCondition::Reflexive),

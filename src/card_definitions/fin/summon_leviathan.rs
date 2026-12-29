@@ -16,20 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TriggerCondition::DelayedCreatureAttacksSubtypeAny(SEA_CREATURES),
             &[Instruction::draw(1)],
         ),
-        TriggeredAbility::untargeted(
-            TriggerCondition::Ward,
-            &[Instruction::CounterUnlessPayCosts {
-                subject: CounterSubject::Related,
-                costs: &[ResolutionCost {
-                    mana: ManaCost {
-                        generic: 2,
-                        ..ManaCost::ZERO
-                    },
-                    ..ResolutionCost::FREE
-                }],
-                exile: false,
-            }],
-        ),
+        TriggeredAbility::ward::<2>(),
     ],
     ..CardRules::EMPTY
 };

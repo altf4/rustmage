@@ -1,6 +1,6 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
 const SPIRIT: Instruction = Instruction::create_tokens(Card(5618), 1);
-const COUNTER: Instruction = Instruction::counter_unless_pay(CounterSubject::Targets, 2);
+const COUNTER: Instruction = Instruction::counter_unless_pay::<2>(CounterSubject::Targets);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

@@ -3,7 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FIRST_STRIKE,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Ward,
-        &[Instruction::CounterRelatedUnlessPayLife(3)],
+        &[Instruction::ward_costs(&[ResolutionCost::life(
+            AmountValue::Fixed(3),
+        )])],
     )],
     extras: &CardExtras {
         bound_face: Some(DayNight::Night),

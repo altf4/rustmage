@@ -4373,6 +4373,29 @@ pub struct ResolutionCost {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ResolutionCost {
+    pub const fn generic(amount: AmountValue) -> Self {
+        match amount {
+            AmountValue::Fixed(n) => Self {
+                mana: ManaCost {
+                    generic: n as u32,
+                    ..ManaCost::ZERO
+                },
+                ..Self::FREE
+            },
+            value => Self {
+                extra_generic: Some(value),
+                ..Self::FREE
+            },
+        }
+    }
+
+    pub const fn life(amount: AmountValue) -> Self {
+        Self {
+            life: Some(amount),
+            ..Self::FREE
+        }
+    }
+
     pub const FREE: Self = Self {
         mana: ManaCost::ZERO,
         extra_generic: None,
@@ -6319,27 +6342,21 @@ pub enum Instruction {
         kinds: u16,
         exile_instants_sorceries: bool,
     },
-    CounterRelatedUnlessPayLife(u32),
     /// Ask the triggering opponent to pay by getting poison counters.
     MayPayWardPoison {
         amount: u16,
         skip: usize,
     },
     PayWardPoison(u16),
-    /// One captured ward payer may discard a card or pay this mana cost.
-    CounterRelatedUnlessDiscardOrPay(ManaCost),
-    /// Ward payer may discard one card or decline and have the associated object countered.
-    CounterRelatedUnlessDiscard,
+    /// The captured ward payer may discard privately, with an optional mana alternative.
+    CounterRelatedUnlessDiscard {
+        alternative: Option<ManaCost>,
+    },
     CounterRelatedUnlessDiscardRandom,
     /// The related object's controller must pay the entire ward cost at once.
     CounterRelatedUnlessSacrifice {
         filter: SacrificeFilter,
         amount: u16,
-    },
-    /// One combined ward cost, paid atomically or the related item is countered.
-    CounterRelatedUnlessPayManaLife {
-        cost: ManaCost,
-        life: u32,
     },
     CreateTemporaryArtifactCopy,
     /// A normal token copy with source-independent next-end-step sacrifice.
@@ -8000,17 +8017,12 @@ pub enum Instruction {
         subject: Subject,
         amount: AmountValue,
     },
-    /// A single generic payment. Compound and alternative costs use CounterUnlessPayCosts.
+    /// Counter a spell or ability unless its payer pays one complete cost.
     CounterUnlessPay {
-        amount: AmountValue,
-        subject: CounterSubject,
-        exile: bool,
-        unpaid_skip: usize,
-    },
-    CounterUnlessPayCosts {
         subject: CounterSubject,
         costs: &'static [ResolutionCost],
         exile: bool,
+        unpaid_skip: usize,
     },
     ReturnSourceToHand(TargetZone),
     /// Return the exact battlefield permanent that granted this attached ability.
@@ -10622,10 +10634,19 @@ impl Instruction {
         }
     }
 
-    pub const fn counter_unless_pay(subject: CounterSubject, generic: u16) -> Self {
+    pub const fn counter_unless_pay<const N: u16>(subject: CounterSubject) -> Self {
         Self::CounterUnlessPay {
             subject,
-            amount: AmountValue::Fixed(generic),
+            costs: const { &[ResolutionCost::generic(AmountValue::Fixed(N))] },
+            exile: false,
+            unpaid_skip: 0,
+        }
+    }
+
+    pub const fn ward_costs(costs: &'static [ResolutionCost]) -> Self {
+        Self::CounterUnlessPay {
+            subject: CounterSubject::Related,
+            costs,
             exile: false,
             unpaid_skip: 0,
         }
@@ -10950,7 +10971,7 @@ impl Instruction {
             | Self::SelectLibraryToSacrificeAtNextOwnEndStep(effect) => {
                 effect.sampled_amounts().for_each(visit);
             }
-            Self::CounterUnlessPayCosts { costs, .. }
+            Self::CounterUnlessPay { costs, .. }
             | Self::MayPayCosts { costs, .. }
             | Self::MayPayCostsFor { costs, .. } => {
                 for cost in costs {
@@ -10988,7 +11009,6 @@ impl Instruction {
             | Self::ChooseGraveyardPermanentReturnAtMost { amount: value, .. }
             | Self::ChooseGraveyardReturnCount(value)
             | Self::Connive { amount: value, .. }
-            | Self::CounterUnlessPay { amount: value, .. }
             | Self::CreateCopiesOfEachTarget(value)
             | Self::CreateCopyTokensScaled { amount: value, .. }
             | Self::CreateHastyCopiesWithDelayedSacrifice(value)
@@ -15894,9 +15914,8 @@ impl TriggeredAbility {
         Self::untargeted(
             TriggerCondition::Ward,
             const {
-                &[Instruction::counter_unless_pay(
+                &[Instruction::counter_unless_pay::<GENERIC>(
                     CounterSubject::Related,
-                    GENERIC,
                 )]
             },
         )

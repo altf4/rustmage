@@ -3,7 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::FIRST_STRIKE),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::Ward),
-        &[Instruction::counter_unless_pay(CounterSubject::Related, 1)],
+        &[Instruction::counter_unless_pay::<1>(
+            CounterSubject::Related,
+        )],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 1,

@@ -6,7 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::Ward),
-        &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
+        &[Instruction::counter_unless_pay::<2>(
+            CounterSubject::Related,
+        )],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 1,

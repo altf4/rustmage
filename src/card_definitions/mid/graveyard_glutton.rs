@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::Ward,
-            &[Instruction::CounterRelatedUnlessDiscard],
+            &[Instruction::CounterRelatedUnlessDiscard { alternative: None }],
         ),
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersOrAttacks,

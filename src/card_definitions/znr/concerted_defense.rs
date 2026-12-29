@@ -6,11 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             excluded: CREATURE_KIND,
         }),
         &[Instruction::CounterUnlessPay {
-            amount: AmountValue::Sum(&[
+            subject: CounterSubject::Targets,
+            costs: &[ResolutionCost::generic(AmountValue::Sum(&[
                 AmountValue::Fixed(1),
                 AmountValue::Stat(StatValue::PartySize),
-            ]),
-            subject: CounterSubject::Targets,
+            ]))],
             exile: false,
             unpaid_skip: 0,
         }],

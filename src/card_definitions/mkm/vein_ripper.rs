@@ -3,17 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::Ward,
-            &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Opponent,
-                    filter: SacrificeFilter::CREATURE,
-                    amount: AmountValue::Fixed(1),
-                    optional_skip: Some(1),
-                },
-                Instruction::Skip(1),
-                Instruction::CounterRelated,
-            ],
+            &[Instruction::CounterRelatedUnlessSacrifice {
+                filter: SacrificeFilter::CREATURE,
+                amount: 1,
+            }],
         ),
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule::CREATURE_DIES),

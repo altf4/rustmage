@@ -4,17 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 20),
     keywords: Keywords::VIGILANCE,
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::Ward,
-            &[Instruction::CounterUnlessPayCosts {
-                subject: CounterSubject::Related,
-                costs: &[ResolutionCost {
-                    mana: generic(3),
-                    ..ResolutionCost::FREE
-                }],
-                exile: false,
-            }],
-        ),
+        TriggeredAbility::ward::<3>(),
         TriggeredAbility::dies(&[
             Instruction::ExileDepartedSource,
             Instruction::create_tapped_tokens(Card(5302), 10),

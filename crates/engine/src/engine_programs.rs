@@ -11897,31 +11897,10 @@ impl Game {
                 Instruction::CopyRandomGraveyardPermanentUntilNonland => {
                     self.stage_random_graveyard_copy(item.controller);
                 }
-                Instruction::CounterRelatedUnlessPayLife(amount) => {
-                    if self.start_resolution_life(&item, i128::from(amount)) {
-                        return Ok(());
-                    }
-                }
-                Instruction::CounterUnlessPayCosts {
-                    subject,
-                    costs,
-                    exile,
-                } => {
+                Instruction::CounterUnlessPay { subject, costs, exile, unpaid_skip } => {
                     if self.start_resolution_costs(
-                        &item,
-                        item.controller,
-                        Some(subject),
-                        costs,
-                        exile,
-                        0,
+                        &item, item.controller, Some(subject), costs, exile, unpaid_skip,
                     ) {
-                        return Ok(());
-                    }
-                }
-                Instruction::CounterUnlessPay { amount, subject, exile, unpaid_skip } => {
-                    let generic = u32::try_from(self.item_amount(amount, &item))
-                        .capacity("counter payment exhausted");
-                    if self.start_resolution_payment(&item, crate::cards::authored::generic(generic), subject, exile, unpaid_skip) {
                         return Ok(());
                     }
                 }
@@ -17527,32 +17506,13 @@ impl Game {
                     }
                     self.counter_stack_item(related.id, false);
                 }
-                Instruction::CounterRelatedUnlessDiscard => {
-                    if self.start_ward_discard_only(&item) {
+                Instruction::CounterRelatedUnlessDiscard { alternative } => {
+                    if self.start_ward_discard(&item, alternative) {
                         return Ok(());
                     }
                 }
                 Instruction::CounterRelatedUnlessDiscardRandom => {
                     if self.start_ward_random_discard(&item) {
-                        return Ok(());
-                    }
-                }
-                Instruction::CounterRelatedUnlessDiscardOrPay(cost) => {
-                    if self.start_ward_discard_or_mana(&item, cost) {
-                        return Ok(());
-                    }
-                }
-                Instruction::CounterRelatedUnlessPayManaLife { cost, life } => {
-                    if self.start_resolution_payment(&item, cost, CounterSubject::Related, false, 0)
-                    {
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .ok_or("active resolution")?
-                            .mana_payment
-                            .as_mut()
-                            .ok_or("mana payment")?
-                            .life = Some(i128::from(life));
                         return Ok(());
                     }
                 }

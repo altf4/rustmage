@@ -15,7 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::Ward),
-        &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
+        &[Instruction::counter_unless_pay::<2>(
+            CounterSubject::Related,
+        )],
     )],
     ..CardRules::EMPTY
 };

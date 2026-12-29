@@ -98,6 +98,23 @@ fn cetacean_ops_grows_only_from_own_noncreature_cast_and_ward_charges_opponent()
         });
     }
     assert!(matches!(game.state.pending, Pending::ResolutionMana { .. }));
+    let request = game.observe(Player::P1).resolution_payment.unwrap();
+    assert_eq!(request.cost.generic, 1);
+    assert_eq!(request.life, None);
+    let mut paid = game.clone();
+    act(
+        &mut paid,
+        Action::PayResolutionMana {
+            payment: [0, 0, 0, 0, 0, 1],
+        },
+    );
+    drain(&mut paid, None);
+    assert_eq!(paid.object_view(whale).zone, Zone::Hand);
+    assert_eq!(
+        paid.state.players[Player::P1.index()].life,
+        game.state.players[Player::P1.index()].life
+    );
+
     act(&mut game, Action::DeclineResolutionMana);
     drain(&mut game, None);
     assert_eq!(game.object_view(whale).zone, Zone::Battlefield);

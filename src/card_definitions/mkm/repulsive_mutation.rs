@@ -12,8 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::SelectGroup(1),
             Instruction::CounterUnlessPay {
-                amount: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
                 subject: CounterSubject::Targets,
+                costs: &[ResolutionCost::generic(AmountValue::GreatestCreaturePower(
+                    CreatureFilter::YOURS,
+                ))],
                 exile: false,
                 unpaid_skip: 0,
             },

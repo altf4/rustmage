@@ -4,14 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::enters(&[Instruction::JobSelect { token: Card(5328) }]),
         TriggeredAbility::untargeted(
             TriggerCondition::Granted(&TriggerCondition::Ward),
-            &[Instruction::CounterUnlessPayCosts {
-                subject: CounterSubject::Related,
-                costs: &[ResolutionCost {
-                    mana: generic(1),
-                    ..ResolutionCost::FREE
-                }],
-                exile: false,
-            }],
+            &[Instruction::counter_unless_pay::<1>(
+                CounterSubject::Related,
+            )],
         ),
     ],
     activated: &[ActivatedAbility::equip(generic(4))],

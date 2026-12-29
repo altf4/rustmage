@@ -1,4 +1,6 @@
-const WARD_TWO: &[Instruction] = &[Instruction::counter_unless_pay(CounterSubject::Related, 2)];
+const WARD_TWO: &[Instruction] = &[Instruction::counter_unless_pay::<2>(
+    CounterSubject::Related,
+)];
 const WARD_DRAGON_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Ability,

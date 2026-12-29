@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Ward,
-        &[Instruction::CounterRelatedUnlessDiscard],
+        &[Instruction::CounterRelatedUnlessDiscard { alternative: None }],
     )],
     activated: &[ActivatedAbility::cycling_with(
         generic(2),

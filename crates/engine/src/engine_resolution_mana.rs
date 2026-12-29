@@ -224,6 +224,18 @@ pub struct ResolutionCostView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ResolutionPayment {
+    /// Returns true when the only remaining decision is whether to pay life.
+    fn set_cost(&mut self, choice: ResolutionCostView) -> bool {
+        self.cost = choice.mana;
+        self.life = choice.life;
+        self.choices
+            .as_ref()
+            .is_none_or(|choices| choices.options.len() == 1)
+            && choice.mana == ManaCost::ZERO
+            && choice.life.is_some()
+            && choice.objects.is_none()
+    }
+
     pub(super) fn remaining_mana(&self) -> ManaCost {
         let selected = self
             .waterbend
@@ -750,22 +762,40 @@ impl Game {
         }
     }
 
-    pub(super) fn start_ward_discard_or_mana(&mut self, item: &SpellView, cost: ManaCost) -> bool {
+    pub(super) fn start_ward_discard(
+        &mut self,
+        item: &SpellView,
+        alternative: Option<ManaCost>,
+    ) -> bool {
         let related = item.related_stack.or_rollback("ward stack association");
-        if !self.start_resolution_payment(item, cost, CounterSubject::Related, false, 0) {
+        let prohibited = self.resolution_discard_or_sacrifice_prohibited(related.controller);
+        if prohibited && alternative.is_none() {
+            self.counter_stack_item(related.id, false);
             return false;
         }
-        if !self.resolution_discard_or_sacrifice_prohibited(related.controller) {
-            self.state
+        if !self.start_resolution_payment(
+            item,
+            alternative.unwrap_or(ManaCost::ZERO),
+            CounterSubject::Related,
+            false,
+            0,
+        ) {
+            return false;
+        }
+        if !prohibited {
+            let payment = self
+                .state
                 .active_resolution_mut()
                 .mana_payment
                 .as_mut()
-                .or_rollback("mana payment")
-                .discard = true;
+                .or_rollback("mana payment");
+            payment.discard = true;
+            payment.discard_only = alternative.is_none();
             self.start_ward_discard_choice(item, related.controller);
         }
         true
     }
+
     pub(super) fn start_ward_random_discard(&mut self, item: &SpellView) -> bool {
         let related = item.related_stack.or_rollback("ward stack association");
         if self.resolution_discard_or_sacrifice_prohibited(related.controller)
@@ -809,29 +839,6 @@ impl Game {
         true
     }
 
-    pub(super) fn start_ward_discard_only(&mut self, item: &SpellView) -> bool {
-        let related = item.related_stack.or_rollback("ward stack association");
-        if self.resolution_discard_or_sacrifice_prohibited(related.controller) {
-            self.counter_stack_item(related.id, false);
-            return false;
-        }
-        if !self.start_ward_discard_or_mana(
-            item,
-            ManaCost {
-                colored: [0; 6],
-                generic: 0,
-            },
-        ) {
-            return false;
-        }
-        self.state
-            .active_resolution_mut()
-            .mana_payment
-            .as_mut()
-            .or_rollback("mana payment")
-            .discard_only = true;
-        true
-    }
     pub(super) fn finish_ward_discard(&mut self, card: CardId) {
         let resolution = self.state.active_resolution_mut();
         let request = resolution.mana_payment.take().or_rollback("mana payment");
@@ -954,13 +961,6 @@ impl Game {
             selected: None,
         });
     }
-    pub(super) fn start_resolution_life(&mut self, item: &SpellView, amount: i128) -> bool {
-        if !self.start_resolution_payment(item, ManaCost::ZERO, CounterSubject::Related, false, 0) {
-            return false;
-        }
-        self.set_resolution_life(amount);
-        true
-    }
     pub(super) fn start_optional_resolution_life(
         &mut self,
         payer: Player,
@@ -1006,50 +1006,68 @@ impl Game {
         } else {
             self.start_optional_resolution_payment(payer, ManaCost::ZERO, unpaid_skip);
         }
-        let options = costs
-            .iter()
-            .map(|cost| {
-                let extra = cost.extra_generic.map_or(0, |amount| {
-                    u32::try_from(self.item_amount(amount, item))
-                        .capacity("resolution mana cost exhausted")
-                });
-                ResolutionCostView {
-                    mana: ManaCost {
-                        generic: cost
-                            .mana
-                            .generic
-                            .checked_add(extra)
-                            .capacity("resolution mana cost exhausted"),
-                        ..cost.mana
-                    },
-                    life: cost.life.map(|amount| {
-                        i128::try_from(self.item_amount(amount, item))
-                            .capacity("life payment exhausted")
-                    }),
-                    objects: cost.objects.inspect(|requirement| {
-                        assert!(
-                            matches!(
-                                requirement.cost.kind.payment_kind(),
-                                EffectChoiceKind::Sacrifice
-                                    | EffectChoiceKind::SacrificePermanents(_)
-                                    | EffectChoiceKind::Discard
-                                    | EffectChoiceKind::DiscardNamed(_)
-                                    | EffectChoiceKind::DiscardMatchingLegendary
-                                    | EffectChoiceKind::DiscardLegendary
-                                    | EffectChoiceKind::ExileGraveyard
-                                    | EffectChoiceKind::ExileGraveyardCards(_)
-                                    | EffectChoiceKind::ExileControlled
-                                    | EffectChoiceKind::ExileControlledOrGraveyard
-                                    | EffectChoiceKind::TapPermanents(_)
-                                    | EffectChoiceKind::RemoveCreatureCounter(_)
-                                    | EffectChoiceKind::ReturnToHand
-                            ),
-                            "unsupported fixed object payment"
-                        );
-                    }),
-                }
-            })
-            .collect();
+        let evaluate = |cost: &ResolutionCost| {
+            let extra = cost.extra_generic.map_or(0, |amount| {
+                u32::try_from(self.item_amount(amount, item))
+                    .capacity("resolution mana cost exhausted")
+            });
+            ResolutionCostView {
+                mana: ManaCost {
+                    generic: cost
+                        .mana
+                        .generic
+                        .checked_add(extra)
+                        .capacity("resolution mana cost exhausted"),
+                    ..cost.mana
+                },
+                life: cost.life.map(|amount| {
+                    i128::try_from(self.item_amount(amount, item))
+                        .capacity("life payment exhausted")
+                }),
+                objects: cost.objects.inspect(|requirement| {
+                    assert!(
+                        matches!(
+                            requirement.cost.kind.payment_kind(),
+                            EffectChoiceKind::Sacrifice
+                                | EffectChoiceKind::SacrificePermanents(_)
+                                | EffectChoiceKind::Discard
+                                | EffectChoiceKind::DiscardNamed(_)
+                                | EffectChoiceKind::DiscardMatchingLegendary
+                                | EffectChoiceKind::DiscardLegendary
+                                | EffectChoiceKind::ExileGraveyard
+                                | EffectChoiceKind::ExileGraveyardCards(_)
+                                | EffectChoiceKind::ExileControlled
+                                | EffectChoiceKind::ExileControlledOrGraveyard
+                                | EffectChoiceKind::TapPermanents(_)
+                                | EffectChoiceKind::RemoveCreatureCounter(_)
+                                | EffectChoiceKind::ReturnToHand
+                        ),
+                        "unsupported fixed object payment"
+                    );
+                }),
+            }
+        };
+        // A single tax without object selection needs no choices allocation.
+        // Announce both amounts together even when one of them is zero.
+        if subject.is_some()
+            && let [cost] = costs
+            && cost.objects.is_none()
+        {
+            let choice = evaluate(cost);
+            let request = self
+                .state
+                .active_resolution_mut()
+                .mana_payment
+                .as_mut()
+                .or_rollback("mana payment");
+            if request.set_cost(choice) {
+                self.state.pending = Pending::ResolutionLife {
+                    player: request.payer,
+                };
+            }
+            return true;
+        }
+        let options = costs.iter().map(evaluate).collect();
         self.state
             .active_resolution_mut()
             .mana_payment
@@ -1080,13 +1098,7 @@ impl Game {
         let choice = choices.options[usize::from(index)];
         choices.selected = Some(index);
         choices.objects.clear();
-        request.cost = choice.mana;
-        request.life = choice.life;
-        if choices.options.len() == 1
-            && choice.mana == ManaCost::ZERO
-            && choice.life.is_some()
-            && choice.objects.is_none()
-        {
+        if request.set_cost(choice) {
             self.state.pending = Pending::ResolutionLife {
                 player: request.payer,
             };

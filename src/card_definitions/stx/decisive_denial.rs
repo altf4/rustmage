@@ -18,7 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kinds: 0,
                 excluded: CREATURE_KIND,
             }),
-            program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
+            program: &[Instruction::counter_unless_pay::<3>(
+                CounterSubject::Targets,
+            )],
         },
     ]),
     ..CardRules::EMPTY

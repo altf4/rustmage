@@ -12,7 +12,7 @@ const SMALL: TargetRule = TargetRule::Object(ObjectTarget {
 });
 const CREATURE: TargetRule = TargetRule::CREATURE;
 const PLAYER: TargetRule = TargetRule::PLAYER;
-const UNLESS_TWO: Instruction = Instruction::counter_unless_pay(CounterSubject::Targets, 2);
+const UNLESS_TWO: Instruction = Instruction::counter_unless_pay::<2>(CounterSubject::Targets);
 const BOUNCE: Instruction = Instruction::RETURN_TO_HAND;
 const UNBLOCK: Instruction = Instruction::cannot_be_blocked(Subject::Targets);
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2));

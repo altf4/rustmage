@@ -64,7 +64,9 @@ const WARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Ward,
         targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
+        program: &[Instruction::counter_unless_pay::<2>(
+            CounterSubject::Related,
+        )],
     }],
     ..CardRules::EMPTY
 };

@@ -2,7 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::SPELL),
-        &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
+        &[Instruction::counter_unless_pay::<3>(
+            CounterSubject::Targets,
+        )],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(17696)),

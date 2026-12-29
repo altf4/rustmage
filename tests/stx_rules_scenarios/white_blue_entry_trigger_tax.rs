@@ -7,9 +7,8 @@ const TAX: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PermanentEntryCausedAbilityToTrigger,
         targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(
+        program: &[Instruction::counter_unless_pay::<2>(
             CounterSubject::RelatedAbilityController,
-            2,
         )],
     }],
     ..CardRules::EMPTY

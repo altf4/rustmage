@@ -6,13 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::SPELL),
         &[
             Instruction::surveil(2),
-            Instruction::CounterUnlessPayCosts {
+            Instruction::CounterUnlessPay {
                 subject: CounterSubject::Targets,
-                costs: &[ResolutionCost {
-                    extra_generic: Some(AmountValue::Stat(StatValue::Count(GRAVEYARD_CARDS))),
-                    ..ResolutionCost::FREE
-                }],
+                costs: &[ResolutionCost::generic(AmountValue::Stat(
+                    StatValue::Count(GRAVEYARD_CARDS),
+                ))],
                 exile: false,
+                unpaid_skip: 0,
             },
         ],
     ),

@@ -5,10 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::Ward,
-            &[Instruction::CounterRelatedUnlessPayManaLife {
-                cost: generic(3),
-                life: 3,
-            }],
+            &[Instruction::ward_costs(&[ResolutionCost {
+                mana: generic(3),
+                ..ResolutionCost::life(AmountValue::Fixed(3))
+            }])],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::SpellCast {

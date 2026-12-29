@@ -15,7 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::Ward),
-        &[Instruction::counter_unless_pay(CounterSubject::Related, 1)],
+        &[Instruction::counter_unless_pay::<1>(
+            CounterSubject::Related,
+        )],
     )],
     activated: &[ActivatedAbility::equip(generic(3))],
     static_groups: GROUPS,

@@ -6,7 +6,9 @@ use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::{cards::*, engine::*};
 
 const DRAGON: Card = Card::from_catalogue_id(5293);
-const WARD_TWO: &[Instruction] = &[Instruction::counter_unless_pay(CounterSubject::Related, 2)];
+const WARD_TWO: &[Instruction] = &[Instruction::counter_unless_pay::<2>(
+    CounterSubject::Related,
+)];
 const WARD_DRAGON_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Ability,
@@ -50,7 +52,9 @@ const PRINTED_WARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Ward,
         targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(CounterSubject::Related, 1)],
+        program: &[Instruction::counter_unless_pay::<1>(
+            CounterSubject::Related,
+        )],
     }],
     ..CardRules::EMPTY
 };

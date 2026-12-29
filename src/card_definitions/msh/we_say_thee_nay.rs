@@ -4,9 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::SPELL),
         &[
             Instruction::IfTeamwork { skip: 2 },
-            Instruction::counter_unless_pay(CounterSubject::Targets, 4),
+            Instruction::counter_unless_pay::<4>(CounterSubject::Targets),
             Instruction::Skip(1),
-            Instruction::counter_unless_pay(CounterSubject::Targets, 2),
+            Instruction::counter_unless_pay::<2>(CounterSubject::Targets),
         ],
     ),
     extras: &CardExtras {

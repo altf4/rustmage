@@ -3,7 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Ward,
-        &[Instruction::CounterRelatedUnlessDiscardOrPay(generic(2))],
+        &[Instruction::CounterRelatedUnlessDiscard {
+            alternative: Some(generic(2)),
+        }],
     )],
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost::DISCARD),

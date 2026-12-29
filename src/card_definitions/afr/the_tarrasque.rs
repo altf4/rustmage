@@ -16,7 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::Granted(&TriggerCondition::Ward),
-            &[Instruction::counter_unless_pay(CounterSubject::Related, 10)],
+            &[Instruction::counter_unless_pay::<10>(
+                CounterSubject::Related,
+            )],
         ),
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksDefendingPlayer,

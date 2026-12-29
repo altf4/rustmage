@@ -4,7 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::Ward,
-            &[Instruction::CounterRelatedUnlessPayLife(3)],
+            &[Instruction::ward_costs(&[ResolutionCost::life(
+                AmountValue::Fixed(3),
+            )])],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),

@@ -14,14 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::Granted(&TriggerCondition::Ward),
-            &[Instruction::CounterUnlessPayCosts {
-                subject: CounterSubject::Related,
-                costs: &[ResolutionCost {
-                    mana: generic(2),
-                    ..ResolutionCost::FREE
-                }],
-                exile: false,
-            }],
+            &[Instruction::counter_unless_pay::<2>(
+                CounterSubject::Related,
+            )],
         ),
         TriggeredAbility {
             condition: TriggerCondition::YOUR_END_STEP,

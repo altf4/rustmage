@@ -4,7 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Counter target creature or legendary spell unless its controller pays {3}.",
             targets: one(TargetRule::CreatureOrLegendarySpell),
-            program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
+            program: &[Instruction::counter_unless_pay::<3>(
+                CounterSubject::Targets,
+            )],
         },
         SpellMode {
             text: "Target creature gets -5/-0 until end of turn.",
