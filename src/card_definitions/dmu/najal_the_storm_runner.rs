@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility::attacks(&[
-            Instruction::MayPayMana {
-                cost: generic(2),
-                skip: 1,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
             Instruction::CopyNextInstantSorcery { ability: 1 },
         ]),
         TriggeredAbility::DELAYED_SPELL_COPY,

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
-        &[Instruction::discard_up_to_draw(1)],
+        &Instruction::may_discard_to_draw(1, 1),
     )],
     ..CardRules::EMPTY
 };

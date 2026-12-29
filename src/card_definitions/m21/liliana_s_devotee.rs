@@ -17,10 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::YOUR_END_STEP,
         },
         &[
-            Instruction::MayPayMana {
-                cost: ManaCost::with_symbols(1, &[ChoiceColor::Black]),
-                skip: 1,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost::with_symbols(
+                    1,
+                    &[ChoiceColor::Black],
+                ))],
+                1,
+            ),
             Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
         ],
     )],

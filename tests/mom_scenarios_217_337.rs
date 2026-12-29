@@ -1283,6 +1283,19 @@ fn new_phyrexia_retains_x_and_teferi_taps_only_at_resolution() {
     pay_transformed(&mut game);
     settle(&mut game);
     assert_eq!(game.counter_count(battle, CounterKind::Loyalty), 4);
+
+    let mut plus = game.clone();
+    let creature = put(&mut plus, p, "Bear Cub", Zone::Library);
+    let other = put(&mut plus, p, "Darksteel Citadel", Zone::Library);
+    activate(&mut plus, battle, 0, None);
+    pass_pair(&mut plus);
+    assert_eq!(plus.hand_count(p), 2);
+    assert!(plus.observe(p.other()).effect_choice.is_none());
+    reject(&mut plus, Action::Discard { card: other });
+    act(&mut plus, Action::Discard { card: creature });
+    assert_eq!(plus.object_view(creature).zone, Zone::Graveyard);
+    assert_eq!(plus.object_view(other).zone, Zone::Hand);
+
     activate(&mut game, battle, 2, None);
     assert!(game.state.stack.last().unwrap().targets.is_empty());
     assert!(knights.iter().all(|&id| !game.object_view(id).tapped));

@@ -1,8 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 6),
     triggers: &[TriggeredAbility::attacks(&[
-        Instruction::MayPayCosts {
-            costs: &[ResolutionCost {
+        Instruction::may_pay(
+            &[ResolutionCost {
                 objects: Some(ResolutionObjectCost {
                     cost: AdditionalCost {
                         kind: EffectChoiceKind::TapPermanents(2),
@@ -12,8 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 ..ResolutionCost::FREE
             }],
-            skip: 1,
-        },
+            1,
+        ),
         Instruction::cannot_be_blocked(Subject::Source),
     ])],
     activated: &[ActivatedAbility::cycling_with(

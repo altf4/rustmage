@@ -4,10 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::enters(&[Instruction::scry(2)]),
         TriggeredAbility::untargeted(
             TriggerCondition::SelfAttacksWhileSaddled,
-            &[Instruction::ScheduleStepThisTurn {
+            &[Instruction::ScheduleStep {
                 step: TriggerStep::EndCombat,
                 relation: CastRelation::Any,
                 ability: 2,
+                this_turn_only: true,
             }],
         ),
         TriggeredAbility::untargeted(

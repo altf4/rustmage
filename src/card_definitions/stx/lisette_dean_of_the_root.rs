@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
         },
         &[
-            Instruction::MayPayMana {
-                cost: generic(1),
-                skip: 2,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 2),
             Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::AddCounters {

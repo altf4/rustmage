@@ -22,13 +22,13 @@ const COPY: CardRules = CardRules {
 const OPTIONAL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: [0; 6],
                     generic: 1,
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::COPY_SPELL,
         ],
         ..CONSUMER

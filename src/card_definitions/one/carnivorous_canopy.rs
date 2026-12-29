@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ])),
         &[
             Instruction::IfTargetManaValueAtMost {
-                maximum: 3,
+                maximum: AmountValue::Fixed(3),
                 skip: 3,
             },
             Instruction::DESTROY,

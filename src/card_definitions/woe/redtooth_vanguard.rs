@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::YOUR_ENCHANTMENT_ENTERS,
         },
         &[
-            Instruction::MayPayMana {
-                cost: generic(2),
-                skip: 1,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
             Instruction::ReturnSourceToHand(TargetZone::Graveyard),
         ],
     )],

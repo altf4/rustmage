@@ -13,10 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
             }),
             program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost::with_symbols(1, &[ChoiceColor::White]),
-                    skip: 1,
-                },
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost::with_symbols(
+                        1,
+                        &[ChoiceColor::White],
+                    ))],
+                    1,
+                ),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::FLYING,

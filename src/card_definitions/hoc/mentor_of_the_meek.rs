@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::other_enters_you(EntryPredicate::CreaturePowerAtMost(2)),
         &[
-            Instruction::MayPayMana {
-                cost: generic(1),
-                skip: 1,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 1),
             Instruction::draw(1),
         ],
     )],

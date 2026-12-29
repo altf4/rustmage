@@ -97,11 +97,7 @@ const DELAYED_FRONT: CardRules = CardRules {
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Any,
-                ability: 1,
-            }],
+            program: &[Instruction::schedule_next(TriggerStep::Upkeep, 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,

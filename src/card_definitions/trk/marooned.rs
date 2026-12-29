@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         relation: CastRelation::Any,
     }),
     triggers: &[TriggeredAbility::enters(&[
-        Instruction::MayPayMana {
-            cost: generic(3),
-            skip: 1,
-        },
+        Instruction::may_pay(&[ResolutionCost::mana(generic(3))], 1),
         Instruction::Tap(Subject::Attached),
     ])],
     static_groups: &[StaticAbilityGroup {

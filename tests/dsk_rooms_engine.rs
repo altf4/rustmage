@@ -407,11 +407,7 @@ const LIMITED_TRIGGERS: CardRules = CardRules {
             program: &[
                 Instruction::gain_life(1),
                 Instruction::Reflexive { ability: 2 },
-                Instruction::ScheduleStep {
-                    step: TriggerStep::Upkeep,
-                    relation: CastRelation::Any,
-                    ability: 3,
-                },
+                Instruction::schedule_next(TriggerStep::Upkeep, 3),
             ],
         },
         TriggeredAbility {

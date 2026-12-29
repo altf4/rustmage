@@ -16,10 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: false,
                 maximum_mana_value: None,
             }),
-            Instruction::ScheduleStepThisTurn {
+            Instruction::ScheduleStep {
                 step: TriggerStep::BeginCombat,
                 relation: CastRelation::Any,
                 ability: 0,
+                this_turn_only: true,
             },
         ],
     ),

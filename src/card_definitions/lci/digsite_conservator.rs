@@ -18,10 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )
     }],
     triggers: &[TriggeredAbility::dies(&[
-        Instruction::MayPayMana {
-            cost: generic(4),
-            skip: 1,
-        },
+        Instruction::may_pay(&[ResolutionCost::mana(generic(4))], 1),
         Instruction::Discover(AmountValue::Fixed(4)),
     ])],
     ..CardRules::EMPTY

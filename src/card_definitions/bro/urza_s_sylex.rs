@@ -29,10 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         &[
-            Instruction::MayPayMana {
-                cost: generic(2),
-                skip: 1,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
             Instruction::search(SearchSpec::reveal_to_hand(
                 SearchFilter::Kinds(PLANESWALKER_KIND),
                 1,

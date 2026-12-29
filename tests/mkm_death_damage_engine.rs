@@ -16,16 +16,13 @@ const GRAVEYARD_SPELL_DAMAGE: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
-                    mana: ManaCost {
-                        colored: RED,
-                        generic: 0,
-                    },
-                    ..ResolutionCost::FREE
-                }],
-                skip: 3,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
+                    colored: RED,
+                    generic: 0,
+                })],
+                3,
+            ),
             Instruction::CaptureEntryResult,
             Instruction::ReturnSource(ReturnSpec::OWNER),
             Instruction::GrantEntryResultKeywords {
@@ -243,15 +240,12 @@ fn opposing_damage_triggers_per_dealer_and_recipient_with_frozen_payment_actor()
             condition: TriggerCondition::OpposingSourceDamagesYouOrControlledPermanent,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPayCostsFor {
-                    players: PlayerSet::EventPlayer,
-                    costs: &[ResolutionCost {
-                        mana: ManaCost {
-                            colored: [0; 6],
-                            generic: 1,
-                        },
-                        ..ResolutionCost::FREE
-                    }],
+                Instruction::MayPayCosts {
+                    payer: PlayerSet::EventPlayer,
+                    costs: &[ResolutionCost::mana(ManaCost {
+                        colored: [0; 6],
+                        generic: 1,
+                    })],
                     skip: 1,
                 },
                 Instruction::Skip(1),

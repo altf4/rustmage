@@ -18,10 +18,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::YOUR_END_STEP,
             },
             &[
-                Instruction::MayPayMana {
-                    cost: ManaCost::with_symbols(4, &[ChoiceColor::Black; 2]),
-                    skip: 1,
-                },
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost::with_symbols(
+                        4,
+                        &[ChoiceColor::Black; 2],
+                    ))],
+                    1,
+                ),
                 Instruction::TransformSource,
             ],
         ),

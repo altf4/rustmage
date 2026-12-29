@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
         },
-        &[Instruction::ScheduleStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
-            ability: 0,
-        }],
+        &[Instruction::schedule_next(TriggerStep::End, 0)],
     )],
     ..CardRules::EMPTY
 };

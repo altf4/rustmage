@@ -1108,13 +1108,13 @@ fn graveyard_dragon_entry_trigger_uses_exact_source_and_optional_red_payment() {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost {
                         colored: [0, 0, 0, 1, 0, 0],
                         generic: 0,
-                    },
-                    skip: 1,
-                },
+                    })],
+                    1,
+                ),
                 Instruction::ReturnSourceToHand(TargetZone::Graveyard),
             ],
         }],

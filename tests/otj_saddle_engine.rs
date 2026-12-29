@@ -251,10 +251,11 @@ const BLINK_RIDER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksWhileSaddled,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleStepThisTurn {
+            program: &[Instruction::ScheduleStep {
                 step: TriggerStep::EndCombat,
                 relation: CastRelation::Any,
                 ability: 1,
+                this_turn_only: true,
             }],
         },
         TriggeredAbility {

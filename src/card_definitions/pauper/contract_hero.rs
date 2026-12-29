@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::enters(&[Instruction::create_tokens(Card(5302), 1)]),
         TriggeredAbility::attacks(&[
-            Instruction::MayPayCosts {
-                costs: &[
+            Instruction::may_pay(
+                &[
                     ResolutionCost {
                         objects: Some(ResolutionObjectCost {
                             cost: AdditionalCost::sacrifice(SacrificeFilter::ARTIFACT),
@@ -20,8 +20,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ..ResolutionCost::FREE
                     },
                 ],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::grow(Subject::Source, 2, 0),
         ]),
     ],

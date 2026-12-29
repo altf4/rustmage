@@ -24,6 +24,7 @@ const DELAYED_GAIN: CardRules = CardRules {
             step: TriggerStep::End,
             relation: CastRelation::You,
             ability: 0,
+            this_turn_only: false,
         }],
     ),
     triggers: &[TriggeredAbility {

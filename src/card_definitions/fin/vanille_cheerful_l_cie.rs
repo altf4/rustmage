@@ -26,10 +26,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::YOUR_FIRST_MAIN,
             },
             &[
-                Instruction::MayPayMana {
-                    cost: ManaCost::with_symbols(3, &[ChoiceColor::Black, ChoiceColor::Green]),
-                    skip: 1,
-                },
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost::with_symbols(
+                        3,
+                        &[ChoiceColor::Black, ChoiceColor::Green],
+                    ))],
+                    1,
+                ),
                 Instruction::Meld(PAIR),
             ],
         ),

@@ -23,16 +23,13 @@ const GRAVEYARD_ATTACKER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
-                    mana: ManaCost {
-                        colored: [0, 0, 1, 0, 0, 0],
-                        generic: 2,
-                    },
-                    ..ResolutionCost::FREE
-                }],
-                skip: 1,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
+                    colored: [0, 0, 1, 0, 0, 0],
+                    generic: 2,
+                })],
+                1,
+            ),
             Instruction::ReturnSourceTappedAttacking,
         ],
     }],

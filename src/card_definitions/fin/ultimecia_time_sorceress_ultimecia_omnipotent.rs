@@ -9,8 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_END_STEP,
             &[
-                Instruction::MayPayCosts {
-                    costs: &[ResolutionCost {
+                Instruction::may_pay(
+                    &[ResolutionCost {
                         mana: ManaCost::with_symbols(
                             4,
                             &[
@@ -29,8 +29,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         }),
                         ..ResolutionCost::FREE
                     }],
-                    skip: 1,
-                },
+                    1,
+                ),
                 Instruction::TransformSource,
             ],
         ),

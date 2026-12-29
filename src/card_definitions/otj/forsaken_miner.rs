@@ -7,10 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::CommittedCrime,
         },
         &[
-            Instruction::MayPayMana {
-                cost: ManaCost::with_symbols(0, &[ChoiceColor::Black]),
-                skip: 1,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost::with_symbols(
+                    0,
+                    &[ChoiceColor::Black],
+                ))],
+                1,
+            ),
             Instruction::ReturnSource(ReturnSpec::OWNER),
         ],
     )],

@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::YOUR_END_STEP,
         },
         &[
-            Instruction::MayPayMana {
-                cost: generic(2),
-                skip: 1,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
             Instruction::draw(1),
         ],
     )],

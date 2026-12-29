@@ -5,7 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Attacked,
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        &[Instruction::RevealTopToHandLoseManaValue],
+        &[Instruction::RevealTopToHandLoseManaValue(
+            PlayerSet::Controller,
+        )],
     )],
     ..CardRules::EMPTY
 };

@@ -16,16 +16,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[TriggeredAbility::enters(&[
-        Instruction::MayPayCosts {
-            costs: &[ResolutionCost {
+        Instruction::may_pay(
+            &[ResolutionCost {
                 objects: Some(ResolutionObjectCost {
                     cost: AdditionalCost::sacrifice(SacrificeFilter::LAND),
                     count: 1,
                 }),
                 ..ResolutionCost::FREE
             }],
-            skip: 1,
-        },
+            1,
+        ),
         Instruction::draw(1),
     ])],
     ..CardRules::EMPTY

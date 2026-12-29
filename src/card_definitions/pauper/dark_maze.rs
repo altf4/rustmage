@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivationCost::mana(ManaCost::ZERO),
         &[
             Instruction::AttackWithoutDefenderThisTurn,
-            Instruction::ScheduleStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
-                ability: 0,
-            },
+            Instruction::schedule_next(TriggerStep::End, 0),
         ],
     )],
     ..CardRules::EMPTY

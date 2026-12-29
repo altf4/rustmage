@@ -14,16 +14,9 @@ const GROUPS: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility::enters(&[
-        Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Discard,
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter::ANY,
-            amount: AmountValue::Fixed(1),
-            optional_skip: Some(1),
-        },
-        Instruction::draw(2),
-    ])],
+    triggers: &[TriggeredAbility::enters(&Instruction::may_discard_to_draw(
+        1, 2,
+    ))],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {
             sacrifice: true,

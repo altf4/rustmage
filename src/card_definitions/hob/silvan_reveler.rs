@@ -11,10 +11,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::LANDFALL,
             },
             &[
-                Instruction::MayPayMana {
-                    cost: ManaCost::with_symbols(1, &[ChoiceColor::Blue, ChoiceColor::Green]),
-                    skip: 1,
-                },
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost::with_symbols(
+                        1,
+                        &[ChoiceColor::Blue, ChoiceColor::Green],
+                    ))],
+                    1,
+                ),
                 Instruction::ReturnSourceToHand(TargetZone::Graveyard),
             ],
         ),

@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::PROWESS,
         TriggeredAbility::attacks(&[
-            Instruction::MayPayMana {
-                cost: generic(1),
-                skip: 1,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 1),
             Instruction::Reflexive { ability: 2 },
         ]),
         TriggeredAbility {

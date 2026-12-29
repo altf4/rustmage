@@ -2,8 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[
         TriggeredAbility::attacks(&[
-            Instruction::MayPayCosts {
-                costs: &[
+            Instruction::may_pay(
+                &[
                     ResolutionCost {
                         objects: Some(ResolutionObjectCost {
                             cost: AdditionalCost::sacrifice(SacrificeFilter::FOOD),
@@ -11,13 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         }),
                         ..ResolutionCost::FREE
                     },
-                    ResolutionCost {
-                        mana: ManaCost::with_symbols(2, &[ChoiceColor::White]),
-                        ..ResolutionCost::FREE
-                    },
+                    ResolutionCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White])),
                 ],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::Reflexive { ability: 1 },
         ]),
         TriggeredAbility {

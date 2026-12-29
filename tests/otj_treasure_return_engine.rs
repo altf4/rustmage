@@ -14,13 +14,13 @@ const RETURNER: CardRules = CardRules {
         condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::OpposingNontokenCreature),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: [0; 6],
                     generic: 1,
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::ReturnDeathCard(ReturnKind::Treasure),
         ],
     }],

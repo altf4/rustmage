@@ -291,8 +291,8 @@ const OPTIONAL_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     extra_generic: Some(AmountValue::Fixed(1)),
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost {
@@ -306,8 +306,8 @@ const OPTIONAL_SPELL: CardRules = CardRules {
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::gain_life(3),
             Instruction::gain_life(1),
         ],
@@ -353,8 +353,8 @@ const GRAVEYARD_PAYMENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     mana: ManaCost {
                         generic: 1,
                         ..ManaCost::ZERO
@@ -368,8 +368,8 @@ const GRAVEYARD_PAYMENT: CardRules = CardRules {
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::gain_life(3),
         ],
     ),
@@ -459,8 +459,8 @@ const LIFE_THEN_CREATURE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     life: Some(AmountValue::Fixed(1)),
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost {
@@ -475,8 +475,8 @@ const LIFE_THEN_CREATURE: CardRules = CardRules {
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::gain_life(3),
         ],
     ),

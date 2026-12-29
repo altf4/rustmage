@@ -14,14 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::SelfEntersOrAttacks,
             &[
-                Instruction::MayPayCosts {
-                    costs: &[ResolutionCost {
+                Instruction::may_pay(
+                    &[ResolutionCost {
                         mana: ManaCost::with_symbols(0, &[ChoiceColor::White, ChoiceColor::Black]),
                         life: Some(AmountValue::Fixed(2)),
                         ..ResolutionCost::FREE
                     }],
-                    skip: 1,
-                },
+                    1,
+                ),
                 Instruction::Reflexive { ability: 2 },
             ],
         ),

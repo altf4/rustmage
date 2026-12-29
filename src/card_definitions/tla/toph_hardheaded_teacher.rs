@@ -4,16 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Discard,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::ANY,
-                    amount: AmountValue::Fixed(1),
-                    optional_skip: Some(1),
-                },
-                Instruction::RETURN_TO_HAND,
-            ],
+            program: &[Instruction::may_discard(1, 1), Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {

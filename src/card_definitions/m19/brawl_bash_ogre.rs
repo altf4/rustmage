@@ -2,16 +2,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::MENACE,
     triggers: &[TriggeredAbility::attacks(&[
-        Instruction::MayPayCosts {
-            costs: &[ResolutionCost {
+        Instruction::may_pay(
+            &[ResolutionCost {
                 objects: Some(ResolutionObjectCost {
                     cost: AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE),
                     count: 1,
                 }),
                 ..ResolutionCost::FREE
             }],
-            skip: 1,
-        },
+            1,
+        ),
         Instruction::grow(Subject::Source, 2, 2),
     ])],
     ..CardRules::EMPTY

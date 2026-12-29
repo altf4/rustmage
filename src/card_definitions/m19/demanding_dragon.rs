@@ -6,8 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPONENT),
         program: &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::Targeted,
+            Instruction::MayPayCosts {
+                payer: PlayerSet::Targeted,
                 costs: &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost::sacrifice(SacrificeFilter::CREATURE),

@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::SelfAttacksOrBlocks,
-            &[Instruction::ScheduleStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
-                ability: 1,
-            }],
+            &[Instruction::schedule_next(TriggerStep::End, 1)],
         ),
         TriggeredAbility::untargeted(TriggerCondition::Reflexive, &[Instruction::SacrificeSource]),
     ],

@@ -14,13 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 3 },
             &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Discard,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::ANY,
-                    amount: AmountValue::Fixed(1),
-                    optional_skip: Some(1),
-                },
+                Instruction::may_discard(1, 1),
                 Instruction::Reflexive { ability: 3 },
             ],
         ),

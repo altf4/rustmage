@@ -2,8 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
         TriggeredAbility::attacks(&[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     mana: generic(1),
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost::DISCARD,
@@ -11,8 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::draw(1),
         ]),
         TriggeredAbility::untargeted(

@@ -6,12 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::DrawingPlayer,
-                costs: &[ResolutionCost {
-                    mana: generic(2),
-                    ..ResolutionCost::FREE
-                }],
+            Instruction::MayPayCosts {
+                payer: PlayerSet::DrawingPlayer,
+                costs: &[ResolutionCost::mana(generic(2))],
                 skip: 1,
             },
             Instruction::Skip(1),

@@ -8,15 +8,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::SelfEntersOrTransforms,
-            &[Instruction::discard_up_to_draw(1)],
+            &Instruction::may_discard_to_draw(1, 1),
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_FIRST_MAIN,
             &[
-                Instruction::MayPayMana {
-                    cost: ManaCost::with_symbols(0, &[ChoiceColor::Blue]),
-                    skip: 1,
-                },
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost::with_symbols(
+                        0,
+                        &[ChoiceColor::Blue],
+                    ))],
+                    1,
+                ),
                 Instruction::TransformSource,
             ],
         ),

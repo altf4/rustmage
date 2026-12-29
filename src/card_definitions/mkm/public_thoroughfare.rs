@@ -2,8 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
     triggers: &[TriggeredAbility::enters(&[
-        Instruction::MayPayCosts {
-            costs: &[ResolutionCost {
+        Instruction::may_pay(
+            &[ResolutionCost {
                 objects: Some(ResolutionObjectCost {
                     cost: AdditionalCost {
                         kind: EffectChoiceKind::TapPermanents(1),
@@ -16,8 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 ..ResolutionCost::FREE
             }],
-            skip: 1,
-        },
+            1,
+        ),
         Instruction::Skip(1),
         Instruction::SacrificeSource,
     ])],

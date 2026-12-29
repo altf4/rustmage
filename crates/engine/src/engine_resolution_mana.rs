@@ -1047,10 +1047,9 @@ impl Game {
                 }),
             }
         };
-        // A single tax without object selection needs no choices allocation.
+        // A single cost without object selection needs no choices allocation.
         // Announce both amounts together even when one of them is zero.
-        if subject.is_some()
-            && let [cost] = costs
+        if let [cost] = costs
             && cost.objects.is_none()
         {
             let choice = evaluate(cost);

@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfLeaves,
         &[
-            Instruction::MayPayMana {
-                cost: generic(2),
-                skip: 1,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
             Instruction::draw(1),
         ],
     )],

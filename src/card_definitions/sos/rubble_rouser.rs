@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TriggerCondition::Reflexive,
             &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         ),
-        TriggeredAbility::enters(&[Instruction::discard_up_to_draw(1)]),
+        TriggeredAbility::enters(&Instruction::may_discard_to_draw(1, 1)),
     ],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {

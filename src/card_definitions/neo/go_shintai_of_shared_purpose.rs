@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_END_STEP,
         &[
-            Instruction::MayPayMana {
-                cost: generic(1),
-                skip: 1,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 1),
             Instruction::CreateTokens {
                 players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(7492),

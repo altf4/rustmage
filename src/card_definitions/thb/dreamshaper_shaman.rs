@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_END_STEP,
         &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     mana: ManaCost::with_symbols(2, &[ChoiceColor::Red]),
                     objects: Some(ResolutionObjectCost {
                         count: 1,
@@ -15,8 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),

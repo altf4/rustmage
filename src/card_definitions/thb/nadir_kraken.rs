@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         &[
-            Instruction::MayPayMana {
-                cost: generic(1),
-                skip: 2,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 2),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::create_tokens(Card(10348), 1),
         ],

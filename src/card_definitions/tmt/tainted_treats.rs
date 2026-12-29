@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::ARTIFACT_OR_CREATURE),
         &[
             Instruction::IfTargetManaValueAtMost {
-                maximum: 4,
+                maximum: AmountValue::Fixed(4),
                 skip: 3,
             },
             Instruction::DESTROY,

@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 first_each_turn: false,
             },
             &[
-                Instruction::MayPayMana {
-                    cost: generic(2),
-                    skip: 1,
-                },
+                Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
                 Instruction::Reflexive { ability: 1 },
             ],
         ),

@@ -19,13 +19,13 @@ const SOURCE: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: [0, 0, 1, 0, 1, 0],
                     generic: 3,
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::Meld(PAIR),
         ],
     }],

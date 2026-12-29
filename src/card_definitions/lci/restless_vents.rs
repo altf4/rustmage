@@ -2,9 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
-    triggers: &[TriggeredAbility::attacks(&[
-        Instruction::discard_up_to_draw(1),
-    ])],
+    triggers: &[TriggeredAbility::attacks(
+        &Instruction::may_discard_to_draw(1, 1),
+    )],
     activated: &[
         ActivatedAbility::tap_for_colors::<{ colors::BLACK | colors::RED }>(),
         ActivatedAbility::untargeted(

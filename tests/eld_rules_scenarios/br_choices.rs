@@ -50,9 +50,8 @@ fn costs_use_current_color_and_subtypes_at_announcement_and_payment() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::MayPayCostsFor {
-                    players: PlayerSet::Controller,
-                    costs: &[ResolutionCost {
+                Instruction::may_pay(
+                    &[ResolutionCost {
                         objects: Some(ResolutionObjectCost {
                             cost: AdditionalCost {
                                 kind: EffectChoiceKind::FilteredCost {
@@ -65,8 +64,8 @@ fn costs_use_current_color_and_subtypes_at_announcement_and_payment() {
                         }),
                         ..ResolutionCost::FREE
                     }],
-                    skip: 1,
-                },
+                    1,
+                ),
                 Instruction::gain_life(1),
             ],
         ),

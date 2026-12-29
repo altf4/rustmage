@@ -97,7 +97,7 @@ const BORTUK: CardRules = CardRules {
         condition: TriggerCondition::SelfEntersIfCastByController,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(1))),
         program: &[
-            Instruction::IfTargetManaValueAtMostAmount {
+            Instruction::IfTargetManaValueAtMost {
                 maximum: AmountValue::Stat(StatValue::ControllerDomain),
                 skip: 2,
             },

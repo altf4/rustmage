@@ -16,13 +16,13 @@ const PAY_TO_BLINK: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost {
                         generic: 1,
                         colored: [0; 6],
-                    },
-                    skip: 1,
-                },
+                    })],
+                    1,
+                ),
                 Instruction::Reflexive { ability: 1 },
             ],
         },

@@ -39,13 +39,13 @@ const SOFT_RED_PAYMENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: RED,
                     generic: 0,
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::gain_life(3),
         ],
     ),

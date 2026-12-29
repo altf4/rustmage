@@ -9,13 +9,13 @@ const KATANA: CardRules = CardRules {
             condition: TriggerCondition::ControlledCreatureAttacksAlone,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost {
                         generic: 1,
                         colored: [0; 6],
-                    },
-                    skip: 1,
-                },
+                    })],
+                    1,
+                ),
                 Instruction::ReflexiveForEntering { ability: 1 },
             ],
         },

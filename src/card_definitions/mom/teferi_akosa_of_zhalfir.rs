@@ -14,15 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cost: ActivationCost::loyalty(1),
             program: &[
                 Instruction::draw(2),
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Discard,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::CREATURE,
-                    amount: AmountValue::Fixed(1),
-                    optional_skip: Some(1),
+                Instruction::DiscardOneMatchingOr {
+                    filter: SearchFilter::Creature,
+                    otherwise: 2,
                 },
-                Instruction::Skip(1),
-                Instruction::discard(2),
             ],
             ..ACTIVATION
         },

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::ARTIFACT),
         &[
             Instruction::IfTargetManaValueAtMost {
-                maximum: 1,
+                maximum: AmountValue::Fixed(1),
                 skip: 3,
             },
             Instruction::DESTROY,

@@ -6,8 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             &[
-                Instruction::MayPayCosts {
-                    costs: &[ResolutionCost {
+                Instruction::may_pay(
+                    &[ResolutionCost {
                         mana: generic(1),
                         objects: Some(ResolutionObjectCost {
                             cost: AdditionalCost {
@@ -18,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         }),
                         ..ResolutionCost::FREE
                     }],
-                    skip: 1,
-                },
+                    1,
+                ),
                 Instruction::Reflexive { ability: 2 },
             ],
         ),

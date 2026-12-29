@@ -20,8 +20,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::EACH_BEGINNING_OF_COMBAT,
             },
             &[
-                Instruction::MayPayCostsFor {
-                    players: PlayerSet::Opponent,
+                Instruction::MayPayCosts {
+                    payer: PlayerSet::Opponent,
                     costs: &[TAP_CREATURE],
                     skip: 2,
                 },

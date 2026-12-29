@@ -1,10 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[
-        TriggeredAbility::attacks(&[Instruction::ScheduleStepThisTurn {
+        TriggeredAbility::attacks(&[Instruction::ScheduleStep {
             step: TriggerStep::MainPhases,
             relation: CastRelation::You,
             ability: 1,
+            this_turn_only: true,
         }]),
         TriggeredAbility::untargeted(
             TriggerCondition::Reflexive,

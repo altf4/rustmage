@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH,
     triggers: &[
         TriggeredAbility::enters(&[
-            Instruction::MayPayCosts {
-                costs: &[
+            Instruction::may_pay(
+                &[
                     ResolutionCost {
                         objects: Some(ResolutionObjectCost {
                             cost: AdditionalCost::DISCARD,
@@ -13,13 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         }),
                         ..ResolutionCost::FREE
                     },
-                    ResolutionCost {
-                        mana: generic(2),
-                        ..ResolutionCost::FREE
-                    },
+                    ResolutionCost::mana(generic(2)),
                 ],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::Reflexive { ability: 1 },
         ]),
         TriggeredAbility {

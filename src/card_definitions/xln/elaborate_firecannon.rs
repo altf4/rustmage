@@ -10,16 +10,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_UPKEEP,
         &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost::DISCARD,
                         count: 1,
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::Untap(Subject::Source),
         ],
     )],

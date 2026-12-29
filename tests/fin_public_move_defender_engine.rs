@@ -7,7 +7,9 @@ use rustmage_core::{cards::*, engine::*};
 const REVEAL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::RevealTopToHandLoseManaValue],
+        &[Instruction::RevealTopToHandLoseManaValue(
+            PlayerSet::Controller,
+        )],
     ),
     ..CardRules::EMPTY
 };

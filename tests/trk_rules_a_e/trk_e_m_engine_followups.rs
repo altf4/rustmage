@@ -726,11 +726,7 @@ const ERICA_LAND_RETURN: CardRules = CardRules {
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::ScheduleStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::Any,
-                    ability: 1,
-                },
+                Instruction::schedule_next(TriggerStep::End, 1),
             ],
         },
         TriggeredAbility {

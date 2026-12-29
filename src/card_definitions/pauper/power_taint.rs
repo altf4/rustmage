@@ -10,12 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::EACH_UPKEEP,
         },
         &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::Active,
-                costs: &[ResolutionCost {
-                    mana: generic(2),
-                    ..ResolutionCost::FREE
-                }],
+            Instruction::MayPayCosts {
+                payer: PlayerSet::Active,
+                costs: &[ResolutionCost::mana(generic(2))],
                 skip: 1,
             },
             Instruction::Skip(1),

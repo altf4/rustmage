@@ -8,13 +8,13 @@ const REPLICATE: CardRules = CardRules {
         condition: TriggerCondition::enters_you(EntryPredicate::nontoken(16)),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     generic: 1,
                     colored: [0, 1, 0, 0, 0, 0],
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::copy_tokens(Subject::Entering, 1),
         ],
     }],

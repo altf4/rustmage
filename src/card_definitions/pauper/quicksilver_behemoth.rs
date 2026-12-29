@@ -19,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::SelfAttacksOrBlocks,
-            &[Instruction::ScheduleStep {
-                step: TriggerStep::EndCombat,
-                relation: CastRelation::Any,
-                ability: 1,
-            }],
+            &[Instruction::schedule_next(TriggerStep::EndCombat, 1)],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::Reflexive,

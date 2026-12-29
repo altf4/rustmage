@@ -5,11 +5,7 @@ const PLUS: ActivatedAbility = ActivatedAbility {
         ActivationCost::loyalty(1),
         &[
             Instruction::draw(1),
-            Instruction::ScheduleStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
-                ability: 0,
-            },
+            Instruction::schedule_next(TriggerStep::End, 0),
         ],
     )
 };

@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::YOUR_END_STEP,
         },
         &[
-            Instruction::MayPayMana {
-                cost: generic(1),
-                skip: 1,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 1),
             Instruction::create_tokens(Card::from_catalogue_id(8684), 1),
         ],
     )],

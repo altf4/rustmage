@@ -5,9 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::SourceSaddled,
             skip: 2,
         },
-        Instruction::RevealTopToHandLoseManaValueFor(PlayerSet::Opponent),
+        Instruction::RevealTopToHandLoseManaValue(PlayerSet::Opponent),
         Instruction::Skip(1),
-        Instruction::RevealTopToHandLoseManaValue,
+        Instruction::RevealTopToHandLoseManaValue(PlayerSet::Controller),
     ])],
     activated: &[ActivatedAbility::saddle::<3>()],
     ..CardRules::EMPTY

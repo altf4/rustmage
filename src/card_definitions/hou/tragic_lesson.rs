@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::draw(2),
-            Instruction::MayPayCosts {
-                costs: &[LAND],
-                skip: 1,
-            },
+            Instruction::may_pay(&[LAND], 1),
             Instruction::Skip(1),
             Instruction::discard(1),
         ],

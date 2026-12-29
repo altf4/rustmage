@@ -4,10 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::VIGILANCE,
     triggers: &[
         TriggeredAbility::attacks(&[
-            Instruction::MayPayMana {
-                cost: ManaCost::with_symbols(1, &[ChoiceColor::Blue]),
-                skip: 1,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost::with_symbols(
+                    1,
+                    &[ChoiceColor::Blue],
+                ))],
+                1,
+            ),
             Instruction::Reflexive { ability: 1 },
         ]),
         TriggeredAbility {

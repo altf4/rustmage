@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Attacking,
         }),
         &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::TargetController,
+            Instruction::MayPayCosts {
+                payer: PlayerSet::TargetController,
                 costs: &[ResolutionCost {
                     extra_generic: Some(AmountValue::ChosenX),
                     ..ResolutionCost::FREE

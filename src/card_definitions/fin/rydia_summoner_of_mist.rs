@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::LANDFALL,
-        &[Instruction::discard_up_to_draw(1)],
+        &Instruction::may_discard_to_draw(1, 1),
     )],
     activated: &[ActivatedAbility {
         sorcery: true,

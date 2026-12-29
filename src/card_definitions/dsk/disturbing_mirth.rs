@@ -8,16 +8,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility::enters(&[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost::sacrifice(OTHER_ENCHANTMENT_OR_CREATURE),
                         count: 1,
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::draw(2),
         ]),
         TriggeredAbility::untargeted(

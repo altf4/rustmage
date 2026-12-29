@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[
-        TriggeredAbility::enters(&[Instruction::ScheduleStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::Any,
-            ability: 1,
-        }]),
+        TriggeredAbility::enters(&[Instruction::schedule_next(TriggerStep::Upkeep, 1)]),
         TriggeredAbility::untargeted(TriggerCondition::Reflexive, &[Instruction::draw(1)]),
     ],
     static_groups: &[StaticAbilityGroup {

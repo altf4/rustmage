@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::up_to(usize::MAX, TargetRule::in_your_graveyard(CREATURE_KIND)),
         &[
             Instruction::PutOwnGraveyardTargetsOnTop,
-            Instruction::ScheduleStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Any,
-                ability: 0,
-            },
+            Instruction::schedule_next(TriggerStep::Upkeep, 0),
         ],
     ),
     triggers: &[TriggeredAbility::untargeted(

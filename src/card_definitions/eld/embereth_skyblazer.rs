@@ -8,10 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     triggers: &[TriggeredAbility::attacks(&[
-        Instruction::MayPayMana {
-            cost: ManaCost::with_symbols(2, &[ChoiceColor::Red]),
-            skip: 1,
-        },
+        Instruction::may_pay(
+            &[ResolutionCost::mana(ManaCost::with_symbols(
+                2,
+                &[ChoiceColor::Red],
+            ))],
+            1,
+        ),
         Instruction::affect_group(
             BattlefieldGroup::YOUR_CREATURES,
             BattlefieldGroupEffect::Modify {

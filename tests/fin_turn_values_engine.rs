@@ -324,8 +324,8 @@ const REMEMBER_LANDS: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::RememberCount(AmountValue::NonbasicLandsYouControl),
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost {
                             kind: EffectChoiceKind::Sacrifice,
@@ -335,8 +335,8 @@ const REMEMBER_LANDS: CardRules = CardRules {
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 0,
-            },
+                0,
+            ),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),

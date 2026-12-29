@@ -276,15 +276,19 @@ fn whole_hand_discards_keep_the_order_private_across_decision_forks() {
 #[test]
 fn one_card_optional_discards_use_the_same_private_choice() {
     let mut audit = Audit::default();
-    for name in [
-        "Keldon Raider",
-        "Discerning Peddler",
-        "Fissure Wizard",
-        "Viashino Racketeer",
-        "Big Wheel",
+    for (name, draws) in [
+        ("Keldon Raider", 1),
+        ("Discerning Peddler", 1),
+        ("Fissure Wizard", 1),
+        ("Viashino Racketeer", 1),
+        ("Big Wheel", 1),
+        ("Bitter Reunion", 2),
+        ("Melded Moxite", 2),
     ] {
         let hand = [name, "Shock"];
-        let mut trial = Deal::new(&hand).top(&["Island"]).start(&mut audit);
+        let mut trial = Deal::new(&hand)
+            .top(&["Island", "Forest"])
+            .start(&mut audit);
         trial.resolve(name);
         trial.pass();
         assert_eq!(trial.kind(), K::EffectChoice, "{name}");
@@ -292,6 +296,7 @@ fn one_card_optional_discards_use_the_same_private_choice() {
         assert_eq!(choice.kind, EffectChoiceKind::Discard);
         assert!(choice.optional);
         assert_eq!(choice.amount, 1, "{name}");
+        assert_eq!(choice.required, [1, 0], "{name}");
         assert!(trial.game().observe(P1).effect_choice.is_none());
         let card = trial.id("Shock");
         let before = trial.game().observe(P0).players[0].library_count;
@@ -305,7 +310,7 @@ fn one_card_optional_discards_use_the_same_private_choice() {
         assert_eq!(trial.game().object_view(card).zone, Zone::Graveyard);
         assert_eq!(
             trial.game().observe(P0).players[0].library_count,
-            before - 1
+            before - draws
         );
     }
 }

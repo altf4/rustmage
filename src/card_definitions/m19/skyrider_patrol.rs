@@ -5,10 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             &[
-                Instruction::MayPayMana {
-                    cost: ManaCost::with_symbols(0, &[ChoiceColor::Blue, ChoiceColor::Green]),
-                    skip: 1,
-                },
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost::with_symbols(
+                        0,
+                        &[ChoiceColor::Blue, ChoiceColor::Green],
+                    ))],
+                    1,
+                ),
                 Instruction::Reflexive { ability: 1 },
             ],
         ),

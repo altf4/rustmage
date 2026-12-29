@@ -12,8 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YouAttack,
         &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost {
                             kind: EffectChoiceKind::RemoveCreatureCounter(CounterKind::PlusOne),
@@ -23,8 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 2,
-            },
+                2,
+            ),
             Instruction::draw(1),
             Instruction::create_tokens(Card(5309), 1),
         ],

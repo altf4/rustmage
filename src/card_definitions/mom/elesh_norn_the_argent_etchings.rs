@@ -8,12 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::OpposingSourceDamagesYouOrControlledPermanent,
         &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::EventPlayer,
-                costs: &[ResolutionCost {
-                    mana: generic(1),
-                    ..ResolutionCost::FREE
-                }],
+            Instruction::MayPayCosts {
+                payer: PlayerSet::EventPlayer,
+                costs: &[ResolutionCost::mana(generic(1))],
                 skip: 1,
             },
             Instruction::Skip(1),

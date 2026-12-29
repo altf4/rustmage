@@ -23,10 +23,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             &[
                 Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
-                Instruction::MayPayMana {
-                    cost: ManaCost::with_symbols(0, &ChoiceColor::ALL),
-                    skip: 1,
-                },
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost::with_symbols(
+                        0,
+                        &ChoiceColor::ALL,
+                    ))],
+                    1,
+                ),
                 Instruction::PlayHideaway,
             ],
         ),

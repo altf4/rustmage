@@ -27,7 +27,7 @@ const DESTROY: CardRules = CardRules {
         ))),
         &[
             Instruction::IfTargetManaValueAtMost {
-                maximum: 1,
+                maximum: AmountValue::Fixed(1),
                 skip: 3,
             },
             Instruction::DESTROY,

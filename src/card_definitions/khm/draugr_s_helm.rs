@@ -2,10 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility::equip(generic(4))],
     triggers: &[TriggeredAbility::enters(&[
-        Instruction::MayPayMana {
-            cost: ManaCost::with_symbols(2, &[ChoiceColor::Black]),
-            skip: 1,
-        },
+        Instruction::may_pay(
+            &[ResolutionCost::mana(ManaCost::with_symbols(
+                2,
+                &[ChoiceColor::Black],
+            ))],
+            1,
+        ),
         Instruction::JobSelect {
             token: Card::from_catalogue_id(9298),
         },

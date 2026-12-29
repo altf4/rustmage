@@ -12,10 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: AmountValue::Fixed(1),
             optional_skip: None,
         },
-        Instruction::MayPayMana {
-            cost: ManaCost::with_symbols(4, &[ChoiceColor::Blue; 2]),
-            skip: 1,
-        },
+        Instruction::may_pay(
+            &[ResolutionCost::mana(ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::Blue; 2],
+            ))],
+            1,
+        ),
         Instruction::TransformSource,
     ])],
     extras: &CardExtras {

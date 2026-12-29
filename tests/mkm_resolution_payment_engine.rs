@@ -12,8 +12,8 @@ const TWO_PERMANENTS: CardRules = CardRules {
     effect: Effect::Spell(
         TARGET,
         &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::Targeted,
+            Instruction::MayPayCosts {
+                payer: PlayerSet::Targeted,
                 costs: &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost {

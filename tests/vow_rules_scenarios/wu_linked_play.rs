@@ -21,13 +21,13 @@ const FRONT: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     generic: 4,
                     colored: [0, 2, 0, 0, 0, 0],
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::TransformSource,
         ],
         sorcery: false,

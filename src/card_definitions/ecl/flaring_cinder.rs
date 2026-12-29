@@ -1,5 +1,5 @@
 // Direct typed behavior; full Oracle and pinned XMage dependencies reviewed.
-const LOOT: &[Instruction] = &[Instruction::discard_up_to_draw(1)];
+const LOOT: &[Instruction] = &Instruction::may_discard_to_draw(1, 1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[

@@ -81,13 +81,13 @@ const FOREBEAR: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: [1, 0, 0, 0, 0, 0],
                     generic: 1,
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::ReturnSourceToHand(TargetZone::Graveyard),
         ],
     }],

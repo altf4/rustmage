@@ -6,8 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ARTIFACT_KIND | ENCHANTMENT_KIND,
         )),
         program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost {
                             kind: EffectChoiceKind::ExileGraveyardCards(1),
@@ -17,8 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::RETURN_TO_HAND,
         ],
     }],

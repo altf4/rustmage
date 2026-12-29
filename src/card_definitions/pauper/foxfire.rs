@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Untap(Subject::Targets),
             Instruction::PreventCombatDamageFromAndTo(Subject::Targets),
-            Instruction::ScheduleStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Any,
-                ability: 0,
-            },
+            Instruction::schedule_next(TriggerStep::Upkeep, 0),
         ],
     ),
     triggers: &[TriggeredAbility::untargeted(

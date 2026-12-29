@@ -3,11 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 1 },
-            &[Instruction::discard_up_to_draw(1)],
+            &Instruction::may_discard_to_draw(1, 1),
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 2 },
-            &[Instruction::discard_up_to_draw(1)],
+            &Instruction::may_discard_to_draw(1, 1),
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 3 },

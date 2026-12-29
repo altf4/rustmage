@@ -11,8 +11,8 @@ const END_STEP_RETURN: CardRules = CardRules {
         condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost {
                             kind: EffectChoiceKind::Sacrifice,
@@ -26,8 +26,8 @@ const END_STEP_RETURN: CardRules = CardRules {
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::ChooseGraveyardReturnWithCounter(CounterKind::Finality),
         ],
     }],

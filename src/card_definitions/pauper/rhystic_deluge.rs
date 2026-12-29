@@ -4,12 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue])),
         one(TargetRule::CREATURE),
         &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::TargetController,
-                costs: &[ResolutionCost {
-                    mana: generic(1),
-                    ..ResolutionCost::FREE
-                }],
+            Instruction::MayPayCosts {
+                payer: PlayerSet::TargetController,
+                costs: &[ResolutionCost::mana(generic(1))],
                 skip: 1,
             },
             Instruction::Skip(1),

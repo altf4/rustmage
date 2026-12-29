@@ -52,13 +52,13 @@ fn costs(audit: &mut Audit) {
             skip: 1,
         },
         Instruction::gain_life(1),
-        MayPayCosts {
-            costs: &[ResolutionCost {
+        Instruction::may_pay(
+            &[ResolutionCost {
                 life: Some(AmountValue::Fixed(2)),
                 ..ResolutionCost::FREE
             }],
-            skip: 1,
-        },
+            1,
+        ),
         Instruction::draw(1),
     ]);
     let mut t = Deal::new(&["Opt"]).rules("Opt", &PAY).start(audit);

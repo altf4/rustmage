@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(object(CREATURE_KIND | LAND_KIND | ARTIFACT_KIND)),
         &[
             Instruction::Untap(Subject::Targets),
-            Instruction::ScheduleStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Any,
-                ability: 0,
-            },
+            Instruction::schedule_next(TriggerStep::Upkeep, 0),
         ],
     ),
     triggers: &[TriggeredAbility::untargeted(

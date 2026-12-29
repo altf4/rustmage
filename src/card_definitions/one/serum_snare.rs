@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::NONLAND_PERMANENT),
         &[
             Instruction::IfTargetManaValueAtMost {
-                maximum: 3,
+                maximum: AmountValue::Fixed(3),
                 skip: 3,
             },
             Instruction::RETURN_TO_HAND,

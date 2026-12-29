@@ -4,10 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[
         TriggeredAbility::enters(&[
-            Instruction::MayPayMana {
-                cost: ManaCost::with_symbols(2, &[ChoiceColor::Red]),
-                skip: 1,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Red],
+                ))],
+                1,
+            ),
             Instruction::Reflexive { ability: 1 },
         ]),
         TriggeredAbility {

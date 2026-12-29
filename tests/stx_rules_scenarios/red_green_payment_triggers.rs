@@ -16,13 +16,13 @@ const DEATH: CardRules = CardRules {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: [0; 6],
                     generic: 2,
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::create_tokens(Card::DrakeToken, 1),
         ],
     }],

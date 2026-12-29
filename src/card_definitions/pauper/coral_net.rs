@@ -7,13 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
         &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Discard,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::ANY,
-                amount: AmountValue::Fixed(1),
-                optional_skip: Some(1),
-            },
+            Instruction::may_discard(1, 1),
             Instruction::Skip(1),
             Instruction::SacrificeSource,
         ],

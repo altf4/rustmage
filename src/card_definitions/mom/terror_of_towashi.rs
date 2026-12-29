@@ -3,10 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEATHTOUCH,
     triggers: &[
         TriggeredAbility::attacks(&[
-            Instruction::MayPayMana {
-                cost: ManaCost::with_symbols(3, &[ChoiceColor::Black]),
-                skip: 1,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost::with_symbols(
+                    3,
+                    &[ChoiceColor::Black],
+                ))],
+                1,
+            ),
             Instruction::Reflexive { ability: 1 },
         ]),
         TriggeredAbility {

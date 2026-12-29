@@ -7,8 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ActivationCost::loyalty(1),
                 &[
                     Instruction::scry(1),
-                    Instruction::MayPayCosts {
-                        costs: &[ResolutionCost {
+                    Instruction::may_pay(
+                        &[ResolutionCost {
                             objects: Some(ResolutionObjectCost {
                                 cost: AdditionalCost {
                                     kind: EffectChoiceKind::TapPermanents(1),
@@ -18,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                             }),
                             ..ResolutionCost::FREE
                         }],
-                        skip: 1,
-                    },
+                        1,
+                    ),
                     Instruction::draw(1),
                 ],
             )

@@ -6,10 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost::with_symbols(2, &[ChoiceColor::Black]),
-                skip: 1,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Black],
+                ))],
+                1,
+            ),
             Instruction::RETURN_TO_HAND,
         ],
     }],

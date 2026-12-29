@@ -3,10 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::enters_you(EntryPredicate::nontoken(ARTIFACT_KIND)),
         &[
-            Instruction::MayPayMana {
-                cost: ManaCost::with_symbols(1, &[ChoiceColor::Blue]),
-                skip: 1,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost::with_symbols(
+                    1,
+                    &[ChoiceColor::Blue],
+                ))],
+                1,
+            ),
             Instruction::copy_tokens(Subject::Entering, 1),
         ],
     )],

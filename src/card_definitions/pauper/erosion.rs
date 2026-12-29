@@ -7,13 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::EACH_UPKEEP,
         },
         &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::Active,
+            Instruction::MayPayCosts {
+                payer: PlayerSet::Active,
                 costs: &[
-                    ResolutionCost {
-                        mana: generic(1),
-                        ..ResolutionCost::FREE
-                    },
+                    ResolutionCost::mana(generic(1)),
                     ResolutionCost {
                         life: Some(AmountValue::Fixed(1)),
                         ..ResolutionCost::FREE

@@ -12,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::enters(&[Instruction::Tap(Subject::Attached)]),
         TriggeredAbility::dies(&[
-            Instruction::MayPayMana {
-                cost: generic(1),
-                skip: 2,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(1))], 2),
             Instruction::scry(1),
             Instruction::draw(1),
         ]),

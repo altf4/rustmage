@@ -167,11 +167,7 @@ const REPEATED: CardRules = CardRules {
                 minimum: 4,
                 skip: 1,
             },
-            Instruction::ScheduleStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
-                ability: 0,
-            },
+            Instruction::schedule_next(TriggerStep::End, 0),
         ],
         ..LOOT
     }],

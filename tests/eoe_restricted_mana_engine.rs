@@ -129,13 +129,13 @@ const RESOLUTION_COST: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     generic: 2,
                     ..ManaCost::ZERO
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::gain_life(4),
         ],
     ),

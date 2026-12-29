@@ -7,11 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::subtypes(&[
                 "Dwarf",
             ]))),
-            &[Instruction::discard_up_to_draw(1)],
+            &Instruction::may_discard_to_draw(1, 1),
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::enters_you(EntryPredicate::subtypes(&["Equipment"])),
-            &[Instruction::discard_up_to_draw(1)],
+            &Instruction::may_discard_to_draw(1, 1),
         ),
     ],
     ..CardRules::EMPTY

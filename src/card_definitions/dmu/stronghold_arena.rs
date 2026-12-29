@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
             &[
                 Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
-                Instruction::RevealTopToHandLoseManaValue,
+                Instruction::RevealTopToHandLoseManaValue(PlayerSet::Controller),
             ],
         ),
     ],

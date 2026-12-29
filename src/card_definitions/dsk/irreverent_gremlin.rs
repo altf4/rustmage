@@ -5,16 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::other_enters_you(EntryPredicate::CreaturePowerAtMost(2)),
         &[
             Instruction::IfOptionalAbilityUnused { skip: 3 },
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost::DISCARD,
                         count: 1,
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 2,
-            },
+                2,
+            ),
             Instruction::RecordOncePerTurn,
             Instruction::draw(1),
         ],

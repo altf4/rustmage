@@ -24,8 +24,8 @@ const WATCHER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::Opponent,
+            Instruction::MayPayCosts {
+                payer: PlayerSet::Opponent,
                 costs: &[TAP_CREATURE],
                 skip: 2,
             },

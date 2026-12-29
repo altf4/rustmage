@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keyword: Keywords::NONE,
             },
             &[
-                Instruction::MayPayMana {
-                    cost: generic(3),
-                    skip: 1,
-                },
+                Instruction::may_pay(&[ResolutionCost::mana(generic(3))], 1),
                 Instruction::ReflexiveForEntering { ability: 1 },
             ],
         ),

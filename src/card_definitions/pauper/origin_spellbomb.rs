@@ -1,10 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::dies(&[
-        Instruction::MayPayMana {
-            cost: ManaCost::with_symbols(0, &[ChoiceColor::White]),
-            skip: 1,
-        },
+        Instruction::may_pay(
+            &[ResolutionCost::mana(ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::White],
+            ))],
+            1,
+        ),
         Instruction::draw(1),
     ])],
     activated: &[ActivatedAbility::untargeted(

@@ -1,16 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     triggers: &[TriggeredAbility::enters(&[
-        Instruction::MayPayCosts {
-            costs: &[ResolutionCost {
+        Instruction::may_pay(
+            &[ResolutionCost {
                 objects: Some(ResolutionObjectCost {
                     cost: AdditionalCost::DISCARD,
                     count: 1,
                 }),
                 ..ResolutionCost::FREE
             }],
-            skip: 1,
-        },
+            1,
+        ),
         Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
     ])],
     activated: &[ActivatedAbility::untargeted(

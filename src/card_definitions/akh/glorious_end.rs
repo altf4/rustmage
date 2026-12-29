@@ -7,6 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 step: TriggerStep::End,
                 relation: CastRelation::You,
                 ability: 0,
+                this_turn_only: false,
             },
             Instruction::EndTurn,
         ],

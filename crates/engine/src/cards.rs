@@ -4373,6 +4373,10 @@ pub struct ResolutionCost {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ResolutionCost {
+    pub const fn mana(mana: ManaCost) -> Self {
+        Self { mana, ..Self::FREE }
+    }
+
     pub const fn generic(amount: AmountValue) -> Self {
         match amount {
             AmountValue::Fixed(n) => Self {
@@ -5467,12 +5471,12 @@ pub enum Instruction {
         minimum_colored_symbols: u16,
         amount: u32,
     },
-    RevealTopToHandLoseManaValue,
+    /// Reveal the controller’s top card. The indicated player loses life.
+    RevealTopToHandLoseManaValue(PlayerSet),
     /// Reveal the controller's current top in place and gain life equal to its mana value.
     RevealTopGainManaValue,
     /// Sample the revealed card's mana value for both the opponent's loss and your gain.
     RevealTopToHandDrainManaValue,
-    RevealTopToHandLoseManaValueFor(PlayerSet),
     /// Both legal targets reveal their top cards, lose life from the other
     /// reveal, and take the exact revealed cards into their hands.
     RevealTargetTopsToHandLoseOtherManaValue,
@@ -6091,10 +6095,12 @@ pub enum Instruction {
         step: TriggerStep,
         ability: u16,
     },
+    /// Trigger once, at the next matching step within the given time limit.
     ScheduleStep {
         step: TriggerStep,
         relation: CastRelation,
         ability: u16,
+        this_turn_only: bool,
     },
     /// Schedule a step trigger for the exact permanent that actually entered.
     ScheduleStepWithEntryResult {
@@ -6104,12 +6110,6 @@ pub enum Instruction {
     },
     /// Schedule a step trigger owning this resolution's exact remembered exile batch.
     ScheduleStepWithExiledResult {
-        step: TriggerStep,
-        relation: CastRelation,
-        ability: u16,
-    },
-    /// Schedule a one-shot step trigger which cannot carry into a later turn.
-    ScheduleStepThisTurn {
         step: TriggerStep,
         relation: CastRelation,
         ability: u16,
@@ -6826,13 +6826,8 @@ pub enum Instruction {
         minimum: u64,
         skip: usize,
     },
-    /// Branch on an exact surviving card target before any instruction moves it.
+    /// Compare surviving card targets to a fixed or sampled mana value limit.
     IfTargetManaValueAtMost {
-        maximum: u64,
-        skip: usize,
-    },
-    /// Sample a limit and compare it to the exact surviving target's current mana value.
-    IfTargetManaValueAtMostAmount {
         maximum: AmountValue,
         skip: usize,
     },
@@ -7007,16 +7002,9 @@ pub enum Instruction {
         cost: ManaCost,
         skip: usize,
     },
-    MayPayMana {
-        cost: ManaCost,
-        skip: usize,
-    },
+    /// One payer may pay one whole cost. Skip the dependent block on refusal.
     MayPayCosts {
-        costs: &'static [ResolutionCost],
-        skip: usize,
-    },
-    MayPayCostsFor {
-        players: PlayerSet,
+        payer: PlayerSet,
         costs: &'static [ResolutionCost],
         skip: usize,
     },
@@ -10598,6 +10586,23 @@ impl Instruction {
         }
     }
 
+    /// A fixed cost. Skipping it bypasses the following instructions.
+    pub const fn may_discard(amount: u16, skip: usize) -> Self {
+        Self::ChooseObjects {
+            kind: EffectChoiceKind::Discard,
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(amount),
+            optional_skip: Some(skip),
+        }
+    }
+
+    pub const fn may_discard_to_draw(discard: u16, draw: u16) -> [Self; 2] {
+        [Self::may_discard(discard, 1), Self::draw(draw)]
+    }
+
+    /// Up to a limit, then draw that many. A fixed draw for a paid
+    /// discard uses may_discard_to_draw instead.
     pub const fn discard_up_to_draw(maximum: u16) -> Self {
         Self::DiscardThenDraw {
             players: PlayerSet::Controller,
@@ -10922,6 +10927,23 @@ impl Instruction {
         }
     }
 
+    pub const fn may_pay(costs: &'static [ResolutionCost], skip: usize) -> Self {
+        Self::MayPayCosts {
+            payer: PlayerSet::Controller,
+            costs,
+            skip,
+        }
+    }
+
+    pub const fn schedule_next(step: TriggerStep, ability: u16) -> Self {
+        Self::ScheduleStep {
+            step,
+            ability,
+            relation: CastRelation::Any,
+            this_turn_only: false,
+        }
+    }
+
     pub const fn sacrifice(players: PlayerSet, filter: SacrificeFilter, amount: u16) -> Self {
         Self::ChooseObjects {
             kind: EffectChoiceKind::Sacrifice,
@@ -11030,9 +11052,7 @@ impl Instruction {
             | Self::SelectLibraryToSacrificeAtNextOwnEndStep(effect) => {
                 effect.sampled_amounts().for_each(visit);
             }
-            Self::CounterUnlessPay { costs, .. }
-            | Self::MayPayCosts { costs, .. }
-            | Self::MayPayCostsFor { costs, .. } => {
+            Self::CounterUnlessPay { costs, .. } | Self::MayPayCosts { costs, .. } => {
                 for cost in costs {
                     cost.extra_generic
                         .into_iter()
@@ -11151,7 +11171,7 @@ impl Instruction {
             | Self::Grow { amount: value, .. }
             | Self::IfAmountAtLeast { value, .. }
             | Self::IfAmountParity { value, .. }
-            | Self::IfTargetManaValueAtMostAmount { maximum: value, .. }
+            | Self::IfTargetManaValueAtMost { maximum: value, .. }
             | Self::LookLibraryTopPlayFreeElseHand(value)
             | Self::LookTopOneToHandThenLandsTapped(value)
             | Self::LoseLife(_, value)

@@ -3765,8 +3765,8 @@ impl Game {
                                         | Instruction::DamagePlayers(PlayerSet::CastingPlayer, _)
                                         | Instruction::LoseLife(PlayerSet::CastingPlayer, _)
                                         | Instruction::Draw(PlayerSet::OtherThanCastingPlayer, _)
-                                        | Instruction::MayPayCostsFor {
-                                            players: PlayerSet::CastingPlayer
+                                        | Instruction::MayPayCosts {
+                                            payer: PlayerSet::CastingPlayer
                                                 | PlayerSet::OtherThanCastingPlayer,
                                             ..
                                         }
@@ -6073,8 +6073,8 @@ impl Game {
                         players: PlayerSet::TargetController,
                         ..
                     }
-                    | Instruction::MayPayCostsFor {
-                        players: PlayerSet::TargetController,
+                    | Instruction::MayPayCosts {
+                        payer: PlayerSet::TargetController,
                         ..
                     }
                     | Instruction::DrawTargetControllerIfNotAttacking
@@ -9312,17 +9312,8 @@ impl Game {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
-                Instruction::IfTargetManaValueAtMost { .. }
-                | Instruction::IfTargetManaValueAtMostAmount { .. } => {
-                    let (maximum, skip) = match instruction {
-                        Instruction::IfTargetManaValueAtMost { maximum, skip } => {
-                            (u128::from(maximum), skip)
-                        }
-                        Instruction::IfTargetManaValueAtMostAmount { maximum, skip } => {
-                            (self.item_amount(maximum, &item), skip)
-                        }
-                        _ => unreachable!(),
-                    };
+                Instruction::IfTargetManaValueAtMost { maximum, skip } => {
+                    let maximum = self.item_amount(maximum, &item);
                     let eligible = item.targets.iter().any(|&bound| {
                         self.same_target_object(bound)
                             && matches!(bound.target, Target::Card(id)
@@ -10247,19 +10238,8 @@ impl Game {
                 Instruction::ScheduleStepForTargetPlayer { step, ability } => {
                     self.schedule_step_for_target_player(&item, step, ability);
                 }
-                Instruction::ScheduleStep {
-                    step,
-                    relation,
-                    ability,
-                }
-                | Instruction::ScheduleStepThisTurn {
-                    step,
-                    relation,
-                    ability,
-                } => {
-                    let expires_turn =
-                        matches!(instruction, Instruction::ScheduleStepThisTurn { .. })
-                            .then_some(self.state.turn);
+                Instruction::ScheduleStep { step, relation, ability, this_turn_only } => {
+                    let expires_turn = this_turn_only.then_some(self.state.turn);
                     self.schedule_delayed_step(&item, step, relation, ability, None, expires_turn);
                 }
                 Instruction::ScheduleNextEndStepWithDepartedSource { ability } => {
@@ -16271,13 +16251,10 @@ impl Game {
                 Instruction::RevealTopGainManaValue => {
                     self.reveal_top_gain_mana_value(&item);
                 }
-                Instruction::RevealTopToHandLoseManaValue => {
-                    self.reveal_top_to_hand_lose_mana_value(&item, PlayerSet::Controller)
-                }
                 Instruction::RevealTopToHandDrainManaValue => {
                     self.reveal_top_to_hand_drain_mana_value(&item)
                 }
-                Instruction::RevealTopToHandLoseManaValueFor(players) => {
+                Instruction::RevealTopToHandLoseManaValue(players) => {
                     self.reveal_top_to_hand_lose_mana_value(&item, players);
                 }
                 Instruction::RevealTargetTopsToHandLoseOtherManaValue => {
@@ -16929,24 +16906,12 @@ impl Game {
                     };
                     return Ok(());
                 }
-                Instruction::MayPayCosts { costs, skip } => {
-                    self.start_resolution_costs(&item, item.controller, None, costs, false, skip);
-                    return Ok(());
-                }
-                Instruction::MayPayCostsFor {
-                    players,
-                    costs,
-                    skip,
-                } => {
-                    if let Some(payer) = self.program_players(players, &item).next() {
-                        self.start_resolution_costs(&item, payer, None, costs, false, skip);
+                Instruction::MayPayCosts { payer, costs, skip } => {
+                    if let Some(player) = self.program_players(payer, &item).next() {
+                        self.start_resolution_costs(&item, player, None, costs, false, skip);
                         return Ok(());
                     }
                     self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
-                }
-                Instruction::MayPayMana { cost, skip } => {
-                    self.start_optional_resolution_payment(item.controller, cost, skip);
-                    return Ok(());
                 }
                 Instruction::MayPayManaAlternatives { costs, skip } => {
                     let (&cost, alternatives) =

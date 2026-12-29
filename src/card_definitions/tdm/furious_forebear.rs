@@ -7,10 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
         },
         &[
-            Instruction::MayPayMana {
-                cost: ManaCost::with_symbols(1, &[ChoiceColor::White]),
-                skip: 1,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost::with_symbols(
+                    1,
+                    &[ChoiceColor::White],
+                ))],
+                1,
+            ),
             Instruction::ReturnSourceToHand(TargetZone::Graveyard),
         ],
     )],

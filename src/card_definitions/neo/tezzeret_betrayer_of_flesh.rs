@@ -20,15 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ActivationCost::loyalty(1),
                 &[
                     Instruction::draw(2),
-                    Instruction::ChooseObjects {
-                        kind: EffectChoiceKind::Discard,
-                        players: PlayerSet::Controller,
-                        filter: SacrificeFilter::ARTIFACT,
-                        amount: AmountValue::Fixed(1),
-                        optional_skip: Some(1),
+                    Instruction::DiscardOneMatchingOr {
+                        filter: SearchFilter::Artifact,
+                        otherwise: 2,
                     },
-                    Instruction::Skip(1),
-                    Instruction::discard(2),
                 ],
             )
         },

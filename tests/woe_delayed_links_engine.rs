@@ -8,10 +8,11 @@ use rustmage_core::{cards::*, engine::*};
 const NEXT_COMBAT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ScheduleStepThisTurn {
+        &[Instruction::ScheduleStep {
             step: TriggerStep::BeginCombat,
             relation: CastRelation::You,
             ability: 0,
+            this_turn_only: true,
         }],
     ),
     triggers: &[TriggeredAbility {

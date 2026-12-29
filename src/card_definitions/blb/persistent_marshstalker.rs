@@ -24,13 +24,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
-                    mana: ManaCost::with_symbols(2, &[ChoiceColor::Black]),
-                    ..ResolutionCost::FREE
-                }],
-                skip: 1,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Black],
+                ))],
+                1,
+            ),
             Instruction::ReturnSourceTappedAttacking,
         ],
     )],

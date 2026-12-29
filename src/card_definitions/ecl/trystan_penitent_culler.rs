@@ -24,10 +24,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_FIRST_MAIN,
             &[
-                Instruction::MayPayMana {
-                    cost: ManaCost::with_symbols(0, &[ChoiceColor::Green]),
-                    skip: 1,
-                },
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost::with_symbols(
+                        0,
+                        &[ChoiceColor::Green],
+                    ))],
+                    1,
+                ),
                 Instruction::TransformSource,
             ],
         ),

@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::OPPONENT_UPKEEP,
-            &[Instruction::discard_up_to_draw(1)],
+            &Instruction::may_discard_to_draw(1, 1),
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::Granted(&TriggerCondition::Reflexive),

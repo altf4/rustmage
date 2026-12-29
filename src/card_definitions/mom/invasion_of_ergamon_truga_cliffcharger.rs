@@ -7,7 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility::enters(&[
         Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
-        Instruction::discard_up_to_draw(1),
+        Instruction::may_discard(1, 1),
+        Instruction::draw(1),
     ])],
     ..CardRules::EMPTY
 };

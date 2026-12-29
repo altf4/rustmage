@@ -7,8 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::SelfEntersOrAttacks,
             &[
-                Instruction::MayPayCosts {
-                    costs: &[ResolutionCost {
+                Instruction::may_pay(
+                    &[ResolutionCost {
                         objects: Some(ResolutionObjectCost {
                             cost: AdditionalCost {
                                 kind: EffectChoiceKind::ExileGraveyardCards(5),
@@ -18,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         }),
                         ..ResolutionCost::FREE
                     }],
-                    skip: 1,
-                },
+                    1,
+                ),
                 Instruction::Reflexive { ability: 1 },
             ],
         ),

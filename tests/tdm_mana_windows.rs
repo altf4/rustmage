@@ -502,10 +502,7 @@ fn resolution_zero_primary_with_positive_alternative_preserves_a_real_window() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::MayPayMana {
-                    cost: ZERO,
-                    skip: 1,
-                },
+                Instruction::may_pay(&[ResolutionCost::mana(ZERO)], 1),
                 Instruction::gain_life(3),
             ],
         ),

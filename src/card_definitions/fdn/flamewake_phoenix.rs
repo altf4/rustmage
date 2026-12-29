@@ -22,10 +22,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         &[
-            Instruction::MayPayMana {
-                cost: ManaCost::with_symbols(0, &[ChoiceColor::Red]),
-                skip: 1,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost::with_symbols(
+                    0,
+                    &[ChoiceColor::Red],
+                ))],
+                1,
+            ),
             Instruction::ReturnSource(ReturnSpec::OWNER),
         ],
     )],

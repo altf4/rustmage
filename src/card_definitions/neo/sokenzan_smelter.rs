@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     mana: generic(1),
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost::sacrifice(SacrificeFilter::ARTIFACT),
@@ -12,8 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::create_tokens(Card::from_catalogue_id(7496), 1),
         ],
     )],

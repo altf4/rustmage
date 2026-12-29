@@ -8,6 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 step: TriggerStep::Upkeep,
                 relation: CastRelation::You,
                 ability: 1,
+                this_turn_only: false,
             },
         ]),
         TriggeredAbility::untargeted(

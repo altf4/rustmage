@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
         },
         &[
-            Instruction::MayPayMana {
-                cost: generic(3),
-                skip: 1,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(3))], 1),
             Instruction::copy_tokens(Subject::Source, 1),
         ],
     )],

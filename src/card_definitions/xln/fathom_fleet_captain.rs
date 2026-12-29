@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
         },
         &[
-            Instruction::MayPayMana {
-                cost: generic(2),
-                skip: 1,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(generic(2))], 1),
             Instruction::create_tokens(Card::from_catalogue_id(17203), 1),
         ],
     )],

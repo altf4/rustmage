@@ -7,10 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::attack_with(3, AttackerFilter::Any),
         },
         &[
-            Instruction::MayPayMana {
-                cost: ManaCost::with_symbols(2, &[ChoiceColor::Red]),
-                skip: 1,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Red],
+                ))],
+                1,
+            ),
             Instruction::ReturnSourceTappedAttacking,
         ],
     )],

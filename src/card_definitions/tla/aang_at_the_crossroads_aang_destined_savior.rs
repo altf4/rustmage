@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: DepartureSubject::Other,
                 ..DepartureRule::ANY
             }),
-            &[Instruction::ScheduleStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Any,
-                ability: 2,
-            }],
+            &[Instruction::schedule_next(TriggerStep::Upkeep, 2)],
         ),
         TriggeredAbility::untargeted(TriggerCondition::Reflexive, &[Instruction::TransformSource]),
     ],
