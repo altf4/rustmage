@@ -49,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::DelayedTargetEvent,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayIfCombatDamageDealerOnBattlefield { skip: 1 },
+                Instruction::may_if(OptionalCondition::CombatDamageDealerOnBattlefield, 1),
                 Instruction::BlinkCombatDamageDealer,
             ],
         },

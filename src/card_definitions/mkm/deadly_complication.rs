@@ -7,7 +7,7 @@ const IF_STILL_SUSPECTED: Instruction = Instruction::IfSubjectSuspected {
     subject: Subject::Targets,
     skip: 2,
 };
-const MAY: Instruction = Instruction::May { skip: 1 };
+const MAY: Instruction = Instruction::may(1);
 const UNSUSPECT: Instruction = Instruction::Unsuspect {
     subject: Subject::Targets,
 };

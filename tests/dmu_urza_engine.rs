@@ -11,7 +11,7 @@ const REVEAL: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfLibraryNotEmpty { skip: 1 },
+            Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
             Instruction::RevealTopMoveIf(LibrarySelectionFilter::Kinds(64)),
         ],
     }],

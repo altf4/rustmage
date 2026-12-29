@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::up_to(3, TargetRule::in_your_graveyard(0)),
         program: &[
-            Instruction::MayPlayer {
-                player: PlayerSet::Controller,
-                skip: 1,
-            },
+            Instruction::may(1),
             Instruction::ShuffleGraveyardTargetsIntoControllerLibrary { cards_group: 0 },
         ],
     }],

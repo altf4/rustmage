@@ -20,10 +20,7 @@ const IROH: CardRules = CardRules {
                 TargetSpec::one(TargetRule::your_permanent(0)),
             ]),
             program: &[
-                Instruction::MayIfTargetGroupsPresent {
-                    groups: &[0, 1],
-                    skip: 3,
-                },
+                Instruction::may_if(OptionalCondition::TargetGroupsPresent(&[0, 1]), 3),
                 Instruction::GainControlRememberCount {
                     subject: Subject::Targets,
                     controller: PlayerSet::Targeted,

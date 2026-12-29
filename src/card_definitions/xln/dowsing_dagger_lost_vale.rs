@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::AttachedDealtCombatDamageToPlayer,
             targets: TargetPlan::NONE,
-            program: &[Instruction::May { skip: 1 }, Instruction::TransformSource],
+            program: &[Instruction::may(1), Instruction::TransformSource],
         },
     ],
     activated: &[ActivatedAbility {

@@ -79,10 +79,7 @@ const SHUFFLE: CardRules = CardRules {
         ]),
         &[
             Instruction::ShuffleTargetIntoLibrary,
-            Instruction::MayPlayer {
-                player: PlayerSet::Controller,
-                skip: 1,
-            },
+            Instruction::may(1),
             Instruction::ShuffleGraveyardTargetsIntoControllerLibrary { cards_group: 1 },
         ],
     ),

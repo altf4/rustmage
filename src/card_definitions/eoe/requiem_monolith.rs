@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::GrantUntilEndTurn { ability: 0 },
-            Instruction::MayTargetController { skip: 1 },
+            Instruction::may_for(PlayerSet::TargetController, 1),
             Instruction::damage(1),
         ],
         sorcery: true,

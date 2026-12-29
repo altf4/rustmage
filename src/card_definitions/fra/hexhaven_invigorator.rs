@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfDamaged,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::SearchDamageReceived(SearchSpec::to_battlefield(
                 SearchFilter::Land,
                 0,

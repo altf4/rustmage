@@ -7,7 +7,7 @@ const LOOK: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::LookAtLibraryTops(PlayerSet::Controller),
-            Instruction::MayIfLibraryNotEmpty { skip: 1 },
+            Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
             Instruction::RevealTopToHandLoseManaValue,
         ],
     ),

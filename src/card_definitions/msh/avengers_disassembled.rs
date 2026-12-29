@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: LAND,
             program: &[
                 Instruction::Destroy,
-                Instruction::MayTargetController { skip: 1 },
+                Instruction::may_for(PlayerSet::TargetController, 1),
                 SEARCH,
             ],
         },
@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 SWEEP,
                 Instruction::Destroy,
-                Instruction::MayTargetController { skip: 1 },
+                Instruction::may_for(PlayerSet::TargetController, 1),
                 SEARCH,
             ],
         },

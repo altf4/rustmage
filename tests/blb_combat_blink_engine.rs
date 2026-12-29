@@ -6,7 +6,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const OPTIONAL_BLINK: &[Instruction] = &[
-    Instruction::MayIfCombatDamageDealerOnBattlefield { skip: 1 },
+    Instruction::may_if(OptionalCondition::CombatDamageDealerOnBattlefield, 1),
     Instruction::BlinkCombatDamageDealer,
 ];
 

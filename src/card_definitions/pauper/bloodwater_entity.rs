@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::in_your_graveyard(4 | 8)),
-            program: &[Instruction::May { skip: 1 }, Instruction::TopLibrary],
+            program: &[Instruction::may(1), Instruction::TopLibrary],
         },
     ],
     ..CardRules::EMPTY

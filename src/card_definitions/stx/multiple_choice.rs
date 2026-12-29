@@ -34,15 +34,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 4,
                 skip: 5,
             },
-            Instruction::May { skip: 4 },
-            Instruction::May { skip: 2 },
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::ReturnToHand,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::CREATURE,
-                amount: AmountValue::Fixed(1),
-                optional_skip: None,
-            },
+            Instruction::may(4),
+            Instruction::may(2),
+            Instruction::return_controlled(SacrificeFilter::CREATURE, None),
             Instruction::Skip(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnToHand,

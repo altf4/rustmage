@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::Skip(2),
-            Instruction::MayIfSourceOnBattlefield { skip: 1 },
+            Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Battlefield), 1),
             Instruction::ReturnSourceToHand(TargetZone::Battlefield),
         ],
     }],

@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 2,
                 max: 2,
             }),
-            program: &[
-                Instruction::May { skip: 1 },
-                Instruction::ExchangeControlTargets,
-            ],
+            program: &[Instruction::may(1), Instruction::ExchangeControlTargets],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
@@ -29,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 2,
                 max: 2,
             }),
-            program: &[
-                Instruction::May { skip: 1 },
-                Instruction::ExchangeControlTargets,
-            ],
+            program: &[Instruction::may(1), Instruction::ExchangeControlTargets],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

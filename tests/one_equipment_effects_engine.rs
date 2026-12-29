@@ -53,7 +53,7 @@ const DESTROY_EQUIPPED: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[
-            Instruction::MayIfTargetIsEquipped { group: 0, skip: 1 },
+            Instruction::may_if(OptionalCondition::TargetIsEquipped(0), 1),
             Instruction::DestroyAllEquipmentAttachedToTarget { group: 0 },
         ],
     ),

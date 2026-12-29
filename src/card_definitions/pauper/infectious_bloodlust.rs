@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::AttachedCreatureDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::search(SearchSpec::reveal_to_hand(
                 SearchFilter::Name("Infectious Bloodlust"),
                 1,

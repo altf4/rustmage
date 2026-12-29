@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ObjectTarget::YOUR_GRAVEYARD
         })),
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::ReturnTargets(ReturnSpec::OWNER),
         ],
     }],

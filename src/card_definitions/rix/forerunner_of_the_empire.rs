@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 1 },
+                Instruction::may(1),
                 Instruction::search(SearchSpec {
                     filter: SearchFilter::Subtype("Dinosaur"),
                     maximum: 1,
@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dinosaur"])),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 1 },
+                Instruction::may(1),
                 Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(1)),
             ],
         },

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::enters_you(EntryPredicate::LegendaryCreature),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfSourceOnBattlefield { skip: 1 },
+            Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Battlefield), 1),
             Instruction::BecomeLegendaryEquipment {
                 name: "Everflame, Heroes' Legacy",
                 equip: 1,

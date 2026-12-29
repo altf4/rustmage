@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 requirement: CombatRequirement::Block,
                 duration: CombatRequirementDuration::ThisTurn,
             },
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::REACH,

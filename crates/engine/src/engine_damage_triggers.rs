@@ -1258,7 +1258,7 @@ impl Game {
         } else if program.iter().any(|instruction| {
             matches!(
                 instruction,
-                Instruction::MayForPlayer {
+                Instruction::May {
                     player: PlayerSet::EventObjectController,
                     ..
                 } | Instruction::ExileTopPlay {

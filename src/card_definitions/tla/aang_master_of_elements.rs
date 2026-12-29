@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayTransformSource { skip: 5 },
+            Instruction::may_if(OptionalCondition::TransformableSource, 5),
             Instruction::TransformSource,
             Instruction::gain_life(4),
             Instruction::draw(4),

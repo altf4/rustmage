@@ -202,7 +202,7 @@ const REVEAL_AFTER_DAMAGE: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::RevealHandCheckDistinctManaValues {
                 minimum: 6,
                 skip: 1,

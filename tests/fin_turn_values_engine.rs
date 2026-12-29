@@ -92,7 +92,7 @@ const MAY_DRAW: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayDraw { skip: 2 },
+            Instruction::may(2),
             Instruction::draw(1),
             Instruction::discard(1),
         ],

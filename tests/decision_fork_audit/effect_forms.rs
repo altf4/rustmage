@@ -99,7 +99,7 @@ fn return_tapped_permanent(audit: &mut Audit) {
 
 fn optional_whole_hand_reveal(audit: &mut Audit) {
     const REVEAL: CardRules = spell(&[
-        May { skip: 2 },
+        Instruction::may(2),
         RevealHandCheckDistinctManaValues {
             minimum: 6,
             skip: 1,

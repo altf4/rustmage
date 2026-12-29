@@ -13,7 +13,7 @@ const TRAVELER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfSourceOnBattlefield { skip: 1 },
+            Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Battlefield), 1),
             Instruction::ExileSourceWithLandfallReturn(CounterKind::Voyage),
         ],
     }],

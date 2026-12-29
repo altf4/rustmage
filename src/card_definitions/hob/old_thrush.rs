@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::gain_life(2),
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::search(SearchSpec {
                 filter: SearchFilter::BasicLand,
                 maximum: 1,

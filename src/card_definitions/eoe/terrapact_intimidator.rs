@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPONENT),
         program: &[
-            Instruction::MayForPlayer {
-                player: PlayerSet::Targeted,
-                skip: 2,
-            },
+            Instruction::may_for(PlayerSet::Targeted, 2),
             Instruction::create_tokens(Card(5238), 2),
             Instruction::Skip(1),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),

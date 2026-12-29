@@ -750,7 +750,7 @@ const ERICA_LAND_RETURN: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseControlledPermanentToHand(OWN_LAND)],
+            program: &[Instruction::return_controlled(OWN_LAND, None)],
         },
     ],
     ..CardRules::EMPTY

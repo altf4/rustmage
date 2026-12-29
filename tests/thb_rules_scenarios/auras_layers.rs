@@ -196,7 +196,7 @@ const RETAIN: CardRules = CardRules {
         condition: TriggerCondition::YOUR_ENCHANTMENT_ENTERS,
         targets: one(TargetRule::OTHER_CREATURE),
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::CopyTargetRetainingThisTrigger,
         ],
     }],

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
             },
-            Instruction::MayIfTargetIsEquipped { group: 0, skip: 1 },
+            Instruction::may_if(OptionalCondition::TargetIsEquipped(0), 1),
             Instruction::DestroyAllEquipmentAttachedToTarget { group: 0 },
         ],
     ),

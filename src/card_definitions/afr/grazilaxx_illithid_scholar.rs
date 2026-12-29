@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureBecomesBlocked,
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::May { skip: 1 },
-                Instruction::ReturnEventPermanentToHand,
-            ],
+            program: &[Instruction::may(1), Instruction::ReturnEventPermanentToHand],
         },
         TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureCombatDamagePlayerCohort,

@@ -71,7 +71,7 @@ const SET_ABILITY: ActivatedAbility = ActivatedAbility {
             kind: CounterKind::PlusOne,
             amount: AmountValue::ChosenX,
         },
-        Instruction::May { skip: 1 },
+        Instruction::may(1),
         SET_GROUP,
     ],
     sorcery: false,
@@ -88,7 +88,7 @@ const SETTER: CardRules = CardRules {
 };
 const NEGATIVE_SETTER: CardRules = CardRules {
     activated: &[ActivatedAbility {
-        program: &[Instruction::May { skip: 1 }, SET_GROUP],
+        program: &[Instruction::may(1), SET_GROUP],
         ..SET_ABILITY
     }],
     ..SETTER

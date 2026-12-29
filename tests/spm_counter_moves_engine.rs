@@ -51,10 +51,7 @@ const CROWD: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfSourceCanReceiveCounters { skip: 3 },
-            Instruction::MayForPlayer {
-                player: PlayerSet::Active,
-                skip: 2,
-            },
+            Instruction::may_for(PlayerSet::Active, 2),
             Instruction::PaySourceCounterPlacement {
                 player: PlayerSet::Active,
                 kind: CounterKind::PlusOne,

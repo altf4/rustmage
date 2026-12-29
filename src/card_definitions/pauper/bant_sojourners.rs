@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfCycled,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 1 },
+                Instruction::may(1),
                 Instruction::create_tokens(Card(5318), 1),
             ],
         },
@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 1 },
+                Instruction::may(1),
                 Instruction::create_tokens(Card(5318), 1),
             ],
         },

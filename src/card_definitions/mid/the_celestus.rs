@@ -28,10 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::gain_life(1),
-            Instruction::MayDrawForPlayer {
-                player: PlayerSet::Controller,
-                skip: 2,
-            },
+            Instruction::may(2),
             Instruction::draw(1),
             Instruction::discard(1),
         ],

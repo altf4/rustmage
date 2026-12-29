@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 1 },
+                Instruction::may(1),
                 Instruction::search(SearchSpec {
                     filter: SearchFilter::Artifact,
                     maximum: 1,
@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::May { skip: 1 },
-                Instruction::ReturnLinkedExileToHand,
-            ],
+            program: &[Instruction::may(1), Instruction::ReturnLinkedExileToHand],
         },
     ],
     ..CardRules::EMPTY

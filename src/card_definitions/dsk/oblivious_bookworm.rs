@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayDraw { skip: 3 },
+            Instruction::may(3),
             Instruction::draw(1),
             Instruction::SkipIfFaceDownEntryOrTurnUp(1),
             Instruction::discard(1),

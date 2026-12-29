@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::SourceHasCounters,
             },
             targets: one(TargetRule::CREATURE),
-            program: &[
-                Instruction::May { skip: 1 },
-                Instruction::MoveAllCountersFromSource,
-            ],
+            program: &[Instruction::may(1), Instruction::MoveAllCountersFromSource],
         },
     ],
     ..CardRules::EMPTY

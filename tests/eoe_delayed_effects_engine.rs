@@ -165,7 +165,7 @@ const GRANT: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[
             Instruction::GrantUntilEndTurn { ability: 0 },
-            Instruction::MayTargetController { skip: 1 },
+            Instruction::may_for(PlayerSet::TargetController, 1),
             Instruction::damage(1),
         ],
     ),

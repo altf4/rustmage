@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::IfOptionalAbilityUnused { skip: 3 },
-                Instruction::MayDraw { skip: 2 },
+                Instruction::may(2),
                 Instruction::RecordOncePerTurn,
                 Instruction::draw(1),
             ],

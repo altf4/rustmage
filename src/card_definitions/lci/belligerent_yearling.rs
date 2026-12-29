@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Dinosaur"])),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::SetResolvedBaseStats {
                 subject: Subject::Source,
                 power: Some(ResolvedStatValue::EnteringPower),

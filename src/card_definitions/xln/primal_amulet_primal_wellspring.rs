@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 4,
                 skip: 3,
             },
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::RemoveAllSourceCounters(CounterKind::Charge),
             Instruction::TransformSource,
         ],

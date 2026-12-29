@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPlayer {
-                player: PlayerSet::Opponent,
-                skip: 1,
-            },
+            Instruction::may_for(PlayerSet::Opponent, 1),
             Instruction::SearchFor {
                 player: PlayerSet::Opponent,
                 required: false,

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::DiscardHandRememberCount(PlayerSet::Controller),
             Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedCount),
         ],

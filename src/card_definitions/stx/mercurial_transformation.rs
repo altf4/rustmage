@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colors: ColorValue::Fixed(2),
                 duration: AnimationDuration::EndOfTurn,
             },
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::ReplaceTargetCreatureForm(AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Named(&["Frog"]),

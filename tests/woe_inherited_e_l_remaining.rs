@@ -800,12 +800,13 @@ fn hopeful_vigil_scries_after_its_paid_effect_and_lectern_draws_with_an_optional
     assert_eq!(domain.required, [1, 0, 0, 0, 0, 0]);
     pay(&mut game);
     assert_eq!(game.object_view(vigil).zone, Zone::Battlefield);
+    let mut returned = game.clone();
+    returned.move_object(vigil, Zone::Exile);
+    returned.move_object(vigil, Zone::Battlefield);
+    settle(&mut returned);
+    assert!(returned.on_battlefield(vigil));
     pass_pair(&mut game);
-    assert_eq!(game.state.pending, Pending::EffectChoice { player });
-    let other = game.object_ref(knight);
-    reject(&mut game, Action::Sacrifice { object: other });
-    let object = game.object_ref(vigil);
-    act(&mut game, Action::Sacrifice { object });
+    assert!(game.on_battlefield(knight));
     assert_eq!(game.object_view(vigil).zone, Zone::Graveyard);
     pass_pair(&mut game);
     arrange_scry(

@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayIfCombatDamageDealerOnBattlefield { skip: 1 },
+                Instruction::may_if(OptionalCondition::CombatDamageDealerOnBattlefield, 1),
                 Instruction::BlinkCombatDamageDealer,
             ],
         },

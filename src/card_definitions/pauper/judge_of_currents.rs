@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledPermanentOfSubtypeBecomesTapped("Merfolk"),
         targets: TargetPlan::NONE,
-        program: &[Instruction::May { skip: 1 }, Instruction::gain_life(1)],
+        program: &[Instruction::may(1), Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

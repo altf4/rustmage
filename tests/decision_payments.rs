@@ -491,10 +491,7 @@ fn inference_tries_decline_after_an_overflowing_optional_payment() {
             effect: Effect::Spell(
                 TargetPlan::NONE,
                 &[
-                    Instruction::MayPlayer {
-                        player: PlayerSet::Opponent,
-                        skip: 2,
-                    },
+                    const { Instruction::may_for(PlayerSet::Opponent, 2) },
                     Instruction::AddMana(ManaProduction::Fixed([u32::MAX, 0, 0, 0, 0, 0])),
                     Instruction::AddMana(ManaProduction::Fixed([1, 0, 0, 0, 0, 0])),
                 ],

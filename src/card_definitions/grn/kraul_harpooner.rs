@@ -31,10 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::SourceCreature,
                 skip: 2,
             },
-            Instruction::MayIfTargetGroupsPresent {
-                groups: &[0],
-                skip: 1,
-            },
+            Instruction::may_if(OptionalCondition::TargetGroupsPresent(&[0]), 1),
             Instruction::FightSource,
         ],
     }],

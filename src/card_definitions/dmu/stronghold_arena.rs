@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::ControlledCreatureCombatDamagePlayerCohort,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayIfLibraryNotEmpty { skip: 1 },
+                Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
                 Instruction::RevealTopToHandLoseManaValue,
             ],
         },

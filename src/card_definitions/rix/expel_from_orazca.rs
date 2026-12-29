@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: BLESSED,
                 skip: 3,
             },
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::TopLibrary,
             Instruction::Skip(1),
             Instruction::ReturnToHand,

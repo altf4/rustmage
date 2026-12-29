@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &object(0),
             predicate: &TargetPredicate::Subtype("Aura"),
         }),
-        program: &[Instruction::May { skip: 1 }, Instruction::Destroy],
+        program: &[Instruction::may(1), Instruction::Destroy],
     }],
     ..CardRules::EMPTY
 };

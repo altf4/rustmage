@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CounterKind::PlusOne,
                 1,
             )]),
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::SearchLibraryAndOrGraveyardToHand(SearchFilter::Name(
                 "Gideon, the Oathsworn",
             )),

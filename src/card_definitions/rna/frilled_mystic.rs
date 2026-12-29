@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::SPELL),
-        program: &[Instruction::May { skip: 1 }, Instruction::Counter],
+        program: &[Instruction::may(1), Instruction::Counter],
     }],
     ..CardRules::EMPTY
 };

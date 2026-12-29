@@ -10,7 +10,7 @@ const SWORD: CardRules = CardRules {
             condition: TriggerCondition::AttachedCreatureDies,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 2 },
+                Instruction::may(2),
                 Instruction::AnimateSourceWithoutEquipment(AnimationSpec {
                     artifact: true,
                     creature_types: AnimationCreatureTypes::Named(&["Construct"]),

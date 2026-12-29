@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfSourceInZone {
-                zone: TargetZone::Graveyard,
-                skip: 1,
-            },
+            Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Graveyard), 1),
             Instruction::PutSourceOnLibraryTop {
                 origin: TargetZone::Graveyard,
             },

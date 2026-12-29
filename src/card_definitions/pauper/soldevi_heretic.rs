@@ -18,10 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(2),
             },
             Instruction::SelectGroup(1),
-            Instruction::MayDrawForPlayer {
-                player: PlayerSet::Targeted,
-                skip: 1,
-            },
+            Instruction::may_for(PlayerSet::Targeted, 1),
             Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),
         ],
         once_per_turn: false,

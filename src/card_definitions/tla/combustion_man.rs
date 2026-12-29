@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: one(object(0)),
         program: &[
-            Instruction::MayTargetController { skip: 2 },
+            Instruction::may_for(PlayerSet::TargetController, 2),
             Instruction::DamagePlayers(PlayerSet::TargetController, AmountValue::SourcePower),
             Instruction::Skip(1),
             Instruction::Destroy,

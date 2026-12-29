@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     controller: PlayerSet::Controller,
                     skip: 3,
                 },
-                Instruction::MayIfSourceOnBattlefield { skip: 2 },
+                Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Battlefield), 2),
                 Instruction::SacrificeSourceOrSkip { skip: 1 },
                 Instruction::create_tokens(Card::from_catalogue_id(11892), 1),
             ],

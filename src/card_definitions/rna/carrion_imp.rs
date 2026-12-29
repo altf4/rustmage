@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::graveyard(1, TargetRelation::Any)),
         program: &[
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::Exile,
             Instruction::gain_life(2),
         ],

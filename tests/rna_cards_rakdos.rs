@@ -1530,10 +1530,12 @@ fn burning_tree_vandal_can_choose_riot_haste_and_discard_to_draw_on_attack() {
     act(&mut game, Action::ChooseEntryRiot { counter: false });
     attack(&mut game, vandal);
     pass_pair(&mut game);
-    let mut declined = game.clone();
-    act(&mut declined, Action::ChooseOptional { accept: false });
-    assert_eq!(declined.state.players[0].cards_drawn_this_turn, 0);
-    act(&mut game, Action::ChooseOptional { accept: true });
+    assert!(game.observe(Q).effect_choice.is_none());
+    let checkpoint = game.snapshot();
+    act(&mut game, Action::DeclineEffectPayment);
+    assert_eq!(game.state.players[0].cards_drawn_this_turn, 0);
+    assert_eq!(game.object_view(discard).zone, Zone::Hand);
+    game.restore(&checkpoint).unwrap();
     act(&mut game, Action::Discard { card: discard });
     settle(&mut game);
     assert_eq!(game.object_view(discard).zone, Zone::Graveyard);

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 4 },
+            Instruction::may(4),
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::Count(CountFilter {

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Keyword(Keywords::FLYING),
         }),
-        program: &[Instruction::May { skip: 1 }, Instruction::damage(2)],
+        program: &[Instruction::may(1), Instruction::damage(2)],
     }],
     ..CardRules::EMPTY
 };

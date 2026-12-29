@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 2,
                 skip: 2,
             },
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::DiscardExactlyReflexiveManaValue {
                 amount: 2,
                 ability: 0,

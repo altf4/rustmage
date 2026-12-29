@@ -55,7 +55,7 @@ const SEARCH: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 1 },
+                Instruction::may(1),
                 Instruction::search(SearchSpec {
                     filter: SearchFilter::EmbalmOrEternalizeCreature,
                     maximum: 1,

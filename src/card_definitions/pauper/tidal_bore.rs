@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
-        &[Instruction::May { skip: 1 }, Instruction::TapOrUntap],
+        &[Instruction::may(1), Instruction::TapOrUntap],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,

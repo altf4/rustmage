@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             counters: DepartureCounters::Unrestricted,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::May { skip: 1 }, Instruction::gain_life(5)],
+        program: &[Instruction::may(1), Instruction::gain_life(5)],
     }],
     ..CardRules::EMPTY
 };

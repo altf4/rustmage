@@ -94,7 +94,7 @@ const REVEAL: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::LookAtLibraryTops(PlayerSet::Controller),
-            Instruction::MayIfLibraryNotEmpty { skip: 1 },
+            Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
             Instruction::RevealTopTransformSourceIf(LibrarySelectionFilter::AllOf(&[
                 LibrarySelectionFilter::Kinds(1),
                 LibrarySelectionFilter::ManaValueAtLeast(6),

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Subtype("Human"),
         }),
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::SetBaseStatsFromSource {
                 subject: Subject::Targets,
             },

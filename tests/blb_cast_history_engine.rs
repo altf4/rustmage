@@ -14,7 +14,7 @@ const FIRST_CASTS: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[
-            Instruction::MayDraw { skip: 2 },
+            Instruction::may(2),
             Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::COPY_SPELL,
         ],

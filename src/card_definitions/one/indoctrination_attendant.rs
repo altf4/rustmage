@@ -4,16 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::ReturnToHand,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
+            Instruction::return_controlled(
+                SacrificeFilter {
                     other: true,
                     ..SacrificeFilter::ANY
                 },
-                amount: AmountValue::Fixed(1),
-                optional_skip: Some(1),
-            },
+                Some(1),
+            ),
             Instruction::create_tokens(Card(6677), 1),
         ],
     }],

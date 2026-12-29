@@ -25,7 +25,7 @@ const FOES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayExileTop { skip: 1 },
+            Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
             Instruction::ExileTopPlayUntilSourceExilesAnother,
         ],
     }],

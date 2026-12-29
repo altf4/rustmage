@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 skip: 3,
             },
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::PaySubjectCounterPlacement {
                 subject: Subject::Targets,
                 player: PlayerSet::Controller,

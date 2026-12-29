@@ -5,19 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::If {
-                guard: StepGuard::Threshold {
-                    value: StepValue::Hand,
-                    minimum: Some(1),
-                    maximum: None,
-                },
-                skip: 3,
-            },
-            Instruction::May { skip: 2 },
-            Instruction::discard(1),
-            Instruction::draw(1),
-        ],
+        program: &[Instruction::discard_up_to_draw(1)],
     }],
     ..CardRules::EMPTY
 };

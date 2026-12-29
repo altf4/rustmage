@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayExileTop { skip: 1 },
+            Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
             Instruction::exile_and_play_this_turn(1),
         ],
     }],

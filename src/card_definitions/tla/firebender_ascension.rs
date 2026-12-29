@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 4,
                     skip: 2,
                 },
-                Instruction::MayCopyRelatedTriggeredAbility { skip: 1 },
+                Instruction::may_if(OptionalCondition::CopyRelatedTriggeredAbility, 1),
                 Instruction::CopyRelatedTriggeredAbility,
             ],
         },

@@ -84,7 +84,7 @@ const SIGNED_BOAST: CardRules = CardRules {
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::SetResolvedBaseStats {
                 subject: Subject::Source,
                 power: Some(ResolvedStatValue::GreatestOtherControlledCreaturePowerPlusOne),

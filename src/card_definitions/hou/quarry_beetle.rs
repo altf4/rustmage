@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::in_your_graveyard(2)),
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::ReturnTargets(ReturnSpec::OWNER),
         ],
     }],

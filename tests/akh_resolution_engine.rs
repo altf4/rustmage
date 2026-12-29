@@ -295,7 +295,7 @@ const OPTIONAL_COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::MinusOne,

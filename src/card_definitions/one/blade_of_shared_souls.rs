@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::OtherThanAttachmentEventRecipient,
             }),
             program: &[
-                Instruction::MayIfAttachmentEventLive { skip: 1 },
+                Instruction::may_if(OptionalCondition::AttachmentEventLive, 1),
                 Instruction::CopyTargetUntilAttachmentEnds,
             ],
         },

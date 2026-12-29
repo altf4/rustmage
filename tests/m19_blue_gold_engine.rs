@@ -16,7 +16,7 @@ const OPPONENT_HIT: CardRules = CardRules {
         condition: TriggerCondition::SourceDealtDamageToOpponent,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayDraw { skip: 2 },
+            Instruction::may(2),
             Instruction::draw(1),
             Instruction::discard(1),
         ],

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
         program: &[
-            Instruction::May { skip: 3 },
+            Instruction::may(3),
             Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
             Instruction::ReturnToHand,
             Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),

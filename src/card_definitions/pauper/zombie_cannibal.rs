@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SourceCombatDamageToPlayer,
         targets: one(TargetRule::graveyard(0, TargetRelation::DamagedPlayer)),
-        program: &[Instruction::May { skip: 1 }, Instruction::Exile],
+        program: &[Instruction::may(1), Instruction::Exile],
     }],
     ..CardRules::EMPTY
 };

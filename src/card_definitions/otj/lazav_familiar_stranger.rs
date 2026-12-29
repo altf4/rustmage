@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 optional_skip: Some(0),
             },
-            Instruction::MayIfRememberedExiledCreature { skip: 1 },
+            Instruction::may_if(OptionalCondition::RememberedExiledCreature, 1),
             Instruction::CopySourceFromRememberedExiledCreature,
         ],
     }],

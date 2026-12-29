@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPOSING_CREATURE),
-        program: &[Instruction::May { skip: 1 }, Instruction::FightAttached],
+        program: &[Instruction::may(1), Instruction::FightAttached],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 2,

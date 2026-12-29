@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::YOUR_ENCHANTMENT_ENTERS,
         targets: one(TargetRule::OTHER_CREATURE),
         program: &[
-            Instruction::MayIfSourceOnBattlefield { skip: 1 },
+            Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Battlefield), 1),
             Instruction::CopyTargetRetainingThisTrigger,
         ],
     }],

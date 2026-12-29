@@ -20,7 +20,7 @@ const BLADE: CardRules = CardRules {
             condition: TriggerCondition::SelfBecomesAttachedToCreature,
             targets: TargetPlan::Single(TargetSpec::one(COPY_TARGET)),
             program: &[
-                Instruction::MayIfAttachmentEventLive { skip: 1 },
+                Instruction::may_if(OptionalCondition::AttachmentEventLive, 1),
                 Instruction::CopyTargetUntilAttachmentEnds,
             ],
         },

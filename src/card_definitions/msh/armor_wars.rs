@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 2 },
+                Instruction::may(2),
                 Instruction::Draw(
                     PlayerSet::Controller,
                     AmountValue::Stat(StatValue::Count(ARTIFACTS)),

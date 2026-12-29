@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::WithoutKinds(1),
         }),
         program: &[
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::AnimateTargets(AnimationSpec {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Unchanged,

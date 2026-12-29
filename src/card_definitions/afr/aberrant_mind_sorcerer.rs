@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 9,
                 skip: 2,
             },
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::TopLibrary,
             Instruction::IfDieResult {
                 minimum: 10,

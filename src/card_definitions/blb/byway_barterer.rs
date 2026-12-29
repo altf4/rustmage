@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::Expend(4),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::DiscardHandRememberCount(PlayerSet::Controller),
             Instruction::draw(2),
         ],

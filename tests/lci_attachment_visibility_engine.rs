@@ -196,7 +196,7 @@ const EQUIPMENT_REASSIGNMENT: CardRules = CardRules {
         condition: TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfEventEquipmentCanAttach { skip: 1 },
+            Instruction::may_if(OptionalCondition::EventEquipmentCanAttach, 1),
             Instruction::AttachEventEquipmentToSource,
         ],
     }],

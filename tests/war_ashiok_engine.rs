@@ -33,7 +33,7 @@ const OPTIONAL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::SearchWithoutShuffle(FIND_LAND),
             Instruction::ShuffleAfterSearches,
             Instruction::gain_life(1),

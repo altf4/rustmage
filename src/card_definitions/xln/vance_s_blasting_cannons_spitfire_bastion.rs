@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: Some(3),
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::May { skip: 1 }, Instruction::TransformSource],
+            program: &[Instruction::may(1), Instruction::TransformSource],
         },
     ],
     ..CardRules::EMPTY

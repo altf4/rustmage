@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(object(2)),
         program: &[
             Instruction::Destroy,
-            Instruction::MayTargetController { skip: 1 },
+            Instruction::may_for(PlayerSet::TargetController, 1),
             Instruction::SearchFor {
                 player: PlayerSet::TargetController,
                 required: false,

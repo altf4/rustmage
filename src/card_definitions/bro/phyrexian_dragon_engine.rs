@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEntersFromYourGraveyard,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::DiscardHand(PlayerSet::Controller),
             Instruction::draw(3),
         ],

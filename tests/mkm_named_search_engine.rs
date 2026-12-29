@@ -142,7 +142,7 @@ fn private_name_search_uses_other_controlled_creatures_live_names() {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 1 },
+                Instruction::may(1),
                 Instruction::search(SearchSpec::reveal_to_hand(
                     SearchFilter::NameOfOtherControlledCreature,
                     1,

@@ -1974,7 +1974,7 @@ const OBSERVE_TRANSFORMS_DRAW: authored::CardRules = authored::CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfOptionalAbilityUnused { skip: 3 },
-            Instruction::MayDraw { skip: 2 },
+            Instruction::may(2),
             Instruction::RecordOncePerTurn,
             Instruction::draw(1),
         ],

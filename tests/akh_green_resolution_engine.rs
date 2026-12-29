@@ -179,7 +179,7 @@ const DEFERMENT: CardRules = CardRules {
                 predicate: LiveTargetPredicate::AttackedOrBlockedThisTurn,
                 skip: 2,
             },
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::BlinkUntilEndStep { under_owner: true },
         ],
     }],

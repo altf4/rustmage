@@ -10,7 +10,7 @@ const EXCHANGE: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::ExchangeLifeTotalsWithTarget {
                 draw_controller_loss: true,
             },

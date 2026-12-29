@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 2,
             },
-            Instruction::MayTransformSource { skip: 1 },
+            Instruction::may_if(OptionalCondition::TransformableSource, 1),
             Instruction::TransformSource,
         ],
     }],

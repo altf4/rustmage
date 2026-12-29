@@ -11,14 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 paid: true,
                 skip: 5,
             },
-            Instruction::MayForPlayer {
-                player: PlayerSet::Opponent,
-                skip: 4,
-            },
-            Instruction::MayForPlayer {
-                player: PlayerSet::Opponent,
-                skip: 2,
-            },
+            Instruction::may_for(PlayerSet::Opponent, 4),
+            Instruction::may_for(PlayerSet::Opponent, 2),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnToHand,
                 players: PlayerSet::Opponent,

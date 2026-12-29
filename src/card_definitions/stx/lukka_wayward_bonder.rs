@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 6,
                 },
-                Instruction::May { skip: 5 },
+                Instruction::may(5),
                 Instruction::DiscardRememberKinds(PlayerSet::Controller, 1),
                 Instruction::IfDiscardedKinds { kinds: 1, skip: 2 },
                 Instruction::draw(2),

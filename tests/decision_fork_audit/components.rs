@@ -62,7 +62,7 @@ fn order_departed_god_components(audit: &mut Audit) {
             }),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayIfDepartedSourceInGraveyardOrExile { skip: 1 },
+                Instruction::may_if(OptionalCondition::DepartedSourceInGraveyardOrExile, 1),
                 Instruction::PutDepartedSourceNthFromTop(3),
             ],
         }],

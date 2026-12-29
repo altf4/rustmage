@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SourceCombatDamageToPlayer,
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::May { skip: 1 }, Instruction::Untap],
+        program: &[Instruction::may(1), Instruction::Untap],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

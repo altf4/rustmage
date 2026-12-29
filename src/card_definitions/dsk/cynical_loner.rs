@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SURVIVAL,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::search_required(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 1,

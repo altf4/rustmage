@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             ),
             Instruction::SelectGroup(1),
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::DOUBLE_STRIKE,

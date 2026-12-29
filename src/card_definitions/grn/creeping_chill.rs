@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfSourceInZone {
-                zone: TargetZone::Graveyard,
-                skip: 3,
-            },
+            Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Graveyard), 3),
             Instruction::ExileSourceFromZoneOrSkip {
                 zone: TargetZone::Graveyard,
                 skip: 2,

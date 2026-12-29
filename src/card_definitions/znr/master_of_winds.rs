@@ -18,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayIfSourceOnBattlefield { skip: 4 },
-                Instruction::May { skip: 2 },
+                Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Battlefield), 4),
+                Instruction::may(2),
                 Instruction::SetBaseStats {
                     subject: Subject::Source,
                     power: Some(4),

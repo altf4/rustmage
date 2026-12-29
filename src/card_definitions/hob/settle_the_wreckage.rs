@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::PLAYER),
         &[
             Instruction::ExileAttackingCreatures(PlayerSet::Targeted),
-            Instruction::MayPlayer {
-                player: PlayerSet::Targeted,
-                skip: 1,
-            },
+            Instruction::may_for(PlayerSet::Targeted, 1),
             Instruction::SearchTargetPlayerMovedCount(SearchSpec::to_battlefield(
                 SearchFilter::BasicLand,
                 0,

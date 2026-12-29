@@ -4,13 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::ReturnToHand,
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter::OTHER_CREATURE,
-            amount: AmountValue::Fixed(1),
-            optional_skip: Some(0),
-        }],
+        program: &[Instruction::return_controlled(
+            SacrificeFilter::OTHER_CREATURE,
+            Some(0),
+        )],
     }],
     ..CardRules::EMPTY
 };

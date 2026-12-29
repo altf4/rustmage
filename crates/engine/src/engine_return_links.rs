@@ -18,9 +18,15 @@ impl SpellView {
             return;
         };
         if event.destination != Zone::Graveyard
-            && program
-                .iter()
-                .any(|i| matches!(i, Instruction::MayIfEventCardCanReturnFromGraveyard { .. }))
+            && program.iter().any(|i| {
+                matches!(
+                    i,
+                    Instruction::May {
+                        condition: crate::cards::OptionalCondition::EventCardCanReturnFromGraveyard,
+                        ..
+                    }
+                )
+            })
         {
             return;
         }

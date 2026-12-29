@@ -12,13 +12,10 @@ const RETURN_ANOTHER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::ReturnToHand,
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter { other: true, ..ANY },
-            amount: AmountValue::Fixed(1),
-            optional_skip: Some(0),
-        }],
+        program: &[Instruction::return_controlled(
+            SacrificeFilter { other: true, ..ANY },
+            Some(0),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -32,13 +29,10 @@ const RETURN_LAND: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::ReturnToHand,
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter { kinds: 2, ..ANY },
-            amount: AmountValue::Fixed(1),
-            optional_skip: None,
-        }],
+        program: &[Instruction::return_controlled(
+            SacrificeFilter { kinds: 2, ..ANY },
+            None,
+        )],
     }],
     ..CardRules::EMPTY
 };

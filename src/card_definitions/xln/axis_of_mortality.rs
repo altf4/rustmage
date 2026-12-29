@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max: 2,
         }),
         program: &[
-            Instruction::MayExchangeTargetPlayersLifeTotals { group: 0, skip: 1 },
+            Instruction::may_if(OptionalCondition::ExchangePlayerLifeTotals(0), 1),
             Instruction::ExchangeTargetPlayersLifeTotals(0),
         ],
     }],

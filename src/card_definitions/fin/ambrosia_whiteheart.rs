@@ -5,16 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::ReturnToHand,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
+            program: &[Instruction::return_controlled(
+                SacrificeFilter {
                     other: true,
                     ..SacrificeFilter::ANY
                 },
-                amount: AmountValue::Fixed(1),
-                optional_skip: Some(0),
-            }],
+                Some(0),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::LANDFALL,

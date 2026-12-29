@@ -30,16 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             cost: loyalty(1),
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::draw(1),
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Discard,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::ANY,
-                    amount: AmountValue::Fixed(1),
-                    optional_skip: None,
-                },
-            ],
+            program: &[Instruction::draw(1), Instruction::discard(1)],
             sorcery: true,
             once_per_turn: false,
         },

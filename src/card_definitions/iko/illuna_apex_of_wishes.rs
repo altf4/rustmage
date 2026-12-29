@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: LibrarySelectionFilter::NonlandPermanent,
                 skip: 4,
             },
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::ReturnExiledResultToHands,
             Instruction::Skip(1),
             Instruction::PutRememberedExiledPermanentsOntoBattlefield,

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::YOUR_CREATURE),
         ]),
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::AttachEquipmentByGroups {
                 equipment: 0,
                 recipient: 1,

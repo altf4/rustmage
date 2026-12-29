@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::graveyard(1, TargetRelation::Any)),
         program: &[
-            Instruction::May { skip: 3 },
+            Instruction::may(3),
             Instruction::ExileTargetsRemember,
             Instruction::IfRememberedExileMatches {
                 filter: LibrarySelectionFilter::Any,

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::MinusOne,
                 skip: 2,
             },
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::RemoveCountersOfKind {
                 subject: Subject::Targets,
                 kind: CounterKind::MinusOne,

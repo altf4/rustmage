@@ -25,7 +25,7 @@ const WATCH: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 2 },
+                Instruction::may(2),
                 Instruction::DiscardHandRememberCount(PlayerSet::Controller),
                 Instruction::Draw(PlayerSet::Controller, AmountValue::SpellColors),
             ],

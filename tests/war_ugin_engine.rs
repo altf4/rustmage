@@ -25,10 +25,7 @@ const PAUSED_RETURN: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::ReturnEventCardToHand,
-        ],
+        program: &[Instruction::may(1), Instruction::ReturnEventCardToHand],
     }],
     ..CUSTODY
 };

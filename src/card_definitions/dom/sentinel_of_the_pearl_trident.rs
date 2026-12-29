@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::Historic,
             }),
             program: &[
-                Instruction::May { skip: 2 },
+                Instruction::may(2),
                 Instruction::ExileTargetsRemember,
                 Instruction::ScheduleStepWithExiledResult {
                     step: TriggerStep::End,

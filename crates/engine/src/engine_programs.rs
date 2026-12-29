@@ -1,7 +1,7 @@
 //! Typed immutable programs and owned, snapshot-safe execution continuations.
 use super::ability_world::CharacteristicWorld as _;
 use super::*;
-use crate::cards::CapturedSpellModification;
+use crate::cards::{CapturedSpellModification, OptionalCondition};
 use crate::cards::{
     CastFilter, CastTarget, CreatureCastQualifier, ExileCastColor, LibraryPickDestination,
     ReturnSpec, SearchFilter, StaticAbilityFragment, TriggerLimit, TurnCallbackEvent,
@@ -6388,7 +6388,10 @@ impl Game {
                     | Instruction::ManifestDreadForTargetController
                     | Instruction::DrawIfTargetLegendaryKind(_)
                     | Instruction::LoseLifeTargetCardManaValue(_)
-                    | Instruction::MayTargetController { .. }
+                    | Instruction::May {
+                        player: PlayerSet::TargetController,
+                        ..
+                    }
                     | Instruction::SearchFor {
                         player: PlayerSet::TargetController,
                         ..
@@ -6573,6 +6576,79 @@ impl Game {
 
     /// A plain optional block offers its first effect. An explicit draw
     /// choice can include another instruction before the draw itself.
+    fn can_offer_optional(
+        &self,
+        item: &SpellView,
+        skip_to: usize,
+        condition: OptionalCondition,
+    ) -> bool {
+        match condition {
+            OptionalCondition::FirstInstruction | OptionalCondition::CanDraw => !self
+                .optional_instruction_prohibited(
+                    item,
+                    skip_to,
+                    condition == OptionalCondition::CanDraw,
+                ),
+            OptionalCondition::LibraryNotEmpty => self.top_library_card(item.controller).is_some(),
+            OptionalCondition::TargetGroupsPresent(groups) => groups
+                .iter()
+                .all(|&group| item.targets.iter().any(|bound| bound.group == group)),
+            OptionalCondition::TargetIsEquipped(group) => self
+                .equipment_attached_to_target_group(item, group)
+                .next()
+                .is_some(),
+            OptionalCondition::ExchangePlayerLifeTotals(group) => {
+                life_gain::exchange_players(item, group)
+                    .is_some_and(|(first, second)| self.may_exchange_life_totals(first, second))
+            }
+            OptionalCondition::CanGainLife => self.can_gain_life(item.controller),
+            OptionalCondition::TransformableSource => self.transformable_source(item).is_some(),
+            OptionalCondition::SourceInZone(zone) => {
+                let resolution = self
+                    .state
+                    .resolving
+                    .as_ref()
+                    .or_rollback("active resolution");
+                if matches!(
+                    resolution.program.get(resolution.pc),
+                    Some(Instruction::ExileSourceFromZoneOrSkip { zone: cost_zone, .. })
+                        if *cost_zone == zone,
+                ) {
+                    self.exact_source_eligible_for_exile_cost(item, zone)
+                        .is_some()
+                } else {
+                    self.exact_source_in_zone(item, zone).is_some()
+                }
+            }
+            OptionalCondition::DepartedSourceInGraveyardOrExile => {
+                self.departed_source_public_cards(item).next().is_some()
+            }
+            OptionalCondition::SourceCanFightEventCreature => {
+                self.source_and_event_fighters(item).is_some()
+            }
+            OptionalCondition::EventPermanentOnBattlefield => self.entering_subject(item).is_some(),
+            OptionalCondition::EventCardCanReturnFromGraveyard => {
+                self.event_card_can_return_from_graveyard(item)
+            }
+            OptionalCondition::EventEquipmentCanAttach => {
+                self.event_equipment_for_source(item).is_some()
+            }
+            OptionalCondition::AttachmentEventLive => item
+                .attachment_trigger
+                .as_deref()
+                .is_some_and(|event| self.exact_attachment_event_is_live(event)),
+            OptionalCondition::CombatDamageDealerOnBattlefield => {
+                self.live_combat_damage_dealer(item).is_some()
+            }
+            OptionalCondition::RememberedExiledCreature => {
+                self.remembered_exiled_creature_copy(item).is_some()
+            }
+            OptionalCondition::CopyRelatedTriggeredAbility => {
+                self.related_triggered_ability(item).is_some()
+            }
+        }
+    }
+
     fn optional_instruction_prohibited(
         &self,
         item: &SpellView,
@@ -7234,7 +7310,6 @@ impl Game {
                     | Instruction::MayAttachAnyControlledEquipment { .. }
                     | Instruction::MayAttachControlledEquipmentUntilNextEndStep { .. }
                     | Instruction::MayDestroyAttachedEquipment { .. }
-                    | Instruction::MayIfTargetIsEquipped { .. }
                     | Instruction::DestroyAllAurasAndEquipmentAttachedToTarget { .. }
                     | Instruction::DestroyAllEquipmentAttachedToTarget { .. }
                     | Instruction::AttachTargetEquipmentToEntering
@@ -7266,8 +7341,12 @@ impl Game {
                     | Instruction::ExileTargetsRememberControllers
                     // These aggregate operations consume every independently
                     // revalidated target role, regardless of SelectGroup.
-                    | Instruction::MayIfTargetGroupsPresent { .. }
-                    | Instruction::MayExchangeTargetPlayersLifeTotals { .. }
+                    | Instruction::May {
+                        condition: OptionalCondition::TargetGroupsPresent(_)
+                            | OptionalCondition::TargetIsEquipped(_)
+                            | OptionalCondition::ExchangePlayerLifeTotals(_),
+                        ..
+                    }
                     | Instruction::ExchangeTargetPlayersLifeTotals(_)
                     | Instruction::ExchangeControlTargets
                     | Instruction::ExchangeControlTargetGroup(_)
@@ -9952,42 +10031,6 @@ impl Game {
                         .as_mut()
                         .ok_or("optional wheel")?
                         .running = true;
-                }
-                Instruction::MayPayByGainingLife { skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
-                    assert!(skip_to <= resolution.program.len());
-                    if self.can_gain_life(item.controller) {
-                        self.state.pending = Pending::EffectOptional {
-                            player: item.controller,
-                            skip_to,
-                        };
-                        return Ok(());
-                    }
-                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
-                }
-                Instruction::MayPlayer { player, skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
-                    assert!(skip_to <= resolution.program.len());
-                    let mut players = self.program_players(player, &item);
-                    if let Some(player) = players.next()
-                        && !self.optional_instruction_prohibited(&item, skip_to, false)
-                    {
-                        assert!(players.next().is_none(), "single-player optional effect");
-                        self.state.pending = Pending::EffectOptional { player, skip_to };
-                        return Ok(());
-                    }
-                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
-                }
-                Instruction::MayTargetController { skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
-                    assert!(skip_to <= resolution.program.len());
-                    if let Some(player) = self.resolution_target_controller()
-                        && !self.optional_instruction_prohibited(&item, skip_to, false)
-                    {
-                        self.state.pending = Pending::EffectOptional { player, skip_to };
-                        return Ok(());
-                    }
-                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
                 Instruction::ExileRememberToughness => {
                     let target = item
@@ -13399,22 +13442,6 @@ impl Game {
                     ) {
                         return Ok(());
                     }
-                }
-                Instruction::MayIfTargetIsEquipped { group, skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
-                    assert!(skip_to <= resolution.program.len());
-                    if self
-                        .equipment_attached_to_target_group(&item, group)
-                        .next()
-                        .is_some()
-                    {
-                        self.state.pending = Pending::EffectOptional {
-                            player: item.controller,
-                            skip_to,
-                        };
-                        return Ok(());
-                    }
-                    self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
                 }
                 Instruction::DestroyAllAurasAndEquipmentAttachedToTarget { group } => {
                     let attachments: Vec<_> = item
@@ -19015,120 +19042,18 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::MayForPlayer { player, skip }
-                | Instruction::MayDrawForPlayer { player, skip } => {
+                Instruction::May { player, condition, skip } => {
                     let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
-                    if let Some(player) = self.program_players(player, &item).next()
-                        && !self.optional_instruction_prohibited(
-                            &item,
-                            skip_to,
-                            matches!(instruction, Instruction::MayDrawForPlayer { .. }),
-                        )
+                    let mut players = self.program_players(player, &item);
+                    if let Some(player) = players.next()
+                        && self.can_offer_optional(&item, skip_to, condition)
                     {
+                        assert!(players.next().is_none(), "single-player optional effect");
                         self.state.pending = Pending::EffectOptional { player, skip_to };
                         return Ok(());
                     }
                     self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
-                }
-                Instruction::May { skip }
-                | Instruction::MayIfLibraryNotEmpty { skip }
-                | Instruction::MayIfTargetGroupsPresent { skip, .. }
-                | Instruction::MayExchangeTargetPlayersLifeTotals { skip, .. }
-                | Instruction::MayIfSourceOnBattlefield { skip }
-                | Instruction::MayTransformSource { skip }
-                | Instruction::MayIfSourceInZone { skip, .. }
-                | Instruction::MayIfDepartedSourceInGraveyardOrExile { skip }
-                | Instruction::MayIfSourceCanFightEventCreature { skip }
-                | Instruction::MayIfEventPermanentOnBattlefield { skip }
-                | Instruction::MayIfEventCardCanReturnFromGraveyard { skip }
-                | Instruction::MayIfEventEquipmentCanAttach { skip }
-                | Instruction::MayIfAttachmentEventLive { skip }
-                | Instruction::MayIfCombatDamageDealerOnBattlefield { skip }
-                | Instruction::MayIfRememberedExiledCreature { skip }
-                | Instruction::MayDraw { skip }
-                | Instruction::MayCopyRelatedTriggeredAbility { skip }
-                | Instruction::MayExileTop { skip } => {
-                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
-                    assert!(skip_to <= resolution.program.len());
-                    let available = match instruction {
-                        Instruction::May { .. } | Instruction::MayDraw { .. } => !self
-                            .optional_instruction_prohibited(
-                                &item,
-                                skip_to,
-                                matches!(instruction, Instruction::MayDraw { .. }),
-                            ),
-                        Instruction::MayIfLibraryNotEmpty { .. } => {
-                            self.top_library_card(item.controller).is_some()
-                        }
-                        Instruction::MayIfTargetGroupsPresent { groups, .. } => groups
-                            .iter()
-                            .all(|&group| item.targets.iter().any(|bound| bound.group == group)),
-                        Instruction::MayExchangeTargetPlayersLifeTotals { group, .. } => {
-                            life_gain::exchange_players(&item, group).is_some_and(
-                                |(first, second)| self.may_exchange_life_totals(first, second),
-                            )
-                        }
-                        Instruction::MayIfSourceOnBattlefield { .. } => self
-                            .exact_source_in_zone(&item, TargetZone::Battlefield)
-                            .is_some(),
-                        Instruction::MayTransformSource { .. } => {
-                            self.transformable_source(&item).is_some()
-                        }
-                        Instruction::MayIfSourceInZone { zone, .. } => {
-                            if matches!(
-                                resolution.program.get(resolution.pc),
-                                Some(Instruction::ExileSourceFromZoneOrSkip { zone: cost_zone, .. })
-                                    if *cost_zone == zone,
-                            ) {
-                                self.exact_source_eligible_for_exile_cost(&item, zone)
-                                    .is_some()
-                            } else {
-                                self.exact_source_in_zone(&item, zone).is_some()
-                            }
-                        }
-                        Instruction::MayIfDepartedSourceInGraveyardOrExile { .. } => {
-                            self.departed_source_public_cards(&item).next().is_some()
-                        }
-                        Instruction::MayIfSourceCanFightEventCreature { .. } => {
-                            self.source_and_event_fighters(&item).is_some()
-                        }
-                        Instruction::MayIfEventPermanentOnBattlefield { .. } => {
-                            self.entering_subject(&item).is_some()
-                        }
-                        Instruction::MayIfEventCardCanReturnFromGraveyard { .. } => {
-                            self.event_card_can_return_from_graveyard(&item)
-                        }
-                        Instruction::MayIfEventEquipmentCanAttach { .. } => {
-                            self.event_equipment_for_source(&item).is_some()
-                        }
-                        Instruction::MayIfAttachmentEventLive { .. } => item
-                            .attachment_trigger
-                            .as_deref()
-                            .is_some_and(|event| self.exact_attachment_event_is_live(event)),
-                        Instruction::MayIfCombatDamageDealerOnBattlefield { .. } => {
-                            self.live_combat_damage_dealer(&item).is_some()
-                        }
-                        Instruction::MayIfRememberedExiledCreature { .. } => {
-                            self.remembered_exiled_creature_copy(&item).is_some()
-                        }
-                        Instruction::MayCopyRelatedTriggeredAbility { .. } => {
-                            self.related_triggered_ability(&item).is_some()
-                        }
-                        Instruction::MayExileTop { .. } => {
-                            self.top_library_card(item.controller).is_some()
-                        }
-                        _ => true,
-                    };
-                    if !available {
-                        self.state.resolving.as_mut().ok_or("active resolution")?.pc = skip_to;
-                        continue;
-                    }
-                    self.state.pending = Pending::EffectOptional {
-                        player: item.controller,
-                        skip_to,
-                    };
-                    return Ok(());
                 }
                 Instruction::AirbendTargets => self.airbend_targets(&item),
                 Instruction::AirbendOtherCreatures => {
@@ -22368,18 +22293,6 @@ impl Game {
                     bargain_only,
                 } => {
                     if self.start_target_graveyard_return(&item, maximum_mana_value, bargain_only) {
-                        return Ok(());
-                    }
-                }
-                Instruction::ChooseControlledPermanentToHand(filter) => {
-                    if self.start_effect_choice(
-                        &item,
-                        EffectChoiceKind::ReturnToHand,
-                        PlayerSet::Controller,
-                        filter,
-                        1,
-                        None,
-                    ) {
                         return Ok(());
                     }
                 }

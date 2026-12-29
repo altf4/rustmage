@@ -1008,7 +1008,7 @@ fn optional_return_uses_one_blocked_attacker_event_and_follows_only_that_incarna
             condition: TriggerCondition::ControlledCreatureBecomesBlocked,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayIfEventPermanentOnBattlefield { skip: 1 },
+                Instruction::may_if(OptionalCondition::EventPermanentOnBattlefield, 1),
                 Instruction::ReturnEventPermanentToHand,
             ],
         }],

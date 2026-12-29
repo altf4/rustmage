@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayDrawForPlayer {
-                    player: PlayerSet::Active,
-                    skip: 3,
-                },
+                Instruction::may_for(PlayerSet::Active, 3),
                 Instruction::Draw(PlayerSet::Active, AmountValue::Fixed(1)),
                 Instruction::ProhibitAttacksThisTurn(PlayerSet::Active),
                 Instruction::put_counters(Subject::Source, CounterKind::Peace, 1),

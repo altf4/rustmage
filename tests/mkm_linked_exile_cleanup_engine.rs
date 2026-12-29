@@ -45,10 +45,7 @@ const DAMAGE_PLAY: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayForPlayer {
-                player: PlayerSet::EventObjectController,
-                skip: 1,
-            },
+            Instruction::may_for(PlayerSet::EventObjectController, 1),
             Instruction::ExileTopPlay {
                 player: PlayerSet::EventObjectController,
                 amount: AmountValue::DamageReceivedAmount,

@@ -13,7 +13,7 @@ const DEATHGORGE: CardRules = CardRules {
             TargetRelation::Any,
         ))),
         program: &[
-            Instruction::May { skip: 5 },
+            Instruction::may(5),
             Instruction::ExileTargetsRemember,
             Instruction::IfRememberedExileMatches {
                 filter: LibrarySelectionFilter::Kinds(1),

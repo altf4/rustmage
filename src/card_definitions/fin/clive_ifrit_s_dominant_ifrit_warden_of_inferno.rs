@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayDraw { skip: 2 },
+            Instruction::may_if(OptionalCondition::CanDraw, 2),
             Instruction::DiscardHand(PlayerSet::Controller),
             Instruction::Draw(
                 PlayerSet::Controller,

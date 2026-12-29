@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subtype: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::May { skip: 1 }, Instruction::TransformSource],
+        program: &[Instruction::may(1), Instruction::TransformSource],
     }],
     extras: &CardExtras {
         transforming_double_face: true,

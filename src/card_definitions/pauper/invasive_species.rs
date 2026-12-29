@@ -3,11 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseControlledPermanentToHand(
+        program: &[Instruction::return_controlled(
             SacrificeFilter {
                 other: true,
                 ..SacrificeFilter::ANY
             },
+            None,
         )],
     }],
     ..CardRules::EMPTY

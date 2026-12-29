@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 2 },
+                Instruction::may(2),
                 Instruction::grow(Subject::Source, 4, 0),
                 Instruction::ScheduleStep {
                     step: TriggerStep::End,

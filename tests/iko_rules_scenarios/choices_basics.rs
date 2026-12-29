@@ -242,7 +242,7 @@ const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::DiscardOneReflexiveNonlandManaValue(0),
         ],
     ),

@@ -180,7 +180,7 @@ const BLOCKED: CardRules = CardRules {
         condition: TriggerCondition::ControlledCreatureBecomesBlocked,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfEventPermanentOnBattlefield { skip: 1 },
+            Instruction::may_if(OptionalCondition::EventPermanentOnBattlefield, 1),
             Instruction::ExileEventPermanentPlayThisTurn,
         ],
     }],

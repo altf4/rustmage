@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::May { skip: 1 }, Instruction::TapOrUntap],
+        program: &[Instruction::may(1), Instruction::TapOrUntap],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: LiveTargetPredicate::AttackedOrBlockedThisTurn,
                 skip: 2,
             },
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::BlinkUntilEndStep { under_owner: true },
         ],
     }],

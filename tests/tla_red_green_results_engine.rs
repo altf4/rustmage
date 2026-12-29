@@ -83,7 +83,7 @@ const FOOD_SEARCH: CardRules = CardRules {
         condition: TriggerCondition::FoodsSacrificed,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 3 },
+            Instruction::may(3),
             Instruction::SearchWithoutShuffle(SearchSpec::to_battlefield(
                 SearchFilter::BasicLand,
                 1,

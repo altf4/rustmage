@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::OPPONENT),
         program: &[
-            Instruction::MayDraw { skip: 2 },
+            Instruction::may(2),
             Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::COPY_SPELL,
         ],

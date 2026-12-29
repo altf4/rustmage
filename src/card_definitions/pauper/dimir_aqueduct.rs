@@ -4,13 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::ReturnToHand,
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter::LAND,
-            amount: AmountValue::Fixed(1),
-            optional_skip: None,
-        }],
+        program: &[Instruction::return_controlled(SacrificeFilter::LAND, None)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

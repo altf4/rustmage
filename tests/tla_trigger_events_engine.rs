@@ -78,7 +78,7 @@ const OPTIONAL: TriggeredAbility = TriggeredAbility {
     },
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::MayTransformSource { skip: 2 },
+        Instruction::may_if(OptionalCondition::TransformableSource, 2),
         Instruction::TransformSource,
         Instruction::gain_life(4),
     ],

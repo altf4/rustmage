@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 3 },
+                Instruction::may(3),
                 Instruction::DiscardOneReflexiveManaValue(1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::MovedCount,

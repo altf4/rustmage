@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersMadnessPaid,
             targets: one(TargetRule::graveyard(1, TargetRelation::Any)),
-            program: &[Instruction::May { skip: 1 }, Instruction::ReturnToHand],
+            program: &[Instruction::may(1), Instruction::ReturnToHand],
         },
     ],
     ..CardRules::EMPTY

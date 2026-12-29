@@ -89,10 +89,7 @@ fn an_optional_opponent_scry_starts_after_the_controllers_private_scry() {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::scry(2),
-                Instruction::MayForPlayer {
-                    player: PlayerSet::Opponent,
-                    skip: 1,
-                },
+                Instruction::may_for(PlayerSet::Opponent, 1),
                 Instruction::ScryForPlayer {
                     player: PlayerSet::Opponent,
                     amount: 1,

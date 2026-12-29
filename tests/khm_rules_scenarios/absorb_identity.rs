@@ -8,7 +8,7 @@ const RETURN_AND_COPY: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[
             Instruction::ReturnTargetToHandRememberCopy,
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::CopyReturnedTargetToControlledSubtypeUntilEndOfTurn("Shapeshifter"),
         ],
     ),

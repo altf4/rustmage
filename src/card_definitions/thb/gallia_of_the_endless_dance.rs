@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
                 skip: 4,
             },
-            Instruction::May { skip: 3 },
+            Instruction::may(3),
             Instruction::DiscardRandomRememberCount(PlayerSet::Controller, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::MovedCount,

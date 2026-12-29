@@ -9,7 +9,7 @@ const FRONT: CardRules = CardRules {
         condition: TriggerCondition::NontokenSacrificedOrPermanentDiscarded(CastRelation::Opponent),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfEventCardCanReturnFromGraveyard { skip: 1 },
+            Instruction::may_if(OptionalCondition::EventCardCanReturnFromGraveyard, 1),
             Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL),
         ],
     }],

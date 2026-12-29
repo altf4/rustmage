@@ -425,7 +425,7 @@ const SET_LIFE_FROM_CREATURES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::SetControllerLife(ResolvedStatValue::TotalControlledCreatureToughness),
         ],
     }],

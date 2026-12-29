@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEntersIfCastByController,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::SearchCreaturesUpToChosenX(SearchSpec::to_battlefield(
                 SearchFilter::Creature,
                 1,

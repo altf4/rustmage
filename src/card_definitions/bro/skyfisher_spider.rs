@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPayByGainingLife { skip: 2 },
+                Instruction::may_if(OptionalCondition::CanGainLife, 2),
                 Instruction::GainLife(
                     PlayerSet::Controller,
                     AmountValue::Stat(StatValue::Count(CountFilter {

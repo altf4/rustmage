@@ -142,7 +142,7 @@ fn private_top_reveal_transforms_only_if_a_qualifying_card_is_actually_revealed(
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::LookAtLibraryTops(PlayerSet::Controller),
-                Instruction::MayIfLibraryNotEmpty { skip: 1 },
+                Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
                 Instruction::RevealTopTransformSourceIf(LibrarySelectionFilter::Kinds(4 | 8)),
             ],
         }],

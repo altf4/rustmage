@@ -349,7 +349,7 @@ const ENTRANT_COPY: CardRules = CardRules {
         condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dragon"])),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::CopyEnteringOnSourceUntilEndKeepingName,
         ],
     }],
@@ -397,7 +397,7 @@ const TOP_COPY: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::RevealTopCopyCreatureOnSourceUntilEnd(Keywords::FLYING),
         ],
     }],

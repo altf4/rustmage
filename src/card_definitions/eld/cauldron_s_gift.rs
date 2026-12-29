@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::ChooseGraveyardReturnWithCounter(CounterKind::PlusOne),
         ],
     ),

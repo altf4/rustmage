@@ -45,7 +45,7 @@ fn paying_life_for_a_reflexive_trigger_precedes_target_selection() {
 
 fn costs(audit: &mut Audit) {
     const PAY: CardRules = spell(&[
-        May { skip: 1 },
+        Instruction::may(1),
         Instruction::gain_life(1),
         MayPayGenericX {
             maximum: Some(AmountValue::Fixed(4)),

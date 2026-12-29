@@ -4758,6 +4758,33 @@ pub enum DiscardCount {
     UpTo(AmountValue),
 }
 
+/// Decides whether an optional block can be offered as it starts resolving.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OptionalCondition {
+    /// A normal "may" checks the first substantive action, including any draw.
+    FirstInstruction,
+    /// The optional action includes a draw preceded by another instruction.
+    CanDraw,
+    LibraryNotEmpty,
+    TargetGroupsPresent(&'static [u16]),
+    TargetIsEquipped(u16),
+    ExchangePlayerLifeTotals(u16),
+    /// Offer a life gain as a cost (CR 118.12 and 119.7).
+    CanGainLife,
+    SourceInZone(TargetZone),
+    DepartedSourceInGraveyardOrExile,
+    SourceCanFightEventCreature,
+    TransformableSource,
+    EventPermanentOnBattlefield,
+    EventCardCanReturnFromGraveyard,
+    EventEquipmentCanAttach,
+    AttachmentEventLive,
+    CombatDamageDealerOnBattlefield,
+    RememberedExiledCreature,
+    CopyRelatedTriggeredAbility,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instruction {
@@ -6855,12 +6882,6 @@ pub enum Instruction {
     ExchangeLifeTotalsWithTarget {
         draw_controller_loss: bool,
     },
-    /// Offer the exchange only while both distinct player targets remain
-    /// legal and the player who would gain life can do so.
-    MayExchangeTargetPlayersLifeTotals {
-        group: u16,
-        skip: usize,
-    },
     /// Exchange the totals of both surviving player targets in this group.
     ExchangeTargetPlayersLifeTotals(u16),
     /// Exchange the resolving controller's life with the exact source creature's live power.
@@ -7002,10 +7023,6 @@ pub enum Instruction {
     ChoosePermanentToAttemptTransform(TransformationFilter),
     /// Transform all matching permanents in one event.
     TransformPermanents(TransformationFilter),
-    /// Skip the optional program when this exact source cannot transform.
-    MayTransformSource {
-        skip: usize,
-    },
     RequireBlocks(CreatureFilter),
     /// The chosen blocker must block this ability's source this turn if able.
     RequireTargetBlockSource,
@@ -8317,10 +8334,6 @@ pub enum Instruction {
     MayDestroyAttachedEquipment {
         recipient: u16,
     },
-    MayIfTargetIsEquipped {
-        group: u16,
-        skip: usize,
-    },
     DestroyAllEquipmentAttachedToTarget {
         group: u16,
     },
@@ -9008,19 +9021,8 @@ pub enum Instruction {
         accept: bool,
     },
     ExecuteOptionalWheel,
-    /// Offer the following life gain as an optional cost (CR 118.12 and 119.7).
-    MayPayByGainingLife {
-        skip: usize,
-    },
-    MayPlayer {
-        player: PlayerSet,
-        skip: usize,
-    },
     /// Freeze the current controlled attacking creatures, then save successful moves.
     ExileAttackingCreatures(PlayerSet),
-    MayTargetController {
-        skip: usize,
-    },
     ExileAndGainLifeEqualPower,
     /// Freeze the target's last battlefield toughness, then exile it. The next
     /// instruction can test the board after any linked returns have completed.
@@ -9691,8 +9693,6 @@ pub enum Instruction {
     /// Capture token status before the return; draw even if its destination is replaced.
     ReturnToHandDrawForTokens,
     ReturnToHandDrawForSubtype(&'static str),
-    /// Choose one live controlled permanent matching the filter and return it to hand.
-    ChooseControlledPermanentToHand(SacrificeFilter),
     BottomLibrary,
     TopLibrary,
     /// Simultaneously put the surviving targets on top in their owner's private order.
@@ -10345,83 +10345,47 @@ pub enum Instruction {
     DrainLifeScaled(AmountValue),
     /// Opponent loss and controller gain use the same frozen quantity.
     LoseOpponentGainSame(AmountValue),
-    /// Optional block containing the following `skip` instructions.
+    /// Offer the following block to a single player during resolution.
     May {
-        skip: usize,
-    },
-    /// Offer this block only while the controller's library has a top card.
-    MayIfLibraryNotEmpty {
-        skip: usize,
-    },
-    /// Offer this block only when each specified group retained a legal target.
-    MayIfTargetGroupsPresent {
-        groups: &'static [u16],
-        skip: usize,
-    },
-    /// Offer this block only while the ability's exact source is on the battlefield.
-    MayIfSourceOnBattlefield {
-        skip: usize,
-    },
-    /// Offer this block only while the ability's exact source remains in this zone.
-    MayIfSourceInZone {
-        zone: TargetZone,
-        skip: usize,
-    },
-    /// Offer this block only while a physical card from the source's exact departure remains.
-    MayIfDepartedSourceInGraveyardOrExile {
-        skip: usize,
-    },
-    /// Offer this block only while the source and the event object are both creatures.
-    MayIfSourceCanFightEventCreature {
-        skip: usize,
-    },
-    MayIfEventPermanentOnBattlefield {
-        skip: usize,
-    },
-    /// The exact graveyard arrival must still be able to enter for this controller.
-    MayIfEventCardCanReturnFromGraveyard {
-        skip: usize,
-    },
-    /// Offer this block only while the exact attachment that triggered it is uninterrupted.
-    MayIfAttachmentEventLive {
-        skip: usize,
-    },
-    /// Offer the block when event Equipment can attach to the exact source.
-    MayIfEventEquipmentCanAttach {
-        skip: usize,
-    },
-    MayIfCombatDamageDealerOnBattlefield {
-        skip: usize,
-    },
-    /// A choice is available only with the exact live source and exiled creature receipt.
-    MayIfRememberedExiledCreature {
-        skip: usize,
-    },
-    /// Ask whether to draw, unless a current rule prohibits drawing.
-    MayExileTop {
-        skip: usize,
-    },
-    MayDraw {
-        skip: usize,
-    },
-    /// Offer to copy the exact related ability, including its final stack LKI.
-    MayCopyRelatedTriggeredAbility {
-        skip: usize,
-    },
-    /// An optional instruction chosen by an affected player during resolution.
-    MayForPlayer {
         player: PlayerSet,
-        skip: usize,
-    },
-    /// Ask the affected player whether to draw; skip the following block if
-    /// drawing is prohibited or the player declines.
-    MayDrawForPlayer {
-        player: PlayerSet,
+        condition: OptionalCondition,
         skip: usize,
     },
 }
 
 impl Instruction {
+    pub const fn may(skip: usize) -> Self {
+        Self::may_for(PlayerSet::Controller, skip)
+    }
+
+    pub const fn may_for(player: PlayerSet, skip: usize) -> Self {
+        Self::May {
+            player,
+            condition: OptionalCondition::FirstInstruction,
+            skip,
+        }
+    }
+
+    pub const fn may_if(condition: OptionalCondition, skip: usize) -> Self {
+        Self::May {
+            player: PlayerSet::Controller,
+            condition,
+            skip,
+        }
+    }
+
+    /// Select one permanent on resolution without targeting. An optional
+    /// selection offers the permanent and the decline action together.
+    pub const fn return_controlled(filter: SacrificeFilter, optional_skip: Option<usize>) -> Self {
+        Self::ChooseObjects {
+            kind: EffectChoiceKind::ReturnToHand,
+            players: PlayerSet::Controller,
+            filter,
+            amount: AmountValue::Fixed(1),
+            optional_skip,
+        }
+    }
+
     pub const fn counter_unless_pay(subject: CounterSubject, generic: u16) -> Self {
         Self::CounterUnlessPay {
             subject,

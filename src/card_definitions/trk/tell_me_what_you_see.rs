@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::OPPONENT),
             program: &[
-                Instruction::MayPlayer {
-                    player: PlayerSet::Targeted,
-                    skip: 2,
-                },
+                Instruction::may_for(PlayerSet::Targeted, 2),
                 Instruction::draw(1),
                 Instruction::Skip(2),
                 Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(4)),
@@ -20,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::FaceDilemma(CastRelation::You),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPlayer {
-                    player: PlayerSet::Controller,
-                    skip: 1,
-                },
+                Instruction::may(1),
                 Instruction::ReturnSourceToHand(TargetZone::Battlefield),
             ],
         },

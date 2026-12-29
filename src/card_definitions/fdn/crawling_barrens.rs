@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
-                Instruction::May { skip: 1 },
+                Instruction::may(1),
                 Instruction::AnimateSource(AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Named(&["Elemental"]),

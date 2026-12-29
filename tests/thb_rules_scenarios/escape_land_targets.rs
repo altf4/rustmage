@@ -27,7 +27,7 @@ const LISTENER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfSourceCanFightEventCreature { skip: 1 },
+            Instruction::may_if(OptionalCondition::SourceCanFightEventCreature, 1),
             Instruction::FightEventCreature,
         ],
     }],

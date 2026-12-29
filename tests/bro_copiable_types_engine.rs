@@ -14,7 +14,7 @@ const OBSERVER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::CopyCapturedSpell {
                 count: SpellCopyCount::Fixed(1),
                 retarget: false,

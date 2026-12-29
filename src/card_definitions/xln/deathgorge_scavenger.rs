@@ -3,7 +3,7 @@ const EXILE: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::SelfEnters,
     targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
     program: &[
-        Instruction::May { skip: 5 },
+        Instruction::may(5),
         Instruction::ExileTargetsRemember,
         Instruction::IfRememberedExileMatches {
             filter: LibrarySelectionFilter::Kinds(1),

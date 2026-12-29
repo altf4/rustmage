@@ -178,7 +178,7 @@ const MAY_RETURN_IF_MILLED: CardRules = CardRules {
         condition: SELF_MILLED,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::ReturnSource(ReturnSpec::OWNER),
         ],
     }],
@@ -190,10 +190,7 @@ const MAY_EXILE_IF_MILLED: CardRules = CardRules {
         condition: SELF_MILLED,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfSourceInZone {
-                zone: TargetZone::Graveyard,
-                skip: 3,
-            },
+            Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Graveyard), 3),
             Instruction::ExileSourceFromZoneOrSkip {
                 zone: TargetZone::Graveyard,
                 skip: 2,

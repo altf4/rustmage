@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: false,
                 maximum_mana_value: None,
             }),
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::ShuffleYourLibrary,
             Instruction::draw(1),
         ],

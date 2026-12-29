@@ -33,15 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::sacrifice(
-            PlayerSet::Controller,
-            SacrificeFilter {
-                source_only: true,
-                kinds: 32,
-                ..SacrificeFilter::ANY
-            },
-            1,
-        )],
+        program: &[Instruction::SacrificeSource],
         sorcery: false,
         once_per_turn: false,
     }],

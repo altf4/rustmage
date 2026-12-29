@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::CounterExile,
-            Instruction::MayPlayer {
-                player: PlayerSet::Controller,
-                skip: 1,
-            },
+            Instruction::may(1),
             Instruction::ShuffleGraveyardTargetsIntoControllerLibrary { cards_group: 1 },
         ],
     ),

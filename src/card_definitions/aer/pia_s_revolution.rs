@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         targets: one(TargetRule::OPPONENT),
         program: &[
-            Instruction::MayForPlayer {
-                player: PlayerSet::Targeted,
-                skip: 2,
-            },
+            Instruction::may_for(PlayerSet::Targeted, 2),
             Instruction::damage(3),
             Instruction::Skip(1),
             Instruction::ReturnEventCardToHand,

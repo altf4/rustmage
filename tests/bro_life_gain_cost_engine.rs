@@ -9,7 +9,7 @@ const DEATH_CHOICE: CardRules = CardRules {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayByGainingLife { skip: 2 },
+            Instruction::may_if(OptionalCondition::CanGainLife, 2),
             Instruction::gain_life(1),
             Instruction::ExileDepartedSource,
         ],

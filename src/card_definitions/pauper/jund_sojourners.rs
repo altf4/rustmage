@@ -4,12 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfCycled,
             targets: one(TargetRule::Any),
-            program: &[Instruction::May { skip: 1 }, Instruction::damage(1)],
+            program: &[Instruction::may(1), Instruction::damage(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::Any),
-            program: &[Instruction::May { skip: 1 }, Instruction::damage(1)],
+            program: &[Instruction::may(1), Instruction::damage(1)],
         },
     ],
     activated: &[ActivatedAbility {

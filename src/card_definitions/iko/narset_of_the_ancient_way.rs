@@ -43,7 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             -2,
             &[
                 Instruction::draw(1),
-                Instruction::May { skip: 1 },
+                Instruction::may(1),
                 Instruction::DiscardOneReflexiveNonlandManaValue(0),
             ],
         ),
