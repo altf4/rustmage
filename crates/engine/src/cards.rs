@@ -5475,8 +5475,6 @@ pub enum Instruction {
     ChooseCounterKindForEntryResult(&'static [CounterKind]),
     /// Choose one kind already on an exact surviving permanent target, then add one.
     ChooseTargetExistingCounterKindToPut,
-    /// Put one additional counter of each currently present kind on the target.
-    AddOneCounterOfEachKindToTarget,
     /// Choose separately for each kind already on the target whether to add or remove one.
     AdjustEachTargetCounterKind,
     /// Set the source's color and grant it hexproof from the chosen color this turn.
@@ -9549,7 +9547,6 @@ pub enum Instruction {
         subject: Subject,
         types: &'static [&'static str],
     },
-    SacrificeAbilitySource,
     ExileBattlefieldSource,
     /// Exile the exact battlefield source or skip this many instructions if it did not move to exile.
     ExileBattlefieldSourceOrSkip(usize),
@@ -9983,10 +9980,8 @@ pub enum Instruction {
     UntapAllTargets,
     /// Untap all legal chosen permanents you control together, then tap the rest together.
     UntapOwnAndTapOtherTargets,
-    /// Place all matching clauses' counters in one simultaneous event.
-    PutControlledPermanentCounterBatch(&'static [ControlledPermanentCounterClause]),
     /// Place both sets of counters simultaneously, excluding the exact source only for `other`.
-    PutControlledPermanentCounterBatchWithOthers {
+    PutControlledPermanentCounterBatch {
         all: &'static [ControlledPermanentCounterClause],
         other: &'static [ControlledPermanentCounterClause],
     },

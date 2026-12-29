@@ -866,7 +866,7 @@ const COUNTER_BEARING_ENTRY: CardRules = CardRules {
             CounterKind::Phylactery,
         ),
         targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeAbilitySource],
+        program: &[Instruction::SacrificeSource],
     }],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::PutCounterOnControlledPermanent {

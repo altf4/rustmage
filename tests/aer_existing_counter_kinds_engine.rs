@@ -15,7 +15,7 @@ const PLUNDERER: CardRules = CardRules {
             TargetRule::permanent(0, TargetRelation::Any),
             TargetRule::PLAYER,
         ]))),
-        program: &[Instruction::AddOneCounterOfEachKindToTarget],
+        program: &[Instruction::AddOneOfEachCounterKind],
     }],
     ..CardRules::EMPTY
 };

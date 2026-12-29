@@ -7,17 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )]),
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_END_STEP,
-            &[Instruction::PutControlledPermanentCounterBatchWithOthers {
-                all: &[(
-                    ControlledPermanentFilter {
-                        subtype: Some("Ooze"),
-                        ..ControlledPermanentFilter::ANY
-                    },
-                    CounterKind::PlusOne,
-                    1,
-                )],
-                other: &[],
-            }],
+            &[Instruction::put_group_counters(
+                BattlefieldGroup::ControlledPermanents(&[ControlledPermanentFilter {
+                    subtype: Some("Ooze"),
+                    ..ControlledPermanentFilter::ANY
+                }]),
+                CounterKind::PlusOne,
+                1,
+            )],
         ),
     ],
     activated: &[ActivatedAbility::untargeted(

@@ -18,14 +18,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 2 },
-            &[Instruction::PutControlledPermanentCounterBatch(&[(
-                ControlledPermanentFilter {
+            &[Instruction::put_group_counters(
+                BattlefieldGroup::ControlledPermanents(&[ControlledPermanentFilter {
                     subtype: Some("Elf"),
                     ..ControlledPermanentFilter::ANY
-                },
+                }]),
                 CounterKind::PlusOne,
                 1,
-            )])],
+            )],
         ),
         TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 3 }, &[WATCH]),
         SHRINK,

@@ -29,9 +29,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             cost: ActivationCost::loyalty(-7),
-            program: &[Instruction::grant_group(
-                BattlefieldGroup::YOUR_CREATURES,
-                Keywords::CANT_BE_BLOCKED,
+            program: &[Instruction::ControlledCreaturesCannotBeBlockedThisTurn(
+                PlayerSet::Controller,
             )],
             ..LOYALTY
         },

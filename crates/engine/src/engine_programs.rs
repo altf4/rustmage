@@ -13379,7 +13379,7 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::AddOneCounterOfEachKindToTarget => {
+                Instruction::AddOneOfEachCounterKind => {
                     self.add_one_counter_of_each_kind_to_target(&item);
                 }
                 Instruction::ChooseTargetExistingCounterKindToPut => {
@@ -19683,15 +19683,6 @@ impl Game {
                 Instruction::SetCreatureTypes { subject, types } => {
                     self.set_creature_types(&item, subject, types);
                 }
-                Instruction::SacrificeAbilitySource => {
-                    let source = item.target_source();
-                    if self.on_battlefield(source.card)
-                        && self.object_ref(source.card) == source
-                        && self.state.objects[source.card as usize].controller == item.controller
-                    {
-                        self.sacrifice_batch(&[(item.controller, source.card)]);
-                    }
-                }
                 Instruction::ExileSourceFromZone(zone) => {
                     if let Some(source) = self.exact_source_in_zone(&item, zone) {
                         self.move_object(source, Zone::Exile);
@@ -20184,15 +20175,7 @@ impl Game {
                 Instruction::PutPowerExcessCounters { filter } => {
                     self.put_power_excess_counters(&item, filter);
                 }
-                Instruction::PutControlledPermanentCounterBatch(clauses) => {
-                    self.put_controlled_permanent_counter_batch(
-                        item.controller,
-                        clauses,
-                        &[],
-                        None,
-                    );
-                }
-                Instruction::PutControlledPermanentCounterBatchWithOthers { all, other } => {
+                Instruction::PutControlledPermanentCounterBatch { all, other } => {
                     self.put_controlled_permanent_counter_batch(
                         item.controller,
                         all,
@@ -20305,40 +20288,6 @@ impl Game {
                         })
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
-                }
-                Instruction::AddOneOfEachCounterKind => {
-                    let mut changes = Vec::new();
-                    let mut player_counters = [[0; 5]; 2];
-                    for bound in &item.targets {
-                        if !self.same_target_object(*bound) {
-                            continue;
-                        }
-                        match bound.target {
-                            Target::Player(player) => {
-                                for kind in crate::cards::PlayerCounterKind::ALL {
-                                    if self.state.players[player.index()].player_counter(kind) > 0 {
-                                        player_counters[player.index()][kind.index()] = 1;
-                                    }
-                                }
-                            }
-                            Target::Card(id) if self.on_battlefield(id) => {
-                                let mut add = Counters::default();
-                                for kind in CounterKind::ALL {
-                                    if self.counter_count(id, kind) > 0 {
-                                        add = add.with(kind, 1);
-                                    }
-                                }
-                                changes.push((self.object_ref(id), add));
-                            }
-                            _ => {}
-                        }
-                    }
-                    self.effect_counters_with_players(
-                        changes,
-                        player_counters,
-                        item.controller,
-                        replacements::ResumeMode::Program,
-                    );
                 }
                 Instruction::DoubleCounters => {
                     // Doubling puts the existing quantity of each kind on the object.

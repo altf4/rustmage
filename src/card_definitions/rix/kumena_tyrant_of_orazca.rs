@@ -34,14 +34,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(merfolk(5, false)),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::PutControlledPermanentCounterBatch(&[(
-                ControlledPermanentFilter {
+            program: &[Instruction::put_group_counters(
+                BattlefieldGroup::ControlledPermanents(&[ControlledPermanentFilter {
                     subtype: Some("Merfolk"),
                     ..ControlledPermanentFilter::ANY
-                },
+                }]),
                 CounterKind::PlusOne,
                 1,
-            )])],
+            )],
             ..ABILITY
         },
     ],

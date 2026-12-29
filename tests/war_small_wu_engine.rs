@@ -96,7 +96,7 @@ const MIXED_WALKER: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutControlledPermanentCounterBatchWithOthers {
+        program: &[Instruction::PutControlledPermanentCounterBatch {
             all: &[(
                 ControlledPermanentFilter {
                     all_kinds: 1,

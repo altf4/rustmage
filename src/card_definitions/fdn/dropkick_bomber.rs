@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::Granted(&TriggerCondition::SourceDealtCombatDamage),
-        &[Instruction::SacrificeAbilitySource],
+        &[Instruction::SacrificeSource],
     )],
     activated: &[ActivatedAbility::battlefield(
         ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),

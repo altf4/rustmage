@@ -10,14 +10,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::enters(&[
-        Instruction::PutControlledPermanentCounterBatch(&[(
-            ControlledPermanentFilter {
-                all_kinds: CREATURE_KIND,
-                ..ControlledPermanentFilter::ANY
-            },
-            CounterKind::PlusOne,
-            1,
-        )]),
+        Instruction::put_group_counters(BattlefieldGroup::YOUR_CREATURES, CounterKind::PlusOne, 1),
     ])],
     static_groups: &[StaticAbilityGroup {
         line: 1,

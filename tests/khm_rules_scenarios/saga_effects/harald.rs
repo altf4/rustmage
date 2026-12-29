@@ -22,14 +22,14 @@ const CHAPTERS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutControlledPermanentCounterBatch(&[(
-                ControlledPermanentFilter {
+            program: &[Instruction::put_group_counters(
+                BattlefieldGroup::ControlledPermanents(&[ControlledPermanentFilter {
                     subtype: Some("Elf"),
                     ..ControlledPermanentFilter::ANY
-                },
+                }]),
                 CounterKind::PlusOne,
                 1,
-            )])],
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

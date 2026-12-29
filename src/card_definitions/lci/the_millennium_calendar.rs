@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1000,
             },
             &[
-                Instruction::SacrificeAbilitySource,
+                Instruction::SacrificeSource,
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1000)),
             ],
         ),

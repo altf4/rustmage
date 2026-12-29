@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -2,
             TargetPlan::NONE,
-            &[Instruction::PutControlledPermanentCounterBatchWithOthers {
+            &[Instruction::PutControlledPermanentCounterBatch {
                 all: &[(
                     ControlledPermanentFilter {
                         all_kinds: CREATURE_KIND,

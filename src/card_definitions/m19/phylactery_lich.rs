@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::StateControllerLacksPermanentWithCounter(CounterKind::Phylactery),
-        &[Instruction::SacrificeAbilitySource],
+        &[Instruction::SacrificeSource],
     )],
     ..CardRules::EMPTY
 };

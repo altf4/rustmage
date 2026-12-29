@@ -549,12 +549,27 @@ fn arcane_strategist_rewards_the_second_draw_and_enables_unblocked_attacks() {
     activate(&mut ultimate, jace, 1);
     pay(&mut ultimate);
     settle(&mut ultimate);
-    assert!(
-        ultimate
-            .keywords(friend)
-            .contains(Keywords::CANT_BE_BLOCKED)
-    );
+    // CR 611.2c. As with Tezzeret's Gatebreaker, this modifies blocking rules
+    // for your creatures, including later entrants and changes of control.
+    let late = put(&mut ultimate, p, "Grizzly Bears", Zone::Battlefield);
+    let blocker = put(&mut ultimate, p.other(), "Hill Giant", Zone::Battlefield);
+    assert!(!ultimate.can_block_pair(blocker, friend));
+    assert!(!ultimate.can_block_pair(blocker, late));
     assert!(!ultimate.keywords(enemy).contains(Keywords::CANT_BE_BLOCKED));
+    for viewer in [p, p.other()] {
+        assert_eq!(
+            ultimate.observe(viewer).controlled_creatures_unblockable,
+            Some([true, false])
+        );
+    }
+    ultimate.change_controller(ultimate.object_ref(enemy), p);
+    assert!(!ultimate.can_block_pair(blocker, enemy));
+    ultimate.finish_cleanup();
+    assert_eq!(ultimate.observe(p).controlled_creatures_unblockable, None);
+    ultimate.finish_cleanup();
+    for recipient in [friend, late, enemy] {
+        assert!(ultimate.can_block_pair(blocker, recipient));
+    }
 
     activate(&mut game, jace, 0);
     pay(&mut game);

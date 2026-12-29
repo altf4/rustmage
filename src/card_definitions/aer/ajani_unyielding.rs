@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sorcery: true,
             ..ActivatedAbility::untargeted(
                 ActivationCost::loyalty(-9),
-                &[Instruction::PutControlledPermanentCounterBatchWithOthers {
+                &[Instruction::PutControlledPermanentCounterBatch {
                     all: &[(
                         ControlledPermanentFilter {
                             all_kinds: CREATURE_KIND,

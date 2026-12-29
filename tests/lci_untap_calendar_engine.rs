@@ -24,7 +24,7 @@ const CALENDAR: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::SacrificeAbilitySource,
+                Instruction::SacrificeSource,
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1000)),
             ],
         },
