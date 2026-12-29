@@ -391,7 +391,7 @@ const LINKED_POWER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: BISHOP_EXILE,
-            program: &[Instruction::ExileUntilSourceLeavesLinked(0)],
+            program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::Link(0))],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,

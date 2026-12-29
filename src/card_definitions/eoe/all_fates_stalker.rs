@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::WithoutSubtype("Assassin"),
             },
         ),
-        program: &[Instruction::ExileUntilSourceLeaves],
+        program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
     ..CardRules::EMPTY
 };

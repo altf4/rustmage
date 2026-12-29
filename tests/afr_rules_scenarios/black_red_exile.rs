@@ -63,7 +63,7 @@ const CUBE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::ExileUntilSourceLeaves],
+        program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

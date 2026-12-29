@@ -12,8 +12,9 @@ fn pure_exiler(card: Card) -> bool {
         && triggers[0].condition == TriggerCondition::SelfEnters
         && matches!(
             triggers[0].program,
-            [Instruction::ExileUntilSourceLeaves]
-                | [Instruction::ExileBattlefieldUntilSourceLeaves { .. }]
+            [Instruction::ExileUntilSourceLeaves(
+                crate::cards::ExileFollowUp::None
+            )] | [Instruction::ExileBattlefieldUntilSourceLeaves { .. }]
         )
         && matches!(
             triggers[0].targets,
@@ -212,7 +213,12 @@ impl Game {
         if !announcement.trigger
             || !matches!(
                 announcement.item.program(),
-                Some((_, [Instruction::ExileUntilSourceLeaves]))
+                Some((
+                    _,
+                    [Instruction::ExileUntilSourceLeaves(
+                        crate::cards::ExileFollowUp::None
+                    )]
+                ))
             )
         {
             return false;

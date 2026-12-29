@@ -1,6 +1,7 @@
 //! Face-up exile and the paired one-shot returns of CR610.3.
 use super::*;
 use crate::SearchFilter;
+use crate::cards::ExileFollowUp;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Default)]
 pub(super) struct ExileCastModifiers {
@@ -1291,80 +1292,79 @@ impl Game {
         )
     }
 
-    pub(super) fn exile_until_source_leaves(&mut self, item: &SpellView) -> Vec<ZoneChange> {
-        self.exile_targets_until_source_leaves(item, None, None)
-    }
-
-    pub(super) fn exile_until_source_leaves_linked(&mut self, item: &SpellView, link: u16) {
-        self.exile_targets_until_source_leaves(item, None, Some(link));
-    }
-
-    pub(super) fn exile_until_source_leaves_with_return_trigger(
-        &mut self,
-        item: &SpellView,
-        ability: u16,
-    ) {
-        self.exile_targets_until_source_leaves(item, Some(ability), None);
-    }
-
-    fn exile_targets_until_source_leaves(
-        &mut self,
-        item: &SpellView,
-        return_ability: Option<u16>,
-        link: Option<u16>,
-    ) -> Vec<ZoneChange> {
-        let Some(source) = item.source else {
-            return Vec::new();
-        };
-        let objects = item
-            .targets
-            .iter()
-            .copied()
-            .filter(|&b| self.same_target_object(b))
-            .filter_map(|b| b.object)
-            .collect::<Vec<_>>();
-        let Some(events) =
-            self.link_exiled_objects(source.object, &objects, item.source_ability_origin)
-        else {
-            return Vec::new();
-        };
-        if let Some(ability) = return_ability {
-            self.watch_linked_exile_returns(item, ability, &events);
-        }
-        if let Some(link) = link {
-            self.remember_ability_linked_exile_events(item, link, &events);
-        }
-        self.finish_zone_events(&events, &[]);
-        events
-    }
-    pub(super) fn exile_until_source_leaves_remember_prior(&mut self, item: &SpellView) {
-        let source = item
-            .source
-            .or_rollback("source-linked exile has a source")
-            .object;
-        let prior = self
-            .state
-            .exile_links
-            .iter()
-            .filter(|link| {
-                link.source == source
-                    && link.ability_origin == item.source_ability_origin
-                    && link.return_zone == Zone::Battlefield
-            })
-            .map(|link| link.exiled)
-            .collect();
-        let exiled_creature = self.exile_until_source_leaves(item).iter().any(|event| {
-            event.moved
-                && event.destination == Zone::Exile
-                && event.before.zone == Zone::Battlefield
-                && event.before.kinds & 1 != 0
-        });
-        self.state.active_resolution_mut().milled = if exiled_creature {
-            prior
+    pub(super) fn exile_until_source_leaves(&mut self, item: &SpellView, follow_up: ExileFollowUp) {
+        let source = item.source.map(|source| source.object);
+        // Take the old set before creating any links for this resolution.
+        let prior = if follow_up == ExileFollowUp::RememberPrior {
+            self.state
+                .exile_links
+                .iter()
+                .filter(|link| {
+                    Some(link.source) == source
+                        && link.ability_origin == item.source_ability_origin
+                        && link.return_zone == Zone::Battlefield
+                })
+                .map(|link| link.exiled)
+                .collect()
         } else {
             Default::default()
         };
+        let objects: Vec<_> = item
+            .targets
+            .iter()
+            .copied()
+            .filter(|&bound| self.same_target_object(bound))
+            .filter_map(|bound| bound.object)
+            .collect();
+        let events = source.and_then(|source| {
+            self.link_exiled_objects(source, &objects, item.source_ability_origin)
+        });
+        let moved = events.as_deref().unwrap_or_default();
+        // A departure during zone-event processing must see both kinds of link.
+        if let Some(events) = &events {
+            match follow_up {
+                ExileFollowUp::ReturnTrigger(ability) => {
+                    self.watch_linked_exile_returns(item, ability, events)
+                }
+                ExileFollowUp::Link(link) => {
+                    self.remember_ability_linked_exile_events(item, link, events)
+                }
+                _ => {}
+            }
+            self.finish_zone_events(events, &[]);
+        }
+
+        let mut exiled = moved
+            .iter()
+            .filter(|event| event.moved && event.destination == Zone::Exile);
+        let creature = |event: &ZoneChange| {
+            event.before.zone == Zone::Battlefield && event.before.is_creature()
+        };
+        match follow_up {
+            ExileFollowUp::RememberResult => {
+                self.state.active_resolution_mut().milled = exiled
+                    .filter(|event| event.was_card)
+                    .flat_map(ZoneChange::objects_after)
+                    .collect();
+            }
+            ExileFollowUp::RememberPrior => {
+                self.state.active_resolution_mut().milled = if exiled.any(creature) {
+                    prior
+                } else {
+                    Default::default()
+                };
+            }
+            ExileFollowUp::CountPowerAtMost(maximum) => {
+                let count = exiled
+                    .filter(|event| creature(event) && event.before.power <= i128::from(maximum))
+                    .count();
+                self.state.active_resolution_mut().moved_count =
+                    Some(count.try_into().capacity("exiled creature count exhausted"));
+            }
+            ExileFollowUp::None | ExileFollowUp::Link(_) | ExileFollowUp::ReturnTrigger(_) => {}
+        }
     }
+
     /// A non-target hand choice and an ordinary bound target share the same exact
     /// movement/link transaction. Only an actual arrival in exile creates a link.
     #[cfg(feature = "test-support")]

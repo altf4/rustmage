@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrTransforms,
         targets: one(TargetRule::OPPOSING_CREATURE),
-        program: &[Instruction::ExileUntilSourceLeaves],
+        program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
     extras: &CardExtras {
         transforming_double_face: true,

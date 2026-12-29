@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ObjectTarget::ANY
             }),
         ),
-        program: &[Instruction::ExileUntilSourceLeaves],
+        program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

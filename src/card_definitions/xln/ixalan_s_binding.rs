@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             nonland: true,
             ..ObjectTarget::OPPONENTS
         })),
-        program: &[Instruction::ExileUntilSourceLeavesLinked(0)],
+        program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::Link(0))],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

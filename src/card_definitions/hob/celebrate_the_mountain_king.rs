@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..ObjectTarget::OPPONENTS
                 }),
             ),
-            program: &[Instruction::ExileUntilSourceLeaves],
+            program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,

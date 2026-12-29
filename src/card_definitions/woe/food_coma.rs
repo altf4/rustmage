@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPOSING_CREATURE),
         program: &[
-            Instruction::ExileUntilSourceLeaves,
+            Instruction::ExileUntilSourceLeaves(ExileFollowUp::None),
             Instruction::create_tokens(Card(5246), 1),
         ],
     }],

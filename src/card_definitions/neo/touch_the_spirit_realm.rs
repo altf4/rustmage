@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::up_to(1, object(1 | 16)),
-        program: &[Instruction::ExileUntilSourceLeaves],
+        program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::OPPOSING_CREATURE),
-            program: &[Instruction::ExileUntilSourceLeavesLinked(0)],
+            program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::Link(0))],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,

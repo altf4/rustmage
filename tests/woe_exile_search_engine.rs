@@ -28,7 +28,7 @@ const BODYGUARD: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::ExileUntilSourceLeaves],
+        program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
     ..CardRules::EMPTY
 };

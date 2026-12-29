@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::OPPOSING_CREATURE),
-            program: &[Instruction::ExileUntilSourceLeaves],
+            program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::Ward),

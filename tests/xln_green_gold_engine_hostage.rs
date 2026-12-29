@@ -14,7 +14,7 @@ const HOSTAGE: CardRules = CardRules {
             ..ObjectTarget::ANY
         }))),
         program: &[
-            Instruction::ExileUntilSourceLeavesRememberResult,
+            Instruction::ExileUntilSourceLeaves(ExileFollowUp::RememberResult),
             Instruction::GrantExiledResultAnyTypeCastWhileExiled,
         ],
     }],

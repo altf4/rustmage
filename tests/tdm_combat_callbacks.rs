@@ -207,7 +207,7 @@ const MARDU: CardRules = CardRules {
                 min: 0,
                 max: 1,
             }),
-            program: &[Instruction::ExileUntilSourceLeaves],
+            program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
@@ -957,7 +957,7 @@ fn copied_exile_triggers_link_multiple_cards_and_copy_each_in_one_replacement_ev
     let mut packet = g.activation_item(Player::P0, src, 0);
     packet.kind = StackKind::TriggeredAbility { ability: 0 };
     packet.targets = vec![g.bind_target(Target::Card(second))];
-    g.exile_until_source_leaves(&packet);
+    g.exile_until_source_leaves(&packet, ExileFollowUp::None);
     assert_eq!(g.state.exile_links.len(), 2);
     doubler(&mut g, Player::P0);
     attack(&mut g, Player::P0, &[src]);
@@ -1248,14 +1248,14 @@ fn linked_nonpermanent_filter_preserves_valid_recipe_alignment_and_ability_origi
     item.kind = StackKind::TriggeredAbility { ability: 0 };
     item.source_ability_origin = origin;
     item.targets = vec![g.bind_target(Target::Card(foreign))];
-    g.exile_until_source_leaves(&item);
+    g.exile_until_source_leaves(&item, ExileFollowUp::None);
     g.expire_temporary_copies(true);
     assert_eq!(g.copy_ability_origin(native), None);
     let valid = put(&mut g, p, "Bear Cub", Zone::Battlefield);
     let mut item = g.activation_item(p, source, 0);
     item.kind = StackKind::TriggeredAbility { ability: 0 };
     item.targets = vec![g.bind_target(Target::Card(valid))];
-    g.exile_until_source_leaves(&item);
+    g.exile_until_source_leaves(&item, ExileFollowUp::None);
     assert_eq!(g.state.exile_links.len(), 3);
     put(&mut g, p, "Ghost Vacuum", Zone::Battlefield);
     attack(&mut g, p, &[source]);
@@ -1309,7 +1309,7 @@ fn linked_original_and_fresh_copy_template_origins_remain_separate_and_departure
     copied.kind = StackKind::TriggeredAbility { ability: 0 };
     copied.source_ability_origin = origin;
     copied.targets = vec![g.bind_target(Target::Card(second))];
-    g.exile_until_source_leaves(&copied);
+    g.exile_until_source_leaves(&copied, ExileFollowUp::None);
     assert_eq!(g.state.exile_links.len(), 2);
     g.expire_temporary_copies(true);
     assert_eq!(g.copy_ability_origin(native), None);

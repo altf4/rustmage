@@ -6724,7 +6724,7 @@ impl Game {
                     && matches!(target.target, Target::Card(id) if self.can_tap_permanent(id))
             });
         }
-        if first == Instruction::ExileUntilSourceLeaves {
+        if matches!(first, Instruction::ExileUntilSourceLeaves(_)) {
             return item
                 .source
                 .is_none_or(|source| !self.has_not_left_battlefield(source.object));
@@ -19130,54 +19130,14 @@ impl Game {
                         );
                     }
                 }
-                Instruction::ExileUntilSourceLeaves
-                | Instruction::ExileUntilSourceLeavesRememberPowerAtMost(_) => {
-                    let events = self.exile_until_source_leaves(&item);
-                    if let Instruction::ExileUntilSourceLeavesRememberPowerAtMost(maximum) =
-                        instruction
-                    {
-                        let count = events
-                            .iter()
-                            .filter(|event| {
-                                event.moved
-                                    && event.destination == Zone::Exile
-                                    && event.before.zone == Zone::Battlefield
-                                    && event.before.kinds & 1 != 0
-                                    && event.before.power <= i128::from(maximum)
-                            })
-                            .count();
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .ok_or("active resolution")?
-                            .moved_count =
-                            Some(count.try_into().capacity("exiled creature count exhausted"));
-                    }
-                }
-                Instruction::ExileUntilSourceLeavesRememberResult => {
-                    let events = self.exile_until_source_leaves(&item);
-                    self.state.active_resolution_mut().milled = events
-                        .iter()
-                        .filter(|event| {
-                            event.moved && event.destination == Zone::Exile && event.was_card
-                        })
-                        .flat_map(ZoneChange::objects_after)
-                        .collect();
-                }
-                Instruction::ExileUntilSourceLeavesLinked(link) => {
-                    self.exile_until_source_leaves_linked(&item, link);
+                Instruction::ExileUntilSourceLeaves(follow_up) => {
+                    self.exile_until_source_leaves(&item, follow_up);
                 }
                 Instruction::ModifyTargetsByLinkedExiledPower(link) => {
                     self.modify_targets_by_linked_exiled_power(&item, link);
                 }
-                Instruction::ExileUntilSourceLeavesWithReturnTrigger { ability } => {
-                    self.exile_until_source_leaves_with_return_trigger(&item, ability);
-                }
                 Instruction::ExileGraveyardCreaturesUntilSourceLeaves { maximum_mana_value } => {
                     self.exile_graveyard_creatures_until_source_leaves(&item, maximum_mana_value);
-                }
-                Instruction::ExileUntilSourceLeavesRememberPrior => {
-                    self.exile_until_source_leaves_remember_prior(&item);
                 }
                 Instruction::ExileTargetAndMatchingNonlandsUntilSourceLeaves => {
                     self.exile_target_and_matching_nonlands_until_source_leaves(&item);

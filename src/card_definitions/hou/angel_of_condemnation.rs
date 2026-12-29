@@ -34,7 +34,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::OtherThanSource,
             }),
-            program: &[Instruction::ExertCost, Instruction::ExileUntilSourceLeaves],
+            program: &[
+                Instruction::ExertCost,
+                Instruction::ExileUntilSourceLeaves(ExileFollowUp::None),
+            ],
             origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::Always,
             cycling: false,

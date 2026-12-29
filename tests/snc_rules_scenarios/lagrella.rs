@@ -19,7 +19,9 @@ const EXILE_AND_WATCH: CardRules = CardRules {
                     constraint: TargetGroupConstraint::DifferentControllers,
                 },
             }),
-            program: &[Instruction::ExileUntilSourceLeavesWithReturnTrigger { ability: 1 }],
+            program: &[Instruction::ExileUntilSourceLeaves(
+                ExileFollowUp::ReturnTrigger(1),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Exile,
             Instruction::Skip(1),
-            Instruction::ExileUntilSourceLeaves,
+            Instruction::ExileUntilSourceLeaves(ExileFollowUp::None),
         ],
     }],
     extras: &CardExtras {

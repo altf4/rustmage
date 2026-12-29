@@ -4800,6 +4800,24 @@ pub enum OptionalCondition {
     CopyRelatedTriggeredAbility,
 }
 
+/// Optional bookkeeping for a single exile-until-leaves transaction.
+/// The normal return always belongs to the exact source and ability origin.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExileFollowUp {
+    None,
+    /// Record every physical card that actually arrived in exile.
+    RememberResult,
+    /// Register the arrivals for a linked ability pair.
+    Link(u16),
+    /// Watch for an actual return under the specified controller.
+    ReturnTrigger(u16),
+    /// Remember this ability's older exiles only if this event exiled a creature.
+    RememberPrior,
+    /// Count exiled creatures by their last power on the battlefield.
+    CountPowerAtMost(i32),
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instruction {
@@ -9566,11 +9584,8 @@ pub enum Instruction {
     /// The owner may play each exact exiled card. Opposing owners pay the
     /// surcharge only for spells cast using this permission.
     ExileTargetsPlayForOwnersWithOpponentSurcharge(std::num::NonZeroU32),
-    ExileUntilSourceLeaves,
-    /// Remember this effect's actual exiled physical cards for a later instruction.
-    ExileUntilSourceLeavesRememberResult,
-    /// Also register the exact exiled cards for the specified linked ability pair.
-    ExileUntilSourceLeavesLinked(u16),
+    /// Exile the selected permanents until this source leaves the battlefield.
+    ExileUntilSourceLeaves(ExileFollowUp),
     /// Use signed current power in exile. Missing power contributes zero.
     ModifyTargetsByLinkedExiledPower(u16),
     /// Exile the target and its controller's nonland permanents sharing its live name.
@@ -9584,15 +9599,6 @@ pub enum Instruction {
     ExileGraveyardCreaturesUntilSourceLeaves {
         maximum_mana_value: u64,
     },
-    /// Dispatch a delayed trigger when a linked card returns under your control.
-    ExileUntilSourceLeavesWithReturnTrigger {
-        ability: u16,
-    },
-    /// On successful creature exile, remember the exact prior battlefield
-    /// exiles linked to this source ability for a subsequent return.
-    ExileUntilSourceLeavesRememberPrior,
-    /// Save the number of creatures exiled this way with last-known power at most this value.
-    ExileUntilSourceLeavesRememberPowerAtMost(i32),
     /// Exile the exact graveyard incarnation captured by this source's death trigger.
     ExileDepartedSource,
     /// Remember the actual exiled objects from this death, or skip the following block.

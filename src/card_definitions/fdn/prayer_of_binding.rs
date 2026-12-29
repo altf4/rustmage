@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ),
         program: &[
-            Instruction::ExileUntilSourceLeaves,
+            Instruction::ExileUntilSourceLeaves(ExileFollowUp::None),
             Instruction::gain_life(2),
         ],
     }],

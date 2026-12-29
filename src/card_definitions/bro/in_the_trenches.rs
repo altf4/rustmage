@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             nonland: true,
             ..ObjectTarget::OPPONENTS
         })),
-        program: &[Instruction::ExileUntilSourceLeaves],
+        program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         guard: ActivationGuard::OncePerIncarnation(&ActivationGuard::Always),
         origin: ActivationOrigin::Battlefield,
         cycling: false,

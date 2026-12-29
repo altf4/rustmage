@@ -17,7 +17,7 @@ const ROLLING_EXILE: CardRules = CardRules {
             max: 1,
         }),
         program: &[
-            Instruction::ExileUntilSourceLeavesRememberPrior,
+            Instruction::ExileUntilSourceLeaves(ExileFollowUp::RememberPrior),
             Instruction::PutRememberedExiledPermanentsOntoBattlefield,
         ],
     }],

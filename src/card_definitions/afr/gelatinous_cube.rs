@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::OPPOSING_CREATURE,
             predicate: &TargetPredicate::WithoutSubtype("Ooze"),
         }),
-        program: &[Instruction::ExileUntilSourceLeaves],
+        program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

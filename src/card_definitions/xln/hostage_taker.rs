@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ObjectTarget::ANY
         })),
         program: &[
-            Instruction::ExileUntilSourceLeavesRememberResult,
+            Instruction::ExileUntilSourceLeaves(ExileFollowUp::RememberResult),
             Instruction::GrantExiledResultAnyTypeCastWhileExiled,
         ],
     }],

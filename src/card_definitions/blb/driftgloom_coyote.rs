@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPOSING_CREATURE),
         program: &[
-            Instruction::ExileUntilSourceLeavesRememberPowerAtMost(2),
+            Instruction::ExileUntilSourceLeaves(ExileFollowUp::CountPowerAtMost(2)),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::MovedCount,
                 minimum: 1,

@@ -50,7 +50,7 @@ const EXILER: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TARGET_OPPOSING_CREATURE,
         program: &[
-            Instruction::ExileUntilSourceLeavesRememberPowerAtMost(2),
+            Instruction::ExileUntilSourceLeaves(ExileFollowUp::CountPowerAtMost(2)),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::MovedCount,
                 minimum: 1,

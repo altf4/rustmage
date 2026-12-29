@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             nonland: true,
             ..ObjectTarget::OPPONENTS
         })),
-        program: &[Instruction::may(1), Instruction::ExileUntilSourceLeaves],
+        program: &[
+            Instruction::may(1),
+            Instruction::ExileUntilSourceLeaves(ExileFollowUp::None),
+        ],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

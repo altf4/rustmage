@@ -113,10 +113,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                         .any(|o| o.id == id && o.zone == Zone::Graveyard),
                     _ => false,
                 }),
-                Instruction::Exile
-                | Instruction::ExileUntilSourceLeaves
-                | Instruction::ExileUntilSourceLeavesRememberResult
-                | Instruction::ExileUntilSourceLeavesLinked(_) => Some(false),
+                Instruction::Exile | Instruction::ExileUntilSourceLeaves(_) => Some(false),
                 Instruction::Counter
                 | Instruction::Destroy
                 | Instruction::DestroyWithoutRegeneration
