@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::INDESTRUCTIBLE,
     triggers: &[
         TriggeredAbility::enters(&[Instruction::ChooseHalf {
+            players: PlayerSet::Each,
             kind: EffectChoiceKind::SacrificeCreaturesExceptSubtype("God"),
+            filter: SacrificeFilter::ANY,
+            round_up: false,
         }]),
         TriggeredAbility::untargeted(
             TriggerCondition::SacrificedByAny {

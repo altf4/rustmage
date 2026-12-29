@@ -11,16 +11,18 @@ const SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[OPPONENT, OPPONENT, OPPONENT]),
         &[
-            Instruction::ChooseHalfRoundedUp {
+            Instruction::ChooseHalf {
                 players: PlayerSet::Targeted,
                 kind: EffectChoiceKind::Sacrifice,
                 filter: SacrificeFilter { kinds: 1, ..ALL },
+                round_up: true,
             },
             Instruction::SelectGroup(1),
-            Instruction::ChooseHalfRoundedUp {
+            Instruction::ChooseHalf {
                 players: PlayerSet::Targeted,
                 kind: EffectChoiceKind::Discard,
                 filter: ALL,
+                round_up: true,
             },
             Instruction::SelectGroup(2),
             Instruction::LoseHalfLifeRoundedUp(PlayerSet::Targeted),

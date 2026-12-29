@@ -4,9 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::SelfEntersOrAttacks,
         &[
             Instruction::put_counters(Subject::Source, CounterKind::Blight, 1),
-            Instruction::OpponentSacrificeDiscardOrLoseLife {
+            Instruction::SacrificeDiscardOrLoseLife {
+                player: PlayerSet::Opponent,
                 repetitions: AmountValue::SourceCounterQuantity(CounterKind::Blight),
                 life: 4,
+                exclude_target: false,
             },
         ],
     )],

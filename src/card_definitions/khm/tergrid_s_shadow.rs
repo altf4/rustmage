@@ -1,7 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::EachPlayerSacrificesCreatures(2)],
+        &[Instruction::sacrifice(
+            PlayerSet::Each,
+            SacrificeFilter::CREATURE,
+            2,
+        )],
     ),
     extras: &CardExtras {
         foretell_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Black; 2])),

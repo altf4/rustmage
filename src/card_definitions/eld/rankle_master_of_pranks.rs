@@ -1,7 +1,8 @@
 const DISCARD: Instruction = Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1));
 const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(1));
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(1));
-const SACRIFICE: Instruction = Instruction::EachPlayerSacrificesCreatures(1);
+const SACRIFICE: Instruction =
+    Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

@@ -8,10 +8,11 @@ const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::OPPONE
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TARGET,
-        &[Instruction::ChooseHalfRoundedDown {
+        &[Instruction::ChooseHalf {
             players: PlayerSet::Targeted,
             kind: EffectChoiceKind::Discard,
             filter: ALL,
+            round_up: false,
         }],
     ),
     ..CardRules::EMPTY
@@ -19,13 +20,14 @@ const DISCARD: CardRules = CardRules {
 const SACRIFICE: CardRules = CardRules {
     effect: Effect::Spell(
         TARGET,
-        &[Instruction::ChooseHalfRoundedDown {
+        &[Instruction::ChooseHalf {
             players: PlayerSet::Targeted,
             kind: EffectChoiceKind::Sacrifice,
             filter: SacrificeFilter {
                 nonland: true,
                 ..ALL
             },
+            round_up: false,
         }],
     ),
     ..CardRules::EMPTY

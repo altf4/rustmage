@@ -35,43 +35,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sorcery: true,
             ..ActivatedAbility::untargeted(
                 ActivationCost::loyalty(-3),
-                &[Instruction::SacrificeGreatestPower],
+                &[Instruction::SacrificeGreatestPower(PlayerSet::Opponent)],
             )
         },
         ActivatedAbility {
             sorcery: true,
             ..ActivatedAbility::untargeted(
                 ActivationCost::loyalty(-8),
-                &[
-                    Instruction::MayDiscardOrLoseLife {
-                        players: PlayerSet::Opponent,
-                        amount: 3,
-                    },
-                    Instruction::MayDiscardOrLoseLife {
-                        players: PlayerSet::Opponent,
-                        amount: 3,
-                    },
-                    Instruction::MayDiscardOrLoseLife {
-                        players: PlayerSet::Opponent,
-                        amount: 3,
-                    },
-                    Instruction::MayDiscardOrLoseLife {
-                        players: PlayerSet::Opponent,
-                        amount: 3,
-                    },
-                    Instruction::MayDiscardOrLoseLife {
-                        players: PlayerSet::Opponent,
-                        amount: 3,
-                    },
-                    Instruction::MayDiscardOrLoseLife {
-                        players: PlayerSet::Opponent,
-                        amount: 3,
-                    },
-                    Instruction::MayDiscardOrLoseLife {
-                        players: PlayerSet::Opponent,
-                        amount: 3,
-                    },
-                ],
+                &[Instruction::MayDiscardOrLoseLife {
+                    players: PlayerSet::Opponent,
+                    amount: 3,
+                }; 7],
             )
         },
     ],

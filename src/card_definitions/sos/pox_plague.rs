@@ -5,10 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::LoseHalfLife(PlayerSet::Each),
             Instruction::ChooseHalf {
+                players: PlayerSet::Each,
                 kind: EffectChoiceKind::Discard,
+                filter: SacrificeFilter::ANY,
+                round_up: false,
             },
             Instruction::ChooseHalf {
+                players: PlayerSet::Each,
                 kind: EffectChoiceKind::Sacrifice,
+                filter: SacrificeFilter::ANY,
+                round_up: false,
             },
         ],
     ),

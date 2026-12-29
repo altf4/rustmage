@@ -19,7 +19,7 @@ const SIMULTANEOUS: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1)),
-            Instruction::EachPlayerSacrificesCreatures(1),
+            Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1),
         ],
     ),
     ..CardRules::EMPTY

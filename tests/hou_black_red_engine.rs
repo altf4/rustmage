@@ -50,8 +50,9 @@ const TORMENT: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::MinusOne, 3),
-            Instruction::SacrificeDiscardOrLoseLifeFor {
+            Instruction::SacrificeDiscardOrLoseLife {
                 player: PlayerSet::TargetController,
+                repetitions: AmountValue::Fixed(1),
                 life: 3,
                 exclude_target: true,
             },

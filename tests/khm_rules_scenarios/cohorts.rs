@@ -6,7 +6,11 @@ use rustmage_core::{cards::*, engine::*};
 const SACRIFICE_PAIR: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::EachPlayerSacrificesCreatures(2)],
+        &[Instruction::sacrifice(
+            PlayerSet::Each,
+            SacrificeFilter::CREATURE,
+            2,
+        )],
     ),
     ..CardRules::EMPTY
 };

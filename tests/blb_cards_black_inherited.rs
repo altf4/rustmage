@@ -226,6 +226,29 @@ fn consumed_by_greed_gifts_a_draw_then_uses_current_greatest_power_and_recovers_
         pick_target(&mut game, target);
     }
     pay(&mut game);
+    // Only the graveyard target stays legal. Giving the gift does not
+    // target its beneficiary, but the sacrifice instruction does.
+    let mut protected = game.clone();
+    if protected.actor() != Some(opponent) {
+        act(&mut protected, Action::Pass);
+    }
+    let shield = put(&mut protected, opponent, "Surge of Salvation", Zone::Hand);
+    cast(&mut protected, shield, None);
+    pass_pair(&mut protected);
+    pass_pair(&mut protected);
+    assert!(
+        !protected
+            .legal_actions()
+            .iter()
+            .any(|action| matches!(action, Action::Sacrifice { .. }))
+    );
+    assert_eq!(
+        protected.state.players[opponent.index()].cards_drawn_this_turn,
+        1
+    );
+    assert_eq!(protected.object_view(biggest).zone, Zone::Battlefield);
+    assert_eq!(protected.object_view(recovery).zone, Zone::Hand);
+
     game.add_counter(tied, CounterKind::PlusOne, 1);
     pass_pair(&mut game);
     assert_eq!(

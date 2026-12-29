@@ -295,6 +295,15 @@ fn fell_specter_makes_the_opponent_discard_then_observes_each_further_discard() 
 
 #[test]
 fn fraying_omnipotence_applies_three_half_up_cohorts_in_printed_order() {
+    half_choices("Fraying Omnipotence", true);
+}
+
+#[test]
+fn pox_plague_rounds_down_at_each_step_and_counts_noncreatures() {
+    half_choices("Pox Plague", false);
+}
+
+fn half_choices(name: &str, round_up: bool) {
     let mut game = scenario(P);
     game.state.players[P.index()].life = 19;
     game.state.players[Q.index()].life = 21;
@@ -302,24 +311,53 @@ fn fraying_omnipotence_applies_three_half_up_cohorts_in_printed_order() {
     let enemy_hand = put(&mut game, Q, "Forest", Zone::Hand);
     let own_board = [0, 1, 2].map(|_| put(&mut game, P, "Bear Cub", Zone::Battlefield));
     let enemy_board = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
-    cast_named(&mut game, "Fraying Omnipotence", None);
+    let land = put(&mut game, P, "Forest", Zone::Battlefield);
+    cast_named(&mut game, name, None);
     pass_pair(&mut game);
     assert_eq!(
         (game.state.players[0].life, game.state.players[1].life),
-        (9, 10)
+        if round_up { (9, 10) } else { (10, 11) }
     );
     assert_eq!(game.object_view(own_board[0]).zone, Zone::Battlefield);
-    for card in [own_hands[0], own_hands[1], enemy_hand] {
-        act(&mut game, Action::Discard { card });
-    }
-    for card in [own_board[0], own_board[1], enemy_board] {
-        sacrifice(&mut game, card);
+    act(&mut game, Action::Discard { card: own_hands[0] });
+    if round_up {
+        for card in [own_hands[1], enemy_hand] {
+            act(&mut game, Action::Discard { card });
+        }
+        let object = game.object_ref(land);
+        reject(&mut game, Action::Sacrifice { object });
+        for card in [own_board[0], own_board[1], enemy_board] {
+            sacrifice(&mut game, card);
+        }
+    } else {
+        for card in [own_hands[1], enemy_hand] {
+            assert_eq!(game.object_view(card).zone, Zone::Hand);
+        }
+        // Half of four permanents, including the land. The opponent
+        // has a single permanent so they sacrifice nothing.
+        sacrifice(&mut game, land);
+        sacrifice(&mut game, own_board[0]);
     }
     settle(&mut game);
     assert_eq!(game.object_view(own_hands[2]).zone, Zone::Hand);
     assert_eq!(game.object_view(own_board[2]).zone, Zone::Battlefield);
     assert_eq!(game.object_view(own_board[0]).zone, Zone::Graveyard);
-    assert_eq!(game.object_view(enemy_board).zone, Zone::Graveyard);
+    assert_eq!(
+        game.object_view(enemy_board).zone,
+        if round_up {
+            Zone::Graveyard
+        } else {
+            Zone::Battlefield
+        }
+    );
+    assert_eq!(
+        game.object_view(land).zone,
+        if round_up {
+            Zone::Battlefield
+        } else {
+            Zone::Graveyard
+        }
+    );
 }
 
 #[test]

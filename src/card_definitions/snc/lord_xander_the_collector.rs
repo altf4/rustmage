@@ -6,10 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: OPPONENT,
-            program: &[Instruction::ChooseHalfRoundedDown {
+            program: &[Instruction::ChooseHalf {
                 players: PlayerSet::Targeted,
                 kind: EffectChoiceKind::Discard,
                 filter: SacrificeFilter::ANY,
+                round_up: false,
             }],
         },
         TriggeredAbility::untargeted(
@@ -22,13 +23,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: OPPONENT,
-            program: &[Instruction::ChooseHalfRoundedDown {
+            program: &[Instruction::ChooseHalf {
                 players: PlayerSet::Targeted,
                 kind: EffectChoiceKind::Sacrifice,
                 filter: SacrificeFilter {
                     nonland: true,
                     ..SacrificeFilter::ANY
                 },
+                round_up: false,
             }],
         },
     ],

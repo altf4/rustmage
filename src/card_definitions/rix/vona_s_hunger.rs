@@ -11,10 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: BLESSED,
                 skip: 2,
             },
-            Instruction::ChooseHalfRoundedUp {
+            Instruction::ChooseHalf {
                 players: PlayerSet::Opponent,
                 kind: EffectChoiceKind::Sacrifice,
                 filter: CREATURE,
+                round_up: true,
             },
             Instruction::Skip(1),
             Instruction::sacrifice(PlayerSet::Opponent, CREATURE, 1),

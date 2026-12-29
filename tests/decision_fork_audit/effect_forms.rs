@@ -289,7 +289,12 @@ fn private_discards(audit: &mut Audit) {
     const PAYMENT: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
-            &[TargetSacrificeDiscardOrLoseLife(3)],
+            &[Instruction::SacrificeDiscardOrLoseLife {
+                player: PlayerSet::Targeted,
+                repetitions: AmountValue::Fixed(1),
+                life: 3,
+                exclude_target: false,
+            }],
         ),
         ..CardRules::EMPTY
     };
@@ -685,7 +690,7 @@ fn targeted_greatest_power_sacrifice(audit: &mut Audit) {
         effect: Effect::Spell(
             one(TargetRule::PLAYER),
             &[
-                SacrificeGreatestPowerFor(PlayerSet::Targeted),
+                Instruction::SacrificeGreatestPower(PlayerSet::Targeted),
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::SacrificedPower),
             ],
         ),

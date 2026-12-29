@@ -43,7 +43,12 @@ const BACK: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::PLAYER),
-            program: &[Instruction::TargetSacrificeDiscardOrLoseLife(3)],
+            program: &[Instruction::SacrificeDiscardOrLoseLife {
+                player: PlayerSet::Targeted,
+                repetitions: AmountValue::Fixed(1),
+                life: 3,
+                exclude_target: false,
+            }],
             ..PAY
         },
         ActivatedAbility {

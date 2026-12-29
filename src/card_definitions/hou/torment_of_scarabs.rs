@@ -5,8 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::EnchantedPlayerTurn,
             event: &TriggerCondition::EACH_UPKEEP,
         },
-        &[Instruction::SacrificeDiscardOrLoseLifeFor {
+        &[Instruction::SacrificeDiscardOrLoseLife {
             player: PlayerSet::EventPlayer,
+            repetitions: AmountValue::Fixed(1),
             life: 3,
             exclude_target: false,
         }],

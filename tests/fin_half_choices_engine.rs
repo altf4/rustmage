@@ -7,7 +7,10 @@ const HALF_CREATURES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::ChooseHalf {
+            players: PlayerSet::Each,
             kind: EffectChoiceKind::SacrificeCreaturesExceptSubtype("God"),
+            filter: SacrificeFilter::ANY,
+            round_up: false,
         }],
     ),
     ..CardRules::EMPTY

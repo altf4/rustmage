@@ -12309,7 +12309,14 @@ impl Game {
                     .ok_or(Error::InvalidState("active resolution"))?
                     .item
                     .clone();
-                if !self.start_each_player_creature_sacrifice(&item, value) {
+                if !self.start_program_choice(
+                    &item,
+                    EffectChoiceKind::Sacrifice,
+                    PlayerSet::Each,
+                    SacrificeFilter::CREATURE,
+                    AmountValue::Fixed(value),
+                    None,
+                ) {
                     self.try_run_program().map_err(Error::InvalidState)?;
                 }
             }

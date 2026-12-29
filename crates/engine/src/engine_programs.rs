@@ -6082,7 +6082,7 @@ impl Game {
                     player: PlayerSet::TargetController,
                     ..
                 } | Instruction::DrawIfTargetController
-                    | Instruction::SacrificeDiscardOrLoseLifeFor {
+                    | Instruction::SacrificeDiscardOrLoseLife {
                         player: PlayerSet::TargetController,
                         ..
                     }
@@ -9207,12 +9207,7 @@ impl Game {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
-                Instruction::SacrificeGreatestPower => {
-                    if self.start_greatest_power_choice(&item, PlayerSet::Opponent) {
-                        return Ok(());
-                    }
-                }
-                Instruction::SacrificeGreatestPowerFor(players) => {
+                Instruction::SacrificeGreatestPower(players) => {
                     if self.start_greatest_power_choice(&item, players) {
                         return Ok(());
                     }
@@ -13316,11 +13311,6 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::EachPlayerSacrificesCreatures(amount) => {
-                    if self.start_each_player_creature_sacrifice(&item, amount) {
-                        return Ok(());
-                    }
-                }
                 Instruction::ExileGraveyardCardsThenSkip { amount, skip }
                 | Instruction::ExileGraveyardCardsOfKindsThenSkip { amount, skip, .. } => {
                     let kinds = match instruction {
@@ -14761,25 +14751,7 @@ impl Game {
                     }
                     self.lose_life_simultaneously(amounts);
                 }
-                Instruction::ChooseHalf { .. }
-                | Instruction::ChooseHalfRoundedDown { .. }
-                | Instruction::ChooseHalfRoundedUp { .. } => {
-                    let (players, kind, filter, round_up) = match instruction {
-                        Instruction::ChooseHalf { kind } => {
-                            (PlayerSet::Each, kind, SacrificeFilter::ANY, false)
-                        }
-                        Instruction::ChooseHalfRoundedUp {
-                            players,
-                            kind,
-                            filter,
-                        } => (players, kind, filter, true),
-                        Instruction::ChooseHalfRoundedDown {
-                            players,
-                            kind,
-                            filter,
-                        } => (players, kind, filter, false),
-                        _ => unreachable!(),
-                    };
+                Instruction::ChooseHalf { players, kind, filter, round_up } => {
                     if self.start_half_choice(&item, players, kind, filter, round_up) {
                         return Ok(());
                     }
@@ -17491,12 +17463,10 @@ impl Game {
                 }
                 Instruction::CounterRelatedUnlessSacrifice { filter, amount } => {
                     let related = item.related_stack.ok_or("ward payer and related object")?;
-                    let mut payer_item = item.clone();
-                    payer_item.controller = related.controller;
                     let pending = self.start_effect_choice(
-                        &payer_item,
+                        &item,
                         EffectChoiceKind::Sacrifice,
-                        PlayerSet::Controller,
+                        item.player_set_for(related.controller),
                         filter,
                         amount,
                         Some(0),
@@ -18816,21 +18786,15 @@ impl Game {
                         i128::try_from(lost).capacity("life drain result exhausted"),
                     );
                 }
-                Instruction::OpponentSacrificeDiscardOrLoseLife { repetitions, life } => {
-                    let count = self.item_amount(repetitions, &item);
-                    self.start_repeated_life_choice(item.controller.other(), count, life, None);
-                }
-                Instruction::TargetSacrificeDiscardOrLoseLife(life) => {
-                    if let Some(player) = self.program_players(PlayerSet::Targeted, &item).next() {
-                        self.start_repeated_life_choice(player, 1, life, None);
-                    }
-                }
-                Instruction::SacrificeDiscardOrLoseLifeFor { player, life, exclude_target } => {
+                Instruction::SacrificeDiscardOrLoseLife { player, repetitions, life, exclude_target } => {
                     if let Some(player) = self.program_players(player, &item).next() {
-                        let excluded = exclude_target.then(|| {
+                        let excluded = if exclude_target {
                             item.targets.iter().find_map(|bound| bound.object)
-                        }).flatten();
-                        self.start_repeated_life_choice(player, 1, life, excluded);
+                        } else {
+                            None
+                        };
+                        let count = self.item_amount(repetitions, &item);
+                        self.start_repeated_life_choice(player, count, life, excluded);
                     }
                 }
                 Instruction::MayDiscardOrLoseLife { players, amount } => {

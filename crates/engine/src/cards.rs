@@ -5135,7 +5135,6 @@ pub enum Instruction {
         minimum: u16,
         maximum: u16,
     },
-    EachPlayerSacrificesCreatures(u16),
     /// Each player sacrifices one matching permanent. Players unable to do so then discard.
     EachPlayerSacrificesOneOfKindsElseDiscards(u16),
     /// Require exactly this many graveyard exiles and skip the failure instructions on payment.
@@ -7198,20 +7197,12 @@ pub enum Instruction {
     FlipUntilLossCopyEnteringCreature {
         ability: u16,
     },
+    /// Freeze half of each player's matching objects before anyone chooses.
     ChooseHalf {
-        kind: EffectChoiceKind,
-    },
-    /// The selected players sacrifice or discard half the matching objects, rounded down.
-    ChooseHalfRoundedDown {
         players: PlayerSet,
         kind: EffectChoiceKind,
         filter: SacrificeFilter,
-    },
-    /// The selected players sacrifice or discard half the matching objects, rounded up.
-    ChooseHalfRoundedUp {
-        players: PlayerSet,
-        kind: EffectChoiceKind,
-        filter: SacrificeFilter,
+        round_up: bool,
     },
     /// Each player draws the number they actually discarded, plus any bonus.
     DiscardThenDraw {
@@ -7474,9 +7465,9 @@ pub enum Instruction {
     IfEvidence {
         skip: usize,
     },
-    SacrificeGreatestPower,
-    /// Chosen players sacrifice a greatest-power creature and remember the actual power.
-    SacrificeGreatestPowerFor(PlayerSet),
+    /// Each selected player sacrifices a creature with greatest power.
+    /// Remember the power of the creature actually sacrificed.
+    SacrificeGreatestPower(PlayerSet),
     Reflexive {
         ability: u16,
     },
@@ -10383,21 +10374,15 @@ pub enum Instruction {
         players: PlayerSet,
         amount: u16,
     },
-    /// Each affected player chooses whether to discard a card. Resolve the
-    /// discards together before players who did not discard lose life.
-    /// Repeat a fresh choice to discard, sacrifice a nonland permanent, or lose life.
-    OpponentSacrificeDiscardOrLoseLife {
-        repetitions: AmountValue,
-        life: u16,
-    },
-    /// The targeted player may sacrifice a nonland permanent or discard a card to avoid life loss.
-    TargetSacrificeDiscardOrLoseLife(u16),
-    /// A single mixed resolution choice, optionally excluding the exact creature target.
-    SacrificeDiscardOrLoseLifeFor {
+    /// At each repetition, the chosen player may discard or sacrifice a nonland
+    /// to avoid losing life. "Another" excludes the exact targeted permanent.
+    SacrificeDiscardOrLoseLife {
         player: PlayerSet,
+        repetitions: AmountValue,
         life: u16,
         exclude_target: bool,
     },
+    /// Resolve the discards together before players who declined lose life.
     MayDiscardOrLoseLife {
         players: PlayerSet,
         amount: u16,
@@ -11109,7 +11094,7 @@ impl Instruction {
             | Self::Mobilize { amount: value, .. }
             | Self::MoveCountersFromSource { amount: value, .. }
             | Self::OpponentPartitionsRevealedLibraryPiles(value)
-            | Self::OpponentSacrificeDiscardOrLoseLife {
+            | Self::SacrificeDiscardOrLoseLife {
                 repetitions: value, ..
             }
             | Self::PhaseOutChosenControlled { maximum: value, .. }

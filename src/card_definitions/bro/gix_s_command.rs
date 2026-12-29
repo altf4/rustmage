@@ -20,7 +20,7 @@ const RECOVER: Instruction = Instruction::ChooseObjects {
     amount: AmountValue::Fixed(2),
     optional_skip: Some(0),
 };
-const SACRIFICE: Instruction = Instruction::SacrificeGreatestPower;
+const SACRIFICE: Instruction = Instruction::SacrificeGreatestPower(PlayerSet::Opponent);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode::untargeted(

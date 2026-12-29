@@ -150,10 +150,11 @@ fn name_restrictions_exclude_every_matching_name_even_after_an_in_place_copy() {
 const SPLIT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
-        &[Instruction::ChooseHalfRoundedUp {
+        &[Instruction::ChooseHalf {
             players: PlayerSet::Controller,
             kind: EffectChoiceKind::ReturnTargetPlayersCreatures,
             filter: SacrificeFilter::CREATURE,
+            round_up: true,
         }],
     ),
     ..CardRules::EMPTY

@@ -11,9 +11,11 @@ const VIPER: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::Blight, 1),
-            Instruction::OpponentSacrificeDiscardOrLoseLife {
+            Instruction::SacrificeDiscardOrLoseLife {
+                player: PlayerSet::Opponent,
                 repetitions: AmountValue::SourceCounterQuantity(CounterKind::Blight),
                 life: 4,
+                exclude_target: false,
             },
         ],
     }],
@@ -22,9 +24,11 @@ const VIPER: CardRules = CardRules {
 const ONCE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
-        &[Instruction::OpponentSacrificeDiscardOrLoseLife {
+        &[Instruction::SacrificeDiscardOrLoseLife {
+            player: PlayerSet::Targeted,
             repetitions: AmountValue::Fixed(1),
             life: 3,
+            exclude_target: false,
         }],
     ),
     ..CardRules::EMPTY

@@ -1,17 +1,19 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
 const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::OPPONENT);
-const SACRIFICE: Instruction = Instruction::ChooseHalfRoundedUp {
+const SACRIFICE: Instruction = Instruction::ChooseHalf {
     players: PlayerSet::Targeted,
     kind: EffectChoiceKind::Sacrifice,
     filter: SacrificeFilter {
         kinds: CREATURE_KIND,
         ..SacrificeFilter::ANY
     },
+    round_up: true,
 };
-const DISCARD: Instruction = Instruction::ChooseHalfRoundedUp {
+const DISCARD: Instruction = Instruction::ChooseHalf {
     players: PlayerSet::Targeted,
     kind: EffectChoiceKind::Discard,
     filter: SacrificeFilter::ANY,
+    round_up: true,
 };
 const LOSE_LIFE: Instruction = Instruction::LoseHalfLifeRoundedUp(PlayerSet::Targeted);
 

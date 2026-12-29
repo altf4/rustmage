@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfEvidence { skip: 2 },
-            Instruction::SacrificeGreatestPower,
+            Instruction::SacrificeGreatestPower(PlayerSet::Opponent),
             Instruction::Skip(1),
             Instruction::sacrifice(PlayerSet::Opponent, SacrificeFilter::CREATURE, 1),
         ],

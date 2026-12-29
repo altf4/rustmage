@@ -1243,7 +1243,7 @@ const TARGET_GREATEST_POWER: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::PLAYER),
         &[
-            Instruction::SacrificeGreatestPowerFor(PlayerSet::Targeted),
+            Instruction::SacrificeGreatestPower(PlayerSet::Targeted),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::SacrificedPower),
         ],
     ),
