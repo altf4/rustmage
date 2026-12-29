@@ -3,12 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::MENACE,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentLeaves(DepartureFilter {
-            kinds: 0,
-            relation: CastRelation::Any,
-            other: true,
-            graveyard_only: false,
-            counters: DepartureCounters::Unrestricted,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::Other,
+            ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(

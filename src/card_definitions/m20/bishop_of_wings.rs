@@ -7,7 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::gain_life(4)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::ControlledPermanentWithSubtypeDies("Angel"),
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subtypes: &["Angel"],
+                relation: CastRelation::You,
+                ..DepartureRule::DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card::from_catalogue_id(5342), 1)],
         },

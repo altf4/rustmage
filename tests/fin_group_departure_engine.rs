@@ -54,7 +54,12 @@ const ARTIFICER_BONUS: CardRules = CardRules {
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Land,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrControlledPermanentDies(1 | 16),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            kinds: 1 | 16,
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

@@ -34,17 +34,17 @@ const CURSE: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::CreatureDies {
-                relation: CastRelation::Any,
-                other: true,
-                nontoken: false,
-                subtype: None,
-            }),
+            condition: TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
+                DepartureRule::OTHER_CREATURE_DIES,
+            )),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::AttachedToSource,
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Amount(AmountValue::DeathEventPower),

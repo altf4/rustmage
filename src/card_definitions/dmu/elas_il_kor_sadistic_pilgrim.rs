@@ -8,12 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: true,
-                nontoken: false,
-                subtype: None,
-            },
+            condition: TriggerCondition::BattlefieldDeparture(
+                DepartureRule::YOUR_OTHER_CREATURE_DIES,
+            ),
             targets: TargetPlan::NONE,
             program: &[Instruction::LoseLife(
                 PlayerSet::Opponent,

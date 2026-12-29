@@ -45,9 +45,7 @@ const WALKER_RULES: CardRules = CardRules {
 const OBSERVE_BATCH: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesBatch {
-            filter: CreatureFilter::ANY,
-        },
+        condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule::CREATURE_DIES),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

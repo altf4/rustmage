@@ -20,12 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: Some(4),
                     maximum: None,
                 },
-                event: &TriggerCondition::CreatureDies {
-                    relation: CastRelation::You,
-                    other: false,
-                    nontoken: false,
-                    subtype: None,
-                },
+                event: &TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
             },
             targets: TargetPlan::NONE,
             program: &[

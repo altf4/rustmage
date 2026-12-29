@@ -2,12 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: false,
-            nontoken: true,
-            subtype: None,
-        }),
+        condition: TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDeparture(
+            DepartureRule {
+                nontoken: true,
+                ..DepartureRule::YOUR_CREATURE_DIES
+            },
+        )),
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5296), 1)],
     }],

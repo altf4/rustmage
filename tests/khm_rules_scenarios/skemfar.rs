@@ -6,10 +6,13 @@ use rustmage_core::{cards::*, engine::*};
 const WATCHER: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherControlledNontokenPermanentWithSubtypeDies(&[
-            "Elf",
-            "Berserker",
-        ]),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Elf", "Berserker"],
+            relation: CastRelation::You,
+            subject: DepartureSubject::Other,
+            nontoken: true,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1), Instruction::lose_life(1)],
     }],

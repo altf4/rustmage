@@ -67,7 +67,10 @@ const FRONT_AURA: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::AttachedToSource,
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: one(TargetRule::OPPONENT),
         program: &[Instruction::ReturnDepartedSourceTransformedAttachedToTargetPlayer],
     }],

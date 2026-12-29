@@ -16,12 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                subtype: Some("Soldier"),
+                subtypes: &["Soldier"],
                 relation: CastRelation::You,
                 subject: DepartureSubject::Other,
-                destinations: &[crate::engine::Zone::Graveyard],
                 nontoken: true,
-                ..DepartureRule::ANY
+                ..DepartureRule::DIES
             }),
             targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(6973), 1)],

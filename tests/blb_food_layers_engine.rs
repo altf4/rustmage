@@ -37,9 +37,8 @@ const WORLD_FOOD: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                subtype: Some("Food"),
-                destinations: &[Zone::Graveyard],
-                ..DepartureRule::ANY
+                subtypes: &["Food"],
+                ..DepartureRule::DIES
             }),
             targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(

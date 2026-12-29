@@ -3,10 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::LIFELINK,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
-            destinations: &[crate::engine::Zone::Graveyard],
             subject: DepartureSubject::Enchanted { by_you: false },
-            ..DepartureRule::ANY
+            ..DepartureRule::CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::Draw(

@@ -1,5 +1,3 @@
-use crate::engine::Zone;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::DEATHTOUCH,
@@ -21,8 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 relation: CastRelation::Opponent,
                 counters: DepartureCounters::Kind(CounterKind::Bounty),
-                destinations: &[Zone::Graveyard],
-                ..DepartureRule::ANY
+                ..DepartureRule::DIES
             }),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(3), Instruction::draw(1)],

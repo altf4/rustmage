@@ -21,12 +21,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(2),
-                event: &TriggerCondition::PermanentLeaves(DepartureFilter {
+                event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
                     kinds: 1,
                     relation: CastRelation::You,
-                    other: false,
-                    graveyard_only: false,
                     counters: DepartureCounters::Any,
+                    ..DepartureRule::ANY
                 }),
             },
             targets: TargetPlan::NONE,

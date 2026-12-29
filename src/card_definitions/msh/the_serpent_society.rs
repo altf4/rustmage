@@ -12,12 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDiesFiltered {
-                filter: CreatureFilter {
-                    keyword: Keywords::DEATHTOUCH,
-                    ..CreatureFilter::OTHER_YOURS
-                },
-            },
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                keywords: Keywords::DEATHTOUCH,
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::sacrifice(
                 PlayerSet::Opponent,

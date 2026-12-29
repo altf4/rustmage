@@ -19,9 +19,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
         TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(
-                &TriggerCondition::ControlledPermanentWithSubtypeDies("Clue"),
-            ),
+            condition: TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDeparture(
+                DepartureRule {
+                    subtypes: &["Clue"],
+                    relation: CastRelation::You,
+                    ..DepartureRule::DIES
+                },
+            )),
             targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card::from_catalogue_id(5477), 1)],
         },

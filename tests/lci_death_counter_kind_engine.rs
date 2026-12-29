@@ -9,10 +9,10 @@ const GAIN_ONE: &[Instruction] = &[const { Instruction::gain_life(1) }];
 const PLUS_ONE: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesWithCounter {
-            relation: CastRelation::You,
-            kind: CounterKind::PlusOne,
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            counters: DepartureCounters::Kind(CounterKind::PlusOne),
+            ..DepartureRule::YOUR_CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: GAIN_ONE,
     }],
@@ -21,9 +21,10 @@ const PLUS_ONE: CardRules = CardRules {
 const ANY: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesWithCounters {
-            relation: CastRelation::You,
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            counters: DepartureCounters::Any,
+            ..DepartureRule::YOUR_CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(10)],
     }],

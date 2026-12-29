@@ -9,8 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 16,
             relation: CastRelation::You,
-            nontoken: true,
             destinations: &[rustmage_card_types::engine::Zone::Graveyard],
+            nontoken: true,
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,

@@ -30,7 +30,12 @@ const HATCH: CardRules = CardRules {
 const EGG: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherControlledSubtypeDies("Dragon"),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Dragon"],
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::CastOwnedCounteredExileFree {
             counter: CounterKind::Hatching,

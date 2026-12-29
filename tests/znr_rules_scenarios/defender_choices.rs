@@ -73,11 +73,10 @@ const CLERIC_DEPARTURES: CardRules = CardRules {
     static_groups: CLERIC_TYPE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Cleric"],
             relation: CastRelation::You,
-            subtype: Some("Cleric"),
             subject: DepartureSubject::SelfOrOtherMatching,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
             base: &TargetRule::Filtered {

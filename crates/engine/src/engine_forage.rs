@@ -128,15 +128,20 @@ impl Game {
         events: &[ZoneChange],
         sources: &[ObjectView],
     ) {
+        if sources.is_empty() {
+            return;
+        }
+        let mut foods = [Vec::new(), Vec::new()];
+        for event in events {
+            if let Some(player) = event.sacrificed_by
+                && event.moved
+                && event.before.has_subtype("Food")
+            {
+                foods[player.index()].push(event);
+            }
+        }
         for source in sources {
-            let matching: Vec<_> = events
-                .iter()
-                .filter(|event| {
-                    event.sacrificed_by == Some(source.controller)
-                        && event.moved
-                        && event.before.has_subtype("Food")
-                })
-                .collect();
+            let matching = &foods[source.controller.index()];
             if matching.is_empty() {
                 continue;
             }
@@ -144,10 +149,9 @@ impl Game {
                 if a.condition.event() == TriggerCondition::FoodsSacrificed
                     && self.queue_trigger(source, index)
                 {
-                    let packet = self.state.pending_trigger_mut();
-                    for event in &matching {
-                        packet.refer_zone_event(event);
-                    }
+                    self.state
+                        .pending_trigger_mut()
+                        .refer_zone_events(matching.iter().copied());
                 }
             }
         }

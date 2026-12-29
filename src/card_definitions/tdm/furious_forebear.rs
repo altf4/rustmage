@@ -4,12 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
-            event: &TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
+            event: &TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
         },
         targets: TargetPlan::NONE,
         program: &[

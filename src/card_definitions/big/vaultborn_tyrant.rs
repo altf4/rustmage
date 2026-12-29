@@ -13,7 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::gain_life(3), Instruction::draw(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SelfNontokenDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::SelfOnly,
+                nontoken: true,
+                ..DepartureRule::DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::CreateCopyTokenWithExceptions {
                 subject: Subject::Source,

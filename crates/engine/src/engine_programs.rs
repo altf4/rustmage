@@ -1207,21 +1207,38 @@ impl Game {
         }
     }
 
+    /// Only these conditions still need a second pre-event snapshot for
+    /// individual death or sacrifice processing. Exact departure observers
+    /// are already captured by freeze_battlefield_departure_observers.
+    pub(super) fn observes_death_or_sacrifice(ability: &crate::cards::TriggeredAbility) -> bool {
+        matches!(
+            ability.condition.event(),
+            TriggerCondition::FoodsSacrificed
+                | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
+                | TriggerCondition::DamagedCreatureDies
+                | TriggerCondition::SelfDies
+                | TriggerCondition::SelfDiesWithPowerAtLeast(_)
+                | TriggerCondition::ReturnDeath(_)
+                | TriggerCondition::SelfEntersOrOtherControlledNontokenSubtypeDies(_)
+                | TriggerCondition::SelfEntersOrDies
+                | TriggerCondition::CreatureDiesWithPowerGreaterThanSource
+                | TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower
+                | TriggerCondition::CreatureDiesWithMaximumStat { .. }
+                | TriggerCondition::CreatureDiesWithMaximumToughness { .. }
+                | TriggerCondition::Sacrificed { .. }
+                | TriggerCondition::SacrificedByOpponent { .. }
+                | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
+                | TriggerCondition::SacrificedByAny { .. }
+        )
+    }
+
     pub(super) fn death_trigger_sources(&self) -> Vec<ObjectView> {
-        let detachment = |ability: &crate::cards::TriggeredAbility| {
-            ability.condition.event() == TriggerCondition::SelfBecomesUnattachedFromPermanent
-        };
         self.state
             .death_sources
             .iter()
-            .map(|&id| self.object_view(id))
-            .filter(|source| {
-                // A detachment-only observer already has its own exact-host
-                // route. Preserve ordinary triggers and static death grants.
-                !source.card.static_ability_groups().is_empty()
-                    || !self.has_trigger(source.id, detachment)
-                    || self.has_trigger(source.id, |ability| !detachment(ability))
-            })
+            .copied()
+            .filter(|&id| self.has_trigger(id, Self::observes_death_or_sacrifice))
+            .map(|id| self.object_view(id))
             .collect()
     }
 
@@ -1301,10 +1318,6 @@ impl Game {
                         continue;
                     }
                     let matched = match ability.condition.event() {
-                        TriggerCondition::AttachedCreatureDies => {
-                            event.before.is_creature()
-                                && source.attached_to == Some(event.before.reference)
-                        }
                         TriggerCondition::DamagedCreatureDies => {
                             event.before.is_creature()
                                 && self.state.permanent_damage_history.as_ref().is_some_and(
@@ -1319,14 +1332,12 @@ impl Game {
                         TriggerCondition::ReturnDeath(filter) => {
                             self.return_death_matches(filter, source, event)
                         }
-                        TriggerCondition::SelfCreatureDies => {
-                            source.reference == event.before.reference && event.before.is_creature()
+                        TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary => {
+                            event.before.is_creature()
                         }
-                        TriggerCondition::SelfNontokenDies => {
-                            source.reference == event.before.reference && !event.before.is_token()
-                        }
-                        TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary => event.before.is_creature(),
-                        TriggerCondition::SelfEntersOrOtherControlledNontokenSubtypeDies(subtype) => {
+                        TriggerCondition::SelfEntersOrOtherControlledNontokenSubtypeDies(
+                            subtype,
+                        ) => {
                             source.reference != event.before.reference
                                 && source.controller == event.before.controller
                                 && !event.before.is_token()
@@ -1340,86 +1351,23 @@ impl Game {
                                 && event.before.is_creature()
                                 && event.before.power >= minimum
                         }
-                        condition @ (TriggerCondition::CreatureDiesWithCounters { relation }
-                        | TriggerCondition::CreatureDiesWithCounter {
-                            relation, ..
-                        }) => {
-                            let counters = &event.before.counters;
-                            let matches_counters = match condition {
-                                TriggerCondition::CreatureDiesWithCounter { kind, .. } => {
-                                    counters.get(kind) > 0
-                                }
-                                _ => counters.has_any(),
-                            };
-                            event.before.is_creature()
-                                && matches_counters
-                                && match relation {
-                                    CastRelation::You => {
-                                        source.controller == event.before.controller
-                                    }
-                                    CastRelation::Opponent => {
-                                        source.controller != event.before.controller
-                                    }
-                                    CastRelation::Any => true,
-                                }
-                        }
                         TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower => {
                             source.reference != event.before.reference
                                 && source.controller == event.before.controller
                                 && event.before.is_creature()
                                 && CreatureComparisonFacts::from_view(&event.before)
-                                    .has_greater_power_than(CreatureComparisonFacts::from_view(source))
+                                    .has_greater_power_than(CreatureComparisonFacts::from_view(
+                                        source,
+                                    ))
                         }
                         TriggerCondition::CreatureDiesWithPowerGreaterThanSource => {
                             event.before.is_creature() && event.before.power > source.power
                         }
-                        condition @ TriggerCondition::CreatureDies { .. } => {
-                            condition.matches_creature_death(source, &event.before)
-                        }
-                        condition @ (TriggerCondition::OtherControlledPermanentWithSubtypeDies { subtypes }
-                        | TriggerCondition::OtherControlledNontokenPermanentWithSubtypeDies(subtypes)
-                        | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(subtypes)) => {
-                            source.controller == event.before.controller
-                                && (matches!(condition, TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_))
-                                    || source.reference != event.before.reference)
-                                && (!matches!(condition, TriggerCondition::OtherControlledNontokenPermanentWithSubtypeDies(_))
-                                    || !event.before.is_token())
-                                && subtypes.iter().any(|subtype| event.before.has_subtype(subtype))
-                        }
-                        condition @ (TriggerCondition::ControlledLegendaryCreatureDies
-                        | TriggerCondition::OtherControlledLegendaryCreatureDies) => {
-                            source.controller == event.before.controller
-                                && event.before.is_creature()
-                                && event.before.is_legendary()
-                                && (condition == TriggerCondition::ControlledLegendaryCreatureDies
-                                    || source.reference != event.before.reference)
-                        }
-                        TriggerCondition::OtherControlledMulticoloredCreatureDies => {
-                            source.reference != event.before.reference
-                                && source.controller == event.before.controller
-                                && event.before.is_creature()
-                                && event.before.colors.count_ones() >= 2
-                        }
-                        TriggerCondition::ControlledPermanentWithSubtypeDies(subtype) => {
-                            source.controller == event.before.controller
-                                && event.before.has_subtype(subtype)
-                        }
-                        TriggerCondition::SelfOrOtherControlledSubtypesDie(subtypes) => {
-                            source.reference == event.before.reference
-                                || source.controller == event.before.controller
-                                    && subtypes.iter().any(|subtype| event.before.has_subtype(subtype))
-                        }
-                        condition @ (TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(subtype)
-                        | TriggerCondition::SelfOrOtherControlledSubtypeDies(subtype)) => {
-                            source.reference == event.before.reference
-                                || (source.controller == event.before.controller
-                                    && (matches!(condition, TriggerCondition::SelfOrOtherControlledSubtypeDies(_))
-                                        || !event.before.is_token())
-                                    && event.before.has_subtype(subtype))
-                        }
                         TriggerCondition::NontokenSacrificedOrPermanentDiscarded(relation) => {
                             !event.before.is_token()
-                                && event.sacrificed_by.is_some_and(|actor| relation.matches(source.controller, actor))
+                                && event
+                                    .sacrificed_by
+                                    .is_some_and(|actor| relation.matches(source.controller, actor))
                         }
                         TriggerCondition::Sacrificed { filter: f, .. }
                         | TriggerCondition::SacrificedByOpponent { filter: f }
@@ -1448,12 +1396,20 @@ impl Game {
                                 && f.subtype
                                     .is_none_or(|subtype| event.before.has_subtype(subtype))
                         }
-                        condition @ (TriggerCondition::CreatureDiesWithMaximumStat { relation, maximum }
-                        | TriggerCondition::CreatureDiesWithMaximumToughness { relation, maximum }) => {
+                        condition @ (TriggerCondition::CreatureDiesWithMaximumStat {
+                            relation,
+                            maximum,
+                        }
+                        | TriggerCondition::CreatureDiesWithMaximumToughness {
+                            relation,
+                            maximum,
+                        }) => {
                             event.before.is_creature()
                                 && (event.before.toughness <= i128::from(maximum)
-                                    || (matches!(condition, TriggerCondition::CreatureDiesWithMaximumStat { .. })
-                                        && event.before.power <= i128::from(maximum)))
+                                    || (matches!(
+                                        condition,
+                                        TriggerCondition::CreatureDiesWithMaximumStat { .. }
+                                    ) && event.before.power <= i128::from(maximum)))
                                 && match relation {
                                     CastRelation::You => {
                                         source.controller == event.before.controller
@@ -1463,45 +1419,6 @@ impl Game {
                                     }
                                     CastRelation::Any => true,
                                 }
-                        }
-                        TriggerCondition::CreatureDiesFiltered { filter }
-                        | TriggerCondition::CreatureDiesAttackState { filter, .. } => {
-                            event.before.is_creature()
-                                && match ability.condition.event() {
-                                    TriggerCondition::CreatureDiesAttackState {
-                                        attacking, ..
-                                    } => event.before.attacking == attacking,
-                                    _ => true,
-                                }
-                                && filter.matches_characteristics(
-                                    event.before.card,
-                                    event.before.is_token(),
-                                    event.before.kinds,
-                                    event.before.granted_subtypes,
-                                    event.before.controller == source.controller,
-                                    event.before.reference == source.reference,
-                                    event.before.attacking,
-                                )
-                                && event.before.keywords.contains(filter.keyword)
-                        }
-                        TriggerCondition::PermanentToGraveyard {
-                            kinds,
-                            relation,
-                            exclude_source_kinds,
-                        } => {
-                            let related = match relation {
-                                CastRelation::You => source.controller == event.before.controller,
-                                CastRelation::Opponent => {
-                                    source.controller != event.before.controller
-                                }
-                                CastRelation::Any => true,
-                            };
-                            let allowed_kinds = if source.reference == event.before.reference {
-                                kinds & !exclude_source_kinds
-                            } else {
-                                kinds
-                            };
-                            related && event.before.kinds & allowed_kinds != 0
                         }
                         _ => false,
                     };
@@ -1928,40 +1845,17 @@ impl Game {
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                     | TriggerCondition::SelfDies
                     | TriggerCondition::SelfDiesWithPowerAtLeast(_)
-                    | TriggerCondition::SelfNontokenDies
-                    | TriggerCondition::SelfCreatureDies
                     | TriggerCondition::SelfLeaves
-                    | TriggerCondition::PermanentLeaves(_)
                     | TriggerCondition::BattlefieldDeparture(_)
                     | TriggerCondition::BattlefieldDepartureBatch(_)
-                    | TriggerCondition::SelfOrControlledPermanentDies(_)
                     | TriggerCondition::CreatureBlockingSourceDies
                     | TriggerCondition::OpponentHighestPowerCreatureDies
                     | TriggerCondition::ChosenCreatureLeaves
                     | TriggerCondition::ChosenPlayerLosesGame
                     | TriggerCondition::ReturnDeath(_)
-                    | TriggerCondition::CreatureDies { .. }
-                    | TriggerCondition::CreatureDiesWithCounters { .. }
-                    | TriggerCondition::CreatureDiesWithCounter { .. }
-                    | TriggerCondition::OtherControlledPermanentWithSubtypeDies { .. }
-                    | TriggerCondition::OtherControlledNontokenPermanentWithSubtypeDies(_)
-                    | TriggerCondition::ControlledPermanentWithSubtypeDies(_)
-                    | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_)
-                    | TriggerCondition::SelfOrOtherControlledSubtypesDie(_)
-                    | TriggerCondition::SelfOrOtherControlledSubtypeDies(_)
-                    | TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(_)
-                    | TriggerCondition::ControlledLegendaryCreatureDies
-                    | TriggerCondition::OtherControlledLegendaryCreatureDies
-                    | TriggerCondition::OtherControlledMulticoloredCreatureDies
-                    | TriggerCondition::AttachedCreatureDies
-                    | TriggerCondition::PermanentToGraveyard { .. }
                     | TriggerCondition::CreatureDiesWithPowerGreaterThanSource
                     | TriggerCondition::CreatureDiesWithMaximumStat { .. }
                     | TriggerCondition::CreatureDiesWithMaximumToughness { .. }
-                    | TriggerCondition::CreatureDiesBatch { .. }
-                    | TriggerCondition::PermanentDiesBatch { .. }
-                    | TriggerCondition::CreatureDiesFiltered { .. }
-                    | TriggerCondition::CreatureDiesAttackState { .. }
                     | TriggerCondition::Sacrificed { .. }
                     | TriggerCondition::SacrificedByOpponent { .. }
                     | TriggerCondition::SacrificedByAny { .. }

@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::AttachedToSource,
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::ReturnEventCard(ReturnSpec::OWNER.tapped())],
     }],

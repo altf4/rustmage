@@ -557,9 +557,7 @@ fn aggregate_destruction_is_one_simultaneous_batch_and_deduplicates_repeated_gro
     const OBSERVER: CardRules = CardRules {
         effect: Effect::Creature(2, 1),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::CreatureDiesBatch {
-                filter: CreatureFilter::ANY,
-            },
+            condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule::CREATURE_DIES),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],
         }],

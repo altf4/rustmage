@@ -142,8 +142,7 @@ const BOUNTY: CardRules = CardRules {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 relation: CastRelation::Opponent,
                 counters: DepartureCounters::Kind(CounterKind::Bounty),
-                destinations: &[Zone::Graveyard],
-                ..DepartureRule::ANY
+                ..DepartureRule::DIES
             }),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(3)],

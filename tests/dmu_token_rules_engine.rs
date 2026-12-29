@@ -40,7 +40,10 @@ const GREEN: u8 = 1 << ChoiceColor::Green as usize;
 const COPY_DEATH: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherControlledLegendaryCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            legendary: true,
+            ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::CopyCreatureFromDeathEvent(&CopyExceptions {
             base: Some((2, 2)),

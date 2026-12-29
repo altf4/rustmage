@@ -8,12 +8,10 @@ use rustmage_core::{cards::*, engine::*};
 const SPIRIT: Card = Card::from_catalogue_id(5326);
 const RAT: Card = Card::from_catalogue_id(5323);
 const SIZED_DEATH_TOKEN: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::CreatureDiesBatch {
-        filter: CreatureFilter {
-            tokens: Some(false),
-            ..CreatureFilter::YOURS
-        },
-    },
+    condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
+        nontoken: true,
+        ..DepartureRule::YOUR_CREATURE_DIES
+    }),
     targets: TargetPlan::NONE,
     program: &[Instruction::CreateSizedTokenFromDeathBatchPower { token: SPIRIT }],
 };

@@ -7,10 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::AttacksEachCombat],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesAttackState {
-            filter: CreatureFilter::YOURS,
-            attacking: true,
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            attacking: Some(true),
+            ..DepartureRule::YOUR_CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::ReturnEventCardToHand],
     }],

@@ -18,12 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: false,
-            nontoken: false,
-            subtype: None,
-        }),
+        condition: TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
+            DepartureRule::YOUR_CREATURE_DIES,
+        )),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),

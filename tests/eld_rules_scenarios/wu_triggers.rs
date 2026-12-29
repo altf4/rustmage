@@ -251,11 +251,10 @@ const MIXED: CardRules = CardRules {
             program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::PermanentDiesBatch {
+            condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
                 kinds: 16,
-                relation: CastRelation::Any,
-                other: false,
-            },
+                ..DepartureRule::DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(2)],
         },

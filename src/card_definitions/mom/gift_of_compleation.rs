@@ -12,7 +12,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::ControlledPermanentWithSubtypeDies("Phyrexian"),
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subtypes: &["Phyrexian"],
+                relation: CastRelation::You,
+                ..DepartureRule::DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::surveil(1)],
         },

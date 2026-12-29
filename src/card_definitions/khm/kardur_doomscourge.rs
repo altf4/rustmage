@@ -7,10 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::RequireOpposingAttacksUntilNextTurn],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDiesAttackState {
-                filter: CreatureFilter::ANY,
-                attacking: true,
-            },
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                attacking: Some(true),
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),

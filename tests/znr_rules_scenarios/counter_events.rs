@@ -78,12 +78,8 @@ const OTHER_MARKED_DEATH: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                kinds: 1,
-                relation: CastRelation::You,
-                subject: DepartureSubject::Other,
-                destinations: &[Zone::Graveyard],
                 counters: DepartureCounters::Kind(CounterKind::PlusOne),
-                ..DepartureRule::ANY
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
             }),
             targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(

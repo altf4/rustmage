@@ -1,5 +1,3 @@
-use rustmage_core::engine::Zone;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     static_groups: &[StaticAbilityGroup {
@@ -32,9 +30,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                subtype: Some("Food"),
-                destinations: &[Zone::Graveyard],
-                ..DepartureRule::ANY
+                subtypes: &["Food"],
+                ..DepartureRule::DIES
             }),
             targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(

@@ -14,11 +14,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentToGraveyard {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 32,
             relation: CastRelation::You,
-            exclude_source_kinds: 0,
-        },
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(
             Subject::Source,

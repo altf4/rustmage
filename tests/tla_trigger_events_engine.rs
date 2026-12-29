@@ -28,11 +28,12 @@ const EXILE_OBSERVER: CardRules = CardRules {
 const DEATH_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentToGraveyard {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 1 | 2,
             relation: CastRelation::You,
-            exclude_source_kinds: 1,
-        },
+            subject: DepartureSubject::OtherOrSourceKinds(2),
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

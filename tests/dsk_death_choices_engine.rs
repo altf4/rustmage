@@ -27,12 +27,9 @@ const COUNTER_DEPARTURE: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
-            relation: CastRelation::You,
             subject: DepartureSubject::SelfOrOtherMatching,
-            destinations: &[Zone::Graveyard],
             counters: DepartureCounters::Any,
-            ..DepartureRule::ANY
+            ..DepartureRule::YOUR_CREATURE_DIES
         }),
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[Instruction::PutEventCountersOnTargets],

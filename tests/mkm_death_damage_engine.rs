@@ -115,10 +115,10 @@ const ZERO_POWER: CardRules = CardRules {
 const DEATH_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesWithCounter {
-            relation: CastRelation::You,
-            kind: CounterKind::Impostor,
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            counters: DepartureCounters::Kind(CounterKind::Impostor),
+            ..DepartureRule::YOUR_CREATURE_DIES
+        }),
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::OtherThanEventObject {
                 base: &TargetRule::in_your_graveyard(1),

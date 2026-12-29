@@ -14,7 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::AttachedToSource,
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },

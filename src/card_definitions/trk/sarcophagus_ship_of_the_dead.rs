@@ -40,12 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            event: &TriggerCondition::CreatureDies {
-                relation: CastRelation::Any,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
+            event: &TriggerCondition::BattlefieldDeparture(DepartureRule::CREATURE_DIES),
             guard: StepGuard::SourceNoncreature,
         },
         targets: TargetPlan::NONE,

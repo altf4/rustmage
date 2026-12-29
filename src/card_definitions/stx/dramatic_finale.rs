@@ -26,11 +26,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
             DepartureRule {
-                kinds: 1,
-                relation: CastRelation::You,
-                destinations: &[crate::engine::Zone::Graveyard],
                 nontoken: true,
-                ..DepartureRule::ANY
+                ..DepartureRule::YOUR_CREATURE_DIES
             },
         )),
         targets: TargetPlan::NONE,

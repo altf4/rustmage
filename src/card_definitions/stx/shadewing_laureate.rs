@@ -1,15 +1,10 @@
-use rustmage_core::engine::Zone;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
-            relation: CastRelation::You,
             keywords: Keywords::FLYING,
-            subject: DepartureSubject::Other,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::YOUR_OTHER_CREATURE_DIES
         }),
         targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::put_counters(

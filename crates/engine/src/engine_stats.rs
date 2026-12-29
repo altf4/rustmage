@@ -106,7 +106,8 @@ impl Game {
             ability.condition.origin() == Some(TargetZone::Graveyard)
                 && matches!(
                     ability.condition.event(),
-                    TriggerCondition::CreatureDies { .. }
+                    TriggerCondition::BattlefieldDeparture(_)
+                        | TriggerCondition::BattlefieldDepartureBatch(_)
                         | TriggerCondition::Sacrificed { .. }
                         | TriggerCondition::SacrificedByAny { .. }
                         | TriggerCondition::SacrificedByOpponent { .. }
@@ -481,72 +482,34 @@ impl Game {
             register(&mut self.state.life_sources);
         }
         if triggers().any(|ability| {
-            matches!(
-                ability.condition.event(),
-                TriggerCondition::PermanentCardsEnterYourGraveyard
-                    | TriggerCondition::CreatureCardsEnterYourGraveyard
-                    | TriggerCondition::CreatureCardsEnterAnyGraveyard
-                    | TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield
-                    | TriggerCondition::CardEntersGraveyard(_)
-                    | TriggerCondition::LandCardEntersYourGraveyard
-                    | TriggerCondition::CreatureCardEntersYourGraveyard
-                    | TriggerCondition::LandCardsEnterYourGraveyard
-                    | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
-                    | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
-                    | TriggerCondition::CardsEnterYourGraveyardFromLibrary
-                    | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
-                    | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
-                    | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
-                    | TriggerCondition::CardsPutIntoExile
-                    | TriggerCondition::OtherControlledNonlandReturnedToOwnersHand
-                    | TriggerCondition::NoncreaturePermanentsReturnedToHand
-                    | TriggerCondition::DamagedCreatureDies
-                    | TriggerCondition::SelfDies
-                    | TriggerCondition::SelfDiesWithPowerAtLeast(_)
-                    | TriggerCondition::SelfNontokenDies
-                    | TriggerCondition::SelfCreatureDies
-                    | TriggerCondition::SelfLeaves
-                    | TriggerCondition::SelfBecomesUnattachedFromPermanent
-                    | TriggerCondition::PermanentLeaves(_)
-                    | TriggerCondition::BattlefieldDeparture(_)
-                    | TriggerCondition::BattlefieldDepartureBatch(_)
-                    | TriggerCondition::CreatureBlockingSourceDies
-                    | TriggerCondition::OpponentHighestPowerCreatureDies
-                    | TriggerCondition::SelfOrControlledPermanentDies(_)
-                    | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
-                    | TriggerCondition::ChosenCreatureLeaves
-                    | TriggerCondition::ReturnDeath(_)
-                    | TriggerCondition::SelfEntersOrOtherControlledNontokenSubtypeDies(_)
-                    | TriggerCondition::SelfEntersOrDies
-                    | TriggerCondition::CreatureDies { .. }
-                    | TriggerCondition::CreatureDiesWithCounters { .. }
-                    | TriggerCondition::CreatureDiesWithCounter { .. }
-                    | TriggerCondition::OtherControlledPermanentWithSubtypeDies { .. }
-                    | TriggerCondition::OtherControlledNontokenPermanentWithSubtypeDies(_)
-                    | TriggerCondition::ControlledPermanentWithSubtypeDies(_)
-                    | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_)
-                    | TriggerCondition::SelfOrOtherControlledSubtypesDie(_)
-                    | TriggerCondition::SelfOrOtherControlledSubtypeDies(_)
-                    | TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(_)
-                    | TriggerCondition::ControlledLegendaryCreatureDies
-                    | TriggerCondition::OtherControlledLegendaryCreatureDies
-                    | TriggerCondition::OtherControlledMulticoloredCreatureDies
-                    | TriggerCondition::AttachedCreatureDies
-                    | TriggerCondition::PermanentToGraveyard { .. }
-                    | TriggerCondition::CreatureDiesWithPowerGreaterThanSource
-                    | TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower
-                    | TriggerCondition::CreatureDiesWithMaximumStat { .. }
-                    | TriggerCondition::CreatureDiesWithMaximumToughness { .. }
-                    | TriggerCondition::CreatureDiesBatch { .. }
-                    | TriggerCondition::PermanentDiesBatch { .. }
-                    | TriggerCondition::CreatureDiesFiltered { .. }
-                    | TriggerCondition::CreatureDiesAttackState { .. }
-                    | TriggerCondition::FoodsSacrificed
-                    | TriggerCondition::Sacrificed { .. }
-                    | TriggerCondition::SacrificedByOpponent { .. }
-                    | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
-                    | TriggerCondition::SacrificedByAny { .. }
-            )
+            Self::observes_death_or_sacrifice(ability)
+                || matches!(
+                    ability.condition.event(),
+                    TriggerCondition::PermanentCardsEnterYourGraveyard
+                        | TriggerCondition::CreatureCardsEnterYourGraveyard
+                        | TriggerCondition::CreatureCardsEnterAnyGraveyard
+                        | TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield
+                        | TriggerCondition::CardEntersGraveyard(_)
+                        | TriggerCondition::LandCardEntersYourGraveyard
+                        | TriggerCondition::CreatureCardEntersYourGraveyard
+                        | TriggerCondition::LandCardsEnterYourGraveyard
+                        | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
+                        | TriggerCondition::CardsEnterYourGraveyardFromLibrary
+                        | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
+                        | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
+                        | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
+                        | TriggerCondition::CardsPutIntoExile
+                        | TriggerCondition::OtherControlledNonlandReturnedToOwnersHand
+                        | TriggerCondition::NoncreaturePermanentsReturnedToHand
+                        | TriggerCondition::SelfLeaves
+                        | TriggerCondition::SelfBecomesUnattachedFromPermanent
+                        | TriggerCondition::BattlefieldDeparture(_)
+                        | TriggerCondition::BattlefieldDepartureBatch(_)
+                        | TriggerCondition::CreatureBlockingSourceDies
+                        | TriggerCondition::OpponentHighestPowerCreatureDies
+                        | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
+                        | TriggerCondition::ChosenCreatureLeaves
+                )
         }) {
             register(&mut self.state.death_sources);
         }

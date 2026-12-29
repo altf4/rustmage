@@ -27,7 +27,10 @@ const RETURN_AS_AURA: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::TRAMPLE,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::SelfOnly,
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::ReturnSourceAsCreatureAura { activation: 1 }],
     }],

@@ -31,7 +31,10 @@ const CREATURE: CardRules = CardRules {
     triggers: &[
         END,
         TriggeredAbility {
-            condition: TriggerCondition::SelfCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::SelfOnly,
+                ..DepartureRule::CREATURE_DIES
+            }),
             ..END
         },
     ],

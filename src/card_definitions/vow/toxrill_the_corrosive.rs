@@ -29,10 +29,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDiesWithCounter {
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 relation: CastRelation::Opponent,
-                kind: CounterKind::Slime,
-            },
+                counters: DepartureCounters::Kind(CounterKind::Slime),
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card::from_catalogue_id(7801), 1)],
         },

@@ -4,12 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::LIFELINK,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::Any,
-                other: true,
-                nontoken: false,
-                subtype: None,
-            },
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule::OTHER_CREATURE_DIES),
             targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(
                 Subject::Source,

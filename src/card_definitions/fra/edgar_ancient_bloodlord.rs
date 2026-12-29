@@ -2,11 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentToGraveyard {
-            kinds: 65,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            kinds: 1 | PLANESWALKER_KIND,
             relation: CastRelation::You,
-            exclude_source_kinds: 65,
-        },
+            subject: DepartureSubject::Other,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

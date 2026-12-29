@@ -346,8 +346,8 @@ fn excavation_exiles_koh_with_chosen_unearth_even_though_it_cannot_activate_it()
         effect: Effect::Permanent,
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                destinations: &[Zone::Exile],
                 kinds: 1,
+                destinations: &[Zone::Exile],
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::NONE,

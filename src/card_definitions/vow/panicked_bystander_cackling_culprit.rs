@@ -6,7 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::SelfOrControlledPermanentDies(1),
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::SelfOrOtherMatching,
+                ..DepartureRule::YOUR_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],
         },

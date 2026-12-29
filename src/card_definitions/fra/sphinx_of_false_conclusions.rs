@@ -9,7 +9,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::draw(1), Instruction::discard(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SelfNontokenDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::SelfOnly,
+                nontoken: true,
+                ..DepartureRule::DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::CreateCopyToken {
                 subject: Subject::Source,

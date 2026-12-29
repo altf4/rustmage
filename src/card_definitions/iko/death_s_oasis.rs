@@ -4,11 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            relation: CastRelation::You,
-            kinds: 1,
             nontoken: true,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::YOUR_CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
         program: &[

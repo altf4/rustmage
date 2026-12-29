@@ -2033,7 +2033,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 grant.granting_card.triggers()[usize::from(ability)]
                                     .condition
                                     .event(),
-                                TriggerCondition::CreatureDies { .. }
+                                TriggerCondition::BattlefieldDeparture(_)
                             )
                             && self.world.value(condition, grant.grantor.card) != 0 =>
                     {

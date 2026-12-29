@@ -22,12 +22,7 @@ const CONQUEST: CardRules = CardRules {
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: true,
-            nontoken: false,
-            subtype: None,
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_OTHER_CREATURE_DIES),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

@@ -125,11 +125,8 @@ const LESSER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
             nontoken: true,
-            relation: CastRelation::You,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::YOUR_CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
         program: &[

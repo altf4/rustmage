@@ -8,12 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::CreatureDies {
-                relation: CastRelation::Any,
-                other: true,
-                nontoken: false,
-                subtype: None,
-            }),
+            condition: TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
+                DepartureRule::OTHER_CREATURE_DIES,
+            )),
             targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(
                 Subject::Source,
@@ -22,7 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::AttachedToSource,
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Amount(AmountValue::DeathEventPower),

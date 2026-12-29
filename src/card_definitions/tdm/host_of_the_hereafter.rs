@@ -6,9 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesWithCounters {
-            relation: CastRelation::You,
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            counters: DepartureCounters::Any,
+            ..DepartureRule::YOUR_CREATURE_DIES
+        }),
         targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
         program: &[Instruction::PutEventCountersOnTargets],
     }],

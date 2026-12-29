@@ -18,12 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: true,
-                nontoken: false,
-                subtype: Some("Vampire"),
-            },
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subtypes: &["Vampire"],
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+            }),
             targets: one(TargetRule::PLAYER),
             program: &[
                 Instruction::MayPayMana {

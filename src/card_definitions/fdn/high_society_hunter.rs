@@ -10,12 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::Any,
-                other: true,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 nontoken: true,
-                subtype: None,
-            },
+                ..DepartureRule::OTHER_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },

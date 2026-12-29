@@ -39,11 +39,10 @@ const ARTIFACTS_AND_ENCHANTMENTS: CardRules = CardRules {
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentDiesBatch {
+        condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
             kinds: 16 | 32,
-            relation: CastRelation::Any,
-            other: false,
-        },
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
     }],

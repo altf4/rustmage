@@ -1,4 +1,3 @@
-use crate::engine::Zone;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(object(16))),
     aura: Some(AuraSpec {
@@ -9,9 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 16,
             subject: DepartureSubject::AttachedToSource,
-            relation: CastRelation::Any,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(6)],

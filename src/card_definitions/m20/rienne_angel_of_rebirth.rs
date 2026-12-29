@@ -14,7 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::OtherControlledMulticoloredCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                multicolored: true,
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::ScheduleNextEndStepWithDeathCards { ability: 1 }],
         },

@@ -7,12 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                kinds: 1,
-                relation: CastRelation::You,
-                subject: DepartureSubject::Other,
-                destinations: &[crate::engine::Zone::Graveyard],
                 counters: DepartureCounters::Kind(CounterKind::PlusOne),
-                ..DepartureRule::ANY
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
             }),
             targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(

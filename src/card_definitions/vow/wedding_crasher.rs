@@ -1,7 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherControlledSubtypesDie(&["Wolf", "Werewolf"]),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Wolf", "Werewolf"],
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
     }],

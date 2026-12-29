@@ -1,5 +1,3 @@
-use rustmage_core::engine::Zone;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[
@@ -13,8 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kinds: 1 | 16,
                 relation: CastRelation::You,
                 subject: DepartureSubject::Other,
-                destinations: &[Zone::Graveyard],
-                ..DepartureRule::ANY
+                ..DepartureRule::DIES
             }),
             targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(

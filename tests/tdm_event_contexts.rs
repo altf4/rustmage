@@ -13,9 +13,10 @@ const HOST: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesWithCounters {
-            relation: CastRelation::You,
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            counters: DepartureCounters::Any,
+            ..DepartureRule::YOUR_CREATURE_DIES
+        }),
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::YOUR_CREATURE,
             min: 0,
@@ -73,12 +74,7 @@ const FOREBEAR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
-            event: &TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
+            event: &TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
         },
         targets: TargetPlan::NONE,
         program: &[

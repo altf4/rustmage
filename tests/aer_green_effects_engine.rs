@@ -399,8 +399,7 @@ const TOUCH: CardRules = CardRules {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 16,
             subject: DepartureSubject::AttachedToSource,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::ReturnEventCardToHand],

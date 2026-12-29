@@ -2,12 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 relation: CastRelation::Opponent,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
         },

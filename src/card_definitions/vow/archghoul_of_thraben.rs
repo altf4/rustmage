@@ -1,7 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherControlledSubtypeDies("Zombie"),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Zombie"],
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(1),

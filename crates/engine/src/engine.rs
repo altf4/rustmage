@@ -822,7 +822,7 @@ use self::{ability_timeline::CardLayers, ability_world::ManaInWorld};
 #[cfg(feature = "test-support")]
 pub use self::{ability_timeline::CardLayers, ability_world::ManaInWorld};
 use self::{
-    battlefield_departures::{CreatureDeath, DepartureMatch},
+    battlefield_departures::DepartureMatch,
     blitz::BlitzCard,
     cast_origins::CastOrigins,
     cast_permissions::FreeHandCast,

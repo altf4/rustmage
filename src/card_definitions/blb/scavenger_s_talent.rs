@@ -19,9 +19,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(&TriggerCondition::CreatureDiesBatch {
-                filter: CreatureFilter::YOURS,
-            }),
+            condition: TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
+                DepartureRule::YOUR_CREATURE_DIES,
+            )),
             targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5246), 1)],
         },

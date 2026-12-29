@@ -21,11 +21,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentToGraveyard {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 16,
             relation: CastRelation::You,
-            exclude_source_kinds: 16,
-        },
+            subject: DepartureSubject::Other,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),

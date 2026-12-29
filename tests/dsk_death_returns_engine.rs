@@ -476,7 +476,10 @@ fn attached_death_returns_only_that_opposing_card_with_an_entry_counter() {
         effect: Effect::Aura(CREATURE),
         aura: Some(AuraSpec::CREATURE),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::AttachedToSource,
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::ReturnFromDeath(
                 ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::PlusOne, 1),

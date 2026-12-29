@@ -294,6 +294,55 @@ fn mass_exile_dispatches_only_exact_attachment_departure_observers_in_order() {
 }
 
 #[test]
+fn a_mass_destruction_visits_each_exact_self_or_attachment_observer_once() {
+    let player = Player::P0;
+    for width in [16, 64] {
+        let mut game = scenario(player);
+        let host = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let former = game.object_ref(host);
+        let mut expected = Vec::new();
+        for _ in 0..8 {
+            let crown = put(&mut game, player, "Transmogrant's Crown", Zone::Battlefield);
+            let equipment = game.object_ref(crown);
+            assert!(game.attach_equipment(equipment, former));
+            expected.push((equipment, former));
+        }
+        for _ in 0..8 {
+            let id = put(&mut game, player, "Servo Schematic", Zone::Battlefield);
+            let source = game.object_ref(id);
+            expected.push((source, source));
+        }
+        for _ in 0..width {
+            put(
+                &mut game,
+                player.other(),
+                "Grizzly Bears",
+                Zone::Battlefield,
+            );
+        }
+        let spell = put(&mut game, player, "Planar Cleansing", Zone::Hand);
+        cast(&mut game, spell, None);
+        Game::take_departure_observer_rows();
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let visits = Game::take_departure_observer_rows();
+        let receipts = game
+            .state
+            .ordering_triggers
+            .iter()
+            .map(|item| {
+                (
+                    item.source().unwrap().object,
+                    item.event_object.as_ref().unwrap().object,
+                )
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(receipts, expected);
+        assert_eq!(visits, expected.len(), "with {width} unrelated departures");
+    }
+}
+
+#[test]
 fn a_simultaneous_source_and_host_departure_queues_one_exact_detachment() {
     let equipment = Card::from_name("Colossus Hammer").unwrap();
     let _rules = fixture_rules::activate(&[(equipment, &HOOK)]);

@@ -26,12 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::prevent_blocking(Subject::Targets)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 relation: CastRelation::Opponent,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         },

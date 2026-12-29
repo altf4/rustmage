@@ -20,11 +20,8 @@ const FACE_DOWN_OBSERVER: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                kinds: 1,
-                relation: CastRelation::You,
-                destinations: &[Zone::Graveyard],
                 face_down: true,
-                ..DepartureRule::ANY
+                ..DepartureRule::YOUR_CREATURE_DIES
             }),
             targets: TargetPlan::NONE,
             program: &[

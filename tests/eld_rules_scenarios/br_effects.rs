@@ -90,12 +90,7 @@ fn bottoming_follows_the_matched_creature_to_its_owners_library_only_once() {
     const BOTTOM: CardRules = CardRules {
         effect: Effect::Creature(3, 3),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
             targets: TargetPlan::NONE,
             program: &[Instruction::PutDeathEventOnLibraryBottom],
         }],

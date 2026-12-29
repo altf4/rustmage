@@ -391,20 +391,30 @@ impl SpellView {
             })
     }
     pub(super) fn refer_zone_event(&mut self, event: &ZoneChange) {
-        // This helper captures a departure condition. Ordinary ETB dispatch
-        // separately captures only its new entrant, not its previous object.
-        if matches!(
-            event.before.zone,
-            Zone::Battlefield | Zone::Stack | Zone::Graveyard | Zone::Exile | Zone::Command
-        ) {
-            self.refer_objects([event.before.reference]);
-        }
-        if matches!(
-            event.destination,
-            Zone::Battlefield | Zone::Stack | Zone::Graveyard | Zone::Exile | Zone::Command
-        ) {
-            self.refer_objects(event.objects_after());
-        }
+        self.refer_zone_events([event]);
+    }
+    /// A departure can name both public incarnations. Index them once per
+    /// batch, preserving event order and never binding a hidden identity.
+    pub(super) fn refer_zone_events<'a>(
+        &mut self,
+        events: impl IntoIterator<Item = &'a ZoneChange>,
+    ) {
+        let public = |zone| {
+            matches!(
+                zone,
+                Zone::Battlefield | Zone::Stack | Zone::Graveyard | Zone::Exile | Zone::Command
+            )
+        };
+        self.refer_objects(events.into_iter().flat_map(|event| {
+            public(event.before.zone)
+                .then_some(event.before.reference)
+                .into_iter()
+                .chain(
+                    event
+                        .objects_after()
+                        .filter(move |_| public(event.destination)),
+                )
+        }));
     }
     pub(super) fn refer_objects(&mut self, objects: impl IntoIterator<Item = ObjectRef>) {
         self.refer_sources(objects.into_iter().map(DamageSourceRef::Object));

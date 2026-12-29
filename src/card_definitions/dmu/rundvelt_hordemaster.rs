@@ -16,11 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            subtype: Some("Goblin"),
+            subtypes: &["Goblin"],
             relation: CastRelation::You,
             subject: DepartureSubject::SelfOrOtherMatching,
-            destinations: &[rustmage_core::engine::Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: TargetPlan::NONE,
         program: &[

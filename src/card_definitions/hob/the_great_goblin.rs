@@ -10,9 +10,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::damage(2)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::OtherControlledPermanentWithSubtypeDies {
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 subtypes: &["Goblin", "Orc", "Army"],
-            },
+                relation: CastRelation::You,
+                subject: DepartureSubject::Other,
+                ..DepartureRule::DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::exile_and_play_through_next_turn(1)],
         },

@@ -8,7 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::create_tokens(Card(5612), 1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::ControlledPermanentWithSubtypeDiesAny(OUTLAW_SUBTYPES),
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subtypes: OUTLAW_SUBTYPES,
+                relation: CastRelation::You,
+                ..DepartureRule::DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),

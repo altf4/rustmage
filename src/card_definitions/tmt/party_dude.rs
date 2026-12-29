@@ -15,11 +15,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(2),
-                event: &TriggerCondition::PermanentToGraveyard {
+                event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
                     kinds: 16,
                     relation: CastRelation::Opponent,
-                    exclude_source_kinds: 0,
-                },
+                    ..DepartureRule::DIES
+                }),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],

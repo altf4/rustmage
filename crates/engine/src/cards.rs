@@ -14177,19 +14177,11 @@ pub enum DepartureCounters {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct DepartureFilter {
-    /// A union of qualifying pre-event permanent kinds. Zero allows all kinds.
-    pub kinds: u16,
-    pub relation: CastRelation,
-    pub other: bool,
-    pub graveyard_only: bool,
-    pub counters: DepartureCounters,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DepartureSubject {
     Any,
     Other,
+    /// "Another creature or a land" allows the source if it was a land.
+    OtherOrSourceKinds(u16),
     EnchantedOrEquipped {
         other: bool,
     },
@@ -14218,8 +14210,13 @@ pub struct DepartureRule {
     pub kinds: u16,
     /// Exclude a permanent with any of these effective pre-event kinds.
     pub excluded_kinds: u16,
-    /// A required effective pre-event subtype, independent of the destination.
-    pub subtype: Option<&'static str>,
+    /// Each of these kinds must be present, e.g. both artifact and creature.
+    pub required_kinds: u16,
+    /// Any listed effective pre-event subtype. Empty accepts all subtypes.
+    pub subtypes: &'static [&'static str],
+    pub legendary: bool,
+    pub multicolored: bool,
+    pub attacking: Option<bool>,
     /// All of these effective abilities must be present before the departure.
     pub keywords: Keywords,
     pub relation: CastRelation,
@@ -14239,7 +14236,11 @@ impl DepartureRule {
     pub const ANY: Self = Self {
         kinds: 0,
         excluded_kinds: 0,
-        subtype: None,
+        required_kinds: 0,
+        subtypes: &[],
+        legendary: false,
+        multicolored: false,
+        attacking: None,
         keywords: Keywords::NONE,
         relation: CastRelation::Any,
         subject: DepartureSubject::Any,
@@ -14249,6 +14250,28 @@ impl DepartureRule {
         face_down: false,
         counters: DepartureCounters::Unrestricted,
         minimum_power: None,
+    };
+
+    pub const DIES: Self = Self {
+        destinations: &[Zone::Graveyard],
+        ..Self::ANY
+    };
+
+    pub const CREATURE_DIES: Self = Self {
+        kinds: 1,
+        ..Self::DIES
+    };
+    pub const YOUR_CREATURE_DIES: Self = Self {
+        relation: CastRelation::You,
+        ..Self::CREATURE_DIES
+    };
+    pub const OTHER_CREATURE_DIES: Self = Self {
+        subject: DepartureSubject::Other,
+        ..Self::CREATURE_DIES
+    };
+    pub const YOUR_OTHER_CREATURE_DIES: Self = Self {
+        subject: DepartureSubject::Other,
+        ..Self::YOUR_CREATURE_DIES
     };
 }
 
@@ -14763,28 +14786,8 @@ pub enum TriggerCondition {
     /// Once per permanent or player on whom the observer placed positive counters.
     CountersPlacedOnRecipientByYou,
     CreatureCountersPutByYou,
-    /// Look back at another controlled permanent's characteristics on death.
-    OtherControlledPermanentWithSubtypeDies {
-        subtypes: &'static [&'static str],
-    },
-    /// Another nontoken permanent controlled by this source's controller died with any listed subtype.
-    OtherControlledNontokenPermanentWithSubtypeDies(&'static [&'static str]),
-    /// Look back at a controlled permanent's subtype on death, including self.
-    ControlledPermanentWithSubtypeDies(&'static str),
-    /// One pre-departure event per controlled permanent matching any of these subtypes, including self.
-    ControlledPermanentWithSubtypeDiesAny(&'static [&'static str]),
-    /// The exact source dies, or another controlled nontoken permanent with this subtype dies.
-    SelfOrOtherControlledSubtypeDies(&'static str),
-    SelfOrOtherControlledSubtypesDie(&'static [&'static str]),
     /// Self enters, or another nontoken permanent of this subtype dies under your control.
     SelfEntersOrOtherControlledNontokenSubtypeDies(&'static str),
-    SelfOrOtherControlledNontokenSubtypeDies(&'static str),
-    /// A creature controlled by this observer was legendary immediately before it died.
-    ControlledLegendaryCreatureDies,
-    /// Another controlled creature was legendary immediately before it died.
-    OtherControlledLegendaryCreatureDies,
-    /// Another controlled creature had at least two colors immediately before death.
-    OtherControlledMulticoloredCreatureDies,
     OtherCreatureCountersAdded {
         kind: CounterKind,
         excluded_subtype: &'static str,
@@ -14806,22 +14809,6 @@ pub enum TriggerCondition {
     LifeGained {
         first_only: bool,
         own_turn: bool,
-    },
-    AttachedCreatureDies,
-    /// Freeze the dying creature's positive counter kinds, including self.
-    CreatureDiesWithCounters {
-        relation: CastRelation,
-    },
-    /// The dying creature's last battlefield characteristics had this counter.
-    CreatureDiesWithCounter {
-        relation: CastRelation,
-        kind: CounterKind,
-    },
-    CreatureDies {
-        relation: CastRelation,
-        other: bool,
-        nontoken: bool,
-        subtype: Option<&'static str>,
     },
     Sacrificed {
         filter: SacrificeFilter,
@@ -14846,29 +14833,6 @@ pub enum TriggerCondition {
     CreatureDiesWithMaximumToughness {
         relation: CastRelation,
         maximum: i32,
-    },
-    /// One observer trigger for a simultaneous batch containing a matching death.
-    CreatureDiesBatch {
-        filter: CreatureFilter,
-    },
-    /// One trigger for a simultaneous graveyard move with any matching permanent.
-    PermanentDiesBatch {
-        kinds: u16,
-        relation: CastRelation,
-        other: bool,
-    },
-    CreatureDiesFiltered {
-        filter: CreatureFilter,
-    },
-    /// Match the departing creature's pre-event combat membership.
-    CreatureDiesAttackState {
-        filter: CreatureFilter,
-        attacking: bool,
-    },
-    PermanentToGraveyard {
-        kinds: u16,
-        relation: CastRelation,
-        exclude_source_kinds: u16,
     },
     AtStep {
         step: TriggerStep,
@@ -15003,13 +14967,9 @@ pub enum TriggerCondition {
     },
     SelfDies,
     SelfDiesWithPowerAtLeast(i128),
-    SelfNontokenDies,
-    /// Frozen source was a creature immediately before its actual death.
-    SelfCreatureDies,
     /// Token status is immutable for an incarnation, including through source LKI.
     SelfNontokenEnters,
     SelfLeaves,
-    PermanentLeaves(DepartureFilter),
     BattlefieldDeparture(DepartureRule),
     /// One trigger per simultaneous group with any matching actual departure.
     BattlefieldDepartureBatch(DepartureRule),
@@ -15017,8 +14977,6 @@ pub enum TriggerCondition {
     OpponentHighestPowerCreatureDies,
     /// The dying creature was blocking this exact permanent immediately before departure.
     CreatureBlockingSourceDies,
-    /// The source dies, or another controlled permanent of any specified kind dies.
-    SelfOrControlledPermanentDies(u16),
     /// The linked battlefield incarnation leaves, regardless of its current types.
     ChosenCreatureLeaves,
     /// The opponent selected by this face's as-transform ability loses the game.

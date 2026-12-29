@@ -14,12 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::PermanentLeaves(DepartureFilter {
-                kinds: 1,
-                relation: CastRelation::You,
-                other: false,
-                graveyard_only: true,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 counters: DepartureCounters::Any,
+                ..DepartureRule::YOUR_CREATURE_DIES
             }),
             targets: TargetPlan::NONE,
             program: &[Instruction::ExileDeathCounterTotalUntilNextEnd],

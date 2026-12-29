@@ -16,7 +16,10 @@ const RECIPIENT: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     static_groups: GROUPS,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::SelfOnly,
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokens {
             players: PlayerSet::Controller,

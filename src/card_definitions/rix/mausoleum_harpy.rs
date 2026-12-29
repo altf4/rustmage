@@ -13,12 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: Some(1),
                 maximum: None,
             },
-            event: &TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: true,
-                nontoken: false,
-                subtype: None,
-            },
+            event: &TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_OTHER_CREATURE_DIES),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(

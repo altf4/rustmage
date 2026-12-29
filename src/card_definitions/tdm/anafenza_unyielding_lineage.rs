@@ -1,12 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesFiltered {
-            filter: CreatureFilter {
-                tokens: Some(false),
-                ..CreatureFilter::OTHER_YOURS
-            },
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            nontoken: true,
+            ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::Endure {
             recipient: EndureRecipient::Source,

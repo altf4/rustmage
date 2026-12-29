@@ -2,12 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: true,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             nontoken: true,
-            subtype: None,
-        },
+            ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         // Only the exact graveyard card is paid, using the same death-copy receipt as Kinzu.
         program: &[Instruction::MayPayLifeExileDeathAndCopy {

@@ -26,7 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         WARD,
         TriggeredAbility {
-            condition: TriggerCondition::OtherControlledLegendaryCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                legendary: true,
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::CopyCreatureFromDeathEvent(&CopyExceptions {
                 base: Some((2, 2)),

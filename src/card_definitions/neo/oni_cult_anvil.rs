@@ -5,17 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::YourTurn,
             event: &TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
                 kinds: 16,
-                excluded_kinds: 0,
-                subtype: None,
-                keywords: Keywords::NONE,
                 relation: CastRelation::You,
-                subject: DepartureSubject::Any,
-                destinations: &[],
-                nontoken: false,
-                modified: false,
-                face_down: false,
-                counters: DepartureCounters::Unrestricted,
-                minimum_power: None,
+                ..DepartureRule::ANY
             }),
         }),
         targets: TargetPlan::NONE,

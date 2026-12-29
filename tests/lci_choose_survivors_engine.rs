@@ -16,9 +16,7 @@ const GLYPHBRIDGE: CardRules = CardRules {
 const DEATHS: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesBatch {
-            filter: CreatureFilter::ANY,
-        },
+        condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule::CREATURE_DIES),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

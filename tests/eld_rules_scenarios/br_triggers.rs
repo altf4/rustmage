@@ -138,12 +138,9 @@ fn graveyard_arrivals_trigger_per_creature_card_and_exclude_battlefield_departur
         effect: Effect::Creature(3, 3),
         triggers: &[
             TriggeredAbility {
-                condition: TriggerCondition::CreatureDies {
-                    relation: CastRelation::Any,
-                    other: true,
-                    nontoken: false,
-                    subtype: None,
-                },
+                condition: TriggerCondition::BattlefieldDeparture(
+                    DepartureRule::OTHER_CREATURE_DIES,
+                ),
                 targets: TargetPlan::NONE,
                 program: HIT,
             },

@@ -25,11 +25,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentToGraveyard {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 16,
-            relation: CastRelation::Any,
-            exclude_source_kinds: 0,
-        },
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayPayMana {

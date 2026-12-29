@@ -45,12 +45,10 @@ const CHANGE_TRIBE: CardRules = CardRules {
 const WATCH_DEATH: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: true,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             nontoken: true,
-            subtype: None,
-        },
+            ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),

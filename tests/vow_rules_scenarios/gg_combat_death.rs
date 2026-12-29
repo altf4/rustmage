@@ -19,7 +19,12 @@ const RETURNER: CardRules = CardRules {
 const PACK: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherControlledSubtypesDie(&["Bear", "Wolf"]),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Bear", "Wolf"],
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

@@ -1,5 +1,3 @@
-use crate::engine::Zone;
-
 const KEYWORDS: Keywords = Keywords::REACH.union(Keywords::HASTE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -23,8 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 2,
             subject: DepartureSubject::AttachedToSource,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::ReturnEventCardToHand],

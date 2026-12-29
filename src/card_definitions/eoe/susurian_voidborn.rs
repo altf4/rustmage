@@ -1,7 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrControlledPermanentDies(17),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            kinds: 17,
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
+            ..DepartureRule::DIES
+        }),
         targets: one(TargetRule::OPPONENT),
         program: &[
             Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),

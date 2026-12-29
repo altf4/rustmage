@@ -25,12 +25,10 @@ const OBSERVER: CardRules = CardRules {
             program: THRESHOLD,
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: true,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 nontoken: true,
-                subtype: None,
-            },
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: THRESHOLD,
         },
@@ -68,7 +66,10 @@ const AURA: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::AttachedToSource,
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::damage_players(PlayerSet::EventPlayer, 3)],
     }],

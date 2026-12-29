@@ -207,10 +207,8 @@ const ANY_AURA_DEATH: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
-            destinations: &[Zone::Graveyard],
             subject: DepartureSubject::Enchanted { by_you: false },
-            ..DepartureRule::ANY
+            ..DepartureRule::CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::Draw(
@@ -224,10 +222,8 @@ const OWN_AURA_DEATH: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
-            destinations: &[Zone::Graveyard],
             subject: DepartureSubject::Enchanted { by_you: true },
-            ..DepartureRule::ANY
+            ..DepartureRule::CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],

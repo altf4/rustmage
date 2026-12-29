@@ -19,7 +19,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::StaticModifier(BONUS)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherControlledSubtypeDies("Aetherborn"),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Aetherborn"],
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1), Instruction::lose_life(1)],
     }],

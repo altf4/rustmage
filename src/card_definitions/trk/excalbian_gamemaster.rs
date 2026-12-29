@@ -23,7 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SelfOrControlledPermanentDies(1),
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::SelfOrOtherMatching,
+                ..DepartureRule::YOUR_CREATURE_DIES
+            }),
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,

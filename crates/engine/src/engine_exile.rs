@@ -1595,7 +1595,6 @@ impl Game {
         self.remember_opposing_face_down_creatures();
         self.record_creature_entry_history(events);
         self.queue_manifest_deaths(events);
-        self.death_batch_triggers(events, death_sources);
         self.battlefield_departure_batch_triggers(events);
         self.creature_death_turn_callbacks(events);
         self.self_library_graveyard_triggers(events);

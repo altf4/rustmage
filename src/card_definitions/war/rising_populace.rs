@@ -5,8 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: 1 | PLANESWALKER_KIND,
             relation: CastRelation::You,
             subject: DepartureSubject::Other,
-            destinations: &[crate::engine::Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(

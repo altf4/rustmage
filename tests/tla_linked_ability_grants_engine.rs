@@ -26,12 +26,10 @@ const CHOOSER: CardRules = CardRules {
             program: &[Instruction::EXILE_LINKED],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::Any,
-                other: true,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 nontoken: true,
-                subtype: None,
-            },
+                ..DepartureRule::OTHER_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::may(1),

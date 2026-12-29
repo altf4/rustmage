@@ -1,8 +1,6 @@
 //! Battlefield leave observers use the exact pre-event source and recipient.
 use super::*;
-use crate::cards::{
-    DepartureCounters, DepartureFilter, DepartureRule, DepartureSubject, TriggeredAbility,
-};
+use crate::cards::{DepartureCounters, DepartureRule, DepartureSubject, TriggeredAbility};
 use std::sync::Arc;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -29,58 +27,15 @@ fn is_attachment_death_trigger(ability: &TriggeredAbility) -> bool {
     ability.condition.is_granted()
         && matches!(
             ability.condition.event(),
-            TriggerCondition::SelfDies | TriggerCondition::CreatureDies { .. }
+            TriggerCondition::SelfDies | TriggerCondition::BattlefieldDeparture(_)
         )
 }
 
-pub(super) trait CreatureDeath {
-    fn matches_creature_death(self, source: &ObjectView, before: &ObjectView) -> bool;
-}
-
-impl CreatureDeath for TriggerCondition {
-    fn matches_creature_death(self, source: &ObjectView, before: &ObjectView) -> bool {
-        let Self::CreatureDies {
-            relation,
-            other,
-            nontoken,
-            subtype,
-        } = self
-        else {
-            return false;
-        };
-        before.is_creature()
-            && relation.matches(source.controller, before.controller)
-            && (!other || source.reference != before.reference)
-            && (!nontoken || !before.is_token())
-            && subtype.is_none_or(|subtype| before.has_subtype(subtype))
-    }
-}
-
 pub(super) trait DepartureMatch {
-    fn from_legacy(filter: DepartureFilter) -> Self;
     fn matches(self, source: &ObjectView, event: &ZoneChange) -> bool;
 }
 
 impl DepartureMatch for DepartureRule {
-    fn from_legacy(filter: DepartureFilter) -> Self {
-        Self {
-            kinds: filter.kinds,
-            relation: filter.relation,
-            subject: if filter.other {
-                DepartureSubject::Other
-            } else {
-                DepartureSubject::Any
-            },
-            destinations: if filter.graveyard_only {
-                &[Zone::Graveyard]
-            } else {
-                &[]
-            },
-            counters: filter.counters,
-            ..Self::ANY
-        }
-    }
-
     fn matches(self, source: &ObjectView, event: &ZoneChange) -> bool {
         if !self.destinations.is_empty() && !self.destinations.contains(&event.destination) {
             return false;
@@ -102,14 +57,12 @@ impl DepartureMatch for DepartureRule {
         {
             return true;
         }
-        let related = match self.relation {
-            CastRelation::You => source.controller == before.controller,
-            CastRelation::Opponent => source.controller != before.controller,
-            CastRelation::Any => true,
-        };
         let subject_matches = match self.subject {
             DepartureSubject::Any | DepartureSubject::SelfOrOtherMatching => true,
             DepartureSubject::Other => source.reference != before.reference,
+            DepartureSubject::OtherOrSourceKinds(kinds) => {
+                source.reference != before.reference || before.kinds & kinds != 0
+            }
             DepartureSubject::EnchantedOrEquipped { other } => {
                 before.enchanted_or_equipped && (!other || source.reference != before.reference)
             }
@@ -134,16 +87,24 @@ impl DepartureMatch for DepartureRule {
             DepartureSubject::OwnedBySourceController => source.controller == before.owner,
             DepartureSubject::SelfOnly => source.reference == before.reference,
         };
-        related
+        self.relation.matches(source.controller, before.controller)
             && subject_matches
             && before.keywords.contains(self.keywords)
             && (!self.nontoken || !before.is_token())
             && (!self.modified || before.modified)
             && (self.kinds == 0 || before.kinds & self.kinds != 0)
             && before.kinds & self.excluded_kinds == 0
+            && before.kinds & self.required_kinds == self.required_kinds
+            && (!self.legendary || before.is_legendary())
+            && (!self.multicolored || before.colors.count_ones() >= 2)
             && self
-                .subtype
-                .is_none_or(|subtype| before.has_subtype(subtype))
+                .attacking
+                .is_none_or(|attacking| attacking == before.attacking)
+            && (self.subtypes.is_empty()
+                || self
+                    .subtypes
+                    .iter()
+                    .any(|subtype| before.has_subtype(subtype)))
             && self
                 .minimum_power
                 .is_none_or(|power| before.is_creature() && before.power >= i128::from(power))
@@ -156,7 +117,7 @@ pub(super) struct DepartureObservers {
     suppress_creature_deaths: bool,
     sources: Vec<DepartureObserver>,
     general_sources: Vec<usize>,
-    attachment_sources: Vec<Option<(ObjectRef, Vec<usize>)>>,
+    exact_sources: Vec<Option<(ObjectRef, Vec<usize>)>>,
     equipped_creatures: Vec<(ObjectRef, Vec<ObjectRef>)>,
     aura_counts: std::collections::BTreeMap<ObjectRef, [u32; 2]>,
 }
@@ -176,8 +137,8 @@ impl ZoneChange {
 impl DepartureObservers {
     fn for_departure(&self, object: ObjectRef) -> impl Iterator<Item = &DepartureObserver> {
         let mut general = self.general_sources.iter().peekable();
-        let mut attachments = self
-            .attachment_sources
+        let mut exact = self
+            .exact_sources
             .get(object.card as usize)
             .and_then(Option::as_ref)
             .filter(|(host, _)| *host == object)
@@ -186,9 +147,9 @@ impl DepartureObservers {
             .peekable();
         // Merge the two subsequences in the original death-source order.
         std::iter::from_fn(move || {
-            let index = match (general.peek(), attachments.peek()) {
+            let index = match (general.peek(), exact.peek()) {
                 (Some(a), Some(b)) if a < b => general.next(),
-                (_, Some(_)) => attachments.next(),
+                (_, Some(_)) => exact.next(),
                 _ => general.next(),
             }?;
             Some(&self.sources[*index])
@@ -254,7 +215,7 @@ impl Game {
         let mut greatest_power = None;
         let query = std::cell::OnceCell::new();
         let mut general_sources = Vec::new();
-        let mut attachment_sources = Vec::new();
+        let mut exact_sources = Vec::new();
         let mut next_source = 0;
         let sources: Vec<_> = self
             .state
@@ -263,8 +224,21 @@ impl Game {
             .copied()
             .filter_map(|id| {
                 let object = &self.state.objects[id as usize];
-                if object.zone != Zone::Battlefield {
-                    return None;
+                // Emblems and explicit graveyard observers use the same pre-event
+                // world as the permanents whose departures they see.
+                match object.zone {
+                    Zone::Battlefield => {}
+                    Zone::Command if object.card.is_emblem() => {}
+                    Zone::Graveyard
+                        if self.has_trigger(id, |ability| {
+                            ability.condition.origin() == Some(TargetZone::Graveyard)
+                                && matches!(
+                                    ability.condition.event(),
+                                    TriggerCondition::BattlefieldDeparture(_)
+                                        | TriggerCondition::BattlefieldDepartureBatch(_)
+                                )
+                        }) => {}
+                    _ => return None,
                 }
                 let chosen_creature = if self.has_trigger(id, |ability| {
                     ability.condition.event() == TriggerCondition::ChosenCreatureLeaves
@@ -311,46 +285,74 @@ impl Game {
                         .triggers()
                         .iter()
                         .any(is_attachment_death_trigger);
-                let observes_granted_creature_deaths = self.has_trigger(id, |ability| {
+                let observes_granted_departures = self.has_trigger(id, |ability| {
                     ability.condition.is_granted()
                         && matches!(
                             ability.condition.event(),
-                            TriggerCondition::CreatureDies { .. }
+                            TriggerCondition::BattlefieldDeparture(_)
                         )
                 });
                 let general = has_attachment_grant
-                    || observes_granted_creature_deaths
+                    || observes_granted_departures
                     || chosen_creature.is_some()
                     || observes_greatest_power
-                    || self.has_trigger(id, |ability| {
-                        matches!(
-                            ability.condition.event(),
-                            TriggerCondition::CreatureBlockingSourceDies
-                                | TriggerCondition::PermanentLeaves(_)
-                                | TriggerCondition::BattlefieldDeparture(_)
-                                | TriggerCondition::BattlefieldDepartureBatch(_)
-                                | TriggerCondition::SelfOrControlledPermanentDies(_)
-                                | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
-                        )
+                    || self.has_trigger(id, |ability| match ability.condition.event() {
+                        TriggerCondition::BattlefieldDeparture(rule) => !matches!(
+                            rule.subject,
+                            DepartureSubject::SelfOnly
+                                | DepartureSubject::AttachedToSource
+                                | DepartureSubject::HistoricAttachedToSource
+                        ),
+                        TriggerCondition::CreatureBlockingSourceDies
+                        | TriggerCondition::BattlefieldDepartureBatch(_)
+                        | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies => true,
+                        _ => false,
                     });
                 if general {
                     general_sources.push(next_source);
                 } else {
+                    // A source can watch both itself and its host. Keep the
+                    // original source order in each exact object's subsequence.
+                    let watches_self = self.has_trigger(id, |ability| {
+                        matches!(
+                            ability.condition.event(),
+                            TriggerCondition::BattlefieldDeparture(DepartureRule {
+                                subject: DepartureSubject::SelfOnly,
+                                ..
+                            })
+                        )
+                    });
                     let host = object.attached_to.filter(|host| {
-                        self.on_battlefield(host.card) && self.object_ref(host.card) == *host
-                    })?;
-                    if !self.has_trigger(id, |ability| {
-                        ability.condition.event()
-                            == TriggerCondition::SelfBecomesUnattachedFromPermanent
-                    }) {
+                        self.on_battlefield(host.card)
+                            && self.object_ref(host.card) == *host
+                            && self.has_trigger(id, |ability| {
+                                matches!(
+                                    ability.condition.event(),
+                                    TriggerCondition::SelfBecomesUnattachedFromPermanent
+                                        | TriggerCondition::BattlefieldDeparture(DepartureRule {
+                                            subject: DepartureSubject::AttachedToSource
+                                                | DepartureSubject::HistoricAttachedToSource,
+                                            ..
+                                        })
+                                )
+                            })
+                    });
+                    if !watches_self && host.is_none() {
                         return None;
                     }
-                    if attachment_sources.is_empty() {
-                        attachment_sources = legality_work::table(None, self.state.objects.len());
+                    if exact_sources.is_empty() {
+                        exact_sources = legality_work::table(None, self.state.objects.len());
                     }
-                    let (_, entries) = attachment_sources[host.card as usize]
-                        .get_or_insert_with(|| (host, Vec::new()));
-                    entries.push(next_source);
+                    for reference in host
+                        .into_iter()
+                        .chain(watches_self.then(|| self.object_ref(id)))
+                    {
+                        let (_, entries) = exact_sources[reference.card as usize]
+                            .get_or_insert_with(|| (reference, Vec::new()));
+                        if entries.last() != Some(&next_source) {
+                            entries.push(next_source);
+                        }
+                    }
                 }
                 next_source += 1;
                 Some({
@@ -393,7 +395,7 @@ impl Game {
                     } else {
                         Vec::new()
                     };
-                    if observes_granted_creature_deaths {
+                    if observes_granted_departures {
                         let world = query.get_or_init(|| self.characteristic_query());
                         let context = AttachmentTriggerView {
                             grantor: source.reference,
@@ -414,7 +416,7 @@ impl Game {
                                     (condition.is_granted()
                                         && matches!(
                                             condition.event(),
-                                            TriggerCondition::CreatureDies { .. }
+                                            TriggerCondition::BattlefieldDeparture(_)
                                         ))
                                     .then(|| (slot, source.clone(), grant))
                                 }),
@@ -479,7 +481,7 @@ impl Game {
             suppress_creature_deaths,
             sources,
             general_sources,
-            attachment_sources,
+            exact_sources,
             equipped_creatures,
             aura_counts,
         }))
@@ -514,7 +516,10 @@ impl Game {
                     let ability = &grant.granting_card.triggers()[*index];
                     let matches = match ability.condition.event() {
                         TriggerCondition::SelfDies => recipient.reference == before.reference,
-                        condition => condition.matches_creature_death(recipient, before),
+                        TriggerCondition::BattlefieldDeparture(rule) => {
+                            rule.matches(recipient, event)
+                        }
+                        _ => false,
                     };
                     if matches
                         && self.queue_zone_trigger_from(
@@ -548,9 +553,6 @@ impl Game {
                     continue;
                 }
                 let matched = match ability.condition.event() {
-                    TriggerCondition::PermanentLeaves(filter) => {
-                        DepartureRule::from_legacy(filter).matches(source, event)
-                    }
                     TriggerCondition::BattlefieldDeparture(rule) => rule.matches(source, event),
                     TriggerCondition::CreatureBlockingSourceDies => {
                         event.is_creature_death() && observer.blockers.contains(&before.reference)
@@ -560,12 +562,6 @@ impl Game {
                             && before.controller != source.controller
                             && before.is_creature()
                             && Some(before.power) == observer.greatest_opposing_power
-                    }
-                    TriggerCondition::SelfOrControlledPermanentDies(kinds) => {
-                        event.destination == Zone::Graveyard
-                            && (source.reference == before.reference
-                                || (source.controller == before.controller
-                                    && before.kinds & kinds != 0))
                     }
                     TriggerCondition::ChosenCreatureLeaves => {
                         observer.chosen_creature == Some(before.reference)
@@ -619,10 +615,32 @@ impl Game {
                         continue;
                     }
                     let mut includes_death = first.is_creature_death();
+                    let total_power = ability.program.iter().any(|instruction| {
+                        matches!(
+                            instruction,
+                            Instruction::CreateSizedTokenFromDeathBatchPower { .. }
+                        )
+                    });
+                    let mut power = if total_power && first.before.is_creature() {
+                        first.before.power
+                    } else {
+                        0
+                    };
                     let packet = self.state.pending_trigger_mut();
-                    for event in matching {
+                    packet.refer_zone_events(matching.inspect(|event| {
                         includes_death |= event.is_creature_death();
-                        packet.refer_zone_event(event);
+                        if total_power && event.before.is_creature() {
+                            power = power
+                                .checked_add(event.before.power)
+                                .capacity("death batch power exhausted");
+                        }
+                    }));
+                    if total_power {
+                        packet
+                            .event_object
+                            .as_mut()
+                            .or_rollback("batch death receipt")
+                            .facts = EventObjectFacts::DeathBatchPower(power);
                     }
                     if includes_death && !first.is_creature_death() {
                         self.add_event_trigger_multiplicity(

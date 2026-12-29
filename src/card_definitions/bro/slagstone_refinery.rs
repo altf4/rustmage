@@ -2,14 +2,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            subject: DepartureSubject::SelfOrOtherMatching,
-            relation: CastRelation::You,
             kinds: 16,
-            nontoken: true,
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
             destinations: &[
                 rustmage_core::engine::Zone::Graveyard,
                 rustmage_core::engine::Zone::Exile,
             ],
+            nontoken: true,
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,

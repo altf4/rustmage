@@ -27,12 +27,7 @@ const BLADE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const CREATURE_DEATH: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::CreatureDies {
-        relation: CastRelation::Any,
-        other: false,
-        nontoken: false,
-        subtype: None,
-    },
+    condition: TriggerCondition::BattlefieldDeparture(DepartureRule::CREATURE_DIES),
     targets: TargetPlan::NONE,
     program: &[Instruction::gain_life(1)],
 };
@@ -180,11 +175,10 @@ const DEATH_OR_ARRIVAL: CardRules = CardRules {
         BEARER.triggers[1],
         BEARER.triggers[2],
         TriggeredAbility {
-            condition: TriggerCondition::PermanentDiesBatch {
+            condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
                 kinds: 1 | 16,
-                relation: CastRelation::Any,
-                other: false,
-            },
+                ..DepartureRule::DIES
+            }),
             ..CREATURE_DEATH
         },
         TriggeredAbility {

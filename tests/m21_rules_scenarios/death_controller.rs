@@ -5,12 +5,10 @@ use rustmage_core::{cards::*, engine::*};
 const DRAIN_ON_OPPONENT_CREATURE_DEATH: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             relation: CastRelation::Opponent,
-            other: false,
-            nontoken: false,
-            subtype: None,
-        },
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::LoseLife(
             PlayerSet::EventPlayer,

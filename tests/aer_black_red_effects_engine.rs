@@ -12,8 +12,7 @@ const ARTIFACT_RETURN: CardRules = CardRules {
             kinds: 16,
             subject: DepartureSubject::OwnedBySourceController,
             nontoken: true,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[
@@ -358,8 +357,7 @@ const TRAWLER: CardRules = CardRules {
             kinds: 16,
             relation: CastRelation::You,
             subject: DepartureSubject::SelfOrOtherMatching,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
             base: &TargetRule::in_your_graveyard(16),

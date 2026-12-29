@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )])],
         },
         TriggeredAbility {
-            condition: TriggerCondition::ControlledLegendaryCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                legendary: true,
+                ..DepartureRule::YOUR_CREATURE_DIES
+            }),
             targets: one(TargetRule::OPPONENT),
             program: &[Instruction::Damage(AmountValue::DeathEventPower)],
         },

@@ -7,9 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::damage(3)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDiesBatch {
-                filter: CreatureFilter::ANY,
-            },
+            condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule::CREATURE_DIES),
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),

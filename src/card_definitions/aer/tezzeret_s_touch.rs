@@ -1,6 +1,4 @@
 // Typed rules from the pinned Oracle and XMage sources.
-use crate::engine::Zone;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(object(16))),
     aura: Some(AuraSpec {
@@ -24,8 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 16,
             subject: DepartureSubject::AttachedToSource,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::ReturnEventCardToHand],

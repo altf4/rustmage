@@ -2738,9 +2738,9 @@ fn source_world_completion_discard_batches_keep_each_explicit_old_card_and_publi
 #[test]
 fn source_world_completion_simultaneous_deaths_refer_to_all_matching_old_and_public_result_objects()
 {
-    const OBS: CardRules = event_observer(&[event_trigger(TriggerCondition::CreatureDiesBatch {
-        filter: CreatureFilter::OTHER_YOURS,
-    })]);
+    const OBS: CardRules = event_observer(&[event_trigger(
+        TriggerCondition::BattlefieldDepartureBatch(DepartureRule::YOUR_OTHER_CREATURE_DIES),
+    )]);
     let _scope = fixture_rules::activate(&[(card("Opt"), &NWF), (card("Bear Cub"), &OBS)]);
     let p = Player::P0;
     let mut g = scenario(p);

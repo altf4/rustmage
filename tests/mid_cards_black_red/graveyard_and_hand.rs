@@ -285,6 +285,36 @@ fn foul_play_checks_power_and_investigates_after_legal_destruction() {
 }
 
 #[test]
+fn morbid_opportunist_records_a_whole_death_batch_in_linear_work() {
+    let player = Player::P0;
+    for width in [32, 128] {
+        let mut game = scenario(player);
+        put(&mut game, player, "Morbid Opportunist", Zone::Battlefield);
+        let cards: Vec<_> = (0..width)
+            .map(|_| put(&mut game, player.other(), "Bear Cub", Zone::Battlefield))
+            .collect();
+        let before = game.death_trigger_sources();
+        let events = game.move_objects_raw(&cards, Zone::Graveyard);
+        Game::take_membership_work();
+        game.finish_zone_events(&events, &before);
+        let (inserts, _) = Game::take_membership_work();
+        assert_eq!(game.state.pending_triggers.len(), 1);
+        let trigger = game.state.pending_triggers.last().unwrap();
+        let objects = trigger.event_object.as_ref().unwrap();
+        assert_eq!(objects.object, events[0].before.reference);
+        // Both exact public incarnations survive on the one trigger.
+        assert_eq!(
+            objects.semantic_objects.as_ref().unwrap().len(),
+            2 * width - 1
+        );
+        assert!(
+            inserts <= width * 16,
+            "{inserts} membership inserts for {width} deaths"
+        );
+    }
+}
+
+#[test]
 fn ghoulish_procession_and_opportunist_handle_simultaneous_deaths_once_per_turn() {
     let p = Player::P1;
     let mut g = scenario(p);

@@ -23,7 +23,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::YourTurn,
-                event: &TriggerCondition::ControlledPermanentWithSubtypeDies("Mutant"),
+                event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
+                    subtypes: &["Mutant"],
+                    relation: CastRelation::You,
+                    ..DepartureRule::DIES
+                }),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::Draw(

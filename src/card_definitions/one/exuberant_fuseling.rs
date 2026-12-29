@@ -27,11 +27,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: OIL,
         },
         TriggeredAbility {
-            condition: TriggerCondition::PermanentToGraveyard {
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 kinds: 1 | 16,
                 relation: CastRelation::You,
-                exclude_source_kinds: 1 | 16,
-            },
+                subject: DepartureSubject::Other,
+                ..DepartureRule::DIES
+            }),
             targets: TargetPlan::NONE,
             program: OIL,
         },

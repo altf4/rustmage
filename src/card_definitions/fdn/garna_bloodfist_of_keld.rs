@@ -5,18 +5,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     // Only one packet exists per death; no extra death facts live in game state.
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDiesAttackState {
-                filter: CreatureFilter::OTHER_YOURS,
-                attacking: true,
-            },
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                attacking: Some(true),
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDiesAttackState {
-                filter: CreatureFilter::OTHER_YOURS,
-                attacking: false,
-            },
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                attacking: Some(false),
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         },

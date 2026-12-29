@@ -13,9 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::OtherControlledPermanentWithSubtypeDies {
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 subtypes: &["Zombie"],
-            },
+                relation: CastRelation::You,
+                subject: DepartureSubject::Other,
+                ..DepartureRule::DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::LoseLife(
                 PlayerSet::Opponent,

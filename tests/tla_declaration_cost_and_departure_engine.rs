@@ -18,13 +18,9 @@ const DEATH: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
             excluded_kinds: 2,
-            relation: CastRelation::You,
-            subject: DepartureSubject::Other,
-            destinations: &[Zone::Graveyard],
             counters: DepartureCounters::Any,
-            ..DepartureRule::ANY
+            ..DepartureRule::YOUR_OTHER_CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::PutEventCounters {
@@ -245,7 +241,10 @@ fn an_attached_creature_death_can_mill_its_exact_predeparture_power() {
     const AURA: CardRules = CardRules {
         effect: Effect::Permanent,
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::AttachedToSource,
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::Mill(
                 PlayerSet::Controller,

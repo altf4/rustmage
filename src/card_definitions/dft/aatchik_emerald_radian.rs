@@ -22,12 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: true,
-                nontoken: false,
-                subtype: Some("Insect"),
-            },
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subtypes: &["Insect"],
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),

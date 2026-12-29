@@ -6,7 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
     keywords: Keywords::REACH.union(Keywords::LIFELINK),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies("Hydra"),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Hydra"],
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
+            nontoken: true,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokenBatch(&[
             TokenGroupView {

@@ -1,6 +1,4 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-use crate::engine::Zone;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING,
@@ -15,12 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                kinds: 1,
-                relation: CastRelation::You,
-                subject: DepartureSubject::Other,
-                destinations: &[Zone::Graveyard],
                 counters: DepartureCounters::Any,
-                ..DepartureRule::ANY
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
             }),
             targets: TargetPlan::NONE,
             program: &[Instruction::PutEventCounters {

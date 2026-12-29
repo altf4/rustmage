@@ -12,10 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDiesWithCounter {
-                relation: CastRelation::You,
-                kind: CounterKind::Impostor,
-            },
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                counters: DepartureCounters::Kind(CounterKind::Impostor),
+                ..DepartureRule::YOUR_CREATURE_DIES
+            }),
             targets: TargetPlan::up_to(
                 1,
                 TargetRule::OtherThanEventObject {

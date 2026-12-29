@@ -3,12 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::HASTE,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             relation: CastRelation::Opponent,
-            other: false,
-            nontoken: false,
-            subtype: None,
-        },
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(
             Subject::Source,

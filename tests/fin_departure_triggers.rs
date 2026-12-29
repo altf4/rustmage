@@ -9,11 +9,14 @@ use rustmage_core::engine::*;
 const BATCH_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::PermanentDiesBatch {
-            kinds: 1 | 16,
-            relation: CastRelation::You,
-            other: true,
-        }),
+        condition: TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
+            DepartureRule {
+                kinds: 1 | 16,
+                relation: CastRelation::You,
+                subject: DepartureSubject::Other,
+                ..DepartureRule::DIES
+            },
+        )),
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
     }],
@@ -24,7 +27,11 @@ const MUTANT_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::YourTurn,
-            event: &TriggerCondition::ControlledPermanentWithSubtypeDies("Mutant"),
+            event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subtypes: &["Mutant"],
+                relation: CastRelation::You,
+                ..DepartureRule::DIES
+            }),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::Draw(
@@ -37,7 +44,13 @@ const MUTANT_OBSERVER: CardRules = CardRules {
 const SELF_OR_GOBLIN: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies("Goblin"),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Goblin"],
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
+            nontoken: true,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],
@@ -62,11 +75,10 @@ const EXCLUSION_SWEEP: CardRules = CardRules {
 const EXCLUSION_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentDiesBatch {
+        condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
             kinds: 1 | 32,
-            relation: CastRelation::Any,
-            other: false,
-        },
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],
@@ -599,12 +611,10 @@ fn scaled_death_counters_read_each_opposing_creatures_actual_pre_departure_power
     const OBSERVER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 relation: CastRelation::Opponent,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::PutCounters {
                 subject: Subject::Source,

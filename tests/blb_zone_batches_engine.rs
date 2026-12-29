@@ -32,8 +32,7 @@ const GRAVEYARD_COHORT_OBSERVER: CardRules = CardRules {
         condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
             kinds: 1 | 16,
             relation: CastRelation::You,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],

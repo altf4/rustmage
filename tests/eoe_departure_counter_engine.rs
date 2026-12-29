@@ -10,12 +10,9 @@ const MARKED_NONTOKEN_DEATHS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
-            relation: CastRelation::You,
-            destinations: &[Zone::Graveyard],
             nontoken: true,
             counters: DepartureCounters::Kind(CounterKind::PlusOne),
-            ..DepartureRule::ANY
+            ..DepartureRule::YOUR_CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card::from_catalogue_id(5241), 1)],

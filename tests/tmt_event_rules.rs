@@ -71,12 +71,9 @@ const LAND_BONUS: CardRules = CardRules {
 const WATCH_DEPARTURE: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentLeaves(DepartureFilter {
-            kinds: 1,
-            relation: CastRelation::You,
-            other: true,
-            graveyard_only: true,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             counters: DepartureCounters::Any,
+            ..DepartureRule::YOUR_OTHER_CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::GainLife(

@@ -14,12 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: Some(4),
                 maximum: None,
             },
-            event: &TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: false,
+            event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
                 nontoken: true,
-                subtype: None,
-            },
+                ..DepartureRule::YOUR_CREATURE_DIES
+            }),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tapped_tokens(Card(5258), 1)],

@@ -3,11 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::LIFELINK,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Cleric"],
             relation: CastRelation::You,
-            subtype: Some("Cleric"),
             subject: DepartureSubject::SelfOrOtherMatching,
-            destinations: &[crate::engine::Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: one(TargetRule::Filtered {
             base: &TargetRule::Filtered {

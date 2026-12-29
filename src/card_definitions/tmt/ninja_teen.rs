@@ -2,12 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentLeaves(DepartureFilter {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 1,
             relation: CastRelation::You,
-            other: false,
-            graveyard_only: false,
-            counters: DepartureCounters::Unrestricted,
+            ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::LoseLife(
