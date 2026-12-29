@@ -3,14 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
         targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::CreateCopyTokenWithExceptions {
-            subject: Subject::Targets,
-            amount: 1,
-            exceptions: crate::engine::CopyExceptions {
+        program: &[Instruction::copy_tokens_with(
+            Subject::Targets,
+            1,
+            crate::engine::CopyExceptions {
                 reflection: true,
                 ..crate::engine::CopyExceptions::NONE
             },
-        }],
+        )],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

@@ -103,22 +103,17 @@ pub(super) fn condition_refers_to_attachment(condition: TriggerCondition) -> boo
         })
 }
 fn attached_instruction(instruction: &Instruction) -> bool {
+    if instruction.copies_subject(Subject::Attached) {
+        return true;
+    }
     match instruction {
-        Instruction::CreateNonlegendaryCopyTokens { subject, .. }
-        | Instruction::CreateCopyTokenForPlayer { subject, .. }
-        | Instruction::Prepare { subject }
+        Instruction::Prepare { subject }
         | Instruction::Unprepare { subject }
         | Instruction::ChooseGrantKeywords { subject, .. }
-        | Instruction::CreateCopyToken { subject, .. }
-        | Instruction::CreateTappedCopyToken { subject, .. }
-        | Instruction::CreateCopyTokensScaled { subject, .. }
         | Instruction::Suspect { subject }
         | Instruction::Unsuspect { subject }
         | Instruction::IfSubjectSuspected { subject, .. }
         | Instruction::CreateRole { subject, .. }
-        | Instruction::CreateCopyTokenWithExceptions { subject, .. }
-        | Instruction::CreateCopyTokenUntilNextEndStep { subject, .. }
-        | Instruction::CreateCounteredCopyToken { subject, .. }
         | Instruction::IfSubject { subject, .. }
         | Instruction::IfSubjectSubtype { subject, .. }
         | Instruction::IfSubjectColor { subject, .. }

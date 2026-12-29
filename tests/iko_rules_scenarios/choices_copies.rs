@@ -6,10 +6,7 @@ use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::engine::temporary_copy::CopyDeadline;
 use rustmage_core::{cards::*, engine::*};
 
-const COPY: Instruction = Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-};
+const COPY: Instruction = Instruction::copy_tokens(Subject::Targets, 1);
 const PERMANENT: TargetPlan = one(TargetRule::permanent(0, TargetRelation::Any));
 const ORDINARY: CardRules = CardRules {
     effect: Effect::Spell(PERMANENT, &[COPY]),
@@ -72,6 +69,66 @@ fn copy_again(g: &mut Game, p: Player, target: CardId) {
     let spell = put(g, p, "Opt", Zone::Hand);
     cast(g, spell, Some(Target::Card(target)));
     resolve(g);
+}
+
+#[test]
+fn echocasting_gives_the_targeted_player_the_chosen_copy_exceptions() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let original = put(&mut g, p, "The Notary Hobbits", Zone::Hand);
+    let foreign = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    cast(&mut g, original, None);
+    resolve(&mut g);
+    if matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut g, |act| matches!(act, Action::PutTrigger { .. }));
+    }
+    settle(&mut g);
+    let pair = tokens(&g, p);
+    assert_eq!(pair.len(), 2);
+    assert!(pair.iter().all(|t| t.controller == p && !t.is_legendary()));
+    let spell = put(&mut g, p, "Echocasting Symposium", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: spell });
+    branch(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(foreign),
+        },
+    );
+    for (target, legendary) in [(original, true), (pair[0].id, false)] {
+        let mut world = g.clone();
+        branch(
+            &mut world,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        if world.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut world, Action::FinishTargets);
+        }
+        pay(&mut world);
+        let mut lost = world.clone();
+        lost.move_object(target, Zone::Exile);
+        settle(&mut lost);
+        assert!(tokens(&lost, p).iter().all(|t| t.controller == p));
+        assert_eq!(lost.object_view(spell).zone, Zone::Exile);
+        act(&mut world, Action::Pass);
+        branch(&mut world, Action::Pass);
+        settle(&mut world);
+        let copies = tokens(&world, p);
+        assert_eq!(copies.len(), 3);
+        let received = copies.iter().find(|t| t.controller == p.other()).unwrap();
+        assert_eq!(received.owner, p.other());
+        assert_eq!(received.name, "The Notary Hobbits");
+        assert_eq!(received.is_legendary(), legendary);
+        assert_eq!(world.object_view(spell).zone, Zone::Exile);
+        assert_eq!(world.observe(p).paradigms.len(), 1);
+    }
 }
 
 #[test]

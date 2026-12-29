@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::CreateCopyToken {
-                    subject: Subject::Targets,
-                    amount: 1,
-                },
+                Instruction::copy_tokens(Subject::Targets, 1),
                 Instruction::SelectGroup(1),
                 Instruction::CreateTokens {
                     players: PlayerSet::Targeted,
@@ -37,10 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::CreateCopyToken {
-                    subject: Subject::Targets,
-                    amount: 1,
-                },
+                Instruction::copy_tokens(Subject::Targets, 1),
                 Instruction::SelectGroup(1),
                 Instruction::grow(Subject::Targets, 3, 3),
             ],
@@ -57,10 +51,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::CreateCopyToken {
-                    subject: Subject::Targets,
-                    amount: 1,
-                },
+                Instruction::copy_tokens(Subject::Targets, 1),
                 Instruction::SelectGroup(1),
                 Instruction::Fight {
                     source: 1,

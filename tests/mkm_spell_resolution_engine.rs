@@ -29,10 +29,7 @@ const FORK: Instruction = Instruction::CopyTargetSpell {
     retarget: true,
     exceptions: CopyExceptions::NONE,
 };
-const CREATURE_COPY: Instruction = Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-};
+const CREATURE_COPY: Instruction = Instruction::copy_tokens(Subject::Targets, 1);
 const GRAVEYARD_MODES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {

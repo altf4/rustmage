@@ -12,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::battlefield(
         ActivationCost::TAP,
         one(NEW_TOKEN_YOU_CONTROL),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 1,

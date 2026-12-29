@@ -3,10 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfNontokenEnters,
-        &[Instruction::CreateNonlegendaryCopyTokens {
-            subject: Subject::Source,
-            amount: 2,
-        }],
+        &[Instruction::copy_tokens_with(
+            Subject::Source,
+            2,
+            CopyExceptions {
+                remove_legendary: true,
+                ..CopyExceptions::NONE
+            },
+        )],
     )],
     activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
         ManaProduction::CountSubtype {

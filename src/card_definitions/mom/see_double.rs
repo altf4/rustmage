@@ -3,10 +3,7 @@ const COPY_SPELL: Instruction = Instruction::CopyTargetSpell {
     retarget: true,
     exceptions: CopyExceptions::NONE,
 };
-const COPY_CREATURE: Instruction = Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-};
+const COPY_CREATURE: Instruction = Instruction::copy_tokens(Subject::Targets, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

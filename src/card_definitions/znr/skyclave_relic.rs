@@ -7,9 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfKicked,
-        &[Instruction::CreateTappedCopyToken {
+        &[Instruction::CreateCopyToken {
+            players: PlayerSet::Controller,
             subject: Subject::Source,
-            amount: 2,
+            amount: AmountValue::Fixed(2),
+            tapped: true,
+            exceptions: CopyExceptions::NONE,
         }],
     )],
     activated: &[ActivatedAbility::TAP_ANY_COLOR],

@@ -24,10 +24,7 @@ const COPY: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::CreateCopyToken {
-                subject: Subject::Source,
-                amount: 1,
-            },
+            Instruction::copy_tokens(Subject::Source, 1),
         ],
     }],
     ..CardRules::EMPTY

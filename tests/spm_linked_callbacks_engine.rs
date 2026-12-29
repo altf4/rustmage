@@ -287,10 +287,14 @@ const IMPOSTOR: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateNonlegendaryCopyTokens {
-            subject: Subject::Entering,
-            amount: 1,
-        }],
+        program: &[Instruction::copy_tokens_with(
+            Subject::Entering,
+            1,
+            CopyExceptions {
+                remove_legendary: true,
+                ..CopyExceptions::NONE
+            },
+        )],
     }],
     ..CardRules::EMPTY
 };

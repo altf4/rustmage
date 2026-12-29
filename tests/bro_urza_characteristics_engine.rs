@@ -16,16 +16,16 @@ const DISCOUNT: CardRules = CardRules {
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::your_permanent(16)),
-        &[Instruction::CreateCopyTokenWithExceptions {
-            subject: Subject::Targets,
-            amount: 1,
-            exceptions: CopyExceptions {
+        &[Instruction::copy_tokens_with(
+            Subject::Targets,
+            1,
+            CopyExceptions {
                 add_card_types: 1,
                 add_soldier_subtype: true,
                 base: Some((1, 1)),
                 ..CopyExceptions::NONE
             },
-        }],
+        )],
     ),
     ..CardRules::EMPTY
 };

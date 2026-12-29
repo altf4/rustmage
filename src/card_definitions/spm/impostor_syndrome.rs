@@ -13,10 +13,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         },
-        &[Instruction::CreateNonlegendaryCopyTokens {
-            subject: Subject::Entering,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens_with(
+            Subject::Entering,
+            1,
+            CopyExceptions {
+                remove_legendary: true,
+                ..CopyExceptions::NONE
+            },
+        )],
     )],
     ..CardRules::EMPTY
 };

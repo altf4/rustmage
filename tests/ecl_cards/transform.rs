@@ -28,10 +28,7 @@ const CREATE_INCUBATORS: authored::CardRules = authored::CardRules {
 const COPY_INCUBATOR_TEST: authored::CardRules = authored::CardRules {
     effect: Effect::Spell(
         authored::one(authored::object(16)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..authored::CardRules::EMPTY
 };

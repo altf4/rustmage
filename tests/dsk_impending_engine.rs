@@ -85,11 +85,7 @@ const HELPER: CardRules = CardRules {
             ..EDIT_PERMANENT
         },
         ActivatedAbility {
-            program: &[Instruction::CreateCopyTokenWithExceptions {
-                subject: Subject::Targets,
-                amount: 1,
-                exceptions: CopyExceptions::NONE,
-            }],
+            program: &[Instruction::copy_tokens(Subject::Targets, 1)],
             ..EDIT_PERMANENT
         },
         ActivatedAbility {

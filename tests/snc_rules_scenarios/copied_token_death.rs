@@ -38,13 +38,7 @@ const CREATOR: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const ORDINARY_COPY: CardRules = CardRules {
-    effect: Effect::Spell(
-        TARGET,
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
-    ),
+    effect: Effect::Spell(TARGET, &[Instruction::copy_tokens(Subject::Targets, 1)]),
     ..CardRules::EMPTY
 };
 const DOUBLE: ReplacementSpec = ReplacementSpec::DoubleTokens { effects_only: true };

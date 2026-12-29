@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::at_least(StatValue::PermanentsSacrificedThisTurn, 1),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        &[Instruction::CreateCopyTokenWithExceptions {
-            subject: Subject::Source,
-            amount: 1,
-            exceptions: CopyExceptions::NONE,
-        }],
+        &[Instruction::copy_tokens(Subject::Source, 1)],
     )],
     activated: &[ActivatedAbility::crew::<1>()],
     static_groups: &[StaticAbilityGroup {

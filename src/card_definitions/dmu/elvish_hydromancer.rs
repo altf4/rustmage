@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
         targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        program: &[Instruction::copy_tokens(Subject::Targets, 1)],
     }],
     extras: &CardExtras {
         kicker_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Blue])),

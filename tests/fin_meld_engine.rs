@@ -59,10 +59,7 @@ const fn one_creature(program: &'static [Instruction]) -> CardRules {
     }
 }
 
-const COPY: CardRules = one_creature(&[Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-}]);
+const COPY: CardRules = one_creature(&[Instruction::copy_tokens(Subject::Targets, 1)]);
 const DESTROY: CardRules = one_creature(&[Instruction::DESTROY]);
 const TOP: CardRules = one_creature(&[Instruction::TopLibrary]);
 

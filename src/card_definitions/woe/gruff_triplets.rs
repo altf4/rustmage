@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::SelfNontokenEnters,
-            &[Instruction::CreateCopyToken {
-                subject: Subject::Source,
-                amount: 2,
-            }],
+            &[Instruction::copy_tokens(Subject::Source, 2)],
         ),
         TriggeredAbility::dies(&[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::YOUR_CREATURES,

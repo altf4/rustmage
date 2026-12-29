@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 nonlegendary: false,
             },
             Instruction::Skip(1),
-            Instruction::CreateCopyToken {
-                subject: Subject::Targets,
-                amount: 1,
-            },
+            Instruction::copy_tokens(Subject::Targets, 1),
         ],
     ),
     triggers: &[TriggeredAbility {

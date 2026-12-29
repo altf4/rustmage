@@ -229,6 +229,49 @@ fn adagia_enters_tapped_and_copies_a_controlled_artifact_with_a_legendary_except
     assert!(copy.is_legendary() && copy.has_subtype("Equipment"));
     assert_eq!(copy.counters.get(CounterKind::Charge), 0);
     assert!(!game.object_view(target).is_legendary());
+
+    // Copy the same token twice. The cast trigger removes legendary, but the
+    // spell keeps the Planet's exception and forces a legend choice.
+    put(&mut game, player, "Vesuvan Duplimancy", Zone::Battlefield);
+    let spell = put(&mut game, player, "Relm's Sketching", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(copy.id)));
+    order_trigger(&mut game);
+    passes(&mut game);
+    let ordinary = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .find(|o| {
+            o.zone == Zone::Battlefield
+                && o.is_token()
+                && o.name == "Swiftfoot Boots"
+                && !o.is_legendary()
+        })
+        .expect("Duplimancy makes a nonlegendary copy");
+    let exceptions = ordinary.copy_recipe.unwrap().exceptions;
+    assert!(exceptions.remove_legendary && !exceptions.add_legendary);
+    passes(&mut game);
+    let keep: Vec<_> = game
+        .legal_actions()
+        .into_iter()
+        .filter_map(|a| {
+            if let Action::KeepLegend { object } = a {
+                Some(object)
+            } else {
+                None
+            }
+        })
+        .collect();
+    assert_eq!(keep.len(), 2);
+    assert!(keep.contains(&copy.reference));
+    let new_copy = *keep.iter().find(|o| **o != copy.reference).unwrap();
+    act(&mut game, Action::KeepLegend { object: new_copy });
+    settle(&mut game);
+    let result = game.object_view(new_copy.card);
+    assert!(result.is_legendary() && result.is_token());
+    assert_eq!(game.object_view(ordinary.id).zone, Zone::Battlefield);
+    let inherited = result.copy_recipe.unwrap().exceptions;
+    assert!(inherited.add_legendary && !inherited.remove_legendary);
 }
 
 #[test]

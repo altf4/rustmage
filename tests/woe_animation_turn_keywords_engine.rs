@@ -63,10 +63,7 @@ const fn creature_spell(program: &'static [Instruction]) -> CardRules {
         ..CardRules::EMPTY
     }
 }
-const COPY: CardRules = creature_spell(&[Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-}]);
+const COPY: CardRules = creature_spell(&[Instruction::copy_tokens(Subject::Targets, 1)]);
 const BLINK: CardRules = creature_spell(&[Instruction::BlinkImmediately {
     counter: None,
     tapped: false,

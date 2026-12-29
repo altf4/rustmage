@@ -981,10 +981,7 @@ const RETAIN_NAMED_LEGENDARY_COPY: CardRules = CardRules {
 const COPY_CREATURE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

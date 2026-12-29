@@ -60,14 +60,14 @@ const MIMIC: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateCopyTokenWithExceptions {
-            subject: Subject::Attached,
-            amount: 1,
-            exceptions: CopyExceptions {
+        program: &[Instruction::copy_tokens_with(
+            Subject::Attached,
+            1,
+            CopyExceptions {
                 add_spirit_subtype: true,
                 ..CopyExceptions::NONE
             },
-        }],
+        )],
     }],
     ..CardRules::EMPTY
 };

@@ -5303,22 +5303,39 @@ impl Game {
         self.stage_copy_token_batch(TokenBatch::copy(player, recipe, 1, true, completion));
     }
 
-    pub(super) fn stage_tapped_copy_creation(
+    /// Ordinary tokens and copies share recipients and replacement timing.
+    /// Freeze a copy once, before either player creates anything.
+    pub(super) fn stage_program_tokens(
         &mut self,
-        player: Player,
-        recipe: CopyRecipe,
-        amount: u128,
+        item: &SpellView,
+        players: PlayerSet,
+        group: TokenGroupView,
+        recipe: Option<CopyRecipe>,
     ) {
-        if amount != 0 {
+        if group.amount == 0 {
+            return;
+        }
+        let mut recipients = self.program_players(players, item);
+        let Some(first) = recipients.next() else {
+            return;
+        };
+        if let Some(second) = recipients.next() {
+            if recipe.is_none_or(CopyRecipe::can_create_token) {
+                self.stage_simultaneous_token_creation(&[first, second], group, recipe);
+            }
+        } else if let Some(recipe) = recipe {
             self.stage_copy_token_batch(TokenBatch::copy(
-                player,
+                first,
                 recipe,
-                amount,
-                true,
+                group.amount,
+                group.tapped,
                 TokenCompletion::None,
             ));
+        } else {
+            self.create_tokens(first, group.token, group.amount, group.tapped);
         }
     }
+
     pub(super) fn stage_temporary_copy_creation(&mut self, item: &SpellView, recipe: CopyRecipe) {
         self.stage_copy_creation_inner(
             item.controller,

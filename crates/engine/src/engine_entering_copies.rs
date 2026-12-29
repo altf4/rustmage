@@ -5,16 +5,14 @@ use crate::cards::AnimationSpec;
 impl Game {
     pub(super) fn bind_entering_copy(&mut self, entering: &ObjectView, program: &[Instruction]) {
         if program.iter().any(|i| {
-            matches!(
-                i,
-                Instruction::CreateCopyToken {
-                    subject: Subject::Entering,
-                    ..
-                } | Instruction::CopyEnteringPermanentThenAnimate(_)
-                    | Instruction::CopyEnteringWithEquipDiscount(_)
-                    | Instruction::FlipUntilLossCopyEnteringCreature { .. }
-                    | Instruction::CopyEnteringOnSourceUntilEndKeepingName
-            )
+            i.copies_subject(Subject::Entering)
+                || matches!(
+                    i,
+                    Instruction::CopyEnteringPermanentThenAnimate(_)
+                        | Instruction::CopyEnteringWithEquipDiscount(_)
+                        | Instruction::FlipUntilLossCopyEnteringCreature { .. }
+                        | Instruction::CopyEnteringOnSourceUntilEndKeepingName
+                )
         }) {
             self.bind_permanent_copy_event(entering.reference);
         }

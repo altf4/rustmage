@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
-        program: &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        program: &[Instruction::copy_tokens(Subject::Targets, 1)],
     }],
     extras: &CardExtras {
         sneak_costs: &[ManaCost::with_symbols(1, &[ChoiceColor::Blue])],

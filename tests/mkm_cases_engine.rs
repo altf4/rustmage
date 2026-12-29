@@ -50,10 +50,7 @@ const CASE_RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateCopyToken {
-            subject: Subject::Source,
-            amount: 1,
-        }],
+        program: &[Instruction::copy_tokens(Subject::Source, 1)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -186,10 +183,7 @@ const BLINK_RULES: CardRules = CardRules {
 const COPY_TARGET_RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(0)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

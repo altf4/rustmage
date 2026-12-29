@@ -20,9 +20,12 @@ const ATTACK_COMPANY: CardRules = CardRules {
 const TAPPED_COPY: CardRules = CardRules {
     effect: Effect::Spell(
         CREATURE,
-        &[Instruction::CreateTappedCopyToken {
+        &[Instruction::CreateCopyToken {
+            players: PlayerSet::Controller,
             subject: Subject::Targets,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
+            tapped: true,
+            exceptions: CopyExceptions::NONE,
         }],
     ),
     ..CardRules::EMPTY

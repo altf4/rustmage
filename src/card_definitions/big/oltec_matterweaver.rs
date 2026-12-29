@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     base: &TargetRule::your_permanent(ARTIFACT_KIND),
                     predicate: &TargetPredicate::Token,
                 }),
-                program: &[Instruction::CreateCopyToken {
-                    subject: Subject::Targets,
-                    amount: 1,
-                }],
+                program: &[Instruction::copy_tokens(Subject::Targets, 1)],
             },
         ])],
     )],

@@ -38,30 +38,30 @@ const MODES: CardRules = CardRules {
         SpellMode {
             text: "Copy a controlled creature",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
-            program: &[Instruction::CreateCopyTokenWithExceptions {
-                subject: Subject::Targets,
-                amount: 1,
-                exceptions: CopyExceptions {
+            program: &[Instruction::copy_tokens_with(
+                Subject::Targets,
+                1,
+                CopyExceptions {
                     base: Some((4, 4)),
                     add_hero_subtype: true,
                     remove_legendary: true,
                     ..CopyExceptions::NONE
                 },
-            }],
+            )],
         },
         SpellMode {
             text: "Copy an opposing creature",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE)),
-            program: &[Instruction::CreateCopyTokenWithExceptions {
-                subject: Subject::Targets,
-                amount: 1,
-                exceptions: CopyExceptions {
+            program: &[Instruction::copy_tokens_with(
+                Subject::Targets,
+                1,
+                CopyExceptions {
                     base: Some((2, 2)),
                     add_coward_subtype: true,
                     remove_legendary: true,
                     ..CopyExceptions::NONE
                 },
-            }],
+            )],
         },
     ]),
     ..CardRules::EMPTY

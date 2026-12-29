@@ -220,14 +220,14 @@ fn offspring_reads_live_or_last_known_copiable_values_and_sets_the_base_to_one_o
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfOffspring,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateCopyTokenWithExceptions {
-                subject: Subject::Source,
-                amount: 1,
-                exceptions: CopyExceptions {
+            program: &[Instruction::copy_tokens_with(
+                Subject::Source,
+                1,
+                CopyExceptions {
                     base: Some((1, 1)),
                     ..CopyExceptions::NONE
                 },
-            }],
+            )],
         }],
         extras: &CardExtras {
             offspring_cost: Some(ManaCost {

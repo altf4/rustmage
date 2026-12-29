@@ -21,10 +21,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     3,
                 ),
             },
-            &[Instruction::CreateNonlegendaryCopyTokens {
-                subject: Subject::Source,
-                amount: 1,
-            }],
+            &[Instruction::copy_tokens_with(
+                Subject::Source,
+                1,
+                CopyExceptions {
+                    remove_legendary: true,
+                    ..CopyExceptions::NONE
+                },
+            )],
         ),
     ],
     activated: &[ActivatedAbility::untargeted(

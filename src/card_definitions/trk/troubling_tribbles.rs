@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::CANT_BLOCK,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_UPKEEP,
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Source,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Source, 1)],
     )],
     ..CardRules::EMPTY
 };

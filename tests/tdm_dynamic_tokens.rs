@@ -47,21 +47,18 @@ const MONUMENT: CardRules = CardRules {
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };
 const FIXED_COPY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::CreateCopyTokenWithExceptions {
-            subject: Subject::Targets,
-            amount: 1,
-            exceptions: CopyExceptions::GOLEM,
-        }],
+        &[Instruction::copy_tokens_with(
+            Subject::Targets,
+            1,
+            CopyExceptions::GOLEM,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -482,10 +479,7 @@ const SOURCE_COPY_TOKEN: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::CreateCopyToken {
-            subject: Subject::Source,
-            amount: 1,
-        }],
+        program: &[Instruction::copy_tokens(Subject::Source, 1)],
         sorcery: false,
         ..MONUMENT.activated[0]
     }],
@@ -554,10 +548,7 @@ fn sampled_source_copy_base_is_captured_by_its_own_departure_trigger() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateCopyToken {
-                subject: Subject::Source,
-                amount: 1,
-            }],
+            program: &[Instruction::copy_tokens(Subject::Source, 1)],
         }],
         activated: &[],
         ..SOURCE_COPY_TOKEN

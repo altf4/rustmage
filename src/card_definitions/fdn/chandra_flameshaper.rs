@@ -32,11 +32,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             1,
             one(TargetRule::YOUR_CREATURE),
-            &[Instruction::CreateCopyTokenWithExceptions {
-                subject: Subject::Targets,
-                amount: 1,
-                exceptions: CopyExceptions::HASTE_AND_SACRIFICE,
-            }],
+            &[Instruction::copy_tokens_with(
+                Subject::Targets,
+                1,
+                CopyExceptions::HASTE_AND_SACRIFICE,
+            )],
         ),
         loyalty(
             -4,

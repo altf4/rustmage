@@ -1666,6 +1666,7 @@ fn impostor_syndrome_copies_the_nontoken_dealer_using_last_known_copiable_values
     let copied = game.object_view(copy);
     assert_eq!(copied.name, "Agent Venom");
     assert!(!copied.is_legendary());
+    assert!(copied.copy_recipe.unwrap().exceptions.remove_legendary);
     assert_eq!(plus_one(&game, copy), 0);
     assert_eq!(stats(&game, copy), (2, 3));
 }

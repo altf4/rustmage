@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             &[
                 Instruction::surveil(1),
-                Instruction::CreateCopyTokenWithExceptions {
-                    subject: Subject::Source,
-                    amount: 1,
-                    exceptions: CopyExceptions::NONE,
-                },
+                Instruction::copy_tokens(Subject::Source, 1),
                 Instruction::sacrifice(
                     PlayerSet::Controller,
                     SacrificeFilter::ARTIFACT_OR_CREATURE,

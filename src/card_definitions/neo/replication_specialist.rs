@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 cost: ManaCost::with_symbols(1, &[ChoiceColor::Blue]),
                 skip: 1,
             },
-            Instruction::CreateCopyToken {
-                subject: Subject::Entering,
-                amount: 1,
-            },
+            Instruction::copy_tokens(Subject::Entering, 1),
         ],
     )],
     keywords: Keywords::FLYING,

@@ -33,10 +33,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             cost: ActivationCost::loyalty(-5),
-            program: &[Instruction::CreateNonlegendaryCopyTokens {
-                subject: Subject::Source,
-                amount: 2,
-            }],
+            program: &[Instruction::copy_tokens_with(
+                Subject::Source,
+                2,
+                CopyExceptions {
+                    remove_legendary: true,
+                    ..CopyExceptions::NONE
+                },
+            )],
             ..LOYALTY
         },
     ],

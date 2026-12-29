@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 predicate: &TargetPredicate::WithoutName("Dutiful Replicator"),
             }),
-            program: &[Instruction::CreateCopyToken {
-                subject: Subject::Targets,
-                amount: 1,
-            }],
+            program: &[Instruction::copy_tokens(Subject::Targets, 1)],
         },
     ],
     ..CardRules::EMPTY

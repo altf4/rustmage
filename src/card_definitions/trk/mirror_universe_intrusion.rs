@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfKicked { skip: 2 },
             Instruction::CopyTargetPlayersCreaturesWithExceptions(MENACING_COPY),
             Instruction::Skip(1),
-            Instruction::CreateCopyTokenWithExceptions {
-                subject: Subject::Targets,
-                amount: 1,
-                exceptions: MENACING_COPY,
-            },
+            Instruction::copy_tokens_with(Subject::Targets, 1, MENACING_COPY),
         ],
     ),
     extras: &CardExtras {

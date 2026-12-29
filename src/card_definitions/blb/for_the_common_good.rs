@@ -6,9 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Token,
         }),
         &[
-            Instruction::CreateCopyTokensScaled {
+            Instruction::CreateCopyToken {
+                players: PlayerSet::Controller,
                 subject: Subject::Targets,
                 amount: AmountValue::ChosenX,
+                tapped: false,
+                exceptions: CopyExceptions::NONE,
             },
             Instruction::AffectBattlefieldGroup {
                 group: BattlefieldGroup::YOUR_PERMANENTS,

@@ -367,10 +367,7 @@ const NO_TREASURE: CardRules = CardRules {
 const COPY_ARTIFACT: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::permanent(16, TargetRelation::Any)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

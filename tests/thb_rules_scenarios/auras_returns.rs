@@ -53,10 +53,7 @@ const RETURN_AS_AURA: CardRules = CardRules {
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(32)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

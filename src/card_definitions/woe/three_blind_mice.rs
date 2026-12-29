@@ -4,10 +4,7 @@ const OWN_TOKEN: TargetPlan = one(TargetRule::Filtered {
     base: &TargetRule::your_permanent(0),
     predicate: &TargetPredicate::Token,
 });
-const COPY: &[Instruction] = &[Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-}];
+const COPY: &[Instruction] = &[Instruction::copy_tokens(Subject::Targets, 1)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

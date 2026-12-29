@@ -14,9 +14,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Token,
         }),
-        &[Instruction::CreateTappedCopyToken {
+        &[Instruction::CreateCopyToken {
+            players: PlayerSet::Controller,
             subject: Subject::Targets,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
+            tapped: true,
+            exceptions: CopyExceptions::NONE,
         }],
     )],
     ..CardRules::EMPTY

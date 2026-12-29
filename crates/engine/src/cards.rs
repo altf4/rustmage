@@ -5271,21 +5271,12 @@ pub enum Instruction {
     /// Freeze all creatures controlled by the one targeted player, then create
     /// a simultaneous token copy of each with the same copiable exceptions.
     CopyTargetPlayersCreaturesWithExceptions(CopyExceptions),
-    /// Preserve all copiable values except the legendary supertype.
-    CreateLegendaryCopyTokens {
-        subject: Subject,
-        amount: u16,
-    },
     /// Create one nonlegendary copy and remember whether any actual result is an Aura.
     CreateNonlegendaryCopyRecordAura(Subject),
     /// Create one nonlegendary Reflection copy with copiable haste.
     CreateReflectionCopy(Subject),
     /// Sacrifice all controlled permanents with this live subtype in one event.
     SacrificeControlledSubtype(&'static str),
-    CreateNonlegendaryCopyTokens {
-        subject: Subject,
-        amount: u16,
-    },
     RevealTopDrawIfArtifact,
     /// Reveal exactly these top cards, putting matches for the chosen name into hand.
     RevealNamedTopToHandOthersToGraveyard(u16),
@@ -5385,11 +5376,6 @@ pub enum Instruction {
     CounterTargetThenMillAndCastDifferentName,
     /// Its owner discovers using the target's battlefield mana value before shuffling it in.
     ShuffleTargetThenDiscover,
-    CreateCopyTokenForPlayer {
-        subject: Subject,
-        amount: u16,
-        player: PlayerSet,
-    },
     Paradigm {
         ability: u16,
     },
@@ -6567,19 +6553,13 @@ pub enum Instruction {
     CopyChosenExiledTriggerCreature,
     /// The resolving controller ignores the legend rule for the rest of this turn.
     IgnoreLegendRuleThisTurn,
+    /// Each recipient creates one batch with the same copiable values.
     CreateCopyToken {
-        subject: Subject,
-        amount: u16,
-    },
-    /// Create a tapped copy through the ordinary replacement-aware token batch.
-    CreateTappedCopyToken {
-        subject: Subject,
-        amount: u16,
-    },
-    /// Create the resolved number of tokens with this subject's current copiable values.
-    CreateCopyTokensScaled {
+        players: PlayerSet,
         subject: Subject,
         amount: AmountValue,
+        tapped: bool,
+        exceptions: CopyExceptions,
     },
     /// Create this many copies of each still-legal permanent target in one batch.
     CreateCopiesOfEachTarget(AmountValue),
@@ -7357,14 +7337,9 @@ pub enum Instruction {
         colors: u8,
         base: (i16, i16),
     },
-    CreateCopyTokenWithExceptions {
-        subject: Subject,
-        amount: u16,
-        exceptions: CopyExceptions,
-    },
-    /// Copy the subject and schedule an exile trigger for the actual created group.
     /// Copy an initially legal target, using the exact object's last copiable values if it left mid-resolution.
     CreateCopyTokenFromTargetWithLki,
+    /// Copy the subject and schedule an exile trigger for the actual created group.
     CreateCopyTokenUntilNextEndStep {
         subject: Subject,
         amount: u16,
@@ -10822,6 +10797,35 @@ impl Instruction {
         }
     }
 
+    pub const fn copy_tokens(subject: Subject, amount: u16) -> Self {
+        Self::copy_tokens_with(subject, amount, CopyExceptions::NONE)
+    }
+
+    pub const fn copy_tokens_with(
+        subject: Subject,
+        amount: u16,
+        exceptions: CopyExceptions,
+    ) -> Self {
+        Self::CreateCopyToken {
+            players: PlayerSet::Controller,
+            subject,
+            amount: AmountValue::Fixed(amount),
+            tapped: false,
+            exceptions,
+        }
+    }
+
+    /// Which exact permanent's copiable values must survive a zone change?
+    pub fn copies_subject(&self, expected: Subject) -> bool {
+        match self {
+            Self::CreateCopyToken { subject, .. }
+            | Self::CreateCounteredCopyToken { subject, .. }
+            | Self::CreateCopyTokenUntilNextEndStep { subject, .. } => *subject == expected,
+            Self::CreateSourceCopyWithStartingLoyalty { .. } => expected == Subject::Source,
+            _ => false,
+        }
+    }
+
     pub const fn create_tokens(token: Card, amount: u16) -> Self {
         Self::CreateTokens {
             players: PlayerSet::Controller,
@@ -10995,7 +10999,7 @@ impl Instruction {
             | Self::ChooseGraveyardReturnCount(value)
             | Self::Connive { amount: value, .. }
             | Self::CreateCopiesOfEachTarget(value)
-            | Self::CreateCopyTokensScaled { amount: value, .. }
+            | Self::CreateCopyToken { amount: value, .. }
             | Self::CreateHastyCopiesWithDelayedSacrifice(value)
             | Self::CreateHastyTokensDestroyedAtEnd { amount: value, .. }
             | Self::CreateSizedToken { size: value, .. }
@@ -18694,10 +18698,7 @@ pub mod issue_93_copy_cost_fixture {
                 loyalty: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateCopyToken {
-                subject: Subject::Source,
-                amount: 1,
-            }],
+            program: &[const { Instruction::copy_tokens(Subject::Source, 1) }],
             sorcery: false,
             once_per_turn: false,
         }]

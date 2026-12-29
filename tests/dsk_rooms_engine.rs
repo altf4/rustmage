@@ -272,14 +272,14 @@ const MULTIPLIER_ROOM: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
-        program: &[Instruction::CreateCopyTokenWithExceptions {
-            subject: Subject::Targets,
-            amount: 1,
-            exceptions: CopyExceptions {
+        program: &[Instruction::copy_tokens_with(
+            Subject::Targets,
+            1,
+            CopyExceptions {
                 reflection: true,
                 ..CopyExceptions::NONE
             },
-        }],
+        )],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

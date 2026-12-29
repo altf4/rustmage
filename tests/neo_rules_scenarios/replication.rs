@@ -15,10 +15,7 @@ const REPLICATE: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::CreateCopyToken {
-                subject: Subject::Entering,
-                amount: 1,
-            },
+            Instruction::copy_tokens(Subject::Entering, 1),
         ],
     }],
     ..CardRules::EMPTY

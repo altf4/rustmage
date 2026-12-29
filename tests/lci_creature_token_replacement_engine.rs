@@ -68,10 +68,7 @@ const COPY: CardRules = CardRules {
     effect: Effect::Spell(
         ARTIFACT_TARGET,
         &[
-            Instruction::CreateCopyToken {
-                subject: Subject::Targets,
-                amount: 1,
-            },
+            Instruction::copy_tokens(Subject::Targets, 1),
             Instruction::CreateCounteredCopyToken {
                 subject: Subject::Targets,
                 exceptions: CopyExceptions::GOLEM,

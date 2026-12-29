@@ -88,11 +88,11 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     Some(!keywords.contains(crate::Keywords::CANT_BLOCK))
                 }
                 Instruction::Connive { .. }
-                | Instruction::CreateCopyToken { .. }
-                | Instruction::CreateTappedCopyToken { .. }
-                | Instruction::CreateCopyTokensScaled { .. }
+                | Instruction::CreateCopyToken {
+                    players: crate::cards::PlayerSet::Controller,
+                    ..
+                }
                 | Instruction::CreateCopiesOfEachTarget(_)
-                | Instruction::CreateCopyTokenWithExceptions { .. }
                 | Instruction::CreateCopyTokenUntilNextEndStep { .. }
                 | Instruction::CreateCounteredCopyToken { .. } => Some(true),
                 Instruction::Grow {

@@ -40,10 +40,7 @@ const WALKER: CardRules = CardRules {
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::your_permanent(PLANESWALKER_KIND)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

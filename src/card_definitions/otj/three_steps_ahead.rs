@@ -1,10 +1,7 @@
 const COPY_TARGET: TargetSpec =
     TargetSpec::one(TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND));
 const SPELL_TARGET: TargetSpec = TargetSpec::one(TargetRule::SPELL);
-const COPY: Instruction = Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-};
+const COPY: Instruction = Instruction::copy_tokens(Subject::Targets, 1);
 const DRAW: Instruction = Instruction::draw(2);
 const DISCARD: Instruction = Instruction::discard(1);
 const fn mode(

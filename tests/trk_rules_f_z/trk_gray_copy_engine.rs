@@ -23,11 +23,7 @@ const GRAY_COPY: CardRules = CardRules {
 const PLAIN_COPY: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::YOUR_CREATURE),
-        &[Instruction::CreateCopyTokenWithExceptions {
-            subject: Subject::Targets,
-            amount: 1,
-            exceptions: CopyExceptions::NONE,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

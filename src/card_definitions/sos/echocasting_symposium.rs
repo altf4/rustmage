@@ -6,10 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::YOUR_CREATURE),
         ]),
         &[
-            Instruction::CreateCopyTokenForPlayer {
+            Instruction::CreateCopyToken {
+                players: PlayerSet::Targeted,
                 subject: Subject::Targets,
-                amount: 1,
-                player: PlayerSet::Targeted,
+                amount: AmountValue::Fixed(1),
+                tapped: false,
+                exceptions: CopyExceptions::NONE,
             },
             Instruction::Paradigm { ability: 0 },
         ],

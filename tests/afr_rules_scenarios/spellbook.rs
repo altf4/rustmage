@@ -386,10 +386,7 @@ const TALISMAN: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may_sacrifice_for_grant(SacrificeFilter::SOURCE, 1),
-            Instruction::CreateCopyToken {
-                subject: Subject::Source,
-                amount: 1,
-            },
+            Instruction::copy_tokens(Subject::Source, 1),
         ],
     }],
     ..CardRules::EMPTY

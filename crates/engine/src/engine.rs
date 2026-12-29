@@ -2058,38 +2058,8 @@ impl SpellView {
         if !self.has_typed_ability() {
             return false;
         }
-        let copies_source = |program: &[Instruction]| {
-            program.iter().any(|instruction| {
-                matches!(
-                    instruction,
-                    Instruction::CreateNonlegendaryCopyTokens {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateCopyToken {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateTappedCopyToken {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateCopyTokensScaled {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateCopyTokenForPlayer {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateCopyTokenWithExceptions {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateCopyTokenUntilNextEndStep {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateCounteredCopyToken {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateSourceCopyWithStartingLoyalty { .. }
-                )
-            })
-        };
+        let copies_source =
+            |program: &[Instruction]| program.iter().any(|op| op.copies_subject(Subject::Source));
         // A trigger can be waiting for its mode choice when its source leaves.
         self.program()
             .is_some_and(|(_, program)| copies_source(program))

@@ -4,14 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::SelfOffspring,
-            &[Instruction::CreateCopyTokenWithExceptions {
-                subject: Subject::Source,
-                amount: 1,
-                exceptions: CopyExceptions {
+            &[Instruction::copy_tokens_with(
+                Subject::Source,
+                1,
+                CopyExceptions {
                     base: Some((1, 1)),
                     ..CopyExceptions::NONE
                 },
-            }],
+            )],
         ),
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,

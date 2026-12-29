@@ -13,11 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 nontoken: true,
                 ..DepartureRule::DIES
             }),
-            &[Instruction::CreateCopyTokenWithExceptions {
-                subject: Subject::Source,
-                amount: 1,
-                exceptions: CopyExceptions::ARTIFACT,
-            }],
+            &[Instruction::copy_tokens_with(
+                Subject::Source,
+                1,
+                CopyExceptions::ARTIFACT,
+            )],
         ),
     ],
     ..CardRules::EMPTY

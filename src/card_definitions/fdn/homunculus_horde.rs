@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             ordinal: Some(2),
         },
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Source,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Source, 1)],
     )],
     ..CardRules::EMPTY
 };

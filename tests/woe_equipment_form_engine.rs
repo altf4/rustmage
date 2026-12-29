@@ -94,10 +94,7 @@ const fn target_source(program: &'static [Instruction]) -> CardRules {
         ..CardRules::EMPTY
     }
 }
-const COPY: CardRules = target_source(&[Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-}]);
+const COPY: CardRules = target_source(&[Instruction::copy_tokens(Subject::Targets, 1)]);
 const BLANK: CardRules = target_source(&[Instruction::RemoveTargetAbilitiesUntilEndOfTurn]);
 const BLINK: CardRules = target_source(&[Instruction::BlinkImmediately {
     counter: None,

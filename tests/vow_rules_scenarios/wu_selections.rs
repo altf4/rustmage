@@ -8,10 +8,7 @@ const COPY_ZOMBIES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::enters_you(EntryPredicate::nontoken_subtypes(&["Zombie"])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateCopyToken {
-            subject: Subject::Entering,
-            amount: 1,
-        }],
+        program: &[Instruction::copy_tokens(Subject::Entering, 1)],
     }],
     ..CardRules::EMPTY
 };

@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 nontoken: true,
                 ..DepartureRule::DIES
             }),
-            &[Instruction::CreateCopyToken {
-                subject: Subject::Source,
-                amount: 1,
-            }],
+            &[Instruction::copy_tokens(Subject::Source, 1)],
         ),
     ],
     ..CardRules::EMPTY

@@ -21,10 +21,7 @@ const PRODUCTION: CardRules = CardRules {
         condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateCopyToken {
-                subject: Subject::Attached,
-                amount: 1,
-            },
+            Instruction::copy_tokens(Subject::Attached, 1),
             Instruction::WinIfSameNamedArtifacts { minimum: 8 },
         ],
     }],

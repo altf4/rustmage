@@ -7170,7 +7170,7 @@ impl Game {
                     | Instruction::SacrificeTarget { .. }
                     | Instruction::ScheduleEndCombatWithTargets { .. }
                     | Instruction::ScheduleNextEndStepWithTargets { .. }
-                    | Instruction::CreateCopyTokenForPlayer { .. }
+                    | Instruction::CreateCopyToken { players: PlayerSet::Targeted, .. }
                     | Instruction::BecomeCopy(..)
                     | Instruction::CopyTargetOntoSourceUntilEnd(_)
                     | Instruction::CopyTargetGroupsForIncarnation { .. }
@@ -13807,18 +13807,6 @@ impl Game {
                         .collect();
                     self.sacrifice_batch(&sacrifices);
                 }
-                Instruction::CreateNonlegendaryCopyTokens { subject, amount }
-                | Instruction::CreateLegendaryCopyTokens { subject, amount } => {
-                    if let Some(mut recipe) = self.recipe_for_subject(&item, subject) {
-                        let legendary =
-                            matches!(instruction, Instruction::CreateLegendaryCopyTokens { .. });
-                        recipe.overrides = Some(CopyOverrides {
-                            legendary: Some(legendary),
-                            ..recipe.overrides.unwrap_or(CopyOverrides::NONE)
-                        });
-                        self.stage_copy_creation(item.controller, recipe, u128::from(amount));
-                    }
-                }
                 Instruction::CreateNonlegendaryEquippedCopyWithKeywords(keywords) => {
                     if let Some(mut recipe) = self.recipe_for_last_equipped_creature(&item) {
                         recipe.overrides = Some(CopyOverrides {
@@ -14383,17 +14371,6 @@ impl Game {
                     self.state.players[item.controller.index()].legend_rule_ignored_this_turn =
                         true;
                 }
-                Instruction::CreateCopyTokenForPlayer {
-                    subject,
-                    amount,
-                    player,
-                } => {
-                    if let Some(controller) = self.program_players(player, &item).next()
-                        && let Some(recipe) = self.recipe_for_subject(&item, subject)
-                    {
-                        self.stage_copy_creation(controller, recipe, u128::from(amount));
-                    }
-                }
                 Instruction::CreateCreatureFormCopyToken {
                     subtype,
                     colors,
@@ -14407,26 +14384,13 @@ impl Game {
                         );
                     }
                 }
-                Instruction::CreateCopyToken { subject, amount }
-                | Instruction::CreateTappedCopyToken { subject, amount }
-                | Instruction::CreateCopyTokenWithExceptions {
-                    subject, amount, ..
-                } => {
-                    if let Some(mut recipe) = self.recipe_for_subject(&item, subject) {
-                        if let Instruction::CreateCopyTokenWithExceptions { exceptions, .. } =
-                            instruction
-                        {
-                            recipe = recipe.with_exceptions(exceptions);
+                Instruction::CreateCopyToken { players, subject, amount, tapped, exceptions } => {
+                    if let Some(mut recipe)=self.recipe_for_subject(&item,subject) {
+                        if exceptions!=CopyExceptions::NONE {
+                            recipe=recipe.with_exceptions(exceptions);
                         }
-                        if matches!(instruction, Instruction::CreateTappedCopyToken { .. }) {
-                            self.stage_tapped_copy_creation(
-                                item.controller,
-                                recipe,
-                                u128::from(amount),
-                            );
-                        } else {
-                            self.stage_copy_creation(item.controller, recipe, u128::from(amount));
-                        }
+                        let group=TokenGroupView{token:recipe.definition,amount:self.item_amount(amount,&item),tapped};
+                        self.stage_program_tokens(&item,players,group,Some(recipe));
                     }
                 }
                 Instruction::CreateCopyTokenFromTargetWithLki => {
@@ -14458,12 +14422,6 @@ impl Game {
                                 },
                             )),
                         );
-                    }
-                }
-                Instruction::CreateCopyTokensScaled { subject, amount } => {
-                    if let Some(recipe) = self.recipe_for_subject(&item, subject) {
-                        let amount = self.item_amount(amount, &item);
-                        self.stage_copy_creation(item.controller, recipe, amount);
                     }
                 }
                 Instruction::CreateCopiesOfEachTarget(value) => {
@@ -18230,17 +18188,7 @@ impl Game {
                     tapped,
                 } => {
                     let amount = self.item_amount(amount, &item);
-                    let mut recipients = self.program_players(players, &item);
-                    let Some(first) = recipients.next() else { continue };
-                    if let Some(second) = recipients.next() {
-                        self.stage_simultaneous_token_creation(
-                            &[first, second],
-                            TokenGroupView { token, amount, tapped },
-                            None,
-                        );
-                    } else {
-                        self.create_tokens(first, token, amount, tapped);
-                    }
+                    self.stage_program_tokens(&item,players,TokenGroupView{token,amount,tapped},None);
                 }
                 Instruction::CreateEquipmentForSource { token, amount } => {
                     self.stage_token_creation(

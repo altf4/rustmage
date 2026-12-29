@@ -3,16 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::battlefield(
         ActivationCost::mana(generic(6)),
         one(TargetRule::your_permanent(ARTIFACT_KIND)),
-        &[Instruction::CreateCopyTokenWithExceptions {
-            subject: Subject::Targets,
-            amount: 1,
-            exceptions: CopyExceptions {
+        &[Instruction::copy_tokens_with(
+            Subject::Targets,
+            1,
+            CopyExceptions {
                 add_card_types: CREATURE_KIND,
                 add_soldier_subtype: true,
                 base: Some((1, 1)),
                 ..CopyExceptions::NONE
             },
-        }],
+        )],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 0,

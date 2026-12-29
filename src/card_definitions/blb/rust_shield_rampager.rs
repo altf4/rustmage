@@ -3,14 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfOffspring,
-        &[Instruction::CreateCopyTokenWithExceptions {
-            subject: Subject::Source,
-            amount: 1,
-            exceptions: CopyExceptions {
+        &[Instruction::copy_tokens_with(
+            Subject::Source,
+            1,
+            CopyExceptions {
                 base: Some((1, 1)),
                 ..CopyExceptions::NONE
             },
-        }],
+        )],
     )],
     keywords: Keywords::NO_POWER_LE_TWO_BLOCKERS,
     extras: &CardExtras {

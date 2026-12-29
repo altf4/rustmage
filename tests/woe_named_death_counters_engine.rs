@@ -13,10 +13,7 @@ const TRIPLETS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfNontokenEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateCopyToken {
-                subject: Subject::Source,
-                amount: 2,
-            }],
+            program: &[Instruction::copy_tokens(Subject::Source, 2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,

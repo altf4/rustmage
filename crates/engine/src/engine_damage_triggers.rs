@@ -1265,18 +1265,9 @@ impl Game {
             .or_rollback("pending trigger")
             .triggered_ability();
         let program = ability.program;
-        let copy_dealer = program.iter().any(|instruction| {
-            matches!(
-                instruction,
-                Instruction::CreateNonlegendaryCopyTokens {
-                    subject: Subject::Entering,
-                    ..
-                } | Instruction::CreateLegendaryCopyTokens {
-                    subject: Subject::Entering,
-                    ..
-                }
-            )
-        });
+        let copy_dealer = program
+            .iter()
+            .any(|op| op.copies_subject(Subject::Entering));
         let recipe = event
             .dealer
             .filter(|dealer| {

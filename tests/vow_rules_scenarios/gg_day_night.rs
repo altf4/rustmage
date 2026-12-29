@@ -176,10 +176,7 @@ fn a_copied_spell_and_a_created_token_enter_front_face_up_before_transforming_at
     const CREATE_TOKEN: CardRules = CardRules {
         effect: Effect::Spell(
             one(TargetRule::in_your_graveyard(1)),
-            &[Instruction::CreateCopyToken {
-                subject: Subject::Targets,
-                amount: 1,
-            }],
+            &[Instruction::copy_tokens(Subject::Targets, 1)],
         ),
         ..CardRules::EMPTY
     };

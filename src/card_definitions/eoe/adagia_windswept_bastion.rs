@@ -30,10 +30,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White]))
             },
             targets: one(TargetRule::your_permanent(ARTIFACT_KIND | ENCHANTMENT_KIND)),
-            program: &[Instruction::CreateLegendaryCopyTokens {
-                subject: Subject::Targets,
-                amount: 1,
-            }],
+            program: &[Instruction::copy_tokens_with(
+                Subject::Targets,
+                1,
+                CopyExceptions {
+                    add_legendary: true,
+                    ..CopyExceptions::NONE
+                },
+            )],
             guard: ActivationGuard::SourceCounterAtLeast {
                 kind: CounterKind::Charge,
                 minimum: 12,

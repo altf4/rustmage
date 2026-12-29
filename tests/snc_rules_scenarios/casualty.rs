@@ -231,10 +231,7 @@ const COPY_PERMANENT: CardRules = CardRules {
             PLANESWALKER_KIND,
             TargetRelation::Any,
         ))),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

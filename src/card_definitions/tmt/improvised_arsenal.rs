@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::untargeted(
             ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Red])),
-            &[Instruction::CreateCopyToken {
-                subject: Subject::Source,
-                amount: 1,
-            }],
+            &[Instruction::copy_tokens(Subject::Source, 1)],
         ),
         ActivatedAbility::equip(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
     ],

@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 5,
                 skip: 1,
             },
-            Instruction::CreateCopyToken {
-                subject: Subject::Targets,
-                amount: 1,
-            },
+            Instruction::copy_tokens(Subject::Targets, 1),
         ],
     ),
     extras: &CardExtras {

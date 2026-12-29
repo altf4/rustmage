@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_UPKEEP,
         &[
-            Instruction::CreateCopyToken {
-                subject: Subject::Attached,
-                amount: 1,
-            },
+            Instruction::copy_tokens(Subject::Attached, 1),
             Instruction::WinIfSameNamedArtifacts { minimum: 8 },
         ],
     )],

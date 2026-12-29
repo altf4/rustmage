@@ -25,10 +25,7 @@ const GRANT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(FRESH_TOKEN)),
-        program: &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        program: &[Instruction::copy_tokens(Subject::Targets, 1)],
         sorcery: false,
         once_per_turn: false,
     }],

@@ -722,18 +722,10 @@ impl Game {
                 .triggers()
                 .get(usize::from(ability))
                 .is_some_and(|trigger| {
-                    trigger.program.iter().any(|op| {
-                        matches!(
-                            op,
-                            Instruction::CreateCopyToken {
-                                subject: Subject::Attached,
-                                ..
-                            } | Instruction::CreateCopyTokenWithExceptions {
-                                subject: Subject::Attached,
-                                ..
-                            }
-                        )
-                    })
+                    trigger
+                        .program
+                        .iter()
+                        .any(|op| op.copies_subject(Subject::Attached))
                 })
         };
         let ordinary = self.event_fact_packets().any(|p| {
