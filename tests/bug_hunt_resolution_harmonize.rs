@@ -25,11 +25,14 @@ fn bilbos_attack_permission_allows_mammoth_bellow_for_harmonize() {
 
     assert!(matches!(g.state.pending, Pending::ResolutionCasts { .. }));
     for viewer in [p, p.other()] {
-        let offer = g.observe(viewer).resolution_free_casts.unwrap();
-        assert_eq!(offer.origin, Zone::Graveyard);
-        assert_eq!(offer.spell_kinds, 16 | 4 | 8);
-        assert_eq!(offer.casts_remaining, Some(1));
-        assert!(offer.paid.unwrap().exile_instants_sorceries);
+        let view = serde_json::to_value(g.observe(viewer)).unwrap();
+        assert_eq!(view["schema"], OBSERVATION_SCHEMA);
+        let offer = &view["resolution_free_casts"];
+        assert_eq!(offer["origin"], "Graveyard");
+        assert_eq!(offer["spell_kinds"], 16 | 4 | 8);
+        assert_eq!(offer["casts_remaining"], 1);
+        assert_eq!(offer["paid"]["exile_instants_sorceries"], true);
+        assert!(offer["paid"].get("kinds").is_none());
     }
     assert_eq!(g.state.step, Step::Attackers);
     assert_eq!(g.state.players[p.index()].mana, [0, 1, 0, 1, 1, 0]);
