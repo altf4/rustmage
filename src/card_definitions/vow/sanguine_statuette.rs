@@ -13,13 +13,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             &[
                 Instruction::may(1),
-                Instruction::AnimateSource(AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Additional(&["Vampire"]),
-                    base: Some((3, 3)),
-                    keywords: Keywords::HASTE,
-                    duration: AnimationDuration::EndOfTurn,
-                }),
+                Instruction::animate(
+                    Subject::Source,
+                    &AnimationSpec {
+                        artifact: true,
+                        creature_types: AnimationCreatureTypes::Additional(&["Vampire"]),
+                        base: Some((3, 3)),
+                        keywords: Keywords::HASTE,
+                        duration: AnimationDuration::EndOfTurn,
+                    },
+                ),
             ],
         ),
     ],

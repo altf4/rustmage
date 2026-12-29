@@ -31,13 +31,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::your_permanent(LAND_KIND)),
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 4),
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-                base: Some((0, 0)),
-                keywords: Keywords::HASTE,
-                duration: AnimationDuration::Permanent,
-            }),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                    base: Some((0, 0)),
+                    keywords: Keywords::HASTE,
+                    duration: AnimationDuration::Permanent,
+                },
+            ),
         ],
     )],
     deck_limit: None,

@@ -120,7 +120,7 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::GainControl { subject, .. }
         | Instruction::Assimilate(subject)
         | Instruction::Connive { subject, .. }
-        | Instruction::AnimateSubject { subject, .. }
+        | Instruction::ChangeForm { subject, .. }
         | Instruction::AddCharacteristics { subject, .. }
         | Instruction::SwitchPowerToughnessUntilEndOfTurn(subject)
         | Instruction::SetBaseStats { subject, .. }

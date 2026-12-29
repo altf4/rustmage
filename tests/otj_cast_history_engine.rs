@@ -66,13 +66,16 @@ const NONCREATURE_HISTORY: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::AnimateSource(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Named(&["Spirit"]),
-            base: Some((3, 3)),
-            keywords: Keywords::FLYING,
-            duration: AnimationDuration::Permanent,
-        })],
+        program: &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Spirit"]),
+                base: Some((3, 3)),
+                keywords: Keywords::FLYING,
+                duration: AnimationDuration::Permanent,
+            },
+        )],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -81,13 +84,16 @@ const NONCREATURE_HISTORY: CardRules = CardRules {
         cycling: false,
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
-        program: &[Instruction::AnimateSource(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Named(&["Construct"]),
-            base: Some((2, 2)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        program: &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Construct"]),
+                base: Some((2, 2)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
         sorcery: false,
         once_per_turn: false,
     }],

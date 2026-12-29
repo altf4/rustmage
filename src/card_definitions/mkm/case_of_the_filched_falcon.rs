@@ -27,13 +27,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 4),
-                Instruction::AnimateTargets(AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
-                    base: Some((0, 0)),
-                    keywords: Keywords::FLYING,
-                    duration: AnimationDuration::Permanent,
-                }),
+                Instruction::animate(
+                    Subject::Targets,
+                    &AnimationSpec {
+                        artifact: false,
+                        creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
+                        base: Some((0, 0)),
+                        keywords: Keywords::FLYING,
+                        duration: AnimationDuration::Permanent,
+                    },
+                ),
             ],
         )
     }],

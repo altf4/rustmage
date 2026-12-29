@@ -14,14 +14,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sorcery: true,
             ..ActivatedAbility::untargeted(
                 ActivationCost::loyalty(0),
-                &[Instruction::ReplaceSourceCreatureForm(AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Named(&["Werewolf"]),
-                    base: Some((5, 5)),
-                    keywords: Keywords::TRAMPLE
-                        .union(Keywords::INDESTRUCTIBLE.union(Keywords::HASTE)),
-                    duration: AnimationDuration::EndOfTurn,
-                })],
+                &[Instruction::ChangeForm {
+                    subject: Subject::Source,
+                    mode: AnimationTypeMode::ReplaceWithCreature,
+                    spec: &AnimationSpec {
+                        artifact: false,
+                        creature_types: AnimationCreatureTypes::Named(&["Werewolf"]),
+                        base: Some((5, 5)),
+                        keywords: Keywords::TRAMPLE
+                            .union(Keywords::INDESTRUCTIBLE.union(Keywords::HASTE)),
+                        duration: AnimationDuration::EndOfTurn,
+                    },
+                    colors: None,
+                    base_size: None,
+                }],
             )
         },
     ],

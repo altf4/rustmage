@@ -7,13 +7,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(1, TargetRule::your_permanent(LAND_KIND)),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-                base: Some((0, 0)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::Permanent,
-            }),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                    base: Some((0, 0)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::Permanent,
+                },
+            ),
             Instruction::GrantKeywordsUntilNextTurn {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,

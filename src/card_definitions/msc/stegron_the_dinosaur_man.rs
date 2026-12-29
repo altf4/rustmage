@@ -12,13 +12,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one(TargetRule::YOUR_CREATURE),
             &[
                 Instruction::grow(Subject::Targets, 3, 1),
-                Instruction::ChangeTargetCreatureForm(AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Additional(&["Dinosaur"]),
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
-                }),
+                Instruction::ChangeForm {
+                    subject: Subject::Targets,
+                    mode: AnimationTypeMode::PreserveCardTypes,
+                    spec: &AnimationSpec {
+                        artifact: false,
+                        creature_types: AnimationCreatureTypes::Additional(&["Dinosaur"]),
+                        base: None,
+                        keywords: Keywords::NONE,
+                        duration: AnimationDuration::EndOfTurn,
+                    },
+                    colors: None,
+                    base_size: None,
+                },
             ],
         )
     }],

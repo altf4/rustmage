@@ -749,13 +749,16 @@ const ANIMATING_WALKER: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
-            program: &[Instruction::AnimateSource(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
-                base: Some((3, 3)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            program: &[Instruction::animate(
+                Subject::Source,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
+                    base: Some((3, 3)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            )],
             ..LIFE_ABILITY
         },
         ActivatedAbility {

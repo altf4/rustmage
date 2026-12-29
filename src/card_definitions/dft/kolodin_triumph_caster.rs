@@ -23,16 +23,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::enters_you(EntryPredicate::subtypes(&["Vehicle"])),
-            &[Instruction::AnimateSubject {
-                subject: Subject::Entering,
-                spec: AnimationSpec {
+            &[Instruction::animate(
+                Subject::Entering,
+                &AnimationSpec {
                     artifact: true,
                     creature_types: AnimationCreatureTypes::Unchanged,
                     base: None,
                     keywords: Keywords::NONE,
                     duration: AnimationDuration::EndOfTurn,
                 },
-            }],
+            )],
         ),
     ],
     ..CardRules::EMPTY

@@ -20,13 +20,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cost: ActivationCost::mana(generic(7)),
             program: &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 7),
-                Instruction::AnimateSource(AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
-                    base: Some((0, 0)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::Permanent,
-                }),
+                Instruction::animate(
+                    Subject::Source,
+                    &AnimationSpec {
+                        artifact: false,
+                        creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
+                        base: Some((0, 0)),
+                        keywords: Keywords::NONE,
+                        duration: AnimationDuration::Permanent,
+                    },
+                ),
             ],
             ..TAP_MANA
         },

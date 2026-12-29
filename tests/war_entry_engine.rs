@@ -86,13 +86,16 @@ const TEMPORARY_WALKER: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
-        program: &[Instruction::AnimateSource(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Named(&["Human"]),
-            base: Some((4, 4)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        program: &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Human"]),
+                base: Some((4, 4)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
         sorcery: false,
         exhaust: false,
         cycling: false,

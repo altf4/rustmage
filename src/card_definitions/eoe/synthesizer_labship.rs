@@ -38,16 +38,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ObjectTarget::YOURS
             }),
         ),
-        program: &[Instruction::AnimateSubject {
-            subject: Subject::Targets,
-            spec: AnimationSpec {
+        program: &[Instruction::animate(
+            Subject::Targets,
+            &AnimationSpec {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Unchanged,
                 base: Some((2, 2)),
                 keywords: Keywords::FLYING,
                 duration: AnimationDuration::EndOfTurn,
             },
-        }],
+        )],
     }],
     activated: &[ActivatedAbility {
         sorcery: true,

@@ -28,13 +28,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::up_to(1, TargetRule::your_permanent(ARTIFACT_KIND)),
-            program: &[Instruction::AnimateTargets(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Unchanged,
-                base: Some((4, 4)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            program: &[Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Unchanged,
+                    base: Some((4, 4)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,

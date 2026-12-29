@@ -18,13 +18,16 @@ const CREATE: CardRules = CardRules {
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
-        &[Instruction::AnimateTargets(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Unchanged,
-            base: Some((4, 4)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Targets,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Unchanged,
+                base: Some((4, 4)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     ),
     ..CardRules::EMPTY
 };

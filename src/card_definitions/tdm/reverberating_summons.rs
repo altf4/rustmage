@@ -6,13 +6,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::at_least(StatValue::SpellsCastThisTurn, 2),
             event: &TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         },
-        &[Instruction::AnimateSource(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Named(&["Monk"]),
-            base: Some((3, 3)),
-            keywords: Keywords::HASTE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Monk"]),
+                base: Some((3, 3)),
+                keywords: Keywords::HASTE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     )],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {

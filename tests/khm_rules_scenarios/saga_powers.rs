@@ -54,13 +54,16 @@ const GRANT_PERMANENTS: CardRules = CardRules {
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::permanent(16, TargetRelation::Any)),
-        &[Instruction::AnimateTargets(AnimationSpec {
-            artifact: true,
-            creature_types: AnimationCreatureTypes::Additional(&["Golem"]),
-            base: Some((3, 3)),
-            keywords: Keywords::HASTE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Targets,
+            &AnimationSpec {
+                artifact: true,
+                creature_types: AnimationCreatureTypes::Additional(&["Golem"]),
+                base: Some((3, 3)),
+                keywords: Keywords::HASTE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     ),
     ..CardRules::EMPTY
 };

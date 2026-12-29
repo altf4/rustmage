@@ -19,13 +19,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Named(&["Construct"]),
-                base: Some((0, 0)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::Permanent,
-            }),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Named(&["Construct"]),
+                    base: Some((0, 0)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::Permanent,
+                },
+            ),
         ],
     ),
     extras: &CardExtras {

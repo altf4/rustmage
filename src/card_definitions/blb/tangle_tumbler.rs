@@ -28,13 +28,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::AnimateSource(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Unchanged,
-                base: None,
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            program: &[Instruction::animate(
+                Subject::Source,
+                &AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Unchanged,
+                    base: None,
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            )],
             ..BASE_ACTIVATION
         },
     ],

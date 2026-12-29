@@ -4,11 +4,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: TargetPlan::up_to(1, TargetRule::your_permanent(LAND_KIND)),
-            program: &[Instruction::AnimateTargetsScaled {
-                creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
-                colors: colors::BLUE | colors::GREEN,
-                size: AmountValue::Stat(StatValue::ControllerHandSize),
-                keywords: Keywords::FLYING.union(Keywords::HASTE),
+            program: &[Instruction::ChangeForm {
+                subject: Subject::Targets,
+                mode: AnimationTypeMode::AddCreature,
+                spec: &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
+                    base: None,
+                    keywords: Keywords::FLYING.union(Keywords::HASTE),
+                    duration: AnimationDuration::EndOfTurn,
+                },
+                colors: Some(colors::BLUE | colors::GREEN),
+                base_size: Some(AmountValue::Stat(StatValue::ControllerHandSize)),
             }],
         },
         TriggeredAbility::untargeted(

@@ -12,12 +12,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::ARTIFACT_OR_CREATURE),
         &[
             Instruction::IfEvidence { skip: 2 },
-            Instruction::AnimateTargets(AnimationSpec {
-                base: Some((1, 1)),
-                ..ARTIFACT_CREATURE
-            }),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    base: Some((1, 1)),
+                    ..ARTIFACT_CREATURE
+                },
+            ),
             Instruction::Skip(1),
-            Instruction::AnimateTargets(ARTIFACT_CREATURE),
+            Instruction::animate(Subject::Targets, &ARTIFACT_CREATURE),
         ],
     ),
     extras: &CardExtras {

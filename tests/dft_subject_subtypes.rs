@@ -32,7 +32,7 @@ const TARGET_BRANCHES: CardRules = CardRules {
                 subtype: "Vehicle",
                 skip: 1,
             },
-            Instruction::AnimateTargets(FORM),
+            Instruction::animate(Subject::Targets, &FORM),
         ],
     ),
     ..CardRules::EMPTY

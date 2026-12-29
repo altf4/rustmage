@@ -12,13 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        &[Instruction::AnimateSource(AnimationSpec {
-            artifact: true,
-            creature_types: AnimationCreatureTypes::Unchanged,
-            base: None,
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: true,
+                creature_types: AnimationCreatureTypes::Unchanged,
+                base: None,
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     )],
     activated: &[ActivatedAbility::crew::<2>()],
     extras: &CardExtras {

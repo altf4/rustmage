@@ -13,16 +13,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
                 &[ChoiceColor::White, ChoiceColor::Blue],
             )),
-            &[Instruction::AnimateSourceColored(
-                AnimationSpec {
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::AddCreature,
+                spec: &AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
                     base: Some((2, 3)),
                     keywords: Keywords::FLYING,
                     duration: AnimationDuration::EndOfTurn,
                 },
-                1 | 2,
-            )],
+                colors: Some(1 | 2),
+                base_size: None,
+            }],
         ),
     ],
     ..CardRules::EMPTY

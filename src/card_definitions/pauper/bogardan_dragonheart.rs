@@ -5,13 +5,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
             ..ActivationCost::ZERO
         },
-        &[Instruction::ChangeSourceCreatureForm(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Named(&["Dragon"]),
-            base: Some((4, 4)),
-            keywords: Keywords::FLYING.union(Keywords::HASTE),
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::ChangeForm {
+            subject: Subject::Source,
+            mode: AnimationTypeMode::PreserveCardTypes,
+            spec: &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Dragon"]),
+                base: Some((4, 4)),
+                keywords: Keywords::FLYING.union(Keywords::HASTE),
+                duration: AnimationDuration::EndOfTurn,
+            },
+            colors: None,
+            base_size: None,
+        }],
     )],
     ..CardRules::EMPTY
 };

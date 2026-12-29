@@ -15,9 +15,9 @@ pub mod ability_layers;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub use ability_layers::{
     AbilityLayer, ActivationReductionAmount, AdditionalTriggerScope, AnimationCreatureTypes,
-    AnimationDuration, AnimationSpec, AttachedCharacteristics, CharacteristicAddition,
-    CreatureSubtypeGrant, ManaRecipients, PermanentForm, SourceCreatureForm, StaticAbilityFragment,
-    StaticAbilityGroup, UntapRestriction,
+    AnimationDuration, AnimationSpec, AnimationTypeMode, AttachedCharacteristics,
+    CharacteristicAddition, CreatureSubtypeGrant, ManaRecipients, PermanentForm,
+    SourceCreatureForm, StaticAbilityFragment, StaticAbilityGroup, UntapRestriction,
 };
 
 #[doc(hidden)]
@@ -8793,22 +8793,21 @@ pub enum Instruction {
         operation: LibraryArrangement,
         amount: AmountValue,
     },
-    AnimateSource(AnimationSpec),
-    /// Animate this object and remove its Equipment subtype at the same timestamp.
-    AnimateSourceWithoutEquipment(AnimationSpec),
+    /// Apply the given characteristics together at a single timestamp.
+    ChangeForm {
+        subject: Subject,
+        mode: AnimationTypeMode,
+        spec: &'static AnimationSpec,
+        colors: Option<u8>,
+        /// An X/X form overrides the base stats with this quantity at resolution.
+        base_size: Option<AmountValue>,
+    },
     /// Permanently set the exact source's name and type, replacing its abilities.
     BecomeLegendaryEquipment {
         name: &'static str,
         equip: u16,
         power: i32,
         toughness: i32,
-    },
-    AnimateSourceColored(AnimationSpec, u8),
-    /// Set both base stats of the colored animated source to the resolving amount.
-    AnimateSourceColoredWithBase {
-        spec: &'static AnimationSpec,
-        colors: u8,
-        value: AmountValue,
     },
     /// Animate and give the same incarnation a separate ability for that duration.
     AnimateSourceColoredWithAbility {
@@ -8820,17 +8819,11 @@ pub enum Instruction {
         spec: AnimationSpec,
         kind: crate::engine::SelfGrantedAbilityKind,
     },
-    AnimateTargets(AnimationSpec),
     /// Add the creature type and legendary supertype, and set the name of the
     /// exact targets for the same duration as their animation.
     AnimateTargetsAsNamedLegendary {
         name: &'static str,
         spec: AnimationSpec,
-    },
-    /// The type change always applies. The base-setting effect checks this subtype in layer 7b.
-    AnimateTargetsWithBaseExceptSubtype {
-        spec: AnimationSpec,
-        subtype: &'static str,
     },
     /// Permanently add creature and set its base stats to its live mana value.
     AnimateTargetsWithManaValueBase,
@@ -8853,19 +8846,6 @@ pub enum Instruction {
         base: (i128, i128),
         keywords: Keywords,
     },
-    /// Animate without changing existing color effects, sampling size once at resolution.
-    AnimateTargetsScaledKeepingColors {
-        creature_types: AnimationCreatureTypes,
-        size: AmountValue,
-        keywords: Keywords,
-    },
-    /// Add creature type and set colors, keywords and a size captured at resolution.
-    AnimateTargetsScaled {
-        creature_types: AnimationCreatureTypes,
-        colors: u8,
-        size: AmountValue,
-        keywords: Keywords,
-    },
     /// Add creature type and subtypes, set color and base stats, and grant keywords
     /// until this exact source first untaps or leaves the battlefield.
     AnimateTargetsWhileSourceTapped {
@@ -8878,11 +8858,6 @@ pub enum Instruction {
     AnimateArtifactTargetsWhileSourceTapped {
         base: (i128, i128),
     },
-    /// Animate an exact non-targeted entrant, source, attachment or legal target.
-    AnimateSubject {
-        subject: Subject,
-        spec: AnimationSpec,
-    },
     AnimateNoncreatureTargets(AnimationSpec),
     /// Add artifact without also granting creature or changing other characteristics.
     AddArtifactToTargets,
@@ -8890,32 +8865,18 @@ pub enum Instruction {
         subject: Subject,
         addition: CharacteristicAddition,
     },
-    /// Change creature subtypes, base stats and keywords without adding a card type.
-    ChangeSourceCreatureForm(AnimationSpec),
     /// Give the exact source a permanent name, legendary creature form and acquired ability.
     BecomeNamedLegendaryCreature {
         name: &'static str,
         base: (i128, i128),
         ability: crate::engine::SelfGrantedAbilityKind,
     },
-    /// Change targets' creature form without adding a card type.
-    ChangeTargetCreatureForm(AnimationSpec),
-    /// Set creature as the card type, retaining supertypes and the CR205.1a exceptions.
-    ReplaceTargetCreatureForm(AnimationSpec),
     /// One permanent continuous effect sets card type, subtypes, color and base
     /// power/toughness and removes abilities from the exact targeted objects.
     RemoveAbilitiesAndBecomeCreature {
         color: ChoiceColor,
         creature_types: &'static [&'static str],
         base: (i128, i128),
-    },
-    /// Apply the same creature-only form to this exact source incarnation.
-    ReplaceSourceCreatureForm(AnimationSpec),
-    /// Set target colors, creature subtypes and scaled base stats, retaining card types.
-    SetCreatureForm {
-        types: &'static [&'static str],
-        colors: u8,
-        base: AmountValue,
     },
     MoveAllCountersFromSource,
     /// Move one counter only if both exact target groups remain legal.
@@ -10756,6 +10717,17 @@ impl Instruction {
         }
     }
 
+    /// Add the creature type while keeping existing card types and colors.
+    pub const fn animate(subject: Subject, spec: &'static AnimationSpec) -> Self {
+        Self::ChangeForm {
+            subject,
+            mode: AnimationTypeMode::AddCreature,
+            spec,
+            colors: None,
+            base_size: None,
+        }
+    }
+
     pub const fn grow(subject: Subject, power: i32, toughness: i32) -> Self {
         Self::Grow {
             subject,
@@ -10998,9 +10970,6 @@ impl Instruction {
             | Self::AdditionalUpkeepsAfterCombat(value)
             | Self::Amass { amount: value, .. }
             | Self::AnimateSearchResultWithCounters { amount: value, .. }
-            | Self::AnimateSourceColoredWithBase { value, .. }
-            | Self::AnimateTargetsScaled { size: value, .. }
-            | Self::AnimateTargetsScaledKeepingColors { size: value, .. }
             | Self::AppendTopLibraryToRememberedExile { amount: value, .. }
             | Self::CastHandFreeUpTo(value)
             | Self::CastHandFreeUpToOfType { maximum: value, .. }
@@ -11151,7 +11120,10 @@ impl Instruction {
             | Self::SearchCreatureManaValue { maximum: value, .. }
             | Self::SearchScaled { maximum: value, .. }
             | Self::SelectTopLandOrCreatureAtMost(value)
-            | Self::SetCreatureForm { base: value, .. }
+            | Self::ChangeForm {
+                base_size: Some(value),
+                ..
+            }
             | Self::TargetStatsScaledUntilNextTurn { amount: value, .. }
             | Self::UpToTargets(value) => visit(value),
             _ => {}

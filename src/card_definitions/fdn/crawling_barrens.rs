@@ -8,13 +8,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
                 Instruction::may(1),
-                Instruction::AnimateSource(AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
-                    base: Some((0, 0)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
-                }),
+                Instruction::animate(
+                    Subject::Source,
+                    &AnimationSpec {
+                        artifact: false,
+                        creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
+                        base: Some((0, 0)),
+                        keywords: Keywords::NONE,
+                        duration: AnimationDuration::EndOfTurn,
+                    },
+                ),
             ],
         ),
     ],

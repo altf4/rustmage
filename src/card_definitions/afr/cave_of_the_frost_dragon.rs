@@ -5,16 +5,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::TAP_WHITE,
         ActivatedAbility::untargeted(
             ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::White])),
-            &[Instruction::AnimateSourceColored(
-                AnimationSpec {
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::AddCreature,
+                spec: &AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Dragon"]),
                     base: Some((3, 4)),
                     keywords: Keywords::FLYING,
                     duration: AnimationDuration::EndOfTurn,
                 },
-                1,
-            )],
+                colors: Some(colors::WHITE),
+                base_size: None,
+            }],
         ),
     ],
     ..CardRules::EMPTY

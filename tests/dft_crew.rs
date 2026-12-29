@@ -102,16 +102,16 @@ const ENTRY_DESIGNATIONS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Vehicle"])),
             targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSubject {
-                subject: Subject::Entering,
-                spec: AnimationSpec {
+            program: &[Instruction::animate(
+                Subject::Entering,
+                &AnimationSpec {
                     artifact: true,
                     creature_types: AnimationCreatureTypes::Unchanged,
                     base: None,
                     keywords: Keywords::NONE,
                     duration: AnimationDuration::EndOfTurn,
                 },
-            }],
+            )],
         },
     ],
     ..CardRules::EMPTY

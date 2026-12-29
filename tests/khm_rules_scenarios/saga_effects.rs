@@ -627,21 +627,27 @@ const GAIN_ONE: CardRules = CardRules {
 
 #[test]
 fn the_sweep_hits_every_planeswalker_once_and_leaves_giant_creatures_alone() {
-    const fn animate(subtype: &'static [&'static str]) -> Instruction {
-        Instruction::AnimateTargets(AnimationSpec {
+    const fn form(subtype: &'static [&'static str]) -> AnimationSpec {
+        AnimationSpec {
             artifact: false,
             creature_types: AnimationCreatureTypes::Additional(subtype),
             base: Some((7, 7)),
             keywords: Keywords::NONE,
             duration: AnimationDuration::EndOfTurn,
-        })
+        }
     }
     const GIANT: CardRules = CardRules {
-        effect: Effect::Spell(one(object(64)), &[animate(&["Giant"])]),
+        effect: Effect::Spell(
+            one(object(64)),
+            &[Instruction::animate(Subject::Targets, &form(&["Giant"]))],
+        ),
         ..CardRules::EMPTY
     };
     const KNIGHT: CardRules = CardRules {
-        effect: Effect::Spell(one(object(64)), &[animate(&["Knight"])]),
+        effect: Effect::Spell(
+            one(object(64)),
+            &[Instruction::animate(Subject::Targets, &form(&["Knight"]))],
+        ),
         ..CardRules::EMPTY
     };
     let saga_card = Card::from_name("Gadwick's First Duel").unwrap();

@@ -6,13 +6,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     )],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
-        &[Instruction::ChangeSourceCreatureForm(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Named(&["Werewolf"]),
-            base: Some((5, 3)),
-            keywords: Keywords::TRAMPLE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::ChangeForm {
+            subject: Subject::Source,
+            mode: AnimationTypeMode::PreserveCardTypes,
+            spec: &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Werewolf"]),
+                base: Some((5, 3)),
+                keywords: Keywords::TRAMPLE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+            colors: None,
+            base_size: None,
+        }],
     )],
 
     ..CardRules::EMPTY

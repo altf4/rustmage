@@ -93,13 +93,16 @@ const ANIMATE: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[ActivatedAbility {
         cost: ActivationCost::ZERO,
-        program: &[Instruction::AnimateSource(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Named(&["Bear"]),
-            base: Some((2, 2)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        program: &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Bear"]),
+                base: Some((2, 2)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
         ..FOOD_ABILITY
     }],
     ..CardRules::EMPTY

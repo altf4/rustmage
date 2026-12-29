@@ -243,16 +243,19 @@ const MANA_ABILITY: ActivatedAbility = ActivatedAbility {
     ..ABILITY
 };
 const ANIMATE: ActivatedAbility = ActivatedAbility {
-    program: &[Instruction::AnimateSourceColored(
-        AnimationSpec {
+    program: &[Instruction::ChangeForm {
+        subject: Subject::Source,
+        mode: AnimationTypeMode::AddCreature,
+        spec: &AnimationSpec {
             artifact: false,
             creature_types: AnimationCreatureTypes::Named(&["Goblin"]),
             base: Some((3, 2)),
             keywords: Keywords::NONE,
             duration: AnimationDuration::EndOfTurn,
         },
-        8,
-    )],
+        colors: Some(8),
+        base_size: None,
+    }],
     ..ABILITY
 };
 const DESCENT: CardRules = CardRules {

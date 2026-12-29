@@ -15,16 +15,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 2,
                 &[ChoiceColor::Blue, ChoiceColor::Black],
             )),
-            &[Instruction::AnimateSourceColored(
-                AnimationSpec {
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::AddCreature,
+                spec: &AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Shark"]),
                     base: Some((4, 4)),
                     keywords: Keywords::DEATHTOUCH,
                     duration: AnimationDuration::EndOfTurn,
                 },
-                2 | 4,
-            )],
+                colors: Some(2 | 4),
+                base_size: None,
+            }],
         ),
     ],
     ..CardRules::EMPTY

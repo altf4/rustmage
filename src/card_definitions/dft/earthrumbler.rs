@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 ..ActivationCost::ZERO
             },
-            &[Instruction::AnimateSource(FORM)],
+            &[Instruction::animate(Subject::Source, &FORM)],
         ),
         ActivatedAbility::crew::<3>(),
     ],

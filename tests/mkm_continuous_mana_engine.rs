@@ -245,13 +245,16 @@ const BLANK_PERMANENT: CardRules = CardRules {
 const ANIMATE_ARTIFACT: CardRules = CardRules {
     effect: Effect::Spell(
         PERMANENT,
-        &[Instruction::AnimateTargets(AnimationSpec {
-            artifact: true,
-            creature_types: AnimationCreatureTypes::Unchanged,
-            base: Some((2, 2)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Targets,
+            &AnimationSpec {
+                artifact: true,
+                creature_types: AnimationCreatureTypes::Unchanged,
+                base: Some((2, 2)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     ),
     ..CardRules::EMPTY
 };

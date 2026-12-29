@@ -1677,6 +1677,20 @@ pub enum ManaRecipients {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AnimationTypeMode {
+    AddCreature,
+    AddCreatureWithoutEquipment,
+    AddCreatureWithManaValueBase,
+    /// Always change types. Test the exception in layer 7b when setting base stats.
+    AddCreatureWithBaseExceptSubtype(&'static str),
+    AddCreatureAndLand,
+    PreserveCardTypes,
+    ReplaceWithCreature,
+    AddLegendary,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AnimationDuration {
     EndOfTurn,
     Permanent,

@@ -15412,34 +15412,20 @@ impl Game {
                     }
                     self.set_color_effects(&subjects, colors, duration);
                 }
-                Instruction::AnimateSource(spec) => self.animate_source(&item, spec),
-                Instruction::AnimateSourceWithoutEquipment(spec) => self.change_source_form(
-                    &item,
-                    spec,
-                    characteristic_layers::AnimationTypeMode::AddCreatureWithoutEquipment,
-                ),
+                Instruction::ChangeForm{subject,mode,spec,colors,base_size}=>{
+                    let mut spec=*spec;
+                    if let Some(value)=base_size {
+                        let size=i128::try_from(self.item_amount(value,&item)).capacity("creature form base exhausted");
+                        spec.base=Some((size,size));
+                    }
+                    self.change_subject_form(&item,subject,mode,spec,colors);
+                }
                 Instruction::BecomeLegendaryEquipment {
                     name,
                     equip,
                     power,
                     toughness,
                 } => self.become_legendary_equipment(&item, name, equip, power, toughness),
-                Instruction::AnimateSourceColored(spec, colors) => {
-                    let _ = self.animate_source_colored(&item, spec, colors);
-                }
-                Instruction::AnimateSourceColoredWithBase {
-                    spec,
-                    colors,
-                    value,
-                } => {
-                    let base = i128::try_from(self.item_amount(value, &item))
-                        .capacity("animated base power and toughness exhausted");
-                    let spec = crate::cards::AnimationSpec {
-                        base: Some((base, base)),
-                        ..*spec
-                    };
-                    self.animate_source_colored(&item, spec, colors);
-                }
                 Instruction::AnimateSourceColoredWithAbility { spec, colors, kind } => {
                     if let Some(form) = self.animate_source_colored(&item, *spec, colors) {
                         self.grant_recipient_ability(
@@ -15467,23 +15453,10 @@ impl Game {
                         );
                     }
                 }
-                Instruction::AnimateTargets(spec) => self.change_targets_form(
-                    &item,
-                    spec,
-                    characteristic_layers::AnimationTypeMode::AddCreature,
-                ),
                 Instruction::AnimateTargetsAsNamedLegendary { name, spec } => {
                     self.animate_targets_as_named_legendary(&item, name, spec);
                 }
 
-                Instruction::AnimateTargetsWithBaseExceptSubtype { spec, subtype } => self
-                    .change_targets_form(
-                        &item,
-                        spec,
-                        characteristic_layers::AnimationTypeMode::AddCreatureWithBaseExceptSubtype(
-                            subtype,
-                        ),
-                    ),
                 Instruction::AnimateTargetsWithManaValueBase
                 | Instruction::AnimateTargetsWithManaValueBaseUntilNextTurn => {
                     self.animate_targets_with_mana_value_base(
@@ -15529,30 +15502,12 @@ impl Game {
                         },
                         None,
                     ),
-                Instruction::ChangeTargetCreatureForm(spec) => self.change_targets_form(
-                    &item,
-                    spec,
-                    characteristic_layers::AnimationTypeMode::PreserveCardTypes,
-                ),
-                Instruction::ReplaceTargetCreatureForm(spec) => self.change_targets_form(
-                    &item,
-                    spec,
-                    characteristic_layers::AnimationTypeMode::ReplaceWithCreature,
-                ),
                 Instruction::RemoveAbilitiesAndBecomeCreature {
                     color,
                     creature_types,
                     base,
                 } => {
                     self.replace_targets_without_abilities(&item, color, creature_types, base);
-                }
-                Instruction::ReplaceSourceCreatureForm(spec) => self.change_source_form(
-                    &item,
-                    spec,
-                    characteristic_layers::AnimationTypeMode::ReplaceWithCreature,
-                ),
-                Instruction::AnimateSubject { subject, spec } => {
-                    self.animate_subject(&item, subject, spec)
                 }
                 Instruction::AnimateNoncreatureTargets(spec) => {
                     self.animate_noncreature_targets(&item, spec)
@@ -15561,11 +15516,6 @@ impl Game {
                 Instruction::AddCharacteristics { subject, addition } => {
                     self.add_characteristics(&item, subject, addition);
                 }
-                Instruction::ChangeSourceCreatureForm(spec) => self.change_source_form(
-                    &item,
-                    spec,
-                    characteristic_layers::AnimationTypeMode::PreserveCardTypes,
-                ),
                 Instruction::BecomeNamedLegendaryCreature {
                     name,
                     base,
@@ -15573,43 +15523,6 @@ impl Game {
                 } => {
                     self.become_named_legendary_creature(&item, name, base, ability);
                 }
-                Instruction::SetCreatureForm {
-                    types,
-                    colors,
-                    base,
-                } => self.change_target_forms_scaled(
-                    &item,
-                    crate::cards::AnimationCreatureTypes::Named(types),
-                    Some(colors),
-                    base,
-                    Keywords::NONE,
-                    characteristic_layers::AnimationTypeMode::PreserveCardTypes,
-                ),
-                Instruction::AnimateTargetsScaled {
-                    creature_types,
-                    colors,
-                    size,
-                    keywords,
-                } => self.change_target_forms_scaled(
-                    &item,
-                    creature_types,
-                    Some(colors),
-                    size,
-                    keywords,
-                    characteristic_layers::AnimationTypeMode::AddCreature,
-                ),
-                Instruction::AnimateTargetsScaledKeepingColors {
-                    creature_types,
-                    size,
-                    keywords,
-                } => self.change_target_forms_scaled(
-                    &item,
-                    creature_types,
-                    None,
-                    size,
-                    keywords,
-                    characteristic_layers::AnimationTypeMode::AddCreature,
-                ),
                 Instruction::MoveAllCountersFromSource => {
                     self.move_source_counter_inventory(&item);
                 }

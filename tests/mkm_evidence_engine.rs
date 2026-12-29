@@ -1346,13 +1346,16 @@ const VEHICLE_EVIDENCE_ACTIVATION: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::AnimateSource(AnimationSpec {
-        artifact: true,
-        creature_types: AnimationCreatureTypes::Unchanged,
-        base: Some((4, 4)),
-        keywords: Keywords::NONE,
-        duration: AnimationDuration::EndOfTurn,
-    })],
+    program: &[Instruction::animate(
+        Subject::Source,
+        &AnimationSpec {
+            artifact: true,
+            creature_types: AnimationCreatureTypes::Unchanged,
+            base: Some((4, 4)),
+            keywords: Keywords::NONE,
+            duration: AnimationDuration::EndOfTurn,
+        },
+    )],
     sorcery: false,
     once_per_turn: false,
 };

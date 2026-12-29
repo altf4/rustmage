@@ -6,16 +6,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::untargeted(
             ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Black])),
             &[
-                Instruction::AnimateSourceColored(
-                    AnimationSpec {
+                Instruction::ChangeForm {
+                    subject: Subject::Source,
+                    mode: AnimationTypeMode::AddCreature,
+                    spec: &AnimationSpec {
                         artifact: false,
                         creature_types: AnimationCreatureTypes::Additional(&["Beholder"]),
                         base: Some((3, 3)),
                         keywords: Keywords::MENACE,
                         duration: AnimationDuration::EndOfTurn,
                     },
-                    4,
-                ),
+                    colors: Some(colors::BLACK),
+                    base_size: None,
+                },
                 Instruction::GrantSourceTriggerUntilEndOfTurn(0),
             ],
         ),

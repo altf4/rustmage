@@ -62,11 +62,18 @@ const ANIMATE_AT_COMBAT: CardRules = CardRules {
                 min: 0,
                 max: 1,
             }),
-            program: &[Instruction::AnimateTargetsScaled {
-                creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
-                colors: 2 | 16,
-                size: AmountValue::Stat(StatValue::ControllerHandSize),
-                keywords: Keywords::FLYING.union(Keywords::HASTE),
+            program: &[Instruction::ChangeForm {
+                subject: Subject::Targets,
+                mode: AnimationTypeMode::AddCreature,
+                spec: &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
+                    base: None,
+                    keywords: Keywords::FLYING.union(Keywords::HASTE),
+                    duration: AnimationDuration::EndOfTurn,
+                },
+                colors: Some(2 | 16),
+                base_size: Some(AmountValue::Stat(StatValue::ControllerHandSize)),
             }],
         },
         TriggeredAbility {

@@ -14,16 +14,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 2,
                 &[ChoiceColor::White, ChoiceColor::Green],
             )),
-            &[Instruction::AnimateSourceColored(
-                AnimationSpec {
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::AddCreature,
+                spec: &AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Llama"]),
                     base: Some((3, 3)),
                     keywords: Keywords::NONE,
                     duration: AnimationDuration::EndOfTurn,
                 },
-                1 | 16,
-            )],
+                colors: Some(1 | 16),
+                base_size: None,
+            }],
         ),
     ],
     ..CardRules::EMPTY

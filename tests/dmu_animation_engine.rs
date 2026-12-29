@@ -69,13 +69,16 @@ const LANDFALL: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::AnimateTargets(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-            base: Some((3, 3)),
-            keywords: Keywords::HASTE,
-            duration: AnimationDuration::Permanent,
-        })],
+        program: &[Instruction::animate(
+            Subject::Targets,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                base: Some((3, 3)),
+                keywords: Keywords::HASTE,
+                duration: AnimationDuration::Permanent,
+            },
+        )],
     }],
     ..CardRules::EMPTY
 };

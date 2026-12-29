@@ -396,22 +396,36 @@ fn screaming_swarm_mills_for_declared_attackers_and_returns_second_from_top() {
 
 #[test]
 fn serpentine_ambush_changes_color_creature_types_and_base_stats_until_cleanup() {
-    let p = Player::P0;
-    let mut g = scenario(p);
-    let host = put(&mut g, p.other(), "Goldhound", Zone::Battlefield);
-    g.add_counter(host, CounterKind::PlusOne, 1);
-    let spell = put(&mut g, p, "Serpentine Ambush", Zone::Hand);
-    cast(&mut g, spell, Some(Target::Card(host)));
-    settle(&mut g);
-    assert_eq!(stats(&g, host), (6, 6));
-    let v = g.object_view(host);
-    assert_eq!(v.colors, 2);
-    assert!(g.has_subtype(host, "Serpent") && !g.has_subtype(host, "Dog"));
-    assert!(v.keywords.contains(Keywords::MENACE));
-    assert_ne!(g.current_kinds(host) & 16, 0);
-    g.begin_step(Step::End);
-    g.give_priority();
-    passes(&mut g);
-    assert!(g.has_subtype(host, "Dog") && !g.has_subtype(host, "Serpent"));
-    assert_eq!(stats(&g, host), (2, 2));
+    for (name, base) in [("Serpentine Ambush", 5), ("Startling Development", 4)] {
+        let p = Player::P0;
+        let mut g = scenario(p);
+        let host = put(&mut g, p.other(), "Goldhound", Zone::Battlefield);
+        g.add_counter(host, CounterKind::PlusOne, 1);
+        let spell = put(&mut g, p, name, Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(host)));
+        settle(&mut g);
+        assert_eq!(stats(&g, host), (base + 1, base + 1));
+        for viewer in [p, p.other()] {
+            let view = g.observe(viewer);
+            let mut forms = view
+                .animations
+                .iter()
+                .filter(|row| row.object == g.object_ref(host));
+            let form = forms.next().unwrap();
+            assert_eq!(form.base, Some((base, base)));
+            assert_eq!(form.colors, Some(2), "{name}");
+            assert!(forms.next().is_none());
+        }
+        let v = g.object_view(host);
+        assert_eq!(v.colors, 2);
+        assert!(g.has_subtype(host, "Serpent") && !g.has_subtype(host, "Dog"));
+        assert!(v.keywords.contains(Keywords::MENACE));
+        assert_ne!(g.current_kinds(host) & 16, 0);
+        g.begin_step(Step::End);
+        g.give_priority();
+        passes(&mut g);
+        assert!(g.has_subtype(host, "Dog") && !g.has_subtype(host, "Serpent"));
+        assert_eq!(stats(&g, host), (2, 2));
+        assert_eq!(g.object_view(host).colors, 8);
+    }
 }

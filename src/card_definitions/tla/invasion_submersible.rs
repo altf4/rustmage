@@ -19,13 +19,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ActivationCost::mana(generic(3)),
             &[
                 Instruction::WaterbendCost(3),
-                Instruction::AnimateSource(AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::Permanent,
-                }),
+                Instruction::animate(
+                    Subject::Source,
+                    &AnimationSpec {
+                        artifact: true,
+                        creature_types: AnimationCreatureTypes::Unchanged,
+                        base: None,
+                        keywords: Keywords::NONE,
+                        duration: AnimationDuration::Permanent,
+                    },
+                ),
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 3),
             ],
         )

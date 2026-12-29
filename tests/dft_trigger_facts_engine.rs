@@ -77,13 +77,16 @@ const VEHICLE_PIRATE: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ability(
         TargetPlan::NONE,
-        &[Instruction::AnimateSource(AnimationSpec {
-            artifact: true,
-            creature_types: AnimationCreatureTypes::Named(&["Pirate"]),
-            base: Some((2, 2)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: true,
+                creature_types: AnimationCreatureTypes::Named(&["Pirate"]),
+                base: Some((2, 2)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     )],
     ..CardRules::EMPTY
 };
@@ -91,13 +94,16 @@ const VEHICLE_ONLY: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ability(
         TargetPlan::NONE,
-        &[Instruction::AnimateSource(AnimationSpec {
-            artifact: true,
-            creature_types: AnimationCreatureTypes::Unchanged,
-            base: Some((2, 2)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: true,
+                creature_types: AnimationCreatureTypes::Unchanged,
+                base: Some((2, 2)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     )],
     ..CardRules::EMPTY
 };

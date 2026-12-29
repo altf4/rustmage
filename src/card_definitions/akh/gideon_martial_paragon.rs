@@ -24,13 +24,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: ActivationCost::loyalty(0),
             program: &[
-                Instruction::AnimateSource(AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Named(&["Human", "Soldier"]),
-                    base: Some((5, 5)),
-                    keywords: Keywords::INDESTRUCTIBLE,
-                    duration: AnimationDuration::EndOfTurn,
-                }),
+                Instruction::animate(
+                    Subject::Source,
+                    &AnimationSpec {
+                        artifact: false,
+                        creature_types: AnimationCreatureTypes::Named(&["Human", "Soldier"]),
+                        base: Some((5, 5)),
+                        keywords: Keywords::INDESTRUCTIBLE,
+                        duration: AnimationDuration::EndOfTurn,
+                    },
+                ),
                 Instruction::PreventDamageToSourceThisTurn,
             ],
             ..LOYALTY

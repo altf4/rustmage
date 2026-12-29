@@ -11,13 +11,16 @@ const ANGEL_FORM: CardRules = CardRules {
             TargetRelation::Any,
         ))),
         &[
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Named(&["Angel"]),
-                base: Some((4, 4)),
-                keywords: Keywords::FLYING,
-                duration: AnimationDuration::EndOfTurn,
-            }),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Named(&["Angel"]),
+                    base: Some((4, 4)),
+                    keywords: Keywords::FLYING,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            ),
             Instruction::draw(1),
         ],
     ),

@@ -8,13 +8,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 keywords: Keywords::DEFENDER,
             },
-            Instruction::ChangeSourceCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Human"]),
-                base: None,
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            }),
+            Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::PreserveCardTypes,
+                spec: &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Named(&["Human"]),
+                    base: None,
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+                colors: None,
+                base_size: None,
+            },
         ],
     )],
     ..CardRules::EMPTY

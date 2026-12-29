@@ -1,6 +1,8 @@
 //! Typed earlier-layer changes over borrowed actual or speculative object worlds.
 use super::ability_world::CharacteristicWorld;
 use super::*;
+// Keep the layer fixtures and authored cards on the same type.
+pub use crate::cards::AnimationTypeMode;
 use crate::cards::{
     AnimationCreatureTypes, AnimationDuration, AnimationSpec, AttachedCharacteristics,
     CharacteristicAddition, PermanentForm, SourceCreatureForm, StaticAbilityFragment,
@@ -134,18 +136,6 @@ fn is_false(value: &bool) -> bool {
 }
 fn is_zero_u16(value: &u16) -> bool {
     *value == 0
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy)]
-pub(super) enum AnimationTypeMode {
-    AddCreature,
-    AddCreatureWithoutEquipment,
-    AddCreatureWithManaValueBase,
-    AddCreatureWithBaseExceptSubtype(&'static str),
-    AddCreatureAndLand,
-    PreserveCardTypes,
-    ReplaceWithCreature,
-    AddLegendary,
 }
 
 #[derive(Clone, Copy)]
@@ -1850,7 +1840,13 @@ impl Game {
         self.grant_self_ability_at(item, kind, timestamp);
     }
     pub(super) fn animate_source(&mut self, item: &SpellView, spec: AnimationSpec) {
-        self.change_source_form(item, spec, AnimationTypeMode::AddCreature);
+        self.change_subject_form(
+            item,
+            Subject::Source,
+            AnimationTypeMode::AddCreature,
+            spec,
+            None,
+        );
     }
     pub(super) fn become_legendary_equipment(
         &mut self,
@@ -1912,17 +1908,6 @@ impl Game {
             Some(colors),
             AnimationLimit::AsSpecified,
         )
-    }
-    pub(super) fn change_source_form(
-        &mut self,
-        item: &SpellView,
-        spec: AnimationSpec,
-        type_mode: AnimationTypeMode,
-    ) {
-        let Some(source) = item.source else {
-            return;
-        };
-        self.change_object_form(source.object, spec, type_mode);
     }
     pub(super) fn become_named_legendary_creature(
         &mut self,
@@ -2045,14 +2030,30 @@ impl Game {
         }
     }
 
-    pub(super) fn animate_subject(
+    pub(super) fn change_subject_form(
         &mut self,
         item: &SpellView,
         subject: Subject,
+        mode: AnimationTypeMode,
         spec: AnimationSpec,
+        colors: Option<u8>,
     ) {
-        for id in self.permanent_subjects(item, subject) {
-            self.change_object_form(self.object_ref(id), spec, AnimationTypeMode::AddCreature);
+        if subject == Subject::Targets {
+            self.change_targets_form_with_limit(
+                item,
+                spec,
+                mode,
+                colors,
+                AnimationLimit::AsSpecified,
+            );
+        } else if let Some(id) = self.single_permanent_subject(item, subject) {
+            self.change_object_form_colored(
+                self.object_ref(id),
+                spec,
+                mode,
+                colors,
+                AnimationLimit::AsSpecified,
+            );
         }
     }
     pub(super) fn change_targets_form(
@@ -2061,7 +2062,13 @@ impl Game {
         spec: AnimationSpec,
         type_mode: AnimationTypeMode,
     ) {
-        self.change_targets_form_with_limit(item, spec, type_mode, AnimationLimit::AsSpecified);
+        self.change_targets_form_with_limit(
+            item,
+            spec,
+            type_mode,
+            None,
+            AnimationLimit::AsSpecified,
+        );
     }
     pub(super) fn replace_targets_without_abilities(
         &mut self,
@@ -2156,6 +2163,7 @@ impl Game {
             item,
             spec,
             AnimationTypeMode::AddCreatureWithManaValueBase,
+            None,
             limit,
         );
     }
@@ -2178,6 +2186,7 @@ impl Game {
             item,
             spec,
             AnimationTypeMode::AddCreature,
+            None,
             AnimationLimit::NextTurn(item.controller),
         );
     }
@@ -2200,13 +2209,14 @@ impl Game {
         item: &SpellView,
         spec: AnimationSpec,
         type_mode: AnimationTypeMode,
+        colors: Option<u8>,
         limit: AnimationLimit,
     ) {
         for target in &item.targets {
             if self.same_target_object(*target)
                 && let Some(object) = target.object
             {
-                self.change_object_form_colored(object, spec, type_mode, None, limit);
+                self.change_object_form_colored(object, spec, type_mode, colors, limit);
             }
         }
     }
@@ -2430,34 +2440,6 @@ impl Game {
             Some(1 << color.index()),
             AnimationLimit::AsSpecified,
         );
-    }
-    pub(super) fn change_target_forms_scaled(
-        &mut self,
-        item: &SpellView,
-        creature_types: AnimationCreatureTypes,
-        colors: Option<u8>,
-        size: AmountValue,
-        keywords: Keywords,
-        type_mode: AnimationTypeMode,
-    ) {
-        let value =
-            i128::try_from(self.item_amount(size, item)).capacity("creature form base exhausted");
-        let spec = AnimationSpec {
-            artifact: false,
-            creature_types,
-            base: Some((value, value)),
-            keywords,
-            duration: AnimationDuration::EndOfTurn,
-        };
-        for id in self.permanent_subjects(item, Subject::Targets) {
-            let _ = self.change_object_form_colored(
-                self.object_ref(id),
-                spec,
-                type_mode,
-                colors,
-                AnimationLimit::AsSpecified,
-            );
-        }
     }
     pub(super) fn forget_animations(&mut self, object: ObjectRef) {
         if let Some(state) = &mut self.state.roles {

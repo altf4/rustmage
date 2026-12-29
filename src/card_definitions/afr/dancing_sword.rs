@@ -18,13 +18,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             &[
                 Instruction::may(2),
-                Instruction::AnimateSourceWithoutEquipment(AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Named(&["Construct"]),
-                    base: Some((2, 1)),
-                    keywords: Keywords::FLYING,
-                    duration: AnimationDuration::Permanent,
-                }),
+                Instruction::ChangeForm {
+                    subject: Subject::Source,
+                    mode: AnimationTypeMode::AddCreatureWithoutEquipment,
+                    spec: &AnimationSpec {
+                        artifact: true,
+                        creature_types: AnimationCreatureTypes::Named(&["Construct"]),
+                        base: Some((2, 1)),
+                        keywords: Keywords::FLYING,
+                        duration: AnimationDuration::Permanent,
+                    },
+                    colors: None,
+                    base_size: None,
+                },
                 Instruction::GrantSourcePermanentTrigger(1),
             ],
         ),

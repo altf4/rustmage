@@ -20,13 +20,16 @@ const ANIMATE: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::AnimateSourceColored(
-            AnimationSpec {
+        Instruction::ChangeForm {
+            subject: Subject::Source,
+            mode: AnimationTypeMode::AddCreature,
+            spec: &AnimationSpec {
                 base: Some((3, 3)),
                 ..FORM
             },
-            4,
-        ),
+            colors: Some(4),
+            base_size: None,
+        },
         Instruction::GrantSourceTriggerUntilEndOfTurn(0),
         Instruction::GrantSourceTriggerUntilEndOfTurn(1),
     ],
@@ -70,10 +73,12 @@ const X_LAND: CardRules = CardRules {
                 symbols: 1,
                 minimum: 1,
             },
-            Instruction::AnimateSourceColoredWithBase {
+            Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::AddCreature,
                 spec: &FORM,
-                colors: 16,
-                value: AmountValue::ChosenX,
+                colors: Some(16),
+                base_size: Some(AmountValue::ChosenX),
             },
         ],
         ..ANIMATE

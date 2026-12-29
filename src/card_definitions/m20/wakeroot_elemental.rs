@@ -5,13 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::your_permanent(LAND_KIND)),
         &[
             Instruction::Untap(Subject::Targets),
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
-                base: Some((5, 5)),
-                keywords: Keywords::HASTE,
-                duration: AnimationDuration::Permanent,
-            }),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
+                    base: Some((5, 5)),
+                    keywords: Keywords::HASTE,
+                    duration: AnimationDuration::Permanent,
+                },
+            ),
         ],
     )],
     ..CardRules::EMPTY

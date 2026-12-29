@@ -15,13 +15,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::your_permanent(ARTIFACT_KIND),
             predicate: &TargetPredicate::Token,
         }),
-        &[Instruction::AnimateTargets(AnimationSpec {
-            artifact: true,
-            creature_types: AnimationCreatureTypes::Named(&["Construct"]),
-            base: Some((3, 1)),
-            keywords: Keywords::FLYING,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Targets,
+            &AnimationSpec {
+                artifact: true,
+                creature_types: AnimationCreatureTypes::Named(&["Construct"]),
+                base: Some((3, 1)),
+                keywords: Keywords::FLYING,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     )],
     ..CardRules::EMPTY
 };

@@ -23,13 +23,19 @@ const fn form(program: &'static [Instruction]) -> ActivatedAbility {
 const EVOLUTION: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     activated: &[
-        form(&[Instruction::ChangeSourceCreatureForm(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Named(&["Human", "Detective"]),
-            base: Some((4, 4)),
-            keywords: Keywords::VIGILANCE,
-            duration: AnimationDuration::Permanent,
-        })]),
+        form(&[Instruction::ChangeForm {
+            subject: Subject::Source,
+            mode: AnimationTypeMode::PreserveCardTypes,
+            spec: &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Human", "Detective"]),
+                base: Some((4, 4)),
+                keywords: Keywords::VIGILANCE,
+                duration: AnimationDuration::Permanent,
+            },
+            colors: None,
+            base_size: None,
+        }]),
         form(&[
             Instruction::IfSubjectSubtype {
                 subject: Subject::Source,

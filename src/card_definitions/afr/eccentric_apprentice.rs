@@ -13,13 +13,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[Instruction::ChangeTargetCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Bird"]),
-                base: Some((1, 1)),
-                keywords: Keywords::FLYING,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            program: &[Instruction::ChangeForm {
+                subject: Subject::Targets,
+                mode: AnimationTypeMode::PreserveCardTypes,
+                spec: &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Named(&["Bird"]),
+                    base: Some((1, 1)),
+                    keywords: Keywords::FLYING,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+                colors: None,
+                base_size: None,
+            }],
         },
     ],
 

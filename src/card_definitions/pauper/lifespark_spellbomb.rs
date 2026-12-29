@@ -7,13 +7,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
             },
             one(TargetRule::LAND),
-            &[Instruction::AnimateTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Unchanged,
-                base: Some((3, 3)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            &[Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Unchanged,
+                    base: Some((3, 3)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            )],
         ),
         ActivatedAbility::untargeted(
             ActivationCost {

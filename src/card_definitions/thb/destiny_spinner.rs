@@ -8,10 +8,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::battlefield(
         ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
         one(TargetRule::your_permanent(LAND_KIND)),
-        &[Instruction::AnimateTargetsScaledKeepingColors {
-            creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-            size: AmountValue::Stat(StatValue::Count(CountFilter::controlled(ENCHANTMENT_KIND))),
-            keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
+        &[Instruction::ChangeForm {
+            subject: Subject::Targets,
+            mode: AnimationTypeMode::AddCreature,
+            spec: &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                base: None,
+                keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
+                duration: AnimationDuration::EndOfTurn,
+            },
+            colors: None,
+            base_size: Some(AmountValue::Stat(StatValue::Count(
+                CountFilter::controlled(ENCHANTMENT_KIND),
+            ))),
         }],
     )],
     ..CardRules::EMPTY

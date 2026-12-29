@@ -19,13 +19,16 @@ const TARGET_ARTIFACT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRul
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
         TARGET_ARTIFACT,
-        &[Instruction::AnimateTargets(AnimationSpec {
-            artifact: true,
-            creature_types: AnimationCreatureTypes::Additional(&["Fox"]),
-            base: Some((2, 3)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::Permanent,
-        })],
+        &[Instruction::animate(
+            Subject::Targets,
+            &AnimationSpec {
+                artifact: true,
+                creature_types: AnimationCreatureTypes::Additional(&["Fox"]),
+                base: Some((2, 3)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::Permanent,
+            },
+        )],
     ),
     ..CardRules::EMPTY
 };

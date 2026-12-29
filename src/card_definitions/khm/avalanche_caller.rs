@@ -10,13 +10,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::your_permanent(LAND_KIND),
             predicate: &TargetPredicate::Snow,
         }),
-        &[Instruction::AnimateTargets(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-            base: Some((4, 4)),
-            keywords: Keywords::HEXPROOF.union(Keywords::HASTE),
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Targets,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                base: Some((4, 4)),
+                keywords: Keywords::HEXPROOF.union(Keywords::HASTE),
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     )],
     ..CardRules::EMPTY
 };

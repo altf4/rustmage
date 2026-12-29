@@ -33,13 +33,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetPlan::up_to(2, TargetRule::your_permanent(LAND_KIND)),
             &[
                 Instruction::Untap(Subject::Targets),
-                Instruction::AnimateTargets(AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-                    base: Some((5, 5)),
-                    keywords: Keywords::FLYING.union(Keywords::HASTE),
-                    duration: AnimationDuration::EndOfTurn,
-                }),
+                Instruction::animate(
+                    Subject::Targets,
+                    &AnimationSpec {
+                        artifact: false,
+                        creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                        base: Some((5, 5)),
+                        keywords: Keywords::FLYING.union(Keywords::HASTE),
+                        duration: AnimationDuration::EndOfTurn,
+                    },
+                ),
             ],
         ),
     ],

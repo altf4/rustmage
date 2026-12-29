@@ -34,13 +34,16 @@ const BAT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(BLOOD_TARGET)),
         &[
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Additional(&["Bat"]),
-                base: Some((2, 2)),
-                keywords: Keywords::FLYING.union(Keywords::HASTE),
-                duration: AnimationDuration::Permanent,
-            }),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Additional(&["Bat"]),
+                    base: Some((2, 2)),
+                    keywords: Keywords::FLYING.union(Keywords::HASTE),
+                    duration: AnimationDuration::Permanent,
+                },
+            ),
             Instruction::SetColors {
                 subject: Subject::Targets,
                 colors: ColorValue::Fixed(4),

@@ -13,20 +13,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::Subtype("Blood"),
             },
         ),
-        program: &[
-            Instruction::AnimateTargets(AnimationSpec {
+        program: &[Instruction::ChangeForm {
+            subject: Subject::Targets,
+            mode: AnimationTypeMode::AddCreature,
+            spec: &AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Additional(&["Bat"]),
                 base: Some((2, 2)),
                 keywords: Keywords::FLYING.union(Keywords::HASTE),
                 duration: AnimationDuration::Permanent,
-            }),
-            Instruction::SetColors {
-                subject: Subject::Targets,
-                colors: ColorValue::Fixed(colors::BLACK),
-                duration: AnimationDuration::Permanent,
             },
-        ],
+            colors: Some(colors::BLACK),
+            base_size: None,
+        }],
     }],
     ..CardRules::EMPTY
 };

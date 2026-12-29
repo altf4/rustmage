@@ -62,13 +62,16 @@ const KINDRED: CardRules = CardRules {
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(16)),
-        &[Instruction::AnimateTargets(AnimationSpec {
-            artifact: true,
-            creature_types: AnimationCreatureTypes::Additional(&["Construct"]),
-            base: Some((4, 6)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Targets,
+            &AnimationSpec {
+                artifact: true,
+                creature_types: AnimationCreatureTypes::Additional(&["Construct"]),
+                base: Some((4, 6)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     ),
     ..CardRules::EMPTY
 };

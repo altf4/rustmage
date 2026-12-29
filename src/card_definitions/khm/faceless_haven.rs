@@ -6,13 +6,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TAP,
         ActivatedAbility {
             cost: ActivationCost::mana(ManaCost::ZERO),
-            program: &[Instruction::AnimateSource(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::All,
-                base: Some((4, 3)),
-                keywords: Keywords::VIGILANCE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            program: &[Instruction::animate(
+                Subject::Source,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::All,
+                    base: Some((4, 3)),
+                    keywords: Keywords::VIGILANCE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            )],
             ..TAP
         },
     ],

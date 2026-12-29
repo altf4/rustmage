@@ -18,16 +18,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 3,
                 &[ChoiceColor::Blue, ChoiceColor::Green],
             )),
-            &[Instruction::AnimateSourceColored(
-                AnimationSpec {
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::AddCreature,
+                spec: &AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Plant"]),
                     base: Some((5, 5)),
                     keywords: Keywords::TRAMPLE,
                     duration: AnimationDuration::EndOfTurn,
                 },
-                18,
-            )],
+                colors: Some(colors::BLUE | colors::GREEN),
+                base_size: None,
+            }],
         ),
     ],
     ..CardRules::EMPTY

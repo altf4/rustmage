@@ -7,16 +7,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: Some((Some(CounterKind::Oil), 1)),
                 ..ActivationCost::ZERO
             },
-            &[Instruction::AnimateSubject {
-                subject: Subject::Source,
-                spec: AnimationSpec {
+            &[Instruction::animate(
+                Subject::Source,
+                &AnimationSpec {
                     artifact: true,
                     creature_types: AnimationCreatureTypes::Unchanged,
                     base: None,
                     keywords: Keywords::NONE,
                     duration: AnimationDuration::EndOfTurn,
                 },
-            }],
+            )],
         ),
         ActivatedAbility::crew::<3>(),
     ],

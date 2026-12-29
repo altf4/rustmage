@@ -3,8 +3,9 @@ const KEYS: Keywords = Keywords::HASTE.union(Keywords::TRAMPLE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: KEYS,
-    triggers: &[TriggeredAbility::enters(&[Instruction::AnimateSource(
-        AnimationSpec {
+    triggers: &[TriggeredAbility::enters(&[Instruction::animate(
+        Subject::Source,
+        &AnimationSpec {
             artifact: true,
             creature_types: AnimationCreatureTypes::Unchanged,
             base: None,

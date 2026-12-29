@@ -16,16 +16,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 2,
                 &[ChoiceColor::White, ChoiceColor::Black],
             )),
-            &[Instruction::AnimateSourceColored(
-                AnimationSpec {
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::AddCreature,
+                spec: &AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Nightmare"]),
                     base: Some((1, 4)),
                     keywords: Keywords::NONE,
                     duration: AnimationDuration::EndOfTurn,
                 },
-                5,
-            )],
+                colors: Some(colors::WHITE | colors::BLACK),
+                base_size: None,
+            }],
         ),
     ],
     ..CardRules::EMPTY

@@ -12,13 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
-            Instruction::AnimateSource(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
-                base: None,
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            }),
+            Instruction::animate(
+                Subject::Source,
+                &AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
+                    base: None,
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            ),
         ],
     )],
     extras: &CardExtras {

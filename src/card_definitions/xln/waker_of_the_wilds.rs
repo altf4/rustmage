@@ -11,13 +11,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::ChosenX,
             },
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-                base: Some((0, 0)),
-                keywords: Keywords::HASTE,
-                duration: AnimationDuration::Permanent,
-            }),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                    base: Some((0, 0)),
+                    keywords: Keywords::HASTE,
+                    duration: AnimationDuration::Permanent,
+                },
+            ),
         ],
     )],
     ..CardRules::EMPTY

@@ -19,13 +19,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::may(2),
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Unchanged,
-                base: Some((0, 0)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::Permanent,
-            }),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Unchanged,
+                    base: Some((0, 0)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::Permanent,
+                },
+            ),
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 4),
         ],
     }],

@@ -20,13 +20,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..ActivationCost::ZERO
                 },
                 &[
-                    Instruction::AnimateSource(AnimationSpec {
-                        artifact: true,
-                        creature_types: AnimationCreatureTypes::Unchanged,
-                        base: None,
-                        keywords: Keywords::NONE,
-                        duration: AnimationDuration::Permanent,
-                    }),
+                    Instruction::animate(
+                        Subject::Source,
+                        &AnimationSpec {
+                            artifact: true,
+                            creature_types: AnimationCreatureTypes::Unchanged,
+                            base: None,
+                            keywords: Keywords::NONE,
+                            duration: AnimationDuration::Permanent,
+                        },
+                    ),
                     Instruction::PutCounters {
                         subject: Subject::Source,
                         kind: CounterKind::PlusOne,

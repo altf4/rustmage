@@ -120,10 +120,20 @@ const SPINNER: CardRules = CardRules {
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
-        &[Instruction::AnimateTargetsScaledKeepingColors {
-            creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-            size: AmountValue::Stat(StatValue::Count(CountFilter::controlled(32))),
-            keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
+        &[Instruction::ChangeForm {
+            subject: Subject::Targets,
+            mode: AnimationTypeMode::AddCreature,
+            spec: &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                base: None,
+                keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
+                duration: AnimationDuration::EndOfTurn,
+            },
+            colors: None,
+            base_size: Some(AmountValue::Stat(StatValue::Count(
+                CountFilter::controlled(32),
+            ))),
         }],
     ),
     ..CardRules::EMPTY

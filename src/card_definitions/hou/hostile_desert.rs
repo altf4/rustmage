@@ -12,13 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 ..ActivationCost::mana(generic(2))
             },
-            program: &[Instruction::AnimateSource(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
-                base: Some((3, 4)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            program: &[Instruction::animate(
+                Subject::Source,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
+                    base: Some((3, 4)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            )],
             ..COLORLESS
         },
     ],

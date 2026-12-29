@@ -9,17 +9,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 duration: AnimationDuration::Permanent,
             },
-            Instruction::ReplaceTargetCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Lizard"]),
-                base: Some((4, 4)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::Permanent,
-            }),
-            Instruction::SetColors {
+            Instruction::ChangeForm {
                 subject: Subject::Targets,
-                colors: ColorValue::Fixed(colors::GREEN),
-                duration: AnimationDuration::Permanent,
+                mode: AnimationTypeMode::ReplaceWithCreature,
+                spec: &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Named(&["Lizard"]),
+                    base: Some((4, 4)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::Permanent,
+                },
+                colors: Some(colors::GREEN),
+                base_size: None,
             },
         ],
     }],

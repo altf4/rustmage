@@ -19,13 +19,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 predicate: &TargetPredicate::Subtype("Vehicle"),
             }),
-            program: &[Instruction::AnimateTargets(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Unchanged,
-                base: None,
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            program: &[Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Unchanged,
+                    base: None,
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            )],
             ..ACTIVATE
         },
         ActivatedAbility {

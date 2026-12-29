@@ -13,13 +13,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dragon"])),
             &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
-                Instruction::ChangeSourceCreatureForm(AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Additional(&["Dragon"]),
-                    base: None,
-                    keywords: Keywords::FLYING,
-                    duration: AnimationDuration::EndOfTurn,
-                }),
+                Instruction::ChangeForm {
+                    subject: Subject::Source,
+                    mode: AnimationTypeMode::PreserveCardTypes,
+                    spec: &AnimationSpec {
+                        artifact: false,
+                        creature_types: AnimationCreatureTypes::Additional(&["Dragon"]),
+                        base: None,
+                        keywords: Keywords::FLYING,
+                        duration: AnimationDuration::EndOfTurn,
+                    },
+                    colors: None,
+                    base_size: None,
+                },
             ],
         ),
     ],

@@ -6,16 +6,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::untargeted(
             ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Blue])),
             &[
-                Instruction::AnimateSourceColored(
-                    AnimationSpec {
+                Instruction::ChangeForm {
+                    subject: Subject::Source,
+                    mode: AnimationTypeMode::AddCreature,
+                    spec: &AnimationSpec {
                         artifact: false,
                         creature_types: AnimationCreatureTypes::Additional(&["Giant"]),
                         base: Some((7, 7)),
                         keywords: Keywords::NONE,
                         duration: AnimationDuration::EndOfTurn,
                     },
-                    2,
-                ),
+                    colors: Some(colors::BLUE),
+                    base_size: None,
+                },
                 Instruction::GrantSourceTriggerUntilEndOfTurn(0),
             ],
         ),

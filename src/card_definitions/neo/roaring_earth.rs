@@ -24,17 +24,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::ChosenX,
                 },
-                Instruction::AnimateTargets(AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
-                    base: Some((0, 0)),
-                    keywords: Keywords::HASTE,
-                    duration: AnimationDuration::Permanent,
-                }),
-                Instruction::SetColors {
+                Instruction::ChangeForm {
                     subject: Subject::Targets,
-                    colors: ColorValue::Fixed(colors::GREEN),
-                    duration: AnimationDuration::Permanent,
+                    mode: AnimationTypeMode::AddCreature,
+                    spec: &AnimationSpec {
+                        artifact: false,
+                        creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
+                        base: Some((0, 0)),
+                        keywords: Keywords::HASTE,
+                        duration: AnimationDuration::Permanent,
+                    },
+                    colors: Some(colors::GREEN),
+                    base_size: None,
                 },
             ],
         )

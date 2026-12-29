@@ -11,13 +11,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::White])],
                 ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
             },
-            &[Instruction::ChangeSourceCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Kithkin", "Scout"]),
-                base: Some((2, 3)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::Permanent,
-            })],
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::PreserveCardTypes,
+                spec: &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Named(&["Kithkin", "Scout"]),
+                    base: Some((2, 3)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::Permanent,
+                },
+                colors: None,
+                base_size: None,
+            }],
         ),
         ActivatedAbility::untargeted(
             ActivationCost {

@@ -237,7 +237,13 @@ const ASCEND: CardRules = CardRules {
         },
         ActivationOrigin::Battlefield,
         ActivationGuard::Always,
-        &[Instruction::ChangeSourceCreatureForm(SUBTYPE)],
+        &[Instruction::ChangeForm {
+            subject: Subject::Source,
+            mode: AnimationTypeMode::PreserveCardTypes,
+            spec: &SUBTYPE,
+            colors: None,
+            base_size: None,
+        }],
     )],
     ..CardRules::EMPTY
 };

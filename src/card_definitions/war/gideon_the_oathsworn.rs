@@ -20,16 +20,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: ActivationCost::loyalty(2),
             program: &[
-                Instruction::AnimateSourceColored(
-                    AnimationSpec {
+                Instruction::ChangeForm {
+                    subject: Subject::Source,
+                    mode: AnimationTypeMode::AddCreature,
+                    spec: &AnimationSpec {
                         artifact: false,
                         creature_types: AnimationCreatureTypes::Named(&["Soldier"]),
                         base: Some((5, 5)),
                         keywords: Keywords::NONE,
                         duration: AnimationDuration::EndOfTurn,
                     },
-                    1,
-                ),
+                    colors: Some(colors::WHITE),
+                    base_size: None,
+                },
                 Instruction::PreventDamageToSourceThisTurn,
             ],
             ..LOYALTY

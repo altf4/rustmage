@@ -4,23 +4,35 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::untargeted(
             ActivationCost::mana(generic(3)),
-            &[Instruction::ChangeSourceCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Dinosaur", "Hero"]),
-                base: Some((3, 5)),
-                keywords: Keywords::REACH.union(Keywords::VIGILANCE),
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::PreserveCardTypes,
+                spec: &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Named(&["Dinosaur", "Hero"]),
+                    base: Some((3, 5)),
+                    keywords: Keywords::REACH.union(Keywords::VIGILANCE),
+                    duration: AnimationDuration::EndOfTurn,
+                },
+                colors: None,
+                base_size: None,
+            }],
         ),
         ActivatedAbility::untargeted(
             ActivationCost::mana(generic(6)),
-            &[Instruction::ChangeSourceCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Dinosaur", "Hero"]),
-                base: Some((6, 6)),
-                keywords: Keywords::TRAMPLE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::PreserveCardTypes,
+                spec: &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Named(&["Dinosaur", "Hero"]),
+                    base: Some((6, 6)),
+                    keywords: Keywords::TRAMPLE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+                colors: None,
+                base_size: None,
+            }],
         ),
     ],
     ..CardRules::EMPTY

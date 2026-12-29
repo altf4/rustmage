@@ -89,13 +89,16 @@ const HELPER: CardRules = CardRules {
             ..EDIT_PERMANENT
         },
         ActivatedAbility {
-            program: &[Instruction::AnimateTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Additional(&["Golem"]),
-                base: Some((4, 4)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            program: &[Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Additional(&["Golem"]),
+                    base: Some((4, 4)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            )],
             ..EDIT_PERMANENT
         },
     ],

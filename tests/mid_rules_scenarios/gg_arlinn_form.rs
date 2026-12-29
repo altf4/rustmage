@@ -24,7 +24,13 @@ const FORM_ABILITY: ActivatedAbility = ActivatedAbility {
     cycling: false,
     exhaust: false,
     targets: TargetPlan::NONE,
-    program: &[Instruction::ReplaceSourceCreatureForm(FORM)],
+    program: &[Instruction::ChangeForm {
+        subject: Subject::Source,
+        mode: AnimationTypeMode::ReplaceWithCreature,
+        spec: &FORM,
+        colors: None,
+        base_size: None,
+    }],
 };
 const WALKER: CardRules = CardRules {
     effect: Effect::Permanent,

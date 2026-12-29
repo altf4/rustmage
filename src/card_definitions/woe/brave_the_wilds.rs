@@ -4,13 +4,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfBargained { skip: 1 },
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-                base: Some((3, 3)),
-                keywords: Keywords::HASTE,
-                duration: AnimationDuration::Permanent,
-            }),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                    base: Some((3, 3)),
+                    keywords: Keywords::HASTE,
+                    duration: AnimationDuration::Permanent,
+                },
+            ),
             Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 1)),
         ],
     ),

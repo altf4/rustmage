@@ -10,7 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     symbols: 1,
                     minimum: 1,
                 },
-                Instruction::AnimateSourceColoredWithBase {
+                Instruction::ChangeForm {
+                    subject: Subject::Source,
+                    mode: AnimationTypeMode::AddCreature,
                     spec: &AnimationSpec {
                         artifact: false,
                         creature_types: AnimationCreatureTypes::Additional(&["Hydra"]),
@@ -18,8 +20,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         keywords: Keywords::NONE,
                         duration: AnimationDuration::EndOfTurn,
                     },
-                    colors: colors::GREEN,
-                    value: AmountValue::ChosenX,
+                    colors: Some(colors::GREEN),
+                    base_size: Some(AmountValue::ChosenX),
                 },
             ],
         ),

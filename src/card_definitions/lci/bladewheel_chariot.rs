@@ -26,13 +26,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..SacrificeFilter::OTHER_CREATURE
                 },
             })),
-            &[Instruction::AnimateSource(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Unchanged,
-                base: None,
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            &[Instruction::animate(
+                Subject::Source,
+                &AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Unchanged,
+                    base: None,
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            )],
         ),
         ActivatedAbility::untargeted(cost(None), &[Instruction::Crew { minimum: 1 }]),
     ],

@@ -40,16 +40,19 @@ const LAND: CardRules = CardRules {
             colors: BLUE_RED,
             kind: SelfGrantedAbilityKind::OwnTurnFirstStrike,
         }]),
-        animation(&[Instruction::AnimateSourceColored(
-            AnimationSpec {
+        animation(&[Instruction::ChangeForm {
+            subject: Subject::Source,
+            mode: AnimationTypeMode::AddCreature,
+            spec: &AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Named(&["Shark"]),
                 base: Some((4, 4)),
                 keywords: Keywords::DEATHTOUCH,
                 duration: AnimationDuration::EndOfTurn,
             },
-            BLUE_BLACK,
-        )]),
+            colors: Some(BLUE_BLACK),
+            base_size: None,
+        }]),
     ],
     ..CardRules::EMPTY
 };

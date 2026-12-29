@@ -8,13 +8,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::YOUR_END_STEP,
             },
         },
-        &[Instruction::AnimateSource(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
-            base: Some((3, 3)),
-            keywords: Keywords::FLYING,
-            duration: AnimationDuration::Permanent,
-        })],
+        &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
+                base: Some((3, 3)),
+                keywords: Keywords::FLYING,
+                duration: AnimationDuration::Permanent,
+            },
+        )],
     )],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),

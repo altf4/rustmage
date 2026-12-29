@@ -31,13 +31,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
                 Instruction::Untap(Subject::Targets),
-                Instruction::AnimateTargets(AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
-                    base: Some((0, 0)),
-                    keywords: Keywords::VIGILANCE.union(Keywords::HASTE),
-                    duration: AnimationDuration::Permanent,
-                }),
+                Instruction::animate(
+                    Subject::Targets,
+                    &AnimationSpec {
+                        artifact: false,
+                        creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
+                        base: Some((0, 0)),
+                        keywords: Keywords::VIGILANCE.union(Keywords::HASTE),
+                        duration: AnimationDuration::Permanent,
+                    },
+                ),
             ],
         ),
         loyalty(

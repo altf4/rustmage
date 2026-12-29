@@ -5,13 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility::untargeted(
             ActivationCost::mana(generic(4)),
-            &[Instruction::AnimateSource(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::All,
-                base: Some((3, 3)),
-                keywords: Keywords::VIGILANCE,
-                duration: AnimationDuration::Permanent,
-            })],
+            &[Instruction::animate(
+                Subject::Source,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::All,
+                    base: Some((3, 3)),
+                    keywords: Keywords::VIGILANCE,
+                    duration: AnimationDuration::Permanent,
+                },
+            )],
         ),
     ],
     ..CardRules::EMPTY

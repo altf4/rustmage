@@ -6,15 +6,18 @@ use rustmage_core::{cards::*, engine::*};
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::permanent(16, TargetRelation::Any)),
-        &[Instruction::AnimateTargetsWithBaseExceptSubtype {
-            spec: AnimationSpec {
+        &[Instruction::ChangeForm {
+            subject: Subject::Targets,
+            mode: AnimationTypeMode::AddCreatureWithBaseExceptSubtype("Vehicle"),
+            spec: &AnimationSpec {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Unchanged,
                 base: Some((4, 4)),
                 keywords: Keywords::NONE,
                 duration: AnimationDuration::Permanent,
             },
-            subtype: "Vehicle",
+            colors: None,
+            base_size: None,
         }],
     ),
     ..CardRules::EMPTY
