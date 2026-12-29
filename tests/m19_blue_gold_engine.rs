@@ -104,7 +104,7 @@ const MILL_AND_COUNT_GRAVEYARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Targeted, 3),
             Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::MilledGraveyardCardKinds(2),

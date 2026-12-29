@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+            Instruction::mill(PlayerSet::Controller, 1),
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,

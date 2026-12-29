@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::other_enters_you(EntryPredicate::kinds(1 | PLANESWALKER_KIND)),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(
-            PlayerSet::Controller,
-            MillAmount::Fixed(2),
-        )],
+        program: &[Instruction::mill(PlayerSet::Controller, 2)],
     }],
     activated: &[ActivatedAbility {
         exhaust: true,

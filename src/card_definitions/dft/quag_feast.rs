@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             object(PLANESWALKER_KIND),
         ])),
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Controller, 2),
             Instruction::DestroyTargetsAtMostManaValue(AmountValue::Stat(StatValue::Count(
                 CountFilter {
                     zone: CountZone::Graveyard,

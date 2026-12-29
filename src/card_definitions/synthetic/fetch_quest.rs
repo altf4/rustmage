@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(7)),
+            Instruction::mill(PlayerSet::Controller, 7),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::Kinds(35),
                 count: MilledCount::Range {

@@ -1,4 +1,4 @@
-const MILL: Instruction = Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4));
+const MILL: Instruction = Instruction::mill(PlayerSet::Controller, 4);
 const RECOVER: Instruction = Instruction::SelectMilled(MilledSelectionSpec {
     filter: MilledFilter::Kinds(1 | 2),
     count: MilledCount::Range {

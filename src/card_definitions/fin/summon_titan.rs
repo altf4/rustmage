@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Mill(
-                PlayerSet::Controller,
-                MillAmount::Fixed(5),
-            )],
+            program: &[Instruction::mill(PlayerSet::Controller, 5)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },

@@ -8,7 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::GainedLife,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::SurveilOneReturnByLifeGained],
+        program: &[Instruction::ArrangeLibrary {
+            player: PlayerSet::Controller,
+            operation: LibraryArrangement::ReturnSurveilledByLifeGained,
+            amount: AmountValue::Fixed(1),
+        }],
     }],
     ..CardRules::EMPTY
 };

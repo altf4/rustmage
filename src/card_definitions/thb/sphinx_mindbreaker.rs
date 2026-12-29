@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(
-            PlayerSet::Opponent,
-            MillAmount::Fixed(10),
-        )],
+        program: &[Instruction::mill(PlayerSet::Opponent, 10)],
     }],
     ..CardRules::EMPTY
 };

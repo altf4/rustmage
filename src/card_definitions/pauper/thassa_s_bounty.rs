@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::PLAYER),
         &[
             Instruction::draw(3),
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Targeted, 3),
         ],
     ),
     ..CardRules::EMPTY

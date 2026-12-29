@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPONENT),
         program: &[
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Targeted, 3),
             Instruction::ExileTargetGraveyardForWaterbend,
         ],
     }],

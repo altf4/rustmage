@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::may_sacrifice(SacrificeFilter::FOOD, 2),
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::may_recover_milled(MilledFilter::Permanent),
             ],
         },

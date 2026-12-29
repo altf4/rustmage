@@ -50,10 +50,7 @@ const LAND_RECOVERY: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const MILL_BOTH: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(3))],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::mill(PlayerSet::Each, 3)]),
     ..CardRules::EMPTY
 };
 const EXILE_GRAVEYARD_CARD: CardRules = CardRules {

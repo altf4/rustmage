@@ -11,7 +11,7 @@ const TARGETS: [TargetRule; 4] = [
     TargetRule::CREATURE,
     TargetRule::OPPONENT,
 ];
-const MILL: Instruction = Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3));
+const MILL: Instruction = Instruction::mill(PlayerSet::Targeted, 3);
 const RECOVER: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 2 },
     players: PlayerSet::Controller,

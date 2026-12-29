@@ -64,7 +64,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(5)),
+                Instruction::mill(PlayerSet::Targeted, 5),
                 Instruction::SelectTargetPlayerMilled(MilledSelectionSpec {
                     filter: MilledFilter::KindsOrSubtype {
                         kinds: 0,
@@ -114,7 +114,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                 ),
                 Instruction::SelectGroup(1),
-                Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(5)),
+                Instruction::mill(PlayerSet::Targeted, 5),
                 Instruction::SelectTargetPlayerMilled(MilledSelectionSpec {
                     filter: MilledFilter::KindsOrSubtype {
                         kinds: 0,
@@ -135,7 +135,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(0),
                 Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(5)),
+                Instruction::mill(PlayerSet::Targeted, 5),
                 Instruction::SelectTargetPlayerMilled(MilledSelectionSpec {
                     filter: MilledFilter::KindsOrSubtype {
                         kinds: 0,

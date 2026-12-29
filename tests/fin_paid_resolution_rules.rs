@@ -518,7 +518,7 @@ const FILTERED_FREE_OFFER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+            Instruction::mill(PlayerSet::Controller, 1),
             Instruction::CastOneGraveyardFreeThenExile {
                 players: PlayerSet::Controller,
                 spell_kinds: 4 | 8,

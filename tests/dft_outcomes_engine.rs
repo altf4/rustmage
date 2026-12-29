@@ -80,7 +80,7 @@ const FEAST: CardRules = CardRules {
             CastRelation::Any,
         ))),
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Controller, 2),
             Instruction::DestroyTargetsAtMostManaValue(GRAVE_COUNT),
         ],
     ),

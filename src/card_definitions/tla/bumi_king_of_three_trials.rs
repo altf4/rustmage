@@ -2,7 +2,11 @@
 const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
 const LAND: TargetSpec = TargetSpec::one(TargetRule::your_permanent(2));
 const COUNTERS: Instruction = Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 3);
-const SCRY: Instruction = Instruction::ScryTargetPlayer(3);
+const SCRY: Instruction = Instruction::ArrangeLibrary {
+    player: PlayerSet::Targeted,
+    operation: LibraryArrangement::Scry,
+    amount: AmountValue::Fixed(3),
+};
 const ANIMATE: Instruction = Instruction::AnimateEarthbendTargets;
 const LAND_COUNTERS: Instruction =
     Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3);

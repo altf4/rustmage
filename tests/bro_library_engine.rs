@@ -6,7 +6,7 @@ const RECOVER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Controller, 4),
             Instruction::RecoverMilled {
                 filter: MilledFilter::SubtypeOrKindsAtMost {
                     subtype: "Plains",
@@ -25,7 +25,11 @@ const SCRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Scry(AmountValue::SourcePower)],
+        program: &[Instruction::ArrangeLibrary {
+            player: PlayerSet::Controller,
+            operation: LibraryArrangement::Scry,
+            amount: AmountValue::SourcePower,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -99,7 +103,7 @@ fn a_milled_card_can_acquire_the_eligible_type_in_the_graveyard() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+                Instruction::mill(PlayerSet::Controller, 1),
                 Instruction::RecoverMilled {
                     filter: MilledFilter::Kinds(16),
                     skip: 0,

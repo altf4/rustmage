@@ -54,7 +54,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     }
     {
         const ZONES: CardRules = spell(&[
-            Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+            Instruction::mill(PlayerSet::Controller, 1),
             SearchLibraryAndOrGraveyardToHand(SearchFilter::Creature),
         ]);
         let mut t = Deal::new(&["Opt"])

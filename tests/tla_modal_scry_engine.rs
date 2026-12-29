@@ -27,7 +27,11 @@ const MODE_CAP: CardRules = CardRules {
                 SpellMode {
                     text: "Scry",
                     targets: TargetPlan::Single(PLAYER),
-                    program: &[Instruction::ScryTargetPlayer(3)],
+                    program: &[Instruction::ArrangeLibrary {
+                        player: PlayerSet::Targeted,
+                        operation: LibraryArrangement::Scry,
+                        amount: AmountValue::Fixed(3),
+                    }],
                 },
                 SpellMode {
                     text: "Earthbend",
@@ -38,7 +42,11 @@ const MODE_CAP: CardRules = CardRules {
                     text: "Scry and earthbend",
                     targets: TargetPlan::Groups(&[PLAYER, LAND]),
                     program: &[
-                        Instruction::ScryTargetPlayer(3),
+                        Instruction::ArrangeLibrary {
+                            player: PlayerSet::Targeted,
+                            operation: LibraryArrangement::Scry,
+                            amount: AmountValue::Fixed(3),
+                        },
                         Instruction::SelectGroup(1),
                         EARTHBEND[0],
                         EARTHBEND[1],

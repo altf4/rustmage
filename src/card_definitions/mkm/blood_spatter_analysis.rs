@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule::CREATURE_DIES),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+                Instruction::mill(PlayerSet::Controller, 1),
                 Instruction::put_counters(Subject::Source, CounterKind::Bloodstain, 1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::Stat(StatValue::SourceCounters(CounterKind::Bloodstain)),

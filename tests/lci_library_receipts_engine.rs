@@ -46,7 +46,11 @@ const SURVEIL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SurveilRememberTop(2),
+            Instruction::ArrangeLibrary {
+                player: PlayerSet::Controller,
+                operation: LibraryArrangement::RememberSurveilKept,
+                amount: AmountValue::Fixed(2),
+            },
             Instruction::IfAmountAtLeast {
                 value: AmountValue::RememberedCount,
                 minimum: 1,

@@ -78,7 +78,7 @@ hand_cases! {
         RevealTargetHandExileExceptKindsUntilSourceLeaves { excluded: 2 },
     ],
     ExileHandThenGraveyard(kinds, zone) => [
-        Mill(PlayerSet::Opponent, MillAmount::Fixed(1)),
+        Instruction::mill(PlayerSet::Opponent, 1),
         ExileFromRevealedHandAndGraveyard { kinds: 1 | 2 },
     ],
     ExileRevealedNonland() => [RevealTargetHandExileNonland],

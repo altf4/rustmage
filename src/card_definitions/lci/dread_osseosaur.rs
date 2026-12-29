@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEntersOrAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayMill(2),
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            Instruction::may(1),
+            Instruction::mill(PlayerSet::Controller, 2),
         ],
     }],
     ..CardRules::EMPTY

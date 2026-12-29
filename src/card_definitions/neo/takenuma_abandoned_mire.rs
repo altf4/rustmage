@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ReturnGraveyardToHandMatching(SearchFilter::Kinds(
                         1 | 64,

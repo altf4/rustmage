@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(
-            PlayerSet::Controller,
-            MillAmount::Fixed(1),
-        )],
+        program: &[Instruction::mill(PlayerSet::Controller, 1)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

@@ -90,9 +90,10 @@ fn an_optional_opponent_scry_starts_after_the_controllers_private_scry() {
             program: &[
                 Instruction::scry(2),
                 Instruction::may_for(PlayerSet::Opponent, 1),
-                Instruction::ScryForPlayer {
+                Instruction::ArrangeLibrary {
                     player: PlayerSet::Opponent,
-                    amount: 1,
+                    operation: LibraryArrangement::Scry,
+                    amount: AmountValue::Fixed(1),
                 },
             ],
         }],

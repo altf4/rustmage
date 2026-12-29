@@ -38,7 +38,7 @@ const HAND_ATTACK: CardRules = spell(
 const MILL_TARGET: CardRules = spell(
     PLAYER,
     &[
-        Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
+        Instruction::mill(PlayerSet::Targeted, 3),
         Instruction::SelectTargetPlayerMilled(MilledSelectionSpec {
             filter: MilledFilter::Kinds(1),
             count: MilledCount::Range {

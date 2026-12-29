@@ -1,5 +1,5 @@
 const MILL_AND_EXILE: &[Instruction] = &[
-    Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+    Instruction::mill(PlayerSet::Controller, 3),
     Instruction::ChooseObjects {
         kind: EffectChoiceKind::ExileGraveyard,
         players: PlayerSet::Controller,
@@ -41,7 +41,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::GainLife(PlayerSet::Controller, ZOMBIES),
-                Instruction::Scry(ZOMBIES),
+                Instruction::ArrangeLibrary {
+                    player: PlayerSet::Controller,
+                    operation: LibraryArrangement::Scry,
+                    amount: ZOMBIES,
+                },
             ],
         },
     ],

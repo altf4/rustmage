@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     text: "Mill six and return up to two instants or sorceries",
                     targets: TargetPlan::NONE,
                     program: &[
-                        Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(6)),
+                        Instruction::mill(PlayerSet::Controller, 6),
                         Instruction::ChooseObjects {
                             kind: EffectChoiceKind::ReturnUpToGraveyardToHand { kinds: 4 | 8 },
                             players: PlayerSet::Controller,

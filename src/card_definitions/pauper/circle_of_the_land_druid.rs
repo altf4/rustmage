@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::may(1),
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+                Instruction::mill(PlayerSet::Controller, 4),
             ],
         },
         TriggeredAbility {

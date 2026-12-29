@@ -108,7 +108,7 @@ const MILL_AND_RECOVER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHandAsCost(SearchFilter::AnyOf(&[
                     SearchFilter::Subtype("Elf"),

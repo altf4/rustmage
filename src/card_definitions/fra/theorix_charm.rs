@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Mill three cards, then draw a card.",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::draw(1),
             ],
         },

@@ -49,7 +49,7 @@ fn resolved_entry_replacement_source(audit: &mut Audit) {
         ..opener(1, 1)
     };
     const RETURN: CardRules = spell(&[
-        Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+        Instruction::mill(PlayerSet::Controller, 1),
         Instruction::ReturnOwnedGraveyardPermanentsOfKinds(1),
     ]);
     let mut t = Deal::new(&["Grizzly Bears", "Bear Cub", "Opt"])

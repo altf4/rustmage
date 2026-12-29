@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &EntryPredicate::subtypes(&["Rogue"]),
         )),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(PlayerSet::Opponent, MillAmount::Fixed(2))],
+        program: &[Instruction::mill(PlayerSet::Opponent, 2)],
     }],
     static_groups: &[
         StaticAbilityGroup {

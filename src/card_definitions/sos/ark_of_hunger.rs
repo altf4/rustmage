@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+            Instruction::mill(PlayerSet::Controller, 1),
             Instruction::GrantMilledPlay,
         ],
         sorcery: false,

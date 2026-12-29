@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Opponent, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Opponent, 3),
             Instruction::CastOpponentGraveyardFreeThenExile,
         ],
     ),

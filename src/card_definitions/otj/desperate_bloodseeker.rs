@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::PLAYER),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2))],
+        program: &[Instruction::mill(PlayerSet::Targeted, 2)],
     }],
     activated: &[],
     enters: Counters {

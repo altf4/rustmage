@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Look Around — Mill three cards. You may put a permanent card from among them into your hand. You gain 3 life.",
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::may_recover_milled(MilledFilter::Permanent),
                 Instruction::gain_life(3),
             ],

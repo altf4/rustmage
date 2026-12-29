@@ -366,7 +366,7 @@ fn counter_then_mill_uses_the_stack_controller_even_if_the_spell_is_uncounterabl
             TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[
                 Instruction::Counter,
-                Instruction::Mill(PlayerSet::TargetController, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::TargetController, 3),
             ],
         ),
         ..CardRules::EMPTY

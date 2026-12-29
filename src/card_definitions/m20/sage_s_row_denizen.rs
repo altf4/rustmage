@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ChoiceColor::Blue,
         )),
         targets: one(TargetRule::PLAYER),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2))],
+        program: &[Instruction::mill(PlayerSet::Targeted, 2)],
     }],
     ..CardRules::EMPTY
 };

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+            Instruction::mill(PlayerSet::Controller, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::MilledCardKinds {
                     any: 2,

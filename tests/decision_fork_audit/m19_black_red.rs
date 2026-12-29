@@ -43,10 +43,7 @@ fn subtype_milled_after_permission(audit: &mut Audit) {
     const GRANT: CardRules = spell(&[Instruction::GrantOwnGraveyardSpellSubtypeCastThisTurn(
         "Zombie",
     )]);
-    const MILL: CardRules = spell(&[Instruction::Mill(
-        PlayerSet::Controller,
-        MillAmount::Fixed(1),
-    )]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 1)]);
     let mut t = Deal::new(&["Opt", "Consider"])
         .top(&["Walking Corpse"])
         .rules("Opt", &GRANT)

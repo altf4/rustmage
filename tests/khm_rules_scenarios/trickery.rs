@@ -300,7 +300,7 @@ const SAGA: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(4)),
+                Instruction::mill(PlayerSet::Each, 4),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileOnePerGraveyardLinked { kinds: 1 | 64 },
                     players: PlayerSet::Controller,

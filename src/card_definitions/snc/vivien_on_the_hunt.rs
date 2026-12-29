@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             1,
             &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(5)),
+                Instruction::mill(PlayerSet::Controller, 5),
                 Instruction::SelectMilled(MilledSelectionSpec {
                     filter: MilledFilter::Kinds(1),
                     count: MilledCount::Range {

@@ -356,7 +356,11 @@ impl Game {
         sequence.explorer = Explorer::Ready(explorer);
         if scries != 0 {
             sequence.scries = Some(scries - 1);
-            return self.start_library_arrangement(explorer.controller, 1, false);
+            return self.start_library_arrangement(
+                explorer.controller,
+                1,
+                crate::cards::LibraryArrangement::Scry,
+            );
         }
         sequence.scries = None;
         sequence.remaining -= 1;

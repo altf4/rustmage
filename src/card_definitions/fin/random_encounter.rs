@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::ShuffleYourLibrary,
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Controller, 4),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::Kinds(1),
                 count: MilledCount::All,

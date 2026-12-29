@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfTransforms,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileGraveyard,
                     players: PlayerSet::Controller,

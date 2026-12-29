@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::Any,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::MillLifeEvent],
+            program: &[Instruction::Mill(
+                PlayerSet::EventPlayer,
+                MillAmount::Amount(AmountValue::LifeEventAmount),
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,

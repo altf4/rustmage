@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::gain_life(2),
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Controller, 2),
         ],
     }],
     ..CardRules::EMPTY

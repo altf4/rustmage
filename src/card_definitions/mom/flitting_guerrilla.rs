@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(2)),
+                Instruction::mill(PlayerSet::Each, 2),
                 Instruction::MayExileDepartedSource { skip: 1 },
                 Instruction::ExileDepartedSourceReflexive { ability: 1 },
             ],

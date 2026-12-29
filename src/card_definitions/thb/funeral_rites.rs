@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::draw(2),
             Instruction::lose_life(2),
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Controller, 2),
         ],
     ),
     ..CardRules::EMPTY

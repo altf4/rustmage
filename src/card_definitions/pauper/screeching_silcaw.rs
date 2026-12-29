@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(
-            PlayerSet::DamagedPlayer,
-            MillAmount::Fixed(4),
-        )],
+        program: &[Instruction::mill(PlayerSet::DamagedPlayer, 4)],
     }],
     ..CardRules::EMPTY
 };

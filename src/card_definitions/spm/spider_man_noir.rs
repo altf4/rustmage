@@ -7,7 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
-            Instruction::Surveil(AmountValue::EventObjectTotalCounters),
+            Instruction::ArrangeLibrary {
+                player: PlayerSet::Controller,
+                operation: LibraryArrangement::Surveil,
+                amount: AmountValue::EventObjectTotalCounters,
+            },
         ],
     }],
     ..CardRules::EMPTY

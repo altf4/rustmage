@@ -23,7 +23,7 @@ const MILL: CardRules = CardRules {
     effect: Effect::Spell(
         PLAYER,
         &[
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1)),
+            Instruction::mill(PlayerSet::Targeted, 1),
             Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::MilledCardsOfColor(ChoiceColor::Blue),

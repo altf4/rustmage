@@ -39,7 +39,7 @@ const MILL_AND_RETURN: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Controller, 2),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHand {
                     kinds: PERMANENT_KINDS,

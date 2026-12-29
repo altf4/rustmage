@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::EACH_UPKEEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(PlayerSet::Active, MillAmount::Fixed(2))],
+        program: &[Instruction::mill(PlayerSet::Active, 2)],
     }],
     extras: &CardExtras {
         enchant_player: true,

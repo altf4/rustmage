@@ -45,7 +45,7 @@ fn historic_library_choice(audit: &mut Audit) {
 
 fn historic_graveyard_cost(audit: &mut Audit) {
     const PAY: CardRules = spell(&[
-        Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+        Instruction::mill(PlayerSet::Controller, 2),
         Instruction::ChooseObjects {
             kind: EffectChoiceKind::ExileGraveyardAsCostMatching(SearchFilter::Historic),
             players: PlayerSet::Controller,
@@ -143,7 +143,7 @@ fn retained_split_choice(audit: &mut Audit) {
 
 fn shared_graveyard_lands_enter_after_both_seats_choose(audit: &mut Audit) {
     const RETURN: CardRules = spell(&[
-        Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(3)),
+        Instruction::mill(PlayerSet::Each, 3),
         Instruction::ChooseObjects {
             kind: EffectChoiceKind::ReturnOwnGraveyardLands,
             players: PlayerSet::Each,

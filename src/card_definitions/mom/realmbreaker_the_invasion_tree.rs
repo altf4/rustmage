@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::OPPONENT),
             program: &[
-                Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Targeted, 3),
                 Instruction::CaptureEntryResult,
                 Instruction::ChooseTargetPlayerGraveyardLandReturn { tapped: true },
                 Instruction::GrantEntryResultPermanentAbility(

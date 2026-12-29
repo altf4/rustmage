@@ -60,7 +60,7 @@ pub(super) fn exercise(audit: &mut Audit) {
 fn graveyard_forms(audit: &mut Audit) {
     use Instruction::*;
     const TOP_LAND: CardRules = spell(&[
-        Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+        Instruction::mill(PlayerSet::Controller, 3),
         Instruction::ChooseObjects {
             kind: EffectChoiceKind::PutOwnedGraveyardCardOnTop { kinds: 2 },
             players: PlayerSet::Controller,
@@ -70,7 +70,7 @@ fn graveyard_forms(audit: &mut Audit) {
         },
     ]);
     const MUST_EXILE: CardRules = spell(&[
-        Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+        Instruction::mill(PlayerSet::Controller, 2),
         ExileGraveyardCardsOfKindsThenSkip {
             kinds: 1,
             amount: 1,
@@ -214,10 +214,7 @@ fn opposing_linked_activation(audit: &mut Audit) {
         }],
         ..opener(0, 1)
     };
-    const MILL: CardRules = spell(&[Instruction::Mill(
-        PlayerSet::Controller,
-        MillAmount::Fixed(1),
-    )]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 1)]);
     let mut t = Deal::new(&["Agatha's Soul Cauldron", "Grizzly Bears", "Opt"])
         .other(&["Springleaf Drum"])
         .top(&["Hill Giant"])

@@ -5,16 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayMillAmount(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 2,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            }))),
+            Instruction::may(1),
             Instruction::Mill(
                 PlayerSet::Controller,
                 MillAmount::Amount(AmountValue::Stat(StatValue::Count(CountFilter {

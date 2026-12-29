@@ -9,7 +9,7 @@ const CONQUEROR: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHandMatching(SearchFilter::Land),
                 players: PlayerSet::Controller,

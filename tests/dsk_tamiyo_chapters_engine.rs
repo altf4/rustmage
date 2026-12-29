@@ -6,7 +6,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const MILL_CHAPTER: &[Instruction] = &[
-    Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+    Instruction::mill(PlayerSet::Controller, 2),
     Instruction::DrawAndRepeatMillingIfSharedType,
 ];
 

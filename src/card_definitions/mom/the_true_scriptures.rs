@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(3)),
-                Instruction::Mill(PlayerSet::Opponent, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Opponent, 3),
             ],
         },
         TriggeredAbility {

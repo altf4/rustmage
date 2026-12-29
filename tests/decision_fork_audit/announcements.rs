@@ -184,10 +184,7 @@ fn order_copies_of_resolution_casts(audit: &mut Audit) {
         },
         ..CardRules::EMPTY
     };
-    const MILL: CardRules = spell(&[Instruction::Mill(
-        PlayerSet::Controller,
-        MillAmount::Fixed(2),
-    )]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 2)]);
     let mut t = Deal::new(&[SOURCE, "Opt"])
         .top(&["Shock", "Divination"])
         .rules(SOURCE, &FINALE)

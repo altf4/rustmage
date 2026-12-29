@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayMill(3),
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::may(1),
+            Instruction::mill(PlayerSet::Controller, 3),
         ],
     }],
     activated: &[ActivatedAbility {

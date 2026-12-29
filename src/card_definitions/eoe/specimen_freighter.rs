@@ -47,10 +47,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::SelfAttacksDefendingPlayer,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Mill(
-                PlayerSet::EventPlayer,
-                MillAmount::Fixed(4),
-            )],
+            program: &[Instruction::mill(PlayerSet::EventPlayer, 4)],
         },
     ],
     activated: &[ActivatedAbility {

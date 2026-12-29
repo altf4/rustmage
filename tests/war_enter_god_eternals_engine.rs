@@ -19,7 +19,7 @@ const ENTER: CardRules = CardRules {
             },
             Instruction::GainLife(PlayerSet::Controller, AmountValue::DamageDealtThisWay),
             Instruction::SelectGroup(1),
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Targeted, 4),
         ],
     ),
     ..CardRules::EMPTY

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEntersOrAttacks,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+                Instruction::mill(PlayerSet::Controller, 4),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ReturnGraveyardToHandMatching(RECOVER),
                     players: PlayerSet::Controller,

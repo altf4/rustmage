@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+                Instruction::mill(PlayerSet::Controller, 1),
                 Instruction::CreateTokens {
                     players: PlayerSet::Controller,
                     token: Card::from_catalogue_id(5302),
@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+                Instruction::mill(PlayerSet::Controller, 1),
                 Instruction::CreateTokens {
                     players: PlayerSet::Controller,
                     token: Card::from_catalogue_id(5302),

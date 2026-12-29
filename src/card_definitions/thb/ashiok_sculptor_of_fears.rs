@@ -25,10 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             2,
             TargetPlan::NONE,
-            &[
-                Instruction::draw(1),
-                Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(2)),
-            ],
+            &[Instruction::draw(1), Instruction::mill(PlayerSet::Each, 2)],
         ),
         loyalty(
             -5,

@@ -36,7 +36,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     cards_only: false,
                 }))),
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::RememberedCount),
-                Instruction::Scry(AmountValue::RememberedCount),
+                Instruction::ArrangeLibrary {
+                    player: PlayerSet::Controller,
+                    operation: LibraryArrangement::Scry,
+                    amount: AmountValue::RememberedCount,
+                },
             ],
         },
         TriggeredAbility {

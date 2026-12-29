@@ -5,7 +5,7 @@ const UNFILTERED: SacrificeFilter = SacrificeFilter::ANY;
 pub(super) fn exercise(audit: &mut Audit) {
     {
         const WATCH: CardRules = spell(&[
-            Instruction::Mill(PlayerSet::Opponent, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Opponent, 4),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::KeepGraveyardCardsThenExileOthers,
                 players: PlayerSet::Opponent,

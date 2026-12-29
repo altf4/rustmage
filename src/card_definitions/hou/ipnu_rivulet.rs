@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..COLORLESS.cost
             },
             targets: one(TargetRule::PLAYER),
-            program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4))],
+            program: &[Instruction::mill(PlayerSet::Targeted, 4)],
             sorcery: false,
             ..COLORLESS
         },

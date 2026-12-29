@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfKicked { skip: 2 },
             Instruction::Mill(PlayerSet::Opponent, MillAmount::HalfLibraryRoundedUp),
             Instruction::Skip(1),
-            Instruction::Mill(PlayerSet::Opponent, MillAmount::Fixed(8)),
+            Instruction::mill(PlayerSet::Opponent, 8),
         ],
     ),
     extras: &CardExtras {

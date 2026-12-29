@@ -1,12 +1,12 @@
 //! Typed immutable programs and owned, snapshot-safe execution continuations.
 use super::ability_world::CharacteristicWorld as _;
 use super::*;
-use crate::cards::SacrificeValue;
 use crate::cards::{CapturedSpellModification, OptionalCondition};
 use crate::cards::{
     CastFilter, CastTarget, CreatureCastQualifier, ExileCastColor, LibraryPickDestination,
     ReturnSpec, SearchFilter, StaticAbilityFragment, TargetMove, TriggerLimit, TurnCallbackEvent,
 };
+use crate::cards::{LibraryArrangement, SacrificeValue};
 
 /// Effective characteristics of the committed spell face at the cast event.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -187,17 +187,6 @@ impl Resolution {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(super) enum LibraryArrangement {
-    #[default]
-    Scry,
-    Surveil,
-    RememberSurveilKept,
-    ReturnSurveilledByLifeGained,
-    ReturnSurveilledNoncreatureNonland,
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct SurveilIncrease {
     look: usize,
@@ -349,20 +338,6 @@ impl Game {
     }
 
     pub(super) fn start_library_arrangement(
-        &mut self,
-        player: Player,
-        amount: usize,
-        surveil: bool,
-    ) -> bool {
-        let operation = if surveil {
-            LibraryArrangement::Surveil
-        } else {
-            LibraryArrangement::Scry
-        };
-        self.start_library_arrangement_with(player, amount, operation)
-    }
-
-    fn start_library_arrangement_with(
         &mut self,
         player: Player,
         amount: usize,
@@ -6506,6 +6481,15 @@ impl Game {
                 .program_players(players, item)
                 .any(|player| self.can_gain_life(player));
         }
+        // CR 701.17b. A voluntary mill requires the whole amount in the
+        // recipient's library. A mandatory mill still takes what it can.
+        if let Instruction::Mill(players, amount) = first {
+            let mut recipients = self.program_players(players, item).peekable();
+            return recipients.peek().is_none()
+                || recipients.any(|player| {
+                    self.library_card_count(player) < self.mill_count(player, amount, item)
+                });
+        }
         if first == Instruction::Tap {
             return !item.targets.iter().copied().any(|target| {
                 self.same_target_object(target)
@@ -6607,6 +6591,7 @@ impl Game {
                     item.event_player
                         .or_else(|| item.attachment_trigger.as_ref()?.defender)
                         .or_else(|| item.discard_event.map(|event| event.player))
+                        .or_else(|| item.life_event.map(|event| event.player))
                         .or_rollback("event player must be captured"),
                 ),
                 None,
@@ -12166,10 +12151,6 @@ impl Game {
                         *rad = rad.saturating_sub(nonland);
                     }
                 }
-                Instruction::MillLifeEvent => {
-                    let player = item.life_event.ok_or("saved life event")?.player;
-                    self.mill_batch(&[player], MillAmount::LifeEvent, item.controller);
-                }
                 Instruction::DrawForGraveyardsAtLeast(minimum) => {
                     let count = [Player::P0, Player::P1]
                         .into_iter()
@@ -12190,7 +12171,7 @@ impl Game {
                 }
                 Instruction::Mill(players, amount) => {
                     let players: Vec<_> = self.program_players(players, &item).collect();
-                    self.mill_batch(&players, amount, item.controller);
+                    self.mill_batch(&players, amount, &item);
                 }
                 Instruction::DrawAndRepeatMillingIfSharedType => {
                     if self.milled_cards_share_type() {
@@ -12208,8 +12189,8 @@ impl Game {
                 Instruction::MillThenReflexive { amount, ability } => {
                     let milled = self.mill_batch(
                         &[item.controller],
-                        MillAmount::Fixed(amount),
-                        item.controller,
+                        MillAmount::Amount(AmountValue::Fixed(amount)),
+                        &item,
                     );
                     if milled >= usize::from(amount) {
                         let item = self
@@ -12224,25 +12205,6 @@ impl Game {
                             ability,
                             item.reflexive_action_objects(),
                         );
-                    }
-                }
-                Instruction::MayMill(_) | Instruction::MayMillAmount(_) => {
-                    // CR701.17b forbids choosing to mill more than the library.
-                    let amount = match instruction {
-                        Instruction::MayMill(amount) => u128::from(amount),
-                        Instruction::MayMillAmount(value) => self.item_amount(value, &item),
-                        _ => unreachable!(),
-                    };
-                    let enough_cards = self.library_card_count(item.controller) as u128 >= amount;
-                    let resolution = self.state.resolving.as_mut().ok_or("active resolution")?;
-                    if !enough_cards {
-                        resolution.pc += 1;
-                    } else {
-                        self.state.pending = Pending::EffectOptional {
-                            player: item.controller,
-                            skip_to: resolution.pc + 1,
-                        };
-                        return Ok(());
                     }
                 }
                 Instruction::SelectMilled(spec) => {
@@ -17710,52 +17672,15 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::ScryTargetPlayer(amount)
-                | Instruction::ScryForPlayer { amount, .. } => {
-                    let player = match instruction {
-                        Instruction::ScryForPlayer { player, .. } => player,
-                        _ => PlayerSet::Targeted,
-                    };
-                    if let Some(player) = self.program_players(player, &item).next()
-                        && self.start_library_arrangement(player, usize::from(amount), false)
-                    {
-                        return Ok(());
+                Instruction::ArrangeLibrary { player, operation, amount } => {
+                    if operation == LibraryArrangement::RememberSurveilKept {
+                        self.state.active_resolution_mut().moved_count = Some(0);
                     }
-                }
-                Instruction::Scry(value) | Instruction::Surveil(value) => {
-                    let amount = usize::try_from(self.item_amount(value, &item)).unwrap_or(usize::MAX);
-                    if self.start_library_arrangement(
-                        item.controller,
-                        amount,
-                        matches!(instruction, Instruction::Surveil(_)),
-                    ) {
-                        return Ok(());
-                    }
-                }
-                Instruction::SurveilRememberTop(amount) => {
-                    self.state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .moved_count = Some(0);
-                    if self.start_library_arrangement_with(
-                        item.controller,
-                        usize::from(amount),
-                        LibraryArrangement::RememberSurveilKept,
-                    ) {
-                        return Ok(());
-                    }
-                }
-                Instruction::SurveilOneReturnByLifeGained
-                | Instruction::SurveilOneReturnNoncreatureNonland => {
-                    let operation = match instruction {
-                        Instruction::SurveilOneReturnByLifeGained => {
-                            LibraryArrangement::ReturnSurveilledByLifeGained
+                    if let Some(player) = self.program_players(player, &item).next() {
+                        let amount = usize::try_from(self.item_amount(amount, &item)).unwrap_or(usize::MAX);
+                        if self.start_library_arrangement(player, amount, operation) {
+                            return Ok(());
                         }
-                        _ => LibraryArrangement::ReturnSurveilledNoncreatureNonland,
-                    };
-                    if self.start_library_arrangement_with(item.controller, 1, operation) {
-                        return Ok(());
                     }
                 }
                 Instruction::CounterRelatedUnlessSacrifice(_)

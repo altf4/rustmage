@@ -10,7 +10,7 @@ const GREETER: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Controller, 4),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::Kinds(2),
                 count: MilledCount::Range {
@@ -161,7 +161,7 @@ fn optional_graveyard_top_choice_includes_an_older_battle_but_not_other_legendar
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(2)),
+                Instruction::mill(PlayerSet::Each, 2),
                 Instruction::CollectGraveyard,
                 Instruction::SelectMilled(MilledSelectionSpec {
                     filter: MilledFilter::Kinds(4 | 8 | 256),

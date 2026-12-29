@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: one(TargetRule::PLAYER),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4))],
+        program: &[Instruction::mill(PlayerSet::Targeted, 4)],
     }],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NamedModes(&["Temur", "Sultai"])),

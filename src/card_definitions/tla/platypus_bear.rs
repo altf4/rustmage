@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(
-            PlayerSet::Controller,
-            MillAmount::Fixed(2),
-        )],
+        program: &[Instruction::mill(PlayerSet::Controller, 2)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 2,

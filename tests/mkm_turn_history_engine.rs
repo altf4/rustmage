@@ -176,10 +176,7 @@ const SACRIFICE_GUARD: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const MILL_BOTH: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(1))],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::mill(PlayerSet::Each, 1)]),
     ..CardRules::EMPTY
 };
 const EXILE_CREATURE_CARD: CardRules = CardRules {

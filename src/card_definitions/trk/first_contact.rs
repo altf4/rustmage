@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Controller, 4),
             Instruction::may_recover_milled(MilledFilter::Permanent),
             Instruction::IfFirstSpellCastThisGame { skip: 1 },
             Instruction::gain_life(2),

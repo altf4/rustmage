@@ -56,8 +56,8 @@ const MILL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(3)),
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+            Instruction::mill(PlayerSet::Each, 3),
+            Instruction::mill(PlayerSet::Controller, 1),
         ],
     ),
     ..CardRules::EMPTY

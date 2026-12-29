@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             spells_only: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(
-            PlayerSet::Controller,
-            MillAmount::Fixed(2),
-        )],
+        program: &[Instruction::mill(PlayerSet::Controller, 2)],
     }],
     ..CardRules::EMPTY
 };

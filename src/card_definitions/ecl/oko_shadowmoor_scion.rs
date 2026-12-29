@@ -40,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cost: loyalty(-1),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::may_recover_milled(MilledFilter::Permanent),
             ],
             sorcery: true,

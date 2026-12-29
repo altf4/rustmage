@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(1, TargetRule::CREATURE),
         program: &[
             Instruction::grow(Subject::Targets, -2, 0),
-            Instruction::Mill(PlayerSet::TargetController, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::TargetController, 2),
         ],
     }],
     ..CardRules::EMPTY

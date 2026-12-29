@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::enters_you(EntryPredicate::LegendaryCreature),
             targets: PLAYERS,
             program: &[
-                Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1)),
+                Instruction::mill(PlayerSet::Targeted, 1),
                 Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
             ],
         },

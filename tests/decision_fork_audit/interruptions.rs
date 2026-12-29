@@ -23,7 +23,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         assert_eq!(t.game().object_view(curse).attached_to_player, Some(P0));
     }
     {
-        const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(2))]);
+        const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 2)]);
         let name = "Ludevic, Necrogenius";
         let mut t = Deal::new(&["Opt", name])
             .top(&["Grizzly Bears", "Bear Cub", "Forest"])

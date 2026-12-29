@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: PLAYER,
-            program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1))],
+            program: &[Instruction::mill(PlayerSet::Targeted, 1)],
             ..ACTIVATION
         },
         ActivatedAbility {
@@ -39,10 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: PLAYER,
-            program: &[Instruction::Mill(
-                PlayerSet::Targeted,
-                MillAmount::Fixed(12),
-            )],
+            program: &[Instruction::mill(PlayerSet::Targeted, 12)],
             ..ACTIVATION
         },
     ],

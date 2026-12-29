@@ -22,7 +22,7 @@ const MILL_DRAW: ActivatedAbility = ActivatedAbility {
     },
     targets: PLAYER_TARGET,
     program: &[
-        Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
+        Instruction::mill(PlayerSet::Targeted, 3),
         Instruction::IfAmountAtLeast {
             value: AmountValue::Stat(StatValue::LargestGraveyard),
             minimum: 20,

@@ -4,7 +4,7 @@ use Instruction::*;
 #[test]
 fn milled_and_whole_graveyard_recovery_keep_distinct_candidate_sets() {
     let mut audit = Audit::default();
-    const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(1))]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 1)]);
     for name in [
         "Rapid Rescue",
         "Seed of Hope",
@@ -82,7 +82,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         const EVENTS: CardRules = on_creature(&[
             Explore(Subject::Targets),
             ManifestDread,
-            Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Controller, 2),
             Instruction::may_recover_milled(MilledFilter::Permanent),
         ]);
         let mut t = Deal::new(&["Opt", "Bear Cub"])

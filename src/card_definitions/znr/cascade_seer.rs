@@ -3,7 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Scry(AmountValue::Stat(StatValue::PartySize))],
+        program: &[Instruction::ArrangeLibrary {
+            player: PlayerSet::Controller,
+            operation: LibraryArrangement::Scry,
+            amount: AmountValue::Stat(StatValue::PartySize),
+        }],
     }],
     ..CardRules::EMPTY
 };

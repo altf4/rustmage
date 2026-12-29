@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::create_tapped_tokens(Card(5312), 1),
             Instruction::Skip(1),
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Controller, 2),
         ],
     }],
     ..CardRules::EMPTY

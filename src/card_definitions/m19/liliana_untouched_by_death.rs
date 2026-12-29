@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
             TargetPlan::NONE,
             &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::MilledSubtypeCount("Zombie"),
                     minimum: 1,

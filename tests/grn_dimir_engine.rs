@@ -161,10 +161,7 @@ fn a_printed_jump_start_permission_belongs_to_the_exact_spell_face() {
 const MILL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Mill(
-            PlayerSet::Controller,
-            MillAmount::Fixed(1),
-        )],
+        &[Instruction::mill(PlayerSet::Controller, 1)],
     ),
     ..CardRules::EMPTY
 };

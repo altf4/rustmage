@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::PLAYER),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3))],
+        program: &[Instruction::mill(PlayerSet::Targeted, 3)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

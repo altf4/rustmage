@@ -130,7 +130,7 @@ const LESSER: CardRules = CardRules {
         }),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Controller, 2),
             Instruction::ReturnGraveyardCreatureBelowDepartureManaValue,
         ],
     }],
@@ -225,7 +225,7 @@ const MILL_BOTH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Each, 4),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::CreatureOfParityAnyOwner(ManaValueParity::Even),
                 count: MilledCount::Range {

@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         -1,
         one(TargetRule::PLAYER),
         &[
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Targeted, 4),
             Instruction::ExileGraveyard(PlayerSet::Opponent),
         ],
     )],

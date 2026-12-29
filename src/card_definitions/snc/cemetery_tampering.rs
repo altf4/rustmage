@@ -23,8 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayMill(3),
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+                Instruction::may(1),
+                Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::Stat(StatValue::GraveyardCards),
                     minimum: 20,

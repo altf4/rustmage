@@ -340,7 +340,7 @@ const OWN_LAND_TO_TOP: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::PutOwnedGraveyardCardOnTop { kinds: 2 },
                 players: PlayerSet::Controller,

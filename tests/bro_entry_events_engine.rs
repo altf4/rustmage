@@ -29,10 +29,7 @@ const OBSERVER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const MILL: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(3))],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::mill(PlayerSet::Each, 3)]),
     ..CardRules::EMPTY
 };
 const DISCARD: CardRules = CardRules {

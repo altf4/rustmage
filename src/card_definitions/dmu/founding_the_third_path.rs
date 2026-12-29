@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: one(TargetRule::PLAYER),
-            program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4))],
+            program: &[Instruction::mill(PlayerSet::Targeted, 4)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

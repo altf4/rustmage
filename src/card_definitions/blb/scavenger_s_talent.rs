@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             targets: one(TargetRule::PLAYER),
-            program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2))],
+            program: &[Instruction::mill(PlayerSet::Targeted, 2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::When {

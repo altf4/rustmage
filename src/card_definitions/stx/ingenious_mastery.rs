@@ -18,9 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(2),
                 tapped: false,
             },
-            Instruction::ScryForPlayer {
+            Instruction::ArrangeLibrary {
                 player: PlayerSet::Opponent,
-                amount: 2,
+                operation: LibraryArrangement::Scry,
+                amount: AmountValue::Fixed(2),
             },
             Instruction::Skip(1),
             Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),

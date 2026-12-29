@@ -41,7 +41,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         assert_eq!(t.game().counter_count(warplow, CounterKind::Finality), 1);
     }
     {
-        const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(1))]);
+        const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 1)]);
         let mut t = Deal::new(&["Opt", "Grizzly Bears"])
             .rules("Opt", &MILL)
             .rules("Grizzly Bears", &BODY)
@@ -73,7 +73,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.pass();
     }
     {
-        const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(1))]);
+        const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 1)]);
         let mut t = Deal::new(&["Serra Paragon", "Opt", "Grizzly Bears", "Plains"])
             .rules("Opt", &MILL)
             .rules("Grizzly Bears", &BODY)
@@ -420,7 +420,7 @@ fn private_library_return_association(audit: &mut Audit) {
 }
 
 fn targeted_player_exiles_from_their_own_graveyard(audit: &mut Audit) {
-    const MILL: CardRules = spell(&[Mill(PlayerSet::Each, MillAmount::Fixed(2))]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Each, 2)]);
     const EXILE_ONE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),

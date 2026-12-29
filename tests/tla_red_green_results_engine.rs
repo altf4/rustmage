@@ -64,7 +64,7 @@ const MILL: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+            Instruction::mill(PlayerSet::Controller, 1),
             Instruction::may_recover_milled(MilledFilter::Land),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::MilledSubtypeCount("Lesson"),

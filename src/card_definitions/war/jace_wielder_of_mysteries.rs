@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::PLAYER),
             program: &[
-                Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2)),
+                Instruction::mill(PlayerSet::Targeted, 2),
                 Instruction::draw(1),
             ],
             ..LOYALTY

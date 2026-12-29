@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::PLAYER),
         program: &[
             Instruction::may(1),
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1)),
+            Instruction::mill(PlayerSet::Targeted, 1),
         ],
     }],
     ..CardRules::EMPTY

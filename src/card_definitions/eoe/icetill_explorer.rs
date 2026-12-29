@@ -16,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LANDFALL,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(
-            PlayerSet::Controller,
-            MillAmount::Fixed(1),
-        )],
+        program: &[Instruction::mill(PlayerSet::Controller, 1)],
     }],
     ..CardRules::EMPTY
 };

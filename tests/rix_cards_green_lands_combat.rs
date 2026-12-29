@@ -216,6 +216,14 @@ fn world_shaper_mills_on_attack_and_returns_only_its_graveyard_lands_tapped() {
     attackers(&mut game);
     act(&mut game, Action::Attack { card: shaper });
     act(&mut game, Action::FinishAttackers);
+    let mut short = game.clone();
+    while short.library_card_count(PLAYER) > 2 {
+        let id = *short.state.players[PLAYER.index()].library.last().unwrap();
+        short.move_object(id, Zone::Exile);
+    }
+    settle(&mut short);
+    assert_eq!(short.library_card_count(PLAYER), 2);
+
     let yes = Action::ChooseOptional { accept: true };
     reach(&mut game, &yes);
     let mut decline = game.clone();

@@ -29,7 +29,7 @@ const TURTLE: CardRules = CardRules {
         condition: TriggerCondition::SelfEntersOrAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::ChooseOwnGraveyardLandReturn { tapped: true },
         ],
     }],
@@ -99,7 +99,7 @@ fn stolen_graveyard_land_gets_an_exact_removable_departure_replacement() {
             },
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             program: &[
-                Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Targeted, 3),
                 Instruction::CaptureEntryResult,
                 Instruction::ChooseTargetPlayerGraveyardLandReturn { tapped: true },
                 Instruction::GrantEntryResultPermanentAbility(

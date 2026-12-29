@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+                Instruction::mill(PlayerSet::Controller, 4),
                 Instruction::ChooseGraveyardCreatureReturnTapped,
             ],
             ..TAP

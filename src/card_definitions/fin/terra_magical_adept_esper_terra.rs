@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(5)),
+            Instruction::mill(PlayerSet::Controller, 5),
             Instruction::may_recover_milled(MilledFilter::Kinds(32)),
         ],
     }],

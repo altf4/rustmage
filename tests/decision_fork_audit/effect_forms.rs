@@ -121,7 +121,7 @@ fn optional_whole_hand_reveal(audit: &mut Audit) {
 }
 
 fn order_graveyard_targets(audit: &mut Audit) {
-    const SETUP: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(2))]);
+    const SETUP: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 2)]);
     const ORDER: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
@@ -568,7 +568,7 @@ fn sacrifice_before_reflexive_target(audit: &mut Audit) {
 }
 
 fn distinct_graveyard_returns(audit: &mut Audit) {
-    const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(2))]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 2)]);
     const RETURNS: CardRules = spell(&[
         ChooseGraveyardCreatureReturnRememberChoice,
         ReturnAnotherGraveyardCreatureToHand,
@@ -718,7 +718,7 @@ fn targeted_greatest_power_sacrifice(audit: &mut Audit) {
 }
 
 fn choose_announced_graveyard_targets_to_keep(audit: &mut Audit) {
-    const SEED: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(3))]);
+    const SEED: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 3)]);
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
@@ -848,10 +848,7 @@ fn exact_combat_graveyard_arrivals(audit: &mut Audit) {
         }],
         ..opener(5, 4)
     };
-    const MILL_ONE: CardRules = spell(&[Instruction::Mill(
-        PlayerSet::Controller,
-        MillAmount::Fixed(1),
-    )]);
+    const MILL_ONE: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 1)]);
     let mut t = Deal::new(&["Opt", "Giant Growth", "Hill Giant"])
         .rules("Opt", &MILL_ONE)
         .rules("Giant Growth", &MILL_ONE)

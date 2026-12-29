@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4))],
+        program: &[Instruction::mill(PlayerSet::Targeted, 4)],
     }],
     ..CardRules::EMPTY
 };

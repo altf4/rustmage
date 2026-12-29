@@ -40,7 +40,7 @@ const EDEN: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+                Instruction::mill(PlayerSet::Controller, 2),
                 Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
                 Instruction::Reflexive { ability: 0 },
             ],

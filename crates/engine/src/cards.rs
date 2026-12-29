@@ -4087,10 +4087,6 @@ pub enum MillAmount {
     HalfLibraryRoundedUp,
     HalfLibraryRoundedDown,
     RecipientGraveyard,
-    LifeEvent,
-    ChosenX,
-    Fixed(u16),
-    ControllerLife,
     /// Sample one ordinary nonnegative resolving quantity before the mill batch.
     Amount(AmountValue),
 }
@@ -4928,6 +4924,18 @@ pub enum ModeSelection {
         counts: &'static [u8],
         maximum: StatValue,
     },
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LibraryArrangement {
+    #[default]
+    Scry,
+    Surveil,
+    /// Count the surveilled cards left on top.
+    RememberSurveilKept,
+    ReturnSurveilledByLifeGained,
+    ReturnSurveilledNoncreatureNonland,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -8047,11 +8055,7 @@ pub enum Instruction {
         amount: u16,
         ability: u16,
     },
-    MillLifeEvent,
     DrawForGraveyardsAtLeast(u16),
-    MayMill(u16),
-    /// Offer the next instruction only if the complete sampled mill is possible.
-    MayMillAmount(AmountValue),
     /// Optionally take one exact card from this mill. Choosing it skips the
     /// fallback block even if a replacement changes its destination (CR 118.12).
     RecoverMilled {
@@ -8708,21 +8712,13 @@ pub enum Instruction {
     },
     /// Colorless mana retained through the turn that can't pay for nonartifact spells.
     AddTurnColorlessManaExceptNonArtifactSpells(AmountValue),
-    Scry(AmountValue),
-    /// The single legal player target in this instruction's target group scries.
-    ScryTargetPlayer(u16),
-    /// Scry for the first player selected by the supplied resolution selector.
-    ScryForPlayer {
+    /// Scry or surveil for one player, preserving private card order
+    /// and the appropriate follow-up for cards that actually moved.
+    ArrangeLibrary {
         player: PlayerSet,
-        amount: u16,
+        operation: LibraryArrangement,
+        amount: AmountValue,
     },
-    Surveil(AmountValue),
-    /// Surveil and remember how many of the looked cards were put back on top.
-    SurveilRememberTop(u16),
-    /// Return a surveilled card that meets the life gained threshold after movement.
-    SurveilOneReturnByLifeGained,
-    /// Surveil one, returning noncreature nonland cards actually moved to the graveyard.
-    SurveilOneReturnNoncreatureNonland,
     AnimateSource(AnimationSpec),
     /// Animate this object and remove its Equipment subtype at the same timestamp.
     AnimateSourceWithoutEquipment(AnimationSpec),
@@ -10646,12 +10642,24 @@ impl Instruction {
         Self::LoseLife(PlayerSet::Controller, AmountValue::Fixed(amount))
     }
 
+    pub const fn mill(players: PlayerSet, amount: u16) -> Self {
+        Self::Mill(players, MillAmount::Amount(AmountValue::Fixed(amount)))
+    }
+
     pub const fn scry(amount: u16) -> Self {
-        Self::Scry(AmountValue::Fixed(amount))
+        Self::ArrangeLibrary {
+            player: PlayerSet::Controller,
+            operation: LibraryArrangement::Scry,
+            amount: AmountValue::Fixed(amount),
+        }
     }
 
     pub const fn surveil(amount: u16) -> Self {
-        Self::Surveil(AmountValue::Fixed(amount))
+        Self::ArrangeLibrary {
+            player: PlayerSet::Controller,
+            operation: LibraryArrangement::Surveil,
+            amount: AmountValue::Fixed(amount),
+        }
     }
 
     pub const fn grow(subject: Subject, power: i32, toughness: i32) -> Self {
@@ -10987,7 +10995,6 @@ impl Instruction {
                 maximum_mana_value: value,
                 ..
             }
-            | Self::MayMillAmount(value)
             | Self::MayPayLife { amount: value, .. }
             | Self::Mobilize { amount: value, .. }
             | Self::MoveCountersFromSource { amount: value, .. }
@@ -11024,14 +11031,13 @@ impl Instruction {
             | Self::RevealHandForControlledCast(value)
             | Self::RevealLibraryTopMayCastFreeUpTo(value)
             | Self::RevealTargetHandSubsetDiscard(value)
-            | Self::Scry(value)
+            | Self::ArrangeLibrary { amount: value, .. }
             | Self::SearchColorsAtMostManaValue { maximum: value, .. }
             | Self::SearchCreatureExactManaValueWithoutShuffle(value)
             | Self::SearchCreatureManaValue { maximum: value, .. }
             | Self::SearchScaled { maximum: value, .. }
             | Self::SelectTopLandOrCreatureAtMost(value)
             | Self::SetCreatureForm { base: value, .. }
-            | Self::Surveil(value)
             | Self::TargetStatsScaledUntilNextTurn { amount: value, .. }
             | Self::UpToTargets(value) => visit(value),
             _ => {}

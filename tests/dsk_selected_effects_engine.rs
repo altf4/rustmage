@@ -115,7 +115,7 @@ const MILLED_PICK: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Controller, 4),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::KindsOrLegendary(32),
                 count: MilledCount::AnyNumber,
@@ -202,7 +202,7 @@ const GRAVE_RETURN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Controller, 4),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHandMatching(GRAVE_FILTER),
                 players: PlayerSet::Controller,

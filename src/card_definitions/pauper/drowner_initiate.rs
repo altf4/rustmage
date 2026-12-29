@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Targeted, 2),
         ],
     }],
     ..CardRules::EMPTY

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Each, 2),
             Instruction::CollectGraveyard,
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::Kinds(4 | 8 | 256),

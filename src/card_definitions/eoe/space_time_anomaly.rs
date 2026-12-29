@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::PLAYER),
         &[Instruction::Mill(
             PlayerSet::Targeted,
-            MillAmount::ControllerLife,
+            MillAmount::Amount(AmountValue::Stat(StatValue::ControllerLife)),
         )],
     ),
     triggers: &[],

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Each, 3),
             Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::draw(1),
         ],

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Controller, 2),
             Instruction::ReturnGraveyardCreatureBelowDepartureManaValue,
         ],
     }],

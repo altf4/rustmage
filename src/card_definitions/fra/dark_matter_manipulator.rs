@@ -29,10 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(
-            PlayerSet::Controller,
-            MillAmount::Fixed(3),
-        )],
+        program: &[Instruction::mill(PlayerSet::Controller, 3)],
     }],
     static_groups: GROUPS,
     ..CardRules::EMPTY

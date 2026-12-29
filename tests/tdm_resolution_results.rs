@@ -28,7 +28,7 @@ const AINOK: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::RecoverMilled {
                 filter: MilledFilter::Land,
                 skip: 1,
@@ -44,7 +44,7 @@ const PROWLER: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayMillAmount(LANDS),
+            Instruction::may(1),
             Instruction::Mill(PlayerSet::Controller, MillAmount::Amount(LANDS)),
         ],
     }],
@@ -280,7 +280,7 @@ fn one_card_recovery_visits_the_public_batch_once() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(512)),
+                Instruction::mill(PlayerSet::Controller, 512),
                 Instruction::may_recover_milled(MilledFilter::Permanent),
             ],
         ),
@@ -957,7 +957,7 @@ const STILLNESS: CardRules = CardRules {
         condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::RefillEmptyLibraryFromGraveyard(5),
         ],
     }],

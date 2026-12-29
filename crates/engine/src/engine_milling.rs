@@ -4,74 +4,37 @@ use crate::cards::StaticAbilityFragment;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn mill_count(&self, player: Player, amount: MillAmount, item: &SpellView) -> usize {
+        match amount {
+            MillAmount::RecipientGraveyard => self
+                .state
+                .objects
+                .iter()
+                .filter(|object| {
+                    object.zone == Zone::Graveyard && object.owner == player && object.is_card()
+                })
+                .count(),
+            MillAmount::HalfLibraryRoundedUp => self.library_card_count(player).div_ceil(2),
+            MillAmount::HalfLibraryRoundedDown => self.library_card_count(player) / 2,
+            MillAmount::Amount(value) => {
+                usize::try_from(self.item_amount(value, item)).unwrap_or(usize::MAX)
+            }
+        }
+    }
+
     pub(super) fn mill_batch(
         &mut self,
         players: &[Player],
         amount: MillAmount,
-        controller: Player,
+        item: &SpellView,
     ) -> usize {
-        // Freeze all players' top cards before moving anything. Mandatory milling
-        // does as much as possible and never attempts a draw from an empty library.
-        if matches!(
-            amount,
-            MillAmount::RecipientGraveyard
-                | MillAmount::HalfLibraryRoundedUp
-                | MillAmount::HalfLibraryRoundedDown
-        ) {
-            return self
-                .mill_batch_with_counts(players, |game, player| match amount {
-                    MillAmount::RecipientGraveyard => game
-                        .state
-                        .objects
-                        .iter()
-                        .filter(|object| {
-                            object.zone == Zone::Graveyard
-                                && object.owner == player
-                                && object.is_card()
-                        })
-                        .count(),
-                    MillAmount::HalfLibraryRoundedUp => game.library_card_count(player).div_ceil(2),
-                    MillAmount::HalfLibraryRoundedDown => game.library_card_count(player) / 2,
-                    _ => unreachable!(),
-                })
-                .iter()
-                .filter(|event| event.moved)
-                .count();
-        }
-        let maximum = match amount {
-            MillAmount::RecipientGraveyard
-            | MillAmount::HalfLibraryRoundedUp
-            | MillAmount::HalfLibraryRoundedDown => {
-                unreachable!("per-player counts handled above")
-            }
-            MillAmount::LifeEvent => usize::try_from(
-                self.state
-                    .active_resolution()
-                    .item
-                    .life_event
-                    .or_rollback("saved life event")
-                    .amount
-                    .max(0),
-            )
-            .unwrap_or(usize::MAX),
-            MillAmount::Fixed(n) => usize::from(n),
-            MillAmount::ChosenX => {
-                usize::try_from(self.state.active_resolution().item.x.unwrap_or(0))
-                    .unwrap_or(usize::MAX)
-            }
-            MillAmount::Amount(value) => {
-                usize::try_from(self.item_amount(value, &self.state.active_resolution().item))
-                    .unwrap_or(usize::MAX)
-            }
-            MillAmount::ControllerLife => {
-                usize::try_from(self.state.players[controller.index()].life.max(0))
-                    .unwrap_or(usize::MAX)
-            }
-        };
-        self.mill_batch_up_to(players, maximum)
-            .iter()
-            .filter(|event| event.moved)
-            .count()
+        // All counts and top cards are fixed before any player moves cards.
+        self.mill_batch_with_counts(players, |game, player| {
+            game.mill_count(player, amount, item)
+        })
+        .iter()
+        .filter(|event| event.moved)
+        .count()
     }
 
     pub(super) fn milled_cards_share_type(&self) -> bool {

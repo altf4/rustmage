@@ -163,7 +163,7 @@ const MILL_PERMANENT: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::Permanent,
                 count: MilledCount::Range {

@@ -9,10 +9,7 @@ const MILL: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        &[Instruction::Mill(
-            PlayerSet::TargetController,
-            MillAmount::Fixed(2),
-        )],
+        &[Instruction::mill(PlayerSet::TargetController, 2)],
     ),
     ..CardRules::EMPTY
 };

@@ -1,6 +1,6 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
 const MILL_CHAPTER: &[Instruction] = &[
-    Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+    Instruction::mill(PlayerSet::Controller, 2),
     Instruction::DrawAndRepeatMillingIfSharedType,
 ];
 

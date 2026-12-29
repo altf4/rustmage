@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+                Instruction::mill(PlayerSet::Controller, 4),
                 Instruction::may_recover_milled(MilledFilter::Permanent),
                 Instruction::create_tapped_tokens(Card(6009), 1),
             ],

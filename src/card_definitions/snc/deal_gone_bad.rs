@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::grow(Subject::Targets, -3, -3),
             Instruction::SelectGroup(1),
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Targeted, 3),
         ],
     ),
     ..CardRules::EMPTY

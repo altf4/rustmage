@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(
-            PlayerSet::DamagedPlayer,
-            MillAmount::Fixed(1),
-        )],
+        program: &[Instruction::mill(PlayerSet::DamagedPlayer, 1)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

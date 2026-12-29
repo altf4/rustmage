@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             -2,
             TargetPlan::NONE,
             &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::ChooseGraveyardReturn {
                     maximum: 1,
                     total_mana_value: 2,

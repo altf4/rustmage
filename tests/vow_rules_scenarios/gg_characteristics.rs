@@ -60,7 +60,7 @@ const MILL_RESULT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+            Instruction::mill(PlayerSet::Controller, 1),
             Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::MilledCardKinds {

@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::PLAYER),
-        &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(5))],
+        &[Instruction::mill(PlayerSet::Targeted, 5)],
     ),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,

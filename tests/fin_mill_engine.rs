@@ -14,10 +14,7 @@ const ADDITIONAL_MILL: CardRules = CardRules {
 };
 
 const MILL_EACH: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(1))],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::mill(PlayerSet::Each, 1)]),
     ..CardRules::EMPTY
 };
 

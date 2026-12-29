@@ -2,7 +2,7 @@ use super::*;
 use Instruction::*;
 
 const BODY: CardRules = opener(2, 2);
-const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(3))]);
+const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 3)]);
 
 pub(super) fn exercise(audit: &mut Audit) {
     tap(audit);

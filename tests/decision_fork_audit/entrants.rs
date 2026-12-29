@@ -64,10 +64,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         assert_eq!(t.game().object_view(entrant).zone, Zone::Battlefield);
         assert_eq!(t.game().counter_count(entrant, CounterKind::PlusOne), 1);
     }
-    const MILL: CardRules = spell(&[Instruction::Mill(
-        PlayerSet::Controller,
-        MillAmount::Fixed(2),
-    )]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 2)]);
     {
         let mut t = Deal::new(&["Opt", "Mimeoplasm, Revered One"])
             .rules("Opt", &MILL)

@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Each, 4),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnUpToGraveyardToHand { kinds: 4 | 8 },
                 players: PlayerSet::Controller,

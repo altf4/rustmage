@@ -29,10 +29,7 @@ const WATCHER: CardRules = CardRules {
 const MILL_THREE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Mill(
-            PlayerSet::Controller,
-            MillAmount::Fixed(3),
-        )],
+        &[Instruction::mill(PlayerSet::Controller, 3)],
     ),
     ..CardRules::EMPTY
 };

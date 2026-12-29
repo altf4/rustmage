@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(PlayerSet::Opponent, MillAmount::Fixed(3))],
+        program: &[Instruction::mill(PlayerSet::Opponent, 3)],
     }],
     ..CardRules::EMPTY
 };

@@ -20,7 +20,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::SurveilRememberTop(2),
+                Instruction::ArrangeLibrary {
+                    player: PlayerSet::Controller,
+                    operation: LibraryArrangement::RememberSurveilKept,
+                    amount: AmountValue::Fixed(2),
+                },
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::RememberedCount,
                     minimum: 1,

@@ -47,7 +47,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: Some(2),
         },
         targets: one(TargetRule::PLAYER),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3))],
+        program: &[Instruction::mill(PlayerSet::Targeted, 3)],
     }],
     static_groups: GROUPS,
     ..CardRules::EMPTY

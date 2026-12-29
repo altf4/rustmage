@@ -75,7 +75,7 @@ fn attachment(audit: &mut Audit) {
         effect: Effect::Permanent,
         triggers: &[
             enters(&[
-                Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+                Instruction::mill(PlayerSet::Controller, 2),
                 ExileGraveyardCreaturesUntilSourceLeaves {
                     maximum_mana_value: 4,
                 },

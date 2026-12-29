@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+                Instruction::mill(PlayerSet::Controller, 2),
                 Instruction::may_return_from_graveyard(1),
             ],
         },
@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+                Instruction::mill(PlayerSet::Controller, 2),
                 Instruction::may_return_from_graveyard(1),
             ],
         },

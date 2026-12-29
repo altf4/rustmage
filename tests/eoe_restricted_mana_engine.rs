@@ -534,7 +534,7 @@ const MILL_RETRIEVER: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(5)),
+            Instruction::mill(PlayerSet::Controller, 5),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::CreatureWithNonmanaActivation,
                 count: MilledCount::All,

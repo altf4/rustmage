@@ -400,7 +400,10 @@ fn failed_resolution_restores_the_game_and_both_views() {
                 TargetPlan::NONE,
                 &[
                     const { Instruction::gain_life(3) },
-                    Instruction::MillLifeEvent,
+                    Instruction::Mill(
+                        PlayerSet::Controller,
+                        MillAmount::Amount(AmountValue::LifeEventAmount),
+                    ),
                 ],
             ),
             ..CardRules::EMPTY

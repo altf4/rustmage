@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ControlledSubtypeAttacksAny(&["Frog"]),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Mill(
-                PlayerSet::Controller,
-                MillAmount::Fixed(3),
-            )],
+            program: &[Instruction::mill(PlayerSet::Controller, 3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary,

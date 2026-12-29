@@ -21,8 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayMill(1),
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+            Instruction::may(1),
+            Instruction::mill(PlayerSet::Controller, 1),
         ],
     }],
     ..CardRules::EMPTY

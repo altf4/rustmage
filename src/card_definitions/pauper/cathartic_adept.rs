@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::PLAYER),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1))],
+        program: &[Instruction::mill(PlayerSet::Targeted, 1)],
         once_per_turn: false,
         sorcery: false,
         cycling: false,
