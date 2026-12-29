@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfTurnedFaceUp,
         targets: TargetPlan::NONE,
         program: &[Instruction::AddMana(ManaProduction::Tagged {
-            production: &ManaProduction::Choice {
-                mask: 31,
-                amount: 2,
-            },
+            production: &ManaProduction::any_color(2),
             quality: &ManaQuality {
                 restriction: ManaRestriction::Unrestricted,
                 spell_bonus: ManaSpellBonus::None,

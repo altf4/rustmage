@@ -1,10 +1,6 @@
 const RESTRICTED_RED: ManaProduction = ManaProduction::Tagged {
     production: &ManaProduction::Fixed([0, 0, 0, 1, 0, 0]),
-    quality: &ManaQuality {
-        restriction: ManaRestriction::SpellSubtypeAny(&["Elemental", "Chandra"]),
-        spell_bonus: ManaSpellBonus::None,
-        retention: ManaRetention::Step,
-    },
+    quality: &ManaQuality::restricted(ManaRestriction::SpellSubtypeAny(&["Elemental", "Chandra"])),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

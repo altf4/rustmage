@@ -29,10 +29,7 @@ const LIZARD_FORM: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::CREATURE,
-                predicate: &TargetPredicate::OtherThanSource,
-            },
+            rule: TargetRule::OTHER_CREATURE,
             min: 0,
             max: 1,
         }),

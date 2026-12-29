@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::CREATURE,
-            predicate: &TargetPredicate::OtherThanSource,
-        }),
+        targets: one(TargetRule::OTHER_CREATURE),
         program: &[
             Instruction::If {
                 guard: StepGuard::SourceCreature,

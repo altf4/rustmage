@@ -840,8 +840,7 @@ impl FundingState<'_> {
                     | ManaProduction::TapLegendaryPermanentColor
                     | ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor
                     | ManaProduction::MonocoloredPermanentColors
-                    | ManaProduction::ChosenColor
-                    | ManaProduction::ChosenColorAmount(_)
+                    | ManaProduction::ChosenColor(_)
                     | ManaProduction::CommanderIdentity
             )
         };

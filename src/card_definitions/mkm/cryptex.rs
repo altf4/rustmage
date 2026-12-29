@@ -18,10 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             once_per_turn: false,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::AddMana(ManaProduction::Choice {
-                    mask: 31,
-                    amount: 1,
-                }),
+                Instruction::AddMana(ManaProduction::any_color(1)),
                 Instruction::put_counters(Subject::Source, CounterKind::Unlock, 1),
             ],
         },

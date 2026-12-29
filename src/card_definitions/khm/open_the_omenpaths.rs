@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::DistinctColorPair { amount: 2 },
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::SpellKinds(1 | 32),
-                    retention: ManaRetention::Step,
-                    spell_bonus: ManaSpellBonus::None,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::SpellKinds(1 | 32)),
             })],
         },
         SpellMode {

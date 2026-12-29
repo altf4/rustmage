@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::CREATURE,
-            predicate: &TargetPredicate::OtherThanSource,
-        }),
+        targets: one(TargetRule::OTHER_CREATURE),
         program: &[Instruction::Grow {
             subject: Subject::Targets,
             amount: AmountValue::SourcePower,

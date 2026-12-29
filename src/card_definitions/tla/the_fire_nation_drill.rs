@@ -1,14 +1,4 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const HEXPROOF_AND_INDESTRUCTIBLE: Keywords = Keywords::INDESTRUCTIBLE
-    .union(Keywords::HEXPROOF)
-    .union(Keywords::HEXPROOF_MONOCOLORED)
-    .union(Keywords::HEXPROOF_OWN_COLORS)
-    .union(Keywords::hexproof_from_color(ChoiceColor::White))
-    .union(Keywords::hexproof_from_color(ChoiceColor::Blue))
-    .union(Keywords::hexproof_from_color(ChoiceColor::Black))
-    .union(Keywords::hexproof_from_color(ChoiceColor::Red))
-    .union(Keywords::hexproof_from_color(ChoiceColor::Green));
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::TRAMPLE,
@@ -44,7 +34,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     players: PlayerSet::Opponent,
                     kinds: 0,
                 },
-                BattlefieldGroupEffect::RemoveKeywords(HEXPROOF_AND_INDESTRUCTIBLE),
+                BattlefieldGroupEffect::RemoveKeywords(
+                    Keywords::HEXPROOF_ABILITIES.union(Keywords::INDESTRUCTIBLE),
+                ),
             )],
             sorcery: false,
             once_per_turn: false,

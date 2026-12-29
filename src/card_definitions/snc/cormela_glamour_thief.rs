@@ -17,11 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::AddMana(ManaProduction::Tagged {
             production: &ManaProduction::Fixed([0, 1, 1, 1, 0, 0]),
-            quality: &ManaQuality {
-                restriction: ManaRestriction::InstantSorcery,
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Step,
-            },
+            quality: &ManaQuality::restricted(ManaRestriction::InstantSorcery),
         })],
     }],
     triggers: &[TriggeredAbility {

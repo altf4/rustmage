@@ -13,7 +13,7 @@ const PROVIDER: CardRules = CardRules {
         BASIC,
         ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::ChosenColorAmount(2),
+                production: &ManaProduction::ChosenColor(2),
                 quality: &ManaQuality {
                     restriction: ManaRestriction::LandActivation,
                     spell_bonus: ManaSpellBonus::None,

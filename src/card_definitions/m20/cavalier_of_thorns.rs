@@ -21,10 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::in_your_graveyard(0),
-                predicate: &TargetPredicate::OtherThanPhysicalSource,
-            }),
+            targets: one(TargetRule::other_in_your_graveyard(0)),
             program: &[
                 Instruction::MayExileDepartedSource { skip: 2 },
                 Instruction::ExileDepartedSourceRememberOrSkip(1),

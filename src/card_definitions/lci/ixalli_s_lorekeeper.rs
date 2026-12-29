@@ -12,11 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::AddMana(ManaProduction::Tagged {
             production: &ManaProduction::any_color(1),
-            quality: &ManaQuality {
-                restriction: ManaRestriction::SubtypeSpellOrActivation("Dinosaur"),
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Step,
-            },
+            quality: &ManaQuality::restricted(ManaRestriction::SubtypeSpellOrActivation(
+                "Dinosaur",
+            )),
         })],
         sorcery: false,
         once_per_turn: false,

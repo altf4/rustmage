@@ -7,15 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::LandMana {
             recipients: LandManaRecipients::YouControl,
             production: ManaProduction::Tagged {
-                production: &ManaProduction::Choice {
-                    mask: 31,
-                    amount: 2,
-                },
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::InstantSorcery,
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                production: &ManaProduction::any_color(2),
+                quality: &ManaQuality::restricted(ManaRestriction::InstantSorcery),
             },
         }],
     }],

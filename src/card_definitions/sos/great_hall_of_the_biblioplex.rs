@@ -24,15 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::Choice {
-                    mask: 31,
-                    amount: 1,
-                },
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::InstantSorcery,
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                production: &ManaProduction::any_color(1),
+                quality: &ManaQuality::restricted(ManaRestriction::InstantSorcery),
             })],
             sorcery: false,
             once_per_turn: false,

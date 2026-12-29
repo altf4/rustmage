@@ -30,11 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::AddMana(ManaProduction::Tagged {
             production: &ManaProduction::TapSourcePowerChoice { mask: 31 },
-            quality: &ManaQuality {
-                restriction: ManaRestriction::SubtypeSpellOrActivation("Elf"),
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Step,
-            },
+            quality: &ManaQuality::restricted(ManaRestriction::SubtypeSpellOrActivation("Elf")),
         })],
         sorcery: false,
         once_per_turn: false,

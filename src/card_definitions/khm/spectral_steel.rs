@@ -1,7 +1,4 @@
-const OTHER_GRAVE: TargetRule = TargetRule::Object(ObjectTarget {
-    other: true,
-    ..ObjectTarget::YOUR_GRAVEYARD
-});
+const OTHER_GRAVE: TargetRule = TargetRule::other_in_your_graveyard(0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),

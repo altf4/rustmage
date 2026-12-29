@@ -295,9 +295,7 @@ fn fire_nation_drill_may_tap_then_destroy_and_strips_both_keywords_before_crewin
     let too_big = put(&mut game, p.other(), "Canyon Crawler", Zone::Battlefield);
     let unprotected_big = put(&mut game, p.other(), "Canyon Crawler", Zone::Battlefield);
     let contributor = put(&mut game, p, "Bear Cub", Zone::Battlefield);
-    let protection = Keywords::HEXPROOF
-        .union(Keywords::hexproof_from_color(ChoiceColor::Black))
-        .union(Keywords::INDESTRUCTIBLE);
+    let protection = Keywords::HEXPROOF_ABILITIES.union(Keywords::INDESTRUCTIBLE);
     let grant_source = game.object_ref(contributor);
     game.grant_keyword_effects(&[too_big, contributor], grant_source, protection);
     assert!(game.keywords(contributor).contains(protection));
@@ -321,14 +319,8 @@ fn fire_nation_drill_may_tap_then_destroy_and_strips_both_keywords_before_crewin
     act(&mut game, activate(drill, 0));
     pay(&mut game);
     settle(&mut game);
-    for keyword in [
-        Keywords::HEXPROOF,
-        Keywords::hexproof_from_color(ChoiceColor::Black),
-        Keywords::INDESTRUCTIBLE,
-    ] {
-        assert!(!game.keywords(too_big).contains(keyword));
-        assert!(game.keywords(contributor).contains(keyword));
-    }
+    assert!(!game.keywords(too_big).intersects(protection));
+    assert!(game.keywords(contributor).contains(protection));
     crew(&mut game, drill, 1, contributor);
     assert_eq!(stats(&game, drill), (6, 3));
     assert!(game.keywords(drill).contains(Keywords::TRAMPLE));

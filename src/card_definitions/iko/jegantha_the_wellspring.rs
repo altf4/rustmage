@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::AddMana(ManaProduction::Tagged {
             production: &ManaProduction::Fixed([1, 1, 1, 1, 1, 0]),
-            quality: &ManaQuality {
-                restriction: ManaRestriction::Nongeneric,
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Step,
-            },
+            quality: &ManaQuality::restricted(ManaRestriction::Nongeneric),
         })],
         sorcery: false,
         once_per_turn: false,

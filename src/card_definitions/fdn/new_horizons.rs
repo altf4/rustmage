@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 2,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::AttachmentMana(
-            ManaProduction::Choice {
-                mask: 31,
-                amount: 2,
-            },
+            ManaProduction::any_color(2),
         )],
     }],
     ..CardRules::EMPTY

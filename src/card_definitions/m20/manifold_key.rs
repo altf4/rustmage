@@ -19,10 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Filtered {
-                base: &object(16),
-                predicate: &TargetPredicate::OtherThanSource,
-            }),
+            targets: one(TargetRule::Object(ObjectTarget {
+                kinds: 16,
+                other: true,
+                ..ObjectTarget::ANY
+            })),
             program: &[Instruction::Untap],
             ..ACTIVATION
         },

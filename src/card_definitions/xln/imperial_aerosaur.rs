@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::YOUR_CREATURE,
-            predicate: &TargetPredicate::OtherThanSource,
-        }),
+        targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
         program: &[
             Instruction::grow(Subject::Targets, 1, 1),
             Instruction::GrantKeywords {

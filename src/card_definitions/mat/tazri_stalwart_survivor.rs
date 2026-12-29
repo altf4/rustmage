@@ -1,10 +1,6 @@
 const MANA: ManaProduction = ManaProduction::Tagged {
     production: &ManaProduction::SourceColorsWithOtherActivation,
-    quality: &ManaQuality {
-        restriction: ManaRestriction::BattlefieldCreatureActivation,
-        spell_bonus: ManaSpellBonus::None,
-        retention: ManaRetention::Step,
-    },
+    quality: &ManaQuality::restricted(ManaRestriction::BattlefieldCreatureActivation),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

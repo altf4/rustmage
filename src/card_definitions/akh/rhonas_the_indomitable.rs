@@ -30,10 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 0, 0, 0, 1, 0],
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::CREATURE,
-            predicate: &TargetPredicate::OtherThanSource,
-        }),
+        targets: one(TargetRule::OTHER_CREATURE),
         program: &[
             Instruction::grow(Subject::Targets, 2, 0),
             Instruction::GrantKeywords {

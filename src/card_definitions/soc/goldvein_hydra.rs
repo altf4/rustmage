@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: TREASURE,
-            amount: AmountValue::SourcePower,
+            amount: AmountValue::DeathEventPower,
             tapped: true,
         }],
     }],

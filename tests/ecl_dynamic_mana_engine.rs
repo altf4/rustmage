@@ -62,7 +62,7 @@ const AURA: CardRules = CardRules {
             line: 1,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::AttachmentManaBonus(
-                ManaProduction::ChosenColor,
+                ManaProduction::ChosenColor(1),
             )],
         },
     ],

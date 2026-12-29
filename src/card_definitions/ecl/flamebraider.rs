@@ -26,11 +26,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mask: 31,
                 amount: 2,
             },
-            quality: &ManaQuality {
-                restriction: ManaRestriction::SubtypeSpellOrActivation("Elemental"),
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Step,
-            },
+            quality: &ManaQuality::restricted(ManaRestriction::SubtypeSpellOrActivation(
+                "Elemental",
+            )),
         })],
         sorcery: false,
         once_per_turn: false,

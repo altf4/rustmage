@@ -43,7 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::GainLife(
                 PlayerSet::Controller,
-                AmountValue::SourcePower,
+                AmountValue::DeathEventPower,
             )],
         },
     ],

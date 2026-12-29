@@ -15809,8 +15809,7 @@ impl Game {
                             .ok_or("instruction requires an object source")?
                             .id,
                     ) {
-                        ManaProduction::ChosenColor
-                        | ManaProduction::ChosenColorAmount(_)
+                        ManaProduction::ChosenColor(_)
                         | ManaProduction::CommanderIdentity
                         | ManaProduction::ColorsAmongControlledPermanents
                         | ManaProduction::ControlledLandManaTypes { .. }

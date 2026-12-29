@@ -10,11 +10,7 @@ const TAP_MANA: ActivatedAbility = ActivatedAbility {
     targets: TargetPlan::NONE,
     program: &[Instruction::AddMana(ManaProduction::Tagged {
         production: &ManaProduction::Fixed([1, 0, 0, 0, 0, 0]),
-        quality: &ManaQuality {
-            restriction: ManaRestriction::ArtifactSpellOrArtifactActivation,
-            spell_bonus: ManaSpellBonus::None,
-            retention: ManaRetention::Step,
-        },
+        quality: &ManaQuality::restricted(ManaRestriction::ArtifactSpellOrArtifactActivation),
     })],
     sorcery: false,
     once_per_turn: false,

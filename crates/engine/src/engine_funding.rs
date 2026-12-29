@@ -1165,9 +1165,10 @@ impl<'g> FundingState<'g> {
             }
             ManaProduction::MonocoloredPermanentColors
             | ManaProduction::CraftMaterialColors
-            | ManaProduction::ColorsAmongControlledPermanents
-            | ManaProduction::ChosenColor => ManaProduction::Fixed([1, 1, 1, 1, 1, 0]),
-            ManaProduction::ChosenColorAmount(amount) => {
+            | ManaProduction::ColorsAmongControlledPermanents => {
+                ManaProduction::Fixed([1, 1, 1, 1, 1, 0])
+            }
+            ManaProduction::ChosenColor(amount) => {
                 ManaProduction::Fixed([amount, amount, amount, amount, amount, 0])
             }
             value => value,
@@ -4433,8 +4434,7 @@ impl<'g> FundingState<'g> {
                     | ManaProduction::ControlledLandManaTypes { .. }
                     | ManaProduction::LandManaColors { .. }
                     | ManaProduction::BasicLandManaColors
-                    | ManaProduction::ChosenColor
-                    | ManaProduction::ChosenColorAmount(_)
+                    | ManaProduction::ChosenColor(_)
                     | ManaProduction::CommanderIdentity
                     | ManaProduction::TapLegendaryPermanentColor
                     | ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor => {

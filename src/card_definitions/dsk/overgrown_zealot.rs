@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::any_color(2),
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::TurnFaceUp,
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::TurnFaceUp),
             })],
             ..MANA
         },

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 3,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::AttachmentManaBonus(
-                ManaProduction::ChosenColor,
+                ManaProduction::ChosenColor(1),
             )],
         },
     ],

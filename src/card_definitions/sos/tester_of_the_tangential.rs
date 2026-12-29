@@ -29,10 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::CREATURE,
-                predicate: &TargetPredicate::OtherThanSource,
-            }),
+            targets: one(TargetRule::OTHER_CREATURE),
             program: &[Instruction::MoveCountersFromSource {
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::ChosenX,

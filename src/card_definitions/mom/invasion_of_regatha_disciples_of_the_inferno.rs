@@ -11,10 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Union(&[
                 TargetRule::OPPONENT,
-                TargetRule::Filtered {
-                    base: &object(BATTLE_KIND),
-                    predicate: &TargetPredicate::OtherThanSource,
-                },
+                TargetRule::Object(ObjectTarget {
+                    kinds: BATTLE_KIND,
+                    other: true,
+                    ..ObjectTarget::ANY
+                }),
             ])),
             TargetSpec::up_to(1, TargetRule::CREATURE),
         ]),

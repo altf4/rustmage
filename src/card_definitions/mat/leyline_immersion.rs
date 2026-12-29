@@ -19,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     mask: 31,
                     amount: 5,
                 },
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::SpellManaValueAtLeast(0),
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::SpellManaValueAtLeast(0)),
             }),
         ],
     }],

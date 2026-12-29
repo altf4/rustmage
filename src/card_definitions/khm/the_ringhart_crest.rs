@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::AddMana(ManaProduction::Tagged {
             production: &ManaProduction::Fixed(GREEN),
-            quality: &ManaQuality {
-                restriction: ManaRestriction::ChosenTypeOrLegendaryCreatureSpell,
-                retention: ManaRetention::Step,
-                spell_bonus: ManaSpellBonus::None,
-            },
+            quality: &ManaQuality::restricted(ManaRestriction::ChosenTypeOrLegendaryCreatureSpell),
         })],
         sorcery: false,
         once_per_turn: false,

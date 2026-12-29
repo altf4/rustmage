@@ -31,10 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::Choice {
-                    mask: 31,
-                    amount: 1,
-                },
+                production: &ManaProduction::any_color(1),
                 quality: &ManaQuality {
                     restriction: ManaRestriction::Unrestricted,
                     spell_bonus: ManaSpellBonus::MulticoloredCreaturePlusOneCounter,

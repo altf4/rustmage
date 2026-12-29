@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::PLAYER),
             program: &[Instruction::LoseLife(
                 PlayerSet::Targeted,
-                AmountValue::SourceLastKnownPower,
+                AmountValue::DeathEventPower,
             )],
         },
     ],

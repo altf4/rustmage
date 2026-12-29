@@ -21,10 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfEnters),
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::CREATURE,
-                predicate: &TargetPredicate::OtherThanSource,
-            }),
+            targets: one(TargetRule::OTHER_CREATURE),
             program: &[
                 Instruction::If {
                     guard: StepGuard::SourceCreature,

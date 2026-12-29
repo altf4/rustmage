@@ -18,11 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Exile another target creature you own. Return it under your control at the beginning of the next end step.",
                 targets: one(TargetRule::Filtered {
-                    base: &TargetRule::Filtered {
-                        base: &TargetRule::CREATURE,
-                        predicate: &TargetPredicate::OwnedByController,
-                    },
-                    predicate: &TargetPredicate::OtherThanSource,
+                    base: &TargetRule::OTHER_CREATURE,
+                    predicate: &TargetPredicate::OwnedByController,
                 }),
                 program: &[Instruction::BlinkUntilEndStep { under_owner: false }],
             },

@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ControlledTokenTapMana {
             kinds: 1,
-            production: ManaProduction::Choice {
-                mask: 31,
-                amount: 1,
-            },
+            production: ManaProduction::any_color(1),
         }],
     }],
     triggers: &[TriggeredAbility {

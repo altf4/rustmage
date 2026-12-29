@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 life: 1,
                 ..COLORLESS.cost
             },
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 31,
-                amount: 1,
-            })],
+            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
             guard: ActivationGuard::ControlPermanentKinds(16),
             ..COLORLESS
         },

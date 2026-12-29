@@ -776,6 +776,13 @@ impl TargetRule {
     pub const fn in_your_graveyard(kinds: u16) -> Self {
         Self::graveyard(kinds, TargetRelation::You)
     }
+    pub const fn other_in_your_graveyard(kinds: u16) -> Self {
+        Self::Object(ObjectTarget {
+            kinds,
+            other: true,
+            ..ObjectTarget::YOUR_GRAVEYARD
+        })
+    }
 }
 
 /// Exact color cardinality, independent of which colors are present.
@@ -1853,6 +1860,15 @@ pub struct ManaQuality {
     pub spell_bonus: ManaSpellBonus,
     pub retention: ManaRetention,
 }
+impl ManaQuality {
+    pub const fn restricted(restriction: ManaRestriction) -> Self {
+        Self {
+            restriction,
+            spell_bonus: ManaSpellBonus::None,
+            retention: ManaRetention::Step,
+        }
+    }
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ManaProduction {
@@ -1860,9 +1876,8 @@ pub enum ManaProduction {
         production: &'static ManaProduction,
         quality: &'static ManaQuality,
     },
-    ChosenColor,
     /// Produce this amount of the color chosen as the source entered.
-    ChosenColorAmount(u32),
+    ChosenColor(u32),
     AnyColorChangingSource(u32),
     ColorsAmongControlledPermanents,
     /// One mana of a type a controlled land could produce. The optional
@@ -2010,14 +2025,6 @@ impl ManaProduction {
         }
     }
     #[doc(hidden)]
-    pub fn chosen_color_amount(self) -> Option<u32> {
-        match self.base() {
-            Self::ChosenColor => Some(1),
-            Self::ChosenColorAmount(amount) => Some(amount),
-            _ => None,
-        }
-    }
-    #[doc(hidden)]
     pub fn base(self) -> Self {
         let mut base = self;
         while let Self::Tagged { production, .. } = base {
@@ -2053,8 +2060,7 @@ impl ManaProduction {
             Self::Tagged { .. } | Self::AnyColorChangingSource(_) => {
                 unreachable!("normalized mana recipe")
             }
-            Self::ChosenColor
-            | Self::ChosenColorAmount(_)
+            Self::ChosenColor(_)
             | Self::ColorsAmongControlledPermanents
             | Self::ControlledLandManaTypes { .. }
             | Self::LandManaColors { .. }
@@ -11399,8 +11405,6 @@ pub enum AmountValue {
     EnteringCreatureToughness,
     /// Battlefield mana value recorded by paying a sacrifice cost during this resolution.
     ResolutionSacrificedManaValue,
-    /// Exact pre-event source facts for a death trigger, never a new incarnation.
-    SourceLastKnownPower,
     SacrificedToughness,
     Fixed(u16),
     /// Explicit immutable parameter of the resolving spell or its exact ETB packet.
@@ -15966,7 +15970,7 @@ impl ActivatedAbility {
     pub const TAP_ANY_COLOR: Self =
         Self::tap(&[Instruction::AddMana(ManaProduction::any_color(1))]);
     pub const TAP_CHOSEN_COLOR: Self =
-        Self::tap(&[Instruction::AddMana(ManaProduction::ChosenColor)]);
+        Self::tap(&[Instruction::AddMana(ManaProduction::ChosenColor(1))]);
 
     /// One mana from the listed colors. The constant mask allows the
     /// instruction slice to live with the card's other static rules.

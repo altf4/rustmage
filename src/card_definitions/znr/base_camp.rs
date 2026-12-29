@@ -8,13 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::any_color(1),
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::AnySubtypeSpellOrBattlefieldActivation(&[
+                quality: &ManaQuality::restricted(
+                    ManaRestriction::AnySubtypeSpellOrBattlefieldActivation(&[
                         "Cleric", "Rogue", "Warrior", "Wizard",
                     ]),
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                ),
             })],
             ..COLORLESS
         },

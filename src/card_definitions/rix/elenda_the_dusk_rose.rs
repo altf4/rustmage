@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::CreateTokens {
                 players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(5575),
-                amount: AmountValue::SourceLastKnownPower,
+                amount: AmountValue::DeathEventPower,
                 tapped: false,
             }],
         },

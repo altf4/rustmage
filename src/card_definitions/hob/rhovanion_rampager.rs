@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::ensure_army(Card::GoblinArmyToken),
                 Instruction::Amass {
                     player: PlayerSet::Controller,
-                    amount: AmountValue::SourceLastKnownPower,
+                    amount: AmountValue::DeathEventPower,
                     subtype: &["Goblin"],
                     remember: false,
                 },

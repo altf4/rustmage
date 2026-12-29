@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::AddMana(ManaProduction::Choice {
-            mask: 31,
-            amount: 1,
-        })],
+        program: &[Instruction::AddMana(ManaProduction::any_color(1))],
         ..ABILITY
     }],
     static_groups: &[StaticAbilityGroup {
@@ -30,10 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::ConditionalControlledPermanentTapMana {
                 kinds: 2,
                 condition: StatValue::Fixed(1),
-                production: ManaProduction::Choice {
-                    mask: 31,
-                    amount: 1,
-                },
+                production: ManaProduction::any_color(1),
             },
         ],
     }],

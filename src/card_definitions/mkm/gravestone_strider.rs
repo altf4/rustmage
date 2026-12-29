@@ -23,10 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 31,
-                amount: 1,
-            })],
+            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
             sorcery: false,
             once_per_turn: true,
         },

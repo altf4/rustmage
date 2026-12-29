@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             program: &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::DistinctColorPair { amount: 1 },
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::PlaneswalkerSpell,
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::PlaneswalkerSpell),
             })],
             ..TAP
         },

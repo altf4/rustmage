@@ -126,7 +126,7 @@ const TEMPLE: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::AddMana(ManaProduction::ChosenColor)],
+        program: &[Instruction::AddMana(ManaProduction::ChosenColor(1))],
         ..ABILITY
     }],
     ..CardRules::EMPTY

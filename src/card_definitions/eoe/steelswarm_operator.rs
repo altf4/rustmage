@@ -20,22 +20,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Fixed([0, 1, 0, 0, 0, 0]),
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::ArtifactSpell,
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::ArtifactSpell),
             })],
             ..TAP
         },
         ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Fixed([0, 2, 0, 0, 0, 0]),
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::ArtifactActivation,
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::ArtifactActivation),
             })],
             ..TAP
         },

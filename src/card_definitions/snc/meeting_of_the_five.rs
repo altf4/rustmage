@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GrantExiledResultSpellColorCount(THREE),
             Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Fixed(RESTRICTED),
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::SpellColorCount(THREE),
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::SpellColorCount(THREE)),
             }),
         ],
     ),

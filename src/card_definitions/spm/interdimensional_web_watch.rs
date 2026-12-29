@@ -30,11 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mask: 31,
                 amount: 2,
             },
-            quality: &ManaQuality {
-                restriction: ManaRestriction::CastFromExile,
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Step,
-            },
+            quality: &ManaQuality::restricted(ManaRestriction::CastFromExile),
         })],
         sorcery: false,
         once_per_turn: false,

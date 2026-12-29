@@ -3,10 +3,7 @@ const OWN_NON_DOCTOR_PERMANENT_CARD: TargetRule = TargetRule::Filtered {
     base: &TargetRule::in_your_graveyard(PERMANENT_KINDS),
     predicate: &TargetPredicate::WithoutSubtype("Doctor"),
 };
-const OTHER_CREATURE: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::CREATURE,
-    predicate: &TargetPredicate::OtherThanSource,
-};
+const OTHER_CREATURE: TargetRule = TargetRule::OTHER_CREATURE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::FLASH,

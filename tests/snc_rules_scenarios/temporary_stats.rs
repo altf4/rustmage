@@ -29,10 +29,7 @@ const ATTACKER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::YOUR_CREATURE,
-                predicate: &TargetPredicate::OtherThanSource,
-            },
+            rule: TargetRule::OTHER_CREATURE_YOU_CONTROL,
             min: 0,
             max: 1,
         }),

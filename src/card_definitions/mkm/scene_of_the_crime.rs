@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 ..TAP_MANA.cost
             },
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 31,
-                amount: 1,
-            })],
+            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
             ..TAP_MANA
         },
         ActivatedAbility {

@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             program: &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Fixed([0, 0, 0, 0, 6, 0]),
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::CreatureSpellsOrActivations,
-                    retention: ManaRetention::Step,
-                    spell_bonus: ManaSpellBonus::None,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::CreatureSpellsOrActivations),
             })],
             ..GREEN
         },

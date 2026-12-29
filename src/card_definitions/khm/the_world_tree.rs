@@ -31,10 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     value: &StatValue::CONTROLLER_LANDS,
                     minimum: 6,
                 },
-                production: ManaProduction::Choice {
-                    mask: 31,
-                    amount: 1,
-                },
+                production: ManaProduction::any_color(1),
             },
         ],
     }],

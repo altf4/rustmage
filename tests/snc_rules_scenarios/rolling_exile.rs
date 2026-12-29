@@ -9,10 +9,7 @@ const ROLLING_EXILE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::CREATURE,
-                predicate: &TargetPredicate::OtherThanSource,
-            },
+            rule: TargetRule::OTHER_CREATURE,
             min: 0,
             max: 1,
         }),

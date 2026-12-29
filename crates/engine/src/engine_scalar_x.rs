@@ -1344,10 +1344,6 @@ impl Game {
                     0
                 }
             }
-            AmountValue::SourceLastKnownPower => item
-                .source
-                .filter(|source| source.facts.is_creature())
-                .map_or(0, |source| source.facts.power.max(0) as u128),
             AmountValue::SacrificedToughness => item
                 .sacrificed_toughness
                 .as_deref()

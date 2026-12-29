@@ -12,10 +12,7 @@ const EXILE_AND_WATCH: CardRules = CardRules {
                 min: 0,
                 max: 2,
                 rule: TargetRule::Grouped {
-                    base: &TargetRule::Filtered {
-                        base: &TargetRule::CREATURE,
-                        predicate: &TargetPredicate::OtherThanSource,
-                    },
+                    base: &TargetRule::OTHER_CREATURE,
                     constraint: TargetGroupConstraint::DifferentControllers,
                 },
             }),

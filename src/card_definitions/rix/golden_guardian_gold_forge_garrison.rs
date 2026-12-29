@@ -24,10 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::YOUR_CREATURE,
-            predicate: &TargetPredicate::OtherThanSource,
-        }),
+        targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
         program: &[
             Instruction::FightSource,
             Instruction::DelaySourceDiesThisTurn { ability: 0 },

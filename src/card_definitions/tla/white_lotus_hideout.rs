@@ -24,15 +24,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::Choice {
-                    mask: 31,
-                    amount: 1,
-                },
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::SpellSubtypeAny(&["Lesson", "Shrine"]),
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                production: &ManaProduction::any_color(1),
+                quality: &ManaQuality::restricted(ManaRestriction::SpellSubtypeAny(&[
+                    "Lesson", "Shrine",
+                ])),
             })],
             ..TAP
         },
@@ -42,10 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..TAP.cost
             },
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 31,
-                amount: 1,
-            })],
+            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
             ..TAP
         },
     ],

@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::LANDFALL,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::AddMana(ManaProduction::Choice {
-                mask: 31,
-                amount: 1,
-            }),
+            Instruction::AddMana(ManaProduction::any_color(1)),
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
             Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {

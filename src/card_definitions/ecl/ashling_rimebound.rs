@@ -1,11 +1,7 @@
 // Both triggering events use the same printed mana effect, a regular stack ability.
 const MANA: &[Instruction] = &[Instruction::AddMana(ManaProduction::Tagged {
     production: &ManaProduction::any_color(2),
-    quality: &ManaQuality {
-        restriction: ManaRestriction::SpellManaValueAtLeast(4),
-        spell_bonus: ManaSpellBonus::None,
-        retention: ManaRetention::Step,
-    },
+    quality: &ManaQuality::restricted(ManaRestriction::SpellManaValueAtLeast(4)),
 })];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),

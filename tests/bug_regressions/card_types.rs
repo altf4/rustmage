@@ -154,6 +154,57 @@ fn overflowing_hybrid_payment_preserves_the_other_options() {
 }
 
 #[test]
+fn matching_printed_abilities_share_the_same_typed_rules_across_sets() {
+    let card = |name| Card::from_name(name).unwrap();
+    // Compare the complete ability, including targets and triggers. Other
+    // abilities and their printed order can differ between the cards.
+    for family in [
+        &["Sejiri Steppe", "Midvast Protector"][..],
+        &["Rimekin Recluse", "Matterbending Mage"],
+        &["Elderfang Ritualist", "Morcant's Loyalist"],
+        &[
+            "Fireblade Charger",
+            "Cacophony Scamp",
+            "Balduvian Berserker",
+            "Infernal Phantom",
+            "Dreadhorde Butcher",
+        ],
+        &[
+            "Conclave Mentor",
+            "Packsong Pup",
+            "Willow Geist",
+            "Bottle Golems",
+        ],
+        &["Insatiable Skittermaw", "Interceptor Mechan"],
+        &["Mortus Strider", "Immortal Phoenix"],
+        &["Prying Blade", "Goldvein Pick"],
+        &["Aerial Guide", "Pegasus Courser"],
+        &["Fissure Wizard", "Viashino Racketeer"],
+    ] {
+        let [reference] = card(family[0]).triggers() else {
+            panic!("expected a single printed trigger on {}", family[0])
+        };
+        for &name in &family[1..] {
+            assert!(
+                card(name).triggers().contains(reference),
+                "{} and {name}",
+                family[0]
+            );
+        }
+    }
+    for (a, b) in [
+        ("Dalakos, Crafter of Wonders", "Renowned Weaponsmith"),
+        ("Shadowspear", "The Fire Nation Drill"),
+    ] {
+        assert_eq!(
+            card(a).try_activation(0).unwrap(),
+            card(b).try_activation(0).unwrap(),
+            "{a} and {b}"
+        );
+    }
+}
+
+#[test]
 fn missing_intrinsic_mana_cannot_create_a_mana_ability() {
     let slot = activation_slots::INTRINSIC_FALLBACK;
     assert_eq!(Card::Shock.activation(slot).mana_production(), None);
@@ -163,7 +214,23 @@ fn missing_intrinsic_mana_cannot_create_a_mana_ability() {
         green.mana_production(),
         Some(ManaProduction::Fixed([0, 0, 0, 0, 1, 0]))
     );
-    for name in ["Druid of the Cowl", "Elvish Mystic", "Goobbue Gardener"] {
+    // The legacy intrinsic slot and printed tap activations must agree,
+    // including artifact creatures and artifact lands.
+    for name in [
+        "Druid of the Cowl",
+        "Goobbue Gardener",
+        "Woodland Mystic",
+        "Elvish Mystic",
+        "Fyndhorn Elves",
+        "Copper Myr",
+        "Golden Hind",
+        "Leaf Gilder",
+        "Orochi Sustainer",
+        "Skyshroud Troopers",
+        "Tree of Tales",
+        "Wirewood Elf",
+        "Tunnel Tipster",
+    ] {
         assert_eq!(
             Card::from_name(name).unwrap().activation(0),
             green,

@@ -21,11 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::any_color(1),
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::CreatureSpellSubtype("Phyrexian"),
-                    retention: ManaRetention::Step,
-                    spell_bonus: ManaSpellBonus::None,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::CreatureSpellSubtype(
+                    "Phyrexian",
+                )),
             })],
             ..TAP
         },

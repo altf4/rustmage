@@ -18,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
-        targets: one(TargetRule::Object(ObjectTarget {
-            kinds: 1,
-            other: true,
-            ..ObjectTarget::YOUR_GRAVEYARD
-        })),
+        targets: one(TargetRule::other_in_your_graveyard(1)),
         program: &[Instruction::RETURN_TO_HAND],
         cycling: false,
         exhaust: false,

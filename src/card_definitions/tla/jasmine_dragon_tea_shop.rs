@@ -25,15 +25,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::Choice {
-                    mask: 31,
-                    amount: 1,
-                },
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::SubtypeSpellOrActivation("Ally"),
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                production: &ManaProduction::any_color(1),
+                quality: &ManaQuality::restricted(ManaRestriction::SubtypeSpellOrActivation(
+                    "Ally",
+                )),
             })],
             ..TAP
         },

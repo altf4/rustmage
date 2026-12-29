@@ -214,10 +214,7 @@ const DEATH_RETURN: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::YOUR_CREATURE,
-            predicate: &TargetPredicate::OtherThanSource,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE_YOU_CONTROL)),
         program: &[
             Instruction::FightSource,
             Instruction::DelaySourceDiesThisTurn { ability: 0 },
@@ -423,10 +420,7 @@ const HATCHLING: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfEnters),
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::CREATURE,
-                predicate: &TargetPredicate::OtherThanSource,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE)),
             program: &[
                 Instruction::If {
                     guard: StepGuard::SourceCreature,

@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Fixed([0, 0, 0, 2, 0, 0]),
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::RoomSpellOrUnlockDoor,
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::RoomSpellOrUnlockDoor),
             })],
         },
         TriggeredAbility {

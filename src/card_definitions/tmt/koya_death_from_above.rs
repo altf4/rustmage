@@ -5,13 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::up_to(
-                1,
-                TargetRule::Filtered {
-                    base: &TargetRule::CREATURE,
-                    predicate: &TargetPredicate::OtherThanSource,
-                },
-            ),
+            targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE),
             program: &[
                 Instruction::CaptureDelayedReturnTarget,
                 Instruction::ScheduleStep {

@@ -403,30 +403,32 @@ fn armed_and_armored_animates_current_vehicles_and_attaches_only_the_chosen_equi
 
 #[test]
 fn elderfang_ritualist_cannot_return_itself_but_can_return_another_copy_or_a_changeling() {
-    let p = Player::P0;
-    let mut game = scenario(p);
-    let source = put(&mut game, p, "Elderfang Ritualist", Zone::Battlefield);
-    let other = put(&mut game, p, "Elderfang Ritualist", Zone::Graveyard);
-    let changeling = put(&mut game, p, "Nameless Inversion", Zone::Graveyard);
-    let bear = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
-    let foreign = put(&mut game, p.other(), "Llanowar Elves", Zone::Graveyard);
-    let removal = put(&mut game, p, "Murder", Zone::Hand);
-    cast(&mut game, removal, Some(Target::Card(source)));
-    passes(&mut game);
-    for id in [source, bear, foreign] {
-        reject(
-            &mut game,
-            Action::ChooseTarget {
-                target: Target::Card(id),
-            },
-        );
-    }
-    for id in [other, changeling] {
-        let mut branch = game.clone();
-        target(&mut branch, id);
-        settle(&mut branch);
-        assert_eq!(branch.object_view(id).zone, Zone::Hand);
-        assert_eq!(branch.object_view(source).zone, Zone::Graveyard);
+    for name in ["Elderfang Ritualist", "Morcant's Loyalist"] {
+        let p = Player::P0;
+        let mut game = scenario(p);
+        let source = put(&mut game, p, name, Zone::Battlefield);
+        let other = put(&mut game, p, name, Zone::Graveyard);
+        let changeling = put(&mut game, p, "Nameless Inversion", Zone::Graveyard);
+        let bear = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
+        let foreign = put(&mut game, p.other(), "Llanowar Elves", Zone::Graveyard);
+        let removal = put(&mut game, p, "Murder", Zone::Hand);
+        cast(&mut game, removal, Some(Target::Card(source)));
+        passes(&mut game);
+        for id in [source, bear, foreign] {
+            reject(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(id),
+                },
+            );
+        }
+        for id in [other, changeling] {
+            let mut branch = game.clone();
+            target(&mut branch, id);
+            settle(&mut branch);
+            assert_eq!(branch.object_view(id).zone, Zone::Hand);
+            assert_eq!(branch.object_view(source).zone, Zone::Graveyard);
+        }
     }
 }
 

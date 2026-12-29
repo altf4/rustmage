@@ -26,11 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetPlan::NONE,
             &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Fixed([0, 0, 0, 3, 0, 0]),
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::InstantSorcery,
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::InstantSorcery),
             })],
         ),
         loyalty(1, TargetPlan::NONE, &[Instruction::discard_up_to_draw(3)]),

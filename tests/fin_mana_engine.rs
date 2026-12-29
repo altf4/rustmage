@@ -73,6 +73,49 @@ fn ship_mana(card: CardId) -> Action {
 }
 
 #[test]
+fn artifact_and_artifact_source_restrictions_distinguish_cycling_from_equip() {
+    let player = Player::P0;
+    for (name, amount, from_hand) in [
+        ("Cargo Ship", 1, true),
+        ("Dalakos, Crafter of Wonders", 2, false),
+        ("Renowned Weaponsmith", 2, false),
+    ] {
+        let mut game = scenario(player);
+        let source = put(&mut game, player, name, Zone::Battlefield);
+        let boots = put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
+        put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let boulder = put(&mut game, player, "Runaway Boulder", Zone::Hand);
+        game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 2 - amount];
+        let cycle = activate(boulder);
+        assert_eq!(game.legal_actions().contains(&cycle), from_hand, "{name}");
+        act(
+            &mut game,
+            Action::ActivateMana {
+                card: source,
+                ability: 0,
+                production: [0, 0, 0, 0, 0, amount],
+                payment: [0; 6],
+                counter_payment: Counters::default(),
+            },
+        );
+        assert!(game.legal_actions().contains(&activate(boots)));
+        if from_hand {
+            act(&mut game, cycle);
+            pay(&mut game);
+            settle(&mut game);
+            assert_eq!(game.object_view(boulder).zone, Zone::Graveyard);
+            assert_eq!(game.hand_count(player), 1);
+        } else {
+            reject(&mut game, cycle);
+            assert_eq!(
+                game.observe(player).mana_lots[0].restriction,
+                ManaRestrictionView::ArtifactSpellOrBattlefieldArtifactActivation
+            );
+        }
+    }
+}
+
+#[test]
 fn cargo_mana_pays_only_for_artifact_spells_and_abilities_of_artifacts() {
     let ship = Card::from_name("Cargo Ship").unwrap();
     let bear = Card::from_name("Grizzly Bears").unwrap();

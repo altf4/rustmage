@@ -1932,7 +1932,6 @@ impl Game {
             | AmountValue::TargetCreaturePower
             | AmountValue::EnteringCreaturePower
             | AmountValue::EnteringCreatureToughness
-            | AmountValue::SourceLastKnownPower
             | AmountValue::SacrificedToughness
             | AmountValue::SourcePower
             | AmountValue::SourceToughness

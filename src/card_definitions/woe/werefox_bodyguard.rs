@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(
             1,
             TargetRule::Filtered {
-                base: &TargetRule::Filtered {
-                    base: &TargetRule::CREATURE,
-                    predicate: &TargetPredicate::OtherThanSource,
-                },
+                base: &TargetRule::OTHER_CREATURE,
                 predicate: &TargetPredicate::WithoutSubtype("Fox"),
             },
         ),

@@ -18,11 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Filtered {
-                    base: &TargetRule::CREATURE,
-                    predicate: &TargetPredicate::Attacking,
-                },
-                predicate: &TargetPredicate::OtherThanSource,
+                base: &TargetRule::OTHER_CREATURE,
+                predicate: &TargetPredicate::Attacking,
             }),
             program: &[Instruction::cannot_be_blocked(Subject::Targets)],
         },

@@ -10,11 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     mask: 1 | 4 | 8,
                     amount: 1,
                 },
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::SpellSubtypeAny(&["Knight", "Equipment"]),
-                    retention: ManaRetention::Step,
-                    spell_bonus: ManaSpellBonus::None,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::SpellSubtypeAny(&[
+                    "Knight",
+                    "Equipment",
+                ])),
             })],
             ..COLORLESS
         },

@@ -5,15 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::AddMana(ManaProduction::Tagged {
-            production: &ManaProduction::Choice {
-                mask: 31,
-                amount: 4,
-            },
-            quality: &ManaQuality {
-                restriction: ManaRestriction::AbilityActivation,
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Step,
-            },
+            production: &ManaProduction::any_color(4),
+            quality: &ManaQuality::restricted(ManaRestriction::AbilityActivation),
         })],
     }],
     activated: &[

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(AmountValue::SourcePower)],
+            program: &[Instruction::Damage(AmountValue::DeathEventPower)],
         },
     ],
     ..CardRules::EMPTY

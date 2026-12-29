@@ -16,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::MinusOne,
                 controller_only: true,
             },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::YOUR_CREATURE,
-                predicate: &TargetPredicate::OtherThanSource,
-            }),
+            targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
             program: &[Instruction::RemoveCountersOfKind {
                 subject: Subject::Targets,
                 kind: CounterKind::MinusOne,

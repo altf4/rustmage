@@ -3463,12 +3463,12 @@ impl ManaInWorld for ManaProduction {
                     }
                 }
             }
-            Self::ChosenColor | Self::ChosenColorAmount(_) => {
+            Self::ChosenColor(amount) => {
                 let mut mana = [0; 6];
                 if let Some(EntryChoiceValue::Color(color)) =
                     world.entry_value(world.reference(source))
                 {
-                    mana[color.index()] = self.chosen_color_amount().or_rollback("chosen color");
+                    mana[color.index()] = amount;
                 }
                 Self::Fixed(mana)
             }

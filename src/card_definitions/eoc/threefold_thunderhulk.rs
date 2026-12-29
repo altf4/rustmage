@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card(5267),
-            amount: AmountValue::SourceLastKnownPower,
+            amount: AmountValue::SourcePower,
             tapped: false,
         }],
     }],

@@ -11,12 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TAP,
         ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::ChosenColorAmount(2),
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::LandActivation,
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                production: &ManaProduction::ChosenColor(2),
+                quality: &ManaQuality::restricted(ManaRestriction::LandActivation),
             })],
             ..TAP
         },

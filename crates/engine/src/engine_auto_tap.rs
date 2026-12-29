@@ -91,8 +91,7 @@ pub(super) fn deterministic_output(recipe: ManaProduction) -> bool {
         recipe.base(),
         ManaProduction::Fixed(_)
             | ManaProduction::Choice { .. }
-            | ManaProduction::ChosenColor
-            | ManaProduction::ChosenColorAmount(_)
+            | ManaProduction::ChosenColor(_)
             | ManaProduction::CommanderIdentity
             | ManaProduction::CountSubtype { .. }
     )

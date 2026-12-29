@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec {
                 rule: TargetRule::Grouped {
-                    base: &TargetRule::Filtered {
-                        base: &TargetRule::CREATURE,
-                        predicate: &TargetPredicate::OtherThanSource,
-                    },
+                    base: &TargetRule::OTHER_CREATURE,
                     constraint: TargetGroupConstraint::DifferentControllers,
                 },
                 min: 2,
@@ -22,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             targets: TargetPlan::Single(TargetSpec {
                 rule: TargetRule::Grouped {
-                    base: &TargetRule::Filtered {
-                        base: &TargetRule::CREATURE,
-                        predicate: &TargetPredicate::OtherThanSource,
-                    },
+                    base: &TargetRule::OTHER_CREATURE,
                     constraint: TargetGroupConstraint::DifferentControllers,
                 },
                 min: 2,

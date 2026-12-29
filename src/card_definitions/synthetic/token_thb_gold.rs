@@ -12,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Choice {
-            mask: 31,
-            amount: 1,
-        })],
+        program: &[Instruction::AddMana(ManaProduction::any_color(1))],
     }],
     deck_limit: None,
     ..CardRules::EMPTY

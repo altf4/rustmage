@@ -19,10 +19,7 @@ const BODYGUARD: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::Filtered {
-                base: &TargetRule::Filtered {
-                    base: &TargetRule::CREATURE,
-                    predicate: &TargetPredicate::OtherThanSource,
-                },
+                base: &TargetRule::OTHER_CREATURE,
                 predicate: &TargetPredicate::WithoutSubtype("Fox"),
             },
             min: 0,

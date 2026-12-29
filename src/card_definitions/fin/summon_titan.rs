@@ -18,10 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::YOUR_CREATURE,
-                predicate: &TargetPredicate::OtherThanSource,
-            }),
+            targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
             program: &[
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,

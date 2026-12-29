@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Add two mana of any one color.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::AddMana(ManaProduction::Choice {
-                    mask: 31,
-                    amount: 2,
-                })],
+                program: &[Instruction::AddMana(ManaProduction::any_color(2))],
             },
         ])],
     }],

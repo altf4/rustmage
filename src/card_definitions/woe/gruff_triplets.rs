@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicates: &[TargetPredicate::Name("Gruff Triplets")],
                 effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::PlusOne,
-                    amount: AmountValue::SourcePower,
+                    amount: AmountValue::DeathEventPower,
                     remember: false,
                 },
             }],
