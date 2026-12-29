@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(AmountValue::Stat(
+        program: &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::PermanentsSacrificedThisTurn,
         ))],
     }],

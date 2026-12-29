@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::OPPOSING_CREATURE,
             predicate: &TargetPredicate::AttackingOrBlocking,
         }),
-        program: &[Instruction::Damage(AmountValue::Stat(
+        program: &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::DistinctControlledCreatureTypesExcept("Borg"),
         ))],
     }],

@@ -14,7 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::opposing_permanent(
             CREATURE_KIND | PLANESWALKER_KIND,
         )),
-        program: &[Instruction::Damage(AmountValue::DiscardedCardManaValue)],
+        program: &[Instruction::damage_amount(
+            AmountValue::DiscardedCardManaValue,
+        )],
     }],
     ..CardRules::EMPTY
 };

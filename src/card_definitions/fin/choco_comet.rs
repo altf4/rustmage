@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
         &[
-            Instruction::Damage(AmountValue::ChosenX),
+            Instruction::damage_amount(AmountValue::ChosenX),
             Instruction::create_tokens(Card(5269), 1),
         ],
     ),

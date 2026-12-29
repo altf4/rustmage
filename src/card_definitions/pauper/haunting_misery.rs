@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetRule::PLAYER,
             TargetRule::PLANESWALKER,
         ])),
-        &[Instruction::Damage(AmountValue::ChosenX)],
+        &[Instruction::damage_amount(AmountValue::ChosenX)],
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {

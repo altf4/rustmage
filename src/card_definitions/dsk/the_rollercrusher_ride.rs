@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
         program: &[
             Instruction::UpToTargets(AmountValue::ChosenX),
-            Instruction::Damage(AmountValue::ChosenX),
+            Instruction::damage_amount(AmountValue::ChosenX),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

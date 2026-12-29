@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
-        &[Instruction::Damage(AmountValue::Sum(&[
+        &[Instruction::damage_amount(AmountValue::Sum(&[
             AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
             AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Food"),

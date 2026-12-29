@@ -135,7 +135,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 }
                 | Instruction::ExileUntilSourceLeaves(_) => Some(false),
                 Instruction::Counter
-                | Instruction::Damage(_)
+                | Instruction::Damage { .. }
                 | Instruction::Tap(crate::cards::Subject::Targets)
                 | Instruction::LoseLife(PlayerSet::Targeted, _)
                 | Instruction::Discard {

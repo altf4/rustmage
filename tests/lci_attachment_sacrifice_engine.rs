@@ -74,7 +74,10 @@ const BLUNDERBUSS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(CREATURE)),
-            program: &[Instruction::Damage(AmountValue::SourcePower)],
+            program: &[Instruction::Damage {
+                amount: AmountValue::SourcePower,
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     ..CardRules::EMPTY

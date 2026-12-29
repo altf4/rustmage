@@ -2,8 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
-        &[Instruction::DamageChosenX {
-            unpreventable_at: 5,
+        &[Instruction::Damage {
+            amount: AmountValue::ChosenX,
+            mode: DamageMode::UnpreventableAtX(5),
         }],
     ),
     extras: &CardExtras {

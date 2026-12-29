@@ -5,9 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[
-            Instruction::DamageRemember {
+            Instruction::Damage {
                 amount: AmountValue::Fixed(4),
-                record: DamageRecord::Creatures,
+                mode: DamageMode::Record(DamageRecord::Creatures),
             },
             Instruction::GainLife(PlayerSet::Controller, AmountValue::DamageDealtThisWay),
             Instruction::SelectGroup(1),

@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[
-            Instruction::Damage(AmountValue::Stat(StatValue::Sum(&[
+            Instruction::damage_amount(AmountValue::Stat(StatValue::Sum(&[
                 StatValue::Fixed(2),
                 StatValue::Count(CountFilter {
                     subtype: Some("Lesson"),

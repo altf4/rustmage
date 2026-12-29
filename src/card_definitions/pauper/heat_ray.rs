@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
-        &[Instruction::Damage(AmountValue::ChosenX)],
+        &[Instruction::damage_amount(AmountValue::ChosenX)],
     ),
     extras: &CardExtras {
         x_symbols: 1,

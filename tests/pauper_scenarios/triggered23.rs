@@ -17,10 +17,13 @@ fn flame_burst_counts_only_firecats_still_in_either_graveyard() {
     const FLAME_BURST: CardRules = CardRules {
         effect: Effect::Spell(
             one(TargetRule::Any),
-            &[Instruction::Damage(AmountValue::Sum(&[
-                AmountValue::Fixed(2),
-                AmountValue::Stat(StatValue::GraveyardCopiesForSpell("Flame Burst")),
-            ]))],
+            &[Instruction::Damage {
+                amount: AmountValue::Sum(&[
+                    AmountValue::Fixed(2),
+                    AmountValue::Stat(StatValue::GraveyardCopiesForSpell("Flame Burst")),
+                ]),
+                mode: DamageMode::Normal,
+            }],
         ),
         ..CardRules::EMPTY
     };

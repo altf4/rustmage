@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SourceCounterCost {
                 kind: CounterKind::Loyalty,
             },
-            Instruction::Damage(AmountValue::ChosenX),
+            Instruction::damage_amount(AmountValue::ChosenX),
         ],
     )],
     static_groups: &[

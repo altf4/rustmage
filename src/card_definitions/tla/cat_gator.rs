@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-            CountFilter {
+        program: &[Instruction::damage_amount(AmountValue::Stat(
+            StatValue::Count(CountFilter {
                 subtype: Some("Swamp"),
                 ..CountFilter::controlled(0)
-            },
-        )))],
+            }),
+        ))],
     }],
     keywords: Keywords::LIFELINK,
     ..CardRules::EMPTY

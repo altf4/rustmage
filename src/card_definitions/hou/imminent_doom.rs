@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::Any),
         program: &[
-            Instruction::Damage(AmountValue::CastSpellManaValue),
+            Instruction::damage_amount(AmountValue::CastSpellManaValue),
             Instruction::put_counters(Subject::Source, CounterKind::Doom, 1),
         ],
     }],

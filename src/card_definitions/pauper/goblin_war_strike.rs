@@ -4,12 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetRule::PLAYER,
             TargetRule::PLANESWALKER,
         ])),
-        &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-            CountFilter {
+        &[Instruction::damage_amount(AmountValue::Stat(
+            StatValue::Count(CountFilter {
                 subtype: Some("Goblin"),
                 ..CountFilter::controlled(0)
-            },
-        )))],
+            }),
+        ))],
     ),
     ..CardRules::EMPTY
 };

@@ -12,13 +12,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(generic(2))
         },
         one(TargetRule::Any),
-        &[Instruction::Damage(AmountValue::Stat(StatValue::Sum(&[
-            StatValue::Fixed(1),
-            StatValue::NamedCount {
-                filter: CountFilter::controlled(0),
-                name: "Food Fight",
-            },
-        ])))],
+        &[Instruction::damage_amount(AmountValue::Stat(
+            StatValue::Sum(&[
+                StatValue::Fixed(1),
+                StatValue::NamedCount {
+                    filter: CountFilter::controlled(0),
+                    name: "Food Fight",
+                },
+            ]),
+        ))],
     )],
     ..CardRules::EMPTY
 };

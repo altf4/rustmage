@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one(TargetRule::Any),
                 &[
                     Instruction::ActivationX,
-                    Instruction::Damage(AmountValue::ChosenX),
+                    Instruction::damage_amount(AmountValue::ChosenX),
                     Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
                 ],
             )

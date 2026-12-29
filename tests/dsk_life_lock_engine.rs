@@ -87,9 +87,9 @@ const REFLECT_DAMAGE: CardRules = CardRules {
             predicate: &TargetPredicate::OtherThanSource,
         })),
         program: &[
-            Instruction::DamageRemember {
+            Instruction::Damage {
                 amount: AmountValue::DamageReceivedAmount,
-                record: DamageRecord::Players,
+                mode: DamageMode::Record(DamageRecord::Players),
             },
             Instruction::DamagedPlayersCannotGainLifeForGame,
         ],

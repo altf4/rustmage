@@ -6,7 +6,10 @@ use rustmage_core::{cards::*, engine::*};
 const FIRE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
-        &[Instruction::Damage(AmountValue::ChosenX)],
+        &[Instruction::Damage {
+            amount: AmountValue::ChosenX,
+            mode: DamageMode::Normal,
+        }],
     ),
     extras: &CardExtras {
         x_symbols: 1,

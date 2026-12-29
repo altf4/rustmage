@@ -169,7 +169,10 @@ fn paid_tap_is_an_untargeted_exact_object_and_a_copy_keeps_it() {
 const REVEAL: CardRules = CardRules {
     effect: Effect::Spell(
         one(permanent(1 | 64, false)),
-        &[Instruction::Damage(AmountValue::ChosenCostCreaturePower)],
+        &[Instruction::Damage {
+            amount: AmountValue::ChosenCostCreaturePower,
+            mode: DamageMode::Normal,
+        }],
     ),
     extras: &CardExtras {
         additional_cost: Some(additional(EffectChoiceKind::RevealCreatureCard, 1)),
@@ -251,7 +254,10 @@ const DISCARD: CardRules = CardRules {
         &[
             Instruction::Draw(PlayerSet::Targeted, AmountValue::ChosenX),
             Instruction::SelectGroup(1),
-            Instruction::Damage(AmountValue::ChosenX),
+            Instruction::Damage {
+                amount: AmountValue::ChosenX,
+                mode: DamageMode::Normal,
+            },
         ],
     ),
     extras: &CardExtras {
@@ -422,7 +428,10 @@ fn waiving_the_mana_cost_preserves_a_nonmana_x_and_payment_without_damage() {
 const EXILE_X: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
-        &[Instruction::Damage(AmountValue::ChosenX)],
+        &[Instruction::Damage {
+            amount: AmountValue::ChosenX,
+            mode: DamageMode::Normal,
+        }],
     ),
     extras: &CardExtras {
         additional_cost: Some(additional(EffectChoiceKind::ExileXGraveyardCards, 1)),

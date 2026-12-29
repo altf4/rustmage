@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Deal damage equal to your creatures and Vehicles",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Damage(AmountValue::Stat(
+            program: &[Instruction::damage_amount(AmountValue::Stat(
                 StatValue::CountUnion(&[
                     CREATURES,
                     CountFilter {

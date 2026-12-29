@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::opposing_permanent(
             CREATURE_KIND | PLANESWALKER_KIND,
         )),
-        program: &[Instruction::Damage(AmountValue::Multiple {
+        program: &[Instruction::damage_amount(AmountValue::Multiple {
             value: &AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Vehicle"),
                 ..CountFilter::controlled(0)

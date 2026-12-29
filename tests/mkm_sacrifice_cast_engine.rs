@@ -498,7 +498,10 @@ fn sacrificed_mana_value_is_owned_by_damage_and_life_instructions_after_the_sour
             },
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             program: &[
-                Instruction::Damage(MANA_VALUE),
+                Instruction::Damage {
+                    amount: MANA_VALUE,
+                    mode: DamageMode::Normal,
+                },
                 Instruction::GainLife(PlayerSet::Controller, MANA_VALUE),
             ],
             guard: ActivationGuard::Always,

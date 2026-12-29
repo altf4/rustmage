@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::OPPONENT),
-            program: &[Instruction::Damage(AmountValue::Stat(
+            program: &[Instruction::damage_amount(AmountValue::Stat(
                 StatValue::GreatestManaValue(ARTIFACTS),
             ))],
         },

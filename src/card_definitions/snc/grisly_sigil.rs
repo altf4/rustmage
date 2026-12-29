@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
             Instruction::RememberCount(DAMAGE),
-            Instruction::Damage(AmountValue::MovedCount),
+            Instruction::damage_amount(AmountValue::MovedCount),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[
-            Instruction::Damage(AmountValue::ManaSpent),
+            Instruction::damage_amount(AmountValue::ManaSpent),
             Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::UNTAP,

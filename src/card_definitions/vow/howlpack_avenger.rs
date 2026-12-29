@@ -9,7 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(AmountValue::DamageReceivedAmount)],
+        program: &[Instruction::damage_amount(
+            AmountValue::DamageReceivedAmount,
+        )],
     }],
     extras: &CardExtras {
         bound_face: Some(DayNight::Night),

@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::PLAYER),
-            program: &[Instruction::Damage(AmountValue::ChosenX)],
+            program: &[Instruction::damage_amount(AmountValue::ChosenX)],
         },
     ],
     ..CardRules::EMPTY

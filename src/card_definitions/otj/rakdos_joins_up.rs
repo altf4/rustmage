@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..DepartureRule::YOUR_CREATURE_DIES
             }),
             targets: one(TargetRule::OPPONENT),
-            program: &[Instruction::Damage(AmountValue::DeathEventPower)],
+            program: &[Instruction::damage_amount(AmountValue::DeathEventPower)],
         },
     ],
     ..CardRules::EMPTY

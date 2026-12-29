@@ -4,12 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-                CountFilter {
+            program: &[Instruction::damage_amount(AmountValue::Stat(
+                StatValue::Count(CountFilter {
                     subtype: Some("Treasure"),
                     ..CountFilter::controlled(0)
-                },
-            )))],
+                }),
+            ))],
         },
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_UPKEEP,

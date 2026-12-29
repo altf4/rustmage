@@ -45,10 +45,13 @@ const FILTERED_DISCARD: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Damage(AmountValue::Multiple {
-                value: &AmountValue::ReflexiveTargetLimit,
-                factor: 2,
-            })],
+            program: &[Instruction::Damage {
+                amount: AmountValue::Multiple {
+                    value: &AmountValue::ReflexiveTargetLimit,
+                    factor: 2,
+                },
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     ..CardRules::EMPTY

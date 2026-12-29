@@ -4,9 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::AttackingOrBlocking,
         }),
-        &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-            CountFilter::controlled(CREATURE_KIND),
-        )))],
+        &[Instruction::damage_amount(AmountValue::Stat(
+            StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
+        ))],
     ),
     ..CardRules::EMPTY
 };

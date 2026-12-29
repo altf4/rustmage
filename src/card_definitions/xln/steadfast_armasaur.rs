@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::CombatOpponentOfSource,
         }),
-        &[Instruction::Damage(AmountValue::SourceToughness)],
+        &[Instruction::damage_amount(AmountValue::SourceToughness)],
     )],
     ..CardRules::EMPTY
 };

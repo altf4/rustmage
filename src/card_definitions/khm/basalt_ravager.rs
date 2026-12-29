@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(AmountValue::Stat(
+        program: &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::LargestControlledCreatureTypeGroup,
         ))],
     }],

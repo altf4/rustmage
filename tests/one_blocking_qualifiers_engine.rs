@@ -26,6 +26,7 @@ const BLOCK_PROHIBITION: CardRules = CardRules {
                     amount: AmountValue::Fixed(1),
                     players: GroupDamagePlayers::None,
                     target_amount: 0,
+                    exile_if_dies: None,
                 },
             },
             Instruction::ProhibitBlocksThisTurn(PlayerSet::Opponent),

@@ -88,10 +88,13 @@ fn an_actual_modal_cast_limits_its_trigger_to_the_number_of_printed_modes_select
 const OTHER_SPELL_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::Damage(AmountValue::Sum(&[
-            AmountValue::Fixed(2),
-            AmountValue::OtherSpellsCastThisTurn,
-        ]))],
+        &[Instruction::Damage {
+            amount: AmountValue::Sum(&[
+                AmountValue::Fixed(2),
+                AmountValue::OtherSpellsCastThisTurn,
+            ]),
+            mode: DamageMode::Normal,
+        }],
     ),
     ..CardRules::EMPTY
 };

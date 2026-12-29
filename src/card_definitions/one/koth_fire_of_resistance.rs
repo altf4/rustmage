@@ -21,9 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: ActivationCost::loyalty(-3),
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-                MOUNTAINS,
-            )))],
+            program: &[Instruction::damage_amount(AmountValue::Stat(
+                StatValue::Count(MOUNTAINS),
+            ))],
             ..LOYALTY
         },
         ActivatedAbility {

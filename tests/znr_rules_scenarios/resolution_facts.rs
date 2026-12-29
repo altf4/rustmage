@@ -356,6 +356,7 @@ const LANDFALL_ORDINAL: CardRules = CardRules {
                         amount: AmountValue::Fixed(4),
                         players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
                         target_amount: 0,
+                        exile_if_dies: None,
                     },
                 },
             ],

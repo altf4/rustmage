@@ -9,6 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: AmountValue::Fixed(1),
                     players: GroupDamagePlayers::AfterPermanents(PlayerSet::Each),
                     target_amount: 0,
+                    exile_if_dies: None,
                 },
             ),
         ],

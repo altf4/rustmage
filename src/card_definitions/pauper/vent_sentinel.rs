@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetRule::PLAYER,
             TargetRule::PLANESWALKER,
         ])),
-        &[Instruction::Damage(AmountValue::Stat(
+        &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::ControlledCreatureKeywordCount(Keywords::DEFENDER),
         ))],
     )],

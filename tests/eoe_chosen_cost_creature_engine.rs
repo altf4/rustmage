@@ -7,7 +7,10 @@ use rustmage_core::{cards::*, engine::*};
 const CHOICE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
-        &[Instruction::Damage(AmountValue::ChosenCostCreaturePower)],
+        &[Instruction::Damage {
+            amount: AmountValue::ChosenCostCreaturePower,
+            mode: DamageMode::Normal,
+        }],
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {

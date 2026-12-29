@@ -274,10 +274,13 @@ const PRIVATE_SUBTYPE_REVEAL: CardRules = CardRules {
                 base: &TargetRule::Any,
                 predicate: &TargetPredicate::OtherThanSource,
             })),
-            program: &[Instruction::Damage(AmountValue::Sum(&[
-                AmountValue::Fixed(2),
-                AmountValue::ReflexiveSubjectCount,
-            ]))],
+            program: &[Instruction::Damage {
+                amount: AmountValue::Sum(&[
+                    AmountValue::Fixed(2),
+                    AmountValue::ReflexiveSubjectCount,
+                ]),
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     ..CardRules::EMPTY
@@ -649,6 +652,7 @@ const DISCARD_DAMAGE: CardRules = CardRules {
                 amount: AmountValue::DiscardedCardManaValue,
                 players: GroupDamagePlayers::None,
                 target_amount: 0,
+                exile_if_dies: None,
             },
         }],
     }],

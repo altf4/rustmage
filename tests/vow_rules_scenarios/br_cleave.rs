@@ -14,7 +14,10 @@ const CLEAVABLE: CardRules = CardRules {
             },
             x_symbols: 1,
             targets: ANY,
-            program: &[Instruction::Damage(AmountValue::ChosenX)],
+            program: &[Instruction::Damage {
+                amount: AmountValue::ChosenX,
+                mode: DamageMode::Normal,
+            }],
         }),
         ..CardExtras::EMPTY
     },

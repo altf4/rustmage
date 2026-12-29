@@ -278,8 +278,10 @@ const EXILING_DAMAGE: CardRules = CardRules {
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,
                 },
-                Instruction::Damage(AmountValue::ChosenX),
-                Instruction::ExileDamagedIfDiesThisTurn,
+                Instruction::Damage {
+                    amount: AmountValue::ChosenX,
+                    mode: DamageMode::ExileIfDies(DamageExile::Permanents),
+                },
             ],
             ..ACTIVATE
         },

@@ -1950,10 +1950,10 @@ fn a_waiting_replacement_effect_exposes_its_historical_source_without_exposing_t
     const MARKING: CardRules = CardRules {
         effect: Effect::Spell(
             CREATURE,
-            &[
-                Instruction::damage(1),
-                Instruction::ExileDamagedIfDiesThisTurn,
-            ],
+            &[Instruction::Damage {
+                amount: AmountValue::Fixed(1),
+                mode: DamageMode::ExileIfDies(DamageExile::Permanents),
+            }],
         ),
         ..CardRules::EMPTY
     };

@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Damage(AmountValue::Multiple {
+            program: &[Instruction::damage_amount(AmountValue::Multiple {
                 value: &AmountValue::ReflexiveTargetLimit,
                 factor: 2,
             })],

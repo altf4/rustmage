@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::OtherThanSource,
             },
         ])),
-        &[Instruction::Damage(AmountValue::SourcePower)],
+        &[Instruction::damage_amount(AmountValue::SourcePower)],
     )],
     ..CardRules::EMPTY
 };

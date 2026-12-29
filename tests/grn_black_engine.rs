@@ -93,7 +93,10 @@ const COUNTERS_AND_MANA_X: CardRules = CardRules {
             Instruction::ActivationXWithSourceCounters {
                 kind: CounterKind::PlusOne,
             },
-            Instruction::Damage(AmountValue::ChosenX),
+            Instruction::Damage {
+                amount: AmountValue::ChosenX,
+                mode: DamageMode::Normal,
+            },
         ],
         sorcery: false,
         cycling: false,

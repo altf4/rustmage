@@ -39,7 +39,10 @@ const AMULET: CardRules = CardRules {
         targets: one(TargetRule::CREATURE),
         program: &[
             REMOVE_CHARGE,
-            Instruction::Damage(AmountValue::PaidSourceCounterQuantity(CounterKind::Charge)),
+            Instruction::Damage {
+                amount: AmountValue::PaidSourceCounterQuantity(CounterKind::Charge),
+                mode: DamageMode::Normal,
+            },
         ],
         ..TAP_ABILITY
     }],
@@ -111,7 +114,10 @@ const TYRANT: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(AmountValue::ChosenX)],
+            program: &[Instruction::Damage {
+                amount: AmountValue::ChosenX,
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     static_groups: &[StaticAbilityGroup {

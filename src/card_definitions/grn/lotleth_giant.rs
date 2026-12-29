@@ -6,7 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::Damage(AmountValue::Stat(GRAVEYARD_CREATURES))],
+        program: &[Instruction::damage_amount(AmountValue::Stat(
+            GRAVEYARD_CREATURES,
+        ))],
     }],
     ..CardRules::EMPTY
 };

@@ -9,9 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Deal damage equal to the greatest power among creatures you control to target creature an opponent controls.",
             targets: one(TargetRule::OPPOSING_CREATURE),
-            program: &[Instruction::Damage(AmountValue::GreatestCreaturePower(
-                CreatureFilter::YOURS,
-            ))],
+            program: &[Instruction::damage_amount(
+                AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
+            )],
         },
         SpellMode {
             text: "Choose both",
@@ -22,7 +22,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::BlinkFollowingPublicMove { all_groups: false },
                 Instruction::SelectGroup(1),
-                Instruction::Damage(AmountValue::GreatestCreaturePower(CreatureFilter::YOURS)),
+                Instruction::damage_amount(AmountValue::GreatestCreaturePower(
+                    CreatureFilter::YOURS,
+                )),
             ],
         },
     ]),

@@ -2,9 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
-            Instruction::DamageRemember {
+            Instruction::Damage {
                 amount: AmountValue::Fixed(4),
-                record: DamageRecord::Permanents,
+                mode: DamageMode::Record(DamageRecord::Permanents),
             },
             Instruction::IfDealtDamageToPermanentWithoutColor {
                 color: ChoiceColor::Red,

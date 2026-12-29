@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         program: &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::ControlledTwoColorPairs)),
-            Instruction::Damage(AmountValue::MovedCount),
+            Instruction::damage_amount(AmountValue::MovedCount),
             Instruction::SelectGroup(1),
             Instruction::Draw(PlayerSet::Targeted, AmountValue::MovedCount),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),

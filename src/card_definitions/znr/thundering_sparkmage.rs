@@ -3,7 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
-        program: &[Instruction::Damage(AmountValue::Stat(StatValue::PartySize))],
+        program: &[Instruction::damage_amount(AmountValue::Stat(
+            StatValue::PartySize,
+        ))],
     }],
     ..CardRules::EMPTY
 };

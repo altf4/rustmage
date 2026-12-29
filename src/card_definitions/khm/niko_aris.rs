@@ -41,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     tapped: true,
                     ..ObjectTarget::ANY
                 })),
-                &[Instruction::Damage(AmountValue::Multiple {
+                &[Instruction::damage_amount(AmountValue::Multiple {
                     value: &AmountValue::Stat(StatValue::CardsDrawnThisTurn),
                     factor: 2,
                 })],

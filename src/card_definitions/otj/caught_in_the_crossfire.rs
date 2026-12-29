@@ -5,6 +5,7 @@ const OUTLAWS: Instruction = Instruction::AffectBattlefieldGroup {
         amount: AmountValue::Fixed(2),
         players: GroupDamagePlayers::None,
         target_amount: 0,
+        exile_if_dies: None,
     },
 };
 const OTHERS: Instruction = Instruction::AffectBattlefieldGroup {
@@ -14,6 +15,7 @@ const OTHERS: Instruction = Instruction::AffectBattlefieldGroup {
         amount: AmountValue::Fixed(2),
         players: GroupDamagePlayers::None,
         target_amount: 0,
+        exile_if_dies: None,
     },
 };
 

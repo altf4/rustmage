@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(RECIPIENT),
         &[
-            Instruction::Damage(AmountValue::GreatestCreaturePower(CreatureFilter::YOURS)),
+            Instruction::damage_amount(AmountValue::GreatestCreaturePower(CreatureFilter::YOURS)),
             Instruction::ExileIfDiesThisTurn,
         ],
     ),

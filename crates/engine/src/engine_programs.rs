@@ -14828,9 +14828,7 @@ impl Game {
                 Instruction::RequireAllBlockersForSubject { subject } => {
                     self.require_subject_blocked(&item, subject, true);
                 }
-                Instruction::ExileDamagedIfDiesThisTurn
-                | Instruction::ExileDamagedCreatureIfDiesThisTurn
-                | Instruction::EquipDiscardAlternative
+                Instruction::EquipDiscardAlternative
                 | Instruction::EquipPayLifeForHand
                 | Instruction::ActivationX
                 | Instruction::ActivationXWithSourceCounters { .. }
@@ -19160,14 +19158,15 @@ impl Game {
                         }]);
                     }
                 }
-                Instruction::Damage(_)
-                | Instruction::DamageUnpreventable(_)
-                | Instruction::DamageRemember { .. }
-                | Instruction::DamageChosenX { .. }
+                Instruction::Damage { .. }
                 | Instruction::DamageByObject { .. }
                 | Instruction::DamagePlayers(_, _) => {
-                    use crate::cards::DamageActor;
-                    let (source, players) = match instruction {
+                    use crate::cards::{DamageActor, DamageMode};
+                    let value = |n| i128::try_from(self.item_amount(n, &item))
+                        .capacity("damage amount representation exhausted");
+                    let (source, players, amount, mode) = match instruction {
+                        Instruction::Damage { amount, mode } => (self.program_damage_source(&item), None, value(amount), mode),
+                        Instruction::DamagePlayers(players, amount) => (self.program_damage_source(&item), Some(players), value(amount), DamageMode::Normal),
                         Instruction::DamageByObject { actor, players } => {
                             let Some(source) = self.damage_actor(&item, actor) else {
                                 if players.is_some() && matches!(actor, DamageActor::Event(_)) {
@@ -19175,30 +19174,28 @@ impl Game {
                                 }
                                 continue;
                             };
-                            (source, players)
+                            let amount = match actor {
+                                DamageActor::Event(n) => value(n),
+                                // CR 208.3. Even a Vehicle with printed stats
+                                // has no power while it isn't a creature.
+                                DamageActor::EventPower | DamageActor::AttachedPower => {
+                                    if source.facts.is_creature() { source.facts.power.max(0) } else { 0 }
+                                }
+                            };
+                            (source, players, amount, DamageMode::Normal)
                         }
-                        Instruction::DamagePlayers(players, _) => (self.program_damage_source(&item), Some(players)),
-                        _ => (self.program_damage_source(&item), None),
-                    };
-                    let amount = match instruction {
-                        // CR 208.3. An object that is no longer a creature
-                        // has no power, even with printed Vehicle stats.
-                        Instruction::DamageByObject { actor: DamageActor::EventPower | DamageActor::AttachedPower, .. } => {
-                            if source.facts.is_creature() { source.facts.power.max(0) } else { 0 }
-                        }
-                        Instruction::DamageUnpreventable(amount) => i128::from(amount),
-                        Instruction::Damage(value)
-                        | Instruction::DamageRemember { amount: value, .. }
-                        | Instruction::DamageByObject { actor: DamageActor::Event(value), .. }
-                        | Instruction::DamagePlayers(_, value) => {
-                            i128::try_from(self.item_amount(value, &item))
-                                .capacity("damage amount representation exhausted")
-                        }
-                        Instruction::DamageChosenX { .. } => i128::from(item.x.unwrap_or(0)),
                         _ => unreachable!(),
                     };
-                    let preventable = !matches!(instruction, Instruction::DamageUnpreventable(_))
-                        && !matches!(instruction, Instruction::DamageChosenX { unpreventable_at } if item.x.is_some_and(|x| x >= unpreventable_at));
+                    let source = if let DamageMode::ExileIfDies(scope) = mode {
+                        source.with_damage_exile(Some(scope))
+                    } else {
+                        source
+                    };
+                    let preventable = match mode {
+                        DamageMode::Unpreventable => false,
+                        DamageMode::UnpreventableAtX(min) => item.x.is_none_or(|x| x < min),
+                        _ => true,
+                    };
                     let event = |target| DamageEvent {
                         preventable,
                         source,
@@ -19218,7 +19215,7 @@ impl Game {
                             .map(|bound| event(bound.target))
                             .collect()
                     };
-                    let remembering = if let Instruction::DamageRemember { record, .. } = instruction {
+                    let remembering = if let DamageMode::Record(record) = mode {
                         Some(self.begin_damage_record(record))
                     } else {
                         None

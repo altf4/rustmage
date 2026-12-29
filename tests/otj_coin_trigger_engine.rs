@@ -31,7 +31,10 @@ const FLIP: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            program: &[Instruction::Damage(AmountValue::CastSpellManaValue)],
+            program: &[Instruction::Damage {
+                amount: AmountValue::CastSpellManaValue,
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     ..CardRules::EMPTY

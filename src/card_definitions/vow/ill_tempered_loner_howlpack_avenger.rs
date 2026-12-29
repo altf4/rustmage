@@ -7,7 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDamaged,
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(AmountValue::DamageReceivedAmount)],
+        program: &[Instruction::damage_amount(
+            AmountValue::DamageReceivedAmount,
+        )],
     }],
     extras: &CardExtras {
         transforming_double_face: true,

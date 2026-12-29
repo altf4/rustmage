@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Purphoros's Intervention deals twice X damage to target creature or planeswalker.",
             targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
-            program: &[Instruction::Damage(AmountValue::Multiple {
+            program: &[Instruction::damage_amount(AmountValue::Multiple {
                 value: &AmountValue::ChosenX,
                 factor: 2,
             })],

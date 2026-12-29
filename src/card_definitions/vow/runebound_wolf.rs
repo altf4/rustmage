@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Red]))
         },
         one(TargetRule::OPPONENT),
-        &[Instruction::Damage(AmountValue::Stat(
+        &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::CountUnion(&[
                 CountFilter {
                     subtype: Some("Wolf"),

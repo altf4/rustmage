@@ -7,12 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
                 skip: 2,
             },
-            Instruction::Damage(AmountValue::Sum(&[
+            Instruction::damage_amount(AmountValue::Sum(&[
                 AmountValue::ChosenX,
                 AmountValue::Fixed(2),
             ])),
             Instruction::Skip(1),
-            Instruction::Damage(AmountValue::ChosenX),
+            Instruction::damage_amount(AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {

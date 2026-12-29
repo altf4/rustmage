@@ -15,6 +15,7 @@ const SWEEP: CardRules = spell(&[Instruction::AffectBattlefieldGroup {
         amount: AmountValue::Fixed(20),
         players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
         target_amount: 0,
+        exile_if_dies: None,
     },
 }]);
 

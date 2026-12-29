@@ -628,7 +628,10 @@ const WIDTH_CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(Tar
 const WIDTH_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         WIDTH_CREATURE_TARGET,
-        &[Instruction::Damage(AmountValue::Fixed(1))],
+        &[Instruction::Damage {
+            amount: AmountValue::Fixed(1),
+            mode: DamageMode::Normal,
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -640,7 +643,10 @@ const WIDTH_ACTIVATION: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: WIDTH_CREATURE_TARGET,
-        program: &[Instruction::Damage(AmountValue::Fixed(1))],
+        program: &[Instruction::Damage {
+            amount: AmountValue::Fixed(1),
+            mode: DamageMode::Normal,
+        }],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         sorcery: false,

@@ -89,7 +89,10 @@ const REFLECTOR: CardRules = CardRules {
             base: &TargetRule::Any,
             predicate: &TargetPredicate::OtherThanSource,
         }),
-        program: &[Instruction::Damage(AmountValue::PreventedDamageAmount)],
+        program: &[Instruction::Damage {
+            amount: AmountValue::PreventedDamageAmount,
+            mode: DamageMode::Normal,
+        }],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,

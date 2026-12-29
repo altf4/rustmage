@@ -23,7 +23,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Charge,
                 },
-                Instruction::Damage(AmountValue::PaidSourceCounterQuantity(CounterKind::Charge)),
+                Instruction::damage_amount(AmountValue::PaidSourceCounterQuantity(
+                    CounterKind::Charge,
+                )),
             ],
         ),
         ActivatedAbility::untargeted(

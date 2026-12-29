@@ -34,8 +34,9 @@ fn gold_corpse_and_phylactery_use_distinct_named_counter_storage_and_actions() {
 const CHOSEN_X_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::DamageChosenX {
-            unpreventable_at: 5,
+        &[Instruction::Damage {
+            amount: AmountValue::ChosenX,
+            mode: DamageMode::UnpreventableAtX(5),
         }],
     ),
     extras: &CardExtras {
@@ -470,6 +471,7 @@ fn creature_spell_power_ranges_dispatch_one_trigger_at_each_committed_boundary()
                         amount: AmountValue::Fixed(4),
                         players: GroupDamagePlayers::AfterPermanents(PlayerSet::Opponent),
                         target_amount: 0,
+                        exile_if_dies: None,
                     },
                 }],
             },

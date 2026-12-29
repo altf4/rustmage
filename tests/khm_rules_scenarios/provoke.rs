@@ -7,9 +7,9 @@ const DAMAGE_AND_GROW: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
-            Instruction::DamageRemember {
+            Instruction::Damage {
                 amount: AmountValue::Fixed(3),
-                record: DamageRecord::Creatures,
+                mode: DamageMode::Record(DamageRecord::Creatures),
             },
             Instruction::GrowRememberedDamagedCreatures {
                 power: 5,

@@ -6,9 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetRule::OPPONENT,
             TargetRule::PLANESWALKER,
         ])),
-        program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-            CountFilter::controlled(CREATURE_KIND),
-        )))],
+        program: &[Instruction::damage_amount(AmountValue::Stat(
+            StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
+        ))],
     }],
     ..CardRules::EMPTY
 };

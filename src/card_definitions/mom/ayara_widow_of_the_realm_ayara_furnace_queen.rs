@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetRule::BATTLE,
             ])),
             &[
-                Instruction::Damage(SACRIFICED),
+                Instruction::damage_amount(SACRIFICED),
                 Instruction::GainLife(PlayerSet::Controller, SACRIFICED),
             ],
         ),

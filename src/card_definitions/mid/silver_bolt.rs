@@ -8,9 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         one(TargetRule::CREATURE),
         &[
-            Instruction::DamageRemember {
+            Instruction::Damage {
                 amount: AmountValue::Fixed(3),
-                record: DamageRecord::PermanentSubtype("Werewolf"),
+                mode: DamageMode::Record(DamageRecord::PermanentSubtype("Werewolf")),
             },
             Instruction::DestroyDamagedPermanents,
         ],

@@ -136,7 +136,10 @@ fn additional_sacrifice_freezes_power_for_target_and_player_damage() {
     const TARGETED: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            &[Instruction::Damage(NESTED)],
+            &[Instruction::Damage {
+                amount: NESTED,
+                mode: DamageMode::Normal,
+            }],
         ),
         extras: &CardExtras {
             additional_cost: Some(COST),
@@ -187,7 +190,10 @@ fn targeted_damage_reads_nested_target_power() {
     const RULES: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-            &[Instruction::Damage(POWER)],
+            &[Instruction::Damage {
+                amount: POWER,
+                mode: DamageMode::Normal,
+            }],
         ),
         ..CardRules::EMPTY
     };

@@ -23,7 +23,10 @@ fn coupled_x(audit: &mut Audit) {
                 Instruction::ActivationXWithSourceCounters {
                     kind: CounterKind::PlusOne,
                 },
-                Instruction::Damage(AmountValue::ChosenX),
+                Instruction::Damage {
+                    amount: AmountValue::ChosenX,
+                    mode: DamageMode::Normal,
+                },
             ])
         }],
         ..opener(2, 2)

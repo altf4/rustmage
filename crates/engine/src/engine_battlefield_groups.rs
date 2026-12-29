@@ -5,6 +5,15 @@ use crate::cards::{
 };
 use ability_world::CharacteristicWorld;
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl DamageSource {
+    pub(super) fn with_damage_exile(mut self, scope: Option<crate::cards::DamageExile>) -> Self {
+        self.exile_damaged_if_dies_this_turn = scope.is_some();
+        self.exile_damaged_creatures_only = scope == Some(crate::cards::DamageExile::Creatures);
+        self
+    }
+}
+
 enum HandReturnCount {
     OpposingControllers(Player),
     ControlledNontokens(Player),
@@ -571,19 +580,10 @@ impl Game {
             .source
             .or_rollback("damage instruction requires a source");
         let mut facts = source.facts;
-        let exile_damaged_creatures_only = item.program().is_some_and(|(_, program)| {
-            program.contains(&Instruction::ExileDamagedCreatureIfDiesThisTurn)
-        });
-        let exile_damaged_if_dies_this_turn = exile_damaged_creatures_only
-            || item.program().is_some_and(|(_, program)| {
-                program.contains(&Instruction::ExileDamagedIfDiesThisTurn)
-            });
         if self.object_ref(source.id) == source.object
             && self.state.objects[source.id as usize].zone != Zone::PhasedOut
         {
             let mut dealer = self.damage_source(source.id);
-            dealer.exile_damaged_if_dies_this_turn = exile_damaged_if_dies_this_turn;
-            dealer.exile_damaged_creatures_only = exile_damaged_creatures_only;
             if item.kind == StackKind::Spell {
                 dealer.facts.source_mana_value = item.mana_value();
                 dealer.facts.odd_mana_value = ManaValueParity::Odd.matches(item.mana_value());
@@ -600,8 +600,8 @@ impl Game {
             facts.odd_mana_value = ManaValueParity::Odd.matches(last.mana_value);
         }
         DamageSource {
-            exile_damaged_if_dies_this_turn,
-            exile_damaged_creatures_only,
+            exile_damaged_if_dies_this_turn: false,
+            exile_damaged_creatures_only: false,
             facts,
             object: source.id,
             reference: source.object,
@@ -783,6 +783,7 @@ impl Game {
                 amount,
                 players,
                 target_amount,
+                exile_if_dies,
             } => {
                 let amount = i128::try_from(self.item_amount(amount, item))
                     .capacity("damage amount exhausted");
@@ -807,7 +808,8 @@ impl Game {
                     .map(|bound| bound.target)
                     .filter(|target| matches!(target, Target::Card(_) | Target::Player(_)));
                 let events = Self::group_damage_events(
-                    self.program_damage_source(item),
+                    self.program_damage_source(item)
+                        .with_damage_exile(exile_if_dies),
                     group,
                     amount,
                     targets,

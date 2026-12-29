@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
             targets: one(TargetRule::OPPOSING_CREATURE),
-            program: &[Instruction::Damage(AmountValue::Stat(
+            program: &[Instruction::damage_amount(AmountValue::Stat(
                 StatValue::ControllerHandSize,
             ))],
         },

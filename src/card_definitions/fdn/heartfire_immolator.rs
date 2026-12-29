@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
         },
         one(TargetRule::CREATURE_OR_PLANESWALKER),
-        &[Instruction::Damage(AmountValue::SourcePower)],
+        &[Instruction::damage_amount(AmountValue::SourcePower)],
     )],
     ..CardRules::EMPTY
 };

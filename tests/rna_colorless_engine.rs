@@ -752,6 +752,7 @@ fn a_keyword_damage_cohort_includes_only_the_selected_players_current_creatures(
                         amount: AmountValue::Fixed(1),
                         players: GroupDamagePlayers::None,
                         target_amount: 0,
+                        exile_if_dies: None,
                     },
                 },
             ],

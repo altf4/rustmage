@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::battlefield(
         ActivationCost::TAP,
         one(TargetRule::Any),
-        &[Instruction::Damage(AmountValue::SourceMutations)],
+        &[Instruction::damage_amount(AmountValue::SourceMutations)],
     )],
     ..CardRules::EMPTY
 };

@@ -10,9 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
         },
         one(TargetRule::CREATURE),
-        &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-            CountFilter::controlled(CREATURE_KIND),
-        )))],
+        &[Instruction::damage_amount(AmountValue::Stat(
+            StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
+        ))],
     )],
     ..CardRules::EMPTY
 };

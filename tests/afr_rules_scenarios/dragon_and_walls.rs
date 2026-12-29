@@ -15,7 +15,10 @@ const FIRE: CardRules = CardRules {
                 beheld: true,
                 skip: 2,
             },
-            Instruction::Damage(AmountValue::ChosenCostCreaturePower),
+            Instruction::Damage {
+                amount: AmountValue::ChosenCostCreaturePower,
+                mode: DamageMode::Normal,
+            },
             Instruction::Skip(1),
             Instruction::damage(3),
         ],

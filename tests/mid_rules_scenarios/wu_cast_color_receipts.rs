@@ -28,7 +28,10 @@ const WATCH: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(AmountValue::Stat(PERMANENT_COLORS))],
+            program: &[Instruction::Damage {
+                amount: AmountValue::Stat(PERMANENT_COLORS),
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     ..CardRules::EMPTY

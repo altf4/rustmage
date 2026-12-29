@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::Draw(PlayerSet::Targeted, AmountValue::ChosenX),
             Instruction::SelectGroup(1),
-            Instruction::Damage(AmountValue::ChosenX),
+            Instruction::damage_amount(AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {

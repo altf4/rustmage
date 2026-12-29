@@ -53,7 +53,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     group: 0,
                     value: StatValue::Count(CountFilter::exile(CastRelation::You, 0)),
                 }),
-                Instruction::Damage(AmountValue::MovedCount),
+                Instruction::damage_amount(AmountValue::MovedCount),
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
             ],
         ),

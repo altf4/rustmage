@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tapped: true,
             ..ObjectTarget::ANY
         })),
-        &[Instruction::Damage(AmountValue::Sum(&[
+        &[Instruction::damage_amount(AmountValue::Sum(&[
             AmountValue::Fixed(1),
             AmountValue::Stat(StatValue::ControllerDomain),
         ]))],

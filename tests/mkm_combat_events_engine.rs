@@ -741,7 +741,10 @@ fn actual_damaged_player_binds_planeswalker_controller_or_battle_protector() {
             targets: TargetPlan::Single(TargetSpec::one(
                 TargetRule::DamagedPlayerPlaneswalkerOrProtectedBattle,
             )),
-            program: &[Instruction::Damage(AmountValue::DamageEventAmount)],
+            program: &[Instruction::Damage {
+                amount: AmountValue::DamageEventAmount,
+                mode: DamageMode::Normal,
+            }],
         }],
         ..CardRules::EMPTY
     };
@@ -1754,6 +1757,7 @@ fn merely_becoming_blocked_uses_one_damage_batch_and_the_defenders_private_hand(
                         amount: AmountValue::Fixed(1),
                         players: GroupDamagePlayers::None,
                         target_amount: 0,
+                        exile_if_dies: None,
                     },
                 },
                 Instruction::LookEventPlayerHand,

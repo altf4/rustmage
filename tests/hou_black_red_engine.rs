@@ -20,7 +20,10 @@ const MATCHING_CAST: CardRules = CardRules {
         condition: DOOM_CONDITION,
         targets: one(TargetRule::Any),
         program: &[
-            Instruction::Damage(AmountValue::CastSpellManaValue),
+            Instruction::Damage {
+                amount: AmountValue::CastSpellManaValue,
+                mode: DamageMode::Normal,
+            },
             Instruction::put_counters(Subject::Source, DOOM_KIND, 1),
         ],
     }],
@@ -305,6 +308,7 @@ const MAW: CardRules = CardRules {
                 amount: AmountValue::Fixed(3),
                 players: GroupDamagePlayers::None,
                 target_amount: 0,
+                exile_if_dies: None,
             },
         }],
     }],

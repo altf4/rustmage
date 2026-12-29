@@ -4,9 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetRule::PLAYER,
             TargetRule::PLANESWALKER,
         ])),
-        &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-            CountFilter::in_your_graveyard(ARTIFACT_KIND),
-        )))],
+        &[Instruction::damage_amount(AmountValue::Stat(
+            StatValue::Count(CountFilter::in_your_graveyard(ARTIFACT_KIND)),
+        ))],
     ),
     ..CardRules::EMPTY
 };

@@ -6,7 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Attacked,
                 skip: 2,
             },
-            Instruction::DamageUnpreventable(5),
+            Instruction::Damage {
+                amount: AmountValue::Fixed(5),
+                mode: DamageMode::Unpreventable,
+            },
             Instruction::Skip(1),
             Instruction::damage(4),
         ],

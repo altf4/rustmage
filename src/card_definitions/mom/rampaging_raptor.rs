@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: one(TargetRule::DamagedPlayerPlaneswalkerOrProtectedBattle),
-        program: &[Instruction::Damage(AmountValue::DamageEventAmount)],
+        program: &[Instruction::damage_amount(AmountValue::DamageEventAmount)],
     }],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red])),

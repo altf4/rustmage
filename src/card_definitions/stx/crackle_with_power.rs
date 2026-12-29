@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::up_to(usize::MAX, TargetRule::Any),
         &[
             Instruction::UpToTargets(AmountValue::ChosenX),
-            Instruction::Damage(AmountValue::Multiple {
+            Instruction::damage_amount(AmountValue::Multiple {
                 value: &AmountValue::ChosenX,
                 factor: 5,
             }),

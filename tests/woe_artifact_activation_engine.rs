@@ -25,13 +25,16 @@ const GRANT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(AmountValue::Stat(StatValue::Sum(&[
-            StatValue::Fixed(1),
-            StatValue::NamedCount {
-                filter: CountFilter::controlled(0),
-                name: "Food Fight",
-            },
-        ])))],
+        program: &[Instruction::Damage {
+            amount: AmountValue::Stat(StatValue::Sum(&[
+                StatValue::Fixed(1),
+                StatValue::NamedCount {
+                    filter: CountFilter::controlled(0),
+                    name: "Food Fight",
+                },
+            ])),
+            mode: DamageMode::Normal,
+        }],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         exhaust: false,

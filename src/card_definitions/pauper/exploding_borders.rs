@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ])),
         &[
             Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),
-            Instruction::Damage(AmountValue::Stat(StatValue::ControllerDomain)),
+            Instruction::damage_amount(AmountValue::Stat(StatValue::ControllerDomain)),
         ],
     ),
     ..CardRules::EMPTY

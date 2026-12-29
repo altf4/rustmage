@@ -6,12 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::OpponentLostLife,
         },
         targets: TargetPlan::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
-        program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-            CountFilter {
+        program: &[Instruction::damage_amount(AmountValue::Stat(
+            StatValue::Count(CountFilter {
                 subtype: Some("Vampire"),
                 ..CountFilter::controlled(0)
-            },
-        )))],
+            }),
+        ))],
     }],
     ..CardRules::EMPTY
 };

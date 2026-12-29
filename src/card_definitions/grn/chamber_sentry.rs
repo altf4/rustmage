@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::ActivationXWithSourceCounters {
                     kind: CounterKind::PlusOne,
                 },
-                Instruction::Damage(AmountValue::ChosenX),
+                Instruction::damage_amount(AmountValue::ChosenX),
             ],
             ..ABILITY
         },

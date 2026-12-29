@@ -20,9 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     predicate: &TargetPredicate::OtherThanSource,
                 },
             ])),
-            program: &[Instruction::Damage(AmountValue::SourceCounterQuantity(
-                CounterKind::PlusOne,
-            ))],
+            program: &[Instruction::damage_amount(
+                AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+            )],
         },
     ],
     ..CardRules::EMPTY

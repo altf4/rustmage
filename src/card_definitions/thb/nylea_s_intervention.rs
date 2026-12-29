@@ -19,6 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     players: GroupDamagePlayers::None,
                     target_amount: 0,
+                    exile_if_dies: None,
                 },
             }],
         ),

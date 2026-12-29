@@ -4,7 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDamaged,
         targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::Damage(AmountValue::DamageReceivedAmount)],
+        program: &[Instruction::damage_amount(
+            AmountValue::DamageReceivedAmount,
+        )],
     }],
     activated: &[ActivatedAbility::battlefield(
         ActivationCost {

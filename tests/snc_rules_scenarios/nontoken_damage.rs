@@ -13,6 +13,7 @@ const NON_TOKEN_SWEEP: CardRules = CardRules {
                 amount: AmountValue::Fixed(3),
                 players: GroupDamagePlayers::None,
                 target_amount: 0,
+                exile_if_dies: None,
             },
         }],
     ),

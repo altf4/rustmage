@@ -7,12 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 skip: 2,
             },
-            Instruction::Damage(AmountValue::Sum(&[
+            Instruction::damage_amount(AmountValue::Sum(&[
                 AmountValue::ChosenX,
                 AmountValue::Fixed(1),
             ])),
             Instruction::Skip(1),
-            Instruction::Damage(AmountValue::ChosenX),
+            Instruction::damage_amount(AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {

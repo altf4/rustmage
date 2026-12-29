@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetRule::PLAYER,
                 TargetRule::PLANESWALKER,
             ])),
-            program: &[Instruction::Damage(AmountValue::Stat(SHRINES))],
+            program: &[Instruction::damage_amount(AmountValue::Stat(SHRINES))],
         },
     ],
     ..CardRules::EMPTY

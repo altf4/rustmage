@@ -37,7 +37,10 @@ const LEGENDARY_DEATH: CardRules = CardRules {
             ..DepartureRule::YOUR_CREATURE_DIES
         }),
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
-        program: &[Instruction::Damage(AmountValue::DeathEventPower)],
+        program: &[Instruction::Damage {
+            amount: AmountValue::DeathEventPower,
+            mode: DamageMode::Normal,
+        }],
     }],
     ..CardRules::EMPTY
 };

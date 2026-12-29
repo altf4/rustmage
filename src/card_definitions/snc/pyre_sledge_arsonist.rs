@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(generic(1))
         },
         one(TargetRule::Any),
-        &[Instruction::Damage(AmountValue::Stat(
+        &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::PermanentsSacrificedThisTurn,
         ))],
     )],

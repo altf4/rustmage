@@ -6,9 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
         },
         one(TargetRule::Any),
-        &[Instruction::Damage(AmountValue::SubtypeEntriesThisTurn(
-            "Goblin",
-        ))],
+        &[Instruction::damage_amount(
+            AmountValue::SubtypeEntriesThisTurn("Goblin"),
+        )],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 0,

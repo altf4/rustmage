@@ -46,7 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: ActivationCost::loyalty(-3),
             targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
-            program: &[Instruction::Damage(AmountValue::Sum(&[
+            program: &[Instruction::damage_amount(AmountValue::Sum(&[
                 EQUIPMENT, EQUIPMENT,
             ]))],
             ..LOYALTY

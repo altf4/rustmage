@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[
-            Instruction::Damage(AmountValue::ChosenX),
+            Instruction::damage_amount(AmountValue::ChosenX),
             Instruction::SelectGroup(1),
             Instruction::Draw(PlayerSet::Targeted, AmountValue::ChosenX),
         ],

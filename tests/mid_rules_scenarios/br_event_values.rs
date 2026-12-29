@@ -28,9 +28,9 @@ const BRANCH_ON_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
-            Instruction::DamageRemember {
+            Instruction::Damage {
                 amount: AmountValue::Fixed(2),
-                record: DamageRecord::Players,
+                mode: DamageMode::Record(DamageRecord::Players),
             },
             Instruction::IfDealtDamageToPlayer { skip: 1 },
             Instruction::gain_life(3),

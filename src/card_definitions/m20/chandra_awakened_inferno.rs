@@ -37,6 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: AmountValue::Fixed(3),
                     players: GroupDamagePlayers::None,
                     target_amount: 0,
+                    exile_if_dies: None,
                 },
             }],
         ),
@@ -47,8 +48,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,
                 },
-                Instruction::Damage(AmountValue::ChosenX),
-                Instruction::ExileDamagedIfDiesThisTurn,
+                Instruction::Damage {
+                    amount: AmountValue::ChosenX,
+                    mode: DamageMode::ExileIfDies(DamageExile::Permanents),
+                },
             ],
         ),
     ],

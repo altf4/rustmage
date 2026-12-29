@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Deal damage to target creature or planeswalker for each creature you control",
             targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
-            program: &[Instruction::Damage(AmountValue::Stat(CREATURES))],
+            program: &[Instruction::damage_amount(AmountValue::Stat(CREATURES))],
         },
         SpellMode::untargeted(
             "Creatures you control get +1/+1 and gain trample until end of turn",

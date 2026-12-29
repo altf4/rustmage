@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CREATURE_KIND,
                 TargetRelation::DamagedPlayer,
             )),
-            program: &[Instruction::Damage(AmountValue::DamageEventAmount)],
+            program: &[Instruction::damage_amount(AmountValue::DamageEventAmount)],
         },
     ],
     ..CardRules::EMPTY

@@ -56,9 +56,10 @@ const ENTERED: CardRules = CardRules {
             ..ACTIVATE.cost
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(AmountValue::SubtypeEntriesThisTurn(
-            "Goblin",
-        ))],
+        program: &[Instruction::Damage {
+            amount: AmountValue::SubtypeEntriesThisTurn("Goblin"),
+            mode: DamageMode::Normal,
+        }],
         ..ACTIVATE
     }],
     ..CardRules::EMPTY

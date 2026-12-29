@@ -80,7 +80,10 @@ const DISCARD_DRAW: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        program: &[Instruction::Damage(AmountValue::DiscardedCardManaValue)],
+        program: &[Instruction::Damage {
+            amount: AmountValue::DiscardedCardManaValue,
+            mode: DamageMode::Normal,
+        }],
     }],
     ..CardRules::EMPTY
 };

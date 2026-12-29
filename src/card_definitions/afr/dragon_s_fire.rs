@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 beheld: true,
                 skip: 2,
             },
-            Instruction::Damage(AmountValue::ChosenCostCreaturePower),
+            Instruction::damage_amount(AmountValue::ChosenCostCreaturePower),
             Instruction::Skip(1),
             Instruction::damage(3),
         ],

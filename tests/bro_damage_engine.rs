@@ -119,9 +119,9 @@ const RECEIPT_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
-            Instruction::DamageRemember {
+            Instruction::Damage {
                 amount: AmountValue::Fixed(2),
-                record: DamageRecord::Players,
+                mode: DamageMode::Record(DamageRecord::Players),
             },
             Instruction::GainLife(PlayerSet::Controller, AmountValue::DamageDealtThisWay),
         ],

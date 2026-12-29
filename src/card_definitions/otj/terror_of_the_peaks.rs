@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(AmountValue::EnteringPower)],
+        program: &[Instruction::damage_amount(AmountValue::EnteringPower)],
     }],
     ..CardRules::EMPTY
 };

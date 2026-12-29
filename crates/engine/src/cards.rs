@@ -4523,6 +4523,25 @@ pub enum DiscardResult {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DamageExile {
+    Creatures,
+    Permanents,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DamageMode {
+    Normal,
+    Unpreventable,
+    UnpreventableAtX(u32),
+    /// Save actual recipients after prevention and redirection.
+    Record(DamageRecord),
+    /// Exile qualifying damaged objects if they would die this turn.
+    ExileIfDies(DamageExile),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DamageRecord {
     Players,
     Creatures,
@@ -4779,6 +4798,7 @@ pub enum BattlefieldGroupEffect {
         amount: AmountValue,
         players: GroupDamagePlayers,
         target_amount: i32,
+        exile_if_dies: Option<DamageExile>,
     },
     AddCounters {
         kind: CounterKind,
@@ -6709,10 +6729,6 @@ pub enum Instruction {
     ExileAllCreatureDeathsThisTurn,
     /// Exile creature cards still in the graveyard incarnation entered from the battlefield this turn.
     ExileCreatureCardsFromBattlefieldThisTurn,
-    /// Damage by this spell or ability records actual recipients for an until-cleanup death replacement.
-    ExileDamagedIfDiesThisTurn,
-    /// Limit the death replacement to recipients that are creatures when damaged.
-    ExileDamagedCreatureIfDiesThisTurn,
     /// Queue a reflexive ability only when this exact Role actually enters attached.
     CreateTokensReflexive {
         token: Card,
@@ -9285,17 +9301,15 @@ pub enum Instruction {
     RevealUntilCreatureSetSourceBaseUntilNextTurn {
         multiplier: i32,
     },
-    Damage(AmountValue),
-    DamageUnpreventable(i32),
+    Damage {
+        amount: AmountValue,
+        mode: DamageMode,
+    },
     DamageRandomOpposingCreature(i32),
     /// Grant to still-live targets in this group other than the preceding damage choice.
     GrantKeywordsToUnchosenTargets {
         group: u16,
         keywords: Keywords,
-    },
-    /// Deal damage equal to the spell’s chosen X, unpreventable at this threshold.
-    DamageChosenX {
-        unpreventable_at: u32,
     },
     /// Sample the amount once per resolution. Each legal target occurrence contributes to its recipient’s single simultaneous damage event.
     DamageAllTargetsScaled(AmountValue),
@@ -9358,11 +9372,6 @@ pub enum Instruction {
     /// power captured at resolution start, before any instruction moves it.
     DamageByTargetPower {
         power_group: u16,
-    },
-    /// Save the actual results after prevention and redirection for later instructions.
-    DamageRemember {
-        amount: AmountValue,
-        record: DamageRecord,
     },
     GrowRememberedDamagedCreatures {
         power: i32,
@@ -10601,12 +10610,21 @@ impl Instruction {
     }
 
     pub const fn damage_group(group: BattlefieldGroup, amount: AmountValue) -> Self {
+        Self::damage_group_with_exile(group, amount, None)
+    }
+
+    pub const fn damage_group_with_exile(
+        group: BattlefieldGroup,
+        amount: AmountValue,
+        exile_if_dies: Option<DamageExile>,
+    ) -> Self {
         Self::affect_group(
             group,
             BattlefieldGroupEffect::Damage {
                 amount,
                 players: GroupDamagePlayers::None,
                 target_amount: 0,
+                exile_if_dies,
             },
         )
     }
@@ -10678,7 +10696,14 @@ impl Instruction {
     }
 
     pub const fn damage(amount: u16) -> Self {
-        Self::Damage(AmountValue::Fixed(amount))
+        Self::damage_amount(AmountValue::Fixed(amount))
+    }
+
+    pub const fn damage_amount(amount: AmountValue) -> Self {
+        Self::Damage {
+            amount,
+            mode: DamageMode::Normal,
+        }
     }
 
     pub const fn damage_players(players: PlayerSet, amount: u16) -> Self {
@@ -11067,8 +11092,7 @@ impl Instruction {
             | Self::DamageDivided { total: value, .. }
             | Self::DamageForExcess(value)
             | Self::DamagePlayers(_, value)
-            | Self::DamageRemember { amount: value, .. }
-            | Self::Damage(value)
+            | Self::Damage { amount: value, .. }
             | Self::DamageToEventObject { amount: value, .. }
             | Self::DamageWithController {
                 controller_damage: value,

@@ -3,9 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPOSING_CREATURE),
-        program: &[Instruction::Damage(AmountValue::Stat(StatValue::Colors(
-            CountFilter::controlled(0),
-        )))],
+        program: &[Instruction::damage_amount(AmountValue::Stat(
+            StatValue::Colors(CountFilter::controlled(0)),
+        ))],
     }],
     ..CardRules::EMPTY
 };

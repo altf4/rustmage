@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::TAP
             },
             one(TargetRule::CREATURE),
-            &[Instruction::Damage(AmountValue::SourcePower)],
+            &[Instruction::damage_amount(AmountValue::SourcePower)],
         )
     }],
     ..CardRules::EMPTY

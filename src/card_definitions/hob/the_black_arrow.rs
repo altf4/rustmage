@@ -6,9 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Any),
         program: &[
-            Instruction::DamageRemember {
+            Instruction::Damage {
                 amount: AmountValue::Fixed(1),
-                record: DamageRecord::PermanentSubtype("Dragon"),
+                mode: DamageMode::Record(DamageRecord::PermanentSubtype("Dragon")),
             },
             Instruction::DestroyDamagedPermanents,
         ],

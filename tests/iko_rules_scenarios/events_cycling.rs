@@ -84,7 +84,10 @@ const COUNT: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
             Instruction::RememberCount(AmountValue::ControllerCyclingCardsInGraveyard),
-            Instruction::Damage(AmountValue::MovedCount),
+            Instruction::Damage {
+                amount: AmountValue::MovedCount,
+                mode: DamageMode::Normal,
+            },
             Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),

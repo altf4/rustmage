@@ -17,9 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(AmountValue::Stat(StatValue::Colors(
-                CountFilter::controlled(0),
-            )))],
+            program: &[Instruction::damage_amount(AmountValue::Stat(
+                StatValue::Colors(CountFilter::controlled(0)),
+            ))],
         },
     ],
     ..CardRules::EMPTY

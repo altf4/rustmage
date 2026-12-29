@@ -50,6 +50,7 @@ const SWEEP: CardRules = CardRules {
                 amount: AmountValue::Fixed(5),
                 players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
                 target_amount: 0,
+                exile_if_dies: None,
             },
         }],
     ),

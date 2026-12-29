@@ -201,7 +201,10 @@ const COMBAT_DAMAGE_BY_TOUGHNESS: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::CombatOpponentOfSource,
         })),
-        program: &[Instruction::Damage(AmountValue::SourceToughness)],
+        program: &[Instruction::Damage {
+            amount: AmountValue::SourceToughness,
+            mode: DamageMode::Normal,
+        }],
         cycling: false,
         sorcery: false,
         exhaust: false,

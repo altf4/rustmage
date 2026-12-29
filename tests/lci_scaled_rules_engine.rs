@@ -31,6 +31,7 @@ const CAVE_DAMAGE: CardRules = CardRules {
                 ])),
                 players: GroupDamagePlayers::None,
                 target_amount: 0,
+                exile_if_dies: None,
             },
         }],
     ),
@@ -112,14 +113,17 @@ const DESTROY_EXACT: CardRules = CardRules {
 const GREATEST_POWER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::Damage(AmountValue::GreatestPermanentPower {
-            filter: BattlefieldFilter {
-                relation: CastRelation::You,
-                subtype: Some("Dinosaur"),
-                ..ANY_PERMANENT
+        &[Instruction::Damage {
+            amount: AmountValue::GreatestPermanentPower {
+                filter: BattlefieldFilter {
+                    relation: CastRelation::You,
+                    subtype: Some("Dinosaur"),
+                    ..ANY_PERMANENT
+                },
+                minimum: 2,
             },
-            minimum: 2,
-        })],
+            mode: DamageMode::Normal,
+        }],
     ),
     ..CardRules::EMPTY
 };

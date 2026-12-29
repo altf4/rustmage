@@ -8,9 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::OtherThanSource,
         }),
         program: &[
-            Instruction::DamageRemember {
+            Instruction::Damage {
                 amount: AmountValue::DamageReceivedAmount,
-                record: DamageRecord::Players,
+                mode: DamageMode::Record(DamageRecord::Players),
             },
             Instruction::DamagedPlayersCannotGainLifeForGame,
         ],

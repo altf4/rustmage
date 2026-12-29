@@ -1907,7 +1907,10 @@ const SAMPLE_TARGET_EXILE: CardRules = CardRules {
                 group: 0,
                 value: OWNED_EXILE_STAT,
             }),
-            Instruction::Damage(AmountValue::MovedCount),
+            Instruction::Damage {
+                amount: AmountValue::MovedCount,
+                mode: DamageMode::Normal,
+            },
             Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
         sorcery: true,

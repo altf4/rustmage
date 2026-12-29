@@ -46,6 +46,7 @@ const SWEEP: CardRules = CardRules {
                 amount: AmountValue::Fixed(2),
                 players: GroupDamagePlayers::BeforePermanents(PlayerSet::Each),
                 target_amount: 0,
+                exile_if_dies: None,
             },
         }],
     ),

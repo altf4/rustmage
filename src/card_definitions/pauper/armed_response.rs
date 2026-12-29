@@ -4,12 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Attacking,
         }),
-        &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-            CountFilter {
+        &[Instruction::damage_amount(AmountValue::Stat(
+            StatValue::Count(CountFilter {
                 subtype: Some("Equipment"),
                 ..CountFilter::controlled(0)
-            },
-        )))],
+            }),
+        ))],
     ),
     ..CardRules::EMPTY
 };

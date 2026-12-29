@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Deal damage to target creature",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Damage(AmountValue::Stat(
+            program: &[Instruction::damage_amount(AmountValue::Stat(
                 StatValue::CONTROLLER_LANDS,
             ))],
         },

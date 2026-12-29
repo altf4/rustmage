@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
-            Instruction::Damage(AmountValue::ChosenX),
+            Instruction::damage_amount(AmountValue::ChosenX),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),

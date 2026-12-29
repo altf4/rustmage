@@ -6,7 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::AttackingOrBlocking,
         }),
-        &[Instruction::Damage(AmountValue::Sum(&[PARTY, PARTY]))],
+        &[Instruction::damage_amount(AmountValue::Sum(&[
+            PARTY, PARTY,
+        ]))],
     ),
     ..CardRules::EMPTY
 };

@@ -3,7 +3,7 @@ const DISCARD: Instruction = Instruction::DiscardThenDraw {
     count: DiscardCount::UpTo(AmountValue::ChosenX),
     bonus: 0,
 };
-const DAMAGE: Instruction = Instruction::Damage(AmountValue::ChosenX);
+const DAMAGE: Instruction = Instruction::damage_amount(AmountValue::ChosenX);
 const BOOST: Instruction = Instruction::Grow {
     subject: Subject::Targets,
     amount: AmountValue::ChosenX,

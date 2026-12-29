@@ -40,7 +40,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetRule::OPPONENT,
             TargetRule::PLANESWALKER,
         ])),
-        program: &[Instruction::Damage(AmountValue::CounterRemovalAmount)],
+        program: &[Instruction::damage_amount(
+            AmountValue::CounterRemovalAmount,
+        )],
     }],
     ..CardRules::EMPTY
 };

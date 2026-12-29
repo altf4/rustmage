@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::OPPOSING_CREATURE,
             predicate: &TargetPredicate::Keyword(Keywords::FLYING),
         }),
-        program: &[Instruction::Damage(AmountValue::SourcePower)],
+        program: &[Instruction::damage_amount(AmountValue::SourcePower)],
     }],
     extras: &CardExtras {
         escape_cost: Some((ManaCost::with_symbols(3, &[ChoiceColor::Green; 2]), 4)),

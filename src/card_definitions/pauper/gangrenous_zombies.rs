@@ -14,6 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ]),
                 players: GroupDamagePlayers::BeforePermanents(PlayerSet::Each),
                 target_amount: 0,
+                exile_if_dies: None,
             },
         )],
     )],

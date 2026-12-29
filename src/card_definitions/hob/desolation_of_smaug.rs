@@ -10,6 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: AmountValue::Fixed(3),
                     players: GroupDamagePlayers::None,
                     target_amount: 0,
+                    exile_if_dies: None,
                 },
             },
             Instruction::AddMana(ManaProduction::Tagged {

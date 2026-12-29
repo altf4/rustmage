@@ -6,9 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(generic(2))
         },
         one(TargetRule::Any),
-        &[Instruction::Damage(AmountValue::SourceCounterQuantity(
-            CounterKind::Charge,
-        ))],
+        &[Instruction::damage_amount(
+            AmountValue::SourceCounterQuantity(CounterKind::Charge),
+        )],
     )],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {

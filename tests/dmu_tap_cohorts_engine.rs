@@ -35,7 +35,10 @@ const SAGA: CardRules = CardRules {
                 1 | PLANESWALKER_KIND,
                 TargetRelation::Any,
             ))),
-            program: &[Instruction::Damage(AmountValue::ReflexiveTargetLimit)],
+            program: &[Instruction::Damage {
+                amount: AmountValue::ReflexiveTargetLimit,
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     ..CardRules::EMPTY

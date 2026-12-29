@@ -4,9 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
         one(TargetRule::Any),
         &[
-            Instruction::DamageRemember {
+            Instruction::Damage {
                 amount: AmountValue::Fixed(1),
-                record: DamageRecord::Permanents,
+                mode: DamageMode::Record(DamageRecord::Permanents),
             },
             Instruction::PreventDamagedCreaturesBlockingThisTurn,
         ],

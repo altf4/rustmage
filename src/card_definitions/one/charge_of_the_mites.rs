@@ -3,9 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Deal damage to a creature or planeswalker",
             targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
-            program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-                CountFilter::controlled(CREATURE_KIND),
-            )))],
+            program: &[Instruction::damage_amount(AmountValue::Stat(
+                StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
+            ))],
         },
         SpellMode::untargeted(
             "Create two Phyrexian Mites",

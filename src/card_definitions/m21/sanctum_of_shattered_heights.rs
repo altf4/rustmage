@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(generic(1))
         },
         one(TargetRule::CREATURE_OR_PLANESWALKER),
-        &[Instruction::Damage(SHRINES)],
+        &[Instruction::damage_amount(SHRINES)],
     )],
     ..CardRules::EMPTY
 };

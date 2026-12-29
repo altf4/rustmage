@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White]))
             },
             one(TargetRule::CREATURE),
-            &[Instruction::Damage(CREATURE_COUNT)],
+            &[Instruction::damage_amount(CREATURE_COUNT)],
         )
     }],
     ..CardRules::EMPTY

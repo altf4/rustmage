@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::Damage(AmountValue::ChosenX)],
+        program: &[Instruction::damage_amount(AmountValue::ChosenX)],
     }],
     keywords: Keywords::LIFELINK,
     extras: &CardExtras {

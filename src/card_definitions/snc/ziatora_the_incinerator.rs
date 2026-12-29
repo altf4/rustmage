@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Any),
             program: &[
-                Instruction::Damage(AmountValue::SacrificeCostPower),
+                Instruction::damage_amount(AmountValue::SacrificeCostPower),
                 Instruction::create_tokens(Card::from_catalogue_id(5302), 3),
             ],
         },

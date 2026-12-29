@@ -1,10 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
-        &[
-            Instruction::damage(2),
-            Instruction::ExileDamagedCreatureIfDiesThisTurn,
-        ],
+        &[Instruction::Damage {
+            amount: AmountValue::Fixed(2),
+            mode: DamageMode::ExileIfDies(DamageExile::Creatures),
+        }],
     ),
     ..CardRules::EMPTY
 };

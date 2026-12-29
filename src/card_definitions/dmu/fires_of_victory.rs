@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::IfKicked { skip: 1 },
             Instruction::draw(1),
-            Instruction::Damage(AmountValue::Stat(StatValue::ControllerHandSize)),
+            Instruction::damage_amount(AmountValue::Stat(StatValue::ControllerHandSize)),
         ],
     ),
     extras: &CardExtras {

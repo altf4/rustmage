@@ -197,6 +197,7 @@ const DEAL_DAMAGE: ActivatedAbility = ActivatedAbility {
             amount: AmountValue::Fixed(1),
             players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
             target_amount: 0,
+            exile_if_dies: None,
         },
     }],
     ..ACTIVATION

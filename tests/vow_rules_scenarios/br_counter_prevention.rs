@@ -16,9 +16,10 @@ const REFLECTOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(
-            AmountValue::CountersRemovedByPrevention,
-        )],
+        program: &[Instruction::Damage {
+            amount: AmountValue::CountersRemovedByPrevention,
+            mode: DamageMode::Normal,
+        }],
     }],
     ..CardRules::EMPTY
 };

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(AmountValue::SourcePower)],
+        program: &[Instruction::damage_amount(AmountValue::SourcePower)],
     }],
     extras: &CardExtras {
         cast_after_first_three_turns: true,

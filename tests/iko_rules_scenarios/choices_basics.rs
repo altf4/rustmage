@@ -249,7 +249,10 @@ const DISCARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::Damage(AmountValue::DiscardedCardManaValue)],
+        program: &[Instruction::Damage {
+            amount: AmountValue::DiscardedCardManaValue,
+            mode: DamageMode::Normal,
+        }],
     }],
     ..CardRules::EMPTY
 };

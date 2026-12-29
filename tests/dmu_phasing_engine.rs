@@ -23,6 +23,7 @@ const FIRESTORM: CardRules = CardRules {
                     amount: AmountValue::Fixed(5),
                     players: GroupDamagePlayers::None,
                     target_amount: 0,
+                    exile_if_dies: None,
                 },
             },
         ],

@@ -43,7 +43,10 @@ const TORALF: CardRules = CardRules {
             base: &TargetRule::Any,
             excluded: None,
         }),
-        program: &[Instruction::Damage(AmountValue::ExcessDamageEventAmount)],
+        program: &[Instruction::Damage {
+            amount: AmountValue::ExcessDamageEventAmount,
+            mode: DamageMode::Normal,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -100,6 +103,7 @@ const SWEEP: CardRules = CardRules {
                 amount: AmountValue::Fixed(5),
                 players: GroupDamagePlayers::None,
                 target_amount: 0,
+                exile_if_dies: None,
             },
         }],
     ),

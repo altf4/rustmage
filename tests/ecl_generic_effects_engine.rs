@@ -224,6 +224,7 @@ const DAMAGE: CardRules = CardRules {
                 amount: AmountValue::Fixed(2),
                 players: GroupDamagePlayers::None,
                 target_amount: 0,
+                exile_if_dies: None,
             },
         }],
     ),

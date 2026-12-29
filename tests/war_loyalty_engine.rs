@@ -50,7 +50,10 @@ const RETALIATOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfLoyaltyCountersRemoved,
         targets: one(TargetRule::Union(&[TargetRule::OPPONENT, WALKER_TARGET])),
-        program: &[Instruction::Damage(AmountValue::CounterRemovalAmount)],
+        program: &[Instruction::Damage {
+            amount: AmountValue::CounterRemovalAmount,
+            mode: DamageMode::Normal,
+        }],
     }],
     ..WALKER
 };
